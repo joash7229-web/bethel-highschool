@@ -11837,7 +11837,11 @@ function pdfLoadDocument(cacheKey, dataUrl) {
 function pdfRenderInto(container, file, opts) {
   opts = opts || {};
   if (!container || !file) return Promise.resolve(false);
-  const cacheKey = String(file.id || '') + '|' + String(file.name || '') + '|' + String((file.dataUrl || '').length);
+  const docKey = String(file.id || '') + '|' + String(file.name || '') + '|' + String((file.dataUrl || '').length);
+  const rawWidth = Math.max(240, Math.min(opts.maxWidth || 760, container.clientWidth || (window.innerWidth - 56)));
+  /* 그리는 폭을 40px 단위로 묶어, 카드와 큰 창이 같은 그림을 다시 쓰도록 한다 */
+  const width = Math.round(rawWidth / 40) * 40;
+  const cacheKey = docKey + '|' + width;
   const open = function () { if (typeof opts.onOpen === 'function') opts.onOpen(); };
 
   const paint = function (items) {
@@ -11877,12 +11881,11 @@ function pdfRenderInto(container, file, opts) {
     return Promise.resolve(true);
   }
 
-  const width = Math.max(240, Math.min(opts.maxWidth || 760, container.clientWidth || (window.innerWidth - 56)));
   const ratio = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
   const maxPages = opts.maxPages || 20;
   container.innerHTML = '<div class="pdf-loading">📄 <b>' + escapeHtml(String(file.name || 'PDF')) + '</b><br>페이지를 그리는 중…</div>';
 
-  return pdfLoadDocument(cacheKey, file.dataUrl).then(function (doc) {
+  return pdfLoadDocument(docKey, file.dataUrl).then(function (doc) {
     const total = Math.min(doc.numPages, maxPages);
     const items = [];
     let chain = Promise.resolve();
@@ -11902,7 +11905,7 @@ function pdfRenderInto(container, file, opts) {
               let url = '';
               try { url = canvas.toDataURL('image/jpeg', 0.82); } catch (e) { url = ''; }
               items.push(url || canvas);
-              const load = document.querySelector('#' + container.id + ' .pdf-loading');
+              const load = container.querySelector('.pdf-loading');
               if (load && pageNo < total) load.innerHTML = '📄 <b>' + escapeHtml(String(file.name || 'PDF')) + '</b><br>' + pageNo + ' / ' + total + ' 페이지…';
             });
           });
@@ -11957,11 +11960,13 @@ function openBulletinFile(bulletinId, fileId) {
       pdfHost.className = 'bul-pdf';
       pdfHost.id = 'bulletin-file-pdf';
       body.appendChild(pdfHost);
-      pdfRenderInto(pdfHost, f, { maxWidth: 900, maxPages: 40 }).catch(function () {
-        const el = document.getElementById('bulletin-file-pdf');
-        if (el) el.innerHTML = '<div class="bul-prev-note">이 PDF 는 화면에서 그리지 못했습니다. 아래 [📥 내려받기]를 눌러 파일 앱에서 열어 주세요.</div>';
-      });
-    } else {
+      /* 창이 화면에 올라온 뒤에 그려야 페인 폭을 제대로 잡는다 */
+      setTimeout(function () {
+        pdfRenderInto(pdfHost, f, { maxWidth: 900, maxPages: 40 }).catch(function () {
+          const el = document.getElementById('bulletin-file-pdf');
+          if (el) el.innerHTML = '<div class="bul-prev-note">이 PDF 는 화면에서 그리지 못했습니다. 아래 [📥 내려받기]를 눌러 파일 앱에서 열어 주세요.</div>';
+        });
+      }, 0);    } else {
       const note = document.createElement('div');
       note.className = 'bul-prev-note';
       note.textContent = '이 파일은 앱 화면에서 바로 열리지 않습니다. 아래 [📥 내려받기]를 누른 뒤 한글·워드·엑셀 앱에서 열어 주세요.';
