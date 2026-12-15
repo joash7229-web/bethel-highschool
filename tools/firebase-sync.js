@@ -117,6 +117,8 @@ var BethelSync = (function () {
   /* ------------------------------ 서버 ↔ 화면 ------------------------------ */
   function remoteToState(remote) {
     if (!isObj(remote)) return null;
+    /* 학생 명단이 없는 값은 "서버에 자료가 없다"로 본다 — 화면을 비우지 않는다 */
+    if (!Array.isArray(remote.students) || !remote.students.length) return null;
     var deleted = mergeDeletedEvents(normalizeDeletedEvents(remote.deletedEvents), readDeletedEventsKey());
     return {
       classes: normalizeClasses(remote.classes),
@@ -444,30 +446,54 @@ var BethelSync = (function () {
     if (oldRemote !== JSON.stringify(remote)) { /* 화면은 위에서 이미 다시 그렸다 */ }
   }
 
+  /* Firebase 스트림 한 줄은 { "path": "/", "data": ... } 모양이다.
+     (patch 는 data 안에 "바뀐 칸 경로 → 값" 을 담아 보낸다) */
+  function parseStreamEvent(text) {
+    var obj = null;
+    try { obj = text ? JSON.parse(text) : null; } catch (e) { return null; }
+    if (obj === null || obj === undefined) return null;
+    if (isObj(obj) && Object.prototype.hasOwnProperty.call(obj, 'path') &&
+        Object.prototype.hasOwnProperty.call(obj, 'data')) {
+      return { path: String(obj.path == null ? '/' : obj.path), data: obj.data };
+    }
+    return { path: '/', data: obj };   /* 경로 없이 값만 오는 서버도 받아 준다 */
+  }
+
+  function relPath(path) { return String(path == null ? '' : path).replace(/^\/+/, '').replace(/\/+$/, ''); }
+
   function onSSEPut(text) {
-    var data = null;
-    try { data = text ? JSON.parse(text) : null; } catch (e) { return; }
-    if (!isObj(data)) return;
-    var meta = data._meta;
-    var next = clone(data);
-    delete next._meta;
-    if (meta && meta.c === clientId) {   /* 내가 방금 올린 것이 돌아온 것 */
-      remoteSnapshot = clone(data);
+    var ev = parseStreamEvent(text);
+    if (!ev) return;
+    var base = relPath(ev.path);
+    var next;
+    if (!base) {
+      if (!isObj(ev.data)) return;
+      next = clone(ev.data);
+    } else {
+      next = clone(remoteSnapshot || {});
+      setPath(next, base, ev.data);
+    }
+    var meta = next._meta;
+    remoteSnapshot = next;
+    if (meta && meta.c === clientId) {   /* 내가 방금 올린 것이 되돌아온 것 */
       if (!pushInFlight && statusKind !== 'saving') setStatus('live');
       return;
     }
-    onRemoteState(data);
+    onRemoteState(next);
   }
 
   function onSSEPatch(text) {
-    var data = null;
-    try { data = text ? JSON.parse(text) : null; } catch (e) { return; }
-    if (!isObj(data)) return;
+    var ev = parseStreamEvent(text);
+    if (!ev || !isObj(ev.data)) return;
+    var base = relPath(ev.path);
     var next = clone(remoteSnapshot || {});
-    Object.keys(data).forEach(function (path) { setPath(next, path, data[path]); });
+    Object.keys(ev.data).forEach(function (p) {
+      var path = base ? base + '/' + relPath(p) : relPath(p);
+      if (path) setPath(next, path, ev.data[p]);
+    });
     var meta = next._meta;
+    remoteSnapshot = next;
     if (meta && meta.c === clientId) {
-      remoteSnapshot = next;
       if (!pushInFlight && statusKind !== 'saving') setStatus('live');
       return;
     }
