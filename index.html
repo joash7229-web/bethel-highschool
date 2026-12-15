@@ -798,12 +798,16 @@ button{font-family:inherit}
 .tch-empty-cta span{font-size:11.5px;color:var(--muted);line-height:1.5;max-width:340px}
 
 /* ---------- 모달 ---------- */
-.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(14,20,34,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(14,20,34,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding-top:env(safe-area-inset-top)}
 .modal.open{display:flex}
-.modal-box{background:var(--surface);width:100%;max-width:940px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-pop);animation:sheet .22s ease-out}
+/* 창 높이는 '지금 보이는 화면(dvh)' 기준으로 잡는다. vh 만 쓰면 삼성 인터넷처럼 주소창이 있는 폰에서
+   창이 화면보다 커져 머리(닫기 ✕)와 발(저장·취소)이 화면 밖으로 밀려난다. */
+.modal-box{background:var(--surface);width:100%;max-width:940px;max-height:92vh;max-height:calc(100dvh - 16px);border-radius:18px 18px 0 0;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:var(--shadow-pop);animation:sheet .22s ease-out}
+/* 폼이 창 안에서 머리·발과 나란히 늘어나도록 (폼에 갇힌 본문이 창을 밀어내지 않게) */
+.modal-box > form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 @media (min-width:640px){
   .modal{align-items:center;padding:22px}
-  .modal-box{border-radius:18px;animation:pop .18s ease-out}
+  .modal-box{max-height:calc(100dvh - 44px);border-radius:18px;animation:pop .18s ease-out}
   .modal-box.narrow{max-width:560px}
 }
 @keyframes sheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
@@ -812,8 +816,8 @@ button{font-family:inherit}
 .modal-head h3{font-family:'Jua',sans-serif;font-size:16px;font-weight:400}
 .modal-head p{margin-top:3px;font-size:11px;color:var(--head-muted);line-height:1.45}
 .modal-close{border:0;background:rgba(255,255,255,.1);color:var(--head-fg);width:30px;height:30px;border-radius:9px;font-size:15px;cursor:pointer;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center}
-.modal-body{flex:1 1 auto;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.modal-foot{flex:0 0 auto;display:flex;justify-content:flex-end;gap:7px;padding:11px 16px calc(11px + env(safe-area-inset-bottom));background:var(--surface-2);border-top:1px solid var(--line)}
+.modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.modal-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:11px 16px calc(11px + env(safe-area-inset-bottom));background:var(--surface-2);border-top:1px solid var(--line)}
 .modal-tabs{flex:0 0 auto;display:flex;gap:2px;padding:0 12px;background:var(--surface-2);border-bottom:1px solid var(--line);overflow-x:auto}
 .mtab{border:0;background:none;border-bottom:2px solid transparent;padding:10px 10px 8px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .mtab.active{color:var(--brass);border-bottom-color:var(--brass-2);font-weight:800}
@@ -1266,6 +1270,8 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
 .pdf-pages{display:flex;flex-direction:column;gap:10px;min-width:0}
 .pdf-page,.pdf-page-btn{position:relative;display:block;width:100%;min-width:0;padding:0;margin:0;border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;box-shadow:var(--shadow);cursor:default;font-family:inherit;line-height:0}
 .pdf-page-btn{cursor:zoom-in}
+.pdf-page.tap{cursor:zoom-in}
+.pdf-page.tap:active{transform:scale(.995)}
 .pdf-page-btn:active{transform:scale(.995)}
 .pdf-page img,.pdf-page canvas,.pdf-page-btn img,.pdf-page-btn canvas{display:block;width:100%;height:auto;background:#fff}
 .pdf-page-n{position:absolute;right:7px;bottom:7px;background:rgba(14,20,34,.72);color:#fff;font-size:10px;font-weight:800;line-height:1.7;padding:0 7px;border-radius:99px}
@@ -2280,6 +2286,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-15 17:50</p>
       </div>
 
     </div>
@@ -11011,12 +11018,14 @@ function importFullJSON(event) {
 const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 선 */
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
+/* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
+const APP_BUILD = '2026-12-15 17:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
 let bulletinPendingImages = [];
 let bulletinPendingFiles = [];
-let bulletinZoom = { id: '', index: 0 };
+let bulletinZoom = { id: '', index: 0, urls: null, title: '' };
 let bulletinFileOpen = { bulletinId: '', fileId: '' };
 let bulletinNotesExpanded = false;
 
@@ -11341,7 +11350,7 @@ function renderBulletinHero() {
         onOpen: function () { openBulletinFile(b.id, pdfFiles[0].id); }
       }).catch(function () {
         const el = document.getElementById('bulletin-hero-pdf');
-        if (el) el.innerHTML = '<div class="bul-prev-note">PDF 를 화면에 그리지 못했습니다. 아래 📎 첨부 파일에서 [📄 바로 보기]나 [📥 내려받기]를 눌러 주세요.</div>';
+        if (el) el.innerHTML = '<div class="bul-prev-note">PDF 를 화면에 그리지 못했습니다. 아래 📎 첨부 파일에서 [📄 바로 보기]나 [📥 내려받기]를 눌러 주세요. (앱 판 ' + APP_BUILD + ')</div>';
       });
     }
   }
@@ -11706,25 +11715,44 @@ function openBulletinZoom(id, index) {
   const b = bulletinById(id);
   if (!b || !(b.images || []).length) { showToast('주보 사진이 없습니다.', 'warning'); return false; }
   const i = Number(index) || 0;
-  bulletinZoom = { id: String(id), index: Math.max(0, Math.min(b.images.length - 1, i)) };
+  bulletinZoom = { id: String(id), index: Math.max(0, Math.min(b.images.length - 1, i)), urls: null, title: '' };
   paintBulletinZoom();
   openModal('bulletin-zoom-modal');
   return true;
 }
 
+/* PDF 페이지 그림도 같은 크게 보기 창에서 본다 (사진이 아니라 그림 목록을 넘긴다) */
+function openBulletinPageZoom(urls, index, title) {
+  const list = (urls || []).filter(function (u) { return typeof u === 'string' && u; });
+  if (!list.length) { showToast('크게 볼 페이지가 없습니다.', 'warning'); return false; }
+  bulletinZoom = { id: '', index: Math.max(0, Math.min(list.length - 1, Number(index) || 0)), urls: list, title: String(title || '주보 PDF') };
+  paintBulletinZoom();
+  openModal('bulletin-zoom-modal');
+  return true;
+}
+
+function bulletinZoomImages() {
+  if (bulletinZoom.urls && bulletinZoom.urls.length) return bulletinZoom.urls;
+  const b = bulletinById(bulletinZoom.id);
+  return (b && b.images) || [];
+}
+
 function paintBulletinZoom() {
   const b = bulletinById(bulletinZoom.id);
-  if (!b) return;
-  const total = (b.images || []).length;
+  const images = bulletinZoomImages();
+  if (!b && !images.length) return;
+  const pdfMode = !!(bulletinZoom.urls && bulletinZoom.urls.length);
+  const total = images.length;
   const i = Math.max(0, Math.min(total - 1, bulletinZoom.index));
   bulletinZoom.index = i;
+  const baseTitle = pdfMode ? (bulletinZoom.title || '주보 PDF') : bulletinTitleText(b);
   const img = document.getElementById('bulletin-zoom-img');
   if (img) {
-    img.src = b.images[i] || '';
-    img.alt = bulletinTitleText(b) + ' ' + (i + 1) + '장';
+    img.src = images[i] || '';
+    img.alt = baseTitle + ' ' + (i + 1) + '장';
   }
   const title = document.getElementById('bulletin-zoom-title');
-  if (title) title.textContent = bulletinTitleText(b) + ' · ' + (i + 1) + '장';
+  if (title) title.textContent = baseTitle + ' · ' + (i + 1) + '장';
   const count = document.getElementById('bulletin-zoom-count');
   if (count) count.textContent = (i + 1) + ' / ' + total;
   const prev = document.getElementById('bulletin-zoom-prev');
@@ -11733,15 +11761,16 @@ function paintBulletinZoom() {
   if (next) next.disabled = i >= total - 1;
   const dl = document.getElementById('bulletin-zoom-dl');
   if (dl) {
-    dl.setAttribute('href', b.images[i] || '#');
-    dl.setAttribute('download', '주보_' + (b.date || '') + '_' + (i + 1) + '.jpg');
+    dl.setAttribute('href', images[i] || '#');
+    dl.setAttribute('download', pdfMode
+      ? ('주보PDF_' + (i + 1) + '.jpg')
+      : ('주보_' + ((b && b.date) || '') + '_' + (i + 1) + '.jpg'));
   }
 }
 
 function bulletinZoomStep(step) {
-  const b = bulletinById(bulletinZoom.id);
-  if (!b) return;
-  const total = (b.images || []).length;
+  const total = bulletinZoomImages().length;
+  if (!total) return;
   const next = bulletinZoom.index + (Number(step) || 0);
   if (next < 0 || next >= total) return;
   bulletinZoom.index = next;
@@ -11752,7 +11781,7 @@ function closeBulletinZoom() {
   closeModal('bulletin-zoom-modal');
   const img = document.getElementById('bulletin-zoom-img');
   if (img) img.removeAttribute('src');
-  bulletinZoom = { id: '', index: 0 };
+  bulletinZoom = { id: '', index: 0, urls: null, title: '' };
 }
 
 function onBulletinZoomBackdrop(e) {
@@ -11849,10 +11878,19 @@ function pdfRenderInto(container, file, opts) {
     const wrap = document.createElement('div');
     wrap.className = 'pdf-pages';
     items.forEach(function (item, i) {
+      const zoomable = typeof opts.onPage === 'function' && typeof item === 'string';
       const clickable = typeof opts.onOpen === 'function';
       const box = document.createElement(clickable ? 'button' : 'div');
-      box.className = clickable ? 'pdf-page-btn' : 'pdf-page';
+      box.className = clickable ? 'pdf-page-btn' : ('pdf-page' + (zoomable ? ' tap' : ''));
       if (clickable) { box.type = 'button'; box.onclick = open; }
+      if (zoomable) {
+        box.setAttribute('role', 'button');
+        box.setAttribute('tabindex', '0');
+        box.onclick = function () { opts.onPage(i, items); };
+        box.onkeydown = function (ev) {
+          if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); opts.onPage(i, items); }
+        };
+      }
       if (item && item.tagName) box.appendChild(item);
       else {
         const img = document.createElement('img');
@@ -11868,10 +11906,12 @@ function pdfRenderInto(container, file, opts) {
       wrap.appendChild(box);
     });
     container.appendChild(wrap);
-    if (typeof opts.onOpen === 'function') {
+    if (typeof opts.onOpen === 'function' || typeof opts.onPage === 'function') {
       const hint = document.createElement('div');
       hint.className = 'pdf-open-hint';
-      hint.textContent = '페이지를 누르면 크게 볼 수 있어요';
+      hint.textContent = typeof opts.onPage === 'function'
+        ? '페이지를 누르면 크게 볼 수 있어요 · 두 손가락으로 벌려도 됩니다'
+        : '페이지를 누르면 크게 볼 수 있어요';
       container.appendChild(hint);
     }
   };
@@ -11881,7 +11921,8 @@ function pdfRenderInto(container, file, opts) {
     return Promise.resolve(true);
   }
 
-  const ratio = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+  /* 주보는 글씨가 작아서, 화면 배율과 상관없이 최소 2배·최대 3배로 그려 또렷하게 만든다 */
+  const ratio = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
   const maxPages = opts.maxPages || 20;
   container.innerHTML = '<div class="pdf-loading">📄 <b>' + escapeHtml(String(file.name || 'PDF')) + '</b><br>페이지를 그리는 중…</div>';
 
@@ -11903,7 +11944,7 @@ function pdfRenderInto(container, file, opts) {
             ctx2d.fillRect(0, 0, canvas.width, canvas.height);
             return page.render({ canvasContext: ctx2d, viewport: viewport }).promise.then(function () {
               let url = '';
-              try { url = canvas.toDataURL('image/jpeg', 0.82); } catch (e) { url = ''; }
+              try { url = canvas.toDataURL('image/jpeg', 0.9); } catch (e) { url = ''; }
               items.push(url || canvas);
               const load = container.querySelector('.pdf-loading');
               if (load && pageNo < total) load.innerHTML = '📄 <b>' + escapeHtml(String(file.name || 'PDF')) + '</b><br>' + pageNo + ' / ' + total + ' 페이지…';
@@ -11962,9 +12003,13 @@ function openBulletinFile(bulletinId, fileId) {
       body.appendChild(pdfHost);
       /* 창이 화면에 올라온 뒤에 그려야 페인 폭을 제대로 잡는다 */
       setTimeout(function () {
-        pdfRenderInto(pdfHost, f, { maxWidth: 900, maxPages: 40 }).catch(function () {
+        pdfRenderInto(pdfHost, f, {
+          maxWidth: 900,
+          maxPages: 40,
+          onPage: function (i, urls) { openBulletinPageZoom(urls, i, f.name); }
+        }).catch(function () {
           const el = document.getElementById('bulletin-file-pdf');
-          if (el) el.innerHTML = '<div class="bul-prev-note">이 PDF 는 화면에서 그리지 못했습니다. 아래 [📥 내려받기]를 눌러 파일 앱에서 열어 주세요.</div>';
+          if (el) el.innerHTML = '<div class="bul-prev-note">이 PDF 는 이 화면에서 그리지 못했습니다. [📥 내려받기]로 받아 파일 앱에서 열어 주세요. (앱 판 ' + APP_BUILD + ')</div>';
         });
       }, 0);    } else {
       const note = document.createElement('div');
@@ -12099,6 +12144,8 @@ function updateWideLayout() {
 function boot() {
   updateWideLayout();
   loadState();
+  const buildEl = document.getElementById('app-build-line');
+  if (buildEl) buildEl.textContent = '이 앱 판 · ' + APP_BUILD;
   const assigned = autoAssignStudents();
   if (assigned.length) {
     showToast('반이 비어 있던 학생 ' + assigned.length + '명을 각 반으로 배정했습니다.');
@@ -12148,6 +12195,74 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else boot();
 
 </script>
+<!-- ===== 옛 브라우저 보정: structuredClone (pdf.js 가 페이지 요청을 주고받을 때 쓴다) ===== -->
+<script>
+/* 삼성 인터넷 17 이하·크롬 96 이하·옛 안드로이드 웹뷰에는 structuredClone 이 없다.
+   pdf.js 는 페이지를 그릴 때 이 함수로 요청을 주고받기 때문에, 없으면 PDF 가 아예 그려지지 않고
+   '이지를 그리는 중…' 에서 더 나아가지 않는다(2026-12-15 삼성 인터넷에서 확인).
+   여기서 같은 일을 하는 함수를 대신 놓아 둔다. */
+(function () {
+  if (typeof window === 'undefined') return;
+  var ok = false;
+  try { ok = typeof window.structuredClone === 'function'; } catch (e) { ok = false; }
+  if (ok) return;
+
+  function cloneValue(v, seen) {
+    if (v === null || typeof v !== 'object') return v;
+    if (seen.has(v)) return seen.get(v);
+    var out, i;
+    if (v instanceof Date) return new Date(v.getTime());
+    if (typeof RegExp !== 'undefined' && v instanceof RegExp) return new RegExp(v.source, v.flags);
+    if (typeof ArrayBuffer !== 'undefined' && v instanceof ArrayBuffer) {
+      try { return v.slice(0); } catch (e) { return v; }
+    }
+    if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(v)) {
+      try {
+        var buf = v.buffer.slice(0);
+        var len = (v.length !== undefined) ? v.length : v.byteLength;
+        out = new v.constructor(buf, v.byteOffset, len);
+        return out;
+      } catch (e) {
+        try { return new v.constructor(v); } catch (e2) { return v; }
+      }
+    }
+    if (Array.isArray(v)) {
+      out = [];
+      seen.set(v, out);
+      for (i = 0; i < v.length; i++) out[i] = cloneValue(v[i], seen);
+      return out;
+    }
+    if (typeof Map !== 'undefined' && v instanceof Map) {
+      out = new Map();
+      seen.set(v, out);
+      v.forEach(function (val, key) { out.set(cloneValue(key, seen), cloneValue(val, seen)); });
+      return out;
+    }
+    if (typeof Set !== 'undefined' && v instanceof Set) {
+      out = new Set();
+      seen.set(v, out);
+      v.forEach(function (val) { out.add(cloneValue(val, seen)); });
+      return out;
+    }
+    if (typeof Blob !== 'undefined' && v instanceof Blob) return v;
+    /* 그 밖의 특별한 객체(ImageBitmap·OffscreenCanvas·Blob 등)는 복사하지 않고 그대로 넘긴다.
+       pdf.js 는 그림을 이 방식으로 넘기기 때문에, 빈 객체로 바꾸면 drawImage 가 오류를 낸다. */
+    var proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) return v;
+    out = {};
+    seen.set(v, out);
+    Object.keys(v).forEach(function (k) {
+      try { out[k] = cloneValue(v[k], seen); } catch (e) { out[k] = v[k]; }
+    });
+    return out;
+  }
+
+  window.structuredClone = function (value) {
+    try { return cloneValue(value, new Map()); } catch (e) { return value; }
+  };
+})();
+</script>
+
 <!-- ===== PDF 페이지 그리기 (pdf.js 3.11.174 · Apache License 2.0) — 이 파일 안에서만 돌아간다 ===== -->
 <script>
 /**
