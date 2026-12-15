@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""미니앱 원본 → 웹 주소판(index.html) 만들기.
+
+미니앱(church-sunday-admin)을 고친 뒤 이 스크립트를 돌리면 웹 주소판이 같은 내용으로 다시 만들어지고,
+흥국 님 저장값(tools/seed-state.json)이 그 화면의 **기본값**으로 함께 들어간다.
+
+사용법:
+    python3 tools/rebuild-site.py                     # ../mini-apps/church-sunday-admin/index.html 로 다시 만들기
+    python3 tools/rebuild-site.py --source <파일>      # 다른 원본 파일로 만들기
+    python3 tools/rebuild-site.py --from-state        # 저장값을 미니앱에서 새로 읽어 함께 갱신
+
+웹 주소판이 미니앱 원본과 다른 곳은 아래 다섯 가지뿐이고, 모두 이 스크립트가 넣는다.
+  1) noindex 메타 태그 (검색 노출 방지)
+  2) <script type="application/json" id="seed-state"> 기본값 블록
+  3) SEED_MARK_KEY 상수
+  4) 웹 주소 기본값 코드 묶음(tools/web-seed-code.js) — 처음 여는 화면에 흥국 님 저장값을 채운다
+  5) 저장값 읽기(loadState)에서 기본값을 쓰고, 비어 있던 폰에만 한 번 합치기 + 전체 초기화는 빈 상태로
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(HERE)
+WORKSPACE = os.path.dirname(os.path.dirname(SITE))
+HTML = os.path.join(SITE, "index.html")
+SEED_JSON = os.path.join(HERE, "seed-state.json")
+CODE_JS = os.path.join(HERE, "web-seed-code.js")
+DEFAULT_SOURCE = os.path.join(WORKSPACE, "mini-apps", "church-sunday-admin", "index.html")
+MINI_APP_ID = "43a78296-655d-4ad4-8ed8-f1d9338b28c2"
+STATE_KEY = "attendance_pastoral_app_v5_sunday"
+FIELDS = ["classes", "students", "attendance", "visitations", "events", "announcements",
+          "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
+          "bulletins", "lastTeacherName"]
+
+NOINDEX = ('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />\n'
+           '<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />\n')
+
+SEED_TAG_EMPTY = ('<!-- 웹 주소 기본 화면의 기본값 : 흥국 님 미니앱 저장값 '
+                  '(tools/seed-state.json · tools/bake-seed.py 로 다시 채운다) -->\n'
+                  '<script type="application/json" id="seed-state">{}</script>\n\n')
+
+MARK_CONST_ANCHOR = "const DELETED_EVENTS_KEY = 'attendance_deleted_events_v1';"
+MARK_CONST_ADD = ("\n/* 웹 주소판 : 이 폰에서 흥국 님 저장값을 기본값으로 한 번 채웠는지 적어 두는 칸 */\n"
+                  "const SEED_MARK_KEY = 'bethel_web_seed_applied_v1';")
+
+LOAD_SAVED_OLD = """          deletedEvents: deletedEvents,
+          lastTeacherName: parsed.lastTeacherName || ''
+        };
+        saveState();
+        return;
+      }
+    TenPlaceholder"""
+LOAD_SAVED_NEW = """          deletedEvents: deletedEvents,
+          lastTeacherName: parsed.lastTeacherName || ''
+        };
+        mergeSeedOnce(appState);
+        saveState();
+        return;
+      }
+    TenPlaceholder"""
+
+FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
+  appState = {
+    classes: createInitialClasses(),
+    students: createInitialStudents(),
+    attendance: {},
+    visitations: [],
+    events: filterByTombstones(createInitialEvents(), freshDeleted),
+    announcements: createInitialAnnouncements(),
+    teachers: [],
+    teacherAttendance: {},
+    meetings: [],
+    offerings: [],
+    evangelism: [],
+    bulletins: [],
+    deletedEvents: freshDeleted,
+    lastTeacherName: ''
+  };
+  saveState();
+}"""
+FRESH_NEW = """  const freshDeleted = readDeletedEventsKey();
+  appState = buildSeedState(freshDeleted);
+  markSeedApplied();
+  saveState();
+}"""
+
+RESET_OLD = """      LEGACY_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    } catch (e) { /* 무시 */ }
+    loadState();"""
+RESET_NEW = """      LEGACY_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    } catch (e) { /* 무시 */ }
+    appState = buildFactoryState(readDeletedEventsKey());
+    markSeedApplied();
+    saveState();"""
+
+
+def refresh_from_mini_app():
+    raw = subprocess.run(["mini-app", "state", "get", MINI_APP_ID],
+                         capture_output=True, text=True, check=True).stdout
+    start = raw.find('{"ok": true')
+    if start < 0:
+        raise SystemExit("mini-app state get 결과를 읽지 못했습니다.")
+    body = raw[start:]
+    end = body.find("<<<END")
+    if end > 0:
+        body = body[:end]
+    obj, _ = json.JSONDecoder().raw_decode(body.strip())
+    state = json.loads(obj["data"]["values"][STATE_KEY])
+    seed = {k: state.get(k) for k in FIELDS}
+    with open(SEED_JSON, "w", encoding="utf-8") as f:
+        json.dump(seed, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print("seed-state.json 갱신: 학생 %d명 · 교사 %d명 · 헌금 %d건" % (
+        len(seed.get("students") or []), len(seed.get("teachers") or []),
+        len(seed.get("offerings") or [])))
+
+
+def replace_once(text, old, new, what):
+    if old not in text:
+        raise SystemExit("웹 주소판 만들기 실패 — %s 자리를 찾지 못했습니다. 미니앱 원본이 많이 바뀌었는지 확인해 주세요." % what)
+    if text.count(old) != 1:
+        raise SystemExit("웹 주소판 만들기 실패 — %s 자리가 여러 곳입니다." % what)
+    return text.replace(old, new, 1)
+
+
+def main():
+    if "--from-state" in sys.argv:
+        refresh_from_mini_app()
+
+    source = DEFAULT_SOURCE
+    if "--source" in sys.argv:
+        source = sys.argv[sys.argv.index("--source") + 1]
+    with open(source, encoding="utf-8") as f:
+        html = f.read()
+    with open(CODE_JS, encoding="utf-8") as f:
+        code = f.read()
+
+    # 1) noindex
+    if "noindex" not in html:
+        anchor = '<meta name="color-scheme" content="light dark" />\n'
+        html = replace_once(html, anchor, anchor + NOINDEX + "\n", "noindex 메타 자리")
+
+    # 2) 기본값 블록 (본문 스크립트 바로 앞)
+    marker = "<!-- 웹 주소 기본 화면의 기본값"
+    if marker not in html:
+        anchor = '<button type="submit" class="btn btn-green">전도 기록 저장</button>\n      </div>\n    </form>\n  </div>\n</div>\n\n<script>'
+        html = replace_once(html, anchor, anchor.replace("\n\n<script>", "\n\n" + SEED_TAG_EMPTY + "<script>"),
+                            "기본값 블록 자리")
+
+    # 3) 표식 상수
+    if "SEED_MARK_KEY" not in html:
+        html = replace_once(html, MARK_CONST_ANCHOR, MARK_CONST_ANCHOR + MARK_CONST_ADD, "표식 상수 자리")
+
+    # 4) 기본값 코드 묶음
+    if "function buildSeedState(" not in html:
+        html = replace_once(html, "function loadState() {", code + "function loadState() {", "기본값 코드 자리")
+
+    # 5) loadState · 전체 초기화
+    html = replace_once(html, LOAD_SAVED_OLD.replace("TenPlaceholder", "} catch (e) { /* 저장값이 깨졌으면 기본값으로 시작 */ }"),
+                        LOAD_SAVED_NEW.replace("TenPlaceholder", "} catch (e) { /* 저장값이 깨졌으면 기본값으로 시작 */ }"),
+                        "저장값 읽기(합치기) 자리")
+    html = replace_once(html, FRESH_OLD, FRESH_NEW, "기본 화면 만들기 자리")
+    html = replace_once(html, RESET_OLD, RESET_NEW, "전체 초기화 자리")
+
+    with open(HTML, "w", encoding="utf-8") as f:
+        f.write(html)
+    print("index.html 생성 완료 (%d bytes)" % len(html))
+
+    subprocess.run([sys.executable, os.path.join(HERE, "bake-seed.py")], check=True)
+
+
+if __name__ == "__main__":
+    main()
