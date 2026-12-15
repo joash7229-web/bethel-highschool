@@ -202,7 +202,7 @@ var BethelSync = (function () {
     '.bethel-sync-pill.saving{background:rgba(120,158,246,.22);border-color:rgba(150,180,255,.6);color:#dbe6ff}',
     '.bethel-sync-pill.offline{background:rgba(226,158,60,.22);border-color:rgba(240,183,101,.6);color:#ffe0b0}',
     '.bethel-sync-pill.connecting{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#cfd8e8}',
-    '@media (max-width:430px){.bethel-sync-pill{font-size:10px;padding:4px 7px}}'
+    '@media (max-width:519px){.bethel-sync-pill{font-size:10px;padding:4px 6px;letter-spacing:-.3px}}'
   ].join('');
 
   function timeLabel(ts) {
@@ -236,6 +236,8 @@ var BethelSync = (function () {
     statusEl = el;
   }
 
+  function narrowScreen() { return (window.innerWidth || 999) < 520; }
+
   function setStatus(kind, err) {
     var changed = kind !== statusKind;
     statusKind = kind;
@@ -245,8 +247,9 @@ var BethelSync = (function () {
     if (!statusEl) return;
     var text = '⚪ 연결 중…';
     var title = '링크로 들어온 모든 사람과 자료를 함께 쓰는 중입니다';
+    var narrow = narrowScreen();
     if (kind === 'live') {
-      text = '🟢 실시간 공유 중';
+      text = narrow ? '🟢 공유 중' : '🟢 실시간 공유 중';
       title = '링크로 들어온 모든 사람이 같은 자료를 봅니다' +
         (lastSyncedAt ? ' · 마지막 동기화 ' + timeLabel(lastSyncedAt) : '') +
         ' · 눌러서 다시 연결';
@@ -254,7 +257,7 @@ var BethelSync = (function () {
       text = '🔄 저장 중…';
       title = '바뀐 내용을 서버로 보내는 중입니다';
     } else if (kind === 'offline') {
-      text = '🟠 오프라인 (임시 저장)';
+      text = narrow ? '🟠 오프라인' : '🟠 오프라인 (임시 저장)';
       title = '서버에 연결하지 못해 이 폰에 먼저 저장했습니다' +
         (lastError ? ' · ' + lastError : '') +
         ' · 연결되면 자동으로 올라갑니다 · 눌러서 다시 시도';
@@ -619,6 +622,7 @@ var BethelSync = (function () {
       }
     });
     window.addEventListener('online', function () { manualRetry(); });
+    window.addEventListener('resize', function () { if (statusKind) setStatus(statusKind); });
     window.addEventListener('pagehide', function () {
       try { pushNow(true); } catch (e) { /* 무시 */ }
     });
