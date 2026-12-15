@@ -44,7 +44,8 @@ SEED_TAG_EMPTY = ('<!-- 웹 주소 기본 화면의 기본값 : 흥국 님 미�
 
 MARK_CONST_ANCHOR = "const DELETED_EVENTS_KEY = 'attendance_deleted_events_v1';"
 MARK_CONST_ADD = ("\n/* 웹 주소판 : 이 폰에서 흥국 님 저장값을 기본값으로 한 번 채웠는지 적어 두는 칸 */\n"
-                  "const SEED_MARK_KEY = 'bethel_web_seed_applied_v1';")
+                  "const SEED_MARK_KEY = 'bethel_web_seed_applied_v2';\n"
+                  "/* v2 : 학생 임원 5명(회장·부회장·총무·서기·부장)을 이미 쓰던 폰에도 한 번 채우려고 표식을 올렸다 */")
 
 LOAD_SAVED_OLD = """          deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || ''

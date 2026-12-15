@@ -127,15 +127,42 @@ function mergeSeedInto(state, seed) {
   });
 }
 
-/* 폰에 빈 기본 화면이 이미 저장돼 있으면(오늘 이 주소를 먼저 열어 둔 경우) 흥국 님 저장값을 한 번만 채운다 */
+/* 임원 직책만 채운다 — 이미 이 주소를 쓰던 폰에도 한 번은 들어가게 한다.
+   직책이 비어 있는 학생만 채우고, 이미 적힌 직책·다른 입력은 그대로 둔다. */
+function mergeSeedOfficers(state, seed) {
+  if (!state || !seed || !Array.isArray(state.students)) return 0;
+  const seedOfficers = {};
+  (seed.students || []).forEach(function (s) {
+    if (s && s.id && Array.isArray(s.officerRoles) && s.officerRoles.length) seedOfficers[s.id] = s;
+  });
+  let filled = 0;
+  state.students.forEach(function (s) {
+    const src = seedOfficers[s.id];
+    if (!src) return;
+    if (Array.isArray(s.officerRoles) && s.officerRoles.length) return;
+    if (String(s.officerRole || '').trim()) return;
+    s.officerRoles = cloneJson(src.officerRoles);
+    s.officerRole = src.officerRole || s.officerRoles.join(' · ');
+    if (!String(s.officerTerm || '').trim() && src.officerTerm) s.officerTerm = src.officerTerm;
+    if (!String(s.officerNote || '').trim() && src.officerNote) s.officerNote = src.officerNote;
+    filled++;
+  });
+  return filled;
+}
+
+/* 폰에 빈 기본 화면이 이미 저장돼 있으면(오늘 이 주소를 먼저 열어 둔 경우) 흥국 님 저장값을 한 번만 채운다.
+   이미 자료를 넣어 둔 폰에도 임원 직책만은 한 번 채운다(직책이 비어 있는 학생만). */
 function mergeSeedOnce(state) {
   try {
     let done = '';
     try { done = localStorage.getItem(SEED_MARK_KEY) || ''; } catch (e) { done = ''; }
     if (done) return state;
     const seed = readSeedState();
-    if (seed && looksUntouchedState(state)) {
-      try { mergeSeedInto(state, seed); } catch (e) { /* 합치기가 실패해도 화면은 그대로 연다 */ }
+    if (seed) {
+      if (looksUntouchedState(state)) {
+        try { mergeSeedInto(state, seed); } catch (e) { /* 합치기가 실패해도 화면은 그대로 연다 */ }
+      }
+      try { mergeSeedOfficers(state, seed); } catch (e) { /* 직책 합치기가 실패해도 화면은 그대로 연다 */ }
     }
     markSeedApplied();
   } catch (e) { /* 무시 */ }

@@ -3,6 +3,7 @@ import json, re, quickjs, sys
 h = open('/workspace/work/bethel-site/index.html', encoding='utf-8').read()
 script = re.findall(r'<script>([\s\S]*?)</script>', h)[0]
 seed = re.search(r'<script type="application/json" id="seed-state">([\s\S]*?)</script>', h).group(1)
+MARK = 'bethel_web_seed_applied_v2'
 
 stub_js = """
 function makeStub() {
@@ -71,6 +72,10 @@ except Exception as e:
 def call(js):
     return ctx.eval('(function(){ try { ' + js + ' } catch (e) { return "ERR " + e.message; } })()')
 
+def officer_list():
+    return """s.students.filter(x => (x.officerRoles||[]).length)
+      .map(x => x.name + ':' + x.officerRoles.join('+')).join(', ')"""
+
 # 1) fresh visitor
 out = call("""
 loadState();
@@ -84,10 +89,10 @@ return JSON.stringify({
   events: s.events.length,
   attendance: Object.keys(s.attendance),
   ann: s.announcements.length,
-  officers: s.students.filter(x => (x.officerRoles||[]).length).length,
-  mark: localStorage.getItem('bethel_web_seed_applied_v1')
+  officers: %s,
+  mark: localStorage.getItem('%s')
 });
-""")
+""" % (officer_list(), MARK))
 print('fresh:', out)
 
 # 2) untouched factory storage already saved earlier today -> merge once
@@ -107,12 +112,13 @@ return JSON.stringify({
   attendance: Object.keys(s.attendance),
   d13: JSON.stringify((s.attendance['2026-12-13']||{})),
   events: s.events.length,
-  mark: localStorage.getItem('bethel_web_seed_applied_v1')
+  officers: %s,
+  mark: localStorage.getItem('%s')
 });
-""")
+""" % (officer_list(), MARK))
 print('merge untouched:', out)
 
-# 3) teacher already typed data -> must NOT be overwritten
+# 3) teacher already typed data -> must NOT be overwritten (but officers still filled once)
 out = call("""
 localStorage.clear();
 const worked = { classes: createInitialClasses(), students: createInitialStudents(), attendance: {},
@@ -127,10 +133,12 @@ const s = JSON.parse(localStorage.getItem('attendance_pastoral_app_v5_sunday'));
 return JSON.stringify({
   stu001phone: s.students[0].phone,
   stu001status: (s.attendance['2026-12-13']||{}).stu_001,
-  teachers: s.teachers.length, offerings: s.offerings.length, mark: localStorage.getItem('bethel_web_seed_applied_v1')
+  teachers: s.teachers.length, offerings: s.offerings.length,
+  officers: %s,
+  mark: localStorage.getItem('%s')
 });
-""")
-print('worked-on seed (should keep 010-1111-2222, no teachers):', out)
+""" % (officer_list(), MARK))
+print('worked-on seed (keep 010-1111-2222, no teachers, officers filled once):', out)
 
 # 4) reset goes back to empty factory, and stays empty after reload
 out = call("""
@@ -141,15 +149,32 @@ markSeedApplied();
 saveState();
 loadState();
 const s = JSON.parse(localStorage.getItem('attendance_pastoral_app_v5_sunday'));
-return JSON.stringify({ teachers: s.teachers.length, offerings: s.offerings.length, students: s.students.length });
+return JSON.stringify({ teachers: s.teachers.length, offerings: s.offerings.length, students: s.students.length,
+  officers: s.students.filter(x => (x.officerRoles||[]).length).length });
 """)
-print('after reset + reload (0/0/88 expected):', out)
+print('after reset + reload (0/0/88/0 expected):', out)
 
 # 5) seed applied twice stays identical (no duplication)
 out = call("""
 localStorage.clear();
 loadState(); loadState(); loadState();
 const s = JSON.parse(localStorage.getItem('attendance_pastoral_app_v5_sunday'));
-return JSON.stringify({ teachers: s.teachers.length, offerings: s.offerings.length, students: s.students.length, events: s.events.length });
+return JSON.stringify({ teachers: s.teachers.length, offerings: s.offerings.length, students: s.students.length,
+  events: s.events.length, officers: s.students.filter(x => (x.officerRoles||[]).length).length });
 """)
-print('three loads fresh (1/1/88):', out)
+print('three loads fresh (1/1/88/3 events/5 officers):', out)
+
+# 6) a teacher who set officers by hand keeps their own choice (nothing overwritten)
+out = call("""
+localStorage.clear();
+loadState();
+const s0 = JSON.parse(localStorage.getItem('attendance_pastoral_app_v5_sunday'));
+const own = s0.students.map(x => Object.assign({}, x, { officerRoles: [], officerRole: '' }));
+own[0].officerRoles = ['반장']; own[0].officerRole = '반장';
+localStorage.removeItem('%s');
+localStorage.setItem('attendance_pastoral_app_v5_sunday', JSON.stringify(Object.assign({}, s0, { students: own })));
+loadState();
+const s = JSON.parse(localStorage.getItem('attendance_pastoral_app_v5_sunday'));
+return JSON.stringify({ officers: %s, stu001: s.students[0].officerRoles.join('+') });
+""" % (MARK, officer_list()))
+print('hand-set officer kept (이승아:반장 only):', out)
