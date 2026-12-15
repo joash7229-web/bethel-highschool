@@ -262,6 +262,35 @@ button{font-family:inherit}
 .classbar-line strong{font-size:14px;font-weight:800;color:var(--strong)}
 .classbar-txt p{margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.45}
 
+/* ---------- 내 반 바로 열기 · 주일 보고 (주일 출석 머리) ---------- */
+.mybar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass-2);border-radius:var(--r);padding:11px 12px;box-shadow:var(--shadow)}
+.mybar.mybar-on{border-left-color:var(--green)}
+.mybar-seal{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:var(--t-green);color:var(--green);font-size:16px;display:flex;align-items:center;justify-content:center}
+.mybar.mybar-on .mybar-seal{background:var(--t-green);color:var(--green)}
+.mybar-txt{flex:1 1 150px;min-width:0}
+.mybar-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mybar-line strong{font-size:14px;font-weight:800;color:var(--strong)}
+.mybar-txt p{margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.45}
+.mybar-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+@media (min-width:760px){.mybar-acts{width:auto;justify-content:flex-end}}
+.mybar-acts .select{flex:1 1 150px;min-width:0;max-width:100%}
+.mybar-acts .btn{flex:0 0 auto}
+.mybar-acts .select-slim{max-width:100%}
+@media (max-width:480px){.mybar-acts .btn{flex:1 1 auto}}
+
+/* ---------- 주일 보고 미리보기 · 지난주 출석 불러오기 창 ---------- */
+#sunday-report-area{box-sizing:border-box;width:100%;min-height:250px;max-height:48vh;font-family:inherit;font-size:13.5px;line-height:1.68;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);white-space:pre-wrap;resize:vertical}
+#sunday-report-area:focus{outline:2px solid rgba(163,120,46,.45);outline-offset:1px}
+.lw-when{font-size:13.5px;font-weight:800;color:var(--strong);line-height:1.6;word-break:keep-all}
+.lw-when b{color:var(--brass);font-variant-numeric:tabular-nums}
+.lw-grid{display:grid;grid-template-columns:1fr;gap:7px}
+@media (min-width:480px){.lw-grid{grid-template-columns:1fr 1fr 1fr}}
+.lw-box{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lw-box span{font-size:10.5px;font-weight:800;color:var(--muted)}
+.lw-box b{font-size:13px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums}
+.lw-box small{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.45}
+.tch-cls-pick select{min-height:34px;font-size:12.5px;max-width:100%}
+
 /* ---------- 반별 원터치 칩 ---------- */
 .classchips-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 11px;min-width:0}
 .classchips-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
@@ -1412,6 +1441,8 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         </div>
         <div class="att-bulk">
           <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석을 카톡방에 올릴 수 있게 정리합니다">📤 카톡 공유</button>
+          <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 카톡에 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
+          <button type="button" class="btn btn-outline" id="att-lastweek-btn" onclick="openLastWeekModal()" title="지난주 출석을 이 주일로 그대로 불러옵니다">⏪ 지난주 출석 불러오기</button>
           <button class="btn btn-green" id="att-bulk-present" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>
           <button class="btn btn-outline" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
           <button class="btn btn-primary" onclick="openNewStudentModal()">+ 학생 등록</button>
@@ -1474,6 +1505,24 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
           <label class="label" for="att-search-name">이름 검색</label>
           <input type="text" id="att-search-name" class="input" oninput="renderAttendanceView()" placeholder="이름 입력..." />
         </div>
+      </div>
+    </div>
+
+    <!-- 내 반 바로 열기 (교사별 담당 반 · 이 기기 기억) -->
+    <div id="att-mybar" class="mybar">
+      <div class="mybar-seal">👩‍🏫</div>
+      <div class="mybar-txt">
+        <div class="mybar-line">
+          <strong id="mybar-title">내 반 바로 열기</strong>
+          <span id="mybar-badge" class="badge b-count">한 번만 고르면 기억</span>
+        </div>
+        <p id="mybar-sub">내 이름을 고르면 담당 반 학생만 열립니다.</p>
+      </div>
+      <div class="mybar-acts">
+        <select id="my-teacher-select" class="select select-slim" onchange="onMyTeacherPicked(this.value)" aria-label="내 이름(담당 선생님) 고르기"></select>
+        <button type="button" id="mybar-open-btn" class="btn btn-sm btn-green hidden" onclick="openMyClass()">내 반 열기</button>
+        <button type="button" id="mybar-all-btn" class="btn btn-sm btn-outline hidden" onclick="showAllClasses()">전체 반 보기</button>
+        <button type="button" id="mybar-forget-btn" class="btn btn-sm btn-outline hidden" onclick="forgetMyTeacher()">기억 지우기</button>
       </div>
     </div>
 
@@ -2323,7 +2372,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-15 17:50</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 08:10</p>
       </div>
 
     </div>
@@ -3198,6 +3247,49 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
       <button type="button" class="btn btn-outline" onclick="closeShareTextModal()">닫기</button>
       <button type="button" class="btn btn-outline" id="share-text-select-btn" onclick="selectShareTextAll()">전체 선택</button>
       <button type="button" class="btn btn-brass" id="share-text-copy-btn" onclick="copyShareTextAgain()">📋 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 📤 주일 보고 복사 (미리보기 · 고쳐서 다시 복사) ===== -->
+<div id="sunday-report-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="sunday-report-title">📤 주일 보고 복사</h3>
+        <p id="sunday-report-heading">카톡방에 그대로 붙여넣을 주일 보고 글입니다. 필요하면 고쳐서 다시 복사하세요.</p>
+      </div>
+      <button class="modal-close" onclick="closeSundayReport()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="share-text-guide">① <b>💛 카톡으로 보내기</b> 를 누르거나 ② 글을 고친 뒤 <b>📋 복사</b> → 카톡방에서 <b>붙여넣기</b> 하세요.</div>
+      <textarea id="sunday-report-area" rows="16" aria-label="주일 보고 글 (고쳐서 복사할 수 있습니다)"></textarea>
+      <div class="share-tip" id="sunday-report-note">휴대폰에서는 글이 이미 선택되어 있습니다. 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 해도 됩니다.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeSundayReport()">닫기</button>
+      <button type="button" class="btn btn-outline" onclick="resetSundayReportText()">처음대로</button>
+      <button type="button" class="btn btn-kakao" onclick="shareSundayReportKakao()">💛 카톡으로 보내기</button>
+      <button type="button" class="btn btn-brass" onclick="copySundayReportAgain()">📋 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ⏪ 지난주 출석 불러오기 ===== -->
+<div id="lastweek-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="lastweek-title">⏪ 지난주 출석 불러오기</h3>
+        <p>지난주에 체크한 학생 출석 상태만 가져옵니다. 헌금·전도·메모는 그대로 둡니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeLastWeekModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="lastweek-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeLastWeekModal()">취소</button>
+      <button type="button" class="btn btn-green" onclick="applyLastWeekAttendance('fill')">빈 칸만 채우기</button>
+      <button type="button" class="btn btn-brass" onclick="applyLastWeekAttendance('overwrite')">지난주대로 덮어쓰기</button>
     </div>
   </div>
 </div>
@@ -5062,6 +5154,7 @@ function renderAttendanceView() {
   updateAttendanceClassBanner();
   renderNewFamilyPanel();
   renderAttendanceClassSummary(dateStr);
+  renderMyBar();
 
   const dayRecords = appState.attendance[dateStr] || {};
   const f = readAttendanceFilters();
@@ -8838,18 +8931,40 @@ function readTeacherRoleSelection() {
 function populateTeacherClassSelect(selectedId) {
   const sel = document.getElementById('edit-teacher-class');
   if (!sel) return;
-  let html = '<option value="">반 미지정 (전체)</option>';
+  sel.innerHTML = teacherClassOptionsHtml(selectedId);
+  sel.value = (selectedId && getClassById(selectedId)) ? selectedId : '';
+}
+
+/* 담당 반 선택 목록 — 교사 등록 창과 한눈에 보기 창이 같은 목록을 쓴다 */
+function teacherClassOptionsHtml(selectedId) {
+  const sel = (selectedId && getClassById(selectedId)) ? String(selectedId) : '';
+  let html = '<option value=""' + (sel ? '' : ' selected') + '>반 미지정 (전체)</option>';
   GRADE_ORDER.forEach(function (g) {
     const list = appState.classes.filter(function (c) { return c.grade === g; });
     if (!list.length) return;
     html += '<optgroup label="' + g + '">';
     list.forEach(function (c) {
-      html += '<option value="' + c.id + '">' + escapeHtml(classShortLabel(c)) + (c.teacher ? ' · ' + escapeHtml(c.teacher) : '') + '</option>';
+      html += '<option value="' + c.id + '"' + (sel === String(c.id) ? ' selected' : '') + '>' +
+        escapeHtml(classShortLabel(c)) + (c.teacher ? ' · ' + escapeHtml(c.teacher) : '') + '</option>';
     });
     html += '</optgroup>';
   });
-  sel.innerHTML = html;
-  sel.value = (selectedId && getClassById(selectedId)) ? selectedId : '';
+  return html;
+}
+
+/* 한눈에 보기 창에서 담당 반을 고르면 그 자리에서 저장한다 */
+function saveTeacherClassFromDetail(classId) {
+  const t = getTeacherById(currentTeacherDetailId);
+  if (!t) return;
+  const id = String(classId || '');
+  t.classId = (id && getClassById(id)) ? id : '';
+  saveState();
+  const badgeEl = document.getElementById('tch-detail-badge');
+  if (badgeEl) badgeEl.textContent = (teacherRolesLabel(t) || '교사') + ' · ' + teacherClassLabel(t);
+  renderTeacherDetailBody(t);
+  renderTeachersView();
+  refreshMyClassUI();
+  showToast((t.name || '선생님') + ' 담당 반을 ' + (t.classId ? teacherClassLabel(t) : '반 미지정') + '으로 저장했습니다.');
 }
 
 function openNewTeacherModal() {
@@ -8947,6 +9062,7 @@ function saveTeacherForm(e) {
   teacherDetailReturnId = '';
   closeTeacherModal();
   renderTeachersView();
+  refreshMyClassUI();
   if (returnDetailId && getTeacherById(returnDetailId)) openTeacherDetailModal(returnDetailId);
 }
 
@@ -8973,6 +9089,7 @@ function deleteTeacherRecord(teacherId) {
       saveState();
       closeTeacherModal();
       renderTeachersView();
+      refreshMyClassUI();
       showToast((t.name || '선생님') + ' 선생님을 명부에서 지웠습니다.');
     });
 }
@@ -10324,7 +10441,12 @@ function renderTeacherDetailBody(t) {
       '<div class="mh-head"><h4>👤 선생님 정보</h4><span class="mh-sub">' + escapeHtml(t.name) + ' 선생님</span></div>' +
       '<div class="tch-detail-grid">' +
         '<div><span>역할</span><div>' + (rolesHtml || '<span class="contact-missing">역할 미등록</span>') + '</div></div>' +
-        '<div><span>담당 반</span><div>' + escapeHtml(teacherClassLabel(t)) + '</div></div>' +
+        '<div class="tch-cls-pick"><span>담당 반</span><div>' +
+          '<select class="select" aria-label="담당 반 지정 (고르면 바로 저장)" onchange="saveTeacherClassFromDetail(this.value)">' +
+            teacherClassOptionsHtml(t.classId) + '</select>' +
+          '<small class="muted" style="display:block;margin-top:4px;font-size:10.5px;font-weight:600">고르면 바로 저장됩니다 · 지금: ' +
+            escapeHtml(teacherClassLabel(t)) + '</small>' +
+        '</div></div>' +
         '<div><span>연락처</span><div>' + (info.digits
           ? escapeHtml(info.display) + (info.note ? ' <small>(' + escapeHtml(info.note) + ')</small>' : '')
           : '<span class="contact-missing">연락처 미등록</span>') + '</div></div>' +
@@ -10671,6 +10793,527 @@ function shareBackupFile() {
 function shareBackupFromGuide() {
   closeShareGuideModal();
   shareBackupFile();
+}
+
+/* ==========================================================================
+   👩‍🏫 내 반 바로 열기 (교사별 담당 반 · 이 기기 기억)
+   교사 16명에게 담당 반(classId)을 정해 두면, 선생님이 자기 이름을 한 번만 골라도
+   다음부터는 이 기기에서 그 반 학생만 열린다. 고른 이름은 이 기기에 적어 둔다.
+   ========================================================================== */
+const MY_TEACHER_KEY = 'bethel_my_teacher_id';
+const MY_TEACHER_DEVICE_KEY = 'bethel_my_teacher_device';
+let myTeacherId = '';
+
+/* 이 기기를 알아보는 짧은 표식.
+   피클 미니앱은 localStorage 를 함께 쓰기 때문에, 다른 폰에서 고른 이름이
+   이 폰의 '내 반'으로 열리지 않도록 기기 표식이 다르면 기억을 쓰지 않는다.
+   (내려받은 HTML·웹 주소판은 폰마다 저장값이 따로라 그대로 이 폰의 기억이 된다) */
+function myDeviceTag() {
+  try {
+    const s = [(navigator.userAgent || ''), String(screen.width || 0), String(screen.height || 0),
+      String(window.devicePixelRatio || 1), (navigator.language || '')].join('|');
+    let hash = 0;
+    for (let i = 0; i < s.length; i++) hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0;
+    return 'd' + Math.abs(hash).toString(36);
+  } catch (e) { return ''; }
+}
+
+/* 이 기기에 기억된 내 이름 — 없거나, 이 기기 것이 아니거나, 명부에서 지워졌으면 빈 값 */
+function readMyTeacherId() {
+  let id = '';
+  try { id = localStorage.getItem(MY_TEACHER_KEY) || ''; } catch (e) { return ''; }
+  if (!id) return '';
+  let tag = '';
+  try { tag = localStorage.getItem(MY_TEACHER_DEVICE_KEY) || ''; } catch (e) { tag = ''; }
+  if (tag && tag !== myDeviceTag()) return '';
+  if (!getTeacherById(id)) return '';
+  return id;
+}
+
+function writeMyTeacherId(id) {
+  try {
+    if (id) {
+      localStorage.setItem(MY_TEACHER_KEY, id);
+      localStorage.setItem(MY_TEACHER_DEVICE_KEY, myDeviceTag());
+    } else {
+      localStorage.removeItem(MY_TEACHER_KEY);
+      localStorage.removeItem(MY_TEACHER_DEVICE_KEY);
+    }
+  } catch (e) { /* 기억을 못 적어도 이번 화면은 그대로 쓴다 */ }
+}
+
+function myTeacher() { return myTeacherId ? getTeacherById(myTeacherId) : null; }
+
+function myTeacherClassOf(t) {
+  const who = t || myTeacher();
+  if (!who || !who.classId) return null;
+  return getClassById(who.classId) || null;
+}
+
+function populateMyTeacherSelect() {
+  const sel = document.getElementById('my-teacher-select');
+  if (!sel) return;
+  let html = '<option value="ALL">전체 반 보기</option>';
+  const list = sortedTeachers();
+  if (list.length) {
+    html += '<optgroup label="내 이름 고르기 (담당 반 기억)">';
+    list.forEach(function (t) {
+      html += '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) +
+        ' · ' + escapeHtml(teacherClassLabel(t)) + '</option>';
+    });
+    html += '</optgroup>';
+  }
+  sel.innerHTML = html;
+  const want = (myTeacherId && getTeacherById(myTeacherId)) ? myTeacherId : 'ALL';
+  sel.value = want;
+}
+
+/* 머리 표시줄 — 지금 누가 '내 반'인지, 지금 그 반을 보고 있는지 */
+function renderMyBar() {
+  const bar = document.getElementById('att-mybar');
+  if (!bar) return;
+  const t = myTeacher();
+  const cls = myTeacherClassOf(t);
+  const teamSel = document.getElementById('att-filter-team');
+  const active = !!(cls && teamSel && teamSel.value === cls.id);
+  const sel = document.getElementById('my-teacher-select');
+  if (sel) {
+    const want = (myTeacherId && getTeacherById(myTeacherId)) ? myTeacherId : 'ALL';
+    if (String(sel.value) !== String(want)) sel.value = want;
+  }
+  const titleEl = document.getElementById('mybar-title');
+  const badgeEl = document.getElementById('mybar-badge');
+  const subEl = document.getElementById('mybar-sub');
+  const openBtn = document.getElementById('mybar-open-btn');
+  const allBtn = document.getElementById('mybar-all-btn');
+  const forgetBtn = document.getElementById('mybar-forget-btn');
+  bar.classList.toggle('mybar-on', active);
+
+  if (!t) {
+    if (titleEl) titleEl.textContent = '내 반 바로 열기';
+    if (badgeEl) { badgeEl.className = 'badge b-count'; badgeEl.textContent = '한 번만 고르면 기억'; }
+    if (subEl) subEl.textContent = '내 이름을 고르면 담당 반 학생만 열립니다.';
+  } else if (!cls) {
+    if (titleEl) titleEl.textContent = t.name + ' 선생님';
+    if (badgeEl) { badgeEl.className = 'badge b-warn'; badgeEl.textContent = '반 미지정'; }
+    if (subEl) subEl.textContent = '담당 반이 없습니다. [교사 관리]에서 먼저 정해 주세요.';
+  } else {
+    const label = classDisplayLabel(cls.grade, classShortLabel(cls));
+    if (titleEl) titleEl.textContent = t.name + ' 선생님';
+    if (badgeEl) { badgeEl.className = 'badge b-teacher'; badgeEl.textContent = label + ' 담당'; }
+    if (subEl) {
+      subEl.textContent = active
+        ? '내 반(' + label + ') ' + studentsInClass(cls.id).length + '명만 보고 있습니다.'
+        : '내 반(' + label + ')을 열려면 [내 반 열기]를 누르세요.';
+    }
+  }
+  if (openBtn) openBtn.classList.toggle('hidden', !(cls && !active));
+  if (allBtn) allBtn.classList.toggle('hidden', !active);
+  if (forgetBtn) forgetBtn.classList.toggle('hidden', !t);
+}
+
+/* 담당 반 필터만 그 반으로 맞춘다 */
+function applyClassFilter(cls) {
+  const teamSel = document.getElementById('att-filter-team');
+  const gradeSel = document.getElementById('att-filter-grade');
+  if (!cls) {
+    if (gradeSel) gradeSel.value = 'ALL';
+    populateTeamFilterSelect('att');
+    if (teamSel) teamSel.value = 'ALL';
+    return;
+  }
+  if (gradeSel) gradeSel.value = cls.grade;
+  populateTeamFilterSelect('att');
+  if (teamSel) teamSel.value = cls.id;
+}
+
+function openMyClass() {
+  const t = myTeacher();
+  if (!t) { showToast('먼저 내 이름을 골라 주세요.', 'warning'); return; }
+  const cls = myTeacherClassOf(t);
+  if (!cls) {
+    showToast(t.name + ' 선생님은 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
+    return;
+  }
+  applyClassFilter(cls);
+  renderAttendanceView();
+  showToast(classDisplayLabel(cls.grade, classShortLabel(cls)) + ' ' + studentsInClass(cls.id).length + '명만 보입니다.');
+}
+
+function showAllClasses() {
+  applyClassFilter(null);
+  renderAttendanceView();
+  showToast(myTeacher() ? '전체 반을 봅니다. 내 반 기억은 그대로 두었습니다.' : '전체 반을 봅니다.');
+}
+
+/* 이름을 고르면 그 자리에서 담당 반을 열고 이 기기에 기억한다 */
+function onMyTeacherPicked(value) {
+  const v = String(value == null ? '' : value);
+  if (!v || v === 'ALL') {
+    forgetMyTeacher();
+    return;
+  }
+  const t = getTeacherById(v);
+  if (!t) { showToast('선생님을 찾지 못했습니다.', 'error'); populateMyTeacherSelect(); renderMyBar(); return; }
+  myTeacherId = t.id;
+  writeMyTeacherId(t.id);
+  populateMyTeacherSelect();
+  const cls = myTeacherClassOf(t);
+  if (!cls) {
+    renderMyBar();
+    showToast(t.name + ' 선생님은 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
+    return;
+  }
+  openMyClass();
+  renderMyBar();
+}
+
+function forgetMyTeacher() {
+  myTeacherId = '';
+  writeMyTeacherId('');
+  populateMyTeacherSelect();
+  applyClassFilter(null);
+  renderAttendanceView();
+  renderMyBar();
+  showToast('이 기기에 기억한 내 반을 지웠습니다. 이제 전체 반을 봅니다.');
+}
+
+/* 앱을 열 때 — 기억한 내 반이 있으면 그 반으로 바로 연다 */
+function initMyClass() {
+  myTeacherId = readMyTeacherId();
+  populateMyTeacherSelect();
+  const cls = myTeacherClassOf(myTeacher());
+  if (cls) applyClassFilter(cls);
+  renderMyBar();
+}
+
+/* 담당 반·교사 명부가 바뀌면 머리 표시줄과 이름 목록도 함께 새로 그린다 */
+function refreshMyClassUI() {
+  if (myTeacherId && !getTeacherById(myTeacherId)) myTeacherId = readMyTeacherId();
+  populateMyTeacherSelect();
+  renderMyBar();
+}
+
+/* ==========================================================================
+   📤 주일 보고 복사 — 카톡방에 그대로 붙여넣는 주일 보고 글
+   반 필터와 상관없이 고등부 전체 기준으로 만든다.
+   ========================================================================== */
+let sundayReportBaseline = '';
+
+function sundayReportClassLine(cls, day) {
+  const c = attendanceClassCounts(cls, day);
+  if (!c.total) return '';
+  return '· ' + classDisplayLabel(cls.grade, classShortLabel(cls)) + ' ' + c.attended + '/' + c.total;
+}
+
+function buildSundayReportText(dateStr) {
+  const day = sundayRefOf(dateStr || currentAttendanceSunday());
+  const students = appState.students || [];
+  const records = (appState.attendance && appState.attendance[day]) || {};
+  let present = 0, late = 0, worship = 0, absent = 0, unchecked = 0;
+  students.forEach(function (stu) {
+    const st = (records[stu.id] && records[stu.id].status) || '';
+    if (st === '출석') present++;
+    else if (st === '지각') late++;
+    else if (st === '본당예배') worship++;
+    else if (st === '결석') absent++;
+    else unchecked++;   /* 예전 '온라인/사유' 저장값도 미체크로 본다 */
+  });
+  const total = students.length;
+  const attended = present + late + worship;
+  const rate = total ? (attended * 100 / total).toFixed(1) : '0.0';
+
+  const lines = [];
+  lines.push(day + ' (' + getKoreanDayLabel(day) + ') 벧엘교회 고등부 주일 보고');
+  lines.push('');
+  lines.push('■ 학생 출석');
+  let head = '재적 ' + total + '명 / 출석 ' + attended + '명';
+  if (late || worship) head += ' (지각 ' + late + ' · 본당 ' + worship + ')';
+  head += ' / 결석 ' + absent + '명';
+  if (unchecked) head += ' / 미체크 ' + unchecked + '명';
+  lines.push(head);
+  lines.push('출석률 ' + rate + '%');
+
+  const classLines = (appState.classes || []).map(function (cls) {
+    return sundayReportClassLine(cls, day);
+  }).filter(Boolean);
+  const orphans = students.filter(function (s) { return !classIdOf(s); });
+  if (orphans.length) {
+    let op = 0;
+    orphans.forEach(function (s) {
+      const st = (records[s.id] && records[s.id].status) || '';
+      if (st === '출석' || st === '지각' || st === '본당예배') op++;
+    });
+    classLines.push('· 반 미배정 ' + op + '/' + orphans.length);
+  }
+  if (classLines.length) {
+    lines.push('');
+    lines.push('■ 반별 출석 (출석/재적)');
+    lines.push(classLines.join('\n'));
+  }
+
+  /* 헌금 — 금액 없이 명단만 */
+  const dayOffers = offeringsOnDate(day);
+  if (dayOffers.length) {
+    const offerLines = [];
+    OFFERING_TYPES.forEach(function (type) {
+      const names = offeringNamesOf(dayOffers.filter(function (o) { return o.type === type; }));
+      if (names.length) offerLines.push('· ' + type + ': ' + names.join(', '));
+    });
+    if (offerLines.length) {
+      lines.push('');
+      lines.push('■ 헌금 (' + offeringPersonCount(dayOffers) + '명)');
+      lines.push(offerLines.join('\n'));
+    }
+  }
+
+  /* 전도 */
+  const evangSeen = {};
+  const evangList = [];
+  evangelismOn(day).forEach(function (e) {
+    const key = e.studentId ? 'id:' + e.studentId : 'name:' + String(e.name || '');
+    if (!key || evangSeen[key]) return;
+    evangSeen[key] = true;
+    const stu = e.studentId ? (students.find(function (s) { return s.id === e.studentId; }) || null) : null;
+    evangList.push({ name: stu ? stu.name : (e.name || '이름 미등록'), cls: stu ? studentClassLabel(stu) : '' });
+  });
+  if (evangList.length) {
+    lines.push('');
+    lines.push('■ 전도 ' + evangList.length + '명');
+    evangList.forEach(function (it) {
+      lines.push('· ' + it.name + (it.cls ? ' (' + it.cls + ')' : ''));
+    });
+  }
+
+  /* 교사 출석 */
+  const teachers = appState.teachers || [];
+  if (teachers.length) {
+    const tRecs = (appState.teacherAttendance && appState.teacherAttendance[day]) || {};
+    let tPresent = 0, tLate = 0, tWorship = 0, tAbsent = 0, tVac = 0, tUnch = 0;
+    teachers.forEach(function (t) {
+      const st = (tRecs[t.id] && tRecs[t.id].status) || '';
+      if (st === '출석') tPresent++;
+      else if (st === '지각') tLate++;
+      else if (st === '본당예배') tWorship++;
+      else if (st === '결석') tAbsent++;
+      else if (st === '휴가') tVac++;
+      else if (teacherVacationAt(t, day)) tVac++;
+      else tUnch++;
+    });
+    let line = '출석 ' + tPresent + ' / 본당 ' + tWorship + ' / 휴가 ' + tVac + ' / 결석 ' + tAbsent;
+    if (tLate) line += ' / 지각 ' + tLate;
+    if (tUnch) line += ' / 미체크 ' + tUnch;
+    line += ' · 총 ' + teachers.length + '명';
+    lines.push('');
+    lines.push('■ 교사 출석');
+    lines.push(line);
+  }
+
+  /* 3주 이상 연속 결석 */
+  const risky = absenceStudents(students, day);
+  if (risky.length) {
+    lines.push('');
+    lines.push('■ 3주 이상 연속 결석 ' + risky.length + '명');
+    risky.forEach(function (it) {
+      lines.push('· ' + it.student.name + ' (' + studentClassLabel(it.student) + ') ' + it.weeks + '주');
+    });
+  }
+  return lines.join('\n');
+}
+
+/* 복사 — 누른 순간 바로 되는 옛 방식(execCommand)을 먼저 쓰고,
+   클립보드 API(navigator.clipboard)도 함께 시도한다. */
+function copySundayReportText(text) {
+  const body = String(text == null ? '' : text);
+  let ok = false;
+  try { ok = copyTextViaTextarea(body); } catch (e) { ok = false; }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(body).catch(function () { /* 막힌 화면 — 위 방식이 처리한다 */ });
+    }
+  } catch (e) { /* 무시 */ }
+  return ok;
+}
+
+function setSundayReportNote(copied) {
+  const note = document.getElementById('sunday-report-note');
+  if (!note) return;
+  note.innerHTML = copied
+    ? '✅ 글이 복사되었습니다. 카톡방 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요. 글을 고쳤으면 <b>[📋 복사]</b>를 다시 누르세요.'
+    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 한 뒤 카톡방에서 <b>[붙여넣기]</b> 하세요.';
+}
+
+function openSundayReport() {
+  const day = currentAttendanceSunday();
+  sundayReportBaseline = buildSundayReportText(day);
+  const titleEl = document.getElementById('sunday-report-title');
+  if (titleEl) titleEl.textContent = '📤 주일 보고 복사 · ' + day + '(' + getKoreanDayLabel(day) + ')';
+  const area = document.getElementById('sunday-report-area');
+  if (area) area.value = sundayReportBaseline;
+  const ok = copySundayReportText(sundayReportBaseline);
+  setSundayReportNote(ok);
+  openModal('sunday-report-modal');
+  showToast(ok ? '주일 보고 글을 복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.'
+    : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
+  if (!ok) setTimeout(function () { selectSundayReportAll(); }, 90);
+  return sundayReportBaseline;
+}
+
+function closeSundayReport() { closeModal('sunday-report-modal'); }
+
+function selectSundayReportAll() {
+  const area = document.getElementById('sunday-report-area');
+  if (!area) return;
+  try { area.focus(); area.select(); area.setSelectionRange(0, area.value.length); } catch (e) { /* 무시 */ }
+}
+
+function copySundayReportAgain() {
+  const area = document.getElementById('sunday-report-area');
+  const text = area ? area.value : sundayReportBaseline;
+  if (!String(text || '').trim()) { showToast('복사할 내용이 없습니다.', 'warning'); return; }
+  const ok = copySundayReportText(text);
+  setSundayReportNote(ok);
+  showToast(ok ? '복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.'
+    : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
+  if (!ok) selectSundayReportAll();
+}
+
+function resetSundayReportText() {
+  const area = document.getElementById('sunday-report-area');
+  sundayReportBaseline = buildSundayReportText(currentAttendanceSunday());
+  if (area) area.value = sundayReportBaseline;
+  showToast('주일 보고 글을 처음 내용으로 되돌렸습니다.');
+}
+
+function shareSundayReportKakao() {
+  const area = document.getElementById('sunday-report-area');
+  const text = String((area ? area.value : sundayReportBaseline) || '');
+  if (!text.trim()) { showToast('보낼 내용이 없습니다.', 'warning'); return; }
+  try {
+    if (typeof navigator.share === 'function') {
+      navigator.share({ title: '벧엘교회 고등부 주일 보고', text: text }).catch(function () { /* 스스로 닫음 */ });
+      return;
+    }
+  } catch (e) { /* 공유창을 못 쓰는 화면 — 아래에서 복사 */ }
+  const ok = copySundayReportText(text);
+  setSundayReportNote(ok);
+  showToast(ok ? '복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.'
+    : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
+}
+
+/* ==========================================================================
+   ⏪ 지난주 출석 불러오기
+   이 주일보다 앞선 날짜 중 출석 기록이 있는 가장 최근 주일을 찾아,
+   지금 고른 반(또는 전체) 학생의 출석 상태만 가져온다. 헌금·전도·메모는 건드리지 않는다.
+   ========================================================================== */
+let lastWeekPlan = null;
+
+function lastRecordedDayBefore(day) {
+  const map = appState.attendance || {};
+  const keys = Object.keys(map).filter(function (k) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(k))) return false;
+    if (String(k) >= String(day)) return false;
+    const recs = map[k] || {};
+    return Object.keys(recs).some(function (id) { return recs[id] && recs[id].status; });
+  }).sort();
+  return keys.length ? keys[keys.length - 1] : '';
+}
+
+/* 지금 화면의 반 필터에 맞는 학생들 — 반을 골랐으면 그 반만, 전체면 전부 */
+function lastWeekTargetPool() {
+  const f = readAttendanceFilters();
+  if (f.team && f.team !== 'ALL') {
+    const cls = getClassById(f.team);
+    if (cls) {
+      return { ids: studentsInClass(cls.id).map(function (s) { return s.id; }),
+        scope: classDisplayLabel(cls.grade, classShortLabel(cls)) };
+    }
+  }
+  return { ids: (appState.students || []).map(function (s) { return s.id; }), scope: '전체 반' };
+}
+
+function closeLastWeekModal() { closeModal('lastweek-modal'); }
+
+function openLastWeekModal() {
+  const targetDay = currentAttendanceSunday();
+  const srcDay = lastRecordedDayBefore(targetDay);
+  const body = document.getElementById('lastweek-body');
+  if (!srcDay) {
+    lastWeekPlan = null;
+    showToast(targetDay + ' 보다 앞선 출석 기록이 아직 없습니다. 지난주에 출석을 먼저 체크해 주세요.', 'warning');
+    return;
+  }
+  const target = lastWeekTargetPool();
+  const src = (appState.attendance && appState.attendance[srcDay]) || {};
+  const dst = (appState.attendance && appState.attendance[targetDay]) || {};
+  let withRec = 0, emptyCur = 0, filledCur = 0, p = 0, l = 0, a = 0, w = 0, etc = 0;
+  target.ids.forEach(function (id) {
+    const st = (src[id] && src[id].status) || '';
+    if (st) {
+      withRec++;
+      if (st === '출석') p++;
+      else if (st === '지각') l++;
+      else if (st === '결석') a++;
+      else if (st === '본당예배') w++;
+      else etc++;
+    }
+    if (dst[id] && dst[id].status) filledCur++; else emptyCur++;
+  });
+  if (!withRec) {
+    lastWeekPlan = null;
+    showToast(srcDay + ' 기록에 체크된 학생이 없습니다. 지난주 출석을 먼저 체크해 주세요.', 'warning');
+    return;
+  }
+  lastWeekPlan = { srcDay: srcDay, targetDay: targetDay, ids: target.ids.slice(), scope: target.scope };
+  if (body) {
+    const sub = [];
+    if (p) sub.push('출석 ' + p);
+    if (l) sub.push('지각 ' + l);
+    if (w) sub.push('본당 ' + w);
+    if (a) sub.push('결석 ' + a);
+    if (etc) sub.push('기타 ' + etc);
+    body.innerHTML =
+      '<div class="lw-when"><b>' + srcDay + '(' + getKoreanDayLabel(srcDay) + ')</b> 지난주 출석을 ' +
+        '이 주일 <b>' + targetDay + '(' + getKoreanDayLabel(targetDay) + ')</b> 로 불러옵니다.</div>' +
+      '<div class="lw-grid">' +
+        '<div class="lw-box"><span>불러올 범위</span><b>' + escapeHtml(target.scope) + ' · ' + target.ids.length + '명</b>' +
+          '<small>지금 화면의 반 선택을 따릅니다.</small></div>' +
+        '<div class="lw-box"><span>지난주 기록</span><b>' + withRec + '명</b><small>' + escapeHtml(sub.join(' · ')) + '</small></div>' +
+        '<div class="lw-box"><span>이 주일 현재</span><b>' + filledCur + '명 체크됨</b><small>빈 칸 ' + emptyCur + '명</small></div>' +
+      '</div>' +
+      '<div class="hint-box"><span class="k">안내</span><span>학생 출석 상태만 가져옵니다. 헌금·전도 기록과 사유 메모는 그대로 둡니다. ' +
+        '<b>빈 칸만 채우기</b>는 이미 체크한 학생을 건드리지 않습니다.</span></div>';
+  }
+  openModal('lastweek-modal');
+}
+
+function applyLastWeekAttendance(mode) {
+  const plan = lastWeekPlan;
+  if (!plan) { showToast('불러올 지난주 기록을 찾지 못했습니다.', 'warning'); return; }
+  const src = (appState.attendance && appState.attendance[plan.srcDay]) || {};
+  if (!appState.attendance) appState.attendance = {};
+  if (!appState.attendance[plan.targetDay]) appState.attendance[plan.targetDay] = {};
+  const dst = appState.attendance[plan.targetDay];
+  let changed = 0, kept = 0;
+  plan.ids.forEach(function (id) {
+    const st = (src[id] && src[id].status) || '';
+    if (!st) return;                                  /* 지난주에 기록이 없는 학생은 건드리지 않는다 */
+    const prev = dst[id] || { status: '', note: '' };
+    if (mode === 'fill' && prev.status) { kept++; return; }
+    if (prev.status === st) return;
+    dst[id] = { status: st, note: prev.note || '' };   /* 출석 상태만 — 메모는 그대로 */
+    changed++;
+  });
+  closeModal('lastweek-modal');
+  lastWeekPlan = null;
+  saveState();
+  renderAttendanceView();
+  updateGlobalBriefingBar();
+  const msg = changed
+    ? plan.targetDay + ' 주일 ' + changed + '명 출석을 ' + plan.srcDay + ' 기록에서 가져왔습니다.' +
+      (kept ? ' (이미 체크된 ' + kept + '명은 그대로)' : '')
+    : '바뀐 출석이 없습니다.';
+  showToast(msg, changed ? undefined : 'warning');
 }
 
 /* --------------------------- 백업 · 엑셀 --------------------------- */
@@ -11440,7 +12083,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-15 17:50';
+const APP_BUILD = '2026-12-16 08:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -12585,6 +13228,7 @@ function boot() {
   populateTeacherClassFilter();
   updateGlobalBadges();
   updateGlobalBriefingBar();
+  initMyClass();          /* 기억해 둔 내 반이 있으면 그 반으로 바로 연다 */
   renderAttendanceView();
   renderTeachersView();
   renderBirthdayPanels();
