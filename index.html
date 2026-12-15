@@ -3138,6 +3138,8 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
 'use strict';
 
 const STORAGE_KEY = 'attendance_pastoral_app_v5_sunday';
+/* 지운 행사 기록은 따로 한 칸 더 적어 둔다 — 저장값 전체가 예전 모사본으로 되돌아가도 지운 것이 살아나지 않게 */
+const DELETED_EVENTS_KEY = 'attendance_deleted_events_v1';
 const LEGACY_KEYS = ['attendance_pastoral_app_v4_sunday', 'attendance_pastoral_app_v3', 'attendance_pastoral_app_v2'];
 const GRADE_ORDER = ['3학년', '2학년', '1학년', '새가족반'];
 /* 새가족반 : 4주 등반 후 학년별 반(3학년·2학년·1학년)으로 이동 */
@@ -3779,7 +3781,7 @@ function loadState() {
     try {
       const parsed = migrateLegacyNaming(JSON.parse(saved));
       if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
-        const deletedEvents = normalizeDeletedEvents(parsed.deletedEvents);
+        const deletedEvents = mergeDeletedEvents(normalizeDeletedEvents(parsed.deletedEvents), readDeletedEventsKey());
         appState = {
           classes: normalizeClasses(parsed.classes),
           students: normalizeStudents(parsed.students),
@@ -3802,12 +3804,13 @@ function loadState() {
       }
     } catch (e) { /* 저장값이 깨졌으면 기본값으로 시작 */ }
   }
+  const freshDeleted = readDeletedEventsKey();
   appState = {
     classes: createInitialClasses(),
     students: createInitialStudents(),
     attendance: {},
     visitations: [],
-    events: createInitialEvents(),
+    events: filterByTombstones(createInitialEvents(), freshDeleted),
     announcements: createInitialAnnouncements(),
     teachers: [],
     teacherAttendance: {},
@@ -3815,7 +3818,7 @@ function loadState() {
     offerings: [],
     evangelism: [],
     bulletins: [],
-    deletedEvents: [],
+    deletedEvents: freshDeleted,
     lastTeacherName: ''
   };
   saveState();
@@ -3832,6 +3835,7 @@ function saveState() {
   }
   updateGlobalBadges();
   updateGlobalBriefingBar();
+  flushDeletedEventsKey();
   return true;
 }
 
@@ -5977,6 +5981,32 @@ function filterByTombstones(list, tombstones) {
 
 function filterTombstonedEvents(events) {
   return filterByTombstones(events, appState.deletedEvents);
+}
+
+/* 행사 하나를 삭제한 것으로 한 번 더 적어 두는 층 (이 기기의 다른 칸) */
+function readDeletedEventsKey() {
+  let raw = null;
+  try { raw = localStorage.getItem(DELETED_EVENTS_KEY); } catch (e) { raw = null; }
+  if (!raw) return [];
+  try { return normalizeDeletedEvents(JSON.parse(raw)); } catch (e) { return []; }
+}
+
+function flushDeletedEventsKey() {
+  try { localStorage.setItem(DELETED_EVENTS_KEY, JSON.stringify(appState.deletedEvents || [])); } catch (e) { /* 무시 */ }
+}
+
+/* 두 군데 적힌 지운 기록을 하나로 합진다(같은 행사·일정은 하나만) */
+function mergeDeletedEvents(a, b) {
+  const out = [];
+  const seen = {};
+  (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach(function (t) {
+    if (!t) return;
+    const key = t.id || (String(t.meetingId) + '|' + String(t.scheduleId));
+    if (!key || seen[key]) return;
+    seen[key] = true;
+    out.push(t);
+  });
+  return out.slice(-200);
 }
 
 /* 행사 하나를 지운 것으로 표시하고, 그 행사를 만든 회의록 일정의 연결을 끊는다 */
@@ -10633,7 +10663,7 @@ function importFullJSON(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed || !Array.isArray(parsed.students)) throw new Error('형식 오류');
-      const deletedEvents = normalizeDeletedEvents(parsed.deletedEvents);
+      const deletedEvents = mergeDeletedEvents(normalizeDeletedEvents(parsed.deletedEvents), readDeletedEventsKey());
       appState = {
         classes: normalizeClasses(parsed.classes),
         students: normalizeStudents(parsed.students),
@@ -11570,6 +11600,7 @@ function openResetConfirmModal() {
   openConfirmModal('전체 초기화', '반 설정, 출결, 신상카드, 교사 명단·교사 출석, 심방, 행사, 공지, 교사회의록이 모두 지워지고 처음 상태(9개 반 · 88명)로 돌아갑니다. 계속할까요?', function () {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem(DELETED_EVENTS_KEY); } catch (e) { /* 무시 */ }
       LEGACY_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     } catch (e) { /* 무시 */ }
     loadState();
