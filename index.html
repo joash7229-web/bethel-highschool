@@ -355,6 +355,8 @@ button{font-family:inherit}
 .stat.excused b,.stat.excused .stat-label{color:var(--sky)}
 .stat.worship{background:var(--t-worship);border-color:rgba(63,77,134,.22)}
 .stat.worship b,.stat.worship .stat-label{color:var(--worship)}
+.stat.vacation{background:var(--t-violet);border-color:rgba(91,74,134,.22)}
+.stat.vacation b,.stat.vacation .stat-label{color:var(--violet)}
 .stat.rate{grid-column:span 2;background:var(--head-bg);border-color:var(--head-bg);color:var(--head-fg)}
 .stat.rate .stat-label{color:var(--head-muted)}
 .stat.rate b{color:var(--head-fg)}
@@ -407,6 +409,9 @@ button{font-family:inherit}
 .st-btn.absent.on{background:var(--red);border-color:var(--red);color:#fff}
 .st-btn.excused.on{background:var(--sky);border-color:var(--sky);color:#fff}
 .st-btn.worship.on{background:var(--worship);border-color:var(--worship);color:#fff}
+.st-btn.vacation.on{background:var(--violet);border-color:var(--violet);color:#fff}
+/* 등록된 휴가 기간에 걸린 주일인데 아직 체크가 없을 때 — 한 번 누르면 휴가로 기록되는 자리 */
+.st-btn.vacation.suggest{border-style:dashed;border-color:var(--violet);color:var(--violet);background:var(--t-violet)}
 /* 출석 상태 옆 전화·헌금·전도 같은 바로가기 버튼 */
 .st-row-act{margin-top:4px}
 .st-act-btn{flex:0 0 auto;padding:5px 8px;border:1px dashed var(--line-2);border-radius:8px;background:var(--surface);color:var(--muted);font-family:inherit;font-size:10.5px;font-weight:800;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
@@ -754,11 +759,13 @@ button{font-family:inherit}
 .tch-bulk{display:flex;flex-wrap:wrap;gap:6px}
 .stat-grid.tch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:600px){.stat-grid.tch-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1100px){.stat-grid.tch-stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:900px){.stat-grid.tch-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1240px){.stat-grid.tch-stats{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .tch-list{display:flex;flex-direction:column}
 .tch-head{display:none}
-@media (min-width:900px){
-  .tch-head{display:grid;grid-template-columns:34px minmax(0,1.15fr) 92px minmax(0,.8fr) 226px minmax(0,.95fr) 104px;gap:10px;align-items:center;padding:7px 13px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.4px}
+/* 교사 줄은 1080px 부터 한 줄(표) 배치 — 그 아래 폭에서는 휴가 버튼까지 다섯 개가 들어가도록 위아래로 쌓는다 */
+@media (min-width:1080px){
+  .tch-head{display:grid;grid-template-columns:34px minmax(0,1.15fr) 92px minmax(0,.8fr) 264px minmax(0,.85fr) 104px;gap:10px;align-items:center;padding:7px 13px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.4px}
   .tch-head span:nth-child(7){text-align:right}
 }
 .tch-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who acts" "role cls" "status status" "memo memo";gap:8px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line);border-left:4px solid transparent;background:var(--surface)}
@@ -767,22 +774,25 @@ button{font-family:inherit}
 .tch-row.st-late{border-left-color:var(--amber)}
 .tch-row.st-absent{border-left-color:var(--red);background:linear-gradient(90deg,var(--t-red),transparent 70%)}
 .tch-row.st-worship{border-left-color:var(--worship)}
-@media (min-width:900px){
-  .tch-row{grid-template-columns:34px minmax(0,1.15fr) 92px minmax(0,.8fr) 226px minmax(0,.95fr) 104px;grid-template-areas:"no who role cls status memo acts";padding:8px 13px}
+.tch-row.st-vacation{border-left-color:var(--violet);background:linear-gradient(90deg,var(--t-violet),transparent 70%)}
+/* 등록된 휴가 기간 안의 주일인데 아직 출결이 없을 때 — 결석이 아니라 휴가로 보이게 표시만 한다 */
+.tch-row.st-vacation-hint{border-left-color:rgba(91,74,134,.45);background:linear-gradient(90deg,rgba(91,74,134,.06),transparent 70%)}
+@media (min-width:1080px){
+  .tch-row{grid-template-columns:34px minmax(0,1.15fr) 92px minmax(0,.8fr) 264px minmax(0,.85fr) 104px;grid-template-areas:"no who role cls status memo acts";padding:8px 13px}
   .tch-row .st-row{flex-wrap:nowrap}
   .tch-row .st-btn{min-width:0;font-size:10.5px;padding:6px 2px}
 }
 .tch-no{grid-area:no;display:none;font-size:11px;font-weight:700;color:var(--faint);text-align:center}
-@media (min-width:900px){.tch-no{display:block}}
+@media (min-width:1080px){.tch-no{display:block}}
 .tch-who{grid-area:who;display:flex;align-items:center;gap:8px;min-width:0}
 .tch-seal{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:var(--brass-bg);border:1px solid rgba(163,120,46,.22);color:var(--brass);font-family:'Jua',sans-serif;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
 .tch-name{min-width:0}
 .tch-name b{display:block;font-size:14.5px;font-weight:800;color:var(--strong);line-height:1.25}
-.tch-name span{display:block;margin-top:1px;font-size:10.5px;color:var(--faint);font-weight:600}
+.tch-name span{display:block;margin-top:1px;font-size:10.5px;color:var(--faint);font-weight:600;word-break:keep-all}
 .tch-name span b{display:inline;font-size:10.5px;font-weight:800}
 .tch-role{grid-area:role;min-width:0;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 .tch-cls{grid-area:cls;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
-@media (min-width:900px){.tch-cls{justify-content:flex-start}}
+@media (min-width:1080px){.tch-cls{justify-content:flex-start}}
 .tch-status{grid-area:status;min-width:0}
 .tch-memo{grid-area:memo;min-width:0;display:flex;flex-direction:column;gap:3px}
 .tch-memo-label{display:none;font-size:10px;font-weight:800;color:var(--worship);letter-spacing:.02em}
@@ -791,6 +801,24 @@ button{font-family:inherit}
 .tch-note-input.worship{border-color:var(--worship);background:var(--t-worship);box-shadow:0 0 0 2px rgba(63,77,134,.14)}
 .tch-note-input.worship:focus{border-color:var(--worship);box-shadow:0 0 0 3px rgba(63,77,134,.2)}
 .tch-note-input.worship::placeholder{color:var(--worship);opacity:.62}
+.tch-memo.vacation .tch-memo-label{display:inline-flex;align-items:center;gap:4px;color:var(--violet)}
+.tch-memo.vacation .tch-memo-label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--violet)}
+.tch-note-input.vacation{border-color:var(--violet);background:var(--t-violet);box-shadow:0 0 0 2px rgba(91,74,134,.12)}
+.tch-note-input.vacation:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(91,74,134,.2)}
+.tch-note-input.vacation::placeholder{color:var(--violet);opacity:.62}
+/* 🏖️ 휴가 배지 · 휴가 기간 목록 (교사 줄 · 한눈에 보기 창) */
+.vac-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:7px;font-size:10.5px;font-weight:800;background:var(--t-violet);color:var(--violet);border:1px dashed rgba(91,74,134,.4);white-space:nowrap;line-height:1.7}
+.vac-badge.today{background:var(--violet);color:#fff;border-style:solid;border-color:var(--violet);box-shadow:0 0 0 2px rgba(91,74,134,.14)}
+.vac-list{display:flex;flex-direction:column;gap:6px}
+.vac-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11.5px;font-weight:700;color:var(--strong);min-width:0}
+.vac-row.on{border-color:rgba(91,74,134,.42);background:var(--t-violet)}
+.vac-row .vac-when{font-variant-numeric:tabular-nums;font-weight:800}
+.vac-row .vac-reason{color:var(--muted);font-weight:600;overflow-wrap:anywhere;min-width:0}
+.vac-row .vac-acts{margin-left:auto;display:flex;gap:4px;flex:0 0 auto}
+.vac-empty{margin:0;font-size:11.5px;font-weight:600;color:var(--faint);line-height:1.5}
+.vac-form{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vac-form .vac-form-full{grid-column:1 / -1}
+.vac-form .field{min-width:0}
 .tch-acts{grid-area:acts;display:flex;gap:4px;justify-content:flex-end}
 .tch-empty-cta{display:flex;flex-direction:column;align-items:center;gap:9px;padding:30px 16px;text-align:center}
 .tch-empty-cta .tch-seal{width:44px;height:44px;flex-basis:44px;font-size:20px}
@@ -850,6 +878,7 @@ button{font-family:inherit}
 .hst-absent{background:var(--t-red);color:var(--red);border-color:rgba(177,58,48,.22)}
 .hst-worship{background:var(--t-worship);color:var(--worship);border-color:rgba(63,77,134,.25)}
 .hst-online{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.2)}
+.hst-vacation{background:var(--t-violet);color:var(--violet);border-color:rgba(91,74,134,.25)}
 .hst-none{background:var(--surface-3);color:var(--muted);border-color:var(--line)}
 .att-hist-empty{font-size:11.5px;color:var(--muted);text-align:center;padding:12px 6px;line-height:1.55}
 .att-hist-empty b{color:var(--strong);font-weight:800}
@@ -1670,6 +1699,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <div class="tch-bulk">
           <button class="btn btn-green" onclick="markAllFilteredTeachersPresent()">현재 목록 일괄 출석</button>
           <button class="btn btn-outline" onclick="clearFilteredTeacherAttendance()">선택 목록 초기화</button>
+          <button class="btn btn-outline" onclick="shareTeacherAttendance()">📤 교사 출석 카톡 공유</button>
         </div>
       </div>
 
@@ -1728,6 +1758,11 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <b id="tch-sum-absent">0명</b>
         <small>결석 교사</small>
       </div>
+      <div class="stat vacation">
+        <p class="stat-label">휴가</p>
+        <b id="tch-sum-vacation">0명</b>
+        <small id="tch-sum-vacation-sub">휴가 체크 0 · 등록 휴가 0</small>
+      </div>
       <div class="stat excused">
         <p class="stat-label">결석 · 미체크</p>
         <b id="tch-sum-unchecked">0명</b>
@@ -1742,7 +1777,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
 
     <div class="panel panel-flush">
       <div class="panel-note">
-        <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다.</span>
+        <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다.</span>
         <span id="tch-list-summary-text" class="note-strong"></span>
       </div>
       <div class="tch-head" aria-hidden="true">
@@ -2805,6 +2840,11 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
           <span class="k">안내</span>
           <span>담당 반은 [반·교사 설정]의 반 목록과 연결됩니다. 반 이름을 바꾸면 교사 명부에도 바로 바뀌어 표시됩니다.</span>
         </div>
+        <div class="hint-box hidden" id="tch-vac-hint-box">
+          <span class="k">🏖️ 휴가</span>
+          <span id="tch-vac-hint-text">등록된 휴가 기간이 없습니다.</span>
+          <button type="button" class="btn btn-sm btn-outline" onclick="saveAndOpenVacationManage()">🏖️ 휴가 기간 등록·수정</button>
+        </div>
       </div>
       <div class="modal-foot">
         <button type="button" id="btn-delete-teacher" class="btn btn-soft-red hidden" style="margin-right:auto" onclick="deleteCurrentTeacher()">교사 삭제</button>
@@ -2836,6 +2876,37 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
     <div class="modal-body">
       <div id="tch-detail-summary" class="hint-box"></div>
       <div id="tch-detail-card" class="mh-card"></div>
+      <section class="mh-card" id="tch-vac-card">
+        <div class="mh-head">
+          <h4>🏖️ 휴가 내역 · 등록 <span id="tch-vac-count" class="badge b-count">0건</span></h4>
+          <span id="tch-vac-now" class="mh-sub"></span>
+        </div>
+        <div class="hint-box" style="padding:7px 9px">
+          <span>휴가 기간을 넣어 두면 그 기간에 걸린 주일은 결석 대신 <b>🏖️ 휴가</b>로 표시되고, [현재 목록 일괄 출석]에서도 건너뜁니다.</span>
+        </div>
+        <div id="tch-vac-list" class="vac-list"></div>
+        <form id="tch-vac-form" onsubmit="saveTeacherVacation(event)">
+          <input type="hidden" id="vac-edit-id" value="" />
+          <div class="vac-form">
+            <div class="field">
+              <label class="label" for="vac-start">휴가 시작일</label>
+              <input type="date" id="vac-start" class="input" required />
+            </div>
+            <div class="field">
+              <label class="label" for="vac-end">휴가 끝일</label>
+              <input type="date" id="vac-end" class="input" />
+            </div>
+            <div class="field vac-form-full">
+              <label class="label" for="vac-reason">사유 (선택)</label>
+              <input type="text" id="vac-reason" class="input" placeholder="예: 개인 사정, 출장, 병원" />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button type="submit" id="tch-vac-save-btn" class="btn btn-sm btn-primary">+ 휴가 등록</button>
+            <button type="button" id="tch-vac-cancel-btn" class="btn btn-sm btn-outline hidden" onclick="cancelTeacherVacationEdit()">수정 취소</button>
+          </div>
+        </form>
+      </section>
       <section class="mh-card">
         <div class="mh-head">
           <h4>🗓️ 주일별 출석 내역 <span id="tch-detail-count" class="badge b-count">0주일</span></h4>
@@ -4977,6 +5048,7 @@ function rowClassOf(status) {
   if (status === '본당예배') return 'st-worship';
   if (status === '지각') return 'st-late';
   if (status === '결석') return 'st-absent';
+  if (status === '휴가') return 'st-vacation';
   if (status === '온라인/사유') return 'st-excused';
   return '';
 }
@@ -8159,7 +8231,7 @@ function exportOfficersCSV() {
 const TEACHER_ROLES = ['목사', '전도사', '부장', '총무', '서기', '회계', '찬양단', '새가족', '담임교사', '부담임', '기타'];
 const TEACHER_ROLE_SEP = ' · ';
 const TEACHER_DEFAULT_ROLE = '담임교사';
-const TEACHER_STATUSES = ['출석', '본당예배', '지각', '결석'];
+const TEACHER_STATUSES = ['출석', '본당예배', '지각', '결석', '휴가'];
 /* 본당예배를 누른 교사의 사유 칸으로 바로 이동하기 위한 표시 */
 let teacherReasonFocusId = '';
 
@@ -8230,6 +8302,9 @@ function normalizeTeachers(list) {
     };
     /* 사진이 있으면 그대로 살리고, 없으면 키를 만들지 않는다(이니셜 아바타로 보인다) */
     if (isValidStudentPhoto(src.photo)) out.photo = String(src.photo);
+    /* 🏖️ 휴가 기간 — 옛 저장값에는 없으니 빈 배열로 둔다 */
+    const vacs = normalizeVacations(src.vacations);
+    if (vacs.length) out.vacations = vacs;
     return out;
   });
 }
@@ -8287,12 +8362,104 @@ function teacherInitial(name) {
   return s ? s.charAt(0) : '교';
 }
 
+/* ----- 🏖️ 교사 휴가 (기간 등록 · 휴가 중 표시) -----
+   teacher.vacations = [{ id, start:'YYYY-MM-DD', end:'YYYY-MM-DD', reason:'' }]
+   한 선생님이 여러 번 휴가를 낼 수 있어 기간을 여러 개 둔다. 기간은 그날을 포함한다. */
+function isValidDateStr(s) {
+  const v = String(s == null ? '' : s);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = parseDateStr(v);
+  return !isNaN(d.getTime()) && formatDateObj(d) === v;
+}
+
+function normalizeVacations(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  list.forEach(function (v, i) {
+    if (!v || typeof v !== 'object') return;
+    const a = String(v.start == null ? '' : v.start).trim();
+    const b = String(v.end == null ? '' : v.end).trim();
+    if (!isValidDateStr(a) && !isValidDateStr(b)) return;
+    const start = isValidDateStr(a) ? a : b;
+    const end = isValidDateStr(b) ? b : a;
+    out.push({
+      id: v.id ? String(v.id) : ('vac_' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6)),
+      start: start <= end ? start : end,
+      end: start <= end ? end : start,
+      reason: String(v.reason == null ? '' : v.reason).trim()
+    });
+  });
+  out.sort(function (x, y) { return x.start.localeCompare(y.start) || x.end.localeCompare(y.end); });
+  return out;
+}
+
+function teacherVacations(t) {
+  if (!t || typeof t !== 'object') return [];
+  return Array.isArray(t.vacations) ? t.vacations : [];
+}
+
+/* 그 날짜가 등록된 휴가 기간 안인가 — 안이면 그 기간을 돌려준다 */
+function teacherVacationAt(t, dateStr) {
+  const d = String(dateStr == null ? '' : dateStr);
+  if (!isValidDateStr(d)) return null;
+  const list = teacherVacations(t);
+  for (let i = 0; i < list.length; i++) {
+    const v = list[i];
+    if (v && v.start <= d && d <= v.end) return v;
+  }
+  return null;
+}
+
+function isTeacherOnVacation(t, dateStr) { return !!teacherVacationAt(t, dateStr); }
+
+function vacationDayCount(v) {
+  if (!v || !isValidDateStr(v.start) || !isValidDateStr(v.end)) return 0;
+  const a = parseDateStr(v.start).getTime(), b = parseDateStr(v.end).getTime();
+  if (isNaN(a) || isNaN(b) || b < a) return 0;
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+/* 2026-12-14 ~ 2026-12-21 → 12/14~12/21 */
+function vacationRangeLabel(v) {
+  if (!v) return '';
+  const sm = String(v.start).slice(5).replace('-', '/');
+  const em = String(v.end).slice(5).replace('-', '/');
+  return v.start === v.end ? sm : (sm + '~' + em);
+}
+
+function vacationBadgeHtml(v, label) {
+  if (!v) return '';
+  const today = getTodayString();
+  const now = isValidDateStr(today) && v.start <= today && today <= v.end;
+  return '<span class="vac-badge' + (now ? ' today' : '') + '" title="' +
+    escapeHtml('휴가 ' + v.start + '~' + v.end + (v.reason ? ' · ' + v.reason : '')) + '">🏖️ ' +
+    escapeHtml(label || '휴가 중') + ' ' + escapeHtml(vacationRangeLabel(v)) + '</span>';
+}
+
+/* 그 주일(또는 오늘)이 휴가 기간이면 배지 하나 */
+function teacherVacationBadgeHtml(t, dateStr, label) {
+  return vacationBadgeHtml(teacherVacationAt(t, dateStr), label);
+}
+
+function nextVacationLabel(t) {
+  const today = getTodayString();
+  const up = teacherVacations(t).filter(function (v) { return v.end >= today; })
+    .sort(function (a, b) { return a.start.localeCompare(b.start); });
+  return up.length ? vacationRangeLabel(up[0]) : '';
+}
+
+function teacherVacationText(t) {
+  return teacherVacations(t).map(function (v) {
+    return v.start + '~' + v.end + (v.reason ? '(' + v.reason + ')' : '');
+  }).join('; ');
+}
+
 function teacherSundayRecords(dateStr) {
   return (appState.teacherAttendance && appState.teacherAttendance[dateStr]) || {};
 }
 
 function teacherSummaryOf(teacherId) {
-  let present = 0, late = 0, absent = 0, worship = 0, recorded = 0;
+  let present = 0, late = 0, absent = 0, worship = 0, vac = 0, recorded = 0;
   const map = appState.teacherAttendance || {};
   Object.keys(map).forEach(function (dateKey) {
     if (!isSundayDate(dateKey)) return;
@@ -8304,8 +8471,9 @@ function teacherSummaryOf(teacherId) {
     else if (st === '본당예배') worship++;
     else if (st === '지각') late++;
     else if (st === '결석') absent++;
+    else if (st === '휴가') vac++;
   });
-  return { present: present, late: late, absent: absent, worship: worship, recorded: recorded };
+  return { present: present, late: late, absent: absent, worship: worship, vac: vac, recorded: recorded };
 }
 
 function countTeacherAttendanceRecords(teacherId) {
@@ -8439,22 +8607,30 @@ function teacherRoleBadgesHtml(t) {
   }).join('');
 }
 
-function teacherRowHtml(t, idx, rec) {
+function teacherRowHtml(t, idx, rec, dateStr) {
   const st = rec && rec.status ? rec.status : '';
   const isWorship = st === '본당예배';
+  const isVacation = st === '휴가';
+  /* 등록된 휴가 기간에 걸린 주일인데 아직 아무 체크도 없으면 — 저장값을 덮지 않고 휴가로 보여 준다 */
+  const vacOnDay = teacherVacationAt(t, dateStr || currentTeacherSunday());
+  const vacHint = !st && !!vacOnDay;
+  const memoMode = isVacation ? 'vacation' : (isWorship ? 'worship' : '');
+  const memoLabel = isVacation ? '휴가 사유' : '본당예배 사유';
   const noteVal = (rec && rec.note) || '';
   const cls = teacherClassRef(t);
   const sun = teacherSummaryOf(t.id);
+  const rowCls = isVacation ? 'st-vacation' : (st ? rowClassOf(st) : (vacHint ? 'st-vacation-hint' : ''));
   const clsHtml = cls
     ? '<span class="badge b-count">' + escapeHtml(classDisplayLabel(cls.grade, cls.name)) + '</span>'
     : '<span class="badge b-warn">반 미지정</span>';
-  return '<div class="tch-row ' + rowClassOf(st) + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
+  return '<div class="tch-row ' + rowCls + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
     '<div class="tch-no">' + (idx + 1) + '</div>' +
     '<div class="tch-who">' +
       teacherAvatarHtml(t, 'md') +
-      '<div class="tch-name"><b><button type="button" class="name-btn" title="역할·담당 반·주일 출석 한눈에 보기" onclick="openTeacherDetailModal(\'' + t.id + '\')">' + escapeHtml(t.name) + '</button></b>' + birthdayBadgeHtml(t.birth) + absenceBadgeHtml(teacherAbsenceStreak(t.id)) +
+      '<div class="tch-name"><b><button type="button" class="name-btn" title="역할·담당 반·주일 출석·휴가 한눈에 보기" onclick="openTeacherDetailModal(\'' + t.id + '\')">' + escapeHtml(t.name) + '</button></b>' + birthdayBadgeHtml(t.birth) + absenceBadgeHtml(teacherAbsenceStreak(t.id)) + vacationBadgeHtml(vacOnDay) +
         '<span>' + (t.phone ? escapeHtml(t.phone) : '연락처 미등록') +
-        ' · 출석 인정 <b class="t-green">' + attendedCountOf(sun) + '</b> / 결석 <b class="t-red">' + sun.absent + '</b></span>' +
+        ' · 출석 인정 <b class="t-green">' + attendedCountOf(sun) + '</b> / 결석 <b class="t-red">' + sun.absent + '</b>' +
+        (sun.vac ? ' / 휴가 <b style="color:var(--violet)">' + sun.vac + '</b>' : '') + '</span>' +
       '</div>' +
     '</div>' +
     '<div class="tch-role">' + teacherRoleBadgesHtml(t) + '</div>' +
@@ -8464,12 +8640,13 @@ function teacherRowHtml(t, idx, rec) {
       tchStBtn(t.id, st, '지각', '지각', 'late') +
       tchStBtn(t.id, st, '결석', '결석', 'absent') +
       tchStBtn(t.id, st, '본당예배', '본당예배', 'worship') +
+      tchStBtn(t.id, st, '휴가', '휴가', 'vacation' + (vacHint ? ' suggest' : '')) +
     '</div></div>' +
-    '<div class="tch-memo' + (isWorship ? ' worship' : '') + '">' +
-      '<span class="tch-memo-label">본당예배 사유</span>' +
-      '<input type="text" class="input input-sm tch-note-input' + (isWorship ? ' worship' : '') + '" value="' + escapeHtml(noteVal) +
-      '" aria-label="본당예배 사유" oninput="setTeacherAttendanceNote(\'' + t.id + '\', this.value)" onchange="setTeacherAttendanceNote(\'' + t.id + '\', this.value)" placeholder="' +
-      (isWorship ? '본당예배 사유 입력 (예: 성가대, 안내봉사 등)' : '사유 메모') + '" /></div>' +
+    '<div class="tch-memo' + (memoMode ? ' ' + memoMode : '') + '">' +
+      '<span class="tch-memo-label">' + memoLabel + '</span>' +
+      '<input type="text" class="input input-sm tch-note-input' + (memoMode ? ' ' + memoMode : '') + '" value="' + escapeHtml(noteVal) +
+      '" aria-label="' + memoLabel + '" oninput="setTeacherAttendanceNote(\'' + t.id + '\', this.value)" onchange="setTeacherAttendanceNote(\'' + t.id + '\', this.value)" placeholder="' +
+      (isVacation ? '휴가 사유 입력 (예: 출장, 병가)' : (isWorship ? '본당예배 사유 입력 (예: 성가대, 안내봉사 등)' : '사유 메모')) + '" /></div>' +
     '<div class="tch-acts">' +
       '<button type="button" class="btn btn-sm btn-soft" onclick="openTeacherEditModal(\'' + t.id + '\')">수정</button>' +
       '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteTeacherRecord(\'' + t.id + '\')">삭제</button>' +
@@ -8501,13 +8678,15 @@ function renderTeachersView() {
   /* 3주 이상 연속 결석 교사 알림 */
   paintAbsenceAlert('teacher-absence-alert', absenceTeachers(dateStr), { kind: 'teacher', dateStr: dateStr });
 
-  let present = 0, worship = 0, late = 0, absent = 0, unchecked = 0;
+  let present = 0, worship = 0, late = 0, absent = 0, unchecked = 0, vac = 0, vacReg = 0;
   filtered.forEach(function (t) {
     const st = (day[t.id] && day[t.id].status) || '';
     if (st === '출석') present++;
     else if (st === '본당예배') worship++;
     else if (st === '지각') late++;
     else if (st === '결석') absent++;
+    else if (st === '휴가') vac++;
+    else if (teacherVacationAt(t, dateStr)) vacReg++;   /* 등록된 휴가 기간 — 결석·미체크로 세지 않는다 */
     else unchecked++;
   });
 
@@ -8519,8 +8698,11 @@ function renderTeachersView() {
   set('tch-sum-worship', worship + '명');
   set('tch-sum-late', late + '명');
   set('tch-sum-absent', absent + '명');
+  set('tch-sum-vacation', (vac + vacReg) + '명');
+  set('tch-sum-vacation-sub', '휴가 체크 ' + vac + ' · 등록 휴가 ' + vacReg);
   set('tch-sum-unchecked', (absent + unchecked) + '명');
-  set('tch-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명 / 전체 ' + appState.teachers.length + '명');
+  set('tch-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명 / 전체 ' + appState.teachers.length + '명' +
+    ((vac + vacReg) > 0 ? ' · 휴가 ' + (vac + vacReg) + '명' : ''));
 
   const listEl = document.getElementById('teacher-list');
   const emptyEl = document.getElementById('teacher-empty-state');
@@ -8531,7 +8713,7 @@ function renderTeachersView() {
     return;
   }
   if (emptyEl) emptyEl.classList.add('hidden');
-  listEl.innerHTML = filtered.map(function (t, idx) { return teacherRowHtml(t, idx, day[t.id]); }).join('');
+  listEl.innerHTML = filtered.map(function (t, idx) { return teacherRowHtml(t, idx, day[t.id], dateStr); }).join('');
 
   /* 본당예배를 막 누른 교사는 사유 칸을 강조하고 바로 입력할 수 있게 커서를 놓는다 */
   if (teacherReasonFocusId) {
@@ -8578,15 +8760,23 @@ function markAllFilteredTeachersPresent() {
   const f = readTeacherFilters();
   const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
   if (!filtered.length) { showToast('표시된 선생님이 없습니다.', 'warning'); return; }
+  /* 등록된 휴가 기간에 걸린 주일은 일괄 출석에서 건너뛴다 (휴가를 출석으로 덮지 않게) */
+  const targets = filtered.filter(function (t) { return !teacherVacationAt(t, dateStr); });
+  const skipped = filtered.length - targets.length;
+  if (!targets.length) {
+    showToast(dateStr + '은(는) 표시된 선생님이 모두 휴가 기간입니다. 휴가로 두었습니다.', 'warning');
+    return;
+  }
   if (!appState.teacherAttendance) appState.teacherAttendance = {};
   if (!appState.teacherAttendance[dateStr]) appState.teacherAttendance[dateStr] = {};
-  filtered.forEach(function (t) {
+  targets.forEach(function (t) {
     const prev = appState.teacherAttendance[dateStr][t.id] || { status: '', note: '' };
     appState.teacherAttendance[dateStr][t.id] = { status: '출석', note: prev.note || '' };
   });
   saveState();
   renderTeachersView();
-  showToast(dateStr + ' 주일 교사 ' + filtered.length + '명을 출석으로 표시했습니다.');
+  showToast(dateStr + ' 주일 교사 ' + targets.length + '명을 출석으로 표시했습니다.' +
+    (skipped ? ' 휴가 중 ' + skipped + '명은 그대로 두었습니다.' : ''));
 }
 
 function clearFilteredTeacherAttendance() {
@@ -8672,6 +8862,7 @@ function openNewTeacherModal() {
   populateTeacherClassSelect('');
   pendingTeacherPhoto = null;
   refreshTeacherPhotoField();
+  renderTeacherVacationHint(null);
   const delBtn = document.getElementById('btn-delete-teacher');
   if (delBtn) delBtn.classList.add('hidden');
   openModal('teacher-modal');
@@ -8693,6 +8884,7 @@ function openTeacherEditModal(teacherId) {
   populateTeacherClassSelect(t.classId || '');
   pendingTeacherPhoto = null;
   refreshTeacherPhotoField();
+  renderTeacherVacationHint(t);
   const delBtn = document.getElementById('btn-delete-teacher');
   if (delBtn) delBtn.classList.remove('hidden');
   openModal('teacher-modal');
@@ -8787,13 +8979,14 @@ function deleteTeacherRecord(teacherId) {
 function exportTeachersCSV() {
   const dateStr = currentTeacherSunday();
   const day = teacherSundayRecords(dateStr);
-  const rows = [['주일날짜', '교사명', '역할', '담당반', '학년', '연락처', '생년월일', '주일출석상태', '사유', '누적출석', '누적본당예배', '누적지각', '누적결석', '메모', '누적출석인정']];
+  const rows = [['주일날짜', '교사명', '역할', '담당반', '학년', '연락처', '생년월일', '주일출석상태', '사유', '누적출석', '누적본당예배', '누적지각', '누적결석', '메모', '누적출석인정', '누적휴가', '등록휴가']];
   sortedTeachers().forEach(function (t) {
     const rec = day[t.id] || {};
     const cls = teacherClassRef(t);
     const sun = teacherSummaryOf(t.id);
     rows.push([dateStr, t.name, teacherRolesLabel(t), cls ? cls.name : '미지정', cls ? cls.grade : '', t.phone || '', t.birth || '',
-      rec.status || '미체크', rec.note || '', sun.present, sun.worship, sun.late, sun.absent, t.memo || '', attendedCountOf(sun)]);
+      rec.status || '미체크', rec.note || '', sun.present, sun.worship, sun.late, sun.absent, t.memo || '', attendedCountOf(sun),
+      sun.vac, teacherVacationText(t)]);
   });
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\n'), '교사명단_출석_' + dateStr + '.csv', 'text/csv;charset=utf-8;');
   showToast('교사 명단·출석부(' + dateStr + ')를 내려받습니다.');
@@ -9519,6 +9712,7 @@ function modalAttendanceStatusInfo(status) {
   if (status === '지각') return { label: '지각', cls: 'hst-late', row: 'st-late' };
   if (status === '본당예배') return { label: '본당예배', cls: 'hst-worship', row: 'st-worship' };
   if (status === '결석') return { label: '결석', cls: 'hst-absent', row: 'st-absent' };
+  if (status === '휴가') return { label: '휴가', cls: 'hst-vacation', row: 'st-vacation' };
   if (status === '온라인' || status === '온라인/사유') return { label: '온라인', cls: 'hst-online', row: 'st-excused' };
   return { label: '미체크', cls: 'hst-none', row: '' };
 }
@@ -10100,6 +10294,9 @@ function renderTeacherDetailBody(t) {
   const sun = teacherSummaryOf(t.id);
   const list = teacherAttendanceRecords(t.id);
   const info = splitPhoneText(t.phone);
+  const today = getTodayString();
+  const nowVac = teacherVacationAt(t, today);
+  const vacs = teacherVacations(t);
   const rolesHtml = teacherRolesOf(t).map(function (r) {
     return '<span class="badge b-teacher">' + escapeHtml(r) + '</span>';
   }).join(' ');
@@ -10113,7 +10310,9 @@ function renderTeacherDetailBody(t) {
         '<span style="color:var(--worship)">본당예배 ' + sun.worship + '</span>' +
         '<span class="t-amber">지각 ' + sun.late + '</span>' +
         '<span class="t-red">결석 ' + sun.absent + '</span>' +
+        '<span style="color:var(--violet)">휴가 ' + sun.vac + '</span>' +
         absenceBadgeHtml(teacherAbsenceStreak(t.id)) +
+        (nowVac ? vacationBadgeHtml(nowVac) : '') +
       '</div>';
   }
 
@@ -10128,9 +10327,14 @@ function renderTeacherDetailBody(t) {
           ? escapeHtml(info.display) + (info.note ? ' <small>(' + escapeHtml(info.note) + ')</small>' : '')
           : '<span class="contact-missing">연락처 미등록</span>') + '</div></div>' +
         '<div><span>생년월일</span><div>' + (t.birth ? escapeHtml(t.birth) : '-') + '</div></div>' +
+        '<div><span>🏖️ 휴가</span><div>' + (vacs.length
+          ? (nowVac ? vacationBadgeHtml(nowVac) : '등록 ' + vacs.length + '건' + (nextVacationLabel(t) ? ' · 다음 ' + escapeHtml(nextVacationLabel(t)) : ''))
+          : '<span class="contact-missing">휴가 없음</span>') + '</div></div>' +
       '</div>' +
       (t.memo ? '<p class="tch-detail-memo">' + escapeHtml(t.memo) + '</p>' : '');
   }
+
+  renderTeacherVacationSection(t);
 
   const countEl = document.getElementById('tch-detail-count');
   if (countEl) countEl.textContent = list.length + '주일';
@@ -10149,7 +10353,7 @@ function renderTeacherDetailBody(t) {
     return '<div class="att-hist-row ' + st.row + '">' +
       '<span class="d">' + escapeHtml(r.date) + '(' + getKoreanDayLabel(r.date) + ')</span>' +
       '<span class="hst ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
-      (r.note ? '<span class="note">' + (r.status === '본당예배' ? '사유: ' : '') + escapeHtml(r.note) + '</span>' : '') +
+      (r.note ? '<span class="note">' + (r.status === '본당예배' || r.status === '휴가' ? '사유: ' : '') + escapeHtml(r.note) + '</span>' : '') +
     '</div>';
   }).join('');
 }
@@ -10165,15 +10369,189 @@ function openTeacherDetailModal(teacherId) {
   if (badgeEl) badgeEl.textContent = roles + ' · ' + teacherClassLabel(t);
   paintStudentAvatar(document.getElementById('tch-detail-avatar'), t.name, teacherPhotoOf(t), 'lg', teacherPhotoZoomInfo(t));
   renderTeacherContactStrip(t);
+  resetTeacherVacationForm();
   renderTeacherDetailBody(t);
   openModal('teacher-detail-modal');
   const bodyEl = document.querySelector('#teacher-detail-modal .modal-body');
   if (bodyEl) bodyEl.scrollTop = 0;
+  /* [정보 수정] 창에서 [🏖️ 휴가 기간 등록·수정] 을 눌러 들어왔으면 휴가 칸으로 데려간다 */
+  if (teacherVacFocus) {
+    teacherVacFocus = false;
+    setTimeout(function () {
+      const card = document.getElementById('tch-vac-card');
+      if (card) {
+        try { card.scrollIntoView({ block: 'start' }); } catch (e) { /* 무시 */ }
+      }
+      const startEl = document.getElementById('vac-start');
+      if (startEl && startEl.focus) { try { startEl.focus(); } catch (e) { /* 무시 */ } }
+    }, 90);
+  }
 }
 
 function closeTeacherDetailModal() {
   closeModal('teacher-detail-modal');
   currentTeacherDetailId = '';
+  resetTeacherVacationForm();
+}
+
+/* --------------------------- 🏖️ 교사 휴가 기간 (한눈에 보기 창) --------------------------- */
+let teacherVacationEditId = '';
+let teacherVacFocus = false;
+
+function renderTeacherVacationSection(t) {
+  const listEl = document.getElementById('tch-vac-list');
+  const countEl = document.getElementById('tch-vac-count');
+  const nowEl = document.getElementById('tch-vac-now');
+  const list = teacherVacations(t).slice().sort(function (a, b) { return b.start.localeCompare(a.start); });
+  if (countEl) countEl.textContent = list.length + '건';
+  const today = getTodayString();
+  const nowVac = teacherVacationAt(t, today);
+  if (nowEl) nowEl.textContent = nowVac ? ('지금 휴가 중 · ' + vacationRangeLabel(nowVac)) : '';
+  if (!listEl) return;
+  if (!list.length) {
+    listEl.innerHTML = '<p class="vac-empty">등록된 휴가 기간이 없습니다. 아래에 기간을 넣으면 그 기간에 걸린 주일은 결석 대신 🏖️ 휴가로 표시됩니다.</p>';
+    return;
+  }
+  listEl.innerHTML = list.map(function (v) {
+    const on = (v.start <= today && today <= v.end);
+    return '<div class="vac-row' + (on ? ' on' : '') + '" data-vac-id="' + escapeHtml(v.id) + '">' +
+      '<span class="vac-when">' + escapeHtml(v.start) + ' ~ ' + escapeHtml(v.end) + '</span>' +
+      '<span class="badge b-count">' + vacationDayCount(v) + '일</span>' +
+      (on ? '<span class="vac-badge today">🏖️ 오늘 휴가 중</span>' : '') +
+      (v.reason ? '<span class="vac-reason">' + escapeHtml(v.reason) + '</span>' : '') +
+      '<span class="vac-acts">' +
+        '<button type="button" class="btn btn-sm btn-soft" onclick="editTeacherVacation(\'' + escapeHtml(v.id) + '\')">수정</button>' +
+        '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteTeacherVacation(\'' + escapeHtml(v.id) + '\')">삭제</button>' +
+      '</span></div>';
+  }).join('');
+}
+
+function resetTeacherVacationForm() {
+  teacherVacationEditId = '';
+  ['vac-start', 'vac-end', 'vac-reason'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const btn = document.getElementById('tch-vac-save-btn');
+  if (btn) btn.textContent = '+ 휴가 등록';
+  const cancel = document.getElementById('tch-vac-cancel-btn');
+  if (cancel) cancel.classList.add('hidden');
+}
+
+function editTeacherVacation(vacId) {
+  const t = getTeacherById(currentTeacherDetailId);
+  if (!t) return;
+  const v = teacherVacations(t).filter(function (x) { return x.id === vacId; })[0];
+  if (!v) return;
+  teacherVacationEditId = vacId;
+  const startEl = document.getElementById('vac-start');
+  const endEl = document.getElementById('vac-end');
+  const reasonEl = document.getElementById('vac-reason');
+  if (startEl) startEl.value = v.start;
+  if (endEl) endEl.value = v.end;
+  if (reasonEl) reasonEl.value = v.reason || '';
+  const btn = document.getElementById('tch-vac-save-btn');
+  if (btn) btn.textContent = '수정 저장';
+  const cancel = document.getElementById('tch-vac-cancel-btn');
+  if (cancel) cancel.classList.remove('hidden');
+  if (startEl && startEl.focus) { try { startEl.focus(); } catch (e) { /* 무시 */ } }
+}
+
+function cancelTeacherVacationEdit() {
+  resetTeacherVacationForm();
+  showToast('휴가 수정을 취소했습니다.');
+}
+
+function saveTeacherVacation(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const t = getTeacherById(currentTeacherDetailId);
+  if (!t) return;
+  const startEl = document.getElementById('vac-start');
+  const endEl = document.getElementById('vac-end');
+  const reasonEl = document.getElementById('vac-reason');
+  let start = String(startEl ? startEl.value : '').trim();
+  let end = String(endEl ? endEl.value : '').trim();
+  if (!isValidDateStr(start) && !isValidDateStr(end)) {
+    showToast('휴가 시작일을 골라 주세요.', 'error');
+    if (startEl && startEl.focus) startEl.focus();
+    return;
+  }
+  if (!isValidDateStr(start)) start = end;
+  if (!isValidDateStr(end)) end = start;   /* 끝일을 비우면 하루 휴가 */
+  if (end < start) { const tmp = start; start = end; end = tmp; }
+  const reason = String(reasonEl ? reasonEl.value : '').trim();
+  if (!Array.isArray(t.vacations)) t.vacations = [];
+  const wasEdit = !!teacherVacationEditId;
+  if (wasEdit) {
+    let found = null;
+    t.vacations.forEach(function (v) { if (v && v.id === teacherVacationEditId) found = v; });
+    if (!found) { showToast('수정할 휴가 기록을 찾지 못했습니다.', 'error'); resetTeacherVacationForm(); renderTeacherDetailBody(t); return; }
+    found.start = start;
+    found.end = end;
+    found.reason = reason;
+  } else {
+    t.vacations.push({
+      id: 'vac_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      start: start, end: end, reason: reason
+    });
+  }
+  t.vacations = normalizeVacations(t.vacations);
+  saveState();
+  resetTeacherVacationForm();
+  renderTeacherDetailBody(t);
+  renderTeachersView();
+  showToast((t.name || '선생님') + ' 휴가 기간을 ' + (wasEdit ? '고쳤습니다' : '등록했습니다') +
+    ' (' + start + '~' + end + ' · ' + (vacationDayCount({ start: start, end: end })) + '일)');
+}
+
+function deleteTeacherVacation(vacId) {
+  const t = getTeacherById(currentTeacherDetailId);
+  if (!t) return;
+  const v = teacherVacations(t).filter(function (x) { return x.id === vacId; })[0];
+  if (!v) return;
+  openConfirmModal('휴가 삭제',
+    (t.name || '선생님') + ' 휴가 ' + v.start + ' ~ ' + v.end + ' 기록을 지울까요?' +
+    (v.reason ? '\n사유: ' + v.reason : '') + '\n주일 출결에 이미 체크한 휴가는 그대로 남습니다.',
+    function () {
+      t.vacations = teacherVacations(t).filter(function (x) { return x.id !== vacId; });
+      saveState();
+      if (teacherVacationEditId === vacId) resetTeacherVacationForm();
+      renderTeacherDetailBody(t);
+      renderTeachersView();
+      showToast('휴가 기간을 지웠습니다.');
+    });
+}
+
+/* 교사 등록·수정 창의 휴가 요약 — 기간은 한눈에 보기 창에서 한 곳으로만 고친다 */
+function renderTeacherVacationHint(t) {
+  const box = document.getElementById('tch-vac-hint-box');
+  const textEl = document.getElementById('tch-vac-hint-text');
+  if (!box) return;
+  if (!t) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const list = teacherVacations(t);
+  const nowVac = teacherVacationAt(t, getTodayString());
+  if (textEl) {
+    if (!list.length) textEl.textContent = '등록된 휴가 기간이 없습니다.';
+    else if (nowVac) textEl.textContent = '지금 휴가 중 · ' + vacationRangeLabel(nowVac) + ' (등록 ' + list.length + '건)';
+    else textEl.textContent = '등록 ' + list.length + '건' + (nextVacationLabel(t) ? ' · 다음 휴가 ' + nextVacationLabel(t) : '');
+  }
+}
+
+/* 입력한 내용을 저장한 뒤 그 선생님의 휴가 칸으로 넘어간다 */
+function saveAndOpenVacationManage() {
+  const idEl = document.getElementById('edit-teacher-id');
+  const id = idEl ? idEl.value : '';
+  if (!id) {
+    showToast('먼저 선생님을 등록해 주세요. 등록한 뒤 휴가 기간을 넣을 수 있습니다.', 'warning');
+    return;
+  }
+  teacherDetailReturnId = id;
+  teacherVacFocus = true;
+  setTimeout(function () { teacherVacFocus = false; }, 2000);
+  const form = document.getElementById('teacher-form');
+  if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+  else saveTeacherForm({ preventDefault: function () {} });
 }
 
 function openTeacherEditFromDetail() {
@@ -10188,6 +10566,47 @@ function openTeacherEditFromDetail() {
 function shareAttendanceSummary() {
   const day = currentAttendanceSunday();
   shareKakaoText(buildAttendanceShareText(day), '벧엘교회 고등부 주일 출석 ' + day);
+}
+
+/* 교사 주일 출석 요약 — 휴가(체크·등록)를 결석과 따로 적는다 */
+function buildTeacherShareText(dateStr) {
+  const day = String(dateStr || currentTeacherSunday());
+  const records = teacherSundayRecords(day);
+  const f = readTeacherFilters();
+  const pool = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
+  let present = 0, late = 0, worship = 0, absent = 0, vac = 0, vacReg = 0, unchecked = 0;
+  const absentNames = [], vacNames = [], regNames = [], missingNames = [];
+  pool.forEach(function (t) {
+    const st = (records[t.id] && records[t.id].status) || '';
+    const reg = teacherVacationAt(t, day);
+    if (st === '출석') present++;
+    else if (st === '지각') late++;
+    else if (st === '본당예배') worship++;
+    else if (st === '결석') { absent++; absentNames.push(t.name); }
+    else if (st === '휴가') { vac++; vacNames.push(t.name + (reg ? '(' + vacationRangeLabel(reg) + ')' : '')); }
+    else if (reg) { vacReg++; regNames.push(t.name + '(' + vacationRangeLabel(reg) + ')'); }
+    else { unchecked++; missingNames.push(t.name); }
+  });
+  const total = pool.length;
+  const attended = present + late + worship;
+  const rate = total ? (attended * 100 / total).toFixed(1) : '0.0';
+  const lines = [];
+  lines.push('📌 벧엘교회 고등부 교사 주일 출석');
+  lines.push('');
+  lines.push(day + '(' + getKoreanDayLabel(day) + ') · 교사 ' + total + '명');
+  lines.push('✅ 출석 인정 ' + attended + '/' + total + '명 (' + rate + '%)');
+  lines.push('· 출석 ' + present + ' · 지각 ' + late + ' · 본당예배 ' + worship);
+  lines.push('· 결석 ' + absent + ' · 휴가 ' + (vac + vacReg) + ' · 미체크 ' + unchecked);
+  if (vacNames.length) { lines.push(''); lines.push('🏖️ 휴가(체크): ' + vacNames.join(', ')); }
+  if (regNames.length) { lines.push('🏖️ 휴가(등록): ' + regNames.join(', ')); }
+  if (absentNames.length) { lines.push(''); lines.push('❗ 결석: ' + absentNames.join(', ')); }
+  if (missingNames.length) { lines.push('· 미체크: ' + missingNames.join(', ')); }
+  return lines.join('\n');
+}
+
+function shareTeacherAttendance() {
+  const day = currentTeacherSunday();
+  shareKakaoText(buildTeacherShareText(day), '벧엘교회 고등부 교사 출석 ' + day);
 }
 
 function meetingsNewestFirst() {
