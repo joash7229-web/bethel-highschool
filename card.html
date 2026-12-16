@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>벧엘교회 고등부 · 신상카드 작성</title>
+<meta name="application-name" content="벧엘교회 고등부 신상카드" />
+<meta name="theme-color" content="#1b2742" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+<style>
+:root{
+  --paper:#f6f1e4;
+  --card:#fffdf8;
+  --ink:#1b2742;
+  --ink-2:#3d4a63;
+  --muted:#6b7688;
+  --line:#e4dbc7;
+  --line-2:#cfc3a9;
+  --brass:#a3782e;
+  --brass-soft:#f6eeda;
+  --green:#2c7355;
+  --green-soft:#e8f3ec;
+  --red:#b13a30;
+  --red-soft:#fbeae8;
+  --shadow:0 1px 2px rgba(27,39,66,.05),0 18px 40px -26px rgba(27,39,66,.6);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0e1116;
+    --card:#181c24;
+    --ink:#f1efe8;
+    --ink-2:#d7dae2;
+    --muted:#a3aab8;
+    --line:#2b313c;
+    --line-2:#3d4553;
+    --brass:#d3ae74;
+    --brass-soft:#282317;
+    --green:#7cc9a3;
+    --green-soft:#17281f;
+    --red:#e59a90;
+    --red-soft:#2a1a19;
+    --shadow:0 18px 40px -26px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+  padding:calc(14px + env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom));
+  min-height:100vh;
+  background-image:radial-gradient(circle at 18% 0%,rgba(163,120,46,.10),transparent 42%);
+}
+.wrap{max-width:520px;margin:0 auto}
+
+/* ---------- 머리 : 신상카드 ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.head{
+  background:linear-gradient(160deg,#1b2742 0%,#243454 62%,#1b2742 100%);
+  color:#fff;
+  padding:18px 18px 20px;
+  position:relative;
+}
+.head .church{
+  margin:0;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.22em;
+  color:#d8c59a;
+}
+.head h1{
+  margin:8px 0 0;
+  font-size:23px;
+  line-height:1.32;
+  font-weight:800;
+  letter-spacing:-.4px;
+  word-break:keep-all;
+}
+.head .sub{
+  margin:9px 0 0;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.6;
+  color:#c7cee0;
+  word-break:keep-all;
+}
+.head .tag{
+  display:inline-block;
+  margin:12px 0 0;
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  font-size:12.5px;
+  font-weight:800;
+  color:#f0e9d8;
+}
+.perf{position:relative;height:22px;background:var(--card)}
+.perf::before{
+  content:'';position:absolute;left:14px;right:14px;top:11px;
+  border-top:2px dashed var(--line-2);
+}
+.perf::after{
+  content:'';position:absolute;left:50%;top:4px;width:14px;height:14px;margin-left:-7px;
+  border-radius:50%;background:var(--paper);border:1px solid var(--line);
+}
+
+/* ---------- 학생 / 교사 고르기 ---------- */
+.tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  padding:14px 16px 0;
+}
+.tab-btn{
+  min-width:0;
+  min-height:54px;
+  padding:8px 6px;
+  border-radius:14px;
+  border:2px solid var(--line-2);
+  background:var(--card);
+  color:var(--ink-2);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:-.3px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .12s ease,border-color .12s ease,color .12s ease;
+  word-break:keep-all;
+}
+.tab-btn .em{display:block;font-size:20px;line-height:1.25}
+.tab-btn[aria-selected="true"]{
+  background:var(--brass-soft);
+  border-color:var(--brass);
+  color:var(--brass);
+  box-shadow:inset 0 0 0 1px currentColor;
+}
+
+/* ---------- 입력 ---------- */
+form{padding:2px 16px 20px}
+.flds{display:none}
+.flds.on{display:block}
+label.fld{display:block;font-size:13.5px;font-weight:800;color:var(--ink-2);margin:14px 0 6px}
+label.fld .opt{font-weight:700;color:var(--muted)}
+input[type=text],input[type=tel],select,textarea{
+  width:100%;
+  min-height:50px;
+  padding:11px 13px;
+  font-size:17px;
+  font-family:inherit;
+  font-weight:700;
+  color:var(--ink);
+  background:var(--card);
+  border:2px solid var(--line-2);
+  border-radius:13px;
+  outline:none;
+  appearance:none;
+  -webkit-appearance:none;
+}
+textarea{min-height:88px;resize:vertical;line-height:1.5;font-size:16px}
+select{
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 19px) 22px,calc(100% - 13px) 22px;
+  background-size:6px 6px,6px 6px;
+  background-repeat:no-repeat;
+  padding-right:36px;
+  font-size:16.5px;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(163,120,46,.16)}
+input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font-size:15px}
+.hide{display:none!important}
+.hintline{margin:7px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all}
+
+/* 성별 · 직분 고르기 (큰 단추) */
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.picks[data-many]{grid-template-columns:1fr 1fr}
+.pick{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  min-height:48px;padding:8px 4px;
+  border-radius:13px;border:2px solid var(--line-2);
+  background:var(--card);color:var(--ink-2);
+  font-family:inherit;font-size:15px;font-weight:800;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .12s ease,border-color .12s ease,color .12s ease;
+  word-break:keep-all;
+}
+.pick:active{transform:scale(.98)}
+.pick[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass);color:var(--brass);box-shadow:inset 0 0 0 1px currentColor}
+
+.submit{
+  width:100%;min-height:56px;margin-top:20px;
+  border:0;border-radius:15px;background:var(--ink);color:#fff;
+  font-family:inherit;font-size:17px;font-weight:800;letter-spacing:-.2px;
+  cursor:pointer;box-shadow:0 12px 24px -16px rgba(27,39,66,.9);
+  -webkit-tap-highlight-color:transparent;
+}
+.submit:disabled{opacity:.55}
+@media (prefers-color-scheme: dark){.submit{background:#c2a166;color:#161a21}}
+.privacy{
+  margin:12px 0 0;font-size:11.5px;font-weight:600;color:var(--muted);
+  line-height:1.65;text-align:center;word-break:keep-all;
+}
+.warn{
+  margin:12px 0 0;padding:10px 12px;border-radius:11px;
+  border:1px solid rgba(177,58,48,.4);background:var(--red-soft);color:var(--red);
+  font-size:13px;font-weight:800;line-height:1.55;word-break:keep-all;
+}
+.err{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(177,58,48,.14)!important}
+
+/* ---------- 보낸 뒤 ---------- */
+.done{padding:26px 16px 22px;text-align:center}
+.done .mark{
+  width:74px;height:74px;margin:0 auto 12px;border-radius:50%;
+  background:var(--green-soft);border:2px solid var(--green);color:var(--green);
+  font-size:36px;line-height:70px;font-weight:800;
+}
+.done h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.done .sub{margin:6px 0 0;font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.65;word-break:keep-all}
+.summary{
+  margin:18px 0 0;border:1px solid var(--line);border-radius:14px;
+  background:var(--paper);padding:12px 14px;text-align:left;
+}
+.summary .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+.summary .row span{color:var(--muted);font-weight:700;flex:0 0 auto}
+.summary .row b{font-weight:800;color:var(--ink);text-align:right;word-break:break-word}
+.summary .row + .row{border-top:1px dashed var(--line-2)}
+.st-again{
+  margin-top:16px;min-height:50px;padding:0 18px;border-radius:13px;
+  border:2px solid var(--line-2);background:var(--card);color:var(--ink-2);
+  font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+}
+.foot{
+  margin:16px 0 0;text-align:center;font-size:11px;font-weight:600;
+  color:var(--muted);letter-spacing:.04em;
+}
+@media (max-width:359px){
+  body{padding-left:9px;padding-right:9px}
+  .head h1{font-size:21px}
+  .head .sub{font-size:12.5px}
+  form{padding-left:13px;padding-right:13px}
+  .tabs{padding-left:13px;padding-right:13px}
+  .tab-btn{font-size:13px;min-height:52px}
+  .pick{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <p class="church">벧엘교회 고등부</p>
+      <h1 id="card-title">신상카드 작성</h1>
+      <p class="sub" id="card-sub">이름·학년·연락처만 적으면 됩니다.<br />선생님이 확인하면 앱 신상카드에 바로 들어갑니다.</p>
+      <p class="tag" id="card-tag">🎓 학생 신상카드</p>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+
+    <div class="tabs" role="tablist" aria-label="학생 · 교사 신상카드">
+      <button type="button" class="tab-btn" id="tab-student" data-type="student" role="tab" aria-selected="true">
+        <span class="em">🎓</span>학생 신상카드
+      </button>
+      <button type="button" class="tab-btn" id="tab-teacher" data-type="teacher" role="tab" aria-selected="false">
+        <span class="em">👩‍🏫</span>교사 신상카드
+      </button>
+    </div>
+
+    <form id="card-form" novalidate autocomplete="off">
+      <!-- ================= 학생 ================= -->
+      <div class="flds on" id="flds-student">
+        <label class="fld" for="s-name">이름</label>
+        <input type="text" id="s-name" maxlength="20" placeholder="예: 김하늘" aria-label="학생 이름" />
+
+        <label class="fld" for="s-grade">학년</label>
+        <select id="s-grade" aria-label="학년">
+          <option value="">— 골라 주세요 —</option>
+          <option value="1학년">1학년</option>
+          <option value="2학년">2학년</option>
+          <option value="3학년">3학년</option>
+          <option value="새가족">새가족</option>
+        </select>
+        <p class="hintline">반은 선생님이 정합니다. 학년만 골라 주세요.</p>
+
+        <label class="fld">성별 <span class="opt">(선택)</span></label>
+        <div class="picks" role="group" aria-label="성별">
+          <button type="button" class="pick" data-gender="남" aria-pressed="false">👦 남</button>
+          <button type="button" class="pick" data-gender="여" aria-pressed="false">👧 여</button>
+        </div>
+
+        <label class="fld" for="s-birth">생년월일 <span class="opt">(선택)</span></label>
+        <input type="text" id="s-birth" inputmode="numeric" maxlength="10" placeholder="2010-05-03 (숫자만 쳐도 됩니다)" aria-label="생년월일" />
+
+        <label class="fld" for="s-phone">학생 전화번호 <span class="opt">(선택)</span></label>
+        <input type="tel" id="s-phone" inputmode="numeric" maxlength="13" placeholder="010-1234-5678" aria-label="학생 전화번호" />
+
+        <label class="fld" for="s-parent">보호자 연락처 <span class="opt">(선택)</span></label>
+        <input type="tel" id="s-parent" inputmode="numeric" maxlength="13" placeholder="010-1234-5678 (어머니·아버지)" aria-label="보호자 연락처" />
+
+        <label class="fld" for="s-school">학교 <span class="opt">(선택)</span></label>
+        <input type="text" id="s-school" maxlength="30" placeholder="예: ○○고등학교" aria-label="학교" />
+
+        <label class="fld" for="s-address">주소 <span class="opt">(선택)</span></label>
+        <input type="text" id="s-address" maxlength="80" placeholder="예: 서울 ○○구 ○○로" aria-label="주소" />
+
+        <label class="fld" for="s-memo">비고 · 기도제목 <span class="opt">(선택)</span></label>
+        <textarea id="s-memo" maxlength="300" placeholder="알레르기, 건강, 기도제목 등" aria-label="비고와 기도제목"></textarea>
+      </div>
+
+      <!-- ================= 교사 ================= -->
+      <div class="flds" id="flds-teacher">
+        <label class="fld" for="t-name">이름</label>
+        <input type="text" id="t-name" maxlength="20" placeholder="예: 김흥국" aria-label="교사 이름" />
+
+        <label class="fld">직분 · 역할 <span class="opt">(여러 개 고를 수 있어요)</span></label>
+        <div class="picks" id="t-roles" data-many role="group" aria-label="직분과 역할">
+          <button type="button" class="pick" data-role="담임교사" aria-pressed="false">담임교사</button>
+          <button type="button" class="pick" data-role="부담임" aria-pressed="false">부담임</button>
+          <button type="button" class="pick" data-role="부장" aria-pressed="false">부장</button>
+          <button type="button" class="pick" data-role="총무" aria-pressed="false">총무</button>
+          <button type="button" class="pick" data-role="서기" aria-pressed="false">서기</button>
+          <button type="button" class="pick" data-role="회계" aria-pressed="false">회계</button>
+          <button type="button" class="pick" data-role="찬양단" aria-pressed="false">찬양단</button>
+          <button type="button" class="pick" data-role="새가족" aria-pressed="false">새가족</button>
+          <button type="button" class="pick" data-role="목사" aria-pressed="false">목사</button>
+          <button type="button" class="pick" data-role="전도사" aria-pressed="false">전도사</button>
+        </div>
+
+        <label class="fld" for="t-class">담당 반 <span class="opt">(선택)</span></label>
+        <select id="t-class" aria-label="담당 반">
+          <option value="">— 아직 정하지 않음 —</option>
+          <option value="1학년 1반">1학년 1반</option>
+          <option value="1학년 2반">1학년 2반</option>
+          <option value="1학년 3반">1학년 3반</option>
+          <option value="2학년 1반">2학년 1반</option>
+          <option value="2학년 2반">2학년 2반</option>
+          <option value="3학년 1반">3학년 1반</option>
+          <option value="3학년 2반">3학년 2반</option>
+          <option value="3학년 3반">3학년 3반</option>
+          <option value="새가족반">새가족반</option>
+        </select>
+
+        <label class="fld" for="t-birth">생년월일 <span class="opt">(선택)</span></label>
+        <input type="text" id="t-birth" inputmode="numeric" maxlength="10" placeholder="1970-04-15 (숫자만 쳐도 됩니다)" aria-label="교사 생년월일" />
+
+        <label class="fld" for="t-phone">전화번호</label>
+        <input type="tel" id="t-phone" inputmode="numeric" maxlength="13" placeholder="010-1234-5678" aria-label="교사 전화번호" />
+
+        <label class="fld" for="t-memo">비고 · 기도제목 <span class="opt">(선택)</span></label>
+        <textarea id="t-memo" maxlength="300" placeholder="맡은 일, 기도제목 등" aria-label="교사 비고와 기도제목"></textarea>
+      </div>
+
+      <div class="warn hide" id="form-warn"></div>
+      <button type="submit" class="submit" id="submit-btn">신상카드 보내기</button>
+      <p class="privacy">적어 주신 내용은 고등부 신상카드에만 씁니다.<br />이 화면은 명단을 보여 주지 않고, 새로 적은 내용만 받습니다.</p>
+    </form>
+
+    <div class="done hide" id="done-panel">
+      <div class="mark">✓</div>
+      <h2 id="done-title">신상카드가 전달되었어요!</h2>
+      <p class="sub" id="done-sub">고맙습니다. 선생님이 확인하면 앱 신상카드에 바로 들어갑니다.</p>
+      <div class="summary" id="done-summary"></div>
+      <button type="button" class="st-again" id="btn-again">내용을 고칠게요 (다시 작성)</button>
+      <p class="sub" style="margin-top:12px">다시 보내면 <b>새 접수</b>로 들어갑니다.<br />이미 앱에 적힌 칸은 덮어쓰지 않으니, 꼭 바꿔야 할 내용은 선생님께 한마디 해 주세요.</p>
+    </div>
+  </div>
+  <p class="foot">벧엘교회 고등부 · 신상카드 접수 전용 화면</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+  var TYPE_STUDENT = 'student';
+  var TYPE_TEACHER = 'teacher';
+  var type = TYPE_STUDENT;
+  var gender = '';
+  var roles = [];
+
+  function $(id) { return document.getElementById(id); }
+  function text(s) { return String(s == null ? '' : s).trim(); }
+
+  /* ---------- 주소에 ?type=teacher 가 있으면 교사 신상카드로 연다 ---------- */
+  var q = {};
+  try {
+    (location.search || '').replace(/^\?/, '').split('&').forEach(function (pair) {
+      if (!pair) return;
+      var i = pair.indexOf('=');
+      var k = i < 0 ? pair : pair.slice(0, i);
+      var v = i < 0 ? '' : pair.slice(i + 1);
+      try { q[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { q[k] = v; }
+    });
+  } catch (e) { q = {}; }
+  type = text(q.type) === TYPE_TEACHER ? TYPE_TEACHER : TYPE_STUDENT;
+
+  /* ---------- 숫자만 쳐도 보기 좋게 ---------- */
+  function digitsOf(raw, max) {
+    var d = String(raw == null ? '' : raw).replace(/[^0-9]/g, '');
+    return max ? d.slice(0, max) : d;
+  }
+  function formatPhone(raw) {
+    var d = digitsOf(raw, 11);
+    if (!d) return '';
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length < 11) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  function formatBirth(raw) {
+    var d = digitsOf(raw, 8);
+    if (d.length === 8) return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8);
+    return d;
+  }
+  function birthOk(v) {
+    var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return true;                     /* 비었거나 덜 적었으면 그냥 둔다 */
+    var y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    if (y < 1900 || y > 2030) return false;
+    if (mo < 1 || mo > 12) return false;
+    if (da < 1 || da > 31) return false;
+    return true;
+  }
+
+  /* ---------- 학생 / 교사 화면 바꾸기 ---------- */
+  function applyType(next) {
+    type = next === TYPE_TEACHER ? TYPE_TEACHER : TYPE_STUDENT;
+    var isT = type === TYPE_TEACHER;
+    $('tab-student').setAttribute('aria-selected', isT ? 'false' : 'true');
+    $('tab-teacher').setAttribute('aria-selected', isT ? 'true' : 'false');
+    $('flds-student').classList.toggle('on', !isT);
+    $('flds-teacher').classList.toggle('on', isT);
+    $('card-tag').textContent = isT ? '👩‍🏫 교사 신상카드' : '🎓 학생 신상카드';
+    $('card-title').textContent = isT ? '교사 신상카드 작성' : '신상카드 작성';
+    $('card-sub').innerHTML = isT
+      ? '이름·전화번호만 적으면 됩니다.<br />선생님이 확인하면 앱 교사 명부에 바로 들어갑니다.'
+      : '이름·학년·연락처만 적으면 됩니다.<br />선생님이 확인하면 앱 신상카드에 바로 들어갑니다.';
+    $('submit-btn').textContent = isT ? '교사 신상카드 보내기' : '신상카드 보내기';
+    document.title = (isT ? '교사 신상카드' : '신상카드') + ' 작성 · 벧엘교회 고등부';
+    try {
+      var url = location.pathname + (isT ? '?type=teacher' : '');
+      history.replaceState(null, '', url);
+    } catch (e) { /* 주소를 못 바꿔도 화면은 그대로 */ }
+    warn('');
+  }
+
+  function warn(msg) {
+    var el = $('form-warn');
+    if (!msg) { el.classList.add('hide'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.remove('hide');
+  }
+  function clearErr() {
+    ['s-name', 's-grade', 't-name', 't-phone', 's-birth', 't-birth'].forEach(function (id) {
+      var el = $(id); if (el) el.classList.remove('err');
+    });
+  }
+
+  /* ---------- 보내기 ---------- */
+  function submit(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    clearErr();
+    var isT = type === TYPE_TEACHER;
+    var rec;
+    var summary = [];
+
+    if (isT) {
+      var tName = text($('t-name').value);
+      var tPhone = formatPhone($('t-phone').value);
+      var tBirth = formatBirth($('t-birth').value);
+      if (!tName) { $('t-name').classList.add('err'); warn('이름을 적어 주세요.'); focusEl('t-name'); return; }
+      if (!digitsOf(tPhone)) { $('t-phone').classList.add('err'); warn('전화번호를 적어 주세요.'); focusEl('t-phone'); return; }
+      if (!birthOk(tBirth)) { $('t-birth').classList.add('err'); warn('생년월일을 2010-05-03 처럼 다시 확인해 주세요.'); return; }
+      var tClassLabel = text($('t-class').value);
+      rec = {
+        type: TYPE_TEACHER,
+        name: tName,
+        grade: '',
+        team: '',
+        gender: '',
+        birth: tBirth,
+        phone: tPhone,
+        parentPhone: '',
+        school: '',
+        address: '',
+        memo: text($('t-memo').value),
+        roles: roles.slice(),
+        classLabel: tClassLabel,
+        classId: '',
+        submittedAt: Date.now(),
+        applied: false,
+        v: 1,
+        app: 'bethel-highschool'
+      };
+      summary.push(['이름', tName]);
+      summary.push(['직분·역할', roles.length ? roles.join(' · ') : '—']);
+      summary.push(['담당 반', tClassLabel || '나중에 정함']);
+      if (tBirth) summary.push(['생년월일', tBirth]);
+      summary.push(['전화번호', tPhone]);
+      if (rec.memo) summary.push(['비고·기도제목', rec.memo]);
+    } else {
+      var sName = text($('s-name').value);
+      var sGrade = text($('s-grade').value);
+      var sBirth = formatBirth($('s-birth').value);
+      if (!sName) { $('s-name').classList.add('err'); warn('이름을 적어 주세요.'); focusEl('s-name'); return; }
+      if (!sGrade) { $('s-grade').classList.add('err'); warn('학년을 골라 주세요. (1·2·3학년 · 새가족)'); return; }
+      if (!birthOk(sBirth)) { $('s-birth').classList.add('err'); warn('생년월일을 2010-05-03 처럼 다시 확인해 주세요.'); return; }
+      rec = {
+        type: TYPE_STUDENT,
+        name: sName,
+        grade: sGrade,
+        team: '',
+        gender: gender,
+        birth: sBirth,
+        phone: formatPhone($('s-phone').value),
+        parentPhone: formatPhone($('s-parent').value),
+        school: text($('s-school').value),
+        address: text($('s-address').value),
+        memo: text($('s-memo').value),
+        roles: [],
+        classLabel: '',
+        classId: '',
+        submittedAt: Date.now(),
+        applied: false,
+        v: 1,
+        app: 'bethel-highschool'
+      };
+      summary.push(['이름', sName]);
+      summary.push(['학년', sGrade]);
+      if (gender) summary.push(['성별', gender]);
+      if (sBirth) summary.push(['생년월일', sBirth]);
+      if (rec.phone) summary.push(['학생 전화번호', rec.phone]);
+      if (rec.parentPhone) summary.push(['보호자 연락처', rec.parentPhone]);
+      if (rec.school) summary.push(['학교', rec.school]);
+      if (rec.address) summary.push(['주소', rec.address]);
+      if (rec.memo) summary.push(['비고·기도제목', rec.memo]);
+    }
+    warn('');
+
+    var btn = $('submit-btn');
+    btn.disabled = true;
+    btn.textContent = '보내는 중…';
+
+    postCard(rec).then(function () {
+      showDone(rec, summary, isT);
+    }, function () {
+      btn.disabled = false;
+      btn.textContent = isT ? '교사 신상카드 보내기' : '신상카드 보내기';
+      warn('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    });
+  }
+
+  function focusEl(id) {
+    try { $(id).focus(); } catch (e) {}
+  }
+
+  /* ---------- 서버(Firebase) ---------- */
+  function postCard(rec) {
+    var opt = {
+      method: 'POST',
+      cache: 'no-store',
+      credentials: 'omit',
+      mode: 'cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rec)
+    };
+    var timer = null;
+    if (typeof AbortController !== 'undefined') {
+      var ctrl = new AbortController();
+      opt.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
+    }
+    return fetch(DB + '/bethel_profile_cards.json', opt).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) { var err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
+      return res.text();
+    }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+
+  /* ---------- 보낸 뒤 화면 ---------- */
+  function showDone(rec, summary, isT) {
+    $('card-form').classList.add('hide');
+    $('done-panel').classList.remove('hide');
+    $('done-title').textContent = isT ? '교사 신상카드가 전달되었어요!' : '신상카드가 전달되었어요!';
+    $('done-sub').textContent = rec.name + (isT ? ' 선생님, 고맙습니다. 선생님이 확인하면 앱 교사 명부에 바로 들어갑니다.'
+      : ' 학생, 고맙습니다. 선생님이 확인하면 앱 신상카드에 바로 들어갑니다.');
+    $('done-summary').innerHTML = summary.map(function (row) {
+      return '<div class="row"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
+    }).join('');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function showForm() {
+    $('done-panel').classList.add('hide');
+    $('card-form').classList.remove('hide');
+    var btn = $('submit-btn');
+    btn.disabled = false;
+    btn.textContent = type === TYPE_TEACHER ? '교사 신상카드 보내기' : '신상카드 보내기';
+    try { $(type === TYPE_TEACHER ? 't-name' : 's-name').focus(); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* ---------- 시작 ---------- */
+  function start() {
+    applyType(type);
+
+    $('tab-student').addEventListener('click', function () { applyType(TYPE_STUDENT); });
+    $('tab-teacher').addEventListener('click', function () { applyType(TYPE_TEACHER); });
+
+    var genderBtns = document.querySelectorAll('[data-gender]');
+    for (var i = 0; i < genderBtns.length; i++) {
+      genderBtns[i].addEventListener('click', function () {
+        var v = this.getAttribute('data-gender');
+        gender = gender === v ? '' : v;
+        for (var j = 0; j < genderBtns.length; j++) {
+          genderBtns[j].setAttribute('aria-pressed', genderBtns[j].getAttribute('data-gender') === gender ? 'true' : 'false');
+        }
+        warn('');
+      });
+    }
+    var roleBtns = document.querySelectorAll('[data-role]');
+    for (var k = 0; k < roleBtns.length; k++) {
+      roleBtns[k].addEventListener('click', function () {
+        var r = this.getAttribute('data-role');
+        var idx = roles.indexOf(r);
+        if (idx === -1) roles.push(r);
+        else roles.splice(idx, 1);
+        this.setAttribute('aria-pressed', roles.indexOf(r) !== -1 ? 'true' : 'false');
+        warn('');
+      });
+    }
+
+    /* 숫자만 쳐도 생년월일·전화번호 모양을 맞춰 준다 */
+    ['s-birth', 't-birth'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('input', function () { this.value = formatBirth(this.value); });
+    });
+    ['s-phone', 's-parent', 't-phone'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('input', function () { this.value = formatPhone(this.value); });
+    });
+
+    $('card-form').addEventListener('submit', submit);
+    $('btn-again').addEventListener('click', showForm);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>

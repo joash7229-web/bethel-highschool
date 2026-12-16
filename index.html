@@ -2442,6 +2442,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
             <button id="btn-view-grid" class="active" onclick="setStudentViewMode('grid')">카드</button>
             <button id="btn-view-list" onclick="setStudentViewMode('list')">목록</button>
           </div>
+          <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
           <button class="btn btn-brass btn-sm" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
           <button class="btn btn-primary btn-sm" onclick="openNewStudentModal()">+ 학생 등록</button>
         </div>
@@ -2557,6 +2558,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
           <p class="panel-sub">선생님을 등록해 두면 주일마다 교사 출석을 체크하고 엑셀로 받을 수 있습니다. 반 이름을 바꾸면 여기에도 그대로 따라옵니다.</p>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
           <button id="btn-add-teacher" class="btn btn-sm btn-primary" onclick="openNewTeacherModal()">+ 교사 등록</button>
         </div>
@@ -5973,6 +5975,8 @@ function autoAssignStudents() {
   const changed = [];
   appState.students.forEach(function (stu) {
     if (classIdOf(stu)) return;
+    /* 카톡 신상카드로 들어온 학생은 선생님이 반을 정할 때까지 그대로 둔다 */
+    if (stu && stu.pendingClass) return;
     const target = inferClassForStudent(stu);
     if (!target) return;
     stu.grade = target.grade;
@@ -7180,6 +7184,354 @@ function setStudentViewMode(mode) {
     bl.classList.toggle('active', mode === 'list');
   }
   renderStudentsView();
+}
+
+/* ---------------------- 📲 신상카드 작성 링크 · 자동 반영 ----------------------
+   카톡방에 학생용·교사용 링크(card.html)를 올리면 학생·교사가 직접 신상카드를 적고,
+   이 앱에서는 선생님이 손대지 않아도 [개인신상]·[교사 관리]에 저절로 들어간다.
+
+   ⚠ 카드 화면은 명단·연락처를 하나도 보여 주지 않는다(새로 적은 내용만 받는 빈 양식).
+      저장 자리도 기존 교회 자료(bethel_state)와 나눠 둔다.
+      · 접수된 카드 : bethel_profile_cards/{접수번호}
+      · 반영 표시    : bethel_profile_cards/{접수번호}/applied = true  (같은 카드가 두 번 들어가지 않게)
+   앱을 열어 둔 동안 15초마다 한 번씩 서버를 살펴보고, 새 카드가 있으면 그 자리에서 반영한다. */
+const CARD_PAGE_URL = 'https://joash7229-web.github.io/bethel-highschool/card.html';
+const CARD_DB_URL = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+const CARD_PATH = '/bethel_profile_cards';
+const CARD_POLL_MS = 15000;
+const CARD_APPLIED_KEY = 'bethel_profile_cards_applied_v1';  /* 서버 표시가 늦어도 두 번 만들지 않게 이 폰에도 적어 둔다 */
+
+let cardSyncStarted = false;
+let cardSyncTimer = null;
+let cardSyncInFlight = false;
+let cardAppliedLocal = null;
+
+function cardText(v) { return String(v == null ? '' : v).trim(); }
+function cardDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+
+/* 카드의 학년(1학년·2학년·3학년·새가족)을 앱의 학년 이름으로 맞춘다 */
+function cardStudentGrade(card) {
+  const s = cardText(card && card.grade).replace(/\s+/g, '');
+  if (!s) return '';
+  if (s === '새가족' || s === '새가족반') return NEW_FAMILY_GRADE;
+  const m = s.match(/^([123])(학년)?$/);
+  if (m) return m[1] + '학년';
+  return s;
+}
+
+/* 카드의 담당 반 이름('1학년 1반' · '새가족반')을 앱의 반 id 로 */
+function cardClassIdFromLabel(label) {
+  const v = cardText(label).replace(/\s+/g, ' ').trim();
+  if (!v) return '';
+  if (v === '새가족' || v === '새가족반') {
+    const nf = getClassById(NEW_FAMILY_CLASS_ID);
+    return nf ? nf.id : '';
+  }
+  const m = v.match(/^([123])\s*학년\s*([0-9]{1,2})\s*반$/);
+  if (!m) return '';
+  const found = (appState.classes || []).find(function (c) {
+    return cardText(c.grade) === m[1] + '학년' && cardText(c.code) === m[2] + '반';
+  });
+  return found ? found.id : '';
+}
+
+/* 카드에 적힌 직분·역할 — 앱이 아는 역할만 남기고, 없으면 담임교사로 둔다 */
+function cardTeacherRoles(card) {
+  let list = [];
+  if (Array.isArray(card && card.roles)) list = card.roles.slice();
+  else if (cardText(card && card.roles)) list = splitTeacherRoleText(card.roles);
+  const roles = normalizeTeacherRoles(list);
+  return roles.length ? roles : [TEACHER_DEFAULT_ROLE];
+}
+
+/* '김흥국 선생님' · '김흥국 목사님' → '김흥국' (접미사가 붙어도 같은 사람으로 본다) */
+function cardTeacherNameBase(name) {
+  return cardText(name).replace(/\s+/g, '')
+    .replace(/(선생님|목사님|전도사님|부장님|총무님|서기님|회계님|집사님|장로님|님)$/, '');
+}
+
+/* 같은 이름이 여럿이면 학년, 그다음 전화번호로 좁힌다(그래도 여럿이면 명단 첫 사람) */
+function cardFindStudent(card) {
+  const name = cardText(card && card.name);
+  if (!name) return null;
+  const same = (appState.students || []).filter(function (s) { return cardText(s.name) === name; });
+  if (!same.length) return null;
+  if (same.length === 1) return same[0];
+  const grade = cardStudentGrade(card);
+  let list = grade ? same.filter(function (s) { return cardText(s.grade) === grade; }) : [];
+  if (!list.length) list = same.slice();
+  if (list.length > 1) {
+    const phone = cardDigits(card.phone);
+    if (phone) {
+      const byPhone = list.filter(function (s) {
+        return cardDigits(s.phone) === phone || cardDigits(s.parentPhone) === phone;
+      });
+      if (byPhone.length) list = byPhone;
+    }
+  }
+  return list[0];
+}
+
+function cardFindTeacher(card) {
+  const base = cardTeacherNameBase(card && card.name);
+  if (!base || base.length < 2) return null;
+  const list = (appState.teachers || []).filter(function (t) { return cardText(t.name); });
+  let found = list.find(function (t) { return cardTeacherNameBase(t.name) === base; });
+  if (found) return found;
+  /* '김흥국' ↔ '김흥국 장로' 처럼 뒤에 직분이 붙어 있어도 같은 사람으로 본다 */
+  found = list.find(function (t) {
+    const other = cardTeacherNameBase(t.name);
+    if (other.length < 2) return false;
+    return other.indexOf(base) === 0 || base.indexOf(other) === 0;
+  });
+  return found || null;
+}
+
+/* 학생 신상카드에서 채울 칸 — 제출된 값이 있고, 앱에 아직 비어 있는 칸만 채운다 */
+const CARD_STUDENT_FILL = [
+  { key: 'phone', format: formatPhoneInput },
+  { key: 'parentPhone', format: formatPhoneInput },
+  { key: 'birth', format: formatBirthInput },
+  { key: 'school' },
+  { key: 'address' },
+  { key: 'gender' },
+  { key: 'memo' }
+];
+const CARD_TEACHER_FILL = [
+  { key: 'phone', format: formatPhoneInput },
+  { key: 'birth', format: formatBirthInput },
+  { key: 'memo' }
+];
+
+function cardFillEmpty(target, src, fields) {
+  let filled = 0;
+  fields.forEach(function (f) {
+    const raw = cardText(src[f.key]);
+    if (!raw) return;
+    const incoming = f.format ? cardText(f.format(raw)) : raw;
+    if (!incoming) return;
+    if (cardText(target[f.key])) return;   /* 이미 적힌 칸은 그대로 둔다 */
+    target[f.key] = incoming;
+    filled += 1;
+  });
+  return filled;
+}
+
+function applyStudentCard(card) {
+  const name = cardText(card.name);
+  if (!name) return null;
+  const found = cardFindStudent(card);
+  if (found) {
+    /* 학년·반·출석구분은 손대지 않고, 비어 있는 연락처·생일·학교·주소·메모만 채운다 */
+    const filled = cardFillEmpty(found, card, CARD_STUDENT_FILL);
+    return { kind: 'student', action: 'updated', name: name, changed: filled, id: found.id };
+  }
+  const grade = cardStudentGrade(card) || NEW_FAMILY_GRADE;   /* 학년을 안 적었으면 새가족반으로 */
+  const isNewFamily = grade === NEW_FAMILY_GRADE;
+  const stu = {
+    id: 'stu_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: name,
+    grade: grade,
+    /* 반은 적게 받지 않는다 — 선생님이 [개인신상]에서 나중에 정한다 */
+    team: isNewFamily ? NEW_FAMILY_TEAM_CODE : '',
+    gender: cardText(card.gender),
+    level: '',
+    birth: cardText(card.birth) ? cardText(formatBirthInput(card.birth)) : '',
+    phone: cardText(card.phone) ? cardText(formatPhoneInput(card.phone)) : '',
+    parentPhone: cardText(card.parentPhone) ? cardText(formatPhoneInput(card.parentPhone)) : '',
+    school: cardText(card.school),
+    address: cardText(card.address),
+    memo: cardText(card.memo),
+    pendingClass: !isNewFamily,      /* 반 배정을 기다리는 신상카드 — [반 자동 맞추기]가 건드리지 않는다 */
+    cardSubmittedAt: Number(card.submittedAt) || Date.now()
+  };
+  appState.students.unshift(stu);
+  return { kind: 'student', action: 'added', name: name, changed: 0, id: stu.id };
+}
+
+function applyTeacherCard(card) {
+  const name = cardText(card.name);
+  if (!name) return null;
+  const found = cardFindTeacher(card);
+  if (found) {
+    const filled = cardFillEmpty(found, card, CARD_TEACHER_FILL);
+    let changed = filled;
+    /* 담당 반은 비어 있을 때만 채운다(이미 정해 둔 반을 바꾸지 않는다) */
+    if (!cardText(found.classId)) {
+      const cid = cardClassIdFromLabel(card.classLabel || card.classId);
+      if (cid) { found.classId = cid; changed += 1; }
+    }
+    return { kind: 'teacher', action: 'updated', name: name, changed: changed, id: found.id };
+  }
+  const roles = cardTeacherRoles(card);
+  const t = {
+    id: 'tch_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: name,
+    roles: roles,
+    role: roles.join(TEACHER_ROLE_SEP),
+    classId: cardClassIdFromLabel(card.classLabel || card.classId),
+    phone: cardText(card.phone) ? cardText(formatPhoneInput(card.phone)) : '',
+    birth: cardText(card.birth) ? cardText(formatBirthInput(card.birth)) : '',
+    memo: cardText(card.memo),
+    cardSubmittedAt: Number(card.submittedAt) || Date.now()
+  };
+  appState.teachers.push(t);
+  return { kind: 'teacher', action: 'added', name: name, changed: 0, id: t.id };
+}
+
+/* ----- 이 폰에 적어 두는 반영 표시 ----- */
+function cardAppliedAll() {
+  if (cardAppliedLocal && typeof cardAppliedLocal === 'object') return cardAppliedLocal;
+  try { cardAppliedLocal = JSON.parse(localStorage.getItem(CARD_APPLIED_KEY) || '{}') || {}; }
+  catch (e) { cardAppliedLocal = {}; }
+  if (!cardAppliedLocal || typeof cardAppliedLocal !== 'object' || Array.isArray(cardAppliedLocal)) cardAppliedLocal = {};
+  return cardAppliedLocal;
+}
+function cardMarkAppliedLocal(key) {
+  const all = cardAppliedAll();
+  all[key] = Date.now();
+  const keys = Object.keys(all);
+  if (keys.length > 400) {
+    keys.sort(function (a, b) { return (all[a] || 0) - (all[b] || 0); })
+      .slice(0, keys.length - 300).forEach(function (k) { delete all[k]; });
+  }
+  try { localStorage.setItem(CARD_APPLIED_KEY, JSON.stringify(all)); } catch (e) { /* 무시 */ }
+}
+
+/* 서버의 카드에 [반영함]을 적어 둔다 — 못 적으면 이 폰 표시로 두 번 들어가는 것만은 막는다 */
+function markProfileCardApplied(key) {
+  const id = cardText(key);
+  if (!id) return;
+  rsvpRequest(CARD_PATH + '/' + encodeURIComponent(id) + '.json', 'PATCH', { applied: true, appliedAt: Date.now() })
+    .then(function () { /* 조용히 */ }, function () { /* 다음에 또 시도하지 않고 이 폰 표시로 막는다 */ });
+}
+
+/* 접수된 카드 묶음 → 앱 신상카드·교사 명부. 이미 반영한 카드는 건너뛴다. */
+function applyProfileCards(remote) {
+  const out = { students: 0, teachers: 0, added: 0, updated: 0, items: [] };
+  if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return out;
+  const applied = cardAppliedAll();
+  Object.keys(remote).forEach(function (key) {
+    const card = remote[key];
+    if (!card || typeof card !== 'object') return;
+    if (card.applied === true) { if (!applied[key]) cardMarkAppliedLocal(key); return; }
+    if (applied[key]) return;                 /* 이 폰에서는 이미 반영했다 */
+    if (!cardText(card.name)) return;
+    const isTeacher = cardText(card.type) === 'teacher';
+    const res = isTeacher ? applyTeacherCard(card) : applyStudentCard(card);
+    if (!res) return;
+    cardMarkAppliedLocal(key);
+    markProfileCardApplied(key);
+    out.items.push(res);
+    if (res.kind === 'teacher') out.teachers += 1; else out.students += 1;
+    if (res.action === 'added') out.added += 1; else out.updated += 1;
+  });
+  return out;
+}
+
+/* 선생님이 입력 중이거나 창을 열어 두었으면 이번 차례는 건너뛴다(적던 칸이 지워지지 않게) */
+function cardShouldWait() {
+  if (typeof appStarted !== 'undefined' && !appStarted) return true;
+  if (document.querySelector && document.querySelector('.modal.open')) return true;
+  const ae = document.activeElement;
+  if (ae && ae !== document.body) {
+    const tag = String(ae.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable) return true;
+  }
+  return false;
+}
+
+function cardRerender() {
+  try { updateGlobalBadges(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'teachers') renderTeachersView(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'attendance') renderAttendanceView(); } catch (e) { /* 무시 */ }
+  try { renderBirthdayPanels(); } catch (e) { /* 무시 */ }
+}
+
+function cardAnnounce(res) {
+  const n = res.students + res.teachers;
+  if (!n) return;
+  const parts = [];
+  if (res.students) parts.push('학생 ' + res.students);
+  if (res.teachers) parts.push('교사 ' + res.teachers);
+  showToast('📲 신상카드 ' + n + '건 자동 반영됨 (' + parts.join(' · ') + (res.added ? ' · 새로 ' + res.added + '명' : '') + ')');
+}
+
+function reloadProfileCards() {
+  if (cardSyncInFlight) return;
+  if (cardShouldWait()) return;
+  cardSyncInFlight = true;
+  rsvpRequest(CARD_PATH + '.json', 'GET', null, 10000).then(function (text) {
+    cardSyncInFlight = false;
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    const res = applyProfileCards(data);
+    if (!res.students && !res.teachers) return;
+    saveState();            /* 앱 저장값에도 함께 적고, 웹 주소판은 이 저장을 서버로 올린다 */
+    cardRerender();
+    cardAnnounce(res);
+  }, function () {
+    cardSyncInFlight = false;   /* 서버에 못 닿으면 조용히 다음 차례를 기다린다 */
+  });
+}
+
+function startProfileCardSync() {
+  if (cardSyncStarted) return;
+  cardSyncStarted = true;
+  /* 저절로 15초마다 확인하는 것은 웹 주소판(실시간 공유가 있는 화면)에서만 한다.
+     폰 안의 미니앱은 바깥 인터넷으로 나가는 요청을 두지 않는 것이 이 앱의 원칙이라,
+     선생님이 [📲 신상카드 링크]를 눌러 카톡 글을 만들 때 한 번만 살펴본다. */
+  if (typeof BethelSync === 'undefined') return;
+  setTimeout(function () { reloadProfileCards(); }, 1500);   /* 앱이 다 그려진 뒤 한 번 */
+  if (cardSyncTimer) clearInterval(cardSyncTimer);
+  cardSyncTimer = setInterval(function () {
+    if (document.visibilityState === 'hidden') return;
+    reloadProfileCards();
+  }, CARD_POLL_MS);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') reloadProfileCards();
+  });
+}
+
+/* ---------------------- 카톡으로 보낼 링크와 안내 글 ---------------------- */
+function profileCardUrl(kind) {
+  return CARD_PAGE_URL + (kind === 'teacher' ? '?type=teacher' : '');
+}
+function profileCardGuideText(kind, url) {
+  const lines = [];
+  if (kind === 'teacher') {
+    lines.push('[벧엘교회 고등부] 교사 신상카드 작성');
+    lines.push('');
+    lines.push('아래 링크에서 1분이면 적을 수 있어요.');
+    lines.push('👉 ' + url);
+    lines.push('');
+    lines.push('이름·전화번호를 적고 맡은 직분을 고르면 됩니다.');
+    lines.push('담당 반은 비워 두어도 되고, 나중에 정해도 됩니다.');
+    lines.push('보내 주시면 교사 명부에 바로 들어갑니다.');
+  } else {
+    lines.push('[벧엘교회 고등부] 신상카드 작성');
+    lines.push('');
+    lines.push('아래 링크에서 1분이면 적을 수 있어요.');
+    lines.push('👉 ' + url);
+    lines.push('');
+    lines.push('이름·학년·연락처만 적으면 됩니다. 반은 선생님이 정합니다.');
+    lines.push('보내면 앱 신상카드에 바로 들어갑니다.');
+  }
+  return lines.join('\n');
+}
+function shareProfileCardLink(kind) {
+  const k = kind === 'teacher' ? 'teacher' : 'student';
+  /* 링크를 보내기 전에 이미 접수된 카드가 있는지 한 번 살펴본다(누를 때만 나가는 요청) */
+  try { reloadProfileCards(); } catch (e) { /* 확인하지 못해도 링크는 그대로 보낸다 */ }
+  shareKakaoText(profileCardGuideText(k, profileCardUrl(k)), k === 'teacher' ? '교사 신상카드 작성' : '학생 신상카드 작성');
+}
+
+/* 웹 주소판(BethelSync)에서도 같은 함수를 부를 수 있게 열어 둔다 */
+if (typeof window !== 'undefined') {
+  window.shareProfileCardLink = shareProfileCardLink;
+  window.reloadProfileCards = reloadProfileCards;
+  window.applyProfileCards = applyProfileCards;
 }
 
 function renderStudentsView() {
@@ -12572,6 +12924,8 @@ function saveStudentProfile(e) {
     const idx = appState.students.findIndex(function (s) { return s.id === id; });
     if (idx !== -1) {
       appState.students[idx] = Object.assign({}, appState.students[idx], payload);
+      /* 선생님이 반을 골라 저장했으니 '반 배정 기다림'은 끝 */
+      delete appState.students[idx].pendingClass;
       /* 사진을 뺐으면 저장값에서도 지운다 (photo 키가 없으면 이니셜 아바타) */
       if (pendingStudentPhoto !== null && !pendingStudentPhoto) delete appState.students[idx].photo;
     }
@@ -15047,7 +15401,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 20:55';
+const APP_BUILD = '2026-12-16 21:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -20229,6 +20583,8 @@ function startApp() {
   renderWeeklyAlertBanner();
   applySimpleMode(readSimpleMode() === true);
   initMeetingNoteEditor();
+  /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
+  try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
 
   window.addEventListener('resize', updateWideLayout);
   document.addEventListener('click', onDocumentClickForSearch);
