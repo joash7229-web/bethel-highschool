@@ -3113,7 +3113,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">💵 부서 회계 · 입출금부</h2>
-          <p class="panel-sub">부서 운영비(지원금·회비·지출)를 입출금부로 적어 두면 월별 수지와 잔액을 바로 계산합니다. 💰 헌금 탭(이름 명단)과는 따로 관리됩니다.</p>
+          <p class="panel-sub">예산 청구(재정부에서 받은 돈)는 총예산에서 차감하고, 지출은 통장 잔액에서 빠집니다. 기타 수입(찬조·이월)은 총예산과 상관없이 잔액에만 더해집니다. 💰 헌금 탭(이름 명단)과는 따로 관리됩니다.</p>
         </div>
         <div class="ledger-head">
           <button type="button" class="btn btn-kakao btn-sm" id="ledger-share-btn" onclick="shareLedgerMonth()">📤 월간 재정 보고 카톡 복사</button>
@@ -3128,7 +3128,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
             <span class="bs-unit">원</span>
             <button type="button" class="btn btn-primary btn-sm" id="ledger-budget-save" onclick="saveBudget()">저장</button>
           </div>
-          <p class="bs-note" id="ledger-budget-note">올해 쓸 수 있는 총예산을 적어 두면 남은 예산과 집행률로 보여 줍니다.</p>
+          <p class="bs-note" id="ledger-budget-note">한 해 청구할 수 있는 총예산을 적어 두면 남은 예산과 집행률을 보여 줍니다.</p>
         </div>
       </div>
       <div class="ledger-filters" style="margin-top:10px">
@@ -3144,8 +3144,9 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
           <label class="label" for="ledger-kind-filter">구분</label>
           <select id="ledger-kind-filter" class="select" onchange="onLedgerKindFilterChange(this.value)">
             <option value="ALL">전체</option>
-            <option value="수입">수입</option>
+            <option value="예산청구">예산 청구</option>
             <option value="지출">지출</option>
+            <option value="기타수입">기타 수입</option>
           </select>
         </div>
       </div>
@@ -3165,8 +3166,9 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
             <div class="field">
               <label class="label" for="ledger-kind">구분</label>
               <select id="ledger-kind" class="select">
-                <option value="지출">지출</option>
-                <option value="수입">수입</option>
+                <option value="예산청구">예산 청구(수입 · 총예산 차감)</option>
+                <option value="지출" selected>지출</option>
+                <option value="기타수입">기타 수입(찬조·이월)</option>
               </select>
             </div>
           </div>
@@ -3460,7 +3462,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 15:55</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 16:15</p>
       </div>
 
     </div>
@@ -14675,7 +14677,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 15:55';
+const APP_BUILD = '2026-12-16 16:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -17014,7 +17016,14 @@ function exportSettlementCSV() {
    — 값은 모두 appState(ledger · duty · reportNotes · events[].checklist)에 들어가
      saveState() 를 거치므로 실시간 공유·되돌리기·JSON 백업이 그대로 함께 움직인다.
    ========================================================================== */
-const LEDGER_KINDS = ['수입', '지출'];
+/* 우리 교회 회계 구조
+   · 예산청구 : 재정부에 청구해 받은 돈 — 부서 수입이면서 **올해 총예산에서 차감**
+   · 지출     : 실제 쓴 돈 — 통장(보유 잔액)에서만 빠진다(총예산 중복 차감 없음)
+   · 기타수입 : 찬조·이월 등 — 총예산과 상관없이 보유 잔액에만 더해진다 */
+const LEDGER_KINDS = ['예산청구', '지출', '기타수입'];
+const LEDGER_KIND_LABEL = { '예산청구': '예산 청구', '지출': '지출', '기타수입': '기타 수입' };
+function ledgerKindLabel(kind) { return LEDGER_KIND_LABEL[kind] || '지출'; }
+function ledgerIsIncome(rec) { return !!rec && rec.kind !== '지출'; }
 const LEDGER_CATS = ['간식·식비', '행사비', '선교·구제', '비품·교재', '부서지원금', '기타'];
 /* 우리 교회 주보의 실제 예배 순서 그대로 8가지 */
 const DUTY_ROLES = ['경배와 찬양', '대표기도', '예물봉헌', '봉헌기도', '말씀', '결단 찬양', '축도', '광고'];
@@ -17059,10 +17068,13 @@ function normalizeLedger(list) {
     const title = String(raw.title == null ? '' : raw.title).trim();
     if (!date || !title) return;
     const amount = Math.max(0, Math.round(Number(String(raw.amount == null ? '' : raw.amount).replace(/[^0-9.]/g, '')) || 0));
+    /* 예전 저장값의 '수입' — 부서지원금이면 예산 청구로, 그 밖이면 기타 수입으로 옮긴다 */
+    let kind = String(raw.kind == null ? '' : raw.kind).trim();
+    if (kind === '수입') kind = (String(raw.category || '') === '부서지원금') ? '예산청구' : '기타수입';
     out.push({
       id: String(raw.id || ('led_' + i + '_' + Math.random().toString(36).slice(2, 6))),
       date: date,
-      kind: LEDGER_KINDS.indexOf(raw.kind) !== -1 ? raw.kind : '지출',
+      kind: LEDGER_KINDS.indexOf(kind) !== -1 ? kind : '지출',
       category: LEDGER_CATS.indexOf(raw.category) !== -1 ? raw.category : '기타',
       title: title,
       amount: amount,
@@ -17105,25 +17117,32 @@ function budgetStats(year, month) {
   let mm = '';
   if (sel !== 'ALL') mm = String(parseInt(String(sel).replace(/[^0-9]/g, ''), 10) || '');
   else if (String(today.getFullYear()) === y) mm = String(today.getMonth() + 1);
-  let income = 0, expense = 0, monthExpense = 0;
+  let claim = 0, other = 0, expense = 0, monthExpense = 0, monthClaim = 0;
   ledgerAll().forEach(function (r) {
     if (String(r.date).slice(0, 4) !== y) return;
     const amt = Number(r.amount) || 0;
-    if (r.kind === '수입') { income += amt; return; }
-    expense += amt;
-    if (mm && parseInt(String(r.date).slice(5, 7), 10) === parseInt(mm, 10)) monthExpense += amt;
+    const inMonth = !!mm && parseInt(String(r.date).slice(5, 7), 10) === parseInt(mm, 10);
+    if (r.kind === '지출') {
+      expense += amt;
+      if (inMonth) monthExpense += amt;
+      return;
+    }
+    if (r.kind === '예산청구') { claim += amt; if (inMonth) monthClaim += amt; return; }
+    other += amt;
   });
-  const pool = budget + income;
-  const remain = pool - expense;
-  const rate = pool > 0 ? Math.round((expense / pool) * 1000) / 10 : 0;
+  const income = claim + other;            /* 부서 수입 합계 */
+  const remain = budget - claim;           /* 총예산에서 청구한 만큼 차감 */
+  const rate = budget > 0 ? Math.round((claim / budget) * 1000) / 10 : 0;
+  const bank = income - expense;           /* 통장에 남은 돈 */
   return {
-    year: y, budget: budget, income: income, expense: expense, pool: pool,
-    remain: remain, rate: rate, month: mm, monthExpense: monthExpense
+    year: y, budget: budget, claim: claim, other: other, income: income,
+    expense: expense, remain: remain, rate: rate, bank: bank,
+    month: mm, monthExpense: monthExpense, monthClaim: monthClaim
   };
 }
 
 function ledgerMonthOf(dateStr) { return String(dateStr || '').slice(0, 7); }
-function ledgerSigned(rec) { const amt = Number(rec && rec.amount) || 0; return rec && rec.kind === '수입' ? amt : -amt; }
+function ledgerSigned(rec) { const amt = Number(rec && rec.amount) || 0; return ledgerIsIncome(rec) ? amt : -amt; }
 function ledgerSorted(list) {
   return (list || ledgerAll()).slice().sort(function (a, b) {
     const ka = String(a.date) + '|' + String(a.createdAt || 0).padStart(14, '0');
@@ -17197,8 +17216,9 @@ function ledgerStats() {
   const period = ledgerPeriodList();
   let income = 0, expense = 0;
   period.forEach(function (r) {
-    if (r.kind === '수입') income += Number(r.amount) || 0;
-    else expense += Number(r.amount) || 0;
+    const amt = Number(r.amount) || 0;
+    if (ledgerIsIncome(r)) income += amt;
+    else expense += amt;
   });
   const carry = ledgerCarryover();
   return { period: period, list: ledgerScope(), income: income, expense: expense,
@@ -17225,22 +17245,22 @@ function renderLedgerView() {
   const budNote = document.getElementById('ledger-budget-note');
   if (budNote) {
     budNote.textContent = bud.budget
-      ? '올해 총예산에서 지출을 빼고 남은 예산을 셈니다. 총예산을 바꾸고 [저장]을 누르세요.'
-      : '올해 쓸 수 있는 총예산을 적어 두면 남은 예산과 집행률로 보여 줍니다.';
+      ? '예산을 청구한 만큼 총예산에서 차감합니다. 금액을 바꾸고 [저장]을 누르세요.'
+      : '한 해 청구할 수 있는 총예산을 적어 두면 남은 예산과 집행률을 보여 줍니다.';
   }
 
   if (bud.budget > 0) {
     const over = bud.remain < 0;
     sumBox.innerHTML =
-      ledgerCellHtml(bud.year + '년 총예산', wonText(bud.budget), 'budget', '한 해 쓸 수 있는 돈') +
-      ledgerCellHtml('누적 지출', wonText(bud.expense), 'out', bud.year + '년 전체 지출') +
-      ledgerCellHtml('추가 수입', wonText(bud.income), 'in', bud.income ? '지원금·회비 등' : '없음') +
-      ledgerCellHtml('남은 예산', (over ? '−' : '') + wonText(Math.abs(bud.remain)), over ? 'balance over' : 'balance', '총예산 + 수입 − 지출') +
-      ledgerCellHtml('집행률', bud.rate + '%', over ? 'rate over' : 'rate', '지출 ÷ (총예산 + 수입)') +
+      ledgerCellHtml(bud.year + '년 총예산', wonText(bud.budget), 'budget', '한 해 청구할 수 있는 돈') +
+      ledgerCellHtml('청구 누계(수입)', wonText(bud.claim), 'in', bud.monthClaim ? '이번 달 ' + wonText(bud.monthClaim) : '받은 예산') +
+      ledgerCellHtml('남은 예산', (over ? '−' : '') + wonText(Math.abs(bud.remain)), over ? 'balance over' : 'balance', '총예산 − 청구 누계 · 집행률 ' + bud.rate + '%') +
+      ledgerCellHtml('실제 지출', wonText(bud.expense), 'out', '올해 누계' + (bud.month ? ' · 이번 달 ' + wonText(bud.monthExpense) : '')) +
+      ledgerCellHtml('보유 잔액(통장)', wonText(bud.bank), 'balance', '청구 + 기타수입 ' + wonText(bud.other) + ' − 지출') +
       ledgerCellHtml((bud.month ? parseInt(bud.month, 10) + '월' : '이번 달') + ' 지출', wonText(bud.monthExpense), 'month', '이번 달 쓴 돈') +
       '<div class="budget-bar' + (over ? ' over' : '') + '">' +
-        '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 집행률 ' + bud.rate + '%') + '</span>' +
-          '<span>' + escapeHtml(wonText(bud.expense) + ' / ' + wonText(bud.pool)) + '</span></div>' +
+        '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 예산 집행률 ' + bud.rate + '%') + '</span>' +
+          '<span>' + escapeHtml('청구 ' + wonText(bud.claim) + ' / 총예산 ' + wonText(bud.budget)) + '</span></div>' +
         '<div class="bb-track"><i style="width:' + Math.max(0, Math.min(100, bud.rate)) + '%"></i></div>' +
       '</div>';
   } else {
@@ -17265,11 +17285,11 @@ function renderLedgerView() {
   const balanceBy = {};
   st.period.forEach(function (r) { running += ledgerSigned(r); balanceBy[r.id] = running; });
   listEl.innerHTML = scope.slice().reverse().map(function (r) {
-    const income = r.kind === '수입';
+    const income = ledgerIsIncome(r);
     return '<div class="ledger-row" data-ledger-id="' + escapeHtml(r.id) + '">' +
       '<div class="ledger-row-top">' +
         '<span class="d">' + escapeHtml(String(r.date).slice(5).replace('-', '/')) + '</span>' +
-        '<span class="badge ' + (income ? 'b-in' : 'b-out') + '">' + escapeHtml(r.kind) + '</span>' +
+        '<span class="badge ' + (income ? 'b-in' : 'b-out') + '">' + escapeHtml(ledgerKindLabel(r.kind)) + '</span>' +
         '<span class="badge b-count">' + escapeHtml(r.category) + '</span>' +
         '<b class="ledger-amt ' + (income ? 'in' : 'out') + '">' + (income ? '+' : '−') + escapeHtml(wonText(r.amount)) + '</b>' +
         '<span class="ledger-row-acts">' +
@@ -17420,10 +17440,10 @@ function buildLedgerMonthText() {
   const lines = [];
   lines.push('💵 벧엘교회 고등부 부서 회계 — ' + ledgerMonthLabel());
   if (bud.budget > 0) {
-    lines.push('· 올해 총예산 ' + wonText(bud.budget) + ' · 누적 지출 ' + wonText(bud.expense));
-    lines.push('· 추가 수입 ' + wonText(bud.income) + ' · 남은 예산 ' +
-      (bud.remain < 0 ? '−' : '') + wonText(Math.abs(bud.remain)) + ' (집행률 ' + bud.rate + '%)');
-    lines.push('· 이번 달 지출 ' + wonText(bud.monthExpense));
+    lines.push('· 올해 총예산 ' + wonText(bud.budget) + ' · 청구 누계(수입) ' + wonText(bud.claim));
+    lines.push('· 남은 예산 ' + (bud.remain < 0 ? '−' : '') + wonText(Math.abs(bud.remain)) + ' (집행률 ' + bud.rate + '%)');
+    lines.push('· 실제 지출(올해) ' + wonText(bud.expense) + ' · 이번 달 지출 ' + wonText(bud.monthExpense));
+    lines.push('· 보유 잔액(통장) ' + wonText(bud.bank) + ' · 기타 수입 ' + wonText(bud.other));
   }
   lines.push('· 총 수입 ' + wonText(st.income) + ' · 총 지출 ' + wonText(st.expense));
   lines.push('· 이번 기간 수지 ' + (st.net > 0 ? '+' : '') + wonText(st.net));
@@ -17438,8 +17458,8 @@ function buildLedgerMonthText() {
     const who = [];
     if (r.owner) who.push('담당 ' + r.owner);
     if (r.memo) who.push(r.memo);
-    lines.push('· ' + String(r.date).slice(5).replace('-', '/') + ' [' + r.kind + '] ' + r.category + ' · ' + r.title +
-      ' ' + (r.kind === '수입' ? '+' : '−') + wonText(r.amount) + (who.length ? ' (' + who.join(' · ') + ')' : ''));
+    lines.push('· ' + String(r.date).slice(5).replace('-', '/') + ' [' + ledgerKindLabel(r.kind) + '] ' + r.category + ' · ' + r.title +
+      ' ' + (ledgerIsIncome(r) ? '+' : '−') + wonText(r.amount) + (who.length ? ' (' + who.join(' · ') + ')' : ''));
   });
   return lines.join('\n');
 }
@@ -17449,21 +17469,25 @@ function exportLedgerCSV() {
   let running = 0;
   ledgerSorted(ledgerAll()).forEach(function (r) {
     running += ledgerSigned(r);
-    rows.push([r.date, r.kind, r.category, r.title, r.kind === '수입' ? r.amount : -r.amount, r.owner, r.memo, running]);
+    rows.push([r.date, ledgerKindLabel(r.kind), r.category, r.title,
+      ledgerIsIncome(r) ? r.amount : -r.amount, r.owner, r.memo, running]);
   });
   rows.push([]);
-  rows.push(['합계 수입', ledgerAll().filter(function (r) { return r.kind === '수입'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
+  rows.push(['합계 청구', ledgerAll().filter(function (r) { return r.kind === '예산청구'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
+  rows.push(['합계 기타수입', ledgerAll().filter(function (r) { return r.kind === '기타수입'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
   rows.push(['합계 지출', ledgerAll().filter(function (r) { return r.kind === '지출'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
   rows.push(['현재 잔액', running]);
   const budCsv = budgetStats(ledgerSelectedYear());
   if (budCsv.budget > 0) {
     rows.push([]);
     rows.push([budCsv.year + '년 총예산', budCsv.budget]);
-    rows.push(['누적 지출', budCsv.expense]);
-    rows.push(['추가 수입', budCsv.income]);
+    rows.push(['청구 누계(수입)', budCsv.claim]);
     rows.push(['남은 예산', budCsv.remain]);
     rows.push(['집행률(%)', budCsv.rate]);
+    rows.push(['실제 지출(올해)', budCsv.expense]);
     rows.push(['이번 달 지출', budCsv.monthExpense]);
+    rows.push(['기타 수입', budCsv.other]);
+    rows.push(['보유 잔액(통장)', budCsv.bank]);
   }
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\r\n'), '부서회계장부_' + getTodayString() + '.csv', 'text/csv;charset=utf-8;');
   showToast('부서 회계 장부 CSV를 내려받습니다.');
@@ -18034,11 +18058,14 @@ function monthlyReportData() {
   }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
   const doneEvents = events.filter(function (ev) { return isEventDone(ev); });
   const plannedEvents = events.filter(function (ev) { return !isEventDone(ev); });
-  let income = 0, expense = 0;
+  let income = 0, expense = 0, claim = 0, other = 0;
   ledgerAll().forEach(function (r) {
     if (ledgerMonthOf(r.date) !== ym) return;
-    if (r.kind === '수입') income += Number(r.amount) || 0;
-    else expense += Number(r.amount) || 0;
+    const amt = Number(r.amount) || 0;
+    if (r.kind === '지출') { expense += amt; return; }
+    if (r.kind === '예산청구') claim += amt;
+    else other += amt;
+    income += amt;
   });
   const carry = ledgerAll().filter(function (r) { return String(r.date) < from; })
     .reduce(function (s, r) { return s + ledgerSigned(r); }, 0);
@@ -18051,6 +18078,7 @@ function monthlyReportData() {
     followup: visits.filter(function (v) { return v.followup; }),
     events: events, doneEvents: doneEvents, plannedEvents: plannedEvents,
     income: income, expense: expense, carry: carry, balance: carry + income - expense,
+    claim: claim, other: other,
     budget: bud,
     memo: reportNotes()[ym] || ''
   };
@@ -18103,13 +18131,17 @@ function renderMonthlyReport() {
       (d.budget.budget > 0
         ? '<div class="rp-money" style="margin-top:7px">' +
             '<div class="rp-money-cell budget"><span>올해 총예산</span><b>' + escapeHtml(wonText(d.budget.budget)) + '</b></div>' +
-            '<div class="rp-money-cell out"><span>누적 지출</span><b>' + escapeHtml(wonText(d.budget.expense)) + '</b></div>' +
-            '<div class="rp-money-cell in"><span>추가 수입</span><b>' + escapeHtml(wonText(d.budget.income)) + '</b></div>' +
+            '<div class="rp-money-cell in"><span>청구 수령(수입)</span><b>' + escapeHtml(wonText(d.budget.claim)) + '</b>' +
+              '<small>이번 달 ' + escapeHtml(wonText(d.budget.monthClaim)) + '</small></div>' +
             '<div class="rp-money-cell ' + (d.budget.remain < 0 ? 'over' : 'bal') + '"><span>남은 예산</span><b>' +
               escapeHtml((d.budget.remain < 0 ? '−' : '') + wonText(Math.abs(d.budget.remain))) + '</b>' +
               '<small>집행률 ' + d.budget.rate + '%</small></div>' +
+            '<div class="rp-money-cell out"><span>실제 지출</span><b>' + escapeHtml(wonText(d.budget.expense)) + '</b>' +
+              '<small>이번 달 ' + escapeHtml(wonText(d.budget.monthExpense)) + '</small></div>' +
+            '<div class="rp-money-cell bal"><span>보유 잔액(통장)</span><b>' + escapeHtml(wonText(d.budget.bank)) + '</b>' +
+              '<small>기타 수입 ' + escapeHtml(wonText(d.budget.other)) + '</small></div>' +
           '</div>'
-        : '<p class="rp-line rp-muted">[💵 회계]에서 올해 총예산을 적으면 남은 예산·집행률이 여기에 함께 나옵니다.</p>') +
+        : '<p class="rp-line rp-muted">[💵 회계]에서 올해 총예산을 적으면 청구 수령·남은 예산·보유 잔액이 여기에 함께 나옵니다.</p>') +
       '<p class="rp-line rp-muted">입출금 내역은 [💵 회계] 탭에서 자세히 볼 수 있습니다.</p>') +
     reportSectionHtml('📝 총무 특이사항',
       '<textarea id="report-memo" class="textarea rp-memo" rows="3" placeholder="보고에 한 줄 덧붙일 내용 (예: 다음 달 교사 워크숍 준비)" onchange="saveMonthlyReportMemo()">' +
@@ -18168,13 +18200,16 @@ function buildMonthlyReportText() {
   }
   lines.push('');
   lines.push('■ 재정');
-  lines.push('· 총 수입 ' + wonText(d.income) + ' · 총 지출 ' + wonText(d.expense));
+  lines.push('· 이번 달 수입 ' + wonText(d.income) + ' (예산 청구 ' + wonText(d.claim) + ' · 기타 ' + wonText(d.other) + ')');
+  lines.push('· 이번 달 지출 ' + wonText(d.expense));
   if (d.budget.budget > 0) {
-    lines.push('· 올해 총예산 ' + wonText(d.budget.budget) + ' · 누적 지출 ' + wonText(d.budget.expense));
-    lines.push('· 남은 예산 ' + (d.budget.remain < 0 ? '−' : '') + wonText(Math.abs(d.budget.remain)) + ' (집행률 ' + d.budget.rate + '%)' +
-      (d.budget.income ? ' · 추가 수입 ' + wonText(d.budget.income) : ''));
+    lines.push('· 올해 총예산 ' + wonText(d.budget.budget) + ' · 청구 수령(수입) ' + wonText(d.budget.claim));
+    lines.push('· 남은 예산 ' + (d.budget.remain < 0 ? '−' : '') + wonText(Math.abs(d.budget.remain)) + ' (집행률 ' + d.budget.rate + '%)');
+    lines.push('· 실제 지출(올해) ' + wonText(d.budget.expense) + ' · 이번 달 ' + wonText(d.budget.monthExpense));
+    lines.push('· 보유 잔액(통장) ' + wonText(d.budget.bank));
+  } else {
+    lines.push('· 이월 ' + wonText(d.carry) + ' → 현재 잔액 ' + wonText(d.balance));
   }
-  lines.push('· 이월 ' + wonText(d.carry) + ' → 현재 잔액 ' + wonText(d.balance));
   if (d.memo) {
     lines.push('');
     lines.push('■ 특이사항');
