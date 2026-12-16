@@ -211,6 +211,7 @@ button{font-family:inherit}
 .b-sex-f{background:var(--t-red);color:var(--red);border-color:rgba(177,58,48,.18);border-radius:99px;padding:1px 7px}
 .b-sex-m{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.18);border-radius:99px;padding:1px 7px}
 .b-count{background:var(--surface-3);color:var(--muted);border-radius:99px;padding:1px 7px}
+.b-rsvp-target{background:var(--t-amber);color:var(--amber);border-color:rgba(163,119,28,.4);white-space:nowrap}
 .b-worship{background:var(--t-worship);color:var(--worship);border-color:rgba(63,77,134,.25)}
 
 /* 이벤트 · 공지 분류 */
@@ -2054,6 +2055,8 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 .bp-row{border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:8px 9px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .bp-row-top{display:flex;gap:6px;align-items:center;min-width:0}
 .bp-row-top .bp-cat{font-weight:800;flex:1 1 auto;min-width:0;min-height:40px;font-size:13.5px}
+.bp-row-top .bp-amount{flex:0 0 38%;max-width:160px;min-width:0;min-height:40px;font-size:13px;font-weight:800;text-align:right}
+.bp-row .bp-memo{width:100%;min-height:32px;font-size:11.5px;border-style:dashed;color:var(--muted)}
 .bp-row-top .bp-del{flex:0 0 auto;min-height:36px;padding:4px 9px}
 .bp-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
 @media (max-width:430px){.bp-row-grid{grid-template-columns:1fr}}
@@ -2065,8 +2068,26 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 .bp-row-foot .ok b{color:var(--green)}
 .bp-row-foot .over b{color:var(--red)}
 .bp-row-foot i{font-style:normal;color:var(--faint)}
+.bp-row-foot .bp-to-ledger{margin-left:auto;flex:0 0 auto;min-height:34px;padding:4px 10px;font-size:11.5px;font-weight:800}
 .bp-note{font-size:10.5px;font-weight:700;color:var(--faint);line-height:1.5;margin:0}
 .bp-empty{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.6;text-align:center;padding:14px 8px;border:1px dashed var(--line-2);border-radius:10px;margin:0}
+.bp-add{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line-2);border-radius:11px;padding:7px 8px;background:var(--surface-2);min-width:0}
+.bp-add-line{display:flex;gap:6px;min-width:0}
+.bp-add-line .bp-add-cat{flex:1 1 auto;min-width:0;min-height:42px;font-weight:800;font-size:13.5px}
+.bp-add-line .bp-add-amount{flex:0 0 42%;max-width:170px;min-width:0;min-height:42px;font-size:13px;font-weight:800;text-align:right}
+.bp-add-sub{display:flex;gap:6px;min-width:0;align-items:center}
+.bp-add-sub .bp-add-memo{flex:1 1 auto;min-width:0;min-height:34px;font-size:11.5px}
+.bp-add-btn{flex:0 0 auto;justify-content:center;min-height:34px;font-size:12px;font-weight:800;padding:4px 12px}
+body.large-font .bp-add-line .bp-add-cat{font-size:15px}
+/* 접어 두는 선택 입력칸 (담당자·메모) */
+.bp-extra{border:1px dashed var(--line-2);border-radius:10px;background:var(--surface-2);padding:0 9px;min-width:0}
+.bp-extra > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:36px;font-size:11.5px;font-weight:800;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.bp-extra > summary::-webkit-details-marker{display:none}
+.bp-extra[open]{padding-bottom:9px}
+.bp-extra[open] > summary{color:var(--brass)}
+/* 회계 입력칸 — 휴대폰에서도 구분·분류 / 금액·날짜가 나란히 */
+.form-grid.ledger-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ledger-cat-hint{font-size:10.5px;line-height:1.5;margin:-2px 0 0}
 .bp-acts{display:flex;flex-wrap:wrap;gap:6px}
 .bp-acts .btn{flex:1 1 140px;justify-content:center;min-height:38px;font-size:12px;font-weight:800}
 body.large-font .bp-fld .input{font-size:15px}
@@ -3256,11 +3277,7 @@ body.large-font .bp-tot b{font-size:16px}
         <h3 class="offer-form-title" id="ledger-form-title">입출금 기록 추가</h3>
         <form id="ledger-form" onsubmit="saveLedgerForm(event)">
           <input type="hidden" id="edit-ledger-id" />
-          <div class="form-grid g2">
-            <div class="field">
-              <label class="label" for="ledger-date">날짜 <span class="req">*</span></label>
-              <input type="date" id="ledger-date" class="input" required />
-            </div>
+          <div class="form-grid g2 ledger-two">
             <div class="field">
               <label class="label" for="ledger-kind">구분</label>
               <select id="ledger-kind" class="select">
@@ -3269,38 +3286,48 @@ body.large-font .bp-tot b{font-size:16px}
                 <option value="기타수입">기타 수입(찬조·이월)</option>
               </select>
             </div>
-          </div>
-          <div class="field">
-            <label class="label" for="ledger-cat">분류</label>
-            <select id="ledger-cat" class="select">
-              <option value="간식·식비">간식·식비</option>
-              <option value="행사비">행사비</option>
-              <option value="선교·구제">선교·구제</option>
-              <option value="비품·교재">비품·교재</option>
-              <option value="교사·사역비">교사·사역비</option>
-              <option value="임원 활동비">임원 활동비</option>
-              <option value="부서지원금">부서지원금</option>
-              <option value="기타">기타</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="label" for="ledger-title">내용 <span class="req">*</span></label>
-            <input type="text" id="ledger-title" class="input" required placeholder="예: 성탄절 간식 구매" />
-          </div>
-          <div class="field">
-            <label class="label" for="ledger-amount">금액(원) <span class="req">*</span></label>
-            <input type="number" id="ledger-amount" class="input" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
-          </div>
-          <div class="form-grid g2">
             <div class="field">
-              <label class="label" for="ledger-owner">담당자</label>
-              <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
-            </div>
-            <div class="field">
-              <label class="label" for="ledger-memo">메모</label>
-              <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
+              <label class="label" for="ledger-cat">분류</label>
+              <select id="ledger-cat" class="select">
+                <option value="간식·식비">간식·식비</option>
+                <option value="행사비">행사비</option>
+                <option value="선교·구제">선교·구제</option>
+                <option value="비품·교재">비품·교재</option>
+                <option value="교사·사역비">교사·사역비</option>
+                <option value="임원 활동비">임원 활동비</option>
+                <option value="부서지원금">부서지원금</option>
+                <option value="기타">기타</option>
+              </select>
             </div>
           </div>
+          <p class="hint ledger-cat-hint" id="ledger-cat-hint">예산계획서에 적은 행사·항목 이름이 분류에도 함께 나옵니다.</p>
+          <div class="field">
+            <label class="label" for="ledger-title">내용(행사명) <span class="req">*</span></label>
+            <input type="text" id="ledger-title" class="input" required placeholder="예: 여름수련회 참가비" />
+          </div>
+          <div class="form-grid ledger-two">
+            <div class="field">
+              <label class="label" for="ledger-amount">금액(원) <span class="req">*</span></label>
+              <input type="number" id="ledger-amount" class="input" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
+            </div>
+            <div class="field">
+              <label class="label" for="ledger-date">날짜 <span class="req">*</span></label>
+              <input type="date" id="ledger-date" class="input" required />
+            </div>
+          </div>
+          <details class="bp-extra" id="ledger-extra">
+            <summary>＋ 담당자·메모 더 적기 (선택)</summary>
+            <div class="form-grid g2">
+              <div class="field">
+                <label class="label" for="ledger-owner">담당자</label>
+                <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
+              </div>
+              <div class="field">
+                <label class="label" for="ledger-memo">메모</label>
+                <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
+              </div>
+            </div>
+          </details>
           <div class="offer-form-acts">
             <button type="button" class="btn btn-outline hidden" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
             <button type="submit" class="btn btn-primary" id="ledger-submit-btn">입출금 기록 추가</button>
@@ -3562,7 +3589,7 @@ body.large-font .bp-tot b{font-size:16px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 17:15</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 18:05</p>
       </div>
 
     </div>
@@ -3965,6 +3992,14 @@ body.large-font .bp-tot b{font-size:16px}
               <option value="새가족반">새가족반</option>
             </select>
           </div>
+        </div>
+        <div class="field">
+          <label class="label" for="edit-event-rsvp-target">참석 대상 <span class="label-note">응답 링크 · 참석 현황에 누가 나올지 고릅니다</span></label>
+          <select id="edit-event-rsvp-target" class="select">
+            <option value="all">모두(교사+학생)</option>
+            <option value="teachers">교사만</option>
+            <option value="students">학생만</option>
+          </select>
         </div>
         <div class="field">
           <label class="label" for="edit-event-title">행사 제목 <span class="req">*</span></label>
@@ -7838,6 +7873,7 @@ function renderEventsView() {
           '<div class="ev-top"><div class="ev-chips">' +
             '<span class="badge ' + catClass(ev.category) + '">' + escapeHtml(ev.category) + '</span>' +
             '<span class="badge b-count">' + escapeHtml(ev.target) + '</span>' +
+            eventRsvpBadgeHtml(ev) +
             (ev.time ? '<span class="muted" style="font-size:10.5px;font-weight:700">' + escapeHtml(ev.time) + '</span>' : '') +
             (ev.sourceMeetingId ? '<span class="badge b-sync">회의록 연동</span>' : '') +
             (done ? '<span class="badge b-done">완료</span>' : '') +
@@ -7884,6 +7920,7 @@ function renderEventsView() {
             '<span class="d">' + ev.date.slice(5) + '</span>' +
             '<span class="badge ' + catClass(ev.category) + '">' + escapeHtml(ev.category) + '</span>' +
             '<span class="muted" style="font-size:9.5px">[' + escapeHtml(ev.target) + ']</span>' +
+            eventRsvpBadgeHtml(ev) +
             (ev.sourceMeetingId ? '<span class="badge b-sync" style="font-size:9px">연동</span>' : '') +
             (done ? '<span class="badge b-done" style="font-size:9px">완료</span>' : '') +
           '</div><span class="t">' + escapeHtml(ev.title) + '</span>' + staffBadgeHtml(ev.staff) + eventChecklistBadgeHtml(ev) + '</div>' +
@@ -7938,6 +7975,7 @@ function openEventModal(defaultDate, eventId) {
     document.getElementById('edit-event-time').value = ev.time || '';
     document.getElementById('edit-event-category').value = ev.category;
     document.getElementById('edit-event-target').value = ev.target;
+    document.getElementById('edit-event-rsvp-target').value = eventRsvpTarget(ev);
     document.getElementById('edit-event-title').value = ev.title;
     document.getElementById('edit-event-location').value = ev.location || '';
     document.getElementById('edit-event-manager').value = ev.manager || '';
@@ -7952,6 +7990,7 @@ function openEventModal(defaultDate, eventId) {
     document.getElementById('edit-event-time').value = '';
     document.getElementById('edit-event-category').value = '예배/집회';
     document.getElementById('edit-event-target').value = '전체';
+    document.getElementById('edit-event-rsvp-target').value = 'all';
     document.getElementById('edit-event-title').value = '';
     document.getElementById('edit-event-location').value = '';
     document.getElementById('edit-event-manager').value = appState.lastTeacherName || '';
@@ -7986,6 +8025,7 @@ function saveEventForm(e) {
     time: document.getElementById('edit-event-time').value.trim(),
     category: document.getElementById('edit-event-category').value,
     target: document.getElementById('edit-event-target').value,
+    rsvpTarget: eventRsvpTarget({ rsvpTarget: document.getElementById('edit-event-rsvp-target').value }),
     title: document.getElementById('edit-event-title').value.trim(),
     location: document.getElementById('edit-event-location').value.trim(),
     manager: document.getElementById('edit-event-manager').value.trim(),
@@ -8070,6 +8110,7 @@ function openEventDetail(eventId) {
   if (ev.time) rows.push(['시간', ev.time]);
   rows.push(['구분', ev.category || '행사']);
   rows.push(['대상', ev.target || '전체']);
+  if (eventRsvpTarget(ev) !== 'all') rows.push(['참석 대상', eventRsvpTargetLabel(ev)]);
   if (ev.location) rows.push(['장소', ev.location]);
   if (ev.manager) rows.push(['담당', ev.manager]);
   rows.push(['완료', done ? '완료' : '미완료']);
@@ -8080,6 +8121,7 @@ function openEventDetail(eventId) {
         '<div class="ev-chips">' +
           '<span class="badge ' + catClass(ev.category) + '">' + escapeHtml(ev.category || '행사') + '</span>' +
           '<span class="badge b-count">' + escapeHtml(ev.target || '전체') + '</span>' +
+          eventRsvpBadgeHtml(ev) +
           (ev.sourceMeetingId ? '<span class="badge b-sync">회의록 연동</span>' : '') +
           (done ? '<span class="badge b-done">완료</span>' : '') +
         '</div>' +
@@ -8127,6 +8169,20 @@ const RSVP_DB_URL = 'https://bethel-highschool-default-rtdb.firebaseio.com';
 const RSVP_PAGE_URL = 'https://joash7229-web.github.io/bethel-highschool/rsvp.html';
 const RSVP_LOCAL_KEY = 'bethel_rsvp_local_v1';
 const RSVP_TEACHER_CLS = '교사';   /* rsvp.html 의 [👩‍🏫 교사] 선택값과 같아야 자동으로 맞춰진다 */
+/* 행사마다 누가 참석 확인을 하는가 — 모두 · 교사만 · 학생만 (저장값이 없는 예전 행사는 'all') */
+const RSVP_TARGETS = ['all', 'teachers', 'students'];
+const RSVP_TARGET_LABEL = { all: '모두(교사+학생)', teachers: '교사만', students: '학생만' };
+const RSVP_TARGET_BADGE = { teachers: '👩‍🏫 교사만', students: '🎒 학생만' };
+function eventRsvpTarget(ev) {
+  const t = String((ev && ev.rsvpTarget) || '').trim();
+  return RSVP_TARGETS.indexOf(t) !== -1 ? t : 'all';
+}
+function eventRsvpTargetLabel(ev) { return RSVP_TARGET_LABEL[eventRsvpTarget(ev)] || RSVP_TARGET_LABEL.all; }
+/* 행사 카드·상세에 붙는 [👩‍🏫 교사만] · [🎒 학생만] 표 — 모두이면 아무것도 붙이지 않는다 */
+function eventRsvpBadgeHtml(ev) {
+  const badge = RSVP_TARGET_BADGE[eventRsvpTarget(ev)];
+  return badge ? '<span class="badge b-rsvp-target">' + badge + '</span>' : '';
+}
 const RSVP_STATUS_LIST = [
   { key: 'attend', label: '참석', emoji: '🙆' },
   { key: 'absent', label: '불참', emoji: '🙅' },
@@ -8178,6 +8234,9 @@ function rsvpEventUrl(ev) {
   if (ev.date) q.push('d=' + encodeURIComponent(String(ev.date)));
   if (ev.time) q.push('tm=' + encodeURIComponent(String(ev.time)));
   if (ev.location) q.push('p=' + encodeURIComponent(String(ev.location).slice(0, 40)));
+  /* 교사만·학생만 행사는 링크에도 함께 담는다(서버에 닿지 않아도 응답 화면이 바로 맞춰진다) */
+  const rt = eventRsvpTarget(ev);
+  if (rt !== 'all') q.push('rt=' + rt);
   return RSVP_PAGE_URL + '?' + q.join('&');
 }
 function rsvpMetaPayload(ev) {
@@ -8187,6 +8246,7 @@ function rsvpMetaPayload(ev) {
     time: String(ev.time || ''),
     place: String(ev.location || '').slice(0, 60),
     note: String(ev.desc || '').slice(0, 300),
+    target: eventRsvpTarget(ev),
     updatedAt: Date.now(),
     app: 'bethel-highschool'
   };
@@ -8201,6 +8261,7 @@ function rsvpGuideText(ev, url) {
   if (when) lines.push('📅 ' + when);
   if (ev.location) lines.push('📍 ' + ev.location);
   if (ev.target && ev.target !== '전체') lines.push('👥 대상 ' + ev.target);
+  if (eventRsvpTarget(ev) !== 'all') lines.push('🙋 참석 확인 ' + eventRsvpTargetLabel(ev));
   lines.push('');
   lines.push('참석 여부를 아래 링크에서 1분이면 보낼 수 있어요.');
   lines.push('👉 ' + url);
@@ -8340,10 +8401,15 @@ function rsvpTeacherGroup() {
   return { label: RSVP_TEACHER_CLS, isTeacher: true, students: list.map(function (t) { return { name: String(t.name).trim() }; }) };
 }
 function rsvpRoster(ev) {
+  const target = eventRsvpTarget(ev);
   const students = rsvpTargetStudents(ev);
   const groups = [];
-  const teacherGroup = rsvpTeacherGroup();
-  if (teacherGroup) groups.push(teacherGroup);
+  /* 교사만 행사에는 학생을, 학생만 행사에는 교사를 넣지 않는다 */
+  if (target !== 'students') {
+    const teacherGroup = rsvpTeacherGroup();
+    if (teacherGroup) groups.push(teacherGroup);
+  }
+  if (target === 'teachers') return groups;
   (appState.classes || []).forEach(function (cls) {
     const list = students.filter(function (s) { return classIdOf(s) === cls.id; });
     if (!list.length) return;
@@ -8506,10 +8572,16 @@ function rsvpSplitLineHtml(eventId, rosterKnown) {
   const sp = rsvpSplitCounts(eventId);
   const blank = st === 'idle' || st === 'loading';
   function cnt(b, key) { return blank ? '–' : String(b[key]); }
-  return '<div class="rsvp-split">' +
-    '<span class="t">👩‍🏫 교사 <b>참석 ' + cnt(sp.teacher, 'attend') + '</b> · 응답 ' + cnt(sp.teacher, 'responded') + '/' + sp.teacher.total + '</span>' +
-    '<span class="s">🎒 학생 <b>참석 ' + cnt(sp.student, 'attend') + '</b> · 응답 ' + cnt(sp.student, 'responded') + '/' + sp.student.total + '</span>' +
-  '</div>';
+  /* 이 행사에 없는 쪽(교사만 행사의 학생 · 학생만 행사의 교사)은 줄 자체를 보이지 않는다 */
+  const parts = [];
+  if (sp.teacher.total) {
+    parts.push('<span class="t">👩‍🏫 교사 <b>참석 ' + cnt(sp.teacher, 'attend') + '</b> · 응답 ' + cnt(sp.teacher, 'responded') + '/' + sp.teacher.total + '</span>');
+  }
+  if (sp.student.total) {
+    parts.push('<span class="s">🎒 학생 <b>참석 ' + cnt(sp.student, 'attend') + '</b> · 응답 ' + cnt(sp.student, 'responded') + '/' + sp.student.total + '</span>');
+  }
+  if (!parts.length) return '';
+  return '<div class="rsvp-split">' + parts.join('') + '</div>';
 }
 
 function rsvpRowHtml(eventId, cls, name, rec, labelPrefix) {
@@ -8558,7 +8630,8 @@ function rsvpPanelHtml(ev) {
       '<button type="button" class="btn btn-brass" onclick="rsvpShareList(\'' + id + '\')">📤 참석 명단 카톡 복사</button>' +
     '</div></div>';
 
-  html += '<p class="rsvp-hint">아래에서 <b>👩‍🏫 교사 · 반별</b>로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 카톡으로 따로 답한 학생·교사에게 쓰세요.</p>';
+  html += '<p class="rsvp-hint">아래에서 <b>' + (eventRsvpTarget(ev) === 'teachers' ? '👩‍🏫 교사' : (eventRsvpTarget(ev) === 'students' ? '반별 학생' : '👩‍🏫 교사 · 반별 학생')) +
+    '</b>으로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 카톡으로 따로 답한 사람에게 쓰세요.</p>';
 
   const classHtml = roster.map(function (g) {
     const cs = { attend: 0, absent: 0, undecided: 0 };
@@ -8577,7 +8650,9 @@ function rsvpPanelHtml(ev) {
       '</div></details>';
   }).join('');
 
-  html += classHtml || '<div class="rsvp-empty">이 행사의 대상 학생이 없습니다. 행사의 [대상]을 확인해 주세요.</div>';
+  html += classHtml || '<div class="rsvp-empty">' + (eventRsvpTarget(ev) === 'teachers'
+    ? '등록된 교사가 없습니다. [교사] 탭에서 교사를 먼저 등록해 주세요.'
+    : '이 행사의 대상 학생이 없습니다. 행사의 [대상 학년]을 확인해 주세요.') + '</div>';
   const extras = Object.keys(recs).filter(function (k) { return !rosterKeys[k]; });
   if (extras.length) {
     html += '<details class="rsvp-class"' + (rsvpOpenClasses[id + '|*'] !== 0 ? ' open' : '') + ' data-label="*">' +
@@ -8640,10 +8715,13 @@ function rsvpBuildListText(eventId) {
   const lines = [];
   lines.push('[벧엘교회 고등부] ' + (ev.title || '행사') + ' 참석 명단');
   if (ev.date) lines.push('📅 ' + ev.date + (day ? ' (' + day + ')' : '') + (ev.time ? ' ' + ev.time : ''));
+  if (eventRsvpTarget(ev) !== 'all') lines.push('🙋 참석 확인 ' + eventRsvpTargetLabel(ev));
   lines.push('🙆 참석 ' + c.attend + ' · 🙅 불참 ' + c.absent + ' · 🤔 미정 ' + c.undecided);
-  if (split.teacher.total || split.student.total) {
-    lines.push('👩‍🏫 교사 참석 ' + split.teacher.attend + '명 · 🎒 학생 참석 ' + split.student.attend + '명');
-  }
+  /* 교사만·학생만 행사는 그 쪽 숫자만 보여 준다 */
+  const splitParts = [];
+  if (split.teacher.total) splitParts.push('👩‍🏫 교사 참석 ' + split.teacher.attend + '명');
+  if (split.student.total) splitParts.push('🎒 학생 참석 ' + split.student.attend + '명');
+  if (splitParts.length) lines.push(splitParts.join(' · '));
   let respondedInRoster = 0;
   roster.forEach(function (g) {
     const rows = g.students.map(function (s) {
@@ -8676,8 +8754,9 @@ function rsvpBuildListText(eventId) {
   }
   const missing = Math.max(0, rosterTotal - respondedInRoster);
   if (missing) {
+    const who = eventRsvpTarget(ev) === 'teachers' ? '교사' : (eventRsvpTarget(ev) === 'students' ? '학생' : '학생·교사');
     lines.push('');
-    lines.push('※ 아직 응답하지 않은 학생·교사 ' + missing + '명 (모두 ' + rosterTotal + '명)');
+    lines.push('※ 아직 응답하지 않은 ' + who + ' ' + missing + '명 (모두 ' + rosterTotal + '명)');
   }
   return lines.join('\n');
 }
@@ -8729,8 +8808,10 @@ function rsvpDetailBoxHtml(ev) {
     chips = '<span class="rc">학생 응답을 아직 불러오지 않았습니다</span>';
   }
   return '<div class="rsvp-box">' +
-    '<div class="rsvp-box-head"><b>📲 학생 참석 확인</b>' +
-      '<span>링크를 카톡방에 올리면 학생이 직접 참석·불참을 보냅니다. 카톡으로 따로 답한 학생은 선생님이 눌러 적을 수 있어요.</span></div>' +
+    '<div class="rsvp-box-head"><b>📲 ' + (eventRsvpTarget(ev) === 'teachers' ? '교사 참석 확인' : (eventRsvpTarget(ev) === 'students' ? '학생 참석 확인' : '학생 참석 확인')) + '</b>' +
+      '<span>' + (eventRsvpTarget(ev) === 'teachers'
+        ? '이 행사는 교사만 참석 확인합니다. 링크를 교사회의 카톡방에 올리면 선생님이 직접 참석·불참을 보냅니다.'
+        : '링크를 카톡방에 올리면 학생이 직접 참석·불참을 보냅니다. 카톡으로 따로 답한 사람은 선생님이 눌러 적을 수 있어요.') + '</span></div>' +
     '<div class="rsvp-box-counts">' + chips + '</div>' +
     '<div class="rsvp-box-acts">' +
       '<button type="button" class="btn btn-primary" onclick="rsvpCopyLink(\'' + id + '\')">📲 응답 링크 복사</button>' +
@@ -14863,7 +14944,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 17:15';
+const APP_BUILD = '2026-12-16 18:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -17243,6 +17324,11 @@ function wonText(n) {
 }
 
 /* ------------------------------ ① 부서 회계 장부 ------------------------------ */
+/* 분류 이름 — 기본 8가지 밖에 예산계획서에 직접 적은 행사·항목 이름도 그대로 살린다 */
+function ledgerCategoryName(value) {
+  const name = String(value == null ? '' : value).trim().slice(0, 20);
+  return name || '기타';
+}
 function normalizeLedger(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -17259,7 +17345,7 @@ function normalizeLedger(list) {
       id: String(raw.id || ('led_' + i + '_' + Math.random().toString(36).slice(2, 6))),
       date: date,
       kind: LEDGER_KINDS.indexOf(kind) !== -1 ? kind : '지출',
-      category: LEDGER_CATS.indexOf(raw.category) !== -1 ? raw.category : '기타',
+      category: ledgerCategoryName(raw.category),
       title: title,
       amount: amount,
       owner: String(raw.owner == null ? '' : raw.owner).trim(),
@@ -17373,6 +17459,8 @@ function ledgerYearOptions() {
   addYearKeys(years, ledgerAll(), function (r) { return r && r.date; });
   /* 예산만 정해 두고 입출금 기록이 0건인 해도 목록에서 사라지지 않게 한다 */
   addYearKeys(years, Object.keys(budgetAll()));
+  /* 예산계획서만 적어 둔 해도 목록에서 사라지지 않게 한다 */
+  addYearKeys(years, Object.keys(budgetPlansAll()));
   return Object.keys(years).sort().reverse();
 }
 function ledgerSelectedYear() {
@@ -17495,6 +17583,8 @@ function renderLedgerView() {
   const sumBox = document.getElementById('ledger-summary');
   if (!sumBox) return;
   populateLedgerSelects();
+  /* 이 해 예산계획서에 적은 항목 이름을 [분류] 목록에 함께 보이게 한다 */
+  renderLedgerCatOptions();
   ledgerPrefillDate();
   try { renderBudgetPlan(); } catch (e) { /* 예산계획서 상자가 없으면 건너뛴다 */ }
   const st = ledgerStats();
@@ -17615,11 +17705,14 @@ function resetLedgerForm(keepDate) {
   if (idEl) idEl.value = '';
   if (dateEl && !keepDate) dateEl.value = ledgerDefaultDate();
   if (kindEl) kindEl.value = '지출';
-  if (catEl) catEl.value = LEDGER_CATS[0];
+  if (catEl) catEl.value = ledgerCatOptions()[0];
   if (titleEl) titleEl.value = '';
   if (amountEl) amountEl.value = '';
   if (ownerEl) ownerEl.value = appState.lastTeacherName || '';
   if (memoEl) memoEl.value = '';
+  /* 선택 입력(담당자·메모)은 다시 접어 둔다 — 화면이 짧아 [등록]까지 한 번에 보인다 */
+  const extra = document.getElementById('ledger-extra');
+  if (extra) extra.open = false;
   if (btn) btn.textContent = '입출금 기록 추가';
   if (cancel) cancel.classList.add('hidden');
   if (formTitle) formTitle.textContent = '입출금 기록 추가';
@@ -17677,11 +17770,14 @@ function editLedgerRecord(id) {
   set('edit-ledger-id', rec.id);
   set('ledger-date', rec.date);
   set('ledger-kind', rec.kind);
-  set('ledger-cat', rec.category);
+  ledgerEnsureCatOption(rec.category);
   set('ledger-title', rec.title);
   set('ledger-amount', String(rec.amount));
   set('ledger-owner', rec.owner || '');
   set('ledger-memo', rec.memo || '');
+  /* 적어 둔 담당자·메모가 있으면 펼쳐 둔다 */
+  const extraBox = document.getElementById('ledger-extra');
+  if (extraBox) extraBox.open = !!(rec.owner || rec.memo);
   const btn = document.getElementById('ledger-submit-btn');
   if (btn) btn.textContent = '수정 저장';
   const cancel = document.getElementById('ledger-cancel-edit');
@@ -17826,13 +17922,16 @@ const BUDGET_PLAN_PRESETS = [
 ];
 /* 계획 항목 이름 → 장부 구분 이름 (같은 돈을 두 번 세지 않게 한 구분씩만 잇는다) */
 const BUDGET_PLAN_ALIAS = { '행사·수련회비': '행사비', '수련회비': '행사비', '행사비': '행사비', '예비비·기타': '기타' };
+/* 예산계획서 위 '직접 입력 줄'에 적다 만 내용 — 다시 그려도 지우지 않는다 */
+let bpAddDraft = { cat: '', amount: '', memo: '' };
 
 function normalizeBudgetPlanItems(list) {
   return (Array.isArray(list) ? list : []).map(function (raw) {
     if (!raw || typeof raw !== 'object') return null;
     const cat = String(raw.cat == null ? '' : raw.cat).trim().slice(0, 20);
-    if (!cat) return null;
     const amount = Math.max(0, Math.round(Number(String(raw.amount == null ? '' : raw.amount).replace(/[^0-9]/g, '')) || 0));
+    /* 이름을 아직 안 적은 빈 줄은 저장값에 남기지 않는다 (금액·산출 근거라도 적혀 있으면 남긴다) */
+    if (!cat && !amount && !String(raw.memo == null ? '' : raw.memo).trim()) return null;
     return {
       id: String(raw.id || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 24) || ('bp_' + Math.random().toString(36).slice(2, 8)),
       cat: cat,
@@ -17888,11 +17987,14 @@ function budgetPlanSummary(year) {
     planTotal += Number(it.amount) || 0;
     const ledgerCat = BUDGET_PLAN_ALIAS[it.cat] || it.cat;
     let spent = 0;
-    if (ledgerCat && !aliasUsed[ledgerCat]) {
-      aliasUsed[ledgerCat] = 1;
-      spent = expenseByCat[ledgerCat] || 0;
-      spentMatched += spent;
-    }
+    /* 같은 이름으로 장부에 적은 지출과, 이어 둔 장부 구분(행사·수련회비 ↔ 행사비) 둘 다 센다.
+       한 구분은 한 항목에서만 세어 같은 돈을 두 번 세지 않는다. */
+    [it.cat, ledgerCat].forEach(function (key) {
+      if (!key || aliasUsed[key]) return;
+      aliasUsed[key] = 1;
+      spent += expenseByCat[key] || 0;
+    });
+    spentMatched += spent;
     return { id: it.id, cat: it.cat, memo: it.memo, amount: Number(it.amount) || 0,
       ledgerCat: ledgerCat, spent: spent, remain: (Number(it.amount) || 0) - spent };
   });
@@ -17909,12 +18011,109 @@ function ledgerIsExpenseForPlan(rec) {
   return !!rec && rec.kind === '지출';
 }
 
+/* ------------------- 예산계획서 항목 ↔ 회계 입력칸 [분류] 연동 -------------------
+   예산계획서에 직접 적은 행사·항목 이름(여름수련회·부활절 행사 등)이 그 해 회계 입력칸의
+   [분류] 목록에도 함께 나오게 한다 (기본 8가지 + 계획서 항목, 같은 이름은 한 번만). */
+function ledgerCatOptions(year) {
+  const y = String(year || ledgerSelectedYear());
+  const out = [];
+  const seen = {};
+  const push = function (name) {
+    const c = String(name == null ? '' : name).trim().slice(0, 20);
+    if (!c || seen[c]) return;
+    seen[c] = 1;
+    out.push(c);
+  };
+  LEDGER_CATS.forEach(push);
+  budgetPlanOf(y).forEach(function (it) { push(it.cat); });
+  return out;
+}
+/* 예산계획서에서 더해진(기본 8가지가 아닌) 항목 이름만 */
+function ledgerPlanCatNames(year) {
+  const base = {};
+  LEDGER_CATS.forEach(function (c) { base[c] = 1; });
+  return budgetPlanOf(year).map(function (it) { return String(it.cat == null ? '' : it.cat).trim().slice(0, 20); })
+    .filter(function (c) { return c && !base[c] && (base[c] = 1); });
+}
+function renderLedgerCatOptions() {
+  const sel = document.getElementById('ledger-cat');
+  if (!sel) return;
+  const cur = String(sel.value || '');
+  const opts = ledgerCatOptions();
+  sel.innerHTML = opts.map(function (c) {
+    return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+  }).join('');
+  sel.value = opts.indexOf(cur) !== -1 ? cur : opts[0];
+  const hint = document.getElementById('ledger-cat-hint');
+  if (hint) {
+    const plan = ledgerPlanCatNames(ledgerSelectedYear());
+    hint.textContent = plan.length
+      ? '이 해 예산계획서에 적은 ' + plan.length + '개 항목(' + plan.slice(0, 3).join(' · ') + (plan.length > 3 ? ' 외' : '') + ')이 분류에 함께 나옵니다.'
+      : '예산계획서에 적은 행사·항목 이름이 여기에도 함께 나옵니다.';
+  }
+}
+/* 목록에 없는 이름(지난해 계획서 항목 등)을 골라야 할 때 그 이름을 하나 더 넣어 고칠 수 있게 한다 */
+function ledgerEnsureCatOption(name) {
+  const sel = document.getElementById('ledger-cat');
+  const cat = String(name == null ? '' : name).trim().slice(0, 20);
+  if (!sel) return;
+  if (!cat) { if (sel.options.length) sel.value = sel.options[0].value; return; }
+  const has = [].some.call(sel.options, function (o) { return o.value === cat; });
+  if (!has) {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    sel.appendChild(opt);
+  }
+  sel.value = cat;
+}
+
 /* ---------------------- 화면 ---------------------- */
 function budgetPlanFootHtml(r) {
+  const toLedger = '<button type="button" class="btn btn-sm btn-soft bp-to-ledger"' +
+    ' onclick="budgetPlanToLedger(\'' + escapeHtml(r.id) + '\')" aria-label="' + escapeHtml((r.cat || '이 항목') + ' 지출 장부에 적기') + '">📝 장부 입력</button>';
+  if (!r.cat) {
+    return '<span class="over">✏️ 항목·행사명을 적어 주세요</span>' +
+      (r.amount ? '<span>계획 <b>' + escapeHtml(wonText(r.amount)) + '</b></span>' : '') + toLedger;
+  }
   const over = r.remain < 0;
   return '<span>집행 <b>' + escapeHtml(wonText(r.spent)) + '</b>' + (r.ledgerCat !== r.cat ? ' <i>(' + escapeHtml(r.ledgerCat) + ')</i>' : '') + '</span>' +
     '<span class="' + (over ? 'over' : 'ok') + '">' + (over ? '초과 ' : '남음 ') + '<b>' + (over ? '−' : '') + escapeHtml(wonText(Math.abs(r.remain))) + '</b></span>' +
-    (over ? '<span class="over">계획보다 많이 썼습니다</span>' : '');
+    (over ? '<span class="over">계획보다 많이 썼습니다</span>' : '') + toLedger;
+}
+/* 예산계획서 항목 → 회계 입력칸: 같은 이름·'지출'로 바로 적게 화면을 옮긴다 */
+function budgetPlanToLedger(id) {
+  const y = ledgerSelectedYear();
+  const it = budgetPlanOf(y).find(function (x) { return String(x.id) === String(id); });
+  if (!it) { showToast('예산계획서 항목을 찾지 못했습니다.', 'warning'); return; }
+  const cat = String(it.cat || '').trim().slice(0, 20);
+  if (!cat) {
+    showToast('항목·행사명을 먼저 적어 주세요.', 'warning');
+    budgetPlanFocusRow(it.id, 'cat');
+    return;
+  }
+  const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
+  if (editId) resetLedgerForm(true);   /* 수정 중이던 기록은 저장 전이므로 장부에는 그대로 남아 있다 */
+  renderLedgerCatOptions();
+  const kindEl = document.getElementById('ledger-kind');
+  if (kindEl) kindEl.value = '지출';
+  ledgerEnsureCatOption(cat);
+  const dateEl = document.getElementById('ledger-date');
+  /* 이 해 예산계획서에서 넘어왔으니 날짜도 그 해로 맞춰 둔다 (그 해 날짜가 이미 적혀 있으면 그대로 둔다) */
+  if (dateEl && String(dateEl.value || '').slice(0, 4) !== ledgerSelectedYear()) dateEl.value = ledgerDefaultDate();
+  const form = document.getElementById('ledger-form');
+  if (form && form.scrollIntoView) {
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { form.scrollIntoView(); }
+  }
+  const titleEl = document.getElementById('ledger-title');
+  if (titleEl) {
+    try { titleEl.focus({ preventScroll: true }); } catch (e) { try { titleEl.focus(); } catch (e2) {} }
+  }
+  if (form) {
+    form.classList.add('ledger-form-flash');
+    setTimeout(function () { form.classList.remove('ledger-form-flash'); }, 1400);
+  }
+  showToast('예산계획서 [' + cat + '] 지출 입력 칸으로 이동했습니다.');
 }
 /* 금액·산출 근거를 고칠 때는 입력칸을 지우지 않도록 합계와 줄 아래 숫자만 다시 칠한다 */
 function budgetPlanPaintDerived() {
@@ -17947,9 +18146,6 @@ function renderBudgetPlan() {
   const sum = budgetPlanSummary(y);
   const titleEl = document.getElementById('budget-plan-title');
   if (titleEl) titleEl.textContent = '📋 ' + y + '년 예산계획서';
-  const datalist = '<datalist id="bp-cat-list">' + BUDGET_PLAN_PRESETS.map(function (p) {
-    return '<option value="' + escapeHtml(p.cat) + '"></option>';
-  }).join('') + '</datalist>';
   const head = '<div class="bp-totals">' +
       '<div class="bp-tot" data-tot="budget"><span>총예산</span><b>' + escapeHtml(wonText(sum.budget)) + '</b></div>' +
       '<div class="bp-tot" data-tot="plan"><span>배정 합계</span><b>' + escapeHtml(wonText(sum.planTotal)) + '</b></div>' +
@@ -17957,32 +18153,46 @@ function renderBudgetPlan() {
         (sum.unassigned < 0 ? '−' : '') + escapeHtml(wonText(Math.abs(sum.unassigned))) + '</b></div>' +
       '<div class="bp-tot" data-tot="spent"><span>실제 지출</span><b>' + escapeHtml(wonText(sum.spentAll)) + '</b></div>' +
     '</div>';
+  /* 행사·항목명과 예산 필요 금액만 적으면 바로 넣힌다 — 어느 칸에서든 엔터를 치면 들어간다 */
+  const addRow = '<div class="bp-add" id="bp-add-box">' +
+      '<div class="bp-add-line">' +
+        '<input class="input bp-add-cat" id="bp-add-cat" maxlength="20" value="' + escapeHtml(bpAddDraft.cat) + '"' +
+          ' placeholder="행사·항목명 (예: 여름수련회)" aria-label="행사·항목명 직접 입력"' +
+          ' oninput="bpAddDraftSync()" onkeydown="budgetPlanAddKey(event)" />' +
+        '<input class="input bp-add-amount" id="bp-add-amount" inputmode="numeric" maxlength="16" value="' + escapeHtml(bpAddDraft.amount) + '"' +
+          ' placeholder="예산 필요 금액(원)" aria-label="예산 필요 금액(원)"' +
+          ' oninput="formatBudgetInput(this); bpAddDraftSync()" onkeydown="budgetPlanAddKey(event)" />' +
+      '</div>' +
+      '<div class="bp-add-sub">' +
+        '<input class="input bp-add-memo" id="bp-add-memo" maxlength="60" value="' + escapeHtml(bpAddDraft.memo) + '"' +
+          ' placeholder="산출 근거 (선택)" aria-label="산출 근거 (선택)"' +
+          ' oninput="bpAddDraftSync()" onkeydown="budgetPlanAddKey(event)" />' +
+        '<button type="button" class="btn btn-soft-brass bp-add-btn" onclick="budgetPlanAddRowFromInput()">＋ 항목 추가</button>' +
+      '</div>' +
+    '</div>';
   const rows = sum.items.map(function (r) {
     const over = r.remain < 0;
     return '<div class="bp-row" data-bp-id="' + escapeHtml(r.id) + '">' +
       '<div class="bp-row-top">' +
-        '<input class="input bp-cat" list="bp-cat-list" value="' + escapeHtml(r.cat) + '" maxlength="20"' +
-          ' onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'cat\',this.value)" aria-label="항목" />' +
+        '<input class="input bp-cat" value="' + escapeHtml(r.cat) + '" maxlength="20" placeholder="행사·항목명"' +
+          ' onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'cat\',this.value)" aria-label="항목·행사명" />' +
+        '<input class="input bp-amount" inputmode="numeric" value="' + (r.amount ? Number(r.amount).toLocaleString('ko-KR') : '') + '"' +
+          ' placeholder="예산 필요 금액(원)" aria-label="예산 필요 금액(원)"' +
+          ' oninput="formatBudgetInput(this)" onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'amount\',this.value)" />' +
         '<button type="button" class="btn btn-sm btn-soft-red bp-del" onclick="budgetPlanRemoveItem(\'' + escapeHtml(r.id) + '\')" aria-label="항목 지우기">✕</button>' +
       '</div>' +
-      '<div class="bp-row-grid">' +
-        '<label class="bp-fld"><span>계획 금액(원)</span>' +
-          '<input class="input bp-amount" inputmode="numeric" value="' + (r.amount ? Number(r.amount).toLocaleString('ko-KR') : '') + '"' +
-            ' oninput="formatBudgetInput(this)" onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'amount\',this.value)" /></label>' +
-        '<label class="bp-fld"><span>산출 근거</span>' +
-          '<input class="input bp-memo" value="' + escapeHtml(r.memo) + '" maxlength="60" placeholder="예: 12주 × 10만 원"' +
-            ' onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'memo\',this.value)" /></label>' +
-      '</div>' +
+      '<input class="input bp-memo" value="' + escapeHtml(r.memo) + '" maxlength="60" placeholder="산출 근거 (선택) — 예: 12주 × 10만 원"' +
+        ' aria-label="산출 근거 (선택)" onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'memo\',this.value)" />' +
       '<div class="bp-row-foot">' + budgetPlanFootHtml(r) + '</div>' +
     '</div>';
   }).join('');
-  box.innerHTML = head + datalist +
+  box.innerHTML = head + addRow +
     (sum.items.length ? '<div class="bp-rows">' + rows + '</div>' :
-      '<p class="bp-empty">아직 항목이 없습니다. [＋ 표준 항목 넣기]로 6가지를 한 번에 넣거나 [＋ 항목 추가]로 직접 만드세요.</p>') +
+      '<p class="bp-empty">아직 항목이 없습니다. 위 칸에 행사·항목명(예: 여름수련회)을 적고 [＋ 항목 추가]를 누르거나, [＋ 표준 항목 넣기]로 7가지를 한 번에 넣어 보세요.</p>') +
     (sum.spentUnmatched > 0 ? '<p class="bp-note">장부에만 있는 지출(계획에 없는 구분) ' + escapeHtml(wonText(sum.spentUnmatched)) + '은 위 합계에만 들어 있습니다.</p>' : '') +
     '<div class="bp-acts">' +
       '<button type="button" class="btn btn-soft" onclick="budgetPlanAddPresets()">＋ 표준 항목 넣기</button>' +
-      '<button type="button" class="btn btn-soft-brass" onclick="budgetPlanAddItem()">＋ 항목 추가</button>' +
+      '<button type="button" class="btn btn-soft" onclick="budgetPlanAddBlank()">＋ 빈 줄 추가</button>' +
       '<button type="button" class="btn btn-kakao" onclick="shareBudgetPlan()">📤 예산계획서 카톡 복사</button>' +
       '<button type="button" class="btn btn-outline" onclick="printBudgetPlan()">🖨️ 예산계획서 인쇄 / PDF 저장</button>' +
     '</div>';
@@ -17992,10 +18202,11 @@ function budgetPlanSetField(id, field, value) {
   const items = budgetPlanOf(y);
   const it = items.find(function (x) { return String(x.id) === String(id); });
   if (!it) return;
+  let catChanged = false;
   if (field === 'cat') {
-    const cat = String(value || '').trim().slice(0, 20);
-    if (!cat) { renderBudgetPlan(); return; }
-    it.cat = cat;
+    /* 이름을 지우면 줄을 지우지 않고 빈 줄로 남겨 다시 적게 한다 */
+    it.cat = String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, 20);
+    catChanged = true;
   } else if (field === 'amount') {
     const n = Math.max(0, Math.round(Number(String(value == null ? '' : value).replace(/[^0-9]/g, '')) || 0));
     if (n > 999999999999) { showToast('금액이 너무 큽니다. 다시 확인해 주세요.', 'warning'); renderBudgetPlan(); return; }
@@ -18006,20 +18217,75 @@ function budgetPlanSetField(id, field, value) {
     return;
   }
   if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'error'); return; }
+  if (catChanged) renderLedgerCatOptions();
   budgetPlanPaintDerived();
 }
 function budgetPlanAddItem(cat, memo, amount) {
   const y = ledgerSelectedYear();
   const items = ensureBudgetPlan(y);
-  if (items.length >= 40) { showToast('항목은 40개까지 넣을 수 있습니다.', 'warning'); return; }
+  if (items.length >= 40) { showToast('항목은 40개까지 넣을 수 있습니다.', 'warning'); return ''; }
+  const id = 'bp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
   items.push({
-    id: 'bp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-    cat: String(cat || '새 항목').slice(0, 20),
-    amount: Number(amount) || 0,
-    memo: String(memo || '').slice(0, 60)
+    id: id,
+    cat: String(cat == null ? '' : cat).replace(/\s+/g, ' ').trim().slice(0, 20),
+    amount: Math.max(0, Math.round(Number(String(amount == null ? '' : amount).replace(/[^0-9]/g, '')) || 0)),
+    memo: String(memo == null ? '' : memo).trim().slice(0, 60)
   });
   saveState();
+  bpAddDraft = { cat: '', amount: '', memo: '' };
   renderBudgetPlan();
+  renderLedgerCatOptions();
+  return id;
+}
+/* 직접 입력 줄에 적어 둔 이름을 기억해 둔다 (다시 그려도 칸이 비지 않게) */
+function bpAddDraftSync() {
+  const val = function (id) { const el = document.getElementById(id); return el ? String(el.value || '') : ''; };
+  bpAddDraft = { cat: val('bp-add-cat'), amount: val('bp-add-amount'), memo: val('bp-add-memo') };
+  return bpAddDraft;
+}
+function budgetPlanAddKey(ev) {
+  if (!ev || ev.key !== 'Enter' || ev.isComposing) return;
+  ev.preventDefault();
+  budgetPlanAddRowFromInput();
+}
+/* [＋ 항목 추가] — 적은 이름·금액·산출 근거로 바로 한 줄 넣고, 다음 항목을 적게 입력칸을 비운다 */
+function budgetPlanAddRowFromInput() {
+  bpAddDraftSync();
+  const cat = String(bpAddDraft.cat || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  const amount = Math.max(0, Math.round(Number(String(bpAddDraft.amount || '').replace(/[^0-9]/g, '')) || 0));
+  const memo = String(bpAddDraft.memo || '').trim().slice(0, 60);
+  const catEl = document.getElementById('bp-add-cat');
+  if (!cat) {
+    showToast('행사·항목명을 먼저 적어 주세요. (예: 여름수련회)', 'warning');
+    if (catEl) { try { catEl.focus(); } catch (e) {} }
+    return;
+  }
+  if (amount > 999999999999) { showToast('금액이 너무 큽니다. 다시 확인해 주세요.', 'warning'); return; }
+  const dup = budgetPlanOf(ledgerSelectedYear()).find(function (it) { return it.cat === cat; });
+  if (dup) {
+    showToast('[' + cat + '] 항목이 이미 있습니다. 그 줄에서 금액을 고쳐 주세요.', 'warning');
+    budgetPlanFocusRow(dup.id, 'amount');
+    return;
+  }
+  const id = budgetPlanAddItem(cat, memo, amount);
+  if (!id) return;
+  const back = document.getElementById('bp-add-cat');
+  if (back) { try { back.focus(); } catch (e) {} }
+  showToast('[' + cat + '] 항목을 ' + ledgerSelectedYear() + '년 예산계획서에 넣었습니다. 금액은 나중에 고쳐도 됩니다.');
+}
+/* 빈 줄 하나를 넣고 바로 타이핑하게 그 줄의 이름칸에 커서를 둔다 */
+function budgetPlanAddBlank() {
+  const id = budgetPlanAddItem('', '', 0);
+  if (!id) return;
+  budgetPlanFocusRow(id, 'cat');
+  showToast('빈 줄을 넣었습니다. [항목·행사명 직접 입력] 칸에 행사 이름을 적어 주세요.');
+}
+function budgetPlanFocusRow(id, which) {
+  const safe = String(id == null ? '' : id).replace(/[^A-Za-z0-9_]/g, '');
+  const el = document.querySelector('.bp-row[data-bp-id="' + safe + '"] ' + (which === 'amount' ? '.bp-amount' : '.bp-cat'));
+  if (!el) return;
+  try { if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  try { el.focus(); } catch (e) {}
 }
 function budgetPlanAddPresets() {
   const y = ledgerSelectedYear();
@@ -18038,6 +18304,7 @@ function budgetPlanAddPresets() {
   if (!added) { showToast('표준 항목이 이미 모두 들어 있습니다.'); return; }
   saveState();
   renderBudgetPlan();
+  renderLedgerCatOptions();
   showToast(added + '개 표준 항목을 넣었습니다. 금액을 적어 주세요.');
 }
 function budgetPlanRemoveItem(id) {
@@ -18049,7 +18316,8 @@ function budgetPlanRemoveItem(id) {
   if (!appState.budgetPlans[y].length) delete appState.budgetPlans[y];
   saveState();
   renderBudgetPlan();
-  showToast('예산계획서에서 [' + it.cat + '] 항목을 지웠습니다.');
+  renderLedgerCatOptions();
+  showToast('예산계획서에서 [' + (it.cat || '이름 없는 줄') + '] 항목을 지웠습니다.');
 }
 
 /* ---------------------- 글 · 인쇄 ---------------------- */

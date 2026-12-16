@@ -329,6 +329,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       <h1 id="ev-title">행사 참석 확인</h1>
       <p class="when" id="ev-when"></p>
       <p class="where" id="ev-where"></p>
+      <p class="where" id="ev-target"></p>
       <p class="notice" id="ev-notice"></p>
     </div>
     <div class="perf" aria-hidden="true"></div>
@@ -337,7 +338,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       <div class="step"><span class="n">1</span>이름</div>
       <input type="text" id="f-name" name="name" inputmode="text" maxlength="20" placeholder="예: 김하늘" aria-label="이름" />
 
-      <label class="fld" for="f-class">학년 · 반 <span style="font-weight:700;color:var(--muted)">(선생님은 👩‍🏫 교사)</span></label>
+      <label class="fld" for="f-class">학년 · 반 <span style="font-weight:700;color:var(--muted)" id="f-class-hint">(선생님은 👩‍🏫 교사)</span></label>
       <select id="f-class" name="cls" aria-label="학년과 반 (선생님은 교사)">
         <option value="">— 골라 주세요 —</option>
         <option value="교사">👩‍🏫 교사</option>
@@ -415,8 +416,53 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     date: String(q.d || '').trim(),
     time: String(q.tm || '').trim(),
     place: String(q.p || '').trim(),
-    note: ''
+    note: '',
+    target: String(q.rt || '').trim()
   };
+  /* 링크에 담긴 값이 이상하면 ?t= 에 담긴 값이 교사만/학생만일 때만 대상으로 읽는다 */
+  if (['all', 'teachers', 'students'].indexOf(meta.target) === -1) {
+    meta.target = ['teachers', 'students', 'all'].indexOf(String(q.t || '').trim()) !== -1 ? String(q.t).trim() : 'all';
+  }
+  var target = meta.target;
+  var CLASS_OPTIONS = [
+    { v: '교사', t: '👩‍🏫 교사', teacher: true },
+    { v: '1학년 1반', t: '1학년 1반' },
+    { v: '1학년 2반', t: '1학년 2반' },
+    { v: '1학년 3반', t: '1학년 3반' },
+    { v: '2학년 1반', t: '2학년 1반' },
+    { v: '2학년 2반', t: '2학년 2반' },
+    { v: '3학년 1반', t: '3학년 1반' },
+    { v: '3학년 2반', t: '3학년 2반' },
+    { v: '3학년 3반', t: '3학년 3반' },
+    { v: '새가족반', t: '새가족반' },
+    { v: '기타', t: '기타' }
+  ];
+  var TARGET_LABEL = { all: '모두(교사+학생)', teachers: '교사만', students: '학생만' };
+
+  /* 행사 대상(모두·교사만·학생만)에 맞춰 반 선택 목록을 다시 만든다 */
+  function applyTarget(t) {
+    target = ['teachers', 'students'].indexOf(String(t || '')) !== -1 ? String(t) : 'all';
+    meta.target = target;
+    var sel = $('f-class');
+    if (sel) {
+      var cur = sel.value;
+      var html = '<option value="">— 골라 주세요 —</option>';
+      CLASS_OPTIONS.forEach(function (o) {
+        if (target === 'teachers' && !o.teacher) return;
+        if (target === 'students' && o.teacher) return;
+        html += '<option value="' + esc(o.v) + '">' + esc(o.t) + '</option>';
+      });
+      sel.innerHTML = html;
+      var hasCur = false;
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === cur) hasCur = true;
+      if (cur && hasCur) sel.value = cur;
+      else if (target === 'teachers') sel.value = '교사';
+    }
+    var hint = $('f-class-hint');
+    if (hint) hint.textContent = target === 'students' ? '(학생은 학년·반)' : '(선생님은 👩‍🏫 교사)';
+    var note = $('ev-target');
+    if (note) note.textContent = target === 'all' ? '' : '🙋 참석 확인 ' + (TARGET_LABEL[target] || '');
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -513,6 +559,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (text(m.time)) meta.time = text(m.time);
       if (text(m.place)) meta.place = text(m.place);
       if (text(m.note)) meta.note = text(m.note);
+      if (text(m.target)) applyTarget(text(m.target));
       paint();
     }, function () { /* 서버에 닿지 않으면 링크에 담긴 안내만 보여 준다 */ });
   }
@@ -614,6 +661,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
 
   /* ---------- 시작 ---------- */
   function start() {
+    applyTarget(meta.target);
     paint();
     loadMeta();
 
@@ -640,7 +688,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
           if ($('f-class').options[i].value === opt) has = true;
         }
         if (has) $('f-class').value = opt;
-        else if (opt) { $('f-class').value = '기타'; $('f-class-etc').value = opt; $('f-class-etc').classList.remove('hide'); }
+        else if (opt && target === 'all') { $('f-class').value = '기타'; $('f-class-etc').value = opt; $('f-class-etc').classList.remove('hide'); }
       }
     } catch (e) {}
 
