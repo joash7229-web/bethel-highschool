@@ -39,6 +39,9 @@ function buildSeedState(deletedEvents) {
     offerings: normalizeOfferings(src.offerings),
     evangelism: normalizeEvangelism(src.evangelism),
     bulletins: normalizeBulletins(src.bulletins),
+    ledger: normalizeLedger(src.ledger),
+    duty: normalizeDuty(src.duty),
+    reportNotes: normalizeReportNotes(src.reportNotes),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
     security: normalizeSecurity(src.security)
@@ -60,6 +63,9 @@ function buildFactoryState(deletedEvents) {
     offerings: [],
     evangelism: [],
     bulletins: [],
+    ledger: [],
+    duty: [],
+    reportNotes: {},
     deletedEvents: deletedEvents,
     lastTeacherName: '',
     security: normalizeSecurity(null)
@@ -87,6 +93,11 @@ function mergeSeedInto(state, seed) {
   if (has(seed.visitations)) state.visitations = cloneJson(seed.visitations);
   if (has(seed.meetings)) state.meetings = normalizeMeetings(cloneJson(seed.meetings));
   if (has(seed.bulletins)) state.bulletins = normalizeBulletins(cloneJson(seed.bulletins));
+  if (has(seed.ledger)) state.ledger = normalizeLedger(cloneJson(seed.ledger));
+  if (has(seed.duty)) state.duty = normalizeDuty(cloneJson(seed.duty));
+  if (seed.reportNotes && !has(Object.keys(state.reportNotes || {}))) {
+    state.reportNotes = normalizeReportNotes(cloneJson(seed.reportNotes));
+  }
   if (seed.teacherAttendance && !has(Object.keys(state.teacherAttendance || {}))) {
     state.teacherAttendance = normalizeTeacherAttendance(cloneJson(seed.teacherAttendance));
   }

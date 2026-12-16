@@ -22,8 +22,8 @@ var BethelSync = (function () {
   var CHUNK_CHARS = 1200000;      /* 한 번에 보내는 최대 크기(넘으면 나눠 보낸다) */
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
-    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'deletedEvents'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'security'];
+    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security'];
   var STRING_FIELDS = ['lastTeacherName'];
 
   var clientId = '';
