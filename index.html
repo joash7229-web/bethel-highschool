@@ -1633,19 +1633,35 @@ body.large-font .wkb-row .sub{font-size:12px}
 .care-chip.on b{color:var(--primary-fg)}
 .care-chip.need.on{background:var(--red);border-color:var(--red);color:#fff}
 .care-hint{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
-.care-list{display:grid;gap:8px;min-width:0}
-.care-card{border:1px solid var(--line);background:var(--surface-2);border-radius:11px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.care-card.need{border-left:4px solid var(--red)}
-.care-card.mid{border-left:4px solid var(--amber)}
-.care-card.ok{border-left:4px solid var(--green)}
-.care-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.care-nm{border:0;background:none;padding:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--strong);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px;min-width:0;overflow-wrap:anywhere;text-align:left}
+.care-list{display:grid;gap:7px;min-width:0}
+/* 학생 카드 — 이름 줄 · 한 줄 요약 · (있을 때만) 기도제목/메모 · 버튼 한 줄 */
+.care-card{border:1px solid var(--line);border-left:3px solid var(--line-2);background:var(--surface);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.care-card.need{border-left-color:var(--red)}
+.care-card.mid{border-left-color:var(--amber)}
+.care-card.ok{border-left-color:var(--green)}
+.care-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.care-nm{border:0;background:none;padding:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--strong);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px;min-width:0;overflow-wrap:anywhere;text-align:left;line-height:1.3}
+.care-top .badge{font-size:10px;padding:1px 6px;line-height:1.6}
+.care-top .b-warn{font-size:10px;padding:1px 6px;border-radius:7px}
+/* 한 줄 요약 : 심방 0회 · 기록 없음 / 심방 3회 · 최근 2026-12-01 (7일 전) */
+.care-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.45;min-width:0}
+.care-meta .care-dot{color:var(--line-2);font-weight:800}
+.care-meta .care-ago{color:var(--muted)}
+.care-meta .care-ago.old{color:var(--red)}
+.care-meta .care-norec{color:var(--faint)}
 .care-when{font-size:11.5px;color:var(--muted);font-weight:600}
 .care-when.old{color:var(--red);font-weight:800}
-.care-note{font-size:12px;color:var(--text);line-height:1.5;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.care-note .k{color:var(--muted);font-weight:800;margin-right:4px}
+.care-note{font-size:11.5px;color:var(--text);line-height:1.5;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.care-note .k{color:var(--muted);font-weight:800;margin-right:3px}
+.care-note.prayer{color:var(--brass);font-weight:700}
+.care-note.prayer .k{color:var(--brass)}
 .care-note.none{color:var(--faint)}
-.care-acts{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+/* 버튼 네 개가 360px 폭에서도 한 줄에 — 카드마다 같은 너비 */
+.care-acts{display:flex;gap:4px;flex-wrap:nowrap;min-width:0}
+.care-acts .btn{flex:1 1 0;min-width:0;padding:6px 4px;font-size:11px;border-radius:8px;gap:3px;white-space:nowrap;line-height:1.25}
+body.large-font .care-acts .btn{font-size:12.5px;padding:7px 4px;gap:2px}
+body.large-font .care-meta{font-size:12px}
+body.large-font .care-note{font-size:13px}
 .care-empty{font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line-2);border-radius:11px;padding:12px;text-align:center;line-height:1.6}
 body.large-font .care-title{font-size:15px}
 body.large-font .care-nm{font-size:15px}
@@ -1716,6 +1732,7 @@ body.large-font .qp-who b{font-size:15px}
 .att-more-toggle{display:none}
 
 /* 간편 모드 — 탭은 네 개만, 복잡한 보조 버튼·배너는 숨긴다 */
+body.simple-mode .tab-long{display:none}
 body.simple-mode .tab[data-simple="0"]{display:none!important}
 body.simple-mode .briefs{display:none!important}
 body.simple-mode #weekly-alert-banner{display:none!important}
@@ -2280,6 +2297,129 @@ body.simple-mode .att-name{min-width:0}
 body.simple-mode .att-actions{justify-content:flex-end;gap:6px}
 body.simple-mode .att-actions .btn{min-height:34px;font-size:12px;padding:6px 10px}
 body.simple-mode .att-memo{display:none}
+/* ===== 📱 아이콘 : 글자보다 큼직하게 (나이 드신 선생님도 한눈에) ===== */
+.ic{display:inline;font-style:normal;font-size:1.22em;vertical-align:-.1em}
+.lbl{display:inline}
+
+/* ===== 📱 작은 화면(≤520px) : 글씨·아이콘 최대한 크게 — 360px에서도 안 깨지게 ===== */
+@media (max-width:520px){
+  body{font-size:16.5px;line-height:1.55}
+  .main{padding:10px 10px 0;gap:10px}
+
+  /* 탭 — 아이콘·글씨를 키워도 다섯 개 탭이 한 줄에 보이도록 긴 이름은 줄인다 */
+  /* 탭 — 아이콘을 위에 크게, 글씨도 크게 (손가락으로 누르기 쉽게) */
+  .tab{flex-direction:column;justify-content:center;gap:1px;font-size:14.5px;padding:6px 9px 5px;line-height:1.2}
+  .tab.tab-core{font-size:15px;padding:6px 9px 5px;flex:1 0 auto}
+  .tab.tab-admin{font-size:14px}
+  .tab .ic{font-size:22px;vertical-align:0;line-height:1.05}
+  .tab-long{display:none}
+  .tab-badge{font-size:10px;min-width:16px;height:15px;padding:0 4px}
+
+  /* 360px 폭에서도 다섯 탭이 한 줄에 다 보이도록 — 넘칠 때만 이름을 살짝 당긴다 */
+  @media (max-width:400px){
+    .tab{font-size:15px;padding:6px 7px 5px}
+    .tab.tab-core{font-size:15.5px;padding:6px 6px 5px}
+    .tab .ic{font-size:23px}
+    .tab-badge.hidden{display:none}
+  }
+
+  /* 머리말 버튼 */
+  .mast-actions .btn{padding:6px 9px;font-size:12.5px;border-radius:9px}
+  .brand-txt h1{font-size:16px}
+
+  /* 반 칩 · 머리 */
+  .classchips-head b{font-size:14px}
+  .classchips-head .sub{font-size:12px}
+  .classchip{font-size:13.5px;padding:8px 12px}
+  .classchip .cnt{font-size:12px}
+
+  /* 학생 줄 — 이름·출석 단추 */
+  .att-row{padding:10px 10px;gap:8px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cls" "name" "status" "memo" "acts"}
+  .att-actions{justify-content:flex-end}
+  .tch-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"who" "role" "cls" "status" "memo" "acts"}
+  .att-cls b{font-size:13.5px}
+  .att-teacher{font-size:12px}
+  .name-btn{font-size:17.5px;gap:6px}
+  .att-sub{font-size:12.5px}
+  .st-btn{font-size:14.5px;padding:9px 3px;min-width:0;gap:3px;border-radius:10px}
+  .st-btn .ic{font-size:16px}
+  .st-act-btn{font-size:12.5px;padding:7px 9px}
+
+  /* 공통 글씨·입력 */
+  .btn{font-size:14.5px;padding:9px 13px}
+  .btn-sm{font-size:13px;padding:7px 10px}
+  .btn-lg{font-size:16px;padding:12px 16px}
+  .badge{font-size:11.5px}
+  .b-warn,.b-sun,.b-count{font-size:11.5px}
+  .label{font-size:12.5px}
+  .input,.select,.textarea{font-size:16px;min-height:44px}
+  .date-input{font-size:15.5px;min-height:42px}
+  .select-slim{font-size:13.5px;min-height:36px}
+  .panel-title{font-size:17px}
+  .panel-sub{font-size:13px}
+  .hint,.note-long{font-size:13px}
+  .empty p{font-size:14.5px}
+  .empty span{font-size:12.5px}
+
+  /* 임원 명단 — 다섯 명이 첫 화면에 다 들어오게 줄을 조금 붙인다 */
+  .off-row{padding:3px 10px;gap:1px 5px}
+  .off-tools{margin-top:4px}
+  .off-tools .select,.off-tools .input{min-height:32px;padding:3px 8px}
+  .off-who{min-height:20px}
+
+  /* 사진 넣기·지우기 단추는 한 줄에 */
+  .photo-acts{flex-wrap:nowrap}
+  .photo-acts .btn{flex:1 1 auto;min-width:0;font-size:13.5px;padding:9px 7px;gap:3px;white-space:nowrap}
+
+  /* 전화·문자 단추 */
+  .contact-num{font-size:14px}
+  .contact-role{font-size:12px}
+  .cbtn{font-size:13px;padding:6px 10px}
+  .cbtn .ic{font-size:15px}
+  .cbtn-mini{font-size:12px}
+
+  /* 🙏 심방 카드 */
+  .care-title{font-size:15px}
+  .care-chip{font-size:13px;padding:6px 11px}
+  .care-hint{font-size:12.5px}
+  .care-nm{font-size:16px}
+  .care-top .badge,.care-top .b-warn{font-size:11px}
+  .care-meta{font-size:12px}
+  .care-note{font-size:13px}
+  .care-acts .btn{font-size:12.5px;padding:7px 3px;gap:2px}
+  .care-acts .ic{font-size:15px}
+}
+
+/* 가+ 큰 글씨 : 작은 화면에서는 한 단계 더 크게 */
+@media (max-width:520px){
+  body.large-font{font-size:18.5px}
+  body.large-font .tab{font-size:16px;padding:6px 9px 5px}
+  body.large-font .tab .ic{font-size:24px}
+  body.large-font .classchip{font-size:14.5px;padding:9px 13px}
+  body.large-font .classchip .cnt{font-size:12.5px}
+  body.large-font .classchips-head b{font-size:15px}
+  body.large-font .name-btn{font-size:19px}
+  body.large-font .att-cls b{font-size:14.5px}
+  body.large-font .att-sub{font-size:13.5px}
+  body.large-font .st-btn{font-size:16px;padding:10px 2px;gap:2px}
+  body.large-font .st-btn .ic{font-size:19px}
+  body.large-font .st-act-btn{font-size:13.5px;padding:8px 10px}
+  body.large-font .btn{font-size:15.5px;padding:10px 14px}
+  body.large-font .btn-sm{font-size:14px;padding:8px 11px}
+  body.large-font .badge{font-size:12.5px}
+  body.large-font .b-warn,body.large-font .b-sun,body.large-font .b-count{font-size:12.5px}
+  body.large-font .input,body.large-font .select,body.large-font .textarea{font-size:17px;min-height:46px}
+  body.large-font .care-title{font-size:16px}
+  body.large-font .care-chip{font-size:14px;padding:7px 12px}
+  body.large-font .care-hint{font-size:13.5px}
+  body.large-font .care-nm{font-size:17.5px}
+  body.large-font .care-meta{font-size:13.5px}
+  body.large-font .care-note{font-size:14px}
+  body.large-font .care-acts .btn{font-size:13.5px;padding:8px 3px}
+  body.large-font .care-acts .ic{font-size:16px}
+  body.large-font .cbtn{font-size:14px}
+  body.large-font .contact-num{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -2293,12 +2433,12 @@ body.simple-mode .att-memo{display:none}
       </div>
     </div>
     <div class="mast-actions">
-      <button class="btn btn-sm btn-brass" id="btn-simple-mode" onclick="toggleSimpleMode()" aria-pressed="false" title="꼭 필요한 네 가지만 남긴 간편 화면으로 보기">📱 간편 모드</button>
-      <button class="btn btn-sm btn-ghost btn-font btn-quiet-hide" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
-      <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)">↩️ 되돌리기</button>
-      <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법">📤 공유 방법</button>
+      <button class="btn btn-sm btn-brass" id="btn-simple-mode" onclick="toggleSimpleMode()" aria-pressed="false" title="꼭 필요한 네 가지만 남긴 간편 화면으로 보기"><span class="lbl"><span class="ic">📱</span> 간편 모드</span></button>
+      <button class="btn btn-sm btn-ghost btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
+      <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
+      <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
       <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
-      <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력">🎂 생일</button>
+      <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
       <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
     </div>
   </div>
@@ -2312,36 +2452,36 @@ body.simple-mode .att-memo{display:none}
   </div>
   <nav class="tabs">
     <div class="tabs-inner">
-      <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active">✅ 주일 출석</button>
-      <button id="nav-tab-visitation" data-simple="1" onclick="switchTab('visitation')" class="tab tab-core">🙏 심방
+      <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active"><span class="ic">✅</span> <span class="tab-long">주일 </span>출석</button>
+      <button id="nav-tab-visitation" data-simple="1" onclick="switchTab('visitation')" class="tab tab-core"><span class="ic">🙏</span> 심방
         <span id="badge-followup-count" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core">👤 개인신상
+      <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core"><span class="ic">👤</span> <span class="tab-long">개인</span>신상
         <span id="badge-total-students" class="tab-badge">88</span>
       </button>
-      <button id="nav-tab-events" data-simple="1" onclick="switchTab('events')" class="tab tab-core">📅 행사
+      <button id="nav-tab-events" data-simple="1" onclick="switchTab('events')" class="tab tab-core"><span class="ic">📅</span> 행사
         <span id="badge-events-count" class="tab-badge">0</span>
       </button>
-      <button id="nav-tab-bulletins" data-simple="1" onclick="switchTab('bulletins')" class="tab tab-core">📰 주보
+      <button id="nav-tab-bulletins" data-simple="1" onclick="switchTab('bulletins')" class="tab tab-core"><span class="ic">📰</span> 주보
         <span id="badge-total-bulletins" class="tab-badge">0</span>
       </button>
-      <button id="nav-tab-officers" data-simple="0" onclick="switchTab('officers')" class="tab tab-admin">👑 학생 임원
+      <button id="nav-tab-officers" data-simple="0" onclick="switchTab('officers')" class="tab tab-admin"><span class="ic">👑</span> 학생 임원
         <span id="badge-total-officers" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin">교사 관리
+      <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin"><span class="ic">🧑‍🏫</span> 교사 관리
         <span id="badge-total-teachers" class="tab-badge">0</span>
       </button>
-      <button id="nav-tab-meetings" data-simple="0" onclick="switchTab('meetings')" class="tab tab-admin">교사회의록
+      <button id="nav-tab-meetings" data-simple="0" onclick="switchTab('meetings')" class="tab tab-admin"><span class="ic">📝</span> 교사회의록
         <span id="badge-total-meetings" class="tab-badge">0</span>
       </button>
-      <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab tab-admin">공지
+      <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab tab-admin"><span class="ic">📢</span> 공지
         <span id="badge-pinned-notices" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab tab-admin">💰 헌금 관리</button>
-      <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab tab-admin">💵 회계</button>
-      <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin">🙏 당번표</button>
-      <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin">📄 총무 보고서</button>
-      <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin">백업·엑셀</button>
+      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab tab-admin"><span class="ic">💰</span> 헌금 관리</button>
+      <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab tab-admin"><span class="ic">💵</span> 회계</button>
+      <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 당번표</button>
+      <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📄</span> 총무 보고서</button>
+      <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
     </div>
   </nav>
 </header>
@@ -2833,13 +2973,11 @@ body.simple-mode .att-memo{display:none}
           <span><b>잠금 켜기</b><small>끄면 링크를 아는 사람은 누구나 바로 열립니다. (피클 미니앱은 아래 설정을 따로 봅니다)</small></span>
         </label>
         <div class="field">
-          <label class="label" for="sec-pin-input">공통 4자리 비밀번호</label>
+          <label class="label">공통 4자리 비밀번호</label>
           <div class="sec-pin-row">
-            <input type="password" id="sec-pin-input" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="4자리" oninput="lockDigitsOnly(this)" autocomplete="off" aria-label="새 공통 4자리 비밀번호" />
-            <button type="button" class="btn btn-sm btn-primary" onclick="saveSecurityPin()">비밀번호 바꾸기</button>
-            <button type="button" class="btn btn-sm btn-outline" onclick="revealSecurityPin()">보기</button>
+            <button type="button" class="btn btn-sm btn-primary" id="sec-pin-change-btn" onclick="openPinChangeModal()"><span class="lbl"><span class="ic">🔑</span> 공통 비밀번호 변경</span></button>
           </div>
-          <p class="sec-hint" id="sec-pin-hint">지금 비밀번호는 가려 두었습니다. [보기]를 누르면 확인할 수 있습니다.</p>
+          <p class="sec-hint" id="sec-pin-hint">비밀번호는 화면에 보여 주지 않습니다. 바꿀 때는 지금 쓰는 4자리를 먼저 확인합니다.</p>
         </div>
         <label class="sec-toggle" for="sec-mini-toggle">
           <input type="checkbox" id="sec-mini-toggle" class="check" onchange="onMiniLockToggleChanged(this.checked)" />
@@ -2908,7 +3046,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="care-chip need" data-care="need" onclick="setCareFilter('need')">심방 필요 <b id="care-count-need">0</b></button>
         <button type="button" class="care-chip" data-care="prayer" onclick="setCareFilter('prayer')">기도제목 있음 <b id="care-count-prayer">0</b></button>
       </div>
-      <p id="care-hint" class="care-hint">학생을 누르면 출석·심방 기록이 한 번에 보입니다. [➕ 심방 추가]를 누르면 아래 작성란에 이름이 채워집니다.</p>
+      <p id="care-hint" class="care-hint">이름을 누르면 출석·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기</p>
       <div id="care-list" class="care-list"></div>
     </div>
     <div id="vis-class-summary" class="vis-sum"></div>
@@ -3751,7 +3889,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 03:10</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 07:41</p>
       </div>
 
     </div>
@@ -3783,6 +3921,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="hub-btn" onclick="bulkHubGo('offering')"><b>💰 헌금 여러 명 한 번에</b><span>이름을 띄어쓰기로 넣기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('year')"><b>📅 1년 행사 계획</b><span>1~12월 행사를 한 번에 입력·수정</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
+        <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
       </div>
     </div>
   </div>
@@ -3873,6 +4012,38 @@ body.simple-mode .att-memo{display:none}
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" onclick="closeQuickVis()">취소</button>
       <button type="button" class="btn btn-primary" id="qv-save" onclick="saveQuickVis()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 🔑 공동 비밀번호 변경 — 지금 비밀번호를 확인해야만 바뀐다 ===== -->
+<div id="pin-change-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3>🔑 공통 비밀번호 변경</h3>
+        <p>선생님들이 함께 쓰는 4자리 비밀번호입니다. 아무나 바꾸지 못하도록 지금 비밀번호를 먼저 확인합니다.</p>
+      </div>
+      <button class="modal-close" onclick="closePinChangeModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="label" for="pin-cur">지금 비밀번호 <span class="req">*</span></label>
+        <input type="password" id="pin-cur" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="지금 쓰는 4자리" autocomplete="off" oninput="lockDigitsOnly(this)" onkeydown="onPinChangeKey(event)" />
+      </div>
+      <div class="field">
+        <label class="label" for="pin-new">새 비밀번호 <span class="req">*</span></label>
+        <input type="password" id="pin-new" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="새 4자리" autocomplete="off" oninput="lockDigitsOnly(this)" onkeydown="onPinChangeKey(event)" />
+      </div>
+      <div class="field">
+        <label class="label" for="pin-new2">새 비밀번호 한 번 더 <span class="req">*</span></label>
+        <input type="password" id="pin-new2" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="같은 4자리" autocomplete="off" oninput="lockDigitsOnly(this)" onkeydown="onPinChangeKey(event)" />
+      </div>
+      <p class="sec-hint" id="pin-change-msg">지금 쓰는 4자리 비밀번호를 먼저 넣어야 바꿀 수 있습니다.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closePinChangeModal()">취소</button>
+      <button type="button" class="btn btn-primary" id="pin-change-save" onclick="submitPinChange()">비밀번호 바꾸기</button>
     </div>
   </div>
 </div>
@@ -5815,7 +5986,8 @@ function normalizeSecurity(src) {
   return {
     lock: s.lock === false ? false : true,
     pin: pin.length === 4 ? pin : LOCK_DEFAULT_PIN,
-    miniAppLock: s.miniAppLock === true
+    miniAppLock: s.miniAppLock === true,
+    pinChangedAt: Number(s.pinChangedAt) || 0
   };
 }
 
@@ -7150,13 +7322,16 @@ function handleNewFamilyMoveSubmit(e) {
 }
 
 const SIMPLE_ST_LABELS = { '출석': '✅ 출석', '결석': '❌ 결석', '본당예배': '⛪ 본당예배' };
+/* 출석 단추 아이콘 — 글자보다 큼지막하게 보여 한눈에 알아보게 */
+const ST_ICONS = { '출석': '✅', '결석': '❌', '본당예배': '⛪', '휴가': '🏖️' };
 
 function simpleModeOn() { return !!(document.body && document.body.classList.contains('simple-mode')); }
 
 function stBtn(studentId, current, value, label, tone) {
-  const text = simpleModeOn() ? (SIMPLE_ST_LABELS[value] || label) : label;
+  const icon = ST_ICONS[value] || '';
   return '<button type="button" class="st-btn ' + tone + (current === value ? ' on' : '') +
-    '" onclick="setStudentAttendance(\'' + studentId + '\',\'' + value + '\')">' + text + '</button>';
+    '" onclick="setStudentAttendance(\'' + studentId + '\',\'' + value + '\')">' +
+    (icon ? '<span class="ic">' + icon + '</span> ' : '') + label + '</button>';
 }
 
 function rowClassOf(status) {
@@ -13636,9 +13811,9 @@ function contactButtonsHtml(digits, compact) {
   const mini = !!compact;
   const withSms = !mini || compact === 'mini-all';
   const call = '<a class="cbtn cbtn-call' + (mini ? ' cbtn-mini' : '') + '" href="tel:' + escapeHtml(d) +
-    '" onclick="event.stopPropagation()" title="전화걸기">📞 ' + (mini ? '전화' : '전화걸기') + '</a>';
+    '" onclick="event.stopPropagation()" title="전화걸기"><span class="lbl"><span class="ic">📞</span> ' + (mini ? '전화' : '전화걸기') + '</span></a>';
   const sms = withSms ? '<a class="cbtn cbtn-sms' + (mini ? ' cbtn-mini' : '') + '" href="sms:' + escapeHtml(d) +
-    '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(d) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)">💬 문자</a>' : '';
+    '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(d) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' : '';
   return call + sms;
 }
 
@@ -15760,7 +15935,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 03:10';
+const APP_BUILD = '2026-12-17 07:41';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -17093,6 +17268,17 @@ function renderSecurityPanel() {
     badge.textContent = s.lock === false ? '잠금 꺼짐' : '잠금 켜짐';
     badge.className = 'badge ' + (s.lock === false ? 'b-count' : 'b-teacher');
   }
+  const pinHint = document.getElementById('sec-pin-hint');
+  if (pinHint) {
+    if (s.pinChangedAt) {
+      const d = new Date(s.pinChangedAt);
+      const p2 = function (n) { return String(n).padStart(2, '0'); };
+      const stamp = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+      pinHint.innerHTML = '공통 비밀번호를 <b>' + stamp + '</b>에 바꿨습니다. 선생님들께 알려 주세요. (바뀘 비밀번호는 화면에 보여 주지 않습니다)';
+    } else {
+      pinHint.innerHTML = '처음 비밀번호 그대로입니다. 바꿀 때는 지금 쓰는 4자리를 먼저 확인합니다.';
+    }
+  }
   const dh = document.getElementById('sec-device-hint');
   if (dh) {
     const p = readLockPass();
@@ -17125,27 +17311,72 @@ function onMiniLockToggleChanged(checked) {
   showToast(checked ? '피클 미니앱에서도 잠금 화면이 뜹니다.' : '피클 미니앱은 잠금 없이 바로 열립니다.');
 }
 function saveSecurityPin() {
-  const el = document.getElementById('sec-pin-input');
-  const pin = String(el ? el.value : '').replace(/[^0-9]/g, '');
-  if (pin.length !== 4) { showToast('4자리 숫자를 입력해 주세요.', 'warning'); if (el) el.focus(); return false; }
+  return submitPinChange();
+}
+/* 🔑 공통 비밀번호 변경 — 아무나 못 바꾸게 [지금 비밀번호]를 먼저 맞춰야 바뀐다 */
+function openPinChangeModal() {
+  const m = document.getElementById('pin-change-modal');
+  if (!m) return;
+  ['pin-cur', 'pin-new', 'pin-new2'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.type = 'password'; }
+  });
+  const msg = document.getElementById('pin-change-msg');
+  if (msg) msg.innerHTML = '지금 쓰는 <b>4자리 비밀번호</b>를 먼저 넣어야 바꿀 수 있습니다.';
+  m.classList.add('open');
+  const cur = document.getElementById('pin-cur');
+  if (cur) setTimeout(function () { cur.focus(); }, 120);
+}
+function closePinChangeModal() {
+  const m = document.getElementById('pin-change-modal');
+  if (!m) return;
+  m.classList.remove('open');
+  ['pin-cur', 'pin-new', 'pin-new2'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+function onPinChangeKey(e) {
+  if (!e) return;
+  if (e.key === 'Enter') { e.preventDefault(); submitPinChange(); }
+}
+function submitPinChange() {
+  const curEl = document.getElementById('pin-cur');
+  const newEl = document.getElementById('pin-new');
+  const new2El = document.getElementById('pin-new2');
+  const msg = document.getElementById('pin-change-msg');
   const s = securitySettings();
-  if (pin === s.pin) { showToast('지금 쓰는 비밀번호와 같습니다.'); return true; }
-  s.pin = pin;
+  const cur = String(curEl ? curEl.value : '').replace(/[^0-9]/g, '');
+  const next = String(newEl ? newEl.value : '').replace(/[^0-9]/g, '');
+  const again = String(new2El ? new2El.value : '').replace(/[^0-9]/g, '');
+  const stop = function (text, focusId) {
+    if (msg) msg.innerHTML = '<b>' + text + '</b>';
+    showToast(text, 'warning');
+    const el = document.getElementById(focusId);
+    if (el) { el.value = ''; el.focus(); }
+    return false;
+  };
+  /* ① 지금 비밀번호가 맞아야만 다음으로 넘어간다 */
+  if (cur.length !== 4) return stop('지금 쓰는 4자리 비밀번호를 넣어 주세요.', 'pin-cur');
+  if (cur !== String(s.pin)) return stop('지금 비밀번호가 맞지 않습니다. 바꾸지 않았습니다.', 'pin-cur');
+  /* ② 새 비밀번호 확인 */
+  if (next.length !== 4) return stop('새 비밀번호는 4자리 숫자로 정해 주세요.', 'pin-new');
+  if (next === cur) return stop('지금 쓰는 비밀번호와 같습니다. 다른 4자리로 정해 주세요.', 'pin-new');
+  if (again !== next) return stop('새 비밀번호가 서로 다릅니다. 다시 확인해 주세요.', 'pin-new2');
+  s.pin = next;
+  s.pinChangedAt = Date.now();
   saveState();
-  if (el) { el.value = ''; el.type = 'password'; }
+  if (msg) msg.innerHTML = '공통 비밀번호를 바꿨습니다. 선생님들께 따로 알려 주세요.';
   renderSecurityPanel();
-  const hint = document.getElementById('sec-pin-hint');
-  if (hint) hint.innerHTML = '공통 비밀번호를 <b>' + pin + '</b> 로 바꿨습니다. 선생님들께 알려 주세요.';
-  showToast('공통 비밀번호를 ' + pin + ' 로 바꿨습니다.');
+  showToast('공통 비밀번호를 바꿨습니다. 선생님들께 알려 주세요.');
+  closePinChangeModal();
   return true;
 }
 function revealSecurityPin() {
-  const el = document.getElementById('sec-pin-input');
-  const hint = document.getElementById('sec-pin-hint');
-  const pin = securitySettings().pin;
-  if (el) { el.type = 'text'; el.value = pin; }
-  if (hint) hint.innerHTML = '지금 비밀번호는 <b>' + pin + '</b> 입니다. 바꾸려면 새 4자리를 적고 [비밀번호 바꾸기]를 누르세요.';
-  return pin;
+  /* 예전에는 [보기]로 누구나 볼 수 있었지만, 이제는 보여 주지 않는다.
+     (바꾸려면 지금 비밀번호를 먼저 확인한다) */
+  showToast('비밀번호는 화면에 보여 주지 않습니다. [🔑 공통 비밀번호 변경]에서 지금 비밀번호를 먼저 확인해 주세요.', 'warning');
+  return '';
 }
 function forgetLockPassConfirm() {
   openConfirmModal('이 기기 잠금 기억 지우기', '이 기기에서 잠금을 푼 기억을 지웁니다. 앱을 다시 열면 잠금 화면이 뜨고, 공통 비밀번호나 교사 이름·번호 뒷 4자리를 다시 넣어야 합니다.', function () {
@@ -17675,29 +17906,31 @@ function careCardHtml(r) {
   const stu = r.student;
   const cls = getClassInfo(stu.grade, stu.team);
   const tone = r.need ? 'need' : (r.days !== null && r.days >= 14 ? 'mid' : 'ok');
-  const when = r.last
-    ? '최근 심방 ' + escapeHtml(String(r.last.date)) + ' (' + escapeHtml(daysAgoLabel(r.days)) + ')'
-    : '아직 심방 기록 없음';
+  const phone = visPhoneDigits(stu);
+  /* 이름 줄 아래 한 줄로만 요약한다 — 기록이 없으면 [심방 0회 · 기록 없음] 한 줄 */
+  const meta = r.last
+    ? '심방 ' + r.count + '회 <span class="care-dot">·</span> 최근 ' + escapeHtml(String(r.last.date)) +
+      ' <span class="care-ago' + (r.need ? ' old' : '') + '">(' + escapeHtml(daysAgoLabel(r.days)) + ')</span>'
+    : '심방 ' + r.count + '회 <span class="care-dot">·</span> <span class="care-norec">기록 없음</span>';
   const content = r.last && String(r.last.content || '').trim() ? String(r.last.content).trim() : '';
   let note = '';
-  if (r.prayer) note += '<div class="care-note"><span class="k">🙏 기도제목</span>' + escapeHtml(r.prayer) + '</div>';
-  if (content) note += '<div class="care-note"><span class="k">💬 최근 심방</span>' + escapeHtml(content) + '</div>';
-  if (!note) note = '<div class="care-note none">아직 적어 둔 기도제목·심방 내용이 없습니다.</div>';
+  if (r.prayer) note += '<div class="care-note prayer"><span class="k">🙏</span>' + escapeHtml(r.prayer) + '</div>';
+  if (content) note += '<div class="care-note"><span class="k">💬</span>' + escapeHtml(content) + '</div>';
   return '<div class="care-card ' + tone + '" data-student-id="' + escapeHtml(stu.id) + '">' +
     '<div class="care-top">' +
       '<button type="button" class="care-nm" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' +
       '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(classDisplayLabel(stu.grade, classShortLabel(cls))) + '</span>' +
       (r.need ? '<span class="badge b-warn">심방 필요</span>' : '') +
-      (r.prayer ? '<span class="badge b-count">기도제목</span>' : '') +
-      '<span class="care-when' + (r.need ? ' old' : '') + '">' + when + '</span>' +
-      '<span class="badge b-count">심방 ' + r.count + '회</span>' +
     '</div>' +
+    '<div class="care-meta">' + meta + '</div>' +
     note +
     '<div class="care-acts">' +
-      '<button type="button" class="btn btn-sm btn-soft-red" onclick="quickVisitFor(\'' + stu.id + '\')">➕ 심방 추가</button>' +
-      '<button type="button" class="btn btn-sm btn-soft" onclick="openStudentDetailModal(\'' + stu.id + '\')">출석·심방 기록</button>' +
-      (visPhoneDigits(stu) ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(visPhoneDigits(stu)) + '\">📞 전화</a>' +
-        '<a class="btn btn-sm btn-outline" href="sms:' + escapeHtml(visPhoneDigits(stu)) + '\">💬 문자</a>' : '') +
+      '<button type="button" class="btn btn-sm btn-soft-red" title="심방 한 줄 바로 적기" onclick="quickVisitFor(\'' + stu.id + '\')"><span class="lbl"><span class="ic">➕</span> 심방</span></button>' +
+      '<button type="button" class="btn btn-sm btn-soft" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">기록</button>' +
+      (phone
+        ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(phone) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
+          '<a class="btn btn-sm btn-outline" href="sms:' + escapeHtml(phone) + '" title="문자 보내기"><span class="lbl"><span class="ic">💬</span> 문자</span></a>'
+        : '') +
     '</div>' +
   '</div>';
 }
@@ -17725,7 +17958,7 @@ function renderVisitationCare() {
   if (hint) {
     if (careFilter === 'need') hint.textContent = CARE_NEED_DAYS + '일 넘게 심방이 없는 학생' + (counts.need ? ' ' + counts.need + '명만 보입니다.' : '이 없습니다.');
     else if (careFilter === 'prayer') hint.textContent = '기도제목을 적어 둔 학생' + (counts.prayer ? ' ' + counts.prayer + '명만 보입니다.' : '이 없습니다.');
-    else hint.textContent = '학생을 누르면 출석·심방 기록이 한 번에 보입니다. [➕ 심방 추가]를 누르면 아래 작성란에 이름이 채워집니다.';
+    else hint.textContent = '이름을 누르면 출석·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기';
   }
 
   const list = filteredCareRows(rows);
