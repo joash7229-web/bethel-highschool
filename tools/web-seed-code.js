@@ -30,6 +30,7 @@ function buildSeedState(deletedEvents) {
     students: normalizeStudents(src.students),
     attendance: src.attendance || {},
     visitations: Array.isArray(src.visitations) ? src.visitations : [],
+    teacherVisitations: Array.isArray(src.teacherVisitations) ? src.teacherVisitations : [],
     events: filterByTombstones(Array.isArray(src.events) ? src.events
       : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
     announcements: Array.isArray(src.announcements) ? src.announcements : createInitialAnnouncements(),
@@ -58,6 +59,7 @@ function buildFactoryState(deletedEvents) {
     students: createInitialStudents(),
     attendance: {},
     visitations: [],
+    teacherVisitations: [],
     events: filterByTombstones(createInitialEvents(), deletedEvents),
     announcements: createInitialAnnouncements(),
     teachers: [],
@@ -82,7 +84,7 @@ function buildFactoryState(deletedEvents) {
 function looksUntouchedState(state) {
   const empty = function (v) { return !Array.isArray(v) || v.length === 0; };
   if (!empty(state.teachers) || !empty(state.offerings) || !empty(state.visitations) ||
-      !empty(state.meetings) || !empty(state.bulletins) || !empty(state.evangelism)) return false;
+      !empty(state.teacherVisitations) || !empty(state.meetings) || !empty(state.bulletins) || !empty(state.evangelism)) return false;
   if (state.classes.some(function (c) { return c && (c.teacher || c.teacherPhone); })) return false;
   return !state.students.some(function (s) {
     return s && (s.phone || s.parentPhone || s.birth || s.school || s.address || s.memo);
@@ -97,6 +99,7 @@ function mergeSeedInto(state, seed) {
   if (has(seed.offerings)) state.offerings = normalizeOfferings(cloneJson(seed.offerings));
   if (has(seed.evangelism)) state.evangelism = normalizeEvangelism(cloneJson(seed.evangelism));
   if (has(seed.visitations)) state.visitations = cloneJson(seed.visitations);
+  if (has(seed.teacherVisitations)) state.teacherVisitations = cloneJson(seed.teacherVisitations);
   if (has(seed.meetings)) state.meetings = normalizeMeetings(cloneJson(seed.meetings));
   if (has(seed.bulletins)) state.bulletins = normalizeBulletins(cloneJson(seed.bulletins));
   if (has(seed.ledger)) state.ledger = normalizeLedger(cloneJson(seed.ledger));

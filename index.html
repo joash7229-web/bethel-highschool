@@ -888,6 +888,10 @@ button{font-family:inherit}
 .vac-form .vac-form-full{grid-column:1 / -1}
 .vac-form .field{min-width:0}
 .tch-acts{grid-area:acts;display:flex;gap:4px;justify-content:flex-end}
+/* 📞 전화 · 💬 문자 — 교사 줄에서 한 번에 누르기 */
+.tch-contact{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tch-contact .cbtn{flex:0 0 auto}
+#quick-vis-modal{z-index:65}
 .tch-empty-cta{display:flex;flex-direction:column;align-items:center;gap:9px;padding:30px 16px;text-align:center}
 .tch-empty-cta .tch-seal{width:44px;height:44px;flex-basis:44px;font-size:20px}
 .tch-empty-cta p{font-size:13px;font-weight:800;color:var(--strong)}
@@ -1617,6 +1621,16 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
 .wkb-row .t{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkb-row .sub{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkb-row .go{margin-left:auto;color:var(--faint);font-size:11px;flex:0 0 auto}
+/* 📅 이번 주 행사 한 줄 알림 — 일반 교사 화면에도 얇게 보인다(행사가 있을 때만) */
+.week-events-strip{display:none;align-items:center;gap:6px;width:100%;border:1px solid rgba(163,120,46,.34);background:var(--brass-bg);color:var(--brass);border-radius:999px;padding:6px 11px;margin:0 0 9px;font-family:inherit;font-size:12px;font-weight:800;line-height:1.3;text-align:left;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+/* 관리모드 OFF(일반 교사용 기본 화면)에서만 — 관리모드에는 자세한 [이번 주 알림] 배너가 있다 */
+body.simple-mode .week-events-strip{display:flex}
+body.simple-mode .week-events-strip.hidden{display:none}
+.week-events-strip:active{transform:scale(.995)}
+.week-events-strip .we-label{flex:0 0 auto}
+.week-events-strip .we-list{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.week-events-strip .we-go{flex:0 0 auto;margin-left:auto;opacity:.8}
+body.large-font .week-events-strip{font-size:13.5px;padding:7px 12px}
 body.large-font .wkb-title{font-size:14px}
 body.large-font .wkb-row{font-size:13px;padding:9px 10px}
 body.large-font .wkb-row .sub{font-size:12px}
@@ -1632,6 +1646,8 @@ body.large-font .wkb-row .sub{font-size:12px}
 .care-chip.on{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
 .care-chip.on b{color:var(--primary-fg)}
 .care-chip.need.on{background:var(--red);border-color:var(--red);color:#fff}
+.care-chip.teacher.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.care-chip.teacher.on b{color:#fff}
 .care-hint{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
 .care-list{display:grid;gap:7px;min-width:0}
 /* 학생 카드 — 이름 줄 · 한 줄 요약 · (있을 때만) 기도제목/메모 · 버튼 한 줄 */
@@ -2488,6 +2504,13 @@ body.simple-mode .att-memo{display:none}
 
 <main class="main">
 
+  <!-- 📅 이번 주 행사 한 줄 알림 — 오늘부터 7일 안에 미완료 행사가 있을 때만 보인다 (일반 교사 화면에도) -->
+  <button type="button" id="week-events-strip" class="week-events-strip hidden" onclick="openWeekEventsStrip()" aria-live="polite">
+    <span class="we-label">📅 이번 주 행사:</span>
+    <span class="we-list" id="week-events-text"></span>
+    <span class="we-go" aria-hidden="true">→</span>
+  </button>
+
   <!-- 👶 초보 교사용 간편 화면 안내 — 아직 화면 방식을 고르지 않은 기기에만 보인다 -->
   <div id="simple-hint" class="simple-hint hidden">
     <div class="sh-txt">
@@ -3045,6 +3068,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="care-chip on" data-care="all" onclick="setCareFilter('all')">전체 <b id="care-count-all">0</b></button>
         <button type="button" class="care-chip need" data-care="need" onclick="setCareFilter('need')">심방 필요 <b id="care-count-need">0</b></button>
         <button type="button" class="care-chip" data-care="prayer" onclick="setCareFilter('prayer')">기도제목 있음 <b id="care-count-prayer">0</b></button>
+        <button type="button" class="care-chip teacher" data-care="teacher" onclick="setCareFilter('teacher')">👩‍🏫 교사 <b id="care-count-teacher">0</b></button>
       </div>
       <p id="care-hint" class="care-hint">이름을 누르면 출석·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기</p>
       <div id="care-list" class="care-list"></div>
@@ -3889,7 +3913,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 07:41</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 08:32</p>
       </div>
 
     </div>
@@ -3989,6 +4013,8 @@ body.simple-mode .att-memo{display:none}
     </div>
     <div class="modal-body">
       <input type="hidden" id="qv-student-id" />
+      <input type="hidden" id="qv-target-type" value="student" />
+      <input type="hidden" id="qv-teacher-id" value="" />
       <div id="qv-contact" class="vis-qc"></div>
       <div class="qv-types" role="group" aria-label="심방 방법">
         <button type="button" class="chip qv-type on" data-type="전화심방" onclick="setQuickVisType('전화심방')">📞 전화</button>
@@ -4703,6 +4729,13 @@ body.simple-mode .att-memo{display:none}
     <div class="modal-body">
       <div id="tch-detail-summary" class="hint-box"></div>
       <div id="tch-detail-card" class="mh-card"></div>
+      <section class="mh-card" id="tch-visit-card">
+        <div class="mh-head">
+          <h4>🙏 교사 심방 기록 <span id="tch-visit-count" class="badge b-count">0건</span></h4>
+          <button type="button" class="btn btn-sm btn-soft-red" id="tch-visit-add" onclick="openTeacherQuickVis(currentTeacherDetailId)">➕ 심방</button>
+        </div>
+        <div id="tch-visit-list" class="timeline"></div>
+      </section>
       <section class="mh-card" id="tch-vac-card">
         <div class="mh-head">
           <h4>🏖️ 휴가 내역 · 등록 <span id="tch-vac-count" class="badge b-count">0건</span></h4>
@@ -5943,7 +5976,7 @@ function createInitialAnnouncements() {
 }
 
 /* ------------------------------ 상태 ------------------------------ */
-let appState = { classes: [], students: [], attendance: {}, visitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
+let appState = { classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
 let currentTab = 'attendance';
 let studentViewMode = 'grid';
 let currentEditingStudentId = null;
@@ -6148,6 +6181,7 @@ function buildSeedState(deletedEvents) {
     students: normalizeStudents(src.students),
     attendance: src.attendance || {},
     visitations: Array.isArray(src.visitations) ? src.visitations : [],
+    teacherVisitations: Array.isArray(src.teacherVisitations) ? src.teacherVisitations : [],
     events: filterByTombstones(Array.isArray(src.events) ? src.events
       : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
     announcements: Array.isArray(src.announcements) ? src.announcements : createInitialAnnouncements(),
@@ -6176,6 +6210,7 @@ function buildFactoryState(deletedEvents) {
     students: createInitialStudents(),
     attendance: {},
     visitations: [],
+    teacherVisitations: [],
     events: filterByTombstones(createInitialEvents(), deletedEvents),
     announcements: createInitialAnnouncements(),
     teachers: [],
@@ -6200,7 +6235,7 @@ function buildFactoryState(deletedEvents) {
 function looksUntouchedState(state) {
   const empty = function (v) { return !Array.isArray(v) || v.length === 0; };
   if (!empty(state.teachers) || !empty(state.offerings) || !empty(state.visitations) ||
-      !empty(state.meetings) || !empty(state.bulletins) || !empty(state.evangelism)) return false;
+      !empty(state.teacherVisitations) || !empty(state.meetings) || !empty(state.bulletins) || !empty(state.evangelism)) return false;
   if (state.classes.some(function (c) { return c && (c.teacher || c.teacherPhone); })) return false;
   return !state.students.some(function (s) {
     return s && (s.phone || s.parentPhone || s.birth || s.school || s.address || s.memo);
@@ -6215,6 +6250,7 @@ function mergeSeedInto(state, seed) {
   if (has(seed.offerings)) state.offerings = normalizeOfferings(cloneJson(seed.offerings));
   if (has(seed.evangelism)) state.evangelism = normalizeEvangelism(cloneJson(seed.evangelism));
   if (has(seed.visitations)) state.visitations = cloneJson(seed.visitations);
+  if (has(seed.teacherVisitations)) state.teacherVisitations = cloneJson(seed.teacherVisitations);
   if (has(seed.meetings)) state.meetings = normalizeMeetings(cloneJson(seed.meetings));
   if (has(seed.bulletins)) state.bulletins = normalizeBulletins(cloneJson(seed.bulletins));
   if (has(seed.ledger)) state.ledger = normalizeLedger(cloneJson(seed.ledger));
@@ -6333,6 +6369,7 @@ function loadState() {
           students: normalizeStudents(parsed.students),
           attendance: normalizeStudentAttendanceMap(parsed.attendance),
           visitations: parsed.visitations || [],
+          teacherVisitations: normalizeTeacherVisitations(parsed.teacherVisitations),
           events: filterByTombstones(Array.isArray(parsed.events) ? parsed.events
             : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
           announcements: Array.isArray(parsed.announcements) ? parsed.announcements : createInitialAnnouncements(),
@@ -11957,6 +11994,31 @@ function normalizeTeacherAttendance(map) {
   return out;
 }
 
+/* 🙏 교사 심방 기록 — 교사 한 사람에게 남긴 전화·문자·만남 심방 메모
+   { id, teacherId, date, type, author, content, prayer, followup, createdAt } */
+function normalizeTeacherVisitations(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  list.forEach(function (raw, i) {
+    if (!raw || typeof raw !== 'object') return;
+    const tid = raw.teacherId ? String(raw.teacherId) : '';
+    if (!tid) return;
+    const date = isValidDateStr(raw.date) ? String(raw.date) : getTodayString();
+    out.push({
+      id: raw.id ? String(raw.id) : ('tvis_' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6)),
+      teacherId: tid,
+      date: date,
+      type: String(raw.type || '전화심방'),
+      author: String(raw.author || raw.teacher || ''),
+      content: String(raw.content || ''),
+      prayer: String(raw.prayer || ''),
+      followup: !!raw.followup,
+      createdAt: Number(raw.createdAt) || 0
+    });
+  });
+  return out;
+}
+
 function getTeacherById(id) {
   return appState.teachers.find(function (t) { return t.id === id; }) || null;
 }
@@ -12249,6 +12311,13 @@ function teacherRowHtml(t, idx, rec, dateStr) {
   const clsHtml = cls
     ? '<span class="badge b-count">' + escapeHtml(classDisplayLabel(cls.grade, cls.name)) + '</span>'
     : '<span class="badge b-warn">반 미지정</span>';
+  const phoneDigits = String(t.phone || '').replace(/[^0-9+]/g, '');
+  const contactHtml = phoneDigits
+    ? '<div class="tch-contact">' +
+        '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(phoneDigits) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
+        '<a class="cbtn cbtn-sms cbtn-mini" href="sms:' + escapeHtml(phoneDigits) + '" onclick="copyNumberForSms(\'' + escapeHtml(phoneDigits) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' +
+      '</div>'
+    : '';
   return '<div class="tch-row ' + rowCls + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
     '<div class="tch-no">' + (idx + 1) + '</div>' +
     '<div class="tch-who">' +
@@ -12257,6 +12326,7 @@ function teacherRowHtml(t, idx, rec, dateStr) {
         '<span>' + (t.phone ? escapeHtml(t.phone) : '연락처 미등록') +
         ' · 출석 인정 <b class="t-green">' + attendedCountOf(sun) + '</b> / 결석 <b class="t-red">' + sun.absent + '</b>' +
         (sun.vac ? ' / 휴가 <b style="color:var(--violet)">' + sun.vac + '</b>' : '') + '</span>' +
+        contactHtml +
       '</div>' +
     '</div>' +
     '<div class="tch-role">' + teacherRoleBadgesHtml(t) + '</div>' +
@@ -13991,6 +14061,7 @@ function renderTeacherDetailBody(t) {
       (t.memo ? '<p class="tch-detail-memo">' + escapeHtml(t.memo) + '</p>' : '');
   }
 
+  renderTeacherVisitSection(t);
   renderTeacherVacationSection(t);
 
   const countEl = document.getElementById('tch-detail-count');
@@ -14013,6 +14084,59 @@ function renderTeacherDetailBody(t) {
       (r.note ? '<span class="note">' + (r.status === '본당예배' || r.status === '휴가' ? '사유: ' : '') + escapeHtml(r.note) + '</span>' : '') +
     '</div>';
   }).join('');
+}
+
+function renderTeacherVisitSection(t) {
+  const list = teacherVisitationRecordsOf(t ? t.id : '');
+  const countEl = document.getElementById('tch-visit-count');
+  if (countEl) countEl.textContent = list.length + '건';
+  const box = document.getElementById('tch-visit-list');
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = '<p class="att-hist-empty"><b>아직 교사 심방 기록이 없습니다.</b><br>[➕ 심방]을 누르면 전화·문자·만남으로 나눈 내용을 한 줄로 남길 수 있습니다.</p>';
+    return;
+  }
+  box.innerHTML = list.map(function (v) {
+    return '<div class="vis-card' + (v.followup ? ' followup' : '') + '" data-tvis-id="' + escapeHtml(v.id) + '">' +
+      '<div class="vis-top">' +
+        '<div class="vis-who">' +
+          '<span class="date">' + escapeHtml(v.date) + '</span>' +
+          '<span class="badge b-teacher">' + escapeHtml(v.type) + '</span>' +
+          (v.followup ? '<span class="badge b-warn">후속조치 필요</span>' : '') +
+          (v.author ? '<span>· 기록 ' + escapeHtml(v.author) + '</span>' : '') +
+        '</div>' +
+        '<div class="vis-acts">' +
+          '<button type="button" class="btn btn-sm btn-soft" onclick="toggleTeacherVisitationFollowup(\'' + v.id + '\')">' + (v.followup ? '조치완료' : '후속표시') + '</button>' +
+          '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteTeacherVisitationRecord(\'' + v.id + '\')">삭제</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vis-body">' + escapeHtml(v.content) +
+        (v.prayer ? '<div class="vis-prayer">🙏 기도제목 · ' + escapeHtml(v.prayer) + '</div>' : '') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleTeacherVisitationFollowup(visId) {
+  const target = (appState.teacherVisitations || []).find(function (v) { return v.id === visId; });
+  if (!target) return;
+  target.followup = !target.followup;
+  saveState();
+  const t = getTeacherById(target.teacherId);
+  if (t && currentTeacherDetailId === t.id) renderTeacherDetailBody(t);
+  if (currentTab === 'visitation' && careFilter === 'teacher') renderVisitationCare();
+}
+
+function deleteTeacherVisitationRecord(visId) {
+  const target = (appState.teacherVisitations || []).find(function (v) { return v.id === visId; });
+  if (!target) return;
+  const t = getTeacherById(target.teacherId);
+  openConfirmModal('교사 심방 기록 삭제', (t ? t.name + ' 선생님의 ' : '') + (target.date || '') + ' 교사 심방 기록을 지울까요? 되돌릴 수 없습니다.', function () {
+    appState.teacherVisitations = (appState.teacherVisitations || []).filter(function (v) { return v.id !== visId; });
+    saveState();
+    if (t && currentTeacherDetailId === t.id) renderTeacherDetailBody(t);
+    if (currentTab === 'visitation' && careFilter === 'teacher') renderVisitationCare();
+    showToast('교사 심방 기록을 삭제했습니다.');
+  });
 }
 
 function openTeacherDetailModal(teacherId) {
@@ -15882,6 +16006,7 @@ function importFullJSON(event) {
         students: normalizeStudents(parsed.students),
         attendance: parsed.attendance || {},
         visitations: parsed.visitations || [],
+        teacherVisitations: normalizeTeacherVisitations(parsed.teacherVisitations),
         events: filterByTombstones(Array.isArray(parsed.events) ? parsed.events
           : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
         announcements: Array.isArray(parsed.announcements) ? parsed.announcements : createInitialAnnouncements(),
@@ -15935,7 +16060,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 07:41';
+const APP_BUILD = '2026-12-17 08:32';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -16239,7 +16364,6 @@ function renderBulletinHero() {
         '</div>' +
       '</div>' +
       '<div class="bul-hero-acts">' +
-        '<button type="button" class="btn btn-sm btn-kakao" id="bulletin-hero-share" onclick="shareBulletin(\'' + b.id + '\')">📤 카톡 공유</button>' +
         '<button type="button" class="btn btn-sm btn-outline" id="bulletin-hero-edit" onclick="openBulletinForm(\'' + b.id + '\')">✏️ 수정</button>' +
       '</div>' +
     '</div>' +
@@ -16304,7 +16428,6 @@ function renderBulletinList() {
         '<div class="bul-row-meta">' + bits.join('') + '</div>' +
       '</div>' +
       '<div class="bul-row-acts">' +
-        '<button type="button" class="btn btn-sm btn-kakao" data-bulletin-share="' + escapeHtml(b.id) + '" onclick="shareBulletin(\'' + b.id + '\')">📤 공유</button>' +
         '<button type="button" class="btn btn-sm btn-outline" data-bulletin-edit="' + escapeHtml(b.id) + '" onclick="openBulletinForm(\'' + b.id + '\')">✏️ 수정</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red" data-bulletin-delete="' + escapeHtml(b.id) + '" onclick="deleteBulletin(\'' + b.id + '\')">🗑️ 삭제</button>' +
       '</div>' +
@@ -16974,32 +17097,6 @@ function downloadBulletinFile(bulletinId, fileId) {
 function downloadBulletinFileFromModal() {
   if (!bulletinFileOpen.fileId) return false;
   return downloadBulletinFile(bulletinFileOpen.bulletinId, bulletinFileOpen.fileId);
-}
-
-/* ------------------------------ 카톡 공유 ------------------------------ */
-function bulletinShareText(b) {
-  if (!b) return '';
-  const lines = [];
-  const dayLabel = getKoreanDayLabel(b.date);
-  lines.push('📰 벧엘교회 고등부 주보');
-  lines.push(bulletinDateLabel(b.date) + (dayLabel ? ' (' + dayLabel + '요일)' : ''));
-  if (b.title) lines.push(b.title);
-  if (b.sermon) lines.push('✝️ ' + b.sermon);
-  const bits = [];
-  if ((b.images || []).length) bits.push('사진 ' + b.images.length + '장');
-  if ((b.files || []).length) bits.push('파일 ' + b.files.length + '개');
-  if (bits.length) lines.push('(' + bits.join(' · ') + ')');
-  if (String(b.notes || '').trim()) { lines.push(''); lines.push(String(b.notes).trim()); }
-  if ((b.files || []).length) { lines.push(''); lines.push('📎 ' + b.files.map(function (f) { return f.name; }).join(', ')); }
-  lines.push('');
-  lines.push('※ 주보 사진은 앱 [📰 주보]에서 보실 수 있습니다.');
-  return lines.join('\n');
-}
-
-function shareBulletin(id) {
-  const b = bulletinById(id) || latestBulletin();
-  if (!b) { showToast('공유할 주보가 없습니다.', 'warning'); return; }
-  shareKakaoText(bulletinShareText(b), '벧엘교회 고등부 주보');
 }
 
 /* --------------------------- 확인 모달 --------------------------- */
@@ -17935,11 +18032,88 @@ function careCardHtml(r) {
   '</div>';
 }
 
+/* ------------------------------ 👩‍🏫 교사 심방 보기 ------------------------------ */
+function teacherPhoneDigits(t) {
+  return t ? String(t.phone || '').replace(/[^0-9+]/g, '') : '';
+}
+
+function teacherVisitationRecordsOf(teacherId) {
+  return (appState.teacherVisitations || []).filter(function (v) { return String(v.teacherId) === String(teacherId); })
+    .sort(function (a, b) {
+      return String(b.date).localeCompare(String(a.date)) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+    });
+}
+
+function latestTeacherPrayerRecord(teacherId) {
+  const list = teacherVisitationRecordsOf(teacherId);
+  for (let i = 0; i < list.length; i++) {
+    if (String(list[i].prayer || '').trim()) return list[i];
+  }
+  return null;
+}
+
+function teacherCareRowOf(t) {
+  const recs = teacherVisitationRecordsOf(t.id);
+  const last = recs.length ? recs[0] : null;
+  const days = last ? dateDiffDays(last.date, getTodayString()) : null;
+  const prayerRec = latestTeacherPrayerRecord(t.id);
+  return {
+    teacher: t,
+    count: recs.length,
+    last: last,
+    days: days,
+    prayer: prayerRec ? String(prayerRec.prayer || '').trim() : '',
+    need: !last || (days !== null && days >= CARE_NEED_DAYS)
+  };
+}
+
+function teacherCareRows() {
+  return (appState.teachers || []).map(teacherCareRowOf).sort(function (a, b) {
+    if (a.need !== b.need) return a.need ? -1 : 1;
+    const ad = a.days === null ? 99999 : a.days;
+    const bd = b.days === null ? 99999 : b.days;
+    if (ad !== bd) return bd - ad;
+    return String(a.teacher.name).localeCompare(String(b.teacher.name), 'ko');
+  });
+}
+
+function teacherCareCardHtml(r) {
+  const t = r.teacher;
+  const phone = teacherPhoneDigits(t);
+  const cls = teacherClassRef(t);
+  const tone = r.need ? 'need' : (r.days !== null && r.days >= 14 ? 'mid' : 'ok');
+  const meta = r.last
+    ? '심방 ' + r.count + '회 <span class="care-dot">·</span> 최근 ' + escapeHtml(String(r.last.date)) +
+      ' <span class="care-ago' + (r.need ? ' old' : '') + '">(' + escapeHtml(daysAgoLabel(r.days)) + ')</span>'
+    : '심방 ' + r.count + '회 <span class="care-dot">·</span> <span class="care-norec">기록 없음</span>';
+  const content = r.last && String(r.last.content || '').trim() ? String(r.last.content).trim() : '';
+  let note = '';
+  if (r.prayer) note += '<div class="care-note prayer"><span class="k">🙏</span>' + escapeHtml(r.prayer) + '</div>';
+  if (content) note += '<div class="care-note"><span class="k">💬</span>' + escapeHtml(content) + '</div>';
+  return '<div class="care-card ' + tone + ' teacher-care" data-teacher-id="' + escapeHtml(t.id) + '">' +
+    '<div class="care-top">' +
+      '<button type="button" class="care-nm" title="선생님 상세·심방 기록 보기" onclick="openTeacherDetailModal(\'' + t.id + '\')">' + escapeHtml(t.name) + '</button>' +
+      '<span class="badge b-teacher">' + escapeHtml(teacherRolesLabel(t) || '교사') + '</span>' +
+      (cls ? '<span class="badge ' + gradeBadge(cls.grade) + '">' + escapeHtml(classDisplayLabel(cls.grade, classShortLabel(cls))) + '</span>' : '') +
+      (r.need ? '<span class="badge b-warn">심방 필요</span>' : '') +
+    '</div>' +
+    '<div class="care-meta">' + meta + '</div>' +
+    note +
+    '<div class="care-acts">' +
+      '<button type="button" class="btn btn-sm btn-soft-red" title="교사 심방 한 줄 바로 적기" onclick="openTeacherQuickVis(\'' + t.id + '\')"><span class="lbl"><span class="ic">➕</span> 심방</span></button>' +
+      '<button type="button" class="btn btn-sm btn-soft" title="선생님 상세·심방 기록 보기" onclick="openTeacherDetailModal(\'' + t.id + '\')">기록</button>' +
+      (phone
+        ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(phone) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
+          '<a class="btn btn-sm btn-outline" href="sms:' + escapeHtml(phone) + '" onclick="copyNumberForSms(\'' + escapeHtml(phone) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>'
+        : '') +
+    '</div>' +
+  '</div>';
+}
+
 function renderVisitationCare() {
   const box = document.getElementById('care-list');
   if (!box) return;
   const scope = document.getElementById('care-scope');
-  if (scope) scope.textContent = careScopeLabel();
 
   const rows = careRows();
   const counts = careCountsOf(rows);
@@ -17947,6 +18121,8 @@ function renderVisitationCare() {
     const el = document.getElementById('care-count-' + k);
     if (el) el.textContent = counts[k];
   });
+  const teacherCountEl = document.getElementById('care-count-teacher');
+  if (teacherCountEl) teacherCountEl.textContent = (appState.teachers || []).length;
   const chips = document.querySelectorAll('#care-filters .care-chip');
   for (let i = 0; i < chips.length; i++) {
     const on = chips[i].getAttribute('data-care') === careFilter;
@@ -17954,6 +18130,21 @@ function renderVisitationCare() {
     chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
+  /* 👩‍🏫 교사 보기 — 등록된 선생님 카드를 학생 카드와 같은 모양으로 보여 준다 */
+  if (careFilter === 'teacher') {
+    const tRows = teacherCareRows();
+    if (scope) scope.textContent = '선생님 ' + tRows.length + '명';
+    const tHint = document.getElementById('care-hint');
+    if (tHint) tHint.textContent = '이름을 누르면 선생님 상세·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기';
+    if (!tRows.length) {
+      box.innerHTML = '<div class="care-empty">아직 등록된 선생님이 없습니다. <b>[교사 관리]</b>에서 선생님을 등록해 주세요.</div>';
+      return;
+    }
+    box.innerHTML = tRows.map(teacherCareCardHtml).join('');
+    return;
+  }
+
+  if (scope) scope.textContent = careScopeLabel();
   const hint = document.getElementById('care-hint');
   if (hint) {
     if (careFilter === 'need') hint.textContent = CARE_NEED_DAYS + '일 넘게 심방이 없는 학생' + (counts.need ? ' ' + counts.need + '명만 보입니다.' : '이 없습니다.');
@@ -17972,7 +18163,7 @@ function renderVisitationCare() {
 }
 
 function setCareFilter(filter) {
-  careFilter = ['all', 'need', 'prayer'].indexOf(filter) !== -1 ? filter : 'all';
+  careFilter = ['all', 'need', 'prayer', 'teacher'].indexOf(filter) !== -1 ? filter : 'all';
   renderVisitationCare();
 }
 
@@ -18012,7 +18203,30 @@ function buildVisitationCareText() {
   return lines.join('\n');
 }
 
+function buildTeacherVisitationCareText() {
+  const rows = teacherCareRows();
+  const need = rows.filter(function (r) { return r.need; }).length;
+  const lines = [];
+  lines.push('👩‍🏫 벧엘교회 고등부 · 선생님 심방');
+  lines.push('(' + getTodayString() + ' 기준 · 선생님 ' + rows.length + '명 / 심방 필요 ' + need + '명)');
+  lines.push('');
+  if (!rows.length) { lines.push('등록된 선생님이 없습니다.'); return lines.join('\n'); }
+  rows.forEach(function (r) {
+    const t = r.teacher;
+    let s = '· ' + t.name + (t.phone ? ' (' + t.phone + ')' : '');
+    s += r.last ? ' — 최근 심방 ' + r.last.date + ' (' + daysAgoLabel(r.days) + ') · 심방 ' + r.count + '회'
+      : ' — 심방 기록 없음';
+    if (r.prayer) s += '\n   🙏 ' + r.prayer;
+    lines.push(s);
+  });
+  return lines.join('\n');
+}
+
 function shareVisitationCare() {
+  if (careFilter === 'teacher') {
+    shareKakaoText(buildTeacherVisitationCareText(), '벧엘교회 고등부 선생님 심방');
+    return;
+  }
   shareKakaoText(buildVisitationCareText(), '벧엘교회 고등부 ' + careScopeLabel() + ' 심방·기도제목');
 }
 
@@ -18066,7 +18280,36 @@ function weeklyAlertAbsenceHtml(items) {
   '</button>';
 }
 
+/* 📅 이번 주 행사 한 줄 알림 — 관리모드 OFF(일반 교사용)에서도 다가오는 행사를 미리 알린다 */
+function renderWeekEventsStrip() {
+  const el = document.getElementById('week-events-strip');
+  if (!el) return;
+  const events = upcomingEventsWithin(WEEKLY_EVENT_DAYS);
+  if (!events.length) {
+    el.classList.add('hidden');
+    el.removeAttribute('data-first-event-id');
+    return;
+  }
+  const first = events[0];
+  const title = first.title || '행사';
+  const text = shortDateLabel(first.date) + ' ' + title + (events.length > 1 ? ' 외 ' + (events.length - 1) + '건' : '');
+  const textEl = document.getElementById('week-events-text');
+  if (textEl) textEl.textContent = text;
+  el.title = events.map(function (ev) { return shortDateLabel(ev.date) + ' ' + (ev.title || '행사'); }).join(' / ');
+  el.setAttribute('aria-label', '이번 주 행사: ' + text + '. 눌러서 행사 탭 열기');
+  el.setAttribute('data-first-event-id', first.id || '');
+  el.classList.remove('hidden');
+}
+
+/* 한 줄 알림을 누르면 첫 번째 다가오는 행사의 상세 창을 행사 탭에서 연다 */
+function openWeekEventsStrip() {
+  const events = upcomingEventsWithin(WEEKLY_EVENT_DAYS);
+  if (!events.length) { switchTab('events'); return; }
+  openWeeklyAlertEvent(events[0].id);
+}
+
 function renderWeeklyAlertBanner() {
+  try { renderWeekEventsStrip(); } catch (e) { /* 무시 */ }
   const box = document.getElementById('weekly-alert-banner');
   if (!box) return;
   const body = document.getElementById('wkb-body');
@@ -20500,11 +20743,11 @@ const UNDO_KEY = 'bethel_undo_stack_v1';
 const UNDO_MAX_ENTRIES = 8;
 const UNDO_MAX_CHARS = 1200000;    /* 이 폰 저장 공간을 넘지 않게 보관 양을 줄인다 */
 const UNDO_COALESCE_MS = 20000;    /* 같은 종류를 잠갔다 고치면 한 시점으로 묶는다 */
-const UNDO_FIELDS = ['classes', 'students', 'attendance', 'visitations', 'events', 'announcements',
+const UNDO_FIELDS = ['classes', 'students', 'attendance', 'visitations', 'teacherVisitations', 'events', 'announcements',
   'teachers', 'teacherAttendance', 'meetings', 'offerings', 'evangelism', 'bulletins',
   'ledger', 'duty', 'budgets', 'budgetPlans', 'carryovers', 'reportNotes', 'deletedEvents', 'lastTeacherName', 'security'];
 const UNDO_FIELD_LABEL = {
-  classes: '반 설정', students: '학생 명단', attendance: '출석', visitations: '심방 기록',
+  classes: '반 설정', students: '학생 명단', attendance: '출석', visitations: '심방 기록', teacherVisitations: '교사 심방 기록',
   events: '행사', announcements: '공지', teachers: '교사 명단', teacherAttendance: '교사 출석',
   meetings: '교사회의록', offerings: '헌금 명단', evangelism: '전도 기록', bulletins: '주보',
   ledger: '부서 회계 장부', duty: '주일 당번표', budgets: '연도별 총예산', budgetPlans: '연도별 예산계획서', carryovers: '전년도 이월 잔액', reportNotes: '총무 보고 메모',
@@ -21188,6 +21431,10 @@ let quickVisType = '전화심방';
 function openQuickVis(studentId) {
   const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
   if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  const typeEl = document.getElementById('qv-target-type');
+  if (typeEl) typeEl.value = 'student';
+  const tidEl = document.getElementById('qv-teacher-id');
+  if (tidEl) tidEl.value = '';
   const idEl = document.getElementById('qv-student-id');
   if (idEl) idEl.value = stu.id;
   const title = document.getElementById('qv-title');
@@ -21203,7 +21450,42 @@ function openQuickVis(studentId) {
   renderQuickVisContact(stu);
   openModal('quick-vis-modal');
 }
+
+/* 👩‍🏫 교사 심방 한 줄 기록 — 학생 모달을 그대로 쓴다(대상만 선생님으로) */
+function openTeacherQuickVis(teacherId) {
+  const t = getTeacherById(teacherId);
+  if (!t) { showToast('선생님을 찾지 못했습니다.', 'error'); return; }
+  const typeEl = document.getElementById('qv-target-type');
+  if (typeEl) typeEl.value = 'teacher';
+  const sidEl = document.getElementById('qv-student-id');
+  if (sidEl) sidEl.value = '';
+  const tidEl = document.getElementById('qv-teacher-id');
+  if (tidEl) tidEl.value = t.id;
+  const title = document.getElementById('qv-title');
+  if (title) title.textContent = '➕ ' + t.name + ' 심방 기록';
+  quickVisType = '전화심방';
+  setQuickVisType('전화심방', true);
+  const c = document.getElementById('qv-content');
+  if (c) c.value = '';
+  const p = document.getElementById('qv-prayer');
+  if (p) p.value = '';
+  const f = document.getElementById('qv-followup');
+  if (f) f.checked = false;
+  renderQuickVisTeacherContact(t);
+  openModal('quick-vis-modal');
+}
 function closeQuickVis() { closeModal('quick-vis-modal'); }
+
+function renderQuickVisTeacherContact(t) {
+  const box = document.getElementById('qv-contact');
+  if (!box) return;
+  const digits = teacherPhoneDigits(t);
+  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(t.name) + '</b><span class="vqc-num">선생님</span>' +
+    (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
+    (digits ? '<div class="vqc-acts">' +
+      '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
+      '<a class="btn btn-outline" href="sms:' + escapeHtml(digits) + '" onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')">💬 문자 보내기</a></div>' : '');
+}
 
 function renderQuickVisContact(stu) {
   const box = document.getElementById('qv-contact');
@@ -21225,22 +21507,45 @@ function setQuickVisType(type, silent) {
     const c = document.getElementById('qv-content');
     if (c && !c.value) {
       const ta = document.getElementById('vis-content');
+      const isTeacher = ((document.getElementById('qv-target-type') || {}).value === 'teacher');
       const me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher().name : (appState.lastTeacherName || '담당 선생님');
       c.value = String(VIS_SMS_TEMPLATES['안부'] || '').replace('{선생님}', me);
-      if (ta) ta.value = c.value;
+      if (ta && !isTeacher) ta.value = c.value;
     }
   }
 }
 
 function saveQuickVis() {
-  const id = (document.getElementById('qv-student-id') || {}).value || '';
-  const stu = (appState.students || []).find(function (s) { return s.id === id; });
+  const targetType = ((document.getElementById('qv-target-type') || {}).value === 'teacher') ? 'teacher' : 'student';
   const content = ((document.getElementById('qv-content') || {}).value || '').trim();
-  if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
-  if (!content) { showToast('한 줄 메모를 적어 주세요.', 'warning'); return; }
   const prayer = ((document.getElementById('qv-prayer') || {}).value || '').trim();
   const followup = !!(document.getElementById('qv-followup') || {}).checked;
   const me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher().name : (appState.lastTeacherName || '');
+
+  if (targetType === 'teacher') {
+    const tid = (document.getElementById('qv-teacher-id') || {}).value || '';
+    const t = getTeacherById(tid);
+    if (!t) { showToast('선생님을 찾지 못했습니다.', 'error'); return; }
+    if (!content) { showToast('한 줄 메모를 적어 주세요.', 'warning'); return; }
+    if (!Array.isArray(appState.teacherVisitations)) appState.teacherVisitations = [];
+    appState.teacherVisitations.push({
+      id: 'tvis_' + Date.now(), teacherId: t.id, date: getTodayString(), type: quickVisType,
+      author: me || '', content: content, prayer: prayer, followup: followup, createdAt: Date.now()
+    });
+    if (me) appState.lastTeacherName = me;
+    saveState();
+    closeQuickVis();
+    if (currentTab === 'teachers') renderTeachersView();
+    if (currentTab === 'visitation') renderVisitationView();
+    if (currentTeacherDetailId === t.id) renderTeacherDetailBody(t);
+    showToast(t.name + ' 심방을 기록했습니다. (' + quickVisType + ')');
+    return;
+  }
+
+  const id = (document.getElementById('qv-student-id') || {}).value || '';
+  const stu = (appState.students || []).find(function (s) { return s.id === id; });
+  if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  if (!content) { showToast('한 줄 메모를 적어 주세요.', 'warning'); return; }
   const cls = getClassInfo(stu.grade, stu.team);
   const teacher = (typeof myTeacher === 'function' && myTeacher() && myTeacher().name) || cls.teacher || me || '담당 선생님';
   const dateInput = document.getElementById('attendance-date');
@@ -21605,7 +21910,7 @@ var BethelSync = (function () {
   var RETRY_MS = 20000;           /* 연결 실패 뒤 다시 시도하는 간격 */
   var CHUNK_CHARS = 1200000;      /* 한 번에 보내는 최대 크기(넘으면 나눠 보낸다) */
 
-  var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
+  var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   var STRING_FIELDS = ['lastTeacherName'];
@@ -21709,6 +22014,7 @@ var BethelSync = (function () {
       students: normalizeStudents(remote.students),
       attendance: isObj(remote.attendance) ? clone(remote.attendance) : {},
       visitations: Array.isArray(remote.visitations) ? remote.visitations : [],
+      teacherVisitations: Array.isArray(remote.teacherVisitations) ? remote.teacherVisitations : [],
       events: filterByTombstones(Array.isArray(remote.events) ? remote.events : [], deleted),
       announcements: Array.isArray(remote.announcements) ? remote.announcements : [],
       teachers: normalizeTeachers(remote.teachers),

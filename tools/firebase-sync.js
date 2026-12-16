@@ -21,7 +21,7 @@ var BethelSync = (function () {
   var RETRY_MS = 20000;           /* 연결 실패 뒤 다시 시도하는 간격 */
   var CHUNK_CHARS = 1200000;      /* 한 번에 보내는 최대 크기(넘으면 나눠 보낸다) */
 
-  var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
+  var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   var STRING_FIELDS = ['lastTeacherName'];
@@ -125,6 +125,7 @@ var BethelSync = (function () {
       students: normalizeStudents(remote.students),
       attendance: isObj(remote.attendance) ? clone(remote.attendance) : {},
       visitations: Array.isArray(remote.visitations) ? remote.visitations : [],
+      teacherVisitations: Array.isArray(remote.teacherVisitations) ? remote.teacherVisitations : [],
       events: filterByTombstones(Array.isArray(remote.events) ? remote.events : [], deleted),
       announcements: Array.isArray(remote.announcements) ? remote.announcements : [],
       teachers: normalizeTeachers(remote.teachers),
