@@ -2056,6 +2056,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 .bp-row-top{display:flex;gap:6px;align-items:center;min-width:0}
 .bp-row-top .bp-cat{font-weight:800;flex:1 1 auto;min-width:0;min-height:40px;font-size:13.5px}
 .bp-row-top .bp-amount{flex:0 0 38%;max-width:160px;min-width:0;min-height:40px;font-size:13px;font-weight:800;text-align:right}
+.bp-row-top .bp-amount::placeholder{font-size:11px;font-weight:700;letter-spacing:-.2px}
 .bp-row .bp-memo{width:100%;min-height:32px;font-size:11.5px;border-style:dashed;color:var(--muted)}
 .bp-row-top .bp-del{flex:0 0 auto;min-height:36px;padding:4px 9px}
 .bp-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
@@ -2074,7 +2075,8 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 .bp-add{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line-2);border-radius:11px;padding:7px 8px;background:var(--surface-2);min-width:0}
 .bp-add-line{display:flex;gap:6px;min-width:0}
 .bp-add-line .bp-add-cat{flex:1 1 auto;min-width:0;min-height:42px;font-weight:800;font-size:13.5px}
-.bp-add-line .bp-add-amount{flex:0 0 42%;max-width:170px;min-width:0;min-height:42px;font-size:13px;font-weight:800;text-align:right}
+.bp-add-line .bp-add-amount{flex:0 0 46%;max-width:180px;min-width:0;min-height:42px;font-size:12.5px;font-weight:800;text-align:right}
+.bp-add-line .bp-add-amount::placeholder{font-size:11px;font-weight:700;letter-spacing:-.2px}
 .bp-add-sub{display:flex;gap:6px;min-width:0;align-items:center}
 .bp-add-sub .bp-add-memo{flex:1 1 auto;min-width:0;min-height:34px;font-size:11.5px}
 .bp-add-btn{flex:0 0 auto;justify-content:center;min-height:34px;font-size:12px;font-weight:800;padding:4px 12px}
@@ -18048,7 +18050,7 @@ function renderLedgerCatOptions() {
   if (hint) {
     const plan = ledgerPlanCatNames(ledgerSelectedYear());
     hint.textContent = plan.length
-      ? '이 해 예산계획서에 적은 ' + plan.length + '개 항목(' + plan.slice(0, 3).join(' · ') + (plan.length > 3 ? ' 외' : '') + ')이 분류에 함께 나옵니다.'
+      ? '예산계획서 항목 ' + plan.length + '개(' + plan.slice(0, 2).join(' · ') + (plan.length > 2 ? ' 외' : '') + ')가 분류에도 나옵니다.'
       : '예산계획서에 적은 행사·항목 이름이 여기에도 함께 나옵니다.';
   }
 }
@@ -18157,7 +18159,7 @@ function renderBudgetPlan() {
   const addRow = '<div class="bp-add" id="bp-add-box">' +
       '<div class="bp-add-line">' +
         '<input class="input bp-add-cat" id="bp-add-cat" maxlength="20" value="' + escapeHtml(bpAddDraft.cat) + '"' +
-          ' placeholder="행사·항목명 (예: 여름수련회)" aria-label="행사·항목명 직접 입력"' +
+          ' placeholder="행사·항목명" aria-label="행사·항목명 직접 입력 (예: 여름수련회)"' +
           ' oninput="bpAddDraftSync()" onkeydown="budgetPlanAddKey(event)" />' +
         '<input class="input bp-add-amount" id="bp-add-amount" inputmode="numeric" maxlength="16" value="' + escapeHtml(bpAddDraft.amount) + '"' +
           ' placeholder="예산 필요 금액(원)" aria-label="예산 필요 금액(원)"' +
