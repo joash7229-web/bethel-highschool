@@ -526,6 +526,45 @@ button{font-family:inherit}
 .b-off2{background:var(--t-amber);color:var(--amber);border-color:rgba(163,119,28,.22)}
 .b-off3{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.18)}
 .b-off4{background:var(--t-violet);color:var(--violet);border-color:rgba(91,74,134,.18)}
+/* ---------- ✅ 헌금 여러 명 한 번에 넣기 ---------- */
+.offer-bulk-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:11px;padding:10px 11px;background:var(--brass-bg);border:1px solid rgba(185,138,53,.32);border-radius:12px}
+.offer-bulk-bar .btn{min-height:44px;font-size:13.5px;padding:10px 15px}
+.offer-bulk-hint{font-size:11.5px;font-weight:700;color:var(--strong);line-height:1.45;flex:1 1 180px;min-width:0}
+#bulk-offer-modal{padding:0;align-items:flex-end}
+#bulk-offer-modal .modal-box.bulk-offer-box{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;max-width:640px;border-radius:18px 18px 0 0;animation:sheet .22s ease-out}
+@media (min-width:640px){
+  #bulk-offer-modal{padding:0;align-items:center}
+  #bulk-offer-modal .modal-box.bulk-offer-box{border-radius:18px}
+}
+#bulk-offer-modal .modal-head{padding-top:calc(14px + env(safe-area-inset-top))}
+#bulk-offer-modal .modal-body{gap:14px}
+.bulk-offer-top{display:flex;flex-direction:column;gap:10px}
+.bulk-offer-top .input{min-height:44px;font-size:14px}
+.bulk-offer-type-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bulk-offer-type-chip{min-height:48px;padding:11px 9px;font-size:14px;border-width:1.5px}
+.bulk-offer-paste{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:7px}
+.bulk-offer-paste textarea{width:100%;min-height:66px;font-size:14px;line-height:1.5;padding:9px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--strong);font-family:inherit;resize:vertical;box-sizing:border-box}
+.bulk-offer-paste-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bulk-offer-paste-acts .btn{min-height:44px;font-size:13px}
+.bulk-offer-hint{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45;flex:1 1 150px;min-width:0}
+.bulk-offer-pick{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bulk-offer-pick-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bulk-offer-picked{font-size:12.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.bulk-offer-class-row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 1px 5px;min-width:0}
+.bulk-offer-class-chip{flex:0 0 auto;min-height:44px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.bulk-offer-class-chip.on{background:var(--brass);border-color:var(--brass-2);color:#fff}
+.bulk-offer-student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media (min-width:480px){.bulk-offer-student-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bulk-offer-stu-chip{min-height:54px;padding:8px 11px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--strong);font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;min-width:0;line-height:1.25;transition:background .12s,border-color .12s}
+.bulk-offer-stu-chip > span{max-width:100%;overflow-wrap:anywhere}
+.bulk-offer-stu-chip small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.bulk-offer-stu-chip.on{background:var(--brass-bg);border-color:var(--brass-2);color:var(--brass);box-shadow:0 0 0 2px rgba(185,138,53,.18)}
+.bulk-offer-stu-chip.on small{color:var(--brass)}
+.bulk-offer-stu-chip.already{opacity:.55;background:var(--surface-2);border-style:dashed;cursor:default}
+.bulk-offer-stu-chip:active{transform:scale(.98)}
+.bulk-offer-empty{grid-column:1/-1;padding:18px 8px;text-align:center;font-size:12px;font-weight:700;color:var(--faint)}
+#bulk-offer-apply-btn{min-height:46px;font-size:14px;padding:11px 16px}
+#bulk-offer-apply-btn:disabled{opacity:.45;cursor:default}
 
 /* ---------- 학생 카드 ---------- */
 .stu-grid{display:grid;grid-template-columns:1fr;gap:10px}
@@ -2646,6 +2685,11 @@ body.large-font .undo-latest .t,body.large-font .undo-row .lbl{font-size:14px}
         </div>
       </div>
 
+      <div class="offer-bulk-bar">
+        <button type="button" class="btn btn-brass" id="offer-bulk-btn" onclick="openBulkOfferModal()">✅ 여러 명 한 번에 넣기</button>
+        <span class="offer-bulk-hint">이름 여러 개를 붙여넣거나, 반에서 학생을 톡톡 골라 한 번에 넣습니다.</span>
+      </div>
+
       <div class="stat-grid offer-stats">
         <div class="stat">
           <p class="stat-label">선택 주일 헌금자</p>
@@ -2753,8 +2797,8 @@ body.large-font .undo-latest .t,body.large-font .undo-row .lbl{font-size:14px}
             </div>
           </div>
           <div class="field">
-            <label class="label" for="offer-giver">이름 <span class="req">*</span></label>
-            <input type="text" id="offer-giver" class="input" list="offer-giver-list" placeholder="학생·교사 이름 (모르면 무기명)" />
+            <label class="label" for="offer-giver">이름 <span class="req">*</span> <span class="label-note">여러 명은 쉼표·줄바꿈으로</span></label>
+            <input type="text" id="offer-giver" class="input" list="offer-giver-list" placeholder="학생·교사 이름 · 여러 명은 쉼표/줄바꿈으로 (모르면 무기명)" />
             <datalist id="offer-giver-list"></datalist>
           </div>
           <div class="field">
@@ -2884,7 +2928,7 @@ body.large-font .undo-latest .t,body.large-font .undo-row .lbl{font-size:14px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 13:15</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 14:00</p>
       </div>
 
     </div>
@@ -4034,6 +4078,51 @@ body.large-font .undo-latest .t,body.large-font .undo-row .lbl{font-size:14px}
         <button type="submit" class="btn btn-brass">헌금 명단에 저장</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ===== ✅ 헌금 여러 명 한 번에 넣기 모달 ===== -->
+<div id="bulk-offer-modal" class="modal">
+  <div class="modal-box bulk-offer-box">
+    <div class="modal-head">
+      <div>
+        <h3>✅ 헌금 여러 명 한 번에 넣기</h3>
+        <p>날짜와 헌금 종류를 고른 뒤, 이름을 붙여넣거나 반에서 학생을 톡톡 골라 한 번에 넣습니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeBulkOfferModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bulk-offer-top">
+        <div class="field">
+          <label class="label" for="bulk-offer-date">날짜</label>
+          <input type="date" id="bulk-offer-date" class="input" onchange="onBulkOfferDateChange(this.value)" />
+        </div>
+        <div class="field">
+          <span class="label" id="bulk-offer-type-label">헌금 종류 <span class="label-note">하나만 고릅니다</span></span>
+          <div id="bulk-offer-types" class="offer-chip-grid bulk-offer-type-grid" role="group" aria-labelledby="bulk-offer-type-label"></div>
+        </div>
+      </div>
+      <div class="bulk-offer-paste">
+        <label class="label" for="bulk-offer-names">① 이름 여러 개 붙여넣기 <span class="label-note">쉼표·공백·줄바꿈으로 구분</span></label>
+        <textarea id="bulk-offer-names" placeholder="예: 김민수, 이서준, 박하율"></textarea>
+        <div class="bulk-offer-paste-acts">
+          <button type="button" class="btn btn-outline" id="bulk-offer-paste-btn" onclick="applyBulkOfferNames()">붙여넣은 이름 반영</button>
+          <span class="bulk-offer-hint">명단에 없는 이름도 그대로 올라가고, 이미 있는 이름은 건너뜁니다.</span>
+        </div>
+      </div>
+      <div class="bulk-offer-pick">
+        <div class="bulk-offer-pick-head">
+          <span class="label">② 반에서 학생 톡톡 골라 체크</span>
+          <span id="bulk-offer-picked-count" class="bulk-offer-picked">체크 0명</span>
+        </div>
+        <div id="bulk-offer-classes" class="bulk-offer-class-row" role="group" aria-label="반 고르기"></div>
+        <div id="bulk-offer-students" class="bulk-offer-student-grid"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeBulkOfferModal()">닫기</button>
+      <button type="button" class="btn btn-brass" id="bulk-offer-apply-btn" onclick="applyBulkOffer()" disabled>0명 한 번에 반영</button>
+    </div>
   </div>
 </div>
 
@@ -12569,6 +12658,76 @@ function resetOfferingForm(keepDate) {
   if (cancel) cancel.classList.add('hidden');
 }
 
+/* 이름 칸에 쉼표·공백·줄바꿈으로 적은 여러 이름을 나눈다 */
+function parseOfferingNameList(raw) {
+  const parts = String(raw || '').split(/[\s,，、;；\/]+/);
+  const out = [];
+  parts.forEach(function (p) {
+    const nm = String(p || '').trim();
+    if (!nm) return;
+    if (out.indexOf(nm) === -1) out.push(nm);
+  });
+  return out;
+}
+
+function findStudentByName(name) {
+  return appState.students.find(function (s) { return s.name === name; }) || null;
+}
+
+/* 같은 날·같은 구분에 이미 있는지 (이름 또는 학생 id) */
+function offeringExistsOn(date, type, name, stu) {
+  const nm = String(name || '').trim();
+  return offeringsAll().some(function (o) {
+    if (o.date !== date || o.type !== type) return false;
+    if (String(o.name || '').trim() === nm) return true;
+    return !!(stu && o.studentId && String(o.studentId) === String(stu.id));
+  });
+}
+
+function pushOfferingRecord(date, type, name, stu, memo) {
+  if (!Array.isArray(appState.offerings)) appState.offerings = [];
+  appState.offerings.push({
+    id: 'off_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    date: date, type: type, name: name, studentId: stu ? stu.id : '', memo: memo || '',
+    createdAt: Date.now()
+  });
+}
+
+/* 여러 이름을 한 번에 명단에 넣는다. 이미 있는 이름은 건너뛴다.
+   명단(88명)에 없는 이름도 그대로 올리고 결과에 담아 안내한다. */
+function addOfferingsMany(date, type, names, memo) {
+  const res = { added: 0, skipped: 0, addedNames: [], skippedNames: [], unknown: [] };
+  const finalType = OFFERING_TYPES.indexOf(type) === -1 ? OFFERING_TYPES[0] : type;
+  const seen = {};
+  (names || []).forEach(function (raw) {
+    const nm = String(raw || '').trim();
+    if (!nm || seen[nm]) return;
+    seen[nm] = true;
+    const stu = findStudentByName(nm);
+    if (offeringExistsOn(date, finalType, nm, stu)) {
+      res.skipped++;
+      res.skippedNames.push(nm);
+      return;
+    }
+    pushOfferingRecord(date, finalType, nm, stu, memo);
+    res.added++;
+    res.addedNames.push(nm);
+    const isTeacher = appState.teachers.some(function (t) { return t.name === nm; });
+    if (!stu && !isTeacher) res.unknown.push(nm);
+  });
+  return res;
+}
+
+function bulkOfferResultMessage(type, res) {
+  let msg = res.added ? (type + ' 명단에 ' + res.added + '명을 한 번에 올렸습니다.') : '새로 올릴 이름이 없습니다.';
+  if (res.skipped) msg += ' 이미 있던 ' + res.skipped + '명은 건너뛰었습니다.';
+  if (res.unknown && res.unknown.length) {
+    msg += ' 명단에 없는 이름: ' + res.unknown.slice(0, 5).join(', ') +
+      (res.unknown.length > 5 ? ' 외 ' + (res.unknown.length - 5) + '명' : '') + ' (그대로 올림)';
+  }
+  return msg;
+}
+
 function saveOfferingForm(e) {
   if (e && e.preventDefault) e.preventDefault();
   const idEl = document.getElementById('edit-offer-id');
@@ -12587,9 +12746,10 @@ function saveOfferingForm(e) {
 
   const finalType = OFFERING_TYPES.indexOf(type) === -1 ? OFFERING_TYPES[0] : type;
   if (!Array.isArray(appState.offerings)) appState.offerings = [];
-  const stu = appState.students.find(function (s) { return s.name === name; });
 
+  /* 수정할 때는 적은 이름 하나를 그대로 고친다 */
   if (id) {
+    const stu = findStudentByName(name);
     const idx = appState.offerings.findIndex(function (o) { return String(o.id) === String(id); });
     if (idx !== -1) {
       appState.offerings[idx] = Object.assign({}, appState.offerings[idx], {
@@ -12598,22 +12758,41 @@ function saveOfferingForm(e) {
       });
     }
     showToast(finalType + ' 명단에서 ' + name + ' 기록을 고쳤습니다.');
+    saveState();
+    resetOfferingForm(true);
+    const sumDateEdit = document.getElementById('offer-sum-date');
+    if (sumDateEdit) sumDateEdit.value = date;
+    if (dateEl) dateEl.value = date;
+    renderOfferingsView();
+    return;
+  }
+
+  /* 이름 칸에 여러 이름을 쉼표·공백·줄바꿈으로 넣으면 한 번에 반영 */
+  const names = parseOfferingNameList(name);
+  if (names.length > 1) {
+    const res = addOfferingsMany(date, finalType, names, memo);
+    saveState();
+    resetOfferingForm(true);
+    const sumDateMulti = document.getElementById('offer-sum-date');
+    if (sumDateMulti) sumDateMulti.value = date;
+    if (dateEl) dateEl.value = date;
+    renderOfferingsView();
+    showToast(bulkOfferResultMessage(finalType, res));
+    return;
+  }
+
+  const singleName = names.length ? names[0] : name;
+  const stu = findStudentByName(singleName);
+  const dup = appState.offerings.find(function (o) {
+    return o.date === date && o.type === finalType && String(o.name || '').trim() === singleName;
+  });
+  if (dup) {
+    dup.memo = memo;
+    if (stu) dup.studentId = stu.id;
+    showToast('이미 명단에 있는 이름이라 메모만 고쳤습니다.');
   } else {
-    const dup = appState.offerings.find(function (o) {
-      return o.date === date && o.type === finalType && String(o.name || '').trim() === name;
-    });
-    if (dup) {
-      dup.memo = memo;
-      if (stu) dup.studentId = stu.id;
-      showToast('이미 명단에 있는 이름이라 메모만 고쳤습니다.');
-    } else {
-      appState.offerings.push({
-        id: 'off_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-        date: date, type: finalType, name: name, studentId: stu ? stu.id : '', memo: memo,
-        createdAt: Date.now()
-      });
-      showToast(finalType + ' 명단에 ' + name + '을 올렸습니다.');
-    }
+    pushOfferingRecord(date, finalType, singleName, stu, memo);
+    showToast(finalType + ' 명단에 ' + singleName + '을 올렸습니다.');
   }
 
   saveState();
@@ -12659,6 +12838,197 @@ function deleteOffering(offerId) {
       renderOfferingsView();
       showToast('헌금 명단에서 지웠습니다.');
     });
+}
+
+/* ----- ✅ 헌금 여러 명 한 번에 넣기 (반별 체크 칩 + 이름 붙여넣기) ----- */
+let bulkOfferState = { date: '', type: OFFERING_TYPES[0], classId: 'ALL', selected: {} };
+
+function openBulkOfferModal() {
+  const typeSel = document.getElementById('offer-filter-type');
+  let initType = OFFERING_TYPES[0];
+  if (typeSel && OFFERING_TYPES.indexOf(typeSel.value) !== -1) initType = typeSel.value;
+  bulkOfferState = {
+    date: offeringSundayRef() || getTodayString(),
+    type: initType,
+    classId: 'ALL',
+    selected: {}
+  };
+  const dateEl = document.getElementById('bulk-offer-date');
+  if (dateEl) dateEl.value = bulkOfferState.date;
+  const namesEl = document.getElementById('bulk-offer-names');
+  if (namesEl) namesEl.value = '';
+  renderBulkOfferModal();
+  openModal('bulk-offer-modal');
+}
+
+function closeBulkOfferModal() { closeModal('bulk-offer-modal'); }
+
+function onBulkOfferDateChange(val) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(val || ''))) bulkOfferState.date = val;
+  renderBulkOfferModal();
+}
+
+function setBulkOfferType(type) {
+  if (OFFERING_TYPES.indexOf(type) === -1) return;
+  bulkOfferState.type = type;
+  renderBulkOfferModal();
+}
+
+function setBulkOfferClass(classId) {
+  bulkOfferState.classId = classId || 'ALL';
+  renderBulkOfferModal();
+}
+
+function toggleBulkOfferStudent(studentId) {
+  const stu = appState.students.find(function (s) { return String(s.id) === String(studentId); });
+  if (!stu) return;
+  if (offeringExistsOn(bulkOfferState.date, bulkOfferState.type, stu.name, stu)) {
+    showToast(stu.name + '은(는) 이 날 ' + bulkOfferState.type + ' 명단에 이미 있습니다.');
+    return;
+  }
+  if (bulkOfferState.selected[studentId]) delete bulkOfferState.selected[studentId];
+  else bulkOfferState.selected[studentId] = true;
+  renderBulkOfferModal();
+}
+
+function bulkOfferSelectedStudents() {
+  return appState.students.filter(function (s) {
+    return bulkOfferState.selected[s.id] && !offeringExistsOn(bulkOfferState.date, bulkOfferState.type, s.name, s);
+  });
+}
+
+function renderBulkOfferModal() {
+  const dateEl = document.getElementById('bulk-offer-date');
+  if (dateEl && bulkOfferState.date) dateEl.value = bulkOfferState.date;
+
+  const typeBox = document.getElementById('bulk-offer-types');
+  if (typeBox) {
+    typeBox.innerHTML = OFFERING_TYPES.map(function (t) {
+      const on = bulkOfferState.type === t;
+      return '<button type="button" class="offer-chip bulk-offer-type-chip' + (on ? ' on' : '') + '" data-type="' + t + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '" onclick="setBulkOfferType(\'' + t + '\')">' +
+        t + (on ? ' ✓' : '') + '</button>';
+    }).join('');
+  }
+
+  const classRow = document.getElementById('bulk-offer-classes');
+  if (classRow) {
+    const counts = {};
+    appState.students.forEach(function (s) {
+      const cid = classIdOf(s);
+      if (cid) counts[cid] = (counts[cid] || 0) + 1;
+    });
+    const chips = ['<button type="button" class="bulk-offer-class-chip' + (bulkOfferState.classId === 'ALL' ? ' on' : '') + '" data-class="ALL" onclick="setBulkOfferClass(\'ALL\')">전체 ' + appState.students.length + '</button>'];
+    appState.classes.forEach(function (c) {
+      const label = classDisplayLabel(c.grade, classShortLabel(c));
+      bulkOfferClassChipPush(chips, c, label, counts[c.id] || 0);
+    });
+    classRow.innerHTML = chips.join('');
+  }
+
+  const grid = document.getElementById('bulk-offer-students');
+  if (grid) {
+    const classOrder = {};
+    appState.classes.forEach(function (c, i) { classOrder[c.id] = i; });
+    const pool = appState.students.filter(function (s) {
+      return bulkOfferState.classId === 'ALL' || classIdOf(s) === bulkOfferState.classId;
+    }).slice().sort(function (a, b) {
+      const oa = classOrder[classIdOf(a)];
+      const ob = classOrder[classIdOf(b)];
+      return ((oa == null ? 99 : oa) - (ob == null ? 99 : ob)) || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    if (!pool.length) {
+      grid.innerHTML = '<p class="bulk-offer-empty">이 반에는 학생이 없습니다.</p>';
+    } else {
+      grid.innerHTML = pool.map(function (s) {
+        const already = offeringExistsOn(bulkOfferState.date, bulkOfferState.type, s.name, s);
+        const on = !already && !!bulkOfferState.selected[s.id];
+        return '<button type="button" class="bulk-offer-stu-chip' + (on ? ' on' : '') + (already ? ' already' : '') + '"' +
+          ' data-student-id="' + escapeHtml(s.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          (already ? ' aria-disabled="true"' : '') +
+          ' onclick="toggleBulkOfferStudent(\'' + escapeHtml(s.id) + '\')">' +
+          '<span>' + escapeHtml(s.name) + (on ? ' ✓' : '') + '</span>' +
+          '<small>' + (already ? '이미 있음' : escapeHtml(studentClassLabel(s))) + '</small>' +
+          '</button>';
+      }).join('');
+    }
+  }
+
+  const cnt = bulkOfferSelectedStudents().length;
+  const picked = document.getElementById('bulk-offer-picked-count');
+  if (picked) picked.textContent = '체크 ' + cnt + '명';
+  const applyBtn = document.getElementById('bulk-offer-apply-btn');
+  if (applyBtn) {
+    applyBtn.textContent = cnt + '명 한 번에 반영';
+    applyBtn.disabled = cnt === 0;
+    applyBtn.setAttribute('aria-disabled', cnt === 0 ? 'true' : 'false');
+  }
+}
+
+function bulkOfferClassChipPush(chips, c, label, count) {
+  chips.push('<button type="button" class="bulk-offer-class-chip' + (bulkOfferState.classId === c.id ? ' on' : '') + '"' +
+    ' data-class="' + escapeHtml(c.id) + '" onclick="setBulkOfferClass(\'' + escapeHtml(c.id) + '\')">' +
+    escapeHtml(label) + ' ' + count + '</button>');
+}
+
+function applyBulkOfferNames() {
+  const el = document.getElementById('bulk-offer-names');
+  const names = parseOfferingNameList(el ? el.value : '');
+  if (!names.length) { showToast('이름을 먼저 적어 주세요.', 'error'); if (el) el.focus(); return; }
+  const date = bulkOfferState.date;
+  const type = bulkOfferState.type;
+  if (!date) { showToast('날짜를 골라 주세요.', 'error'); return; }
+  const res = addOfferingsMany(date, type, names, '');
+  if (!res.added) {
+    showToast('이미 ' + type + ' 명단에 있는 이름입니다. (' + res.skipped + '명 건너뜀)');
+    return;
+  }
+  saveState();
+  if (el) el.value = '';
+  const sumDate = document.getElementById('offer-sum-date');
+  if (sumDate) sumDate.value = date;
+  const dateEl = document.getElementById('offer-date');
+  if (dateEl) dateEl.value = date;
+  const typeEl = document.getElementById('offer-type');
+  if (typeEl && OFFERING_TYPES.indexOf(type) !== -1) typeEl.value = type;
+  refreshAfterQuickContactChange('');
+  renderBulkOfferModal();
+  showToast(bulkOfferResultMessage(type, res));
+}
+
+function applyBulkOffer() {
+  const date = bulkOfferState.date;
+  const type = bulkOfferState.type;
+  if (!date) { showToast('날짜를 골라 주세요.', 'error'); return; }
+  const picked = bulkOfferSelectedStudents();
+  if (!picked.length) { showToast('반에서 학생을 먼저 체크해 주세요.', 'error'); return; }
+  const res = { added: 0, skipped: 0, addedNames: [], skippedNames: [], unknown: [] };
+  const seen = {};
+  picked.forEach(function (stu) {
+    if (seen[stu.id]) return;
+    seen[stu.id] = true;
+    if (offeringExistsOn(date, type, stu.name, stu)) { res.skipped++; return; }
+    pushOfferingRecord(date, type, stu.name, stu, '');
+    res.added++;
+    res.addedNames.push(stu.name);
+  });
+  if (!res.added) {
+    showToast('고른 학생은 이미 ' + type + ' 명단에 있습니다.');
+    renderBulkOfferModal();
+    return;
+  }
+  saveState();
+  const sumDate = document.getElementById('offer-sum-date');
+  if (sumDate) sumDate.value = date;
+  const dateEl = document.getElementById('offer-date');
+  if (dateEl) dateEl.value = date;
+  const typeEl = document.getElementById('offer-type');
+  if (typeEl && OFFERING_TYPES.indexOf(type) !== -1) typeEl.value = type;
+  closeBulkOfferModal();
+  refreshAfterQuickContactChange('');
+  let msg = type + ' 명단에 ' + res.added + '명을 한 번에 올렸습니다.';
+  if (res.skipped) msg += ' 이미 있던 ' + res.skipped + '명은 건너뛰었습니다.';
+  showToast(msg);
 }
 
 /* 구분별 명단 글 — 카톡 공유·CSV에서 같이 쓴다 */
@@ -13060,7 +13430,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 13:15';
+const APP_BUILD = '2026-12-16 14:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
