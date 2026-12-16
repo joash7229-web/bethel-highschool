@@ -17696,7 +17696,8 @@ function careCardHtml(r) {
     '<div class="care-acts">' +
       '<button type="button" class="btn btn-sm btn-soft-red" onclick="quickVisitFor(\'' + stu.id + '\')">➕ 심방 추가</button>' +
       '<button type="button" class="btn btn-sm btn-soft" onclick="openStudentDetailModal(\'' + stu.id + '\')">출석·심방 기록</button>' +
-      (stu.phone ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(String(stu.phone).replace(/[^0-9+]/g, '')) + '\">📞 ' + escapeHtml(stu.phone) + '</a>' : '') +
+      (visPhoneDigits(stu) ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(visPhoneDigits(stu)) + '\">📞 전화</a>' +
+        '<a class="btn btn-sm btn-outline" href="sms:' + escapeHtml(visPhoneDigits(stu)) + '\">💬 문자</a>' : '') +
     '</div>' +
   '</div>';
 }
