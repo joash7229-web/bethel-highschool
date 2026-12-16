@@ -2594,7 +2594,7 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 09:15</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 09:25</p>
       </div>
 
     </div>
@@ -12518,7 +12518,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 09:15';
+const APP_BUILD = '2026-12-16 09:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -13694,8 +13694,13 @@ function isPickleMiniApp() {
   try {
     if (window.__BETHEL_MINI_APP__ === true) return true;
     if (window.pickle || window.PickleMiniApp) return true;
-    if (location.protocol === 'pickle:') return true;
-    const href = String(location.href || '');
+    let href = '';
+    try { href = String((window.location && window.location.href) || ''); } catch (e) { href = ''; }
+    /* 주소를 감춘 앱 화면(빈 주소·about:·data:·blob:)은 피클 앱 안으로 본다.
+       피클 미니앱은 앱에 로그인한 본인 화면이라 잠금 화면을 띄우지 않는다. */
+    if (!href || /^about:|^data:|^blob:/i.test(href)) return true;
+    if (/^pickle:/i.test(href)) return true;
+    if (!/^https?:|^file:/i.test(href)) return true;
     if (/[?&#/]mini[-_]?app/i.test(href)) return true;
     if (/pickle/i.test(href) || /pickle/i.test(navigator.userAgent || '')) return true;
   } catch (e) { /* 무시 */ }
