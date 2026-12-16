@@ -377,8 +377,6 @@ button{font-family:inherit}
 .stat small{display:block;margin-top:1px;font-size:10px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.present{background:var(--t-green);border-color:rgba(44,115,85,.2)}
 .stat.present b,.stat.present .stat-label{color:var(--green)}
-.stat.late{background:var(--t-amber);border-color:rgba(163,119,28,.22)}
-.stat.late b,.stat.late .stat-label{color:var(--amber)}
 .stat.absent{background:var(--t-red);border-color:rgba(177,58,48,.22)}
 .stat.absent b,.stat.absent .stat-label{color:var(--red)}
 .stat.excused{background:var(--t-sky);border-color:rgba(42,100,130,.2)}
@@ -403,7 +401,6 @@ button{font-family:inherit}
 .att-row{display:grid;grid-template-columns:1fr;gap:7px;padding:11px 12px;border-bottom:1px solid var(--line);border-left:4px solid transparent;background:var(--surface);transition:background .15s}
 .att-row:last-child{border-bottom:0}
 .att-row.st-present{border-left-color:var(--green)}
-.att-row.st-late{border-left-color:var(--amber)}
 .att-row.st-absent{border-left-color:var(--red);background:linear-gradient(90deg,var(--t-red),transparent 70%)}
 .att-row.st-excused{border-left-color:var(--sky)}
 .att-row.st-worship{border-left-color:var(--worship)}
@@ -435,7 +432,6 @@ button{font-family:inherit}
 .st-btn{flex:1 1 0;min-width:56px;padding:6px 4px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .st-btn:active{transform:scale(.96)}
 .st-btn.present.on{background:var(--green);border-color:var(--green);color:#fff}
-.st-btn.late.on{background:var(--amber);border-color:var(--amber);color:#fff}
 .st-btn.absent.on{background:var(--red);border-color:var(--red);color:#fff}
 .st-btn.excused.on{background:var(--sky);border-color:var(--sky);color:#fff}
 .st-btn.worship.on{background:var(--worship);border-color:var(--worship);color:#fff}
@@ -842,7 +838,6 @@ button{font-family:inherit}
 .tch-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who acts" "role cls" "status status" "memo memo";gap:8px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line);border-left:4px solid transparent;background:var(--surface)}
 .tch-row:last-child{border-bottom:0}
 .tch-row.st-present{border-left-color:var(--green)}
-.tch-row.st-late{border-left-color:var(--amber)}
 .tch-row.st-absent{border-left-color:var(--red);background:linear-gradient(90deg,var(--t-red),transparent 70%)}
 .tch-row.st-worship{border-left-color:var(--worship)}
 .tch-row.st-vacation{border-left-color:var(--violet);background:linear-gradient(90deg,var(--t-violet),transparent 70%)}
@@ -941,13 +936,11 @@ button{font-family:inherit}
 .att-hist-row .d{font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums;white-space:nowrap}
 .att-hist-row .note{flex:1 1 110px;min-width:0;color:var(--muted);font-weight:600;overflow-wrap:anywhere;line-height:1.45}
 .att-hist-row.st-present{border-left-color:var(--green)}
-.att-hist-row.st-late{border-left-color:var(--amber)}
 .att-hist-row.st-absent{border-left-color:var(--red)}
 .att-hist-row.st-worship{border-left-color:var(--worship)}
 .att-hist-row.st-excused{border-left-color:var(--sky)}
 .hst{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1.7;border:1px solid transparent;white-space:nowrap}
 .hst-present{background:var(--t-green);color:var(--green);border-color:rgba(44,115,85,.2)}
-.hst-late{background:var(--t-amber);color:var(--amber);border-color:rgba(163,119,28,.22)}
 .hst-absent{background:var(--t-red);color:var(--red);border-color:rgba(177,58,48,.22)}
 .hst-worship{background:var(--t-worship);color:var(--worship);border-color:rgba(63,77,134,.25)}
 .hst-online{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.2)}
@@ -1747,11 +1740,12 @@ body.simple-mode .btn-sm{min-height:40px;font-size:13px;padding:9px 12px}
 body.simple-mode .att-row{padding:14px 12px;gap:10px}
 body.simple-mode .st-row{gap:8px}
 body.simple-mode .st-row.st-row-act{gap:8px}
-body.simple-mode .st-btn{flex:1 1 44%;min-width:0;min-height:48px;padding:12px 6px;font-size:14.5px;font-weight:800;border-radius:12px;border-width:2px}
+body.simple-mode .st-btn{flex:1 1 30%;min-width:0;min-height:46px;padding:11px 4px;font-size:13.5px;font-weight:800;border-radius:12px;border-width:2px}
 body.simple-mode .att-name .name-btn,body.simple-mode .att-name b{font-size:17px}
 body.simple-mode .att-sub{font-size:12.5px;color:var(--muted)}
 body.simple-mode .badge{font-size:11.5px}
-body.simple-mode .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 기본(일반 교사) 화면은 요약 카드 대신 한 줄 요약만 — 학생 명단이 첫 화면에 바로 보이게 */
+body.simple-mode .stat-grid{display:none!important}
 body.simple-mode .stat b{font-size:22px}
 body.simple-mode input,body.simple-mode select,body.simple-mode textarea{min-height:44px;font-size:14px}
 body.simple-mode .label{font-size:12.5px}
@@ -2134,6 +2128,158 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
   @page{margin:12mm}
 }
 
+/* ==========================================================================
+   🛠️ 관리모드 · 깔끔한 기본 화면 (2026-12-17)
+   기본은 일반 교사용(핵심 5탭 + 한 줄 요약) · [🛠️ 관리모드]를 켜면 총무·부장용 전체 메뉴
+   ========================================================================== */
+/* 상단 고정 머리말에 반 선택 칩·카드가 가려지지 않게 */
+html{scroll-padding-top:136px}
+.classchips-wrap,#att-class-chips,#vis-class-chips,#stu-class-chips,#att-mybar{scroll-margin-top:140px}
+.att-row,.att-group-head,.tch-row,.panel{scroll-margin-top:140px}
+
+/* 머리말을 낮고 단정하게 */
+.mast-row{padding:7px 12px}
+.masthead .brand-txt p{font-size:11px;opacity:.72}
+.mast-actions .btn{min-height:34px}
+#btn-simple-mode{font-weight:800}
+body.admin-mode #btn-simple-mode{background:rgba(185,138,53,.92);border-color:rgba(217,187,132,.7);color:#fff}
+body.simple-mode #btn-simple-mode{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
+
+/* 탭 — 핵심 5개는 또렷하게, 관리 탭은 한 단계 낮게 */
+.tab.tab-admin{font-size:12.5px;color:rgba(255,255,255,.62)}
+.tab.tab-admin.tab-active{color:#fff}
+.tab.tab-core{font-size:13.5px}
+@media (max-width:520px){.tab.tab-admin{font-size:12px}.tab.tab-core{font-size:13px}}
+
+/* 한 줄 요약 (기본 화면) */
+#att-stat-line{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;color:var(--strong);box-shadow:var(--shadow)}
+#att-stat-line .sl-n{color:var(--muted);font-weight:700}
+#att-stat-line b{font-variant-numeric:tabular-nums}
+body.simple-mode #att-stat-line{display:flex}
+/* 기본 화면 — 긴 안내문·요약카드·반별현황은 접어 둔다 */
+body.simple-mode .panel-note .note-long{display:none}
+body.simple-mode #att-absence-alert{display:none!important}
+
+/* 도구줄 — 관리모드는 펼쳐 두고, 기본 화면은 [⋯ 더보기]로 접는다 */
+.more-toggle{display:inline-flex;align-items:center;gap:4px}
+.more-panel{display:none;flex-wrap:wrap;gap:6px;min-width:0}
+.more-panel.open{display:flex}
+body.admin-mode .more-panel{display:flex}
+body.admin-mode .more-toggle{display:none}
+.att-bulk-more{display:none}
+.att-bulk-more.open{display:flex}
+body.admin-mode .att-bulk-more{display:flex}
+body.admin-mode #att-more-toggle{display:none}
+
+/* 학생·교사 줄 — 배지·버튼을 조금 덜 빽빽하게 */
+.att-name{gap:3px}
+.att-name .badge{font-size:10.5px}
+.att-memo input{font-size:12px}
+@media (max-width:520px){
+  .masthead .brand-txt p{display:none}
+  .masthead .brand-txt h1{font-size:15px}
+  .mast-row{gap:8px}
+  .mast-actions{gap:5px}
+}
+
+/* 한 줄 요약에서 [자세히]를 누르면 카드가 다시 보인다 */
+body.simple-mode.stats-open .stat-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+body.simple-mode .stat-line{gap:6px}
+.stat-line{width:100%;text-align:left;cursor:pointer;font-family:inherit}
+.stat-line .sl-more{margin-left:auto;color:var(--brass);font-weight:800;font-size:11.5px;white-space:nowrap}
+
+/* 관리모드 전용 */
+.admin-only{display:none}
+body.admin-mode .admin-only{display:inline-flex}
+body.admin-mode .admin-only.hidden{display:none}
+
+/* 🧰 일괄 처리 창 */
+.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:420px){.hub-grid{grid-template-columns:1fr}}
+.hub-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-family:inherit;cursor:pointer;min-height:64px}
+.hub-btn:active{transform:scale(.985)}
+.hub-btn b{font-size:13.5px;font-weight:800;color:var(--strong)}
+.hub-btn span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.45}
+
+/* 반 일괄 배정 · 교사 반 지정 */
+.bulk-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bulk-count{font-size:12px;font-weight:800;color:var(--muted);margin-left:auto}
+.bulk-all{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.bulk-list{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--surface-2)}
+.bulk-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.bulk-row .bulk-name{font-size:13px;font-weight:800;color:var(--strong);white-space:nowrap}
+.bulk-row .bulk-sub{font-size:11.5px;font-weight:600;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-row .bulk-tch-class{margin-left:auto;max-width:52%}
+.bulk-row.tch{align-items:center}
+.bulk-empty{margin:0;padding:14px 10px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.6}
+.bulk-target{display:flex;gap:6px;margin-top:10px;align-items:center}
+.bulk-target .select{flex:1 1 auto;min-width:0}
+.bulk-target .btn{flex:0 0 auto}
+
+/* 📅 1년 행사 계획 */
+.yp-tools{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.yp-body{display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--surface-2)}
+.yp-head{display:none}
+@media (min-width:560px){.yp-head{display:grid;grid-template-columns:110px 1fr 72px 1fr 34px;gap:5px;padding:2px 6px;font-size:10.5px;font-weight:800;color:var(--faint)}}
+.yp-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+@media (min-width:560px){.yp-row{grid-template-columns:110px 1fr 72px 1fr 34px}}
+.yp-row .yp-title{grid-column:1 / -1}
+@media (min-width:560px){.yp-row .yp-title{grid-column:auto}}
+.yp-row .yp-del{grid-column:2;justify-self:end}
+@media (min-width:560px){.yp-row .yp-del{grid-column:auto;justify-self:stretch}}
+
+/* 💵 회계 — 요약은 한눈에, 입력칸은 접어 두고, 내역은 가계부처럼 */
+.offer-form-card.ledger-collapsed #ledger-form{display:none}
+.ledger-open-btn{width:100%;min-height:46px;font-weight:800;margin-top:2px}
+.ledger-row{padding:11px 13px;gap:3px}
+.ledger-row-top{gap:7px}
+.ledger-row-top .d{font-size:11.5px;color:var(--muted);font-weight:700}
+.ledger-amt{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto}
+.ledger-amt.in{color:var(--green)}
+.ledger-amt.out{color:var(--red)}
+.ledger-row-sub .t{font-size:13.5px;font-weight:800;color:var(--strong)}
+.ledger-row-acts{justify-content:flex-end;opacity:.9}
+
+/* 📞 전화·💬 문자 원터치 줄 */.vis-qc{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+.vis-qc.hidden{display:none}
+.vqc-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vqc-top b{font-size:14px;font-weight:800;color:var(--strong)}
+.vqc-num{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.vqc-acts{display:flex;gap:7px;flex-wrap:wrap}
+.vqc-acts .btn{flex:1 1 44%;justify-content:center;min-height:46px;font-size:14px;font-weight:800}
+.vqc-tpl{display:flex;gap:6px;flex-wrap:wrap}
+.qv-types{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.qv-types .chip{min-height:40px;font-size:13px;font-weight:800}
+.qv-types .chip.on{background:var(--t-brass);border-color:var(--brass-2);color:var(--brass-strong)}
+#quick-vis-modal .modal-box{max-width:460px}
+
+/* 기본 화면은 한 화면에 학생 명단까지 — 위쪽 카드를 납작하게 */
+body.simple-mode .tab{white-space:nowrap;font-size:12.5px;padding:12px 5px;gap:3px;flex:1 1 auto;min-height:48px}
+body.simple-mode .quick-suns{display:none!important}
+body.simple-mode .att-top{gap:8px}
+body.simple-mode #section-attendance .panel{padding:10px 11px}
+body.simple-mode .date-row{gap:5px;flex-wrap:nowrap}
+body.simple-mode .date-input{min-width:0;flex:1 1 auto}
+body.simple-mode #att-mybar{padding:8px 10px;border-radius:12px;gap:8px}
+body.simple-mode #att-mybar .mybar-sub{display:none}
+body.simple-mode #mybar-sub{display:none}
+body.simple-mode .att-bulk{gap:6px}
+body.simple-mode .att-bulk .btn{min-height:40px;font-size:12.5px;padding:8px 11px}
+body.simple-mode .att-more-toggle{min-height:36px!important;font-size:12px!important;padding:6px 10px!important}
+body.simple-mode #att-mybar .mybar-seal{width:30px;height:30px;font-size:16px}
+body.simple-mode #att-class-chips{padding:5px 6px;border-radius:12px}
+body.simple-mode #att-class-chips .classchips-head{display:none}
+body.simple-mode #att-class-chips .classchips-acts{display:none}
+body.simple-mode #att-stat-line{padding:8px 11px;font-size:12px}
+body.simple-mode .panel-flush .panel-note{padding:7px 11px;font-size:11px}
+body.simple-mode .att-head{display:none}
+body.simple-mode .att-group-head{padding:7px 10px;font-size:12.5px}
+/* 기본 화면 줄 — 이름·반은 한 줄에 넣고, 출결 단추는 크게, 나머지 단추는 아래로 */
+body.simple-mode .att-row{grid-template-columns:1fr;grid-template-areas:"cls" "name" "status" "memo" "acts";gap:8px}
+body.simple-mode .att-name{min-width:0}
+body.simple-mode .att-actions{justify-content:flex-end;gap:6px}
+body.simple-mode .att-actions .btn{min-height:34px;font-size:12px;padding:6px 10px}
+body.simple-mode .att-memo{display:none}
 </style>
 </head>
 <body>
@@ -2166,36 +2312,36 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
   </div>
   <nav class="tabs">
     <div class="tabs-inner">
-      <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-active">주일 출석부</button>
-      <button id="nav-tab-bulletins" data-simple="0" onclick="switchTab('bulletins')" class="tab">📰 주보
-        <span id="badge-total-bulletins" class="tab-badge">0</span>
-      </button>
-      <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab">개인신상
-        <span id="badge-total-students" class="tab-badge">88</span>
-      </button>
-      <button id="nav-tab-officers" data-simple="0" onclick="switchTab('officers')" class="tab">👑 학생 임원
-        <span id="badge-total-officers" class="tab-badge hidden">0</span>
-      </button>
-      <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab">교사 관리
-        <span id="badge-total-teachers" class="tab-badge">0</span>
-      </button>
-      <button id="nav-tab-meetings" data-simple="0" onclick="switchTab('meetings')" class="tab">교사회의록
-        <span id="badge-total-meetings" class="tab-badge">0</span>
-      </button>
-      <button id="nav-tab-visitation" data-simple="1" onclick="switchTab('visitation')" class="tab">심방 기록
+      <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active">✅ 주일 출석</button>
+      <button id="nav-tab-visitation" data-simple="1" onclick="switchTab('visitation')" class="tab tab-core">🙏 심방
         <span id="badge-followup-count" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-events" data-simple="1" onclick="switchTab('events')" class="tab">행사
+      <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core">👤 개인신상
+        <span id="badge-total-students" class="tab-badge">88</span>
+      </button>
+      <button id="nav-tab-events" data-simple="1" onclick="switchTab('events')" class="tab tab-core">📅 행사
         <span id="badge-events-count" class="tab-badge">0</span>
       </button>
-      <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab">공지
+      <button id="nav-tab-bulletins" data-simple="1" onclick="switchTab('bulletins')" class="tab tab-core">📰 주보
+        <span id="badge-total-bulletins" class="tab-badge">0</span>
+      </button>
+      <button id="nav-tab-officers" data-simple="0" onclick="switchTab('officers')" class="tab tab-admin">👑 학생 임원
+        <span id="badge-total-officers" class="tab-badge hidden">0</span>
+      </button>
+      <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin">교사 관리
+        <span id="badge-total-teachers" class="tab-badge">0</span>
+      </button>
+      <button id="nav-tab-meetings" data-simple="0" onclick="switchTab('meetings')" class="tab tab-admin">교사회의록
+        <span id="badge-total-meetings" class="tab-badge">0</span>
+      </button>
+      <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab tab-admin">공지
         <span id="badge-pinned-notices" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab">💰 헌금 관리</button>
-      <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab">💵 회계</button>
-      <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab">🙏 당번표</button>
-      <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab">📄 총무 보고서</button>
-      <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab">백업·엑셀</button>
+      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab tab-admin">💰 헌금 관리</button>
+      <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab tab-admin">💵 회계</button>
+      <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin">🙏 당번표</button>
+      <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin">📄 총무 보고서</button>
+      <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin">백업·엑셀</button>
     </div>
   </nav>
 </header>
@@ -2257,15 +2403,16 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
           </div>
         </div>
         <div class="att-bulk">
-          <button type="button" class="btn btn-outline att-more-toggle" id="att-more-toggle" onclick="toggleAttMore()" aria-expanded="false">더보기 ▾</button>
-          <div id="att-bulk-more" class="att-bulk-more">
           <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석을 카톡방에 올릴 수 있게 정리합니다">📤 카톡 공유</button>
+          <button type="button" class="btn btn-primary" onclick="openNewStudentModal()">+ 학생 등록</button>
+          <button type="button" class="btn btn-outline att-more-toggle" id="att-more-toggle" onclick="toggleAttMore()" aria-expanded="false">⋯ 더보기</button>
+          <div id="att-bulk-more" class="att-bulk-more">
           <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 카톡에 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
           <button type="button" class="btn btn-outline" id="att-lastweek-btn" onclick="openLastWeekModal()" title="지난주 출석을 이 주일로 그대로 불러옵니다">⏪ 지난주 출석 불러오기</button>
           <button class="btn btn-green" id="att-bulk-present" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>
           <button class="btn btn-outline" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
-          <button class="btn btn-primary" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button type="button" class="btn btn-outline" id="att-stats-btn" onclick="openStatsModal()" title="이번 달·최근 3개월·올해 출석률과 개근자를 뽑습니다">📊 출석 통계</button>
+          <button type="button" class="btn btn-soft-brass admin-only" id="att-bulk-hub-btn" onclick="openBulkHub()" title="총무·부장용 일괄 처리">🧰 일괄 처리</button>
           <button type="button" id="att-absence-chip" class="absence-chip hidden" onclick="toggleAbsenceFilter()" title="3주 이상 연속 결석한 학생만 보기">
             ⚠️ 3주+ 결석 <span class="cnt" id="att-absence-chip-count">0</span>
           </button>
@@ -2317,7 +2464,6 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
             <option value="ALL">전체 상태</option>
             <option value="UNCHECKED">미체크만</option>
             <option value="출석">출석</option>
-            <option value="지각">지각</option>
             <option value="결석">결석(심방대상)</option>
             <option value="본당예배">본당예배</option>
           </select>
@@ -2382,12 +2528,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
       <div class="stat present">
         <p class="stat-label">출석 인정</p>
         <b id="stat-present">0명</b>
-        <small id="stat-present-sub">출석 0 · 지각 0 · 본당 0</small>
-      </div>
-      <div class="stat late">
-        <p class="stat-label">지각</p>
-        <b id="stat-late">0명</b>
-        <small>지각 체크 인원</small>
+        <small id="stat-present-sub">출석 0 · 본당 0</small>
       </div>
       <div class="stat absent">
         <p class="stat-label">결석 (심방필요)</p>
@@ -2411,9 +2552,15 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
       </div>
     </div>
 
+    <!-- 기본 화면 한 줄 요약 — 카드를 눌러 상세 카드 펼치기 -->
+    <button type="button" id="att-stat-line" class="stat-line" onclick="toggleAttendanceStats()" title="자세한 숫자 보기">
+      <span id="att-stat-line-text">총원 0 · 출석 0 · 결석 0 · 본당 0 · 0.0%</span>
+      <span class="sl-more">자세히 ▾</span>
+    </button>
+
     <div class="panel panel-flush">
       <div class="panel-note">
-        <span>학생 <b>이름</b>을 누르면 개인신상 수정·삭제와 심방 기록 창이 열립니다. 같은 출결 버튼을 다시 누르면 체크가 해제됩니다.</span>
+        <span class="note-long">학생 <b>이름</b>을 누르면 개인신상 수정·삭제와 심방 기록 창이 열립니다. 같은 출결 버튼을 다시 누르면 체크가 해제됩니다.</span>
         <span id="att-list-summary-text" class="note-strong"></span>
       </div>
       <div class="att-head" aria-hidden="true">
@@ -2445,6 +2592,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
           <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
           <button class="btn btn-brass btn-sm" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
           <button class="btn btn-primary btn-sm" onclick="openNewStudentModal()">+ 학생 등록</button>
+          <button class="btn btn-soft-brass btn-sm admin-only hidden" id="stu-bulk-class-btn" onclick="openBulkClassModal()" title="반 미지정 학생·여러 명을 한 번에 옮깁니다">🧰 반 일괄 배정</button>
         </div>
       </div>
       <div class="filters filters-5" style="margin-top:12px">
@@ -2629,12 +2777,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
       <div class="stat present">
         <p class="stat-label">출석 인정</p>
         <b id="tch-sum-present">0명</b>
-        <small id="tch-sum-present-sub">출석 0 · 지각 0 · 본당 0</small>
-      </div>
-      <div class="stat late">
-        <p class="stat-label">지각</p>
-        <b id="tch-sum-late">0명</b>
-        <small>지각 체크 교사</small>
+        <small id="tch-sum-present-sub">출석 0 · 본당 0</small>
       </div>
       <div class="stat absent">
         <p class="stat-label">결석</p>
@@ -2800,9 +2943,12 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
 
           <div class="field">
             <label class="label" for="vis-student-id">대상 학생 <span class="req">*</span></label>
-            <select id="vis-student-id" class="select" onchange="autoFillTeacherForSelectedStudent()" required></select>
+            <select id="vis-student-id" class="select" onchange="onVisStudentPicked()" required></select>
             <p id="vis-student-scope" class="muted" style="font-size:10.5px;margin-top:2px"></p>
           </div>
+
+          <!-- 📞 전화·💬 문자 원터치 — 학생을 고르면 바로 나타난다 -->
+          <div id="vis-quick-contact" class="vis-qc hidden"></div>
 
           <div class="form-grid g2">
             <div class="field">
@@ -2886,6 +3032,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
     </div>
     <div class="ev-actionbar">
       <button type="button" class="btn btn-primary ev-add-main" id="ev-add-main-btn" onclick="openEventModal()">➕ 행사 등록</button>
+      <button type="button" class="btn btn-soft-brass admin-only hidden" id="ev-year-plan-btn" onclick="openYearPlanModal()" title="1~12월 행사를 한 번에 입력·수정·삭제합니다">📅 1년 행사 계획</button>
       <p class="ev-actionbar-hint">행사 카드마다 <b>✏️ 수정</b> · <b>🗑️ 삭제</b> 단추가 있어요. 달력에서 행사 이름을 눌러도 바로 고치거나 지울 수 있습니다.</p>
     </div>
     <div id="ev-rsvp-shortcut" class="ev-rsvp-shortcut hidden"></div>
@@ -3287,8 +3434,9 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
     </div>
 
     <div class="offer-layout">
-      <div class="panel offer-form-card">
+      <div class="panel offer-form-card ledger-collapsed" id="ledger-form-card">
         <h3 class="offer-form-title" id="ledger-form-title">입출금 기록 추가</h3>
+        <button type="button" class="btn btn-primary ledger-open-btn" id="ledger-form-open" onclick="openLedgerForm()">＋ 입출금 입력</button>
         <form id="ledger-form" onsubmit="saveLedgerForm(event)">
           <input type="hidden" id="edit-ledger-id" />
           <div class="form-grid g2 ledger-two">
@@ -3603,7 +3751,7 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 19:50</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 03:10</p>
       </div>
 
     </div>
@@ -3614,6 +3762,145 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
 <!-- ===== 🖨️ 보고서 인쇄용 종이 (인쇄할 때만 보인다) ===== -->
 <div id="report-print-sheet"></div>
 <div id="budget-plan-print-sheet"></div>
+
+<!-- ===== 🧰 총무·부장 일괄 처리 ===== -->
+<div id="bulk-hub-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3>🧰 일괄 처리</h3>
+        <p>총무·부장이 한 번에 처리하는 도구 모음입니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeBulkHub()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="hub-grid">
+        <button type="button" class="hub-btn" onclick="bulkHubGo('class')"><b>🧑‍🎓 반 일괄 배정</b><span>반 미지정·신상카드로 온 친구까지 한 번에</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('teacher')"><b>👩‍🏫 교사 반 일괄 지정</b><span>담당 반을 한 화면에서 저장</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('lastweek')"><b>⏪ 지난주 출석 불러오기</b><span>지난 주일 그대로 채우기</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('present')"><b>✅ 일괄 출석</b><span>지금 목록을 모두 출석으로</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('report')"><b>📤 주일 보고 복사</b><span>카톡에 붙여넣을 보고 글</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('offering')"><b>💰 헌금 여러 명 한 번에</b><span>이름을 띄어쓰기로 넣기</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('year')"><b>📅 1년 행사 계획</b><span>1~12월 행사를 한 번에 입력·수정</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 🧑‍🎓 학생 반 일괄 배정·이동 ===== -->
+<div id="bulk-class-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>🧑‍🎓 학생 반 일괄 배정·이동</h3>
+        <p>여러 학생을 한 번에 고른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeBulkClassModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bulk-tools">
+        <select id="bulk-class-scope" class="select select-slim" onchange="renderBulkClassList()" aria-label="보여 줄 학생 범위">
+          <option value="UNASSIGNED">반 미지정만</option>
+          <option value="NEWFAMILY">새가족반</option>
+          <option value="ALL">전체 학생</option>
+        </select>
+        <input type="text" id="bulk-class-search" class="input input-sm" placeholder="이름 검색" oninput="renderBulkClassList()" aria-label="이름 검색" />
+        <span id="bulk-class-count" class="bulk-count">0명</span>
+      </div>
+      <label class="bulk-all"><input type="checkbox" class="check" onchange="toggleAllBulkClass(this.checked)" /> 전체 선택</label>
+      <div id="bulk-class-list" class="bulk-list"></div>
+      <div class="bulk-target">
+        <select id="bulk-class-target" class="select" aria-label="옮길 반"></select>
+        <button type="button" class="btn btn-primary" id="bulk-class-apply" onclick="applyBulkClassAssign()">선택 학생 옮기기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 👩‍🏫 교사 담당 반 일괄 지정 ===== -->
+<div id="bulk-tch-class-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>👩‍🏫 교사 담당 반 일괄 지정</h3>
+        <p>선생님마다 담당 반을 골라 한 번에 저장합니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeBulkTeacherClassModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="bulk-tch-class-list" class="bulk-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeBulkTeacherClassModal()">닫기</button>
+      <button type="button" class="btn btn-primary" id="bulk-tch-class-save" onclick="saveBulkTeacherClass()">전체 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ➕ 심방 한 줄 빠른 기록 ===== -->
+<div id="quick-vis-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="qv-title">➕ 심방 한 줄 기록</h3>
+        <p id="qv-sub">방법을 고르고 한 줄만 적으면 바로 저장됩니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeQuickVis()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="qv-student-id" />
+      <div id="qv-contact" class="vis-qc"></div>
+      <div class="qv-types" role="group" aria-label="심방 방법">
+        <button type="button" class="chip qv-type on" data-type="전화심방" onclick="setQuickVisType('전화심방')">📞 전화</button>
+        <button type="button" class="chip qv-type" data-type="카톡/문자" onclick="setQuickVisType('카톡/문자')">💬 문자·카톡</button>
+        <button type="button" class="chip qv-type" data-type="대면심방" onclick="setQuickVisType('대면심방')">🤝 만남</button>
+        <button type="button" class="chip qv-type" data-type="기타" onclick="setQuickVisType('기타')">✏️ 기타</button>
+      </div>
+      <div class="field">
+        <label class="label" for="qv-content">한 줄 메모 <span class="req">*</span></label>
+        <input type="text" id="qv-content" class="input" placeholder="예: 시험 기간이라 힘들다고 함 · 격려" />
+      </div>
+      <div class="field">
+        <label class="label" for="qv-prayer">기도제목 <span class="label-note">비워 두어도 됩니다</span></label>
+        <input type="text" id="qv-prayer" class="input" placeholder="예: 건강, 공부, 가족" />
+      </div>
+      <label class="switch-row" for="qv-followup">
+        <span>다음에 또 연락하기</span>
+        <input type="checkbox" id="qv-followup" class="check" />
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeQuickVis()">취소</button>
+      <button type="button" class="btn btn-primary" id="qv-save" onclick="saveQuickVis()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 📅 1년 행사 계획 (관리모드) ===== -->
+<div id="year-plan-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>📅 1년 행사 계획</h3>
+        <p>1~12월 행사를 한 화면에서 입력·수정·삭제합니다. 저장하면 [행사] 탭과 알림에 그대로 보입니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeYearPlanModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="yp-tools">
+        <select id="year-plan-year" class="select select-slim" onchange="yearPlanYear=this.value; renderYearPlan();" aria-label="연도"></select>
+        <span id="year-plan-count" class="bulk-count">0건</span>
+        <button type="button" class="btn btn-sm btn-outline" id="year-plan-add" onclick="yearPlanAddRow()">+ 줄 추가</button>
+      </div>
+      <div id="year-plan-body" class="yp-body"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeYearPlanModal()">닫기</button>
+      <button type="button" class="btn btn-primary" id="year-plan-save" onclick="saveYearPlan()">💾 한 번에 저장</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===== 반 · 교사 설정 모달 ===== -->
 <div id="class-manage-modal" class="modal">
@@ -4913,6 +5200,19 @@ const NEW_FAMILY_CLASS_ID = 'newfamily';
 const NEW_FAMILY_TEAM_CODE = 'nf';
 const NEW_FAMILY_WEEKS = 4;
 
+/* 출석 상태 — 흥국 님이 [지각]을 빼기로 하셨다(2026-12-17).
+   예전 기록에 남은 '지각'은 '출석'으로 안전하게 읽는다. */
+const LEGACY_PRESENT_ALIAS = { '지각': '출석' };
+function normStatus(st) {
+  const s = String(st == null ? '' : st).trim();
+  return LEGACY_PRESENT_ALIAS[s] || s;
+}
+/* 출석으로 인정하는 상태 (본당예배 포함 · 결석·미체크는 빠진다) */
+function isPresentStatus(st) {
+  const s = normStatus(st);
+  return s === '출석' || s === '본당예배';
+}
+
 /* ------------------------------ 이 기기 설정 (가+ 큰 글씨 · 🔒 잠금 기억) ------------------------------ */
 const LARGE_FONT_KEY = 'bethel_large_font';        /* 이 기기에서만 쓰는 글씨 크기 */
 const LOCK_PASS_KEY = 'bethel_lock_pass_v1';       /* 이 기기가 잠금을 한 번 풀었다는 기억 */
@@ -5624,6 +5924,26 @@ function modernizeSeedText(value) {
     .replace(/([1-8])\s*팀/g, '$1반');
 }
 
+/* 예전 기록에 남은 '지각'을 '출석'으로 바꿔 읽는다 (지각 항목을 없앴다) */
+function normalizeStudentAttendanceMap(map) {
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return {};
+  const out = {};
+  Object.keys(map).forEach(function (dateKey) {
+    const day = map[dateKey];
+    if (!day || typeof day !== 'object' || Array.isArray(day)) return;
+    const recs = {};
+    Object.keys(day).forEach(function (sid) {
+      const rec = day[sid];
+      if (!rec || typeof rec !== 'object') return;
+      const next = Object.assign({}, rec);
+      if (next.status != null) next.status = normStatus(next.status);
+      recs[sid] = next;
+    });
+    if (Object.keys(recs).length) out[dateKey] = recs;
+  });
+  return out;
+}
+
 /* ------------------------------ 웹 주소 기본값 ------------------------------ */
 /* 이 화면을 처음 여는 사람(폰에 저장값이 없는 사람)에게 보이는 기본 데이터는
    흥국 님 미니앱 저장값 그대로다. <script id="seed-state"> 에 들어 있고,
@@ -5839,7 +6159,7 @@ function loadState() {
         appState = {
           classes: normalizeClasses(parsed.classes),
           students: normalizeStudents(parsed.students),
-          attendance: parsed.attendance || {},
+          attendance: normalizeStudentAttendanceMap(parsed.attendance),
           visitations: parsed.visitations || [],
           events: filterByTombstones(Array.isArray(parsed.events) ? parsed.events
             : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
@@ -6625,27 +6945,26 @@ function getFilteredAttendanceStudents() {
 }
 
 function getStudentSundayAttendanceSummary(studentId) {
-  let present = 0, late = 0, absent = 0, excused = 0, worship = 0, recorded = 0;
+  let present = 0, absent = 0, excused = 0, worship = 0, recorded = 0;
   Object.keys(appState.attendance).forEach(function (dateKey) {
     if (!isSundayDate(dateKey)) return;
     const dayMap = appState.attendance[dateKey] || {};
     const rec = dayMap[studentId];
-    const st = rec && rec.status;
+    const st = rec && normStatus(rec.status);
     if (!st) return;
     recorded++;
     if (st === '출석') present++;
     else if (st === '본당예배') worship++;
-    else if (st === '지각') late++;
     else if (st === '결석') absent++;
     else excused++;
   });
-  return { present: present, late: late, absent: absent, excused: excused, worship: worship, recordedSundays: recorded };
+  return { present: present, absent: absent, excused: excused, worship: worship, recordedSundays: recorded };
 }
 
-/* 출석 인정 = 출석 + 지각 + 본당예배. 온라인/사유는 따로 세고, 결석·미체크는 빠진다. */
+/* 출석 인정 = 출석 + 본당예배. 온라인/사유는 따로 세고, 결석·미체크는 빠진다. */
 function attendedCountOf(s) {
   if (!s) return 0;
-  return (s.present || 0) + (s.late || 0) + (s.worship || 0);
+  return (s.present || 0) + (s.worship || 0);
 }
 
 function attendanceRateText(attended, total) {
@@ -6659,10 +6978,10 @@ function isNewFamilyStudent(stu) {
   return classIdOf(stu) === NEW_FAMILY_CLASS_ID;
 }
 
-/* 출석·지각·본당예배로 체크된 주일 수 (온라인은 별도 관리, 결석 제외) */
+/* 출석·본당예배로 체크된 주일 수 (온라인은 별도 관리, 결석 제외) */
 function getNewFamilyWeekCount(studentId) {
   const s = getStudentSundayAttendanceSummary(studentId);
-  return s.present + s.worship + s.late;
+  return s.present + s.worship;
 }
 
 function newFamilyBadgeHtml(stu) {
@@ -6701,7 +7020,7 @@ function renderNewFamilyPanel() {
   const doneCount = list.filter(function (s) { return getNewFamilyWeekCount(s.id) >= NEW_FAMILY_WEEKS; }).length;
 
   let html = '<div class="nf-head"><b>' + escapeHtml(nfClass.name) + ' 4주 등반 현황</b>' +
-    '<span>' + list.length + '명 · 등반 완료 ' + doneCount + '명 · 출석 인정(출석·지각·본당예배)으로 체크된 주일을 1주로 셉니다.</span></div>';
+    '<span>' + list.length + '명 · 등반 완료 ' + doneCount + '명 · 출석 인정(출석·본당예배)으로 체크된 주일을 1주로 셉니다.</span></div>';
 
   if (!list.length) {
     html += '<div class="ms-empty">아직 ' + escapeHtml(nfClass.name) + '에 등록된 학생이 없습니다. 위의 [+ 학생 등록]에서 학년을 ‘새가족반’으로 골라 등록해 주세요.</div>';
@@ -6830,7 +7149,7 @@ function handleNewFamilyMoveSubmit(e) {
     (done ? ' 4주 등반 완료!' : ''));
 }
 
-const SIMPLE_ST_LABELS = { '출석': '✅ 출석', '지각': '⏰ 지각', '결석': '❌ 결석', '본당예배': '⛪ 본당예배' };
+const SIMPLE_ST_LABELS = { '출석': '✅ 출석', '결석': '❌ 결석', '본당예배': '⛪ 본당예배' };
 
 function simpleModeOn() { return !!(document.body && document.body.classList.contains('simple-mode')); }
 
@@ -6841,10 +7160,10 @@ function stBtn(studentId, current, value, label, tone) {
 }
 
 function rowClassOf(status) {
-  if (status === '출석') return 'st-present';
-  if (status === '본당예배') return 'st-worship';
-  if (status === '지각') return 'st-late';
-  if (status === '결석') return 'st-absent';
+  const st = normStatus(status);
+  if (st === '출석') return 'st-present';
+  if (st === '본당예배') return 'st-worship';
+  if (st === '결석') return 'st-absent';
   if (status === '휴가') return 'st-vacation';
   if (status === '온라인/사유') return 'st-excused';
   return '';
@@ -6879,32 +7198,31 @@ function renderAttendanceView() {
     absenceChip.classList.toggle('on', attAbsenceOnly);
   }
 
-  let present = 0, worship = 0, late = 0, absent = 0, unchecked = 0;
+  let present = 0, worship = 0, absent = 0, unchecked = 0;
   /* 3주+ 결석만 보기 중이면 통계도 그 학생들 기준 */
   const statPool = attAbsenceOnly ? absenceFlagged.map(function (it) { return it.student; }) : basePool;
   statPool.forEach(function (s) {
     const rec = dayRecords[s.id];
-    const st = rec && rec.status;
+    const st = rec && normStatus(rec.status);
     if (st === '출석') present++;
     else if (st === '본당예배') worship++;
-    else if (st === '지각') late++;
     else if (st === '결석') absent++;
     else unchecked++;  /* 예전 '온라인/사유' 저장값도 미체크로 보아 다시 체크하게 한다 */
   });
 
   const total = statPool.length;
-  /* 출석 인정 = 결석만 뺀 것이 아니라 '결석·온라인·미체크'를 빼고 출석·지각·본당예배만 센다. */
-  const attended = present + worship + late;
+  /* 출석 인정 = '결석·온라인·미체크'를 빼고 출석·본당예배만 센다. */
+  const attended = present + worship;
   const rate = total > 0 ? ((attended / total) * 100).toFixed(1) : '0.0';
 
   const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
   set('stat-total', total + '명');
   set('stat-unchecked', '미체크 ' + unchecked + '명');
   set('stat-present', attended + '명');
-  set('stat-present-sub', '출석 ' + present + ' · 지각 ' + late + ' · 본당 ' + worship);
+  set('stat-present-sub', '출석 ' + present + ' · 본당 ' + worship);
   set('stat-worship', worship + '명');
-  set('stat-late', late + '명');
   set('stat-absent', absent + '명');
+  set('att-stat-line-text', '총원 ' + total + ' · 출석 ' + attended + ' · 결석 ' + absent + ' · 본당 ' + worship + ' · ' + rate + '%');
   const evangList = evangelismOn(dateStr);
   set('stat-evang', evangelismStudentCount(dateStr) + '명');
   set('stat-evang-sub', '이 주일 · 기록 ' + evangList.length + '건');
@@ -6965,20 +7283,19 @@ function toggleAttendanceClassSummary() {
 
 function attendanceClassCounts(cls, dateStr) {
   const day = (appState.attendance && appState.attendance[dateStr]) || {};
-  const c = { total: 0, present: 0, late: 0, absent: 0, online: 0, worship: 0, unchecked: 0, risk: 0 };
+  const c = { total: 0, present: 0, absent: 0, online: 0, worship: 0, unchecked: 0, risk: 0 };
   (appState.students || []).forEach(function (stu) {
     if (classIdOf(stu) !== cls.id) return;
     c.total++;
-    const st = (day[stu.id] && day[stu.id].status) || '';
+    const st = normStatus((day[stu.id] && day[stu.id].status) || '');
     if (st === '출석') c.present++;
-    else if (st === '지각') c.late++;
     else if (st === '결석') c.absent++;
     else if (st === '온라인/사유' || st === '온라인') c.online++;
     else if (st === '본당예배') c.worship++;
     else c.unchecked++;
     if (studentAbsenceStreak(stu.id, dateStr) >= ABSENCE_ALERT_WEEKS) c.risk++;
   });
-  const attended = c.present + c.late + c.worship;
+  const attended = c.present + c.worship;
   c.attended = attended;
   c.rate = c.total ? Math.round(attended * 100 / c.total) : 0;
   return c;
@@ -6996,19 +7313,19 @@ function renderAttendanceClassSummary(dateStr) {
   const cards = classes.map(function (cls) {
     const c = attendanceClassCounts(cls, day);
     totalAll += c.total;
-    attendedAll += (c.present + c.late + c.worship);
+    attendedAll += (c.present + c.worship);
     const label = classDisplayLabel(cls.grade, classShortLabel(cls));
     const sel = f.team === cls.id;
     return '<button type="button" class="acs-card' + (sel ? ' sel' : '') + (c.risk ? ' risk' : '') + '"' +
       ' data-class-id="' + escapeHtml(cls.id) + '"' +
-      ' data-total="' + c.total + '" data-present="' + c.present + '" data-late="' + c.late + '"' +
+      ' data-total="' + c.total + '" data-present="' + c.present + '"' +
       ' data-absent="' + c.absent + '" data-online="' + c.online + '" data-worship="' + c.worship + '"' +
       ' data-attended="' + c.attended + '" data-rate="' + c.rate + '" data-risk="' + c.risk + '"' +
       ' aria-label="' + escapeHtml(label) + ' 출석 인정 ' + c.attended + '명, 출석률 ' + c.rate + '%, 누르면 이 반을 고릅니다"' +
       ' onclick="selectAttendanceClass(\'' + cls.id + '\')">' +
       '<span class="acs-top"><span class="acs-name">' + escapeHtml(label) + '</span><span class="acs-rate">' + c.rate + '%</span></span>' +
       '<span class="acs-line">출석 인정 <b class="p">' + c.attended + '</b> / ' + c.total + '명</span>' +
-      '<span class="acs-sub">출석 ' + c.present + ' · 지각 <b class="l">' + c.late + '</b> · 본당 <b class="w">' + c.worship + '</b></span>' +
+      '<span class="acs-sub">출석 ' + c.present + ' · 본당 <b class="w">' + c.worship + '</b></span>' +
       '<span class="acs-sub">결석 <b class="a">' + c.absent + '</b> · 미체크 ' + c.unchecked + '</span>' +
       (c.risk ? '<span class="acs-risk">⚠️ 3주+ 결석 ' + c.risk + '명</span>' : '') +
     '</button>';
@@ -7024,7 +7341,7 @@ function renderAttendanceClassSummary(dateStr) {
   '</div>';
   if (attClassSummaryOpen) {
     html += '<div class="acs-grid">' + cards + '</div>' +
-      '<p class="acs-hint">출석 인정: 출석·지각·본당예배 포함(결석·미체크 제외) · 출석률 = 출석 인정 ÷ 총원. 카드를 누르면 그 반 학생만 모아 바로 출석을 체크할 수 있습니다.</p>';
+      '<p class="acs-hint">출석 인정: 출석·본당예배 포함(결석·미체크 제외) · 출석률 = 출석 인정 ÷ 총원. 카드를 누르면 그 반 학생만 모아 바로 출석을 체크할 수 있습니다.</p>';
   }
   box.innerHTML = html;
 }
@@ -7075,7 +7392,7 @@ function groupStudentsByClass(list, teamId) {
 
 function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
     const rec = dayRecords[stu.id] || { status: '', note: '' };
-    const st = rec.status || '';
+    const st = normStatus(rec.status || '');
     const day = dateStr || currentAttendanceSunday();
     const cls = getClassInfo(stu.grade, stu.team);
     const visCount = appState.visitations.filter(function (v) { return v.studentId === stu.id; }).length;
@@ -7107,7 +7424,6 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
       '</div>' +
       '<div class="att-status"><div class="st-row">' +
         stBtn(stu.id, st, '출석', '출석', 'present') +
-        stBtn(stu.id, st, '지각', '지각', 'late') +
         stBtn(stu.id, st, '결석', '결석', 'absent') +
         stBtn(stu.id, st, '본당예배', '본당예배', 'worship') +
       '</div>' +
@@ -7118,6 +7434,7 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
       '<div class="att-memo"><input type="text" class="input input-sm" value="' + escapeHtml(rec.note || '') +
         '" onchange="setStudentAttendanceNote(\'' + stu.id + '\', this.value)" placeholder="사유 메모" /></div>' +
       '<div class="att-actions">' +
+        '<button type="button" class="btn btn-sm btn-kakao att-quick-vis" onclick="openQuickVis(\'' + stu.id + '\')" title="심방 한 줄 바로 남기기">➕ 심방</button>' +
         studentMoveBtnHtml(stu) +
         '<button type="button" class="btn btn-sm btn-soft" onclick="openStudentDetailModal(\'' + stu.id + '\',\'profile\')">수정</button>' +
         '<button type="button" class="btn btn-sm ' + (st === '결석' ? 'btn-soft-red' : 'btn-soft-brass') +
@@ -7910,8 +8227,7 @@ function quickVisitFor(studentId) {
 
 function autoFillTeacherForSelectedStudent() {
   const editId = document.getElementById('vis-edit-id');
-  if (editId && editId.value) return;
-  const sel = document.getElementById('vis-student-id');
+  if (editId && editId.value) return;  const sel = document.getElementById('vis-student-id');
   const teacherEl = document.getElementById('vis-teacher');
   if (!sel || !teacherEl) return;
   const stu = appState.students.find(function (s) { return s.id === sel.value; });
@@ -7925,12 +8241,69 @@ function autoFillTeacherForSelectedStudent() {
   if (appState.lastTeacherName) teacherEl.value = appState.lastTeacherName;
 }
 
+/* 📞 전화·💬 문자 원터치 — 고른 학생의 번호로 바로 걸거나 문자를 보낸다 */
+const VIS_SMS_TEMPLATES = {
+  안부: '안녕하세요! 벧엘교회 고등부 {선생님}입니다. 이번 주 잘 지내고 있나요? 궁금해서 연락드렸어요.' ,
+  결석: '안녕하세요! 벧엘교회 고등부 {선생님}입니다. 이번 주일에 못 만나서 연락드렸어요. 몸은 괜찮은지, 무엇이든 이야기해 주면 함께 기도하겠습니다.'
+};
+
+function visSelectedStudent() {
+  const sel = document.getElementById('vis-student-id');
+  if (!sel) return null;
+  return (appState.students || []).find(function (s) { return s.id === sel.value; }) || null;
+}
+
+function visPhoneDigits(stu) {
+  if (!stu) return '';
+  return String(stu.phone || stu.parentPhone || '').replace(/[^0-9+]/g, '');
+}
+
+function onVisStudentPicked() {
+  autoFillTeacherForSelectedStudent();
+  renderVisContactStrip();
+}
+
+function renderVisContactStrip() {
+  const box = document.getElementById('vis-quick-contact');
+  if (!box) return;
+  const stu = visSelectedStudent();
+  if (!stu) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const digits = visPhoneDigits(stu);
+  const who = stu.name + ' 학생';
+  box.innerHTML =
+    '<div class="vqc-top">' +
+      '<b>' + escapeHtml(who) + '</b>' +
+      (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>'
+        : '<span class="vqc-num">번호 없음 — 신상카드에 먼저 적어 주세요</span>') +
+    '</div>' +
+    (digits ? '<div class="vqc-acts">' +
+      '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
+      '<a class="btn btn-outline" href="sms:' + escapeHtml(digits) + '">💬 문자 보내기</a>' +
+    '</div>' : '') +
+    '<div class="vqc-tpl">' +
+      '<button type="button" class="chip" onclick="fillVisTemplate(\'안부\')">✍️ 안부 문자 예시</button>' +
+      '<button type="button" class="chip" onclick="fillVisTemplate(\'결석\')">✍️ 결석 안내 문자 예시</button>' +
+    '</div>';
+  box.classList.remove('hidden');
+}
+
+function fillVisTemplate(kind) {
+  const stu = visSelectedStudent();
+  const ta = document.getElementById('vis-content');
+  if (!ta) return;
+  const me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher().name : (appState.lastTeacherName || '담당 선생님');
+  const text = String(VIS_SMS_TEMPLATES[kind] || '').replace('{선생님}', me);
+  ta.value = ta.value ? (ta.value + '\n' + text) : text;
+  showToast('문자 예시를 채웠습니다. 고쳐서 보내세요.');
+}
+
 function renderVisitationView() {
   if (visClassChip !== 'ALL' && !getClassById(visClassChip)) visClassChip = 'ALL';
   fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치' });
   renderVisitationCare();
   renderVisitationSummary();
   populateVisitationStudentSelect();
+  try { renderVisContactStrip(); } catch (e) { /* 무시 */ }
 
   const dateInput = document.getElementById('attendance-date');
   const dateStr = (dateInput && dateInput.value) || getTodayString();
@@ -11310,7 +11683,7 @@ function exportOfficersCSV() {
 const TEACHER_ROLES = ['목사', '전도사', '부장', '총무', '서기', '회계', '찬양단', '새가족', '담임교사', '부담임', '기타'];
 const TEACHER_ROLE_SEP = ' · ';
 const TEACHER_DEFAULT_ROLE = '담임교사';
-const TEACHER_STATUSES = ['출석', '본당예배', '지각', '결석', '휴가'];
+const TEACHER_STATUSES = ['출석', '본당예배', '결석', '휴가'];
 /* 본당예배를 누른 교사의 사유 칸으로 바로 이동하기 위한 표시 */
 let teacherReasonFocusId = '';
 
@@ -11398,7 +11771,7 @@ function normalizeTeacherAttendance(map) {
     Object.keys(day).forEach(function (teacherId) {
       const rec = day[teacherId];
       if (!rec || typeof rec !== 'object') return;
-      let status = String(rec.status == null ? '' : rec.status);
+      let status = normStatus(String(rec.status == null ? '' : rec.status));
       if (TEACHER_STATUSES.indexOf(status) === -1) status = '';
       const note = String(rec.note == null ? '' : rec.note);
       if (!status && !note) return;
@@ -11538,21 +11911,20 @@ function teacherSundayRecords(dateStr) {
 }
 
 function teacherSummaryOf(teacherId) {
-  let present = 0, late = 0, absent = 0, worship = 0, vac = 0, recorded = 0;
+  let present = 0, absent = 0, worship = 0, vac = 0, recorded = 0;
   const map = appState.teacherAttendance || {};
   Object.keys(map).forEach(function (dateKey) {
     if (!isSundayDate(dateKey)) return;
     const rec = (map[dateKey] || {})[teacherId];
-    const st = rec && rec.status;
+    const st = rec && normStatus(rec.status);
     if (!st) return;
     recorded++;
     if (st === '출석') present++;
     else if (st === '본당예배') worship++;
-    else if (st === '지각') late++;
     else if (st === '결석') absent++;
     else if (st === '휴가') vac++;
   });
-  return { present: present, late: late, absent: absent, worship: worship, vac: vac, recorded: recorded };
+  return { present: present, absent: absent, worship: worship, vac: vac, recorded: recorded };
 }
 
 function countTeacherAttendanceRecords(teacherId) {
@@ -11687,7 +12059,7 @@ function teacherRoleBadgesHtml(t) {
 }
 
 function teacherRowHtml(t, idx, rec, dateStr) {
-  const st = rec && rec.status ? rec.status : '';
+  const st = rec && rec.status ? normStatus(rec.status) : '';
   const isWorship = st === '본당예배';
   const isVacation = st === '휴가';
   /* 등록된 휴가 기간에 걸린 주일인데 아직 아무 체크도 없으면 — 저장값을 덮지 않고 휴가로 보여 준다 */
@@ -11716,7 +12088,6 @@ function teacherRowHtml(t, idx, rec, dateStr) {
     '<div class="tch-cls">' + clsHtml + '</div>' +
     '<div class="tch-status"><div class="st-row">' +
       tchStBtn(t.id, st, '출석', '출석', 'present') +
-      tchStBtn(t.id, st, '지각', '지각', 'late') +
       tchStBtn(t.id, st, '결석', '결석', 'absent') +
       tchStBtn(t.id, st, '본당예배', '본당예배', 'worship') +
       tchStBtn(t.id, st, '휴가', '휴가', 'vacation' + (vacHint ? ' suggest' : '')) +
@@ -11758,12 +12129,11 @@ function renderTeachersView() {
   /* 3주 이상 연속 결석 교사 알림 */
   paintAbsenceAlert('teacher-absence-alert', absenceTeachers(dateStr), { kind: 'teacher', dateStr: dateStr });
 
-  let present = 0, worship = 0, late = 0, absent = 0, unchecked = 0, vac = 0, vacReg = 0;
+  let present = 0, worship = 0, absent = 0, unchecked = 0, vac = 0, vacReg = 0;
   filtered.forEach(function (t) {
-    const st = (day[t.id] && day[t.id].status) || '';
+    const st = normStatus((day[t.id] && day[t.id].status) || '');
     if (st === '출석') present++;
     else if (st === '본당예배') worship++;
-    else if (st === '지각') late++;
     else if (st === '결석') absent++;
     else if (st === '휴가') vac++;
     else if (teacherVacationAt(t, dateStr)) vacReg++;   /* 등록된 휴가 기간 — 결석·미체크로 세지 않는다 */
@@ -11773,10 +12143,9 @@ function renderTeachersView() {
   const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
   set('tch-sum-total', filtered.length + '명');
   set('tch-sum-note', (f.role === 'ALL' && f.classId === 'ALL' && !f.keyword) ? '등록된 선생님' : '조건에 맞는 선생님');
-  set('tch-sum-present', (present + worship + late) + '명');
-  set('tch-sum-present-sub', '출석 ' + present + ' · 지각 ' + late + ' · 본당 ' + worship);
+  set('tch-sum-present', (present + worship) + '명');
+  set('tch-sum-present-sub', '출석 ' + present + ' · 본당 ' + worship);
   set('tch-sum-worship', worship + '명');
-  set('tch-sum-late', late + '명');
   set('tch-sum-absent', absent + '명');
   set('tch-sum-vacation', (vac + vacReg) + '명');
   set('tch-sum-vacation-sub', '휴가 체크 ' + vac + ' · 등록 휴가 ' + vacReg);
@@ -12083,13 +12452,13 @@ function deleteTeacherRecord(teacherId) {
 function exportTeachersCSV() {
   const dateStr = currentTeacherSunday();
   const day = teacherSundayRecords(dateStr);
-  const rows = [['주일날짜', '교사명', '역할', '담당반', '학년', '연락처', '생년월일', '주일출석상태', '사유', '누적출석', '누적본당예배', '누적지각', '누적결석', '메모', '누적출석인정', '누적휴가', '등록휴가']];
+  const rows = [['주일날짜', '교사명', '역할', '담당반', '학년', '연락처', '생년월일', '주일출석상태', '사유', '누적출석', '누적본당예배', '누적결석', '메모', '누적출석인정', '누적휴가', '등록휴가']];
   sortedTeachers().forEach(function (t) {
     const rec = day[t.id] || {};
     const cls = teacherClassRef(t);
     const sun = teacherSummaryOf(t.id);
     rows.push([dateStr, t.name, teacherRolesLabel(t), cls ? cls.name : '미지정', cls ? cls.grade : '', t.phone || '', t.birth || '',
-      rec.status || '미체크', rec.note || '', sun.present, sun.worship, sun.late, sun.absent, t.memo || '', attendedCountOf(sun),
+      rec.status || '미체크', rec.note || '', sun.present, sun.worship, sun.absent, t.memo || '', attendedCountOf(sun),
       sun.vac, teacherVacationText(t)]);
   });
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\n'), '교사명단_출석_' + dateStr + '.csv', 'text/csv;charset=utf-8;');
@@ -12758,7 +13127,6 @@ function renderModalAttendanceSummary(studentId) {
     '<span class="t-green">출석 인정 ' + attendedCountOf(stats) + '</span>' +
     '<span class="t-green">출석 ' + stats.present + '</span>' +
     '<span style="color:var(--worship)">본당예배 ' + (stats.worship || 0) + '</span>' +
-    '<span class="t-amber">지각 ' + stats.late + '</span>' +
     '<span class="t-red">결석 ' + stats.absent + '</span>' +
     absenceBadgeHtml(studentAbsenceStreak(studentId)) +
     newFamilyBadgeHtml(stu);
@@ -12814,12 +13182,12 @@ function modalAttendanceRecords(studentId) {
 }
 
 function modalAttendanceStatusInfo(status) {
-  if (status === '출석') return { label: '출석', cls: 'hst-present', row: 'st-present' };
-  if (status === '지각') return { label: '지각', cls: 'hst-late', row: 'st-late' };
-  if (status === '본당예배') return { label: '본당예배', cls: 'hst-worship', row: 'st-worship' };
-  if (status === '결석') return { label: '결석', cls: 'hst-absent', row: 'st-absent' };
-  if (status === '휴가') return { label: '휴가', cls: 'hst-vacation', row: 'st-vacation' };
-  if (status === '온라인' || status === '온라인/사유') return { label: '온라인', cls: 'hst-online', row: 'st-excused' };
+  const st = normStatus(status);
+  if (st === '출석') return { label: '출석', cls: 'hst-present', row: 'st-present' };
+  if (st === '본당예배') return { label: '본당예배', cls: 'hst-worship', row: 'st-worship' };
+  if (st === '결석') return { label: '결석', cls: 'hst-absent', row: 'st-absent' };
+  if (st === '휴가') return { label: '휴가', cls: 'hst-vacation', row: 'st-vacation' };
+  if (st === '온라인' || st === '온라인/사유') return { label: '온라인', cls: 'hst-online', row: 'st-excused' };
   return { label: '미체크', cls: 'hst-none', row: '' };
 }
 
@@ -12839,14 +13207,13 @@ function renderModalAttendanceSection(studentId) {
 
   const dateStr = modalQuickAttendanceDate();
   const rec = ((appState.attendance || {})[dateStr] || {})[studentId] || { status: '', note: '' };
-  const cur = rec.status || '';
+  const cur = normStatus(rec.status || '');
   const qDateEl = document.getElementById('modal-quick-date');
   if (qDateEl) qDateEl.textContent = dateStr + '(' + getKoreanDayLabel(dateStr) + ')';
   const qBox = document.getElementById('modal-quick-status');
   if (qBox) {
     qBox.innerHTML = [
       ['출석', '출석', 'present'],
-      ['지각', '지각', 'late'],
       ['결석', '결석', 'absent'],
       ['본당예배', '본당예배', 'worship']
     ].map(function (it) {
@@ -13029,19 +13396,18 @@ function buildAttendanceShareText(dateStr) {
     return true;
   });
 
-  let present = 0, late = 0, worship = 0, absent = 0, unchecked = 0;
+  let present = 0, worship = 0, absent = 0, unchecked = 0;
   const absentList = [];
   pool.forEach(function (stu) {
     const rec = records[stu.id];
-    const st = (rec && rec.status) ? rec.status : '';
+    const st = normStatus((rec && rec.status) ? rec.status : '');
     if (st === '출석') present++;
-    else if (st === '지각') late++;
     else if (st === '본당예배') worship++;
     else if (st === '결석') { absent++; absentList.push(stu); }
     else unchecked++;  /* 예전 '온라인/사유' 저장값도 미체크로 보아 다시 체크하게 한다 */
   });
   const total = pool.length;
-  const attended = present + late + worship;
+  const attended = present + worship;
   const rate = total ? (attended * 100 / total).toFixed(1) : '0.0';
 
   const scopeTitle = scopeClass
@@ -13053,7 +13419,7 @@ function buildAttendanceShareText(dateStr) {
   lines.push('');
   lines.push(day + '(' + getKoreanDayLabel(day) + ') · ' + scopeTitle);
   lines.push('✅ 출석 인정 ' + attended + '/' + total + '명 (' + rate + '%)');
-  lines.push('· 출석 ' + present + ' · 지각 ' + late + ' · 본당예배 ' + worship);
+  lines.push('· 출석 ' + present + ' · 본당예배 ' + worship);
   lines.push('· 결석 ' + absent + ' · 미체크 ' + unchecked);
 
   /* 이 주일에 적힌 헌금·전도도 함께 알린다 */
@@ -13420,7 +13786,6 @@ function renderTeacherDetailBody(t) {
         '<span class="t-green">출석 인정 ' + attendedCountOf(sun) + '</span>' +
         '<span class="t-green">출석 ' + sun.present + '</span>' +
         '<span style="color:var(--worship)">본당예배 ' + sun.worship + '</span>' +
-        '<span class="t-amber">지각 ' + sun.late + '</span>' +
         '<span class="t-red">결석 ' + sun.absent + '</span>' +
         '<span style="color:var(--violet)">휴가 ' + sun.vac + '</span>' +
         absenceBadgeHtml(teacherAbsenceStreak(t.id)) +
@@ -13691,13 +14056,12 @@ function buildTeacherShareText(dateStr) {
   const records = teacherSundayRecords(day);
   const f = readTeacherFilters();
   const pool = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
-  let present = 0, late = 0, worship = 0, absent = 0, vac = 0, vacReg = 0, unchecked = 0;
+  let present = 0, worship = 0, absent = 0, vac = 0, vacReg = 0, unchecked = 0;
   const absentNames = [], vacNames = [], regNames = [], missingNames = [];
   pool.forEach(function (t) {
-    const st = (records[t.id] && records[t.id].status) || '';
+    const st = normStatus((records[t.id] && records[t.id].status) || '');
     const reg = teacherVacationAt(t, day);
     if (st === '출석') present++;
-    else if (st === '지각') late++;
     else if (st === '본당예배') worship++;
     else if (st === '결석') { absent++; absentNames.push(t.name); }
     else if (st === '휴가') { vac++; vacNames.push(t.name + (reg ? '(' + vacationRangeLabel(reg) + ')' : '')); }
@@ -13705,14 +14069,14 @@ function buildTeacherShareText(dateStr) {
     else { unchecked++; missingNames.push(t.name); }
   });
   const total = pool.length;
-  const attended = present + late + worship;
+  const attended = present + worship;
   const rate = total ? (attended * 100 / total).toFixed(1) : '0.0';
   const lines = [];
   lines.push('📌 벧엘교회 고등부 교사 주일 출석');
   lines.push('');
   lines.push(day + '(' + getKoreanDayLabel(day) + ') · 교사 ' + total + '명');
   lines.push('✅ 출석 인정 ' + attended + '/' + total + '명 (' + rate + '%)');
-  lines.push('· 출석 ' + present + ' · 지각 ' + late + ' · 본당예배 ' + worship);
+  lines.push('· 출석 ' + present + ' · 본당예배 ' + worship);
   lines.push('· 결석 ' + absent + ' · 휴가 ' + (vac + vacReg) + ' · 미체크 ' + unchecked);
   if (vacNames.length) { lines.push(''); lines.push('🏖️ 휴가(체크): ' + vacNames.join(', ')); }
   if (regNames.length) { lines.push('🏖️ 휴가(등록): ' + regNames.join(', ')); }
@@ -14003,17 +14367,16 @@ function buildSundayReportText(dateStr) {
   const day = sundayRefOf(dateStr || currentAttendanceSunday());
   const students = appState.students || [];
   const records = (appState.attendance && appState.attendance[day]) || {};
-  let present = 0, late = 0, worship = 0, absent = 0, unchecked = 0;
+  let present = 0, worship = 0, absent = 0, unchecked = 0;
   students.forEach(function (stu) {
-    const st = (records[stu.id] && records[stu.id].status) || '';
+    const st = normStatus((records[stu.id] && records[stu.id].status) || '');
     if (st === '출석') present++;
-    else if (st === '지각') late++;
     else if (st === '본당예배') worship++;
     else if (st === '결석') absent++;
     else unchecked++;   /* 예전 '온라인/사유' 저장값도 미체크로 본다 */
   });
   const total = students.length;
-  const attended = present + late + worship;
+  const attended = present + worship;
   const rate = total ? (attended * 100 / total).toFixed(1) : '0.0';
 
   const lines = [];
@@ -14021,7 +14384,7 @@ function buildSundayReportText(dateStr) {
   lines.push('');
   lines.push('■ 학생 출석');
   let head = '재적 ' + total + '명 / 출석 ' + attended + '명';
-  if (late || worship) head += ' (지각 ' + late + ' · 본당 ' + worship + ')';
+  if (worship) head += ' (본당 ' + worship + ')';
   head += ' / 결석 ' + absent + '명';
   if (unchecked) head += ' / 미체크 ' + unchecked + '명';
   lines.push(head);
@@ -14034,8 +14397,8 @@ function buildSundayReportText(dateStr) {
   if (orphans.length) {
     let op = 0;
     orphans.forEach(function (s) {
-      const st = (records[s.id] && records[s.id].status) || '';
-      if (st === '출석' || st === '지각' || st === '본당예배') op++;
+      const st = normStatus((records[s.id] && records[s.id].status) || '');
+      if (st === '출석' || st === '본당예배') op++;
     });
     classLines.push('· 반 미배정 ' + op + '/' + orphans.length);
   }
@@ -14082,11 +14445,10 @@ function buildSundayReportText(dateStr) {
   const teachers = appState.teachers || [];
   if (teachers.length) {
     const tRecs = (appState.teacherAttendance && appState.teacherAttendance[day]) || {};
-    let tPresent = 0, tLate = 0, tWorship = 0, tAbsent = 0, tVac = 0, tUnch = 0;
+    let tPresent = 0, tWorship = 0, tAbsent = 0, tVac = 0, tUnch = 0;
     teachers.forEach(function (t) {
-      const st = (tRecs[t.id] && tRecs[t.id].status) || '';
+      const st = normStatus((tRecs[t.id] && tRecs[t.id].status) || '');
       if (st === '출석') tPresent++;
-      else if (st === '지각') tLate++;
       else if (st === '본당예배') tWorship++;
       else if (st === '결석') tAbsent++;
       else if (st === '휴가') tVac++;
@@ -14094,7 +14456,6 @@ function buildSundayReportText(dateStr) {
       else tUnch++;
     });
     let line = '출석 ' + tPresent + ' / 본당 ' + tWorship + ' / 휴가 ' + tVac + ' / 결석 ' + tAbsent;
-    if (tLate) line += ' / 지각 ' + tLate;
     if (tUnch) line += ' / 미체크 ' + tUnch;
     line += ' · 총 ' + teachers.length + '명';
     lines.push('');
@@ -14239,13 +14600,12 @@ function openLastWeekModal() {
   const target = lastWeekTargetPool();
   const src = (appState.attendance && appState.attendance[srcDay]) || {};
   const dst = (appState.attendance && appState.attendance[targetDay]) || {};
-  let withRec = 0, emptyCur = 0, filledCur = 0, p = 0, l = 0, a = 0, w = 0, etc = 0;
+  let withRec = 0, emptyCur = 0, filledCur = 0, p = 0, a = 0, w = 0, etc = 0;
   target.ids.forEach(function (id) {
-    const st = (src[id] && src[id].status) || '';
+    const st = normStatus((src[id] && src[id].status) || '');
     if (st) {
       withRec++;
       if (st === '출석') p++;
-      else if (st === '지각') l++;
       else if (st === '결석') a++;
       else if (st === '본당예배') w++;
       else etc++;
@@ -14261,7 +14621,6 @@ function openLastWeekModal() {
   if (body) {
     const sub = [];
     if (p) sub.push('출석 ' + p);
-    if (l) sub.push('지각 ' + l);
     if (w) sub.push('본당 ' + w);
     if (a) sub.push('결석 ' + a);
     if (etc) sub.push('기타 ' + etc);
@@ -14289,7 +14648,7 @@ function applyLastWeekAttendance(mode) {
   const dst = appState.attendance[plan.targetDay];
   let changed = 0, kept = 0;
   plan.ids.forEach(function (id) {
-    const st = (src[id] && src[id].status) || '';
+    const st = normStatus((src[id] && src[id].status) || '');
     if (!st) return;                                  /* 지난주에 기록이 없는 학생은 건드리지 않는다 */
     const prev = dst[id] || { status: '', note: '' };
     if (mode === 'fill' && prev.status) { kept++; return; }
@@ -14614,7 +14973,7 @@ function offeringExistsOn(date, type, name, stu) {
 
 /* 💰 헌금 명단 ↔ 주일 출석의 💰 헌금 칸
    흥국 님 지시: 헌금 탭에서 명단에 올리면 그 주일 출석의 ‘💰 헌금’만 함께 체크하고,
-   출석 상태(출석·지각·결석·본당예배)와 사유 메모는 절대 건드리지 않는다. */
+   출석 상태(출석·결석·본당예배)와 사유 메모는 절대 건드리지 않는다. */
 function setAttendanceOfferingFlag(dateStr, studentId, on) {
   if (!dateStr || !studentId) return false;
   if (!appState.attendance || typeof appState.attendance !== 'object') appState.attendance = {};
@@ -15401,7 +15760,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 21:20';
+const APP_BUILD = '2026-12-17 03:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -16934,7 +17293,8 @@ function copyBirthdayGreet() {
 }
 
 /* ------------------------------ 📊 출석 통계 ------------------------------ */
-const STATS_OK_STATUS = ['출석', '지각', '본당예배'];
+/* 출석으로 인정하는 상태 — [지각]은 없어졌고 예전 값은 normStatus 가 '출석'으로 읽는다 */
+const STATS_OK_STATUS = ['출석', '본당예배'];
 /* 🎖️ 정근 기준 — 흥국 님 : "12월말 정근은 3번 결석까지" */
 const STATS_REGULAR_ABSENCE_MAX = 3;
 let statsRange = 'year';
@@ -17031,7 +17391,7 @@ function statsRecordedSundays(from, to) {
     const day = att[d] || {};
     const has = Object.keys(day).some(function (id) {
       const rec = day[id] || {};
-      return STATS_OK_STATUS.indexOf(rec.status) !== -1 || rec.status === '결석';
+      return isPresentStatus(rec.status) || normStatus(rec.status) === '결석';
     });
     if (has) out.push(d);
   });
@@ -17040,7 +17400,7 @@ function statsRecordedSundays(from, to) {
 function statsPersonStatus(dateStr, studentId) {
   const day = (appState.attendance || {})[dateStr] || {};
   const rec = day[studentId] || {};
-  return String(rec.status || '');
+  return String(normStatus(rec.status) || '');
 }
 function statsRows() {
   const period = statsPeriod();
@@ -17052,13 +17412,13 @@ function statsRows() {
     let attended = 0, absent = 0, unchecked = 0;
     sundays.forEach(function (d) {
       const st = statsPersonStatus(d, s.id);
-      if (STATS_OK_STATUS.indexOf(st) !== -1) attended++;
+      if (isPresentStatus(st)) attended++;
       else if (st === '결석') absent++;
       else unchecked++;
     });
     let streak = 0;
     for (let i = sundays.length - 1; i >= 0; i--) {
-      if (STATS_OK_STATUS.indexOf(statsPersonStatus(sundays[i], s.id)) === -1) break;
+      if (!isPresentStatus(statsPersonStatus(sundays[i], s.id))) break;
       streak++;
     }
     const total = sundays.length;
@@ -18045,6 +18405,7 @@ function startLedgerEntry(kind) {
 function renderLedgerView() {
   const sumBox = document.getElementById('ledger-summary');
   if (!sumBox) return;
+  try { syncLedgerFormCollapse(); } catch (e) { /* 무시 */ }
   populateLedgerSelects();
   /* 이 해 예산계획서에 적은 항목 이름을 [분류] 목록에 함께 보이게 한다 */
   renderLedgerCatOptions();
@@ -18087,8 +18448,7 @@ function renderLedgerView() {
 }
 /* 회계 탭 위쪽의 총예산·이월 칸과 요약 카드만 다시 칠한다.
    예산 배분 창에서 총예산을 고칠 때 창을 다시 그리지 않고 이 부분만 갱신하려고 나눠 두었다. */
-function renderLedgerSummaryBox() {
-  const sumBox = document.getElementById('ledger-summary');
+function renderLedgerSummaryBox() {  const sumBox = document.getElementById('ledger-summary');
   const st = ledgerStats();
   const bud = budgetStats(ledgerSelectedYear());
   if (!sumBox) return st;
@@ -18237,6 +18597,7 @@ function saveLedgerForm(e) {
 function editLedgerRecord(id) {
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
+  try { setLedgerFormOpen(true); } catch (e) { /* 무시 */ }
   const set = function (elId, value) { const el = document.getElementById(elId); if (el) el.value = value; };
   set('edit-ledger-id', rec.id);
   set('ledger-date', rec.date);
@@ -19519,7 +19880,7 @@ function monthlyReportData() {
     let present = 0, absent = 0;
     (appState.students || []).forEach(function (s) {
       const st = String((day[s.id] || {}).status || '');
-      if (STATS_OK_STATUS.indexOf(st) !== -1) present++;
+      if (isPresentStatus(st)) present++;
       else if (st === '결석') absent++;
     });
     return { date: d, present: present, absent: absent };
@@ -20453,22 +20814,28 @@ function applyQuickProfilePaste() {
 }
 
 /* ==========================================================================
-   📱 간편 모드 — 초보 교사에게는 꼭 필요한 네 가지만 크게
+   🛠️ 관리모드 — 기본은 일반 교사용(핵심 5탭) · 켜면 총무·부장용 전체 메뉴
+   필요한 선생님은 누구든 머리말의 [🛠️ 관리모드]만 누르면 켜고 끌 수 있다(비밀번호 없음).
    ========================================================================== */
-const SIMPLE_MODE_KEY = 'bethel_simple_mode';
-const SIMPLE_TABS = ['attendance', 'visitation', 'students', 'events'];
-const SIMPLE_TAB_LABELS = { attendance: '✅ 주일 출석', visitation: '🙏 심방', students: '👤 신상', events: '📅 행사·주보' };
-const FULL_ONLY_TABS = ['bulletins', 'officers', 'teachers', 'meetings', 'announcements', 'offerings',
+const ADMIN_MODE_KEY = 'bethel_admin_mode';      /* '1' = 관리모드 켜짐 */
+const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
+const SIMPLE_TABS = ['attendance', 'visitation', 'students', 'events', 'bulletins'];
+const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', visitation: '🙏 심방', students: '👤 신상',
+  events: '📅 행사', bulletins: '📰 주보' };
+const FULL_ONLY_TABS = ['officers', 'teachers', 'meetings', 'announcements', 'offerings',
   'ledger', 'duty', 'report', 'export'];
 
-function readSimpleMode() {
+function readAdminMode() {
   try {
-    const v = localStorage.getItem(SIMPLE_MODE_KEY);
+    const v = localStorage.getItem(ADMIN_MODE_KEY);
     if (v === '1') return true;
     if (v === '0') return false;
-    return null;
-  } catch (e) { return null; }
+    const old = localStorage.getItem(SIMPLE_MODE_KEY);   /* 예전 [⚙️ 전체 메뉴] 기기 */
+    if (old === '0') return true;
+    return false;                                        /* 새 기기는 일반 교사용으로 시작 */
+  } catch (e) { return false; }
 }
+function adminModeOn() { return !!(document.body && document.body.classList.contains('admin-mode')); }
 
 function applySimpleTabLabels(on) {
   Object.keys(SIMPLE_TAB_LABELS).forEach(function (k) {
@@ -20483,37 +20850,49 @@ function applySimpleTabLabels(on) {
   });
 }
 
-function applySimpleMode(on) {
-  const simple = !!on;
-  if (document.body) document.body.classList.toggle('simple-mode', simple);
+/* 관리모드 켜짐/꺼짐을 화면에 반영한다 */
+function applyAdminMode(on) {
+  const admin = !!on;
+  if (document.body) {
+    document.body.classList.toggle('admin-mode', admin);
+    document.body.classList.toggle('simple-mode', !admin);
+  }
   const btn = document.getElementById('btn-simple-mode');
   if (btn) {
-    btn.textContent = simple ? '⚙️ 전체 메뉴' : '📱 간편 모드';
-    btn.setAttribute('aria-pressed', simple ? 'true' : 'false');
-    btn.title = simple ? '전체 메뉴(모든 기능)로 보기' : '꼭 필요한 네 가지만 남긴 간편 화면으로 보기';
+    btn.textContent = admin ? '✓ 관리모드' : '🛠️ 관리모드';
+    btn.setAttribute('aria-pressed', admin ? 'true' : 'false');
+    btn.classList.toggle('on', admin);
+    btn.title = admin ? '관리모드를 끄면 일반 교사용 화면(주일 출석·심방·신상·행사·주보)으로 돌아갑니다'
+      : '총무·부장용 관리모드 — 헌금·회계·교사 관리·일괄 처리 도구가 열립니다';
   }
-  applySimpleTabLabels(simple);
+  applySimpleTabLabels(!admin);
   const hint = document.getElementById('simple-hint');
-  if (hint) hint.classList.toggle('hidden', simple || readSimpleMode() !== null);
+  if (hint) hint.classList.add('hidden');
   const sc = document.getElementById('ev-bulletin-shortcut');
-  if (sc) sc.classList.toggle('hidden', !simple);
+  if (sc) sc.classList.add('hidden');
   const back = document.getElementById('bul-back-events');
-  if (back) back.classList.toggle('hidden', !simple);
-  if (simple && FULL_ONLY_TABS.indexOf(currentTab) !== -1) switchTab('attendance');
-  /* 출석 단추 글씨(✅ 출석 …)를 바로 바꿔 보이게 다시 그린다 */
+  if (back) back.classList.add('hidden');
+  if (!admin && FULL_ONLY_TABS.indexOf(currentTab) !== -1) switchTab('attendance');
+  if (!admin && SIMPLE_TABS.indexOf(currentTab) === -1) switchTab('attendance');
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
+  try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
 }
 
-function setSimpleMode(on) {
-  try { localStorage.setItem(SIMPLE_MODE_KEY, on ? '1' : '0'); } catch (e) { /* 무시 */ }
-  applySimpleMode(on);
+/* 옛 이름 — [간편 모드]를 쓰던 곳이 있어도 그대로 동작하게 */
+function applySimpleMode(on) { applyAdminMode(!on); }
+function setAdminMode(on) {
+  try {
+    localStorage.setItem(ADMIN_MODE_KEY, on ? '1' : '0');
+    localStorage.removeItem(SIMPLE_MODE_KEY);
+  } catch (e) { /* 무시 */ }
+  applyAdminMode(on);
   showToast(on
-    ? '간편 화면으로 바꿨습니다. 주일 출석 · 심방 · 신상 · 행사·주보 네 가지만 보입니다. 오른쪽 위 [⚙️ 전체 메뉴]로 언제든 돌아옵니다.'
-    : '전체 메뉴로 바꿨습니다. 모든 탭과 기능이 보입니다.');
+    ? '🛠️ 관리모드를 켰습니다. 헌금·회계·교사 관리와 일괄 처리 도구가 모두 열립니다.'
+    : '관리모드를 껐습니다. 주일 출석 · 심방 · 개인신상 · 행사 · 주보만 보입니다.');
 }
-
-function toggleSimpleMode() { setSimpleMode(!(document.body && document.body.classList.contains('simple-mode'))); }
-function dismissSimpleHint() { setSimpleMode(false); }
+function setSimpleMode(on) { setAdminMode(!on); }
+function toggleSimpleMode() { setAdminMode(!adminModeOn()); }
+function dismissSimpleHint() { setAdminMode(true); }
 
 function toggleAttMore() {
   const box = document.getElementById('att-bulk-more');
@@ -20521,9 +20900,370 @@ function toggleAttMore() {
   if (!box) return;
   const open = box.classList.toggle('open');
   if (btn) {
-    btn.textContent = open ? '접기 ▴' : '더보기 ▾';
+    btn.textContent = open ? '접기 ▴' : '⋯ 더보기';
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+}
+
+/* 기본 화면의 한 줄 요약 ↔ 자세한 카드 */
+let attStatsExpanded = false;
+function toggleAttendanceStats() {
+  attStatsExpanded = !attStatsExpanded;
+  document.body.classList.toggle('stats-open', attStatsExpanded);
+  const line = document.getElementById('att-stat-line');
+  if (line) {
+    const more = line.querySelector('.sl-more');
+    if (more) more.textContent = attStatsExpanded ? '접기 ▴' : '자세히 ▾';
+  }
+}
+
+/* 관리모드에서만 보이는 요소들 */
+function syncAdminOnlyUI() {
+  const on = adminModeOn();
+  Array.prototype.forEach.call(document.querySelectorAll('.admin-only'), function (el) {
+    el.classList.toggle('hidden', !on);
+  });
+  const yearBtn = document.getElementById('ev-year-plan-btn');
+  if (yearBtn) yearBtn.classList.toggle('hidden', !on);
+}
+
+/* 회계 — 평소에는 [＋ 입출금 입력]만 두고, 누를 때만 입력칸을 연다 */
+let ledgerFormOpen = false;
+function setLedgerFormOpen(on) {
+  ledgerFormOpen = !!on;
+  const card = document.getElementById('ledger-form-card');
+  const btn = document.getElementById('ledger-form-open');
+  if (card) card.classList.toggle('ledger-collapsed', !ledgerFormOpen);
+  if (btn) btn.classList.toggle('hidden', ledgerFormOpen);
+}
+function openLedgerForm() {
+  setLedgerFormOpen(true);
+  const card = document.getElementById('ledger-form-card');
+  if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 무시 */ } }
+  const first = document.getElementById('ledger-title');
+  if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+}
+function closeLedgerForm() { setLedgerFormOpen(false); }
+function syncLedgerFormCollapse() { setLedgerFormOpen(ledgerFormOpen); }
+
+/* ==========================================================================
+   ➕ 심방 한 줄 빠른 기록 — 출석·심방 어느 화면에서든 바로
+   ========================================================================== */
+let quickVisType = '전화심방';
+
+function openQuickVis(studentId) {
+  const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
+  if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  const idEl = document.getElementById('qv-student-id');
+  if (idEl) idEl.value = stu.id;
+  const title = document.getElementById('qv-title');
+  if (title) title.textContent = '➕ ' + stu.name + ' 심방 기록';
+  quickVisType = '전화심방';
+  setQuickVisType('전화심방', true);
+  const c = document.getElementById('qv-content');
+  if (c) c.value = '';
+  const p = document.getElementById('qv-prayer');
+  if (p) p.value = '';
+  const f = document.getElementById('qv-followup');
+  if (f) f.checked = false;
+  renderQuickVisContact(stu);
+  openModal('quick-vis-modal');
+}
+function closeQuickVis() { closeModal('quick-vis-modal'); }
+
+function renderQuickVisContact(stu) {
+  const box = document.getElementById('qv-contact');
+  if (!box) return;
+  const digits = visPhoneDigits(stu);
+  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(stu.name) + '</b>' +
+    (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
+    (digits ? '<div class="vqc-acts">' +
+      '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
+      '<a class="btn btn-outline" href="sms:' + escapeHtml(digits) + '">💬 문자 보내기</a></div>' : '');
+}
+
+function setQuickVisType(type, silent) {
+  quickVisType = type;
+  Array.prototype.forEach.call(document.querySelectorAll('.qv-type'), function (b) {
+    b.classList.toggle('on', b.getAttribute('data-type') === type);
+  });
+  if (!silent && quickVisType === '카톡/문자') {
+    const c = document.getElementById('qv-content');
+    if (c && !c.value) {
+      const ta = document.getElementById('vis-content');
+      const me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher().name : (appState.lastTeacherName || '담당 선생님');
+      c.value = String(VIS_SMS_TEMPLATES['안부'] || '').replace('{선생님}', me);
+      if (ta) ta.value = c.value;
+    }
+  }
+}
+
+function saveQuickVis() {
+  const id = (document.getElementById('qv-student-id') || {}).value || '';
+  const stu = (appState.students || []).find(function (s) { return s.id === id; });
+  const content = ((document.getElementById('qv-content') || {}).value || '').trim();
+  if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  if (!content) { showToast('한 줄 메모를 적어 주세요.', 'warning'); return; }
+  const prayer = ((document.getElementById('qv-prayer') || {}).value || '').trim();
+  const followup = !!(document.getElementById('qv-followup') || {}).checked;
+  const me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher().name : (appState.lastTeacherName || '');
+  const cls = getClassInfo(stu.grade, stu.team);
+  const teacher = (typeof myTeacher === 'function' && myTeacher() && myTeacher().name) || cls.teacher || me || '담당 선생님';
+  const dateInput = document.getElementById('attendance-date');
+  const date = (dateInput && dateInput.value) || getTodayString();
+  if (!Array.isArray(appState.visitations)) appState.visitations = [];
+  appState.visitations.push({
+    id: 'vis_' + Date.now(), studentId: stu.id, date: date, type: quickVisType,
+    teacher: teacher, content: content, prayer: prayer, followup: followup, createdAt: Date.now()
+  });
+  appState.lastTeacherName = teacher;
+  saveState();
+  closeQuickVis();
+  renderAttendanceView();
+  if (currentTab === 'visitation') renderVisitationView();
+  showToast(stu.name + ' 학생 심방을 기록했습니다. (' + quickVisType + ')');
+}
+
+/* ==========================================================================
+   🧰 총무·부장 일괄 처리 — 한 창에서 반 배정·교사 반 지정·연간 행사·보고
+   ========================================================================== */
+function openBulkHub() { openModal('bulk-hub-modal'); }
+function closeBulkHub() { closeModal('bulk-hub-modal'); }
+function bulkHubGo(action) {
+  closeBulkHub();
+  setTimeout(function () {
+    if (action === 'class') openBulkClassModal();
+    else if (action === 'teacher') openBulkTeacherClassModal();
+    else if (action === 'lastweek') openLastWeekModal();
+    else if (action === 'report') openSundayReport();
+    else if (action === 'offering') { switchTab('offerings'); openBulkOfferModal(); }
+    else if (action === 'year') openYearPlanModal();
+    else if (action === 'present') markAllFilteredPresent();
+    else if (action === 'teachers-present') { switchTab('teachers'); }
+    else if (action === 'newstudent') openNewStudentModal();
+  }, 80);
+}
+
+/* ----- 학생 반 일괄 배정·이동 ----- */
+function openBulkClassModal() {
+  const sel = document.getElementById('bulk-class-target');
+  if (sel) {
+    sel.innerHTML = (appState.classes || []).map(function (c) {
+      return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayLabel(c.grade, classShortLabel(c))) + '</option>';
+    }).join('');
+  }
+  const kw = document.getElementById('bulk-class-search');
+  if (kw) kw.value = '';
+  renderBulkClassList();
+  openModal('bulk-class-modal');
+}
+function closeBulkClassModal() { closeModal('bulk-class-modal'); }
+
+function bulkClassPool() {
+  const scopeEl = document.getElementById('bulk-class-scope');
+  const scope = scopeEl ? scopeEl.value : 'UNASSIGNED';
+  const kwEl = document.getElementById('bulk-class-search');
+  const kw = kwEl ? String(kwEl.value || '').trim().toLowerCase() : '';
+  return (appState.students || []).filter(function (s) {
+    if (scope === 'UNASSIGNED' && classIdOf(s)) return false;
+    if (scope === 'NEWFAMILY' && !isNewFamilyStudent(s)) return false;
+    if (kw && String(s.name).toLowerCase().indexOf(kw) === -1) return false;
+    return true;
+  });
+}
+
+function renderBulkClassList() {
+  const box = document.getElementById('bulk-class-list');
+  if (!box) return;
+  const pool = bulkClassPool();
+  const cnt = document.getElementById('bulk-class-count');
+  if (cnt) cnt.textContent = pool.length + '명';
+  if (!pool.length) {
+    box.innerHTML = '<p class="bulk-empty">조건에 맞는 학생이 없습니다. ' +
+      '카톡 신상카드로 새로 들어온 친구는 위에서 [반 미지정]을 고르면 여기에 보입니다.</p>';
+    return;
+  }
+  box.innerHTML = pool.map(function (s) {
+    const cls = getClassInfo(s.grade, s.team);
+    const cur = classIdOf(s) ? classDisplayLabel(cls.grade, classShortLabel(cls)) : '반 미지정';
+    return '<label class="bulk-row">' +
+      '<input type="checkbox" class="check bulk-class-check" value="' + escapeHtml(s.id) + '" />' +
+      '<span class="bulk-name">' + escapeHtml(s.name) + '</span>' +
+      '<span class="bulk-sub">' + escapeHtml(String(s.grade || '')) + ' · ' + escapeHtml(cur) + '</span>' +
+    '</label>';
+  }).join('');
+}
+
+function toggleAllBulkClass(on) {
+  Array.prototype.forEach.call(document.querySelectorAll('.bulk-class-check'), function (el) { el.checked = !!on; });
+}
+
+function applyBulkClassAssign() {
+  const target = getClassById((document.getElementById('bulk-class-target') || {}).value || '');
+  if (!target) { showToast('옮길 반을 골라 주세요.', 'error'); return; }
+  const ids = [].slice.call(document.querySelectorAll('.bulk-class-check'))
+    .filter(function (el) { return el.checked; }).map(function (el) { return el.value; });
+  if (!ids.length) { showToast('옮길 학생을 먼저 골라 주세요.', 'warning'); return; }
+  let moved = 0;
+  ids.forEach(function (id) {
+    const s = (appState.students || []).find(function (x) { return x.id === id; });
+    if (!s) return;
+    s.grade = target.grade;
+    s.team = target.code;
+    moved++;
+  });
+  saveState();
+  renderBulkClassList();
+  renderAttendanceView();
+  renderStudentsView();
+  showToast(moved + '명을 ' + classDisplayLabel(target.grade, classShortLabel(target)) + '으로 옮겼습니다.');
+}
+
+/* ----- 교사 담당 반 일괄 지정 ----- */
+function openBulkTeacherClassModal() {
+  renderBulkTeacherClassList();
+  openModal('bulk-tch-class-modal');
+}
+function closeBulkTeacherClassModal() { closeModal('bulk-tch-class-modal'); }
+
+function renderBulkTeacherClassList() {
+  const box = document.getElementById('bulk-tch-class-list');
+  if (!box) return;
+  const list = sortedTeachers();
+  if (!list.length) {
+    box.innerHTML = '<p class="bulk-empty">아직 등록된 선생님이 없습니다. [교사 관리]에서 먼저 등록해 주세요.</p>';
+    return;
+  }
+  const opts = function (sel) {
+    return '<option value="">반 미지정</option>' + (appState.classes || []).map(function (c) {
+      return '<option value="' + escapeHtml(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' +
+        escapeHtml(classDisplayLabel(c.grade, classShortLabel(c))) + '</option>';
+    }).join('');
+  };
+  box.innerHTML = list.map(function (t) {
+    return '<div class="bulk-row tch">' +
+      '<span class="bulk-name">' + escapeHtml(t.name) + '</span>' +
+      '<span class="bulk-sub">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
+      '<select class="select select-slim bulk-tch-class" data-tid="' + escapeHtml(t.id) + '" aria-label="' +
+        escapeHtml(t.name) + ' 담당 반">' + opts(t.classId || '') + '</select>' +
+    '</div>';
+  }).join('');
+}
+
+function saveBulkTeacherClass() {
+  let n = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.bulk-tch-class'), function (sel) {
+    const t = getTeacherById(sel.getAttribute('data-tid'));
+    if (!t) return;
+    const v = sel.value || '';
+    if ((t.classId || '') !== v) { t.classId = v; n++; }
+  });
+  saveState();
+  renderTeachersView();
+  refreshMyClassUI();
+  showToast(n ? n + '명 선생님의 담당 반을 저장했습니다.' : '바뀐 담당 반이 없습니다.');
+}
+
+/* ----- 📅 1년 행사 계획 — 여러 건을 한 화면에서 입력·수정·삭제 ----- */
+let yearPlanYear = '';
+let yearPlanSeq = 0;
+
+function yearPlanYears() {
+  const years = {};
+  (appState.events || []).forEach(function (e) {
+    const y = String(e.date || '').slice(0, 4);
+    if (/^\d{4}$/.test(y)) years[y] = 1;
+  });
+  const now = new Date().getFullYear();
+  [now, now + 1, now + 2].forEach(function (y) { years[String(y)] = 1; });
+  return Object.keys(years).sort();
+}
+
+function openYearPlanModal() {
+  if (!yearPlanYear) yearPlanYear = String(statsSelectedYear() || new Date().getFullYear());
+  const sel = document.getElementById('year-plan-year');
+  if (sel) {
+    sel.innerHTML = yearPlanYears().map(function (y) {
+      return '<option value="' + y + '"' + (y === yearPlanYear ? ' selected' : '') + '>' + y + '년</option>';
+    }).join('');
+  }
+  renderYearPlan();
+  openModal('year-plan-modal');
+}
+function closeYearPlanModal() { closeModal('year-plan-modal'); }
+
+function yearPlanRowHtml(ev) {
+  yearPlanSeq += 1;
+  const e = ev || {};
+  return '<div class="yp-row" data-eid="' + escapeHtml(e.id || '') + '">' +
+    '<input type="date" class="input input-sm yp-date" value="' + escapeHtml(e.date || '') + '" aria-label="날짜" />' +
+    '<input type="text" class="input input-sm yp-title" value="' + escapeHtml(e.title || '') + '" placeholder="행사명" aria-label="행사명" />' +
+    '<input type="text" class="input input-sm yp-time" value="' + escapeHtml(e.time || '') + '" placeholder="시간" aria-label="시간" />' +
+    '<input type="text" class="input input-sm yp-place" value="' + escapeHtml(e.location || '') + '" placeholder="장소·대상" aria-label="장소·대상" />' +
+    '<button type="button" class="btn btn-sm btn-soft-red yp-del" onclick="yearPlanRemoveRow(this)" aria-label="이 줄 지우기">✕</button>' +
+  '</div>';
+}
+
+function renderYearPlan() {
+  const box = document.getElementById('year-plan-body');
+  if (!box) return;
+  const list = (appState.events || []).filter(function (e) { return String(e.date || '').slice(0, 4) === yearPlanYear; })
+    .slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || '')); });
+  const cnt = document.getElementById('year-plan-count');
+  if (cnt) cnt.textContent = list.length + '건';
+  box.innerHTML = '<div class="yp-head"><span>날짜</span><span>행사명</span><span>시간</span><span>장소·대상</span><span></span></div>' +
+    (list.length ? list.map(yearPlanRowHtml).join('') : '<p class="bulk-empty">' + yearPlanYear + '년에 등록된 행사가 없습니다. [+ 줄 추가]로 한 해 계획을 한 번에 적어 보세요.</p>');
+}
+
+function yearPlanAddRow() {
+  const box = document.getElementById('year-plan-body');
+  if (!box) return;
+  const empty = box.querySelector('.bulk-empty');
+  if (empty) { box.querySelector('.yp-head').outerHTML = ''; empty.remove(); }
+  box.insertAdjacentHTML('beforeend', yearPlanRowHtml({}));
+}
+
+function yearPlanRemoveRow(btn) {
+  const row = btn && btn.closest ? btn.closest('.yp-row') : null;
+  if (row) row.remove();
+}
+
+function saveYearPlan() {
+  const rows = [].slice.call(document.querySelectorAll('#year-plan-body .yp-row'));
+  const keepIds = {};
+  let added = 0, updated = 0;
+  const prevEvents = (appState.events || []).slice();
+  rows.forEach(function (row) {
+    const date = (row.querySelector('.yp-date') || {}).value || '';
+    const title = ((row.querySelector('.yp-title') || {}).value || '').trim();
+    if (!date || !title) return;
+    const time = ((row.querySelector('.yp-time') || {}).value || '').trim();
+    const place = ((row.querySelector('.yp-place') || {}).value || '').trim();
+    const eid = row.getAttribute('data-eid') || '';
+    let ev = eid ? prevEvents.find(function (x) { return String(x.id) === String(eid); }) : null;
+    if (ev) {
+      ev.date = date; ev.title = title; ev.time = time; ev.location = place;
+      keepIds[ev.id] = 1; updated++;
+    } else {
+      const newEv = { id: 'evt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        date: date, title: title, time: time, location: place, category: '기타', done: false, desc: '' };
+      appState.events.push(newEv);
+      keepIds[newEv.id] = 1; added++;
+    }
+  });
+  /* 이 해에 있던 행사 중 화면에서 지운 줄은 함께 지운다 */
+  let removed = 0;
+  appState.events = (appState.events || []).filter(function (e) {
+    if (String(e.date || '').slice(0, 4) !== yearPlanYear) return true;
+    if (keepIds[e.id]) return true;
+    removed++;
+    return false;
+  });
+  saveState();
+  renderYearPlan();
+  renderEventsView();
+  updateGlobalBadges();
+  showToast('1년 행사 계획을 저장했습니다. (새로 ' + added + ' · 고침 ' + updated + ' · 지움 ' + removed + ')');
 }
 
 /* ------------------------------ 시작 ------------------------------ */
@@ -20581,7 +21321,7 @@ function startApp() {
   renderSecurityPanel();
   renderUndoUI();
   renderWeeklyAlertBanner();
-  applySimpleMode(readSimpleMode() === true);
+  applyAdminMode(readAdminMode());
   initMeetingNoteEditor();
   /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
