@@ -337,9 +337,10 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       <div class="step"><span class="n">1</span>이름</div>
       <input type="text" id="f-name" name="name" inputmode="text" maxlength="20" placeholder="예: 김하늘" aria-label="이름" />
 
-      <label class="fld" for="f-class">학년 · 반</label>
-      <select id="f-class" name="cls" aria-label="학년과 반">
+      <label class="fld" for="f-class">학년 · 반 <span style="font-weight:700;color:var(--muted)">(선생님은 👩‍🏫 교사)</span></label>
+      <select id="f-class" name="cls" aria-label="학년과 반 (선생님은 교사)">
         <option value="">— 골라 주세요 —</option>
+        <option value="교사">👩‍🏫 교사</option>
         <option value="1학년 1반">1학년 1반</option>
         <option value="1학년 2반">1학년 2반</option>
         <option value="1학년 3반">1학년 3반</option>
@@ -580,7 +581,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     state.note = note;
 
     if (!name) { $('f-name').classList.add('err'); warn('이름을 적어 주세요.'); try { $('f-name').focus(); } catch (e) {} return; }
-    if (!cls) { $('f-class').classList.add('err'); warn('학년·반을 골라 주세요.'); return; }
+    if (!cls) { $('f-class').classList.add('err'); warn('학년·반을 골라 주세요. (선생님은 👩‍🏫 교사)'); return; }
     if (cls === '기타') { $('f-class-etc').classList.add('err'); warn('어느 반인지 적어 주세요.'); return; }
     if (!state.status) { warn('참석 여부를 눌러 주세요. (참석 · 불참 · 미정)'); return; }
     warn('');

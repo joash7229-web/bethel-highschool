@@ -42,6 +42,8 @@ function buildSeedState(deletedEvents) {
     ledger: normalizeLedger(src.ledger),
     duty: normalizeDuty(src.duty),
     budgets: normalizeBudgets(src.budgets),
+    budgetPlans: normalizeBudgetPlans(src.budgetPlans),
+    carryovers: normalizeCarryovers(src.carryovers),
     reportNotes: normalizeReportNotes(src.reportNotes),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
@@ -67,6 +69,8 @@ function buildFactoryState(deletedEvents) {
     ledger: [],
     duty: [],
     budgets: {},
+    budgetPlans: {},
+    carryovers: {},
     reportNotes: {},
     deletedEvents: deletedEvents,
     lastTeacherName: '',
@@ -100,6 +104,12 @@ function mergeSeedInto(state, seed) {
     state.budgets = normalizeBudgets(cloneJson(seed.budgets));
   }
   if (has(seed.duty)) state.duty = normalizeDuty(cloneJson(seed.duty));
+  if (seed.budgetPlans && typeof seed.budgetPlans === 'object' && !has(Object.keys(state.budgetPlans || {}))) {
+    state.budgetPlans = normalizeBudgetPlans(cloneJson(seed.budgetPlans));
+  }
+  if (seed.carryovers && typeof seed.carryovers === 'object' && !has(Object.keys(state.carryovers || {}))) {
+    state.carryovers = normalizeCarryovers(cloneJson(seed.carryovers));
+  }
   if (seed.reportNotes && !has(Object.keys(state.reportNotes || {}))) {
     state.reportNotes = normalizeReportNotes(cloneJson(seed.reportNotes));
   }

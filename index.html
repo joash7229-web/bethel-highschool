@@ -1757,7 +1757,19 @@ body.large-font .undo-latest .t,body.large-font .undo-row .lbl{font-size:14px}
 .ledger-cell small{font-size:10px;font-weight:700;color:var(--faint)}
 .ledger-cell.in b{color:var(--green)}
 .ledger-cell.out b{color:var(--red)}
+/* 요약 카드 중 [청구 누계]·[실제 지출]은 눌러서 바로 적을 수 있다 */
+.ledger-cell.pickable{display:block;width:100%;text-align:left;font-family:inherit;cursor:pointer;background:var(--surface-2);border:1px solid var(--line-2);border-style:dashed;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,border-color .12s ease}
+.ledger-cell.pickable:active{transform:scale(.985)}
+.ledger-cell.pickable .pick-hint{display:block;margin-top:3px;font-size:10px;font-weight:800;color:var(--brass);letter-spacing:-.2px}
+body.large-font .ledger-cell.pickable .pick-hint{font-size:11.5px}
+#ledger-form.ledger-form-flash{box-shadow:0 0 0 3px rgba(163,120,46,.28);border-radius:12px;transition:box-shadow .2s ease}
 .ledger-cell.net b{color:var(--brass)}
+/* 휴대폰에서는 2열로 — '13,000,000원' 같은 금액이 두 줄로 끊기지 않게 */
+@media (max-width:560px){
+  .ledger-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ledger-cell b{white-space:nowrap;font-size:clamp(14px,3.8vw,17px)}
+  body.large-font .ledger-cell b{white-space:nowrap;font-size:clamp(15px,4.1vw,18px)}
+}
 .ledger-cell.balance{background:var(--brass-bg);border-color:rgba(185,138,53,.34)}
 .ledger-cell.balance b{color:var(--brass)}
 .ledger-list{display:flex;flex-direction:column}
@@ -1926,6 +1938,8 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
 .bs-input{flex:1 1 130px;min-width:0;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
 .bs-unit{font-size:12.5px;font-weight:800;color:var(--muted);flex:0 0 auto}
 .bs-note{margin:6px 0 0;font-size:11px;font-weight:600;color:var(--muted);line-height:1.55;word-break:keep-all}
+.bs-main.bs-carry{border-left:1px dashed rgba(44,115,85,.35);padding-left:11px}
+@media (max-width:560px){.bs-main.bs-carry{border-left:0;border-top:1px dashed rgba(44,115,85,.35);padding-left:0;padding-top:9px}}
 .ledger-cell.budget b{color:var(--green)}
 .ledger-cell.over b{color:var(--red)}
 .ledger-cell.rate b{color:var(--violet)}
@@ -1970,6 +1984,20 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
 .rsvp-stat.absent b{color:var(--red)}
 .rsvp-stat.undecided b{color:var(--amber)}
 .rsvp-stat.none b{color:var(--sky)}
+.rsvp-split{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.rsvp-split span{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);white-space:nowrap}
+.rsvp-split span b{color:var(--strong)}
+.rsvp-split .t{color:var(--sky);border-color:rgba(42,100,130,.4);background:var(--t-sky)}
+/* 행사 탭 맨 위 [📲 참석 확인] 바로가기 */
+.ev-rsvp-shortcut{border:1px solid rgba(42,100,130,.32);background:rgba(42,100,130,.06);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.ev-rsvp-shortcut .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--sky);letter-spacing:-.2px}
+.ev-rsvp-shortcut .hd small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.ev-rsvp-shortcut .chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.ev-rsvp-chip{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;max-width:100%;-webkit-tap-highlight-color:transparent}
+.ev-rsvp-chip .d{color:var(--brass);font-variant-numeric:tabular-nums}
+.ev-rsvp-chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.ev-rsvp-chip .n{color:var(--green);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.ev-rsvp-chip{flex:1 1 100%;justify-content:flex-start}.ev-rsvp-chip .t{max-width:none;flex:1 1 auto}}
 .rsvp-link-box{border:1px dashed var(--line-2);border-radius:11px;background:var(--surface-2);padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .rsvp-link-box .lb{font-size:10.5px;font-weight:800;color:var(--brass);letter-spacing:.02em}
 .rsvp-link-box .url{font-size:11px;font-weight:700;color:var(--muted);word-break:break-all;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-height:74px;overflow:auto}
@@ -2005,6 +2033,56 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 @media (max-width:400px){.rsvp-stat b{font-size:17px}.rsvp-pick{min-width:40px;padding:5px 5px}}
 
 /* ---------- 🖨️ 보고서 인쇄 / PDF 저장 ---------- */
+/* ---------- 📋 연도별 예산계획서 ---------- */
+.budget-plan{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.budget-plan > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.budget-plan > summary::-webkit-details-marker{display:none}
+.budget-plan > summary .bp-title{font-size:13px;font-weight:800;color:var(--strong)}
+.budget-plan > summary .bp-hint{font-size:10.5px;font-weight:700;color:var(--muted);flex:1 1 100%;line-height:1.5;word-break:keep-all}
+.budget-plan > summary .arrow{margin-left:auto;font-size:10px;color:var(--faint);transition:transform .15s ease}
+.budget-plan[open] > summary .arrow{transform:rotate(90deg)}
+.budget-plan-body{padding:0 11px 12px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.bp-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.bp-tot{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
+.bp-tot span{display:block;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-tot b{display:block;font-size:14px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-tot.over b{color:var(--red)}
+@media (min-width:560px){.bp-totals{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bp-rows{display:flex;flex-direction:column;gap:8px}
+.bp-row{border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:8px 9px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bp-row-top{display:flex;gap:6px;align-items:center;min-width:0}
+.bp-row-top .bp-cat{font-weight:800;flex:1 1 auto;min-width:0;min-height:40px;font-size:13.5px}
+.bp-row-top .bp-del{flex:0 0 auto;min-height:36px;padding:4px 9px}
+.bp-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
+@media (max-width:430px){.bp-row-grid{grid-template-columns:1fr}}
+.bp-fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bp-fld span{font-size:10.5px;font-weight:800;color:var(--muted)}
+.bp-fld .input{min-height:40px;font-size:13.5px}
+.bp-row-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;font-weight:700;color:var(--muted);min-width:0}
+.bp-row-foot b{font-variant-numeric:tabular-nums}
+.bp-row-foot .ok b{color:var(--green)}
+.bp-row-foot .over b{color:var(--red)}
+.bp-row-foot i{font-style:normal;color:var(--faint)}
+.bp-note{font-size:10.5px;font-weight:700;color:var(--faint);line-height:1.5;margin:0}
+.bp-empty{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.6;text-align:center;padding:14px 8px;border:1px dashed var(--line-2);border-radius:10px;margin:0}
+.bp-acts{display:flex;flex-wrap:wrap;gap:6px}
+.bp-acts .btn{flex:1 1 140px;justify-content:center;min-height:38px;font-size:12px;font-weight:800}
+body.large-font .bp-fld .input{font-size:15px}
+body.large-font .bp-tot b{font-size:16px}
+
+#budget-plan-print-sheet{display:none;font-family:Pretendard,system-ui,sans-serif;color:#111;padding:8mm}
+#budget-plan-print-sheet h1{font-size:16pt;margin:0 0 4px}
+#budget-plan-print-sheet .meta{font-size:10pt;margin:0 0 10px;color:#333}
+#budget-plan-print-sheet table{width:100%;border-collapse:collapse;font-size:10pt}
+#budget-plan-print-sheet th,#budget-plan-print-sheet td{border:1px solid #666;padding:4px 6px;text-align:left}
+#budget-plan-print-sheet th{background:#eee;font-weight:700}
+#budget-plan-print-sheet .num{text-align:right;white-space:nowrap}
+#budget-plan-print-sheet .foot{margin-top:8px;font-size:9pt;color:#555;text-align:right}
+@media print{
+  body.printing-budget-plan{background:#fff}
+  body.printing-budget-plan > *:not(#budget-plan-print-sheet){display:none!important}
+  body.printing-budget-plan #budget-plan-print-sheet{display:block!important}
+}
 #report-print-sheet{display:none;white-space:pre-wrap;font-family:Pretendard,system-ui,sans-serif;font-size:11.5pt;line-height:1.55;color:#111;padding:8mm}
 @media print{
   body.printing-report{background:#fff}
@@ -2769,6 +2847,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
       <button type="button" class="btn btn-primary ev-add-main" id="ev-add-main-btn" onclick="openEventModal()">➕ 행사 등록</button>
       <p class="ev-actionbar-hint">행사 카드마다 <b>✏️ 수정</b> · <b>🗑️ 삭제</b> 단추가 있어요. 달력에서 행사 이름을 눌러도 바로 고치거나 지울 수 있습니다.</p>
     </div>
+    <div id="ev-rsvp-shortcut" class="ev-rsvp-shortcut hidden"></div>
     <div class="cal-layout">
 
       <div class="panel">
@@ -3130,7 +3209,24 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
           </div>
           <p class="bs-note" id="ledger-budget-note">한 해 청구할 수 있는 총예산을 적어 두면 남은 예산과 집행률을 보여 줍니다.</p>
         </div>
+        <div class="bs-main bs-carry">
+          <label class="label" for="ledger-carry-amount" id="ledger-carry-label">전년도 이월 잔액</label>
+          <div class="bs-row">
+            <input type="text" id="ledger-carry-amount" class="input bs-input" inputmode="numeric" autocomplete="off" placeholder="예: 350,000" aria-label="전년도 이월 잔액(원)" oninput="formatBudgetInput(this)" />
+            <span class="bs-unit">원</span>
+            <button type="button" class="btn btn-primary btn-sm" id="ledger-carry-save" onclick="saveCarryover()">저장</button>
+          </div>
+          <p class="bs-note" id="ledger-carry-note">작년 통장에 남아 넘어온 돈을 적어 두면 보유 잔액(통장)에 함께 들어갑니다.</p>
+        </div>
       </div>
+      <details class="budget-plan" id="ledger-budget-plan" open>
+        <summary>
+          <span class="bp-title" id="budget-plan-title">📋 올해 예산계획서</span>
+          <span class="bp-hint">항목별로 미리 나눠 적으면 계획 대비 집행을 한눈에 봅니다</span>
+          <span class="arrow">▶</span>
+        </summary>
+        <div class="budget-plan-body" id="budget-plan-body"></div>
+      </details>
       <div class="ledger-filters" style="margin-top:10px">
         <div class="field">
           <label class="label" for="ledger-year">연도</label>
@@ -3179,6 +3275,8 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
               <option value="행사비">행사비</option>
               <option value="선교·구제">선교·구제</option>
               <option value="비품·교재">비품·교재</option>
+              <option value="교사·사역비">교사·사역비</option>
+              <option value="임원 활동비">임원 활동비</option>
               <option value="부서지원금">부서지원금</option>
               <option value="기타">기타</option>
             </select>
@@ -3462,7 +3560,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 16:15</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 16:30</p>
       </div>
 
     </div>
@@ -3472,6 +3570,7 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 
 <!-- ===== 🖨️ 보고서 인쇄용 종이 (인쇄할 때만 보인다) ===== -->
 <div id="report-print-sheet"></div>
+<div id="budget-plan-print-sheet"></div>
 
 <!-- ===== 반 · 교사 설정 모달 ===== -->
 <div id="class-manage-modal" class="modal">
@@ -5303,7 +5402,7 @@ function createInitialAnnouncements() {
 }
 
 /* ------------------------------ 상태 ------------------------------ */
-let appState = { classes: [], students: [], attendance: {}, visitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
+let appState = { classes: [], students: [], attendance: {}, visitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
 let currentTab = 'attendance';
 let studentViewMode = 'grid';
 let currentEditingStudentId = null;
@@ -5499,6 +5598,8 @@ function buildSeedState(deletedEvents) {
     ledger: normalizeLedger(src.ledger),
     duty: normalizeDuty(src.duty),
     budgets: normalizeBudgets(src.budgets),
+    budgetPlans: normalizeBudgetPlans(src.budgetPlans),
+    carryovers: normalizeCarryovers(src.carryovers),
     reportNotes: normalizeReportNotes(src.reportNotes),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
@@ -5524,6 +5625,8 @@ function buildFactoryState(deletedEvents) {
     ledger: [],
     duty: [],
     budgets: {},
+    budgetPlans: {},
+    carryovers: {},
     reportNotes: {},
     deletedEvents: deletedEvents,
     lastTeacherName: '',
@@ -5557,6 +5660,12 @@ function mergeSeedInto(state, seed) {
     state.budgets = normalizeBudgets(cloneJson(seed.budgets));
   }
   if (has(seed.duty)) state.duty = normalizeDuty(cloneJson(seed.duty));
+  if (seed.budgetPlans && typeof seed.budgetPlans === 'object' && !has(Object.keys(state.budgetPlans || {}))) {
+    state.budgetPlans = normalizeBudgetPlans(cloneJson(seed.budgetPlans));
+  }
+  if (seed.carryovers && typeof seed.carryovers === 'object' && !has(Object.keys(state.carryovers || {}))) {
+    state.carryovers = normalizeCarryovers(cloneJson(seed.carryovers));
+  }
   if (seed.reportNotes && !has(Object.keys(state.reportNotes || {}))) {
     state.reportNotes = normalizeReportNotes(cloneJson(seed.reportNotes));
   }
@@ -5674,6 +5783,8 @@ function loadState() {
           ledger: normalizeLedger(parsed.ledger),
           duty: normalizeDuty(parsed.duty),
           budgets: normalizeBudgets(parsed.budgets),
+          budgetPlans: normalizeBudgetPlans(parsed.budgetPlans),
+          carryovers: normalizeCarryovers(parsed.carryovers),
           reportNotes: normalizeReportNotes(parsed.reportNotes),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
@@ -7785,6 +7896,33 @@ function renderEventsView() {
       }).join('');
     }
   }
+  renderEventRsvpShortcut();
+}
+
+/* 행사 탭 맨 위 [📲 참석 확인] 바로가기 — 달력을 끝까지 내리지 않아도 다가오는 행사 응답 현황을 바로 연다 */
+function renderEventRsvpShortcut() {
+  const box = document.getElementById('ev-rsvp-shortcut');
+  if (!box) return;
+  const today = getTodayString();
+  const list = (appState.events || []).filter(function (e) { return e && rsvpSafeEventId(e.id) && e.date; })
+    .slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+  const upcoming = list.filter(function (e) { return String(e.date) >= today && !isEventDone(e); }).slice(0, 3);
+  const recent = list.filter(function (e) { return String(e.date) < today; });
+  const pool = upcoming.length ? upcoming : recent.slice(-1);
+  if (!pool.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="hd">' + (upcoming.length ? '📲 다가오는 행사 참석 확인' : '📲 최근 행사 참석 확인') +
+      '<small>누르면 교사·학생 응답 현황이 바로 열립니다</small></div>' +
+    '<div class="chips">' + pool.map(function (ev) {
+      const id = rsvpSafeEventId(ev.id);
+      const st = rsvpLoadState[id] || 'idle';
+      let mini = '';
+      if (st === 'ok') { const c = rsvpCounts(id); mini = '<span class="n">🙆 ' + c.attend + '</span>'; }
+      return '<button type="button" class="ev-rsvp-chip" onclick="openRsvpPanel(\'' + id + '\')" title="' +
+        escapeHtml(String(ev.title || '행사') + ' 참석 현황') + '">' +
+        '<span class="d">' + escapeHtml(String(ev.date).slice(5).replace('-', '/')) + '</span>' +
+        '<span class="t">' + escapeHtml(ev.title || '행사') + '</span>' + mini + '</button>';
+    }).join('') + '</div>';
 }
 
 function openEventModal(defaultDate, eventId) {
@@ -7986,6 +8124,7 @@ function deleteEventFromDetail() {
 const RSVP_DB_URL = 'https://bethel-highschool-default-rtdb.firebaseio.com';
 const RSVP_PAGE_URL = 'https://joash7229-web.github.io/bethel-highschool/rsvp.html';
 const RSVP_LOCAL_KEY = 'bethel_rsvp_local_v1';
+const RSVP_TEACHER_CLS = '교사';   /* rsvp.html 의 [👩‍🏫 교사] 선택값과 같아야 자동으로 맞춰진다 */
 const RSVP_STATUS_LIST = [
   { key: 'attend', label: '참석', emoji: '🙆' },
   { key: 'absent', label: '불참', emoji: '🙅' },
@@ -8191,10 +8330,18 @@ function rsvpTargetStudents(ev) {
   return all.filter(function (s) { return s.grade === target; });
 }
 
-/* 반별로 묶은 명단 — 반 순서는 앱의 반 순서를 따른다 */
+/* 반별로 묶은 명단 — 반 순서는 앱의 반 순서를 따른다.
+   교사도 참석 확인 대상이라 맨 앞에 '교사' 묶음을 둔다(등록된 교사 명부 순서). */
+function rsvpTeacherGroup() {
+  const list = (appState.teachers || []).filter(function (t) { return t && String(t.name || '').trim(); });
+  if (!list.length) return null;
+  return { label: RSVP_TEACHER_CLS, isTeacher: true, students: list.map(function (t) { return { name: String(t.name).trim() }; }) };
+}
 function rsvpRoster(ev) {
   const students = rsvpTargetStudents(ev);
   const groups = [];
+  const teacherGroup = rsvpTeacherGroup();
+  if (teacherGroup) groups.push(teacherGroup);
   (appState.classes || []).forEach(function (cls) {
     const list = students.filter(function (s) { return classIdOf(s) === cls.id; });
     if (!list.length) return;
@@ -8203,6 +8350,24 @@ function rsvpRoster(ev) {
   const rest = students.filter(function (s) { return !classIdOf(s); });
   if (rest.length) groups.push({ label: '반 미지정', students: rest });
   return groups;
+}
+/* 교사·학생을 나눠 센 숫자 — 요약과 카톡 글에 함께 넣는다 */
+function rsvpSplitCounts(eventId) {
+  const recs = rsvpRecords(eventId);
+  const out = { teacher: { total: 0, responded: 0, attend: 0, absent: 0, undecided: 0 },
+    student: { total: 0, responded: 0, attend: 0, absent: 0, undecided: 0 } };
+  const ev = rsvpFindEvent(eventId);
+  rsvpRoster(ev).forEach(function (g) {
+    const bucket = g.isTeacher ? out.teacher : out.student;
+    g.students.forEach(function (s) {
+      bucket.total += 1;
+      const rec = recs[rsvpRecordKey(g.label, s.name)];
+      if (!rec) return;
+      bucket.responded += 1;
+      if (bucket[rec.status] != null) bucket[rec.status] += 1;
+    });
+  });
+  return out;
 }
 
 /* ---------------------- 학생에게 링크 보내기 ---------------------- */
@@ -8333,6 +8498,18 @@ function rsvpStatGridHtml(id, missingKnown, missing) {
   '</div>';
 }
 
+function rsvpSplitLineHtml(eventId, rosterKnown) {
+  const st = rsvpLoadState[eventId] || 'idle';
+  if (!rosterKnown) return '';
+  const sp = rsvpSplitCounts(eventId);
+  const blank = st === 'idle' || st === 'loading';
+  function cnt(b, key) { return blank ? '–' : String(b[key]); }
+  return '<div class="rsvp-split">' +
+    '<span class="t">👩‍🏫 교사 <b>참석 ' + cnt(sp.teacher, 'attend') + '</b> · 응답 ' + cnt(sp.teacher, 'responded') + '/' + sp.teacher.total + '</span>' +
+    '<span class="s">🎒 학생 <b>참석 ' + cnt(sp.student, 'attend') + '</b> · 응답 ' + cnt(sp.student, 'responded') + '/' + sp.student.total + '</span>' +
+  '</div>';
+}
+
 function rsvpRowHtml(eventId, cls, name, rec, labelPrefix) {
   const on = rec ? rec.status : '';
   const picks = RSVP_STATUS_LIST.map(function (s) {
@@ -8368,6 +8545,7 @@ function rsvpPanelHtml(ev) {
   let html = '';
   html += rsvpStatusLineHtml(id);
   html += rsvpStatGridHtml(id, rosterTotal > 0, missing);
+  html += rsvpSplitLineHtml(id, rosterTotal > 0);
 
   html += '<div class="rsvp-link-box">' +
     '<span class="lb">학생에게 보낼 주소</span>' +
@@ -8378,7 +8556,7 @@ function rsvpPanelHtml(ev) {
       '<button type="button" class="btn btn-brass" onclick="rsvpShareList(\'' + id + '\')">📤 참석 명단 카톡 복사</button>' +
     '</div></div>';
 
-  html += '<p class="rsvp-hint">아래에서 반별로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 카톡으로 따로 답한 학생에게 쓰세요.</p>';
+  html += '<p class="rsvp-hint">아래에서 <b>👩‍🏫 교사 · 반별</b>로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 카톡으로 따로 답한 학생·교사에게 쓰세요.</p>';
 
   const classHtml = roster.map(function (g) {
     const cs = { attend: 0, absent: 0, undecided: 0 };
@@ -8390,7 +8568,7 @@ function rsvpPanelHtml(ev) {
     const keepOpen = rsvpOpenClasses[id + '|' + g.label];
     const open = (keepOpen === 1 || (keepOpen !== 0 && any > 0)) ? ' open' : '';
     return '<details class="rsvp-class"' + open + ' data-label="' + escapeHtml(g.label) + '">' +
-      '<summary><span class="arrow">▶</span>' + escapeHtml(g.label) +
+      '<summary><span class="arrow">▶</span>' + (g.isTeacher ? '👩‍🏫 ' : '') + escapeHtml(g.label) +
         '<span class="cnt"><i class="a">🙆 ' + cs.attend + '</i><i class="b">🙅 ' + cs.absent + '</i><i class="c">🤔 ' + cs.undecided + '</i><i>' + g.students.length + '명</i></span>' +
       '</summary><div class="rsvp-rows">' +
         g.students.map(function (s) { return rsvpRowHtml(id, g.label, s.name, recs[rsvpRecordKey(g.label, s.name)] || null, ''); }).join('') +
@@ -8398,7 +8576,6 @@ function rsvpPanelHtml(ev) {
   }).join('');
 
   html += classHtml || '<div class="rsvp-empty">이 행사의 대상 학생이 없습니다. 행사의 [대상]을 확인해 주세요.</div>';
-
   const extras = Object.keys(recs).filter(function (k) { return !rosterKeys[k]; });
   if (extras.length) {
     html += '<details class="rsvp-class"' + (rsvpOpenClasses[id + '|*'] !== 0 ? ' open' : '') + ' data-label="*">' +
@@ -8456,11 +8633,15 @@ function rsvpBuildListText(eventId) {
   const recs = rsvpRecords(id);
   const c = rsvpCounts(id);
   const roster = rsvpRoster(ev);
+  const split = rsvpSplitCounts(id);
   const day = ev.date ? getKoreanDayLabel(ev.date) : '';
   const lines = [];
   lines.push('[벧엘교회 고등부] ' + (ev.title || '행사') + ' 참석 명단');
   if (ev.date) lines.push('📅 ' + ev.date + (day ? ' (' + day + ')' : '') + (ev.time ? ' ' + ev.time : ''));
   lines.push('🙆 참석 ' + c.attend + ' · 🙅 불참 ' + c.absent + ' · 🤔 미정 ' + c.undecided);
+  if (split.teacher.total || split.student.total) {
+    lines.push('👩‍🏫 교사 참석 ' + split.teacher.attend + '명 · 🎒 학생 참석 ' + split.student.attend + '명');
+  }
   let respondedInRoster = 0;
   roster.forEach(function (g) {
     const rows = g.students.map(function (s) {
@@ -8471,7 +8652,7 @@ function rsvpBuildListText(eventId) {
     if (!rows.length) return;
     const attendN = rows.filter(function (r) { return r.rec.status === 'attend'; }).length;
     lines.push('');
-    lines.push('■ ' + g.label + ' (참석 ' + attendN + ')');
+    lines.push('■ ' + (g.isTeacher ? '👩‍🏫 ' : '') + g.label + ' (참석 ' + attendN + ')');
     rows.forEach(function (r) {
       const m = rsvpStatusMeta(r.rec.status);
       lines.push('· ' + m.emoji + ' ' + r.name + (r.rec.note ? ' — ' + r.rec.note : ''));
@@ -8494,7 +8675,7 @@ function rsvpBuildListText(eventId) {
   const missing = Math.max(0, rosterTotal - respondedInRoster);
   if (missing) {
     lines.push('');
-    lines.push('※ 아직 응답하지 않은 학생 ' + missing + '명 (모두 ' + rosterTotal + '명)');
+    lines.push('※ 아직 응답하지 않은 학생·교사 ' + missing + '명 (모두 ' + rosterTotal + '명)');
   }
   return lines.join('\n');
 }
@@ -14638,6 +14819,9 @@ function importFullJSON(event) {
         bulletins: normalizeBulletins(parsed.bulletins),
         ledger: normalizeLedger(parsed.ledger),
         duty: normalizeDuty(parsed.duty),
+        budgets: normalizeBudgets(parsed.budgets),
+        budgetPlans: normalizeBudgetPlans(parsed.budgetPlans),
+        carryovers: normalizeCarryovers(parsed.carryovers),
         reportNotes: normalizeReportNotes(parsed.reportNotes),
         deletedEvents: deletedEvents,
         lastTeacherName: parsed.lastTeacherName || ''
@@ -14677,7 +14861,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 16:15';
+const APP_BUILD = '2026-12-16 16:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -16255,9 +16439,7 @@ function statsPeriod() {
 }
 /* 연도 목록 — 기록이 있는 해 + 올해 + 2026~2028년은 늘 고를 수 있게 */
 function statsYearOptions() {
-  const years = {};
-  years[String(new Date().getFullYear())] = 1;
-  [2026, 2027, 2028].forEach(function (y) { years[String(y)] = 1; });
+  const years = yearChoiceBase();
   Object.keys(appState.attendance || {}).forEach(function (d) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) years[d.slice(0, 4)] = 1;
   });
@@ -17024,7 +17206,7 @@ const LEDGER_KINDS = ['예산청구', '지출', '기타수입'];
 const LEDGER_KIND_LABEL = { '예산청구': '예산 청구', '지출': '지출', '기타수입': '기타 수입' };
 function ledgerKindLabel(kind) { return LEDGER_KIND_LABEL[kind] || '지출'; }
 function ledgerIsIncome(rec) { return !!rec && rec.kind !== '지출'; }
-const LEDGER_CATS = ['간식·식비', '행사비', '선교·구제', '비품·교재', '부서지원금', '기타'];
+const LEDGER_CATS = ['간식·식비', '행사비', '선교·구제', '비품·교재', '교사·사역비', '임원 활동비', '부서지원금', '기타'];
 /* 우리 교회 주보의 실제 예배 순서 그대로 8가지 */
 const DUTY_ROLES = ['경배와 찬양', '대표기도', '예물봉헌', '봉헌기도', '말씀', '결단 찬양', '축도', '광고'];
 const DUTY_FIELDS = [
@@ -17108,6 +17290,24 @@ function budgetAll() {
   return appState.budgets;
 }
 function budgetOf(year) { return Number(budgetAll()[String(year)]) || 0; }
+
+/* 연도별 '전년도 이월 잔액' — 해마다 따로 적는다.  carryovers = { '2027': 350000 } */
+function normalizeCarryovers(src) {
+  const out = {};
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  Object.keys(src).forEach(function (key) {
+    const y = String(key == null ? '' : key).trim();
+    if (!/^\d{4}$/.test(y)) return;
+    const n = Math.round(Number(String(src[key] == null ? '' : src[key]).replace(/[^0-9]/g, '')) || 0);
+    if (n > 0) out[y] = n;
+  });
+  return out;
+}
+function carryoverAll() {
+  if (!appState.carryovers || typeof appState.carryovers !== 'object' || Array.isArray(appState.carryovers)) appState.carryovers = {};
+  return appState.carryovers;
+}
+function carryoverOf(year) { return Number(carryoverAll()[String(year)]) || 0; }
 /* 한 해 예산 계산 — month 를 주지 않으면 회계 화면에서 고른 기간을 따른다 */
 function budgetStats(year, month) {
   const y = String(year || ledgerSelectedYear());
@@ -17133,10 +17333,11 @@ function budgetStats(year, month) {
   const income = claim + other;            /* 부서 수입 합계 */
   const remain = budget - claim;           /* 총예산에서 청구한 만큼 차감 */
   const rate = budget > 0 ? Math.round((claim / budget) * 1000) / 10 : 0;
-  const bank = income - expense;           /* 통장에 남은 돈 */
+  const carry = carryoverOf(y);            /* 전년도에서 넘어온 돈 */
+  const bank = carry + income - expense;   /* 통장에 남은 돈 (이월 + 청구 + 기타 − 지출) */
   return {
     year: y, budget: budget, claim: claim, other: other, income: income,
-    expense: expense, remain: remain, rate: rate, bank: bank,
+    expense: expense, remain: remain, rate: rate, carry: carry, bank: bank,
     month: mm, monthExpense: monthExpense, monthClaim: monthClaim
   };
 }
@@ -17150,13 +17351,26 @@ function ledgerSorted(list) {
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
 }
-function ledgerYearOptions() {
+/* 연도 고르기 기본값 — 기록이 아직 없어도 작년·올해·내년·내후년은 늘 고를 수 있게 한다.
+   (해가 바뀌기 전에 다음 해 총예산을 미리 잡아 둘 수 있어야 하므로 nowY + 1, nowY + 2 를 넣는다) */
+function yearChoiceBase() {
+  const nowY = new Date().getFullYear();
   const years = {};
-  ledgerAll().forEach(function (r) {
-    const y = String(r.date || '').slice(0, 4);
+  [nowY - 1, nowY, nowY + 1, nowY + 2].forEach(function (y) { years[String(y)] = 1; });
+  return years;
+}
+function addYearKeys(years, list, pick) {
+  (list || []).forEach(function (item) {
+    const y = String((pick ? pick(item) : item) || '').slice(0, 4);
     if (/^\d{4}$/.test(y)) years[y] = 1;
   });
-  years[String(new Date().getFullYear())] = 1;
+  return years;
+}
+function ledgerYearOptions() {
+  const years = yearChoiceBase();
+  addYearKeys(years, ledgerAll(), function (r) { return r && r.date; });
+  /* 예산만 정해 두고 입출금 기록이 0건인 해도 목록에서 사라지지 않게 한다 */
+  addYearKeys(years, Object.keys(budgetAll()));
   return Object.keys(years).sort().reverse();
 }
 function ledgerSelectedYear() {
@@ -17212,6 +17426,14 @@ function ledgerCarryover() {
   return ledgerAll().filter(function (r) { return String(r.date) < cutoff; })
     .reduce(function (s, r) { return s + ledgerSigned(r); }, 0);
 }
+/* 그 해 안에서 고른 달보다 앞선 달들의 수지 합 (이월 잔액 계산에 쓴다) */
+function ledgerCarryoverSameYear(year, month) {
+  const cutoff = String(year) + '-' + pad2(parseInt(String(month).replace(/[^0-9]/g, ''), 10));
+  return ledgerAll().filter(function (r) {
+    const d = String(r.date || '');
+    return d >= String(year) + '-01-01' && d < cutoff;
+  }).reduce(function (s, r) { return s + ledgerSigned(r); }, 0);
+}
 function ledgerStats() {
   const period = ledgerPeriodList();
   let income = 0, expense = 0;
@@ -17220,19 +17442,59 @@ function ledgerStats() {
     if (ledgerIsIncome(r)) income += amt;
     else expense += amt;
   });
-  const carry = ledgerCarryover();
+  /* 이월 잔액 : 그 해에 적어 둔 '전년도 이월 잔액'이 있으면 그 값을 바탕으로 센다 */
+  const y99 = ledgerSelectedYear();
+  const explicit = carryoverOf(y99);
+  let carry;
+  if (ledgerMonth === 'ALL') {
+    carry = explicit || ledgerCarryover();
+  } else {
+    carry = explicit ? explicit + ledgerCarryoverSameYear(y99, ledgerMonth) : ledgerCarryover();
+  }
   return { period: period, list: ledgerScope(), income: income, expense: expense,
-    net: income - expense, carry: carry, balance: carry + income - expense };
+    net: income - expense, carry: carry, balance: carry + income - expense,
+    carryExplicit: explicit, carryFromRecords: ledgerCarryover() };
 }
-function ledgerCellHtml(label, value, extra, note) {
-  return '<div class="ledger-cell' + (extra ? ' ' + extra : '') + '">' +
-    '<span>' + escapeHtml(label) + '</span><b>' + escapeHtml(value) + '</b>' +
-    (note ? '<small>' + escapeHtml(note) + '</small>' : '') + '</div>';
+function ledgerCellHtml(label, value, extra, note, pickKind) {
+  const inner = '<span>' + escapeHtml(label) + '</span><b>' + escapeHtml(value) + '</b>' +
+    (note ? '<small>' + escapeHtml(note) + '</small>' : '');
+  if (!pickKind) return '<div class="ledger-cell' + (extra ? ' ' + extra : '') + '">' + inner + '</div>';
+  /* 누르면 아래 입력칸의 구분을 그 값으로 맞춰 준다 */
+  return '<button type="button" class="ledger-cell pickable' + (extra ? ' ' + extra : '') + '"' +
+    ' data-pick-kind="' + escapeHtml(pickKind) + '"' +
+    ' onclick="startLedgerEntry(\'' + escapeHtml(pickKind) + '\')"' +
+    ' title="' + escapeHtml(label + ' — 눌러서 ' + pickKind + ' 바로 적기') + '">' +
+    inner + '<small class="pick-hint">＋ 눌러서 입력</small></button>';
+}
+/* 요약 카드(청구 누계·실제 지출)를 누르면 그 구분으로 바로 적게 해 준다 */
+function startLedgerEntry(kind) {
+  const k = (kind === '예산청구' || kind === '지출') ? kind : '지출';
+  const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
+  if (editId) resetLedgerForm(true);   /* 수정 중이던 기록은 저장 전이므로 장부에는 그대로 남아 있다 */
+  const kindEl = document.getElementById('ledger-kind');
+  if (kindEl) kindEl.value = k;
+  const dateEl = document.getElementById('ledger-date');
+  if (dateEl && !dateEl.value) dateEl.value = ledgerDefaultDate();
+  const form = document.getElementById('ledger-form');
+  if (form && form.scrollIntoView) {
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { form.scrollIntoView(); }
+  }
+  const titleEl = document.getElementById('ledger-title');
+  if (titleEl) {
+    try { titleEl.focus({ preventScroll: true }); } catch (e) { try { titleEl.focus(); } catch (e2) {} }
+  }
+  if (form) {
+    form.classList.add('ledger-form-flash');
+    setTimeout(function () { form.classList.remove('ledger-form-flash'); }, 1400);
+  }
+  showToast(k + ' — 내용과 금액을 적어 주세요.');
 }
 function renderLedgerView() {
   const sumBox = document.getElementById('ledger-summary');
   if (!sumBox) return;
   populateLedgerSelects();
+  ledgerPrefillDate();
+  try { renderBudgetPlan(); } catch (e) { /* 예산계획서 상자가 없으면 건너뛴다 */ }
   const st = ledgerStats();
   const bud = budgetStats(ledgerSelectedYear());
   /* 총예산 입력칸 — 고른 연도의 예산을 보여 준다 */
@@ -17242,6 +17504,20 @@ function renderLedgerView() {
   }
   const budLabel = document.getElementById('ledger-budget-label');
   if (budLabel) budLabel.textContent = bud.year + '년 총예산';
+  /* 전년도 이월 잔액 칸 */
+  const carryInput = document.getElementById('ledger-carry-amount');
+  const carryNow = carryoverOf(bud.year);
+  if (carryInput && document.activeElement !== carryInput) {
+    carryInput.value = carryNow ? carryNow.toLocaleString('ko-KR') : '';
+  }
+  const carryLabel = document.getElementById('ledger-carry-label');
+  if (carryLabel) carryLabel.textContent = bud.year + '년 전년도 이월 잔액';
+  const carryNote = document.getElementById('ledger-carry-note');
+  if (carryNote) {
+    carryNote.textContent = carryNow
+      ? '보유 잔액(통장) = 이월 ' + wonText(carryNow) + ' + 청구 + 기타 수입 − 지출'
+      : '작년 통장에 남아 넘어온 돈을 적어 두면 보유 잔액(통장)에 함께 들어갑니다.';
+  }
   const budNote = document.getElementById('ledger-budget-note');
   if (budNote) {
     budNote.textContent = bud.budget
@@ -17253,10 +17529,10 @@ function renderLedgerView() {
     const over = bud.remain < 0;
     sumBox.innerHTML =
       ledgerCellHtml(bud.year + '년 총예산', wonText(bud.budget), 'budget', '한 해 청구할 수 있는 돈') +
-      ledgerCellHtml('청구 누계(수입)', wonText(bud.claim), 'in', bud.monthClaim ? '이번 달 ' + wonText(bud.monthClaim) : '받은 예산') +
+      ledgerCellHtml('청구 누계(수입)', wonText(bud.claim), 'in', bud.monthClaim ? '이번 달 ' + wonText(bud.monthClaim) : '받은 예산', '예산청구') +
       ledgerCellHtml('남은 예산', (over ? '−' : '') + wonText(Math.abs(bud.remain)), over ? 'balance over' : 'balance', '총예산 − 청구 누계 · 집행률 ' + bud.rate + '%') +
-      ledgerCellHtml('실제 지출', wonText(bud.expense), 'out', '올해 누계' + (bud.month ? ' · 이번 달 ' + wonText(bud.monthExpense) : '')) +
-      ledgerCellHtml('보유 잔액(통장)', wonText(bud.bank), 'balance', '청구 + 기타수입 ' + wonText(bud.other) + ' − 지출') +
+      ledgerCellHtml('실제 지출', wonText(bud.expense), 'out', '올해 누계' + (bud.month ? ' · 이번 달 ' + wonText(bud.monthExpense) : ''), '지출') +
+      ledgerCellHtml('보유 잔액(통장)', wonText(bud.bank), 'balance', (bud.carry ? '이월 ' + wonText(bud.carry) + ' + 청구 + 기타수입 − 지출' : '청구 + 기타수입 ' + wonText(bud.other) + ' − 지출')) +
       ledgerCellHtml((bud.month ? parseInt(bud.month, 10) + '월' : '이번 달') + ' 지출', wonText(bud.monthExpense), 'month', '이번 달 쓴 돈') +
       '<div class="budget-bar' + (over ? ' over' : '') + '">' +
         '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 예산 집행률 ' + bud.rate + '%') + '</span>' +
@@ -17268,7 +17544,7 @@ function renderLedgerView() {
       ledgerCellHtml('총 수입', wonText(st.income), 'in', ledgerMonthLabel()) +
       ledgerCellHtml('총 지출', wonText(st.expense), 'out', ledgerMonthLabel()) +
       ledgerCellHtml((ledgerMonth === 'ALL' ? '기간 수지' : '이번 달 수지'), (st.net > 0 ? '+' : '') + wonText(st.net), 'net', '수입 − 지출') +
-      ledgerCellHtml('이월 잔액', wonText(st.carry), 'carry', ledgerMonth === 'ALL' ? '지난해까지 누적' : '전월까지 누적') +
+      ledgerCellHtml('이월 잔액', wonText(st.carry), 'carry', st.carryExplicit ? '전년도 이월 잔액' : (ledgerMonth === 'ALL' ? '지난해까지 누적' : '전월까지 누적')) +
       ledgerCellHtml('현재 잔액', wonText(st.balance), 'balance', '이월 + 수입 − 지출');
   }
 
@@ -17281,7 +17557,7 @@ function renderLedgerView() {
     listEl.innerHTML = '<p class="ledger-empty">' + escapeHtml(ledgerMonthLabel()) + '에 적힌 입출금이 없습니다.<br>왼쪽 입력칸에서 부서 운영비를 적어 주세요.</p>';
     return;
   }
-  let running = ledgerCarryover();
+  let running = st.carry;
   const balanceBy = {};
   st.period.forEach(function (r) { running += ledgerSigned(r); balanceBy[r.id] = running; });
   listEl.innerHTML = scope.slice().reverse().map(function (r) {
@@ -17305,6 +17581,23 @@ function renderLedgerView() {
     '</div>';
   }).join('');
 }
+/* 입력칸 날짜 기본값 — 고른 연도가 올해면 오늘, 다른 해면 그 해의 같은 월·일(없는 날이면 1월 1일) */
+function ledgerDefaultDate() {
+  const y = ledgerSelectedYear();
+  const today = getTodayString();
+  if (String(today).slice(0, 4) === String(y)) return today;
+  const same = String(y) + String(today).slice(4);
+  const d = parseDateStr(same);
+  return (d && String(formatDateObj(d)) === same) ? same : String(y) + '-01-01';
+}
+/* 고른 연도에 맞는 날짜를 입력칸에 미리 채운다 (수정 중이거나 사용자가 지운 칸은 건드리지 않는다) */
+function ledgerPrefillDate() {
+  const dateEl = document.getElementById('ledger-date');
+  if (!dateEl) return;
+  const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
+  if (editId || dateEl.value || document.activeElement === dateEl) return;
+  dateEl.value = ledgerDefaultDate();
+}
 function resetLedgerForm(keepDate) {
   const idEl = document.getElementById('edit-ledger-id');
   const dateEl = document.getElementById('ledger-date');
@@ -17318,7 +17611,7 @@ function resetLedgerForm(keepDate) {
   const cancel = document.getElementById('ledger-cancel-edit');
   const formTitle = document.getElementById('ledger-form-title');
   if (idEl) idEl.value = '';
-  if (dateEl && !keepDate) dateEl.value = getTodayString();
+  if (dateEl && !keepDate) dateEl.value = ledgerDefaultDate();
   if (kindEl) kindEl.value = '지출';
   if (catEl) catEl.value = LEDGER_CATS[0];
   if (titleEl) titleEl.value = '';
@@ -17410,6 +17703,22 @@ function saveBudget() {
     ? y + '년 총예산을 ' + wonText(amount) + '으로 적었습니다.'
     : y + '년 총예산을 지웠습니다.');
 }
+function saveCarryover() {
+  const el = document.getElementById('ledger-carry-amount');
+  const y = ledgerSelectedYear();
+  const digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
+  const amount = Math.max(0, Math.round(Number(digits) || 0));
+  if (amount > 999999999999) { showToast('금액이 너무 큽니다. 다시 확인해 주세요.', 'warning'); return; }
+  const carry = carryoverAll();
+  if (amount > 0) carry[y] = amount;
+  else delete carry[y];
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  renderLedgerView();
+  try { renderMonthlyReport(); } catch (e) { /* 보고서를 그리는 중이 아니면 무시 */ }
+  showToast(amount
+    ? y + '년 전년도 이월 잔액을 ' + wonText(amount) + '으로 적었습니다.'
+    : y + '년 전년도 이월 잔액을 지웠습니다.');
+}
 function deleteLedgerRecord(id) {
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
@@ -17424,6 +17733,13 @@ function deleteLedgerRecord(id) {
 }
 function onLedgerYearChange(value) {
   ledgerYear = String(value || '').replace(/[^0-9]/g, '');
+  /* 고른 해에 맞춰 입력칸 날짜도 그 해로 옮긴다 (수정 중인 기록의 날짜는 건드리지 않는다) */
+  const dateEl = document.getElementById('ledger-date');
+  const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
+  if (dateEl && !editId && document.activeElement !== dateEl
+      && String(dateEl.value || '').slice(0, 4) !== ledgerSelectedYear()) {
+    dateEl.value = ledgerDefaultDate();
+  }
   renderLedgerView();
 }
 function onLedgerKindFilterChange(value) {
@@ -17443,6 +17759,7 @@ function buildLedgerMonthText() {
     lines.push('· 올해 총예산 ' + wonText(bud.budget) + ' · 청구 누계(수입) ' + wonText(bud.claim));
     lines.push('· 남은 예산 ' + (bud.remain < 0 ? '−' : '') + wonText(Math.abs(bud.remain)) + ' (집행률 ' + bud.rate + '%)');
     lines.push('· 실제 지출(올해) ' + wonText(bud.expense) + ' · 이번 달 지출 ' + wonText(bud.monthExpense));
+    if (bud.carry) lines.push('· 전년도 이월 잔액 ' + wonText(bud.carry));
     lines.push('· 보유 잔액(통장) ' + wonText(bud.bank) + ' · 기타 수입 ' + wonText(bud.other));
   }
   lines.push('· 총 수입 ' + wonText(st.income) + ' · 총 지출 ' + wonText(st.expense));
@@ -17464,6 +17781,313 @@ function buildLedgerMonthText() {
   return lines.join('\n');
 }
 function shareLedgerMonth() { shareKakaoText(buildLedgerMonthText(), '벧엘교회 고등부 부서 회계 ' + ledgerMonthLabel()); }
+
+/* ------------------------------ ⓪-2 연도별 예산계획서 ------------------------------
+   한 해 쓸 돈을 항목별로 미리 나눠 적는다.  budgetPlans = { '2027': [ {id, cat, amount, memo} ] }
+   총예산(budgets)과 배정 합계를 비교하고, 장부의 지출과 항목별로 맞대어 본다. */
+const BUDGET_PLAN_PRESETS = [
+  { cat: '간식·식비', memo: '주일 간식 · 12주 × 5만 원' },
+  { cat: '행사·수련회비', memo: '수련회·행사 2회' },
+  { cat: '선교·구제', memo: '선교 헌금 · 구제비' },
+  { cat: '비품·교재', memo: '교재·비품 구입' },
+  { cat: '교사·사역비', memo: '교사 간담회·사역 지원' },
+  { cat: '임원 활동비', memo: '임원 활동 지원' },
+  { cat: '예비비·기타', memo: '예상치 못한 지출' }
+];
+/* 계획 항목 이름 → 장부 구분 이름 (같은 돈을 두 번 세지 않게 한 구분씩만 잇는다) */
+const BUDGET_PLAN_ALIAS = { '행사·수련회비': '행사비', '수련회비': '행사비', '행사비': '행사비', '예비비·기타': '기타' };
+
+function normalizeBudgetPlanItems(list) {
+  return (Array.isArray(list) ? list : []).map(function (raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const cat = String(raw.cat == null ? '' : raw.cat).trim().slice(0, 20);
+    if (!cat) return null;
+    const amount = Math.max(0, Math.round(Number(String(raw.amount == null ? '' : raw.amount).replace(/[^0-9]/g, '')) || 0));
+    return {
+      id: String(raw.id || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 24) || ('bp_' + Math.random().toString(36).slice(2, 8)),
+      cat: cat,
+      amount: amount,
+      memo: String(raw.memo == null ? '' : raw.memo).trim().slice(0, 60)
+    };
+  }).filter(Boolean).slice(0, 40);
+}
+function normalizeBudgetPlans(src) {
+  const out = {};
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  Object.keys(src).forEach(function (year) {
+    const y = String(year == null ? '' : year).trim();
+    if (!/^\d{4}$/.test(y)) return;
+    const raw = src[year];
+    const items = normalizeBudgetPlanItems(Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : []));
+    if (items.length) out[y] = items;
+  });
+  return out;
+}
+function budgetPlansAll() {
+  if (!appState.budgetPlans || typeof appState.budgetPlans !== 'object' || Array.isArray(appState.budgetPlans)) appState.budgetPlans = {};
+  return appState.budgetPlans;
+}
+/* 보기용 — 없는 해는 빈 목록을 돌려주기만 하고 저장값에 빈 칸을 만들지 않는다 */
+function budgetPlanOf(year) {
+  const all = budgetPlansAll();
+  const list = all[String(year || ledgerSelectedYear())];
+  return Array.isArray(list) ? list : [];
+}
+/* 고치기용 — 이 해의 목록을 실제로 만들어 돌려준다 */
+function ensureBudgetPlan(year) {
+  const y = String(year || ledgerSelectedYear());
+  const all = budgetPlansAll();
+  if (!Array.isArray(all[y])) all[y] = [];
+  return all[y];
+}
+/* 항목별 계획 · 집행 · 남은 돈 */
+function budgetPlanSummary(year) {
+  const y = String(year || ledgerSelectedYear());
+  const items = budgetPlanOf(y);
+  const budget = budgetOf(y);
+  const aliasUsed = {};
+  const expenseByCat = {};
+  ledgerAll().forEach(function (r) {
+    if (String(r.date).slice(0, 4) !== y) return;
+    if (!ledgerIsExpenseForPlan(r)) return;
+    const cat = String(r.category || '기타');
+    expenseByCat[cat] = (expenseByCat[cat] || 0) + (Number(r.amount) || 0);
+  });
+  let planTotal = 0, spentMatched = 0;
+  const rows = items.map(function (it) {
+    planTotal += Number(it.amount) || 0;
+    const ledgerCat = BUDGET_PLAN_ALIAS[it.cat] || it.cat;
+    let spent = 0;
+    if (ledgerCat && !aliasUsed[ledgerCat]) {
+      aliasUsed[ledgerCat] = 1;
+      spent = expenseByCat[ledgerCat] || 0;
+      spentMatched += spent;
+    }
+    return { id: it.id, cat: it.cat, memo: it.memo, amount: Number(it.amount) || 0,
+      ledgerCat: ledgerCat, spent: spent, remain: (Number(it.amount) || 0) - spent };
+  });
+  let spentAll = 0;
+  Object.keys(expenseByCat).forEach(function (c) { spentAll += expenseByCat[c]; });
+  return {
+    year: y, budget: budget, items: rows, planTotal: planTotal,
+    unassigned: budget - planTotal, spentAll: spentAll, spentMatched: spentMatched,
+    spentUnmatched: Math.max(0, spentAll - spentMatched)
+  };
+}
+/* 장부 기록이 이 계획서의 '지출'인가 (지출만 센다) */
+function ledgerIsExpenseForPlan(rec) {
+  return !!rec && rec.kind === '지출';
+}
+
+/* ---------------------- 화면 ---------------------- */
+function budgetPlanFootHtml(r) {
+  const over = r.remain < 0;
+  return '<span>집행 <b>' + escapeHtml(wonText(r.spent)) + '</b>' + (r.ledgerCat !== r.cat ? ' <i>(' + escapeHtml(r.ledgerCat) + ')</i>' : '') + '</span>' +
+    '<span class="' + (over ? 'over' : 'ok') + '">' + (over ? '초과 ' : '남음 ') + '<b>' + (over ? '−' : '') + escapeHtml(wonText(Math.abs(r.remain))) + '</b></span>' +
+    (over ? '<span class="over">계획보다 많이 썼습니다</span>' : '');
+}
+/* 금액·산출 근거를 고칠 때는 입력칸을 지우지 않도록 합계와 줄 아래 숫자만 다시 칠한다 */
+function budgetPlanPaintDerived() {
+  const box = document.getElementById('budget-plan-body');
+  if (!box) return;
+  const sum = budgetPlanSummary();
+  const tot = function (key) { return box.querySelector('[data-tot="' + key + '"]'); };
+  const setB = function (key, text) {
+    const el = tot(key);
+    if (el && el.querySelector('b')) el.querySelector('b').textContent = text;
+  };
+  setB('budget', wonText(sum.budget));
+  setB('plan', wonText(sum.planTotal));
+  const left = tot('left');
+  if (left) {
+    left.classList.toggle('over', sum.unassigned < 0);
+    if (left.querySelector('span')) left.querySelector('span').textContent = sum.unassigned < 0 ? '초과 배정' : '미배정';
+    if (left.querySelector('b')) left.querySelector('b').textContent = (sum.unassigned < 0 ? '−' : '') + wonText(Math.abs(sum.unassigned));
+  }
+  setB('spent', wonText(sum.spentAll));
+  sum.items.forEach(function (r) {
+    const foot = box.querySelector('.bp-row[data-bp-id="' + r.id + '"] .bp-row-foot');
+    if (foot) foot.innerHTML = budgetPlanFootHtml(r);
+  });
+}
+function renderBudgetPlan() {
+  const box = document.getElementById('budget-plan-body');
+  if (!box) return;
+  const y = ledgerSelectedYear();
+  const sum = budgetPlanSummary(y);
+  const titleEl = document.getElementById('budget-plan-title');
+  if (titleEl) titleEl.textContent = '📋 ' + y + '년 예산계획서';
+  const datalist = '<datalist id="bp-cat-list">' + BUDGET_PLAN_PRESETS.map(function (p) {
+    return '<option value="' + escapeHtml(p.cat) + '"></option>';
+  }).join('') + '</datalist>';
+  const head = '<div class="bp-totals">' +
+      '<div class="bp-tot" data-tot="budget"><span>총예산</span><b>' + escapeHtml(wonText(sum.budget)) + '</b></div>' +
+      '<div class="bp-tot" data-tot="plan"><span>배정 합계</span><b>' + escapeHtml(wonText(sum.planTotal)) + '</b></div>' +
+      '<div class="bp-tot' + (sum.unassigned < 0 ? ' over' : '') + '" data-tot="left"><span>' + (sum.unassigned < 0 ? '초과 배정' : '미배정') + '</span><b>' +
+        (sum.unassigned < 0 ? '−' : '') + escapeHtml(wonText(Math.abs(sum.unassigned))) + '</b></div>' +
+      '<div class="bp-tot" data-tot="spent"><span>실제 지출</span><b>' + escapeHtml(wonText(sum.spentAll)) + '</b></div>' +
+    '</div>';
+  const rows = sum.items.map(function (r) {
+    const over = r.remain < 0;
+    return '<div class="bp-row" data-bp-id="' + escapeHtml(r.id) + '">' +
+      '<div class="bp-row-top">' +
+        '<input class="input bp-cat" list="bp-cat-list" value="' + escapeHtml(r.cat) + '" maxlength="20"' +
+          ' onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'cat\',this.value)" aria-label="항목" />' +
+        '<button type="button" class="btn btn-sm btn-soft-red bp-del" onclick="budgetPlanRemoveItem(\'' + escapeHtml(r.id) + '\')" aria-label="항목 지우기">✕</button>' +
+      '</div>' +
+      '<div class="bp-row-grid">' +
+        '<label class="bp-fld"><span>계획 금액(원)</span>' +
+          '<input class="input bp-amount" inputmode="numeric" value="' + (r.amount ? Number(r.amount).toLocaleString('ko-KR') : '') + '"' +
+            ' oninput="formatBudgetInput(this)" onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'amount\',this.value)" /></label>' +
+        '<label class="bp-fld"><span>산출 근거</span>' +
+          '<input class="input bp-memo" value="' + escapeHtml(r.memo) + '" maxlength="60" placeholder="예: 12주 × 10만 원"' +
+            ' onchange="budgetPlanSetField(\'' + escapeHtml(r.id) + '\',\'memo\',this.value)" /></label>' +
+      '</div>' +
+      '<div class="bp-row-foot">' + budgetPlanFootHtml(r) + '</div>' +
+    '</div>';
+  }).join('');
+  box.innerHTML = head + datalist +
+    (sum.items.length ? '<div class="bp-rows">' + rows + '</div>' :
+      '<p class="bp-empty">아직 항목이 없습니다. [＋ 표준 항목 넣기]로 6가지를 한 번에 넣거나 [＋ 항목 추가]로 직접 만드세요.</p>') +
+    (sum.spentUnmatched > 0 ? '<p class="bp-note">장부에만 있는 지출(계획에 없는 구분) ' + escapeHtml(wonText(sum.spentUnmatched)) + '은 위 합계에만 들어 있습니다.</p>' : '') +
+    '<div class="bp-acts">' +
+      '<button type="button" class="btn btn-soft" onclick="budgetPlanAddPresets()">＋ 표준 항목 넣기</button>' +
+      '<button type="button" class="btn btn-soft-brass" onclick="budgetPlanAddItem()">＋ 항목 추가</button>' +
+      '<button type="button" class="btn btn-kakao" onclick="shareBudgetPlan()">📤 예산계획서 카톡 복사</button>' +
+      '<button type="button" class="btn btn-outline" onclick="printBudgetPlan()">🖨️ 예산계획서 인쇄 / PDF 저장</button>' +
+    '</div>';
+}
+function budgetPlanSetField(id, field, value) {
+  const y = ledgerSelectedYear();
+  const items = budgetPlanOf(y);
+  const it = items.find(function (x) { return String(x.id) === String(id); });
+  if (!it) return;
+  if (field === 'cat') {
+    const cat = String(value || '').trim().slice(0, 20);
+    if (!cat) { renderBudgetPlan(); return; }
+    it.cat = cat;
+  } else if (field === 'amount') {
+    const n = Math.max(0, Math.round(Number(String(value == null ? '' : value).replace(/[^0-9]/g, '')) || 0));
+    if (n > 999999999999) { showToast('금액이 너무 큽니다. 다시 확인해 주세요.', 'warning'); renderBudgetPlan(); return; }
+    it.amount = n;
+  } else if (field === 'memo') {
+    it.memo = String(value == null ? '' : value).trim().slice(0, 60);
+  } else {
+    return;
+  }
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'error'); return; }
+  budgetPlanPaintDerived();
+}
+function budgetPlanAddItem(cat, memo, amount) {
+  const y = ledgerSelectedYear();
+  const items = ensureBudgetPlan(y);
+  if (items.length >= 40) { showToast('항목은 40개까지 넣을 수 있습니다.', 'warning'); return; }
+  items.push({
+    id: 'bp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+    cat: String(cat || '새 항목').slice(0, 20),
+    amount: Number(amount) || 0,
+    memo: String(memo || '').slice(0, 60)
+  });
+  saveState();
+  renderBudgetPlan();
+}
+function budgetPlanAddPresets() {
+  const y = ledgerSelectedYear();
+  const items = ensureBudgetPlan(y);
+  const have = {};
+  items.forEach(function (it) { have[it.cat] = 1; });
+  let added = 0;
+  BUDGET_PLAN_PRESETS.forEach(function (p) {
+    if (have[p.cat] || items.length >= 40) return;
+    items.push({
+      id: 'bp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      cat: p.cat, amount: 0, memo: p.memo
+    });
+    added += 1;
+  });
+  if (!added) { showToast('표준 항목이 이미 모두 들어 있습니다.'); return; }
+  saveState();
+  renderBudgetPlan();
+  showToast(added + '개 표준 항목을 넣었습니다. 금액을 적어 주세요.');
+}
+function budgetPlanRemoveItem(id) {
+  const y = ledgerSelectedYear();
+  const items = budgetPlanOf(y);
+  const it = items.find(function (x) { return String(x.id) === String(id); });
+  if (!it) return;
+  appState.budgetPlans[y] = items.filter(function (x) { return String(x.id) !== String(id); });
+  if (!appState.budgetPlans[y].length) delete appState.budgetPlans[y];
+  saveState();
+  renderBudgetPlan();
+  showToast('예산계획서에서 [' + it.cat + '] 항목을 지웠습니다.');
+}
+
+/* ---------------------- 글 · 인쇄 ---------------------- */
+function buildBudgetPlanText(year) {
+  const sum = budgetPlanSummary(year || ledgerSelectedYear());
+  const lines = [];
+  lines.push('📋 벧엘교회 고등부 ' + sum.year + '년 예산계획서');
+  lines.push('');
+  lines.push('· 총예산 ' + wonText(sum.budget) + ' · 배정 합계 ' + wonText(sum.planTotal) +
+    ' · ' + (sum.unassigned < 0 ? '초과 ' : '미배정 ') + wonText(Math.abs(sum.unassigned)));
+  if (sum.items.length) {
+    lines.push('');
+    lines.push('■ 항목별 계획');
+    sum.items.forEach(function (r) {
+      lines.push('· ' + r.cat + ' ' + wonText(r.amount) +
+        (r.memo ? ' (' + r.memo + ')' : '') +
+        ' — 집행 ' + wonText(r.spent) + ' · 남음 ' + (r.remain < 0 ? '−' : '') + wonText(Math.abs(r.remain)));
+    });
+  } else {
+    lines.push('');
+    lines.push('(아직 적은 항목이 없습니다)');
+  }
+  lines.push('');
+  lines.push('합계 ' + wonText(sum.planTotal) + (sum.spentAll ? ' · 실제 지출 ' + wonText(sum.spentAll) : ''));
+  return lines.join('\n');
+}
+function shareBudgetPlan() {
+  const y = ledgerSelectedYear();
+  shareKakaoText(buildBudgetPlanText(y), '벧엘교회 고등부 ' + y + '년 예산계획서');
+}
+function buildBudgetPlanSheetHtml(year) {
+  const sum = budgetPlanSummary(year || ledgerSelectedYear());
+  const rows = sum.items.map(function (r) {
+    return '<tr><td>' + escapeHtml(r.cat) + '</td><td>' + escapeHtml(r.memo || '') + '</td>' +
+      '<td class="num">' + escapeHtml(wonText(r.amount)) + '</td>' +
+      '<td class="num">' + escapeHtml(wonText(r.spent)) + '</td>' +
+      '<td class="num">' + (r.remain < 0 ? '−' : '') + escapeHtml(wonText(Math.abs(r.remain))) + '</td></tr>';
+  }).join('');
+  return '<h1>벧엘교회 고등부 ' + escapeHtml(sum.year) + '년 예산계획서</h1>' +
+    '<p class="meta">총예산 ' + escapeHtml(wonText(sum.budget)) + ' · 배정 합계 ' + escapeHtml(wonText(sum.planTotal)) +
+      ' · ' + (sum.unassigned < 0 ? '초과 ' : '미배정 ') + escapeHtml(wonText(Math.abs(sum.unassigned))) +
+      ' · 실제 지출 ' + escapeHtml(wonText(sum.spentAll)) + '</p>' +
+    '<table><thead><tr><th>항목</th><th>산출 내역</th><th class="num">예산액</th><th class="num">집행</th><th class="num">남음</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="5">적은 항목이 없습니다.</td></tr>') + '</tbody>' +
+    '<tfoot><tr><th colspan="2">합계</th><th class="num">' + escapeHtml(wonText(sum.planTotal)) + '</th><th class="num">' +
+      escapeHtml(wonText(sum.spentAll)) + '</th><th class="num">' + escapeHtml(wonText(sum.planTotal - sum.spentAll)) + '</th></tr></tfoot></table>' +
+    '<p class="foot">벧엘교회 고등부 · ' + escapeHtml(getTodayString()) + ' 작성</p>';
+}
+let budgetPlanPrintingAt = 0;
+function printBudgetPlan() {
+  const now = Date.now();
+  if (now - budgetPlanPrintingAt < 1500) return;
+  budgetPlanPrintingAt = now;
+  const sheet = document.getElementById('budget-plan-print-sheet');
+  if (sheet) sheet.innerHTML = buildBudgetPlanSheetHtml(ledgerSelectedYear());
+  document.body.classList.add('printing-budget-plan');
+  let opened = false;
+  try {
+    if (typeof window.print === 'function') { window.print(); opened = true; }
+  } catch (e) { opened = false; }
+  setTimeout(function () {
+    if (document.body) document.body.classList.remove('printing-budget-plan');
+  }, 800);
+  showToast(opened
+    ? '인쇄 창을 열었습니다. 인쇄 대신 [PDF로 저장]을 고르면 파일로 남길 수 있습니다.'
+    : '이 화면에서는 인쇄 창이 열리지 않습니다. [📤 예산계획서 카톡 복사]로 글을 남겨 주세요.',
+    opened ? undefined : 'warning');
+}
 function exportLedgerCSV() {
   const rows = [['날짜', '구분', '분류', '내용', '금액(원)', '담당자', '메모', '누적잔액(원)']];
   let running = 0;
@@ -17487,6 +18111,7 @@ function exportLedgerCSV() {
     rows.push(['실제 지출(올해)', budCsv.expense]);
     rows.push(['이번 달 지출', budCsv.monthExpense]);
     rows.push(['기타 수입', budCsv.other]);
+    rows.push(['전년도 이월 잔액', budCsv.carry]);
     rows.push(['보유 잔액(통장)', budCsv.bank]);
   }
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\r\n'), '부서회계장부_' + getTodayString() + '.csv', 'text/csv;charset=utf-8;');
@@ -17971,14 +18596,14 @@ function reportNotes() {
   return appState.reportNotes;
 }
 function reportYearOptions() {
-  const years = {};
-  const now = String(new Date().getFullYear());
-  years[now] = 1;
-  years[String(new Date().getFullYear() - 1)] = 1;
+  const years = yearChoiceBase();
   Object.keys(appState.attendance || {}).forEach(function (d) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) years[d.slice(0, 4)] = 1;
   });
-  [2026, 2027, 2028].forEach(function (y) { years[String(y)] = 1; });
+  /* 보고 메모만 적어 둔 해, 총예산만 잡아 둔 해도 고를 수 있게 */
+  const notes = (appState.reportNotes && typeof appState.reportNotes === 'object' && !Array.isArray(appState.reportNotes)) ? appState.reportNotes : {};
+  addYearKeys(years, Object.keys(notes));
+  addYearKeys(years, Object.keys(budgetAll()));
   return Object.keys(years).sort();
 }
 function reportSelectedYear() {
@@ -18139,7 +18764,8 @@ function renderMonthlyReport() {
             '<div class="rp-money-cell out"><span>실제 지출</span><b>' + escapeHtml(wonText(d.budget.expense)) + '</b>' +
               '<small>이번 달 ' + escapeHtml(wonText(d.budget.monthExpense)) + '</small></div>' +
             '<div class="rp-money-cell bal"><span>보유 잔액(통장)</span><b>' + escapeHtml(wonText(d.budget.bank)) + '</b>' +
-              '<small>기타 수입 ' + escapeHtml(wonText(d.budget.other)) + '</small></div>' +
+              '<small>' + (d.budget.carry ? '이월 ' + escapeHtml(wonText(d.budget.carry)) + ' + 기타 ' + escapeHtml(wonText(d.budget.other)) : '기타 수입 ' + escapeHtml(wonText(d.budget.other))) + '</small></div>' +
+            '<div class="rp-money-cell"><span>전년도 이월</span><b>' + escapeHtml(wonText(d.budget.carry)) + '</b></div>' +
           '</div>'
         : '<p class="rp-line rp-muted">[💵 회계]에서 올해 총예산을 적으면 청구 수령·남은 예산·보유 잔액이 여기에 함께 나옵니다.</p>') +
       '<p class="rp-line rp-muted">입출금 내역은 [💵 회계] 탭에서 자세히 볼 수 있습니다.</p>') +
@@ -18206,6 +18832,7 @@ function buildMonthlyReportText() {
     lines.push('· 올해 총예산 ' + wonText(d.budget.budget) + ' · 청구 수령(수입) ' + wonText(d.budget.claim));
     lines.push('· 남은 예산 ' + (d.budget.remain < 0 ? '−' : '') + wonText(Math.abs(d.budget.remain)) + ' (집행률 ' + d.budget.rate + '%)');
     lines.push('· 실제 지출(올해) ' + wonText(d.budget.expense) + ' · 이번 달 ' + wonText(d.budget.monthExpense));
+    if (d.budget.carry) lines.push('· 전년도 이월 잔액 ' + wonText(d.budget.carry));
     lines.push('· 보유 잔액(통장) ' + wonText(d.budget.bank));
   } else {
     lines.push('· 이월 ' + wonText(d.carry) + ' → 현재 잔액 ' + wonText(d.balance));
@@ -18417,12 +19044,12 @@ const UNDO_MAX_CHARS = 1200000;    /* 이 폰 저장 공간을 넘지 않게 보
 const UNDO_COALESCE_MS = 20000;    /* 같은 종류를 잠갔다 고치면 한 시점으로 묶는다 */
 const UNDO_FIELDS = ['classes', 'students', 'attendance', 'visitations', 'events', 'announcements',
   'teachers', 'teacherAttendance', 'meetings', 'offerings', 'evangelism', 'bulletins',
-  'ledger', 'duty', 'budgets', 'reportNotes', 'deletedEvents', 'lastTeacherName', 'security'];
+  'ledger', 'duty', 'budgets', 'budgetPlans', 'carryovers', 'reportNotes', 'deletedEvents', 'lastTeacherName', 'security'];
 const UNDO_FIELD_LABEL = {
   classes: '반 설정', students: '학생 명단', attendance: '출석', visitations: '심방 기록',
   events: '행사', announcements: '공지', teachers: '교사 명단', teacherAttendance: '교사 출석',
   meetings: '교사회의록', offerings: '헌금 명단', evangelism: '전도 기록', bulletins: '주보',
-  ledger: '부서 회계 장부', duty: '주일 당번표', budgets: '연도별 총예산', reportNotes: '총무 보고 메모',
+  ledger: '부서 회계 장부', duty: '주일 당번표', budgets: '연도별 총예산', budgetPlans: '연도별 예산계획서', carryovers: '전년도 이월 잔액', reportNotes: '총무 보고 메모',
   deletedEvents: '지운 행사', lastTeacherName: '담당 선생님', security: '비밀번호·잠금 설정'
 };
 
@@ -18656,6 +19283,8 @@ function refreshAfterUndo() {
     appState.ledger = normalizeLedger(appState.ledger);
     appState.duty = normalizeDuty(appState.duty);
     appState.budgets = normalizeBudgets(appState.budgets);
+    appState.budgetPlans = normalizeBudgetPlans(appState.budgetPlans);
+    appState.carryovers = normalizeCarryovers(appState.carryovers);
     appState.reportNotes = normalizeReportNotes(appState.reportNotes);
     appState.deletedEvents = normalizeDeletedEvents(appState.deletedEvents);
   } catch (e) { /* 모양이 깨진 칸은 그대로 두고 화면만 그린다 */ }
@@ -19138,7 +19767,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   var STRING_FIELDS = ['lastTeacherName'];
 
   var clientId = '';
@@ -19248,8 +19877,13 @@ var BethelSync = (function () {
       offerings: normalizeOfferings(remote.offerings),
       evangelism: normalizeEvangelism(remote.evangelism),
       bulletins: normalizeBulletins(remote.bulletins),
+      ledger: normalizeLedger(remote.ledger),
+      duty: normalizeDuty(remote.duty),
       deletedEvents: deleted,
       budgets: normalizeBudgets(remote.budgets),
+      budgetPlans: normalizeBudgetPlans(remote.budgetPlans),
+      carryovers: normalizeCarryovers(remote.carryovers),
+      reportNotes: normalizeReportNotes(remote.reportNotes),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security)
     };
