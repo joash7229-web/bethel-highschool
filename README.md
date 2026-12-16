@@ -67,3 +67,15 @@ LD_LIBRARY_PATH=/workspace/.cache/libs/root/usr/lib/x86_64-linux-gnu \
 `tests-church/test_realtime_sync.py` 는 `tests-church/mock-rtdb.py`(가짜 Firebase, REST+스트리밍)를 띄워
 브라우저 두 개로 ① 첫 접속 씨앗 심기 ② 서버 자료 받기 ③ A 체크 → B 반영 ④ B 해제 → A 반영
 ⑤ 서로 다른 학생 동시 편집 ⑥ 창을 열어 둔 사람 화면 보호 ⑦ 지운 행사 되살아나지 않음 ⑧ 규칙이 잠겼을 때(오프라인) 를 확인합니다.
+
+## 📲 학생용 참석 응답 링크 (rsvp.html)
+
+행사·수련회 참석 여부를 학생이 직접 보내는 가벼운 페이지입니다.
+
+- 주소: `https://joash7229-web.github.io/bethel-highschool/rsvp.html?event={행사번호}`
+- 교사 앱의 [행사] → 행사 카드 `📲 참석 확인` 또는 행사 상세 `📲 응답 링크 복사`로 카톡에 붙일 글을 만듭니다.
+  (링크 안에 행사 제목·날짜·장소가 함께 담겨 서버에 닿지 않아도 학생 화면이 채워집니다)
+- 학생 응답은 `bethel_rsvp/{행사번호}/{반+이름}` 에만 저장되고, 행사 안내는 `bethel_rsvp_meta/{행사번호}`
+  (제목·날짜·장소·안내만)에 둡니다. **교회 자료(`bethel_state`)와 완전히 분리**되어 출석·신상·헌금은 건드리지 않습니다.
+- 같은 이름·반으로 다시 보내면 같은 열쇠라 앞 응답을 덮어씁니다.
+- 이 페이지에는 학생 명단·연락처·교사 비밀번호가 없습니다(`noindex` 포함).
