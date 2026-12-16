@@ -38,7 +38,7 @@ MINI_APP_ID = "43a78296-655d-4ad4-8ed8-f1d9338b28c2"
 STATE_KEY = "attendance_pastoral_app_v5_sunday"
 FIELDS = ["classes", "students", "attendance", "visitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
-          "bulletins", "lastTeacherName"]
+          "bulletins", "lastTeacherName", "security"]
 
 NOINDEX = ('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />\n'
            '<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />\n')
@@ -53,14 +53,16 @@ MARK_CONST_ADD = ("\n/* 웹 주소판 : 이 폰에서 흥국 님 저장값을 �
                   "/* v2 : 학생 임원 5명(회장·부회장·총무·서기·부장)을 이미 쓰던 폰에도 한 번 채우려고 표식을 올렸다 */")
 
 LOAD_SAVED_OLD = """          deletedEvents: deletedEvents,
-          lastTeacherName: parsed.lastTeacherName || ''
+          lastTeacherName: parsed.lastTeacherName || '',
+          security: normalizeSecurity(parsed.security)
         };
         saveState();
         return;
       }
     TenPlaceholder"""
 LOAD_SAVED_NEW = """          deletedEvents: deletedEvents,
-          lastTeacherName: parsed.lastTeacherName || ''
+          lastTeacherName: parsed.lastTeacherName || '',
+          security: normalizeSecurity(parsed.security)
         };
         mergeSeedOnce(appState);
         saveState();
@@ -83,7 +85,8 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     evangelism: [],
     bulletins: [],
     deletedEvents: freshDeleted,
-    lastTeacherName: ''
+    lastTeacherName: '',
+    security: normalizeSecurity(null)
   };
   saveState();
 }"""

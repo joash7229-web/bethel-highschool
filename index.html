@@ -1094,6 +1094,16 @@ button{font-family:inherit}
 .bd-empty{font-size:11.5px;color:var(--faint);padding:6px 0;line-height:1.5}
 .bd-sec-title{font-size:11px;font-weight:800;color:var(--brass);letter-spacing:.02em;margin-top:2px}
 .bd-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* 1월~12월 한번에 보기 (월별 생일 파티) */
+.bd-month-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px}
+@media (min-width:620px){.bd-month-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.bd-month-card{display:flex;align-items:baseline;justify-content:center;gap:3px;padding:6px 3px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);color:var(--muted);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;min-width:0;white-space:nowrap}
+.bd-month-card small{font-size:10px;font-weight:800;color:var(--brass)}
+.bd-month-card.has-people{color:var(--strong);background:var(--brass-bg);border-color:rgba(163,120,46,.35)}
+.bd-month-card.on{background:var(--brass-2);border-color:var(--brass-2);color:#231a08}
+.bd-month-card.on small{color:#231a08}
+.bd-greet-btn{flex:0 0 auto;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:4px 7px;font-family:inherit;font-size:10.5px;font-weight:800;color:var(--brass);cursor:pointer;white-space:nowrap}
+.bd-greet-btn:active{transform:scale(.97)}
 .bd-summary{font-size:11.5px;color:var(--muted);font-weight:700}
 /* 생일 직접 입력 */
 .bd-edit-box{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:7px}
@@ -1343,6 +1353,175 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
   .bul-page{background:#2a303a}
 }
 
+/* ==========================================================================
+   🔒 잠금 화면 · 🎂 이번 주 생일 · 📊 출석 통계 · 가+ 큰 글씨
+   ========================================================================== */
+
+/* ---------- 잠금 화면 ---------- */
+.lockscreen{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:22px 14px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(130% 70% at 50% 0%,#2a3850 0%,#18202e 55%,#10161f 100%);color:#f2f1ec;-webkit-overflow-scrolling:touch}
+.lockscreen.hidden{display:none!important}
+body.lock-on{overflow:hidden}
+body.lock-on .masthead,body.lock-on .main,body.lock-on .modal,body.lock-on #toast-container{display:none!important}
+.lock-card{width:100%;max-width:430px;margin:auto 0;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 16px 16px;box-shadow:0 24px 60px -24px rgba(0,0,0,.85)}
+.lock-brand{display:flex;align-items:center;gap:11px}
+.lock-seal{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(160deg,#d5b16a,#a3782e);color:#1b2742;font-family:'Jua',sans-serif;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.lock-brand h2{font-family:'Jua',sans-serif;font-size:19px;font-weight:400;letter-spacing:-.2px;color:#fff}
+.lock-brand p{margin-top:2px;font-size:11.5px;color:#b9c3d6;line-height:1.4;word-break:keep-all}
+.lock-block{margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px;min-width:0}
+.lock-block h3{font-size:12.5px;font-weight:800;color:#e8d3a6;letter-spacing:.2px}
+.lock-block .label{color:#b9c3d6;font-size:11.5px}
+.lock-block .input{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#fff;min-height:44px;font-size:15px}
+.lock-block .input::placeholder{color:#8e99ab}
+.lock-block .btn{min-height:44px;font-size:14.5px}
+.lock-code{letter-spacing:.4em;font-size:19px!important;font-weight:800;text-align:center;font-family:'Jua',sans-serif}
+.lock-hint{font-size:11px;color:#a9b3c4;line-height:1.5;word-break:keep-all}
+.lock-divider{display:flex;align-items:center;gap:9px;margin-top:13px;color:#8e99ab;font-size:11px;font-weight:800}
+.lock-divider::before,.lock-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
+.lock-msg{margin-top:11px;min-height:17px;font-size:12px;font-weight:800;color:#ffc9c2;line-height:1.45;word-break:keep-all}
+.lock-msg.ok{color:#a6e6c1}
+.lock-foot{margin-top:9px;text-align:center;font-size:10.5px;color:#7f8a9c}
+.lock-shake{animation:lockshake .3s}
+@keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---------- 가+ 큰 글씨 단추 ---------- */
+.mast-actions{flex-wrap:wrap;justify-content:flex-end}
+.btn-font{font-family:'Jua',sans-serif;font-weight:400;font-size:12.5px;letter-spacing:-.2px;min-height:30px;padding:4px 9px}
+
+/* ---------- 🎂 이번 주 생일 배너 ---------- */
+.bdbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(100deg,rgba(214,109,144,.14),rgba(230,180,100,.12));border:1px solid rgba(214,109,144,.34);border-left:3px solid #d66d90;border-radius:var(--r);padding:10px 12px;box-shadow:var(--shadow);min-width:0}
+.bdb-seal{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:17px}
+@media (prefers-color-scheme: dark){.bdb-seal{background:rgba(255,255,255,.1)}}
+.bdb-main{flex:1 1 170px;min-width:0}
+.bdb-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--strong);word-break:keep-all}
+.bdb-title span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.bdb-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.bdb-chip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid rgba(214,109,144,.42);background:var(--surface);color:var(--strong);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;min-width:0}
+.bdb-chip small{font-size:10.5px;font-weight:700;color:#c2557b}
+.bdb-chip:active{transform:scale(.97)}
+.bdb-hint{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--muted)}
+#bd-greet-modal .modal-box{max-width:520px}
+#bd-greet-text{width:100%;min-height:136px;font-family:inherit;font-size:13.5px;line-height:1.66;padding:11px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);resize:vertical}
+.bd-greet-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.bd-greet-who{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--strong)}
+
+/* ---------- 📊 출석 통계 ---------- */
+#stats-modal .modal-box{max-width:780px}
+.stats-row{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:520px){.stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats-row .span2{grid-column:1/-1}
+.stats-custom{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.stats-chip{padding:6px 11px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.stats-chip.on{background:var(--brass-2);border-color:var(--brass-2);color:#231a08}
+.stats-summary{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--muted)}
+.stats-summary b{color:var(--strong);font-weight:800}
+.stats-table-wrap{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:52vh;-webkit-overflow-scrolling:touch}
+.stats-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.stats-table th{position:sticky;top:0;z-index:1;background:var(--surface-3);color:var(--muted);font-weight:800;font-size:10.5px;padding:7px 5px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center}
+.stats-table td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center;color:var(--text);font-variant-numeric:tabular-nums;vertical-align:middle}
+.stats-table td.nm{text-align:left;font-weight:800;color:var(--strong);min-width:74px}
+.stats-table td.nm small{display:block;font-size:10px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats-table tr.perfect td{background:rgba(185,138,53,.1)}
+.stats-table .rate{font-weight:800;color:var(--brass)}
+.stats-table .rmark{font-weight:800;color:var(--brass);white-space:nowrap}
+.stats-table .rmark .streak{display:block;font-size:9.5px;font-weight:700;color:var(--faint)}
+.stats-table tr.regular td{background:rgba(90,140,190,.07)}
+.stats-note{flex:1 1 100%;font-size:10.5px;font-weight:600;color:var(--faint)}
+.stats-table .astats{font-weight:800;color:var(--strong)}
+.stats-table .astats small{color:var(--faint);font-weight:700}
+.stats-empty{padding:22px 12px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.5}
+
+/* ---------- 🔒 비밀번호 잠금 설정 카드 (교사 관리) ---------- */
+.sec-grid{display:grid;grid-template-columns:1fr;gap:11px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+@media (min-width:620px){.sec-grid{grid-template-columns:1fr 1fr}}
+.sec-toggle{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);cursor:pointer;min-width:0}
+.sec-toggle .check{margin-top:2px;flex:0 0 auto}
+.sec-toggle b{display:block;font-size:12.5px;font-weight:800;color:var(--strong)}
+.sec-toggle small{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.45}
+.sec-pin-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sec-pin-row .input{flex:1 1 110px;min-width:0}
+.sec-hint{margin-top:2px;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all}
+.sec-hint b{color:var(--brass);font-weight:800}
+
+/* ---------- 가+ 큰 글씨 모드 ---------- */
+body.large-font{font-size:17px}
+body.large-font .tab{font-size:15px;padding:12px 11px 10px}
+body.large-font .tab-badge{font-size:11.5px;min-width:21px;height:19px}
+body.large-font .panel-title{font-size:19px}
+body.large-font .panel-title::before{height:18px}
+body.large-font .panel-sub{font-size:13.5px}
+body.large-font .panel-note{font-size:13px}
+body.large-font .btn{font-size:15px;padding:10px 13px}
+body.large-font .btn-sm{font-size:13.5px;padding:7px 10px}
+body.large-font .btn-lg{font-size:16px;padding:13px 17px}
+body.large-font .btn-icon{width:38px;height:38px;font-size:20px}
+body.large-font .label{font-size:12.5px}
+body.large-font .input,body.large-font .select,body.large-font .textarea{font-size:16.5px;min-height:44px}
+body.large-font .date-input{font-size:16px;min-height:42px;max-width:180px}
+body.large-font .select-slim{font-size:13.5px;min-height:36px}
+body.large-font .chip{font-size:13.5px;padding:6px 11px}
+body.large-font .classchip{font-size:14px;padding:8px 12px}
+body.large-font .classchip .cnt{font-size:12px}
+body.large-font .badge{font-size:12px;line-height:1.75}
+body.large-font .brief-text{font-size:14px;white-space:normal;line-height:1.4}
+body.large-font .brief-tag,body.large-font .brief-more{font-size:12px}
+body.large-font .stat-label{font-size:12.5px;white-space:normal}
+body.large-font .stat b{font-size:27px}
+body.large-font .stat small{font-size:11.5px;white-space:normal}
+body.large-font .att-group-head{font-size:13.5px}
+body.large-font .att-group-head .n{font-size:12px}
+body.large-font .name-btn,body.large-font .tch-name .name-btn{font-size:18.5px;line-height:1.3;overflow-wrap:anywhere}
+body.large-font .att-cls b{font-size:14px}
+body.large-font .att-teacher{font-size:12.5px}
+body.large-font .sex,body.large-font .att-sub{font-size:12.5px}
+body.large-font .st-btn{font-size:14.5px;padding:10px 3px;border-radius:9px}
+body.large-font .st-row{gap:6px}
+body.large-font .st-act-btn{font-size:12.5px;padding:7px 9px}
+body.large-font .contact-role,body.large-font .contact-num{font-size:13.5px}
+body.large-font .cbtn{font-size:12.5px;padding:6px 10px}
+body.large-font .cbtn-mini{font-size:11.5px;padding:4px 7px}
+body.large-font .mybar-line strong,body.large-font .classbar-line strong{font-size:16.5px}
+body.large-font .mybar-txt p,body.large-font .classbar-txt p{font-size:13.5px}
+body.large-font .acs-name{font-size:14px}
+body.large-font .acs-rate{font-size:15px}
+body.large-font .acs-line{font-size:12.5px}
+body.large-font .acs-line .p{font-size:13.5px}
+body.large-font .acs-sub,body.large-font .acs-risk,body.large-font .acs-hint{font-size:11.5px}
+body.large-font .acs-head b,body.large-font .vis-sum-head b{font-size:15px}
+body.large-font .vis-sum-cell b{font-size:22px}
+body.large-font .vis-sum-cell span{font-size:11.5px}
+body.large-font .vis-class-line,body.large-font .vis-quick-row{font-size:13px}
+body.large-font .vis-class-line .mt,body.large-font .vis-quick-row .mt{font-size:12px}
+body.large-font .stu-name h3{font-size:18.5px}
+body.large-font .stu-name span{font-size:12px}
+body.large-font .stu-meta{font-size:13px}
+body.large-font .stu-meta p{font-size:12.5px}
+body.large-font .stu-foot .nums{font-size:12.5px}
+body.large-font .stu-contact-val{font-size:12.5px}
+body.large-font .empty p{font-size:15px}
+body.large-font .empty span{font-size:13px}
+body.large-font .modal-head h3{font-size:18.5px}
+body.large-font .modal-head p{font-size:13px}
+body.large-font .tch-detail-grid > div > div{font-size:13.5px}
+body.large-font .tch-detail-grid > div > span{font-size:12px}
+body.large-font .bdb-title{font-size:14px}
+body.large-font .bdb-title span{font-size:12px}
+body.large-font .bdb-chip{font-size:13.5px;padding:6px 11px}
+body.large-font .bdb-chip small{font-size:12px}
+body.large-font .bd-month-card{font-size:13px;padding:8px 3px}
+body.large-font .bd-month-card small{font-size:11.5px}
+body.large-font .bd-greet-btn{font-size:12px;padding:6px 9px}
+body.large-font .bd-row .bd-day{font-size:15px}
+body.large-font .bd-row .bd-who b{font-size:14.5px}
+body.large-font .bd-row .bd-who span{font-size:11.5px}
+body.large-font .bd-summary{font-size:13px}
+body.large-font .stats-chip,body.large-font .stats-summary{font-size:12.5px}
+body.large-font .stats-table{font-size:12.5px}
+body.large-font .stats-table th{font-size:11.5px}
+body.large-font .stats-table td.nm small{font-size:11px}
+body.large-font .sec-toggle b{font-size:14px}
+body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
+
 </style>
 </head>
 <body>
@@ -1356,6 +1535,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
       </div>
     </div>
     <div class="mast-actions">
+      <button class="btn btn-sm btn-ghost btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <button class="btn btn-sm btn-share" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법">📤 공유 방법</button>
       <button class="btn btn-sm btn-ghost" onclick="openClassManageModal()">반·교사 설정</button>
       <button class="btn btn-sm btn-ghost" onclick="openBirthdayModal()" title="생일 달력">🎂 생일</button>
@@ -1446,6 +1626,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
           <button class="btn btn-green" id="att-bulk-present" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>
           <button class="btn btn-outline" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
           <button class="btn btn-primary" onclick="openNewStudentModal()">+ 학생 등록</button>
+          <button type="button" class="btn btn-outline" id="att-stats-btn" onclick="openStatsModal()" title="이번 달·최근 3개월·올해 출석률과 개근자를 뽑습니다">📊 출석 통계</button>
           <button type="button" id="att-absence-chip" class="absence-chip hidden" onclick="toggleAbsenceFilter()" title="3주 이상 연속 결석한 학생만 보기">
             ⚠️ 3주+ 결석 <span class="cnt" id="att-absence-chip-count">0</span>
           </button>
@@ -1507,6 +1688,9 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         </div>
       </div>
     </div>
+
+    <!-- 🎂 이번 주 생일 (선택한 주일 ~ 그 주 토요일) — 생일자가 있을 때만 보인다 -->
+    <div id="att-birthday-banner" class="bdbanner hidden"></div>
 
     <!-- 내 반 바로 열기 (교사별 담당 반 · 이 기기 기억) -->
     <div id="att-mybar" class="mybar">
@@ -1840,6 +2024,44 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <p>아직 등록된 선생님이 없습니다.</p>
         <span>부장·총무·담임·부담임·전도사 선생님을 등록하면 주일 출석과 엑셀 보고서에 바로 쓰입니다.</span>
         <button class="btn btn-primary btn-sm" onclick="openNewTeacherModal()">+ 첫 선생님 등록</button>
+      </div>
+    </div>
+
+    <!-- 🔒 비밀번호 잠금 설정 -->
+    <div id="security-panel" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">🔒 비밀번호 잠금 설정</h2>
+          <p class="panel-sub">웹 주소(github.io)로 들어오는 사람에게 4자리 잠금 화면을 먼저 보여 줍니다. 등록된 교사는 이름과 휴대폰 번호 뒤 4자리로 들어오면 이 기기에 기억되어 다음부터 바로 열립니다.</p>
+        </div>
+        <span id="sec-state-badge" class="badge b-teacher">잠금 켜짐</span>
+      </div>
+      <div class="sec-grid">
+        <label class="sec-toggle" for="sec-lock-toggle">
+          <input type="checkbox" id="sec-lock-toggle" class="check" onchange="onLockToggleChanged(this.checked)" />
+          <span><b>잠금 켜기</b><small>끄면 링크를 아는 사람은 누구나 바로 열립니다. (피클 미니앱은 아래 설정을 따로 봅니다)</small></span>
+        </label>
+        <div class="field">
+          <label class="label" for="sec-pin-input">공통 4자리 비밀번호</label>
+          <div class="sec-pin-row">
+            <input type="password" id="sec-pin-input" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="4자리" oninput="lockDigitsOnly(this)" autocomplete="off" aria-label="새 공통 4자리 비밀번호" />
+            <button type="button" class="btn btn-sm btn-primary" onclick="saveSecurityPin()">비밀번호 바꾸기</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="revealSecurityPin()">보기</button>
+          </div>
+          <p class="sec-hint" id="sec-pin-hint">지금 비밀번호는 가려 두었습니다. [보기]를 누르면 확인할 수 있습니다.</p>
+        </div>
+        <label class="sec-toggle" for="sec-mini-toggle">
+          <input type="checkbox" id="sec-mini-toggle" class="check" onchange="onMiniLockToggleChanged(this.checked)" />
+          <span><b>피클 미니앱에서도 잠금</b><small>보통은 피클 앱 안에서 열면 잠금 없이 바로 열립니다. 켜면 미니앱에서도 비밀번호를 묻습니다.</small></span>
+        </label>
+        <div class="field">
+          <span class="label">이 기기 기억</span>
+          <div class="sec-pin-row">
+            <button type="button" class="btn btn-sm btn-outline" onclick="forgetLockPassConfirm()">이 기기 잠금 기억 지우기</button>
+            <button type="button" class="btn btn-sm btn-soft-red" onclick="lockNow()">지금 잠그기</button>
+          </div>
+          <p class="sec-hint" id="sec-device-hint">이 기기는 아직 기억되어 있지 않습니다.</p>
+        </div>
       </div>
     </div>
 
@@ -2372,7 +2594,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 08:10</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 09:15</p>
       </div>
 
     </div>
@@ -3080,7 +3302,9 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
         <button type="button" id="bd-chip-today" class="chip" onclick="setBirthdayQuick('today')">오늘 생일</button>
         <button type="button" id="bd-chip-week" class="chip" onclick="setBirthdayQuick('week')">이번 주(7일)</button>
         <button type="button" id="bd-chip-month" class="chip chip-on" onclick="setBirthdayQuick('month')">이번 달</button>
+        <button type="button" id="bd-share-btn" class="btn btn-sm btn-kakao" onclick="shareBirthdayMonth()" title="이 달 생일자 명단을 카톡에 붙여넣을 글로 만듭니다">📤 이달 생일자 카톡 공유</button>
       </div>
+      <div id="bd-month-grid" class="bd-month-grid" role="group" aria-label="1월부터 12월까지 월별 생일 한번에 보기"></div>
       <div id="bd-summary" class="bd-summary"></div>
       <div id="bd-student-list"></div>
       <div id="bd-teacher-list"></div>
@@ -3294,6 +3518,124 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
   </div>
 </div>
 
+<!-- ===== 🔒 잠금 화면 (등록된 교사·공통 비밀번호) ===== -->
+<div id="lock-screen" class="lockscreen hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock-card">
+    <div class="lock-brand">
+      <span class="lock-seal" aria-hidden="true">주일</span>
+      <div>
+        <h2 id="lock-title">벧엘교회 고등부</h2>
+        <p>출석·심방 수첩 · 들어가려면 잠금을 풀어 주세요</p>
+      </div>
+    </div>
+
+    <div class="lock-block">
+      <h3>① 등록된 교사 빠른 입장</h3>
+      <label class="label" for="lock-teacher-name">이름</label>
+      <input type="text" id="lock-teacher-name" class="input" placeholder="예: 김흥국" autocomplete="name" onkeydown="onLockFieldKey(event)" />
+      <label class="label" for="lock-teacher-tail">휴대폰 번호 뒤 4자리</label>
+      <input type="tel" id="lock-teacher-tail" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="lockDigitsOnly(this)" onkeydown="onLockFieldKey(event)" />
+      <button type="button" class="btn btn-primary btn-block" id="lock-teacher-btn" onclick="attemptTeacherUnlock()" style="justify-content:center">등록된 교사로 들어가기</button>
+      <p class="lock-hint">교사 명부에 등록된 이름과 번호 뒤 4자리가 맞으면 이 기기에 기억해, 다음부터는 잠금 화면 없이 바로 열립니다.</p>
+    </div>
+
+    <div class="lock-divider"><span>또는</span></div>
+
+    <div class="lock-block">
+      <h3>② 공통 4자리 비밀번호</h3>
+      <input type="password" id="lock-pin" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off" aria-label="공통 4자리 비밀번호" oninput="lockDigitsOnly(this)" onkeydown="onLockPinKey(event)" />
+      <button type="button" class="btn btn-brass btn-block" id="lock-pin-btn" onclick="attemptPinUnlock()" style="justify-content:center">비밀번호로 열기</button>
+      <p class="lock-hint" id="lock-pin-hint">선생님이 아니거나 번호가 등록되지 않은 분은 공통 4자리 비밀번호를 입력하세요.</p>
+    </div>
+
+    <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
+    <p class="lock-foot">벧엘교회 고등부 · 주일 출석·심방 수첩</p>
+  </div>
+</div>
+
+<!-- ===== 🎂 생일 축하 인사 (복사 · 문자 · 전화) ===== -->
+<div id="bd-greet-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="bd-greet-title">🎂 생일 축하 인사</h3>
+        <p id="bd-greet-sub">이름 · 날짜</p>
+      </div>
+      <button class="modal-close" onclick="closeBirthdayGreet()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bd-greet-who" id="bd-greet-who">생일인 학생·교사</div>
+      <textarea id="bd-greet-text" rows="7" aria-label="생일 축하 인사 글"></textarea>
+      <div class="bd-greet-acts" id="bd-greet-acts"></div>
+      <div class="share-tip" id="bd-greet-note">글은 그대로 복사해서 카톡·문자에 붙여넣을 수 있습니다. 필요하면 고쳐서 보내세요.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeBirthdayGreet()">닫기</button>
+      <button type="button" class="btn btn-kakao" id="bd-greet-copy-btn" onclick="copyBirthdayGreet()">📋 인사 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 📊 출석 통계 (월간 · 연간 · 개근자) ===== -->
+<div id="stats-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>📊 출석 통계</h3>
+        <p id="stats-sub">기간을 고르면 학생별 출석률과 개근자·정근자를 바로 뽑아 줍니다. <b>정근</b>은 결석 3회까지(개근 포함, 개근이 먼저)입니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeStatsModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="stats-row">
+        <div class="field">
+          <label class="label" for="stats-range">기간</label>
+          <select id="stats-range" class="select" onchange="onStatsRangeChange(this.value)">
+            <option value="month">이번 달</option>
+            <option value="3m">최근 3개월</option>
+            <option value="year">연도별 전체(연간)</option>
+            <option value="custom">직접 기간 지정</option>
+          </select>
+        </div>
+        <div class="field hidden" id="stats-year-wrap">
+          <label class="label" for="stats-year">연도 고르기</label>
+          <select id="stats-year" class="select" onchange="onStatsYearChange(this.value)"></select>
+        </div>
+        <div class="field">
+          <label class="label" for="stats-class">반별 보기</label>
+          <select id="stats-class" class="select" onchange="onStatsClassChange(this.value)"></select>
+        </div>
+        <div class="field span2 hidden" id="stats-custom-wrap">
+          <label class="label">직접 기간</label>
+          <div class="stats-custom">
+            <input type="date" id="stats-from" class="input date-input" style="max-width:none" onchange="onStatsDateChange()" aria-label="시작일" />
+            <input type="date" id="stats-to" class="input date-input" style="max-width:none" onchange="onStatsDateChange()" aria-label="종료일" />
+          </div>
+        </div>
+      </div>
+      <div class="stats-chips" id="stats-chips">
+        <button type="button" class="stats-chip on" data-filter="all" onclick="setStatsFilter('all')">전체 보기</button>
+        <button type="button" class="stats-chip" data-filter="perfect" onclick="setStatsFilter('perfect')">🏆 개근자(100%)</button>
+        <button type="button" class="stats-chip" data-filter="regular" onclick="setStatsFilter('regular')">🎖️ 정근(결석 3회 이하)</button>
+        <button type="button" class="stats-chip" data-filter="good" onclick="setStatsFilter('good')">✨ 우수 출석(90% 이상)</button>
+      </div>
+      <div class="stats-summary" id="stats-summary"></div>
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead>
+            <tr><th>순위</th><th style="text-align:left">이름 · 반</th><th>출석</th><th>결석</th><th>출석률</th><th>연속 · 개근</th></tr>
+          </thead>
+          <tbody id="stats-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeStatsModal()">닫기</button>
+      <button type="button" class="btn btn-brass" id="stats-csv-btn" onclick="exportStatsCSV()">📥 통계 CSV 내보내기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 주일 출석 줄에서 바로 쓰는 헌금 기록 모달 ===== -->
 <div id="quick-offer-modal" class="modal">
   <div class="modal-box narrow">
@@ -3380,6 +3722,11 @@ const NEW_FAMILY_GRADE = '새가족반';
 const NEW_FAMILY_CLASS_ID = 'newfamily';
 const NEW_FAMILY_TEAM_CODE = 'nf';
 const NEW_FAMILY_WEEKS = 4;
+
+/* ------------------------------ 이 기기 설정 (가+ 큰 글씨 · 🔒 잠금 기억) ------------------------------ */
+const LARGE_FONT_KEY = 'bethel_large_font';        /* 이 기기에서만 쓰는 글씨 크기 */
+const LOCK_PASS_KEY = 'bethel_lock_pass_v1';       /* 이 기기가 잠금을 한 번 풀었다는 기억 */
+const LOCK_DEFAULT_PIN = '0405';                   /* 처음 공통 비밀번호 — [교사 관리]에서 바꾼다 */
 
 /* ------------------------------ 날짜 도우미 ------------------------------ */
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
@@ -3521,6 +3868,7 @@ function birthdayRowHtml(e) {
     '<span class="bd-day">' + i.month + '/' + i.day + '</span>' +
     '<div class="bd-who"><b>' + escapeHtml(e.name) + '</b><span>' + escapeHtml(e.sub || '') + '</span></div>' +
     (tag ? '<span class="bd-tag' + stateCls + '">' + tag + '</span>' : '') +
+    (e.id ? '<button type="button" class="bd-greet-btn" title="생일 축하 인사 복사" onclick="openBirthdayGreet(\'' + e.kind + '\',\'' + e.id + '\')">🎉 인사</button>' : '') +
     (e.id ? '<button type="button" class="bd-quick-btn" title="생일 직접 입력·수정" onclick="openBirthdayEditorFor(\'' + e.kind + '\',\'' + e.id + '\')">✏️</button>' : '') +
   '</div>';
 }
@@ -3604,6 +3952,74 @@ function filterBirthdayEntries(entries) {
     .sort(function (a, b) { return a.info.day - b.info.day; });
 }
 
+/* 1월~12월 버튼 — 달마다 몇 명인지 한눈에 보이고, 누르면 그 달 생일자만 모아 본다 */
+function birthdayMonthCounts() {
+  const counts = [];
+  for (let m = 1; m <= 12; m++) counts.push(0);
+  birthdayEntriesOf(studentBirthdayItems()).concat(birthdayEntriesOf(teacherBirthdayItems()))
+    .forEach(function (e) { if (e.info && e.info.month >= 1 && e.info.month <= 12) counts[e.info.month - 1] += 1; });
+  return counts;
+}
+function renderBirthdayMonthGrid() {
+  const box = document.getElementById('bd-month-grid');
+  if (!box) return;
+  const counts = birthdayMonthCounts();
+  let html = '';
+  for (let m = 1; m <= 12; m++) {
+    const n = counts[m - 1];
+    html += '<button type="button" class="bd-month-card' + (n ? ' has-people' : '') +
+      (birthdayMode === 'month' && birthdayMonth === m ? ' on' : '') + '" data-month="' + m +
+      '" onclick="setBirthdayMonth(' + m + ')" aria-label="' + m + '월 생일 ' + n + '명">' +
+      '<span>' + m + '월</span><small>' + n + '명</small></button>';
+  }
+  box.innerHTML = html;
+}
+function setBirthdayMonth(month) {
+  const m = parseInt(month, 10);
+  birthdayMode = 'month';
+  birthdayMonth = (m >= 1 && m <= 12) ? m : (new Date().getMonth() + 1);
+  const sel = document.getElementById('bd-month');
+  if (sel) sel.value = String(birthdayMonth);
+  renderBirthdayModal();
+}
+
+/* 📤 이달 생일자 카톡 공유 — 생일 파티 안내용 글 */
+function buildBirthdayShareText(month) {
+  const m = parseInt(month, 10) || (new Date().getMonth() + 1);
+  const students = birthdayEntriesOf(studentBirthdayItems()).filter(function (e) { return e.info.month === m; })
+    .sort(function (a, b) { return a.info.day - b.info.day; });
+  const teachers = birthdayEntriesOf(teacherBirthdayItems()).filter(function (e) { return e.info.month === m; })
+    .sort(function (a, b) { return a.info.day - b.info.day; });
+  const lines = [];
+  lines.push('🎂 벧엘교회 고등부 ' + m + '월 생일');
+  lines.push('총 ' + (students.length + teachers.length) + '명 (학생 ' + students.length + '명 · 교사 ' + teachers.length + '명)');
+  if (students.length) {
+    lines.push('');
+    lines.push('[학생]');
+    students.forEach(function (e) {
+      lines.push('· ' + e.name + ' (' + e.info.month + '/' + e.info.day + (e.sub ? ', ' + e.sub : '') + ')');
+    });
+  }
+  if (teachers.length) {
+    lines.push('');
+    lines.push('[교사]');
+    teachers.forEach(function (e) {
+      lines.push('· ' + e.name + ' (' + e.info.month + '/' + e.info.day + (e.sub ? ', ' + e.sub : '') + ')');
+    });
+  }
+  if (!students.length && !teachers.length) {
+    lines.push('');
+    lines.push(m + '월에 생일인 학생·교사가 아직 없습니다.');
+  }
+  lines.push('');
+  lines.push('※ 생일인 친구들에게 미리 축하 인사를 전해 주세요 💛');
+  return lines.join('\n');
+}
+function shareBirthdayMonth() {
+  const m = birthdayMode === 'month' ? birthdayMonth : (new Date().getMonth() + 1);
+  shareKakaoText(buildBirthdayShareText(m), '벧엘교회 고등부 ' + m + '월 생일');
+}
+
 function renderBirthdayModal() {
   const sList = filterBirthdayEntries(birthdayEntriesOf(studentBirthdayItems()));
   const tList = filterBirthdayEntries(birthdayEntriesOf(teacherBirthdayItems()));
@@ -3612,7 +4028,8 @@ function renderBirthdayModal() {
     : birthdayMode === 'week' ? '다가오는 7일 생일' : birthdayMonth + '월 생일';
 
   const sum = document.getElementById('bd-summary');
-  if (sum) sum.textContent = label + ' · 학생 ' + sList.length + '명 · 교사 ' + tList.length + '명';
+  if (sum) sum.textContent = label + ' · 총 ' + (sList.length + tList.length) + '명 (학생 ' + sList.length + '명 · 교사 ' + tList.length + '명)';
+  renderBirthdayMonthGrid();
 
   const sBox = document.getElementById('bd-student-list');
   if (sBox) {
@@ -3865,7 +4282,7 @@ function createInitialAnnouncements() {
 }
 
 /* ------------------------------ 상태 ------------------------------ */
-let appState = { classes: [], students: [], attendance: {}, visitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], deletedEvents: [], lastTeacherName: '' };
+let appState = { classes: [], students: [], attendance: {}, visitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
 let currentTab = 'attendance';
 let studentViewMode = 'grid';
 let currentEditingStudentId = null;
@@ -3897,6 +4314,19 @@ function normalizeClasses(list) {
   });
   if (!hasNewFamily) out.push(createNewFamilyClass());
   return out;
+}
+
+/* 🔒 잠금 설정 — 저장값에 없으면 잠금 켜짐 · 공통 비밀번호 0405 로 시작한다.
+   흥국 님이 [교사 관리]의 🔒 비밀번호 잠금 설정에서 바꾸면 state.security 에 함께 저장되고,
+   웹 주소판에서는 Firebase 를 통해 모든 기기에 같은 설정으로 내려간다. */
+function normalizeSecurity(src) {
+  const s = (src && typeof src === 'object' && !Array.isArray(src)) ? src : {};
+  const pin = String(s.pin == null ? '' : s.pin).replace(/[^0-9]/g, '');
+  return {
+    lock: s.lock === false ? false : true,
+    pin: pin.length === 4 ? pin : LOCK_DEFAULT_PIN,
+    miniAppLock: s.miniAppLock === true
+  };
 }
 
 function normalizeStudents(list) {
@@ -4044,7 +4474,8 @@ function buildSeedState(deletedEvents) {
     evangelism: normalizeEvangelism(src.evangelism),
     bulletins: normalizeBulletins(src.bulletins),
     deletedEvents: deletedEvents,
-    lastTeacherName: src.lastTeacherName || ''
+    lastTeacherName: src.lastTeacherName || '',
+    security: normalizeSecurity(src.security)
   };
 }
 
@@ -4064,7 +4495,8 @@ function buildFactoryState(deletedEvents) {
     evangelism: [],
     bulletins: [],
     deletedEvents: deletedEvents,
-    lastTeacherName: ''
+    lastTeacherName: '',
+    security: normalizeSecurity(null)
   };
 }
 
@@ -4201,7 +4633,8 @@ function loadState() {
           evangelism: normalizeEvangelism(parsed.evangelism),
           bulletins: normalizeBulletins(parsed.bulletins),
           deletedEvents: deletedEvents,
-          lastTeacherName: parsed.lastTeacherName || ''
+          lastTeacherName: parsed.lastTeacherName || '',
+          security: normalizeSecurity(parsed.security)
         };
         mergeSeedOnce(appState);
         saveState();
@@ -5155,6 +5588,7 @@ function renderAttendanceView() {
   renderNewFamilyPanel();
   renderAttendanceClassSummary(dateStr);
   renderMyBar();
+  renderBirthdayWeekBanner(dateStr);
 
   const dayRecords = appState.attendance[dateStr] || {};
   const f = readAttendanceFilters();
@@ -8763,6 +9197,7 @@ function teacherEmptyHtml(hasAnyTeacher) {
 }
 
 function renderTeachersView() {
+  renderSecurityPanel();
   renderBirthdayPanels();
   const dateStr = currentTeacherSunday();
   updateTeacherDateUI(dateStr);
@@ -12083,7 +12518,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 08:10';
+const APP_BUILD = '2026-12-16 09:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -13197,6 +13632,664 @@ function openResetConfirmModal() {
   });
 }
 
+/* ==========================================================================
+   🔒 비밀번호 잠금 · 가+ 큰 글씨 · 🎂 이번 주 생일 · 📊 출석 통계
+   ========================================================================== */
+
+/* ------------------------------ 가+ 큰 글씨 ------------------------------ */
+/* 기기마다 따로 기억한다(localStorage bethel_large_font). 웹·미니앱 어느 쪽에서
+   열어도 그 기기에서 고른 크기로 열린다. */
+function readLargeFont() {
+  try { return localStorage.getItem(LARGE_FONT_KEY) === '1'; } catch (e) { return false; }
+}
+function applyLargeFont(on) {
+  const yes = (on === undefined) ? readLargeFont() : !!on;
+  if (document.body) document.body.classList.toggle('large-font', yes);
+  const btn = document.getElementById('btn-large-font');
+  if (btn) {
+    btn.textContent = yes ? '가 보통' : '가+ 큰 글씨';
+    btn.setAttribute('aria-pressed', yes ? 'true' : 'false');
+    btn.title = yes ? '글씨를 보통 크기로' : '글씨를 크게 (학생 이름·출석 단추가 커집니다)';
+  }
+  return yes;
+}
+function toggleLargeFont() {
+  const next = !(document.body && document.body.classList.contains('large-font'));
+  try { localStorage.setItem(LARGE_FONT_KEY, next ? '1' : '0'); } catch (e) { /* 무시 */ }
+  applyLargeFont(next);
+  showToast(next ? '큰 글씨로 바꿨습니다. 이 기기에 기억합니다.' : '보통 글씨로 바꿨습니다.');
+}
+
+/* ------------------------------ 🔒 잠금 ------------------------------ */
+/* 흥국 님 기기·등록된 교사 기기는 비밀번호 없이 바로 열리고,
+   처음 온 사람(웹 주소 github.io 등)에게는 잠금 화면이 먼저 보인다.
+   · 이미 잠금을 풀었던 기기 (localStorage bethel_lock_pass_v1)
+   · 내 이름을 고른 적 있는 기기 (내 반 바로 기억)
+   · 피클 미니앱 안 (원래 앱 로그인 사용자 · 단, [교사 관리]에서 켜면 미니앱도 잠근다) */
+function lockDigitsOnly(el) {
+  if (!el) return;
+  const v = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+  if (el.value !== v) el.value = v;
+}
+function readLockPass() {
+  let raw = '';
+  try { raw = localStorage.getItem(LOCK_PASS_KEY) || ''; } catch (e) { return null; }
+  if (!raw) return null;
+  let obj = null;
+  try { obj = JSON.parse(raw); } catch (e) { return null; }
+  if (!obj || typeof obj !== 'object') return null;
+  const dev = String(obj.dev == null ? '' : obj.dev);
+  if (dev && dev !== myDeviceTag()) return null;
+  return obj;
+}
+function writeLockPass(kind, teacherId) {
+  const obj = { kind: String(kind || 'pin'), teacherId: teacherId ? String(teacherId) : '', at: Date.now(), dev: myDeviceTag() };
+  try { localStorage.setItem(LOCK_PASS_KEY, JSON.stringify(obj)); } catch (e) { /* 무시 */ }
+  return obj;
+}
+function forgetLockPass() {
+  try { localStorage.removeItem(LOCK_PASS_KEY); } catch (e) { /* 무시 */ }
+}
+function isPickleMiniApp() {
+  try {
+    if (window.__BETHEL_MINI_APP__ === true) return true;
+    if (window.pickle || window.PickleMiniApp) return true;
+    if (location.protocol === 'pickle:') return true;
+    const href = String(location.href || '');
+    if (/[?&#/]mini[-_]?app/i.test(href)) return true;
+    if (/pickle/i.test(href) || /pickle/i.test(navigator.userAgent || '')) return true;
+  } catch (e) { /* 무시 */ }
+  return false;
+}
+/* 잠금이 어떻게 동작할지 — 주소에 ?lock=off / ?lock=on 을 붙이면 잠금 화면을 시험할 수 있다 */
+function lockEnvKind() {
+  let q = '';
+  try { q = String(location.search || '') + '&' + String(location.hash || ''); } catch (e) { q = ''; }
+  if (/lock=(0|off|no|false)|nolock/i.test(q)) return 'off';
+  if (/lock=(1|on|yes|true)/i.test(q)) return 'web';
+  if (isPickleMiniApp()) return 'mini';
+  return 'web';
+}
+function securitySettings() {
+  if (!appState.security) appState.security = normalizeSecurity(null);
+  return appState.security;
+}
+function lockIsOn() { return securitySettings().lock !== false; }
+function lockShouldShow() {
+  if (!lockIsOn()) return false;
+  const env = lockEnvKind();
+  if (env === 'off') return false;
+  if (env === 'mini' && !securitySettings().miniAppLock) return false;
+  if (readLockPass()) return false;
+  if (readMyTeacherId()) return false;   /* 등록된 교사로 확인된 기기 */
+  return true;
+}
+function setLockMessage(text, ok) {
+  const el = document.getElementById('lock-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'lock-msg' + (ok ? ' ok' : '');
+}
+function shakeLockCard() {
+  const card = document.querySelector('#lock-screen .lock-card');
+  if (!card) return;
+  card.classList.remove('lock-shake');
+  void card.offsetWidth;
+  card.classList.add('lock-shake');
+}
+function showLockScreen(message) {
+  const el = document.getElementById('lock-screen');
+  if (!el) return;
+  document.body.classList.add('lock-on');
+  el.classList.remove('hidden');
+  setLockMessage(message || '', false);
+  const nameEl = document.getElementById('lock-teacher-name');
+  const tailEl = document.getElementById('lock-teacher-tail');
+  const pinEl = document.getElementById('lock-pin');
+  if (tailEl) tailEl.value = '';
+  if (pinEl) pinEl.value = '';
+  if (nameEl) nameEl.value = '';
+}
+function hideLockScreen() {
+  const el = document.getElementById('lock-screen');
+  if (el) el.classList.add('hidden');
+  document.body.classList.remove('lock-on');
+}
+function teacherByPhoneTail(name, tail) {
+  const want = String(name == null ? '' : name).replace(/\s+/g, '');
+  const t4 = String(tail == null ? '' : tail).replace(/[^0-9]/g, '');
+  if (!want || want.length < 2 || t4.length !== 4) return null;
+  const hit = (appState.teachers || []).filter(function (t) {
+    const digits = String(t.phone || '').replace(/[^0-9]/g, '');
+    if (digits.length < 4) return false;
+    if (digits.slice(-4) !== t4) return false;
+    const tname = String(t.name || '').replace(/\s+/g, '');
+    return tname === want || tname.indexOf(want) === 0;
+  });
+  return hit.length ? hit[0] : null;
+}
+function attemptTeacherUnlock() {
+  const nameEl = document.getElementById('lock-teacher-name');
+  const tailEl = document.getElementById('lock-teacher-tail');
+  const name = nameEl ? String(nameEl.value || '').trim() : '';
+  const tail = tailEl ? String(tailEl.value || '').replace(/[^0-9]/g, '') : '';
+  if (!name) {
+    setLockMessage('이름을 먼저 적어 주세요.');
+    shakeLockCard();
+    if (nameEl) nameEl.focus();
+    return false;
+  }
+  if (tail.length !== 4) {
+    setLockMessage('휴대폰 번호 뒤 4자리를 적어 주세요.');
+    shakeLockCard();
+    if (tailEl) tailEl.focus();
+    return false;
+  }
+  const t = teacherByPhoneTail(name, tail);
+  if (!t) {
+    setLockMessage('이름과 번호 뒤 4자리가 맞지 않습니다. 선생님이 아니면 아래 공통 비밀번호로 들어와 주세요.');
+    shakeLockCard();
+    return false;
+  }
+  writeLockPass('teacher', t.id);
+  showLockScreenDone(t.name + ' 선생님으로 확인했습니다.');
+  return true;
+}
+function attemptPinUnlock() {
+  const pinEl = document.getElementById('lock-pin');
+  const pin = String(pinEl ? pinEl.value : '').replace(/[^0-9]/g, '');
+  if (pin.length !== 4) {
+    setLockMessage('4자리 비밀번호를 적어 주세요.');
+    shakeLockCard();
+    if (pinEl) pinEl.focus();
+    return false;
+  }
+  if (pin !== securitySettings().pin) {
+    setLockMessage('비밀번호가 맞지 않습니다. 다시 확인해 주세요.');
+    shakeLockCard();
+    if (pinEl) { pinEl.value = ''; pinEl.focus(); }
+    return false;
+  }
+  writeLockPass('pin', '');
+  showLockScreenDone('비밀번호로 열었습니다.');
+  return true;
+}
+function showLockScreenDone(message) {
+  setLockMessage(message || '', true);
+  hideLockScreen();
+  startApp();
+  if (message) showToast(message);
+  try { if (window.BethelSync) BethelSync.start(); } catch (e) { /* 무시 */ }
+}
+function onLockPinKey(e) {
+  if (!e) return;
+  if (e.key === 'Enter') { e.preventDefault(); attemptPinUnlock(); }
+}
+function onLockFieldKey(e) {
+  if (!e) return;
+  if (e.key === 'Enter') { e.preventDefault(); attemptTeacherUnlock(); }
+}
+function lockNow() {
+  document.querySelectorAll('.modal.open').forEach(function (m) { m.classList.remove('open'); });
+  showLockScreen('다시 잠갔습니다. 비밀번호로 열어 주세요.');
+}
+
+/* ------------------------------ 🔒 설정 화면(교사 관리) ------------------------------ */
+function renderSecurityPanel() {
+  const s = securitySettings();
+  const toggle = document.getElementById('sec-lock-toggle');
+  if (toggle) toggle.checked = s.lock !== false;
+  const mini = document.getElementById('sec-mini-toggle');
+  if (mini) mini.checked = !!s.miniAppLock;
+  const badge = document.getElementById('sec-state-badge');
+  if (badge) {
+    badge.textContent = s.lock === false ? '잠금 꺼짐' : '잠금 켜짐';
+    badge.className = 'badge ' + (s.lock === false ? 'b-count' : 'b-teacher');
+  }
+  const dh = document.getElementById('sec-device-hint');
+  if (dh) {
+    const p = readLockPass();
+    if (p) {
+      const t = p.teacherId ? getTeacherById(p.teacherId) : null;
+      dh.innerHTML = '이 기기는 <b>' + (t ? escapeHtml(t.name) + ' 선생님' : '공통 비밀번호') + '</b> 으로 열리도록 기억되어 있습니다.';
+    } else if (readMyTeacherId()) {
+      const t = getTeacherById(readMyTeacherId());
+      dh.innerHTML = '이 기기는 <b>' + escapeHtml(t ? t.name + ' 선생님' : '등록된 교사') + '</b> 의 내 반 기억으로 바로 열립니다.';
+    } else {
+      dh.textContent = '이 기기는 아직 기억되어 있지 않습니다. 다음에 열 때 잠금 화면이 뜹니다.';
+    }
+  }
+}
+function onLockToggleChanged(checked) {
+  const s = securitySettings();
+  s.lock = !!checked;
+  if (checked && !readLockPass() && !readMyTeacherId()) writeLockPass('pin', '');
+  saveState();
+  renderSecurityPanel();
+  if (checked) showToast('잠금을 켰습니다. 등록된 교사와 공통 비밀번호를 아는 사람만 들어올 수 있습니다.');
+  else showToast('잠금을 껐습니다. 링크를 아는 사람은 누구나 바로 열 수 있습니다.', 'warning');
+}
+function onMiniLockToggleChanged(checked) {
+  const s = securitySettings();
+  s.miniAppLock = !!checked;
+  if (!s.lock) s.lock = true;
+  saveState();
+  renderSecurityPanel();
+  showToast(checked ? '피클 미니앱에서도 잠금 화면이 뜹니다.' : '피클 미니앱은 잠금 없이 바로 열립니다.');
+}
+function saveSecurityPin() {
+  const el = document.getElementById('sec-pin-input');
+  const pin = String(el ? el.value : '').replace(/[^0-9]/g, '');
+  if (pin.length !== 4) { showToast('4자리 숫자를 입력해 주세요.', 'warning'); if (el) el.focus(); return false; }
+  const s = securitySettings();
+  if (pin === s.pin) { showToast('지금 쓰는 비밀번호와 같습니다.'); return true; }
+  s.pin = pin;
+  saveState();
+  if (el) { el.value = ''; el.type = 'password'; }
+  renderSecurityPanel();
+  const hint = document.getElementById('sec-pin-hint');
+  if (hint) hint.innerHTML = '공통 비밀번호를 <b>' + pin + '</b> 로 바꿨습니다. 선생님들께 알려 주세요.';
+  showToast('공통 비밀번호를 ' + pin + ' 로 바꿨습니다.');
+  return true;
+}
+function revealSecurityPin() {
+  const el = document.getElementById('sec-pin-input');
+  const hint = document.getElementById('sec-pin-hint');
+  const pin = securitySettings().pin;
+  if (el) { el.type = 'text'; el.value = pin; }
+  if (hint) hint.innerHTML = '지금 비밀번호는 <b>' + pin + '</b> 입니다. 바꾸려면 새 4자리를 적고 [비밀번호 바꾸기]를 누르세요.';
+  return pin;
+}
+function forgetLockPassConfirm() {
+  openConfirmModal('이 기기 잠금 기억 지우기', '이 기기에서 잠금을 푼 기억을 지웁니다. 앱을 다시 열면 잠금 화면이 뜨고, 공통 비밀번호나 교사 이름·번호 뒷 4자리를 다시 넣어야 합니다.', function () {
+    forgetLockPass();
+    renderSecurityPanel();
+    showToast('이 기기의 잠금 기억을 지웠습니다.');
+  });
+}
+
+/* ------------------------------ 🎂 이번 주 생일 ------------------------------ */
+/* 선택한 주일부터 그 주 토요일까지 — 주일에 보는 '이번 주' 생일 */
+function birthdayWeekRange(dateStr) {
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? parseDateStr(dateStr) : parseDateStr(getCurrentOrRecentSundayString());
+  const sunday = new Date(base.getFullYear(), base.getMonth(), base.getDate() - base.getDay());
+  const saturday = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 6);
+  return { from: formatDateObj(sunday), to: formatDateObj(saturday) };
+}
+function birthdayPeopleInWeek(dateStr) {
+  const range = birthdayWeekRange(dateStr);
+  const out = [];
+  const scan = function (kind, id, name, sub, birth, phone) {
+    const b = parseBirthday(birth);
+    if (!b || !name) return;
+    for (let d = parseDateStr(range.from); formatDateObj(d) <= range.to; d.setDate(d.getDate() + 1)) {
+      if ((d.getMonth() + 1) === b.month && d.getDate() === b.day) {
+        const day = formatDateObj(d);
+        out.push({ kind: kind, id: id, name: name, sub: sub || '', phone: phone || '', month: b.month, day: b.day, date: day, dow: getKoreanDayLabel(day) });
+        return;
+      }
+    }
+  };
+  (appState.students || []).forEach(function (s) {
+    scan('student', s.id, s.name, classDisplayName(getClassInfo(s.grade, s.team)), s.birth, s.phone || s.parentPhone || '');
+  });
+  (appState.teachers || []).forEach(function (t) {
+    scan('teacher', t.id, t.name, teacherRolesLabel(t), t.birth, t.phone || '');
+  });
+  return out.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+}
+function mdLabel(e) { return (e.month || 0) + '/' + (e.day || 0); }
+function renderBirthdayWeekBanner(dateStr) {
+  const box = document.getElementById('att-birthday-banner');
+  if (!box) return;
+  const list = birthdayPeopleInWeek(dateStr);
+  if (!list.length) {
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    return;
+  }
+  const range = birthdayWeekRange(dateStr);
+  const names = list.map(function (p) { return p.name + ' (' + mdLabel(p) + ')'; }).join(', ');
+  let html = '<span class="bdb-seal" aria-hidden="true">🎂</span>' +
+    '<div class="bdb-main"><div class="bdb-title">🎂 이번 주 생일: ' + escapeHtml(names) +
+      '<span>' + range.from.slice(5).replace('-', '/') + '~' + range.to.slice(5).replace('-', '/') + ' · ' + list.length + '명</span></div>' +
+    '<div class="bdb-chips">' + list.map(function (p) {
+      return '<button type="button" class="bdb-chip" onclick="openBirthdayGreet(\'' + p.kind + '\', \'' + escapeHtml(p.id) + '\')">' +
+        (p.kind === 'teacher' ? '👩‍🏫 ' : '') + '<b>' + escapeHtml(p.name) + '</b><small>' + mdLabel(p) + ' (' + p.dow + ')</small></button>';
+    }).join('') + '</div></div>' +
+    '<span class="bdb-hint">이름을 누르면 축하 인사</span>';
+  box.innerHTML = html;
+  box.classList.remove('hidden');
+}
+
+/* 이름 받침에 따라 '아/야' */
+function koreanObjectParticle(name) {
+  const s = String(name == null ? '' : name).replace(/\s+/g, '');
+  if (!s) return '아';
+  const code = s.charCodeAt(s.length - 1);
+  if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '아' : '야';
+  return '아';
+}
+function birthdayPersonById(kind, id) {
+  if (kind === 'teacher') {
+    const t = getTeacherById(String(id || ''));
+    if (!t) return null;
+    const b = parseBirthday(t.birth);
+    if (!b) return null;
+    return { kind: 'teacher', id: t.id, name: t.name, sub: teacherRolesLabel(t), phone: t.phone || '', month: b.month, day: b.day };
+  }
+  const s = (appState.students || []).filter(function (x) { return x.id === String(id || ''); })[0];
+  if (!s) return null;
+  const b = parseBirthday(s.birth);
+  if (!b) return null;
+  return { kind: 'student', id: s.id, name: s.name, sub: classDisplayName(getClassInfo(s.grade, s.team)), phone: s.phone || s.parentPhone || '', month: b.month, day: b.day };
+}
+function birthdayGreetingText(p) {
+  if (!p) return '';
+  const name = String(p.name || '').trim();
+  if (p.kind === 'teacher') {
+    return [
+      name + ' 선생님, 생일 축하드립니다! 🎂',
+      '벧엘교회 고등부 학생들과 함께 진심으로 축하드려요.',
+      '늘 건강하시고, 하나님의 사랑과 은혜가 가득한 한 해가 되시길 기도합니다. 💛'
+    ].join('\n');
+  }
+  return [
+    name + koreanObjectParticle(name) + ', 생일 축하해! 🎂',
+    '벧엘교회 고등부 선생님들이 함께 축하한단다.',
+    '하나님의 사랑과 은혜가 가득한 한 해가 되길 기도할게. 💛',
+    '오늘 하루 정말 행복하게 보내!'
+  ].join('\n');
+}
+let bdGreetPerson = null;
+function renderBirthdayGreetActions(p) {
+  const box = document.getElementById('bd-greet-acts');
+  if (!box) return;
+  const info = splitPhoneText(p ? p.phone : '');
+  if (!info.digits) {
+    box.innerHTML = '<span class="lock-hint" style="color:var(--muted)">연락처가 등록되어 있지 않습니다. 인사를 복사해 카톡으로 보내 주세요.</span>';
+    return;
+  }
+  box.innerHTML = '<a class="cbtn cbtn-sms" href="sms:' + escapeHtml(info.digits) + '" onclick="copyBirthdayGreet()">💬 문자</a>' +
+    '<a class="cbtn cbtn-call" href="tel:' + escapeHtml(info.digits) + '">📞 전화</a>' +
+    '<span class="lock-hint" style="color:var(--muted)">' + escapeHtml(info.display) + '</span>';
+}
+function openBirthdayGreet(kind, id) {
+  const p = birthdayPersonById(kind, id);
+  if (!p) { showToast('생일 정보를 찾지 못했습니다.', 'warning'); return; }
+  bdGreetPerson = p;
+  const title = document.getElementById('bd-greet-title');
+  if (title) title.textContent = '🎂 ' + p.name + ' 생일 축하 인사';
+  const sub = document.getElementById('bd-greet-sub');
+  if (sub) sub.textContent = mdLabel(p) + ' · ' + (p.sub || '');
+  const who = document.getElementById('bd-greet-who');
+  if (who) who.textContent = (p.kind === 'teacher' ? '선생님 · ' : '학생 · ') + (p.sub || '') + ' · ' + mdLabel(p);
+  const ta = document.getElementById('bd-greet-text');
+  if (ta) ta.value = birthdayGreetingText(p);
+  const note = document.getElementById('bd-greet-note');
+  if (note) note.innerHTML = '글은 그대로 복사해서 카톡·문자에 붙여넣을 수 있습니다. 필요하면 고쳐서 보내세요.';
+  renderBirthdayGreetActions(p);
+  openModal('bd-greet-modal');
+}
+function closeBirthdayGreet() { closeModal('bd-greet-modal'); }
+function copyBirthdayGreet() {
+  const ta = document.getElementById('bd-greet-text');
+  const text = ta ? ta.value : '';
+  if (!text) { showToast('복사할 인사 글이 없습니다.', 'warning'); return false; }
+  const ok = copyShareText(text);
+  const note = document.getElementById('bd-greet-note');
+  if (note) note.innerHTML = ok
+    ? '✅ 인사를 복사했습니다. 카톡·문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
+    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 하세요.';
+  showToast(ok ? '생일 축하 인사를 복사했어요. 카톡에 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.', ok ? undefined : 'warning');
+  return ok;
+}
+
+/* ------------------------------ 📊 출석 통계 ------------------------------ */
+const STATS_OK_STATUS = ['출석', '지각', '본당예배'];
+/* 🎖️ 정근 기준 — 흥국 님 : "12월말 정근은 3번 결석까지" */
+const STATS_REGULAR_ABSENCE_MAX = 3;
+let statsRange = 'year';
+let statsFrom = '';
+let statsTo = '';
+let statsYear = '';          /* 연도별 전체(연간)에서 고른 해 — 비어 있으면 올해 */
+let statsClass = 'ALL';
+let statsFilter = 'all';
+
+function statsMonthStart(offset) {
+  const now = new Date();
+  return formatDateObj(new Date(now.getFullYear(), now.getMonth() + (offset || 0), 1));
+}
+function statsMonthEnd(offset) {
+  const now = new Date();
+  return formatDateObj(new Date(now.getFullYear(), now.getMonth() + (offset || 0) + 1, 0));
+}
+function statsPeriod() {
+  const today = getTodayString();
+  if (statsRange === 'month') return { from: statsMonthStart(0), to: statsMonthEnd(0), label: '이번 달' };
+  if (statsRange === '3m') return { from: statsMonthStart(-2), to: statsMonthEnd(0), label: '최근 3개월' };
+  if (statsRange === 'custom') {
+    let from = /^\d{4}-\d{2}-\d{2}$/.test(statsFrom) ? statsFrom : today;
+    let to = /^\d{4}-\d{2}-\d{2}$/.test(statsTo) ? statsTo : today;
+    if (from > to) { const tmp = from; from = to; to = tmp; }
+    return { from: from, to: to, label: '직접 지정' };
+  }
+  /* 연도별 전체(연간) — 2027년 12월에 열면 2027-01-01 ~ 2027-12-31 로 계산한다 */
+  const y = statsSelectedYear();
+  return { from: y + '-01-01', to: y + '-12-31', label: y + '년 전체' };
+}
+/* 연도 목록 — 기록이 있는 해 + 올해 + 2026~2028년은 늘 고를 수 있게 */
+function statsYearOptions() {
+  const years = {};
+  years[String(new Date().getFullYear())] = 1;
+  [2026, 2027, 2028].forEach(function (y) { years[String(y)] = 1; });
+  Object.keys(appState.attendance || {}).forEach(function (d) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) years[d.slice(0, 4)] = 1;
+  });
+  return Object.keys(years).sort();
+}
+function statsSelectedYear() {
+  const opts = statsYearOptions();
+  if (statsYear && opts.indexOf(String(statsYear)) !== -1) return String(statsYear);
+  const thisYear = String(new Date().getFullYear());
+  return opts.indexOf(thisYear) !== -1 ? thisYear : opts[opts.length - 1];
+}
+function populateStatsYearSelect() {
+  const sel = document.getElementById('stats-year');
+  if (!sel) return;
+  const want = statsSelectedYear();
+  sel.innerHTML = statsYearOptions().map(function (y) {
+    return '<option value="' + y + '">' + y + '년</option>';
+  }).join('');
+  sel.value = want;
+}
+function statsRecordedSundays(from, to) {
+  const out = [];
+  const att = appState.attendance || {};
+  Object.keys(att).forEach(function (d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    if (d < from || d > to) return;
+    if (parseDateStr(d).getDay() !== 0) return;      /* 주일만 센다 */
+    const day = att[d] || {};
+    const has = Object.keys(day).some(function (id) {
+      const rec = day[id] || {};
+      return STATS_OK_STATUS.indexOf(rec.status) !== -1 || rec.status === '결석';
+    });
+    if (has) out.push(d);
+  });
+  return out.sort();
+}
+function statsPersonStatus(dateStr, studentId) {
+  const day = (appState.attendance || {})[dateStr] || {};
+  const rec = day[studentId] || {};
+  return String(rec.status || '');
+}
+function statsRows() {
+  const period = statsPeriod();
+  const sundays = statsRecordedSundays(period.from, period.to);
+  const pool = (appState.students || []).filter(function (s) {
+    return statsClass === 'ALL' || classIdOf(s) === statsClass;
+  });
+  const all = pool.map(function (s) {
+    let attended = 0, absent = 0, unchecked = 0;
+    sundays.forEach(function (d) {
+      const st = statsPersonStatus(d, s.id);
+      if (STATS_OK_STATUS.indexOf(st) !== -1) attended++;
+      else if (st === '결석') absent++;
+      else unchecked++;
+    });
+    let streak = 0;
+    for (let i = sundays.length - 1; i >= 0; i--) {
+      if (STATS_OK_STATUS.indexOf(statsPersonStatus(sundays[i], s.id)) === -1) break;
+      streak++;
+    }
+    const total = sundays.length;
+    const rate = total ? Math.round((attended / total) * 1000) / 10 : 0;
+    const perfect = total > 0 && attended === total;
+    /* 🎖️ 정근 — 흥국 님이 정하신 12월 말 기준 : 결석 3회까지. 개근(결석 0)이 먼저다.
+       한 번도 출석 기록이 없는 학생은 상을 주지 않는다(자료가 없는 것과 개근은 다르다). */
+    const regular = !perfect && total > 0 && attended > 0 && absent <= STATS_REGULAR_ABSENCE_MAX;
+    return {
+      id: s.id, name: s.name, grade: s.grade, cls: classDisplayName(getClassInfo(s.grade, s.team)),
+      attended: attended, absent: absent, unchecked: unchecked, total: total, rate: rate,
+      streak: streak, perfect: perfect, good: total > 0 && rate >= 90,
+      regular: regular, award: perfect ? '개근' : (regular ? '정근' : '')
+    };
+  });
+  let rows = all;
+  if (statsFilter === 'perfect') rows = all.filter(function (r) { return r.perfect; });
+  else if (statsFilter === 'regular') rows = all.filter(function (r) { return r.award !== ''; });
+  else if (statsFilter === 'good') rows = all.filter(function (r) { return r.good; });
+  rows = rows.slice().sort(function (a, b) {
+    if (b.rate !== a.rate) return b.rate - a.rate;
+    if (b.attended !== a.attended) return b.attended - a.attended;
+    return String(a.name).localeCompare(String(b.name), 'ko');
+  });
+  return { period: period, sundays: sundays, rows: rows, all: all };
+}
+function populateStatsClassSelect() {
+  const sel = document.getElementById('stats-class');
+  if (!sel) return;
+  let html = '<option value="ALL">전체 반</option>';
+  (appState.classes || []).forEach(function (c) {
+    html += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayName(c)) + '</option>';
+  });
+  sel.innerHTML = html;
+  sel.value = statsClass;
+}
+function renderStatsView() {
+  const tbody = document.getElementById('stats-tbody');
+  if (!tbody) return;
+  const info = statsRows();
+  const period = info.period;
+  const customWrap = document.getElementById('stats-custom-wrap');
+  if (customWrap) customWrap.classList.toggle('hidden', statsRange !== 'custom');
+  const yearWrap = document.getElementById('stats-year-wrap');
+  if (yearWrap) yearWrap.classList.toggle('hidden', statsRange !== 'year');
+  if (statsRange === 'year') populateStatsYearSelect();
+  const fromEl = document.getElementById('stats-from');
+  const toEl = document.getElementById('stats-to');
+  if (fromEl) fromEl.value = statsRange === 'custom' ? (statsFrom || period.from) : period.from;
+  if (toEl) toEl.value = statsRange === 'custom' ? (statsTo || period.to) : period.to;
+  document.querySelectorAll('#stats-chips .stats-chip').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-filter') === statsFilter);
+  });
+  const perfectCount = info.all.filter(function (r) { return r.perfect; }).length;
+  const goodCount = info.all.filter(function (r) { return r.good; }).length;
+  const regularCount = info.all.filter(function (r) { return r.award !== ''; }).length;
+  const sum = document.getElementById('stats-summary');
+  if (sum) {
+    sum.innerHTML = '<span>기간 <b>' + escapeHtml(period.label) + '</b> · ' + period.from + ' ~ ' + period.to + '</span>' +
+      '<span>집계 주일 <b>' + info.sundays.length + '회</b></span>' +
+      '<span>대상 <b>' + info.all.length + '명</b></span>' +
+      '<span>🏆 개근 <b>' + perfectCount + '명</b></span>' +
+      '<span>🎖️ 정근(결석 ' + STATS_REGULAR_ABSENCE_MAX + '회 이하) <b>' + regularCount + '명</b></span>' +
+      '<span>✨ 우수(90%↑) <b>' + goodCount + '명</b></span>' +
+      '<span class="stats-note">정근은 개근도 함께 셉니다 · 개근이 먼저</span>';
+  }
+  if (!info.sundays.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="stats-empty">이 기간에 기록된 주일 출석이 없습니다.<br>기간을 바꾸면 지난 출석까지 모아 계산합니다.</td></tr>';
+    return;
+  }
+  if (!info.rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="stats-empty">조건에 맞는 학생이 없습니다.<br>다른 기간·반·필터를 골라 보세요.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = info.rows.map(function (r, i) {
+    return '<tr class="' + (r.perfect ? 'perfect' : (r.regular ? 'regular' : '')) + '">' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td class="nm">' + escapeHtml(r.name) + '<small>' + escapeHtml(r.cls || '반 미지정') + '</small></td>' +
+      '<td class="astats">' + r.attended + '<small> / ' + r.total + '</small></td>' +
+      '<td>' + r.absent + '</td>' +
+      '<td class="rate">' + r.rate + '%</td>' +
+      '<td class="rmark">' + (r.perfect ? '🏆 개근' : (r.regular ? '🎖️ 정근' : '—')) +
+        (r.streak ? '<small class="streak">🔥 ' + r.streak + '주</small>' : '') + '</td>' +
+      '</tr>';
+  }).join('');
+}
+function openStatsModal() {
+  statsRange = statsRange || 'year';
+  const sel = document.getElementById('stats-range');
+  if (sel) sel.value = statsRange;
+  populateStatsClassSelect();
+  populateStatsYearSelect();
+  if (!statsFrom || !statsTo) {
+    const p = statsPeriod();
+    statsFrom = p.from;
+    statsTo = p.to;
+  }
+  renderStatsView();
+  openModal('stats-modal');
+}
+function closeStatsModal() { closeModal('stats-modal'); }
+function onStatsYearChange(value) {
+  const v = String(value || '').replace(/[^0-9]/g, '');
+  statsYear = v.length === 4 ? v : '';
+  renderStatsView();
+}
+function onStatsRangeChange(value) {
+  statsRange = String(value || 'year');
+  if (statsRange === 'custom') {
+    const p = statsPeriod();
+    if (!statsFrom) statsFrom = p.from;
+    if (!statsTo) statsTo = p.to;
+  }
+  renderStatsView();
+}
+function onStatsDateChange() {
+  const fromEl = document.getElementById('stats-from');
+  const toEl = document.getElementById('stats-to');
+  statsFrom = fromEl ? fromEl.value : '';
+  statsTo = toEl ? toEl.value : '';
+  renderStatsView();
+}
+function onStatsClassChange(value) {
+  statsClass = String(value || 'ALL');
+  renderStatsView();
+}
+function setStatsFilter(value) {
+  const v = String(value || 'all');
+  statsFilter = ['all', 'perfect', 'regular', 'good'].indexOf(v) !== -1 ? v : 'all';
+  renderStatsView();
+}
+function statsCSVText() {
+  const info = statsRows();
+  const lines = [];
+  lines.push(toCSVRow(['순위', '학년', '반', '이름', '출석(인정)', '결석', '집계 주일', '출석률(%)', '연속 출석', '구분']));
+  info.rows.forEach(function (r, i) {
+    lines.push(toCSVRow([i + 1, r.grade, r.cls, r.name, r.attended, r.absent, r.total, r.total ? r.rate : 0, r.streak, r.award || '-']));
+  });
+  lines.push('');
+  lines.push(toCSVRow(['기간', info.period.label, info.period.from, '~', info.period.to, '집계 주일 ' + info.sundays.length + '회']));
+  return lines.join('\r\n');
+}
+function exportStatsCSV() {
+  const info = statsRows();
+  const filename = '벧엘교회_고등부_출석통계_' + info.period.from + '_' + info.period.to + '.csv';
+  downloadFile('\uFEFF' + statsCSVText(), filename, 'text/csv;charset=utf-8;');
+  showToast('출석 통계 CSV(' + info.rows.length + '명)를 내려받습니다.');
+}
+
 /* ------------------------------ 시작 ------------------------------ */
 function updateWideLayout() {
   const el = document.documentElement;
@@ -13205,9 +14298,26 @@ function updateWideLayout() {
   else el.removeAttribute('data-wide');
 }
 
+let appStarted = false;
+
 function boot() {
   updateWideLayout();
   loadState();
+  applyLargeFont();
+  const buildEl = document.getElementById('app-build-line');
+  if (buildEl) buildEl.textContent = '이 앱 판 · ' + APP_BUILD;
+  /* 🔒 잠금 — 처음 온 기기·사람에게는 잠금 화면을 먼저 보여 주고, 풀린 뒤에 화면을 그린다 */
+  if (lockShouldShow()) {
+    showLockScreen();
+    return;
+  }
+  hideLockScreen();
+  startApp();
+}
+
+function startApp() {
+  if (appStarted) return;
+  appStarted = true;
   const buildEl = document.getElementById('app-build-line');
   if (buildEl) buildEl.textContent = '이 앱 판 · ' + APP_BUILD;
   const assigned = autoAssignStudents();
@@ -13232,6 +14342,7 @@ function boot() {
   renderAttendanceView();
   renderTeachersView();
   renderBirthdayPanels();
+  renderSecurityPanel();
   initMeetingNoteEditor();
 
   window.addEventListener('resize', updateWideLayout);
@@ -13281,7 +14392,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'deletedEvents'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'security'];
   var STRING_FIELDS = ['lastTeacherName'];
 
   var clientId = '';
@@ -13392,7 +14503,8 @@ var BethelSync = (function () {
       evangelism: normalizeEvangelism(remote.evangelism),
       bulletins: normalizeBulletins(remote.bulletins),
       deletedEvents: deleted,
-      lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : ''
+      lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
+      security: normalizeSecurity(remote.security)
     };
   }
 
@@ -13418,6 +14530,7 @@ var BethelSync = (function () {
     try { updateGlobalBadges(); } catch (e) { /* 무시 */ }
     try { updateGlobalBriefingBar(); } catch (e) { /* 무시 */ }
     try { renderBirthdayPanels(); } catch (e) { /* 무시 */ }
+    try { if (typeof renderSecurityPanel === 'function') renderSecurityPanel(); } catch (e) { /* 무시 */ }
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
@@ -13852,6 +14965,11 @@ var BethelSync = (function () {
 
   function start() {
     if (started) return;
+    /* 🔒 잠금 화면이 떠 있는 동안에는 서버 자료를 받아 오지 않는다.
+       잠금을 풀면 앱이 다시 BethelSync.start() 를 부른다. */
+    try {
+      if (typeof lockShouldShow === 'function' && lockShouldShow()) return;
+    } catch (e) { /* 무시 */ }
     started = true;
     clientId = getClientId();
     installStatusPill();

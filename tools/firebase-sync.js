@@ -23,7 +23,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'deletedEvents'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'security'];
   var STRING_FIELDS = ['lastTeacherName'];
 
   var clientId = '';
@@ -134,7 +134,8 @@ var BethelSync = (function () {
       evangelism: normalizeEvangelism(remote.evangelism),
       bulletins: normalizeBulletins(remote.bulletins),
       deletedEvents: deleted,
-      lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : ''
+      lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
+      security: normalizeSecurity(remote.security)
     };
   }
 
@@ -160,6 +161,7 @@ var BethelSync = (function () {
     try { updateGlobalBadges(); } catch (e) { /* 무시 */ }
     try { updateGlobalBriefingBar(); } catch (e) { /* 무시 */ }
     try { renderBirthdayPanels(); } catch (e) { /* 무시 */ }
+    try { if (typeof renderSecurityPanel === 'function') renderSecurityPanel(); } catch (e) { /* 무시 */ }
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
@@ -594,6 +596,11 @@ var BethelSync = (function () {
 
   function start() {
     if (started) return;
+    /* 🔒 잠금 화면이 떠 있는 동안에는 서버 자료를 받아 오지 않는다.
+       잠금을 풀면 앱이 다시 BethelSync.start() 를 부른다. */
+    try {
+      if (typeof lockShouldShow === 'function' && lockShouldShow()) return;
+    } catch (e) { /* 무시 */ }
     started = true;
     clientId = getClientId();
     installStatusPill();

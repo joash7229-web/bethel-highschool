@@ -40,7 +40,8 @@ function buildSeedState(deletedEvents) {
     evangelism: normalizeEvangelism(src.evangelism),
     bulletins: normalizeBulletins(src.bulletins),
     deletedEvents: deletedEvents,
-    lastTeacherName: src.lastTeacherName || ''
+    lastTeacherName: src.lastTeacherName || '',
+    security: normalizeSecurity(src.security)
   };
 }
 
@@ -60,7 +61,8 @@ function buildFactoryState(deletedEvents) {
     evangelism: [],
     bulletins: [],
     deletedEvents: deletedEvents,
-    lastTeacherName: ''
+    lastTeacherName: '',
+    security: normalizeSecurity(null)
   };
 }
 
