@@ -1028,6 +1028,20 @@ button{font-family:inherit}
 .mt-sched .ev-tick:hover{background:rgba(163,120,46,.14)}
 .mt-sched .ev-check{width:19px;height:19px}
 .mt-sched.done .t{color:var(--ink-soft);text-decoration:line-through;text-decoration-thickness:1.5px}
+/* 👥 세부 담당교사 — 내용과 구분되는 점선 상자 · 역할별 배지 */
+.staff-box{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px;padding:5px 8px;border-radius:9px;border:1px dashed rgba(163,120,46,.5);background:rgba(163,120,46,.08);font-size:10.5px;font-weight:800;color:var(--brass);line-height:1.4}
+.staff-box .sk{white-space:nowrap;color:var(--brass)}
+.staff-chip{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:99px;background:var(--surface);border:1px solid rgba(163,120,46,.42);color:var(--strong);font-size:10.5px;font-weight:800;max-width:100%}
+.staff-chip .role{color:var(--brass);font-weight:800}
+.staff-chip .sep{color:var(--faint);font-weight:700}
+.mt-sched .staff-box{flex:0 0 100%;margin-top:2px}
+.ev-card .staff-box{margin-top:4px}
+.mi-main .staff-box{margin-top:3px;padding:3px 6px;font-size:10px}
+.staff-list{display:flex;flex-direction:column;gap:6px}
+.staff-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) auto;gap:5px;align-items:center}
+.staff-row .input{min-height:34px}
+.staff-empty{font-size:11px;font-weight:700;color:var(--faint);padding:2px 1px}
+#meeting-modal .staff-box{border-color:rgba(163,120,46,.5)}
 .mt-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:.02em}
 .meeting-empty{background:var(--paper);border:1px dashed rgba(163,120,46,.45);border-radius:14px}
 .meeting-empty p{color:var(--paper-ink)}
@@ -2594,7 +2608,7 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 09:53</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 10:22</p>
       </div>
 
     </div>
@@ -2963,6 +2977,11 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
           </div>
         </div>
         <div class="field">
+          <span class="label" id="edit-event-staff-label">👥 세부 담당교사 <span class="label-note">역할마다 한 줄 (진행·간식·차량·기도)</span></span>
+          <div id="edit-event-staff" class="staff-list" role="group" aria-labelledby="edit-event-staff-label"></div>
+          <button type="button" class="btn btn-sm btn-soft" style="margin-top:6px" onclick="addStaffRow(document.getElementById('edit-event-staff'))">+ 세부 담당 추가</button>
+        </div>
+        <div class="field">
           <label class="label" for="edit-event-desc">세부 내용 · 준비물</label>
           <textarea id="edit-event-desc" class="textarea" rows="3" placeholder="행사 순서, 준비사항, 공지 내용"></textarea>
         </div>
@@ -3234,7 +3253,7 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
         </div>
         <div class="hint-box" style="justify-content:space-between">
           <span class="k">일정(행사) 안건</span>
-          <span>여기에 적은 일정은 저장하면 [행사] 탭에 자동 등록됩니다.</span>
+          <span>여기에 적은 일정은 저장하면 [행사] 탭에 자동 등록됩니다. 일정마다 <b>👥 세부 담당교사</b>(진행·간식·차량)도 함께 적으면 행사에 그대로 표시됩니다.</span>
         </div>
         <div id="meeting-schedules" style="display:flex;flex-direction:column;gap:7px"></div>
         <button type="button" class="btn btn-sm btn-soft-brass" onclick="addMeetingScheduleRow()">+ 일정 안건 추가</button>
@@ -3576,13 +3595,16 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
   </div>
 </div>
 
+<!-- 교사 이름 고르기(직접 적어도 된다) — 세부 담당교사 입력 칸이 함께 쓴다 -->
+<datalist id="teacher-name-list"></datalist>
+
 <!-- ===== 📊 출석 통계 (월간 · 연간 · 개근자) ===== -->
 <div id="stats-modal" class="modal">
   <div class="modal-box">
     <div class="modal-head">
       <div>
         <h3>📊 출석 통계</h3>
-        <p id="stats-sub">기간을 고르면 학생별 출석률과 개근자·정근자를 바로 뽑아 줍니다. <b>정근</b>은 결석 3회까지(개근 포함, 개근이 먼저)입니다.</p>
+        <p id="stats-sub">기간을 고르면 학생별 출석률과 개근자·정근자를 바로 뽑아 줍니다. <b>정근</b>은 결석 3회까지(개근 포함, 개근이 먼저)입니다. <b>월별</b>을 고르면 연도·월을 골라 그 달만 볼 수 있습니다.</p>
       </div>
       <button class="modal-close" onclick="closeStatsModal()" aria-label="닫기">✕</button>
     </div>
@@ -3594,12 +3616,17 @@ body.large-font .sec-toggle small,body.large-font .sec-hint{font-size:12px}
             <option value="month">이번 달</option>
             <option value="3m">최근 3개월</option>
             <option value="year">연도별 전체(연간)</option>
+            <option value="pickmonth">월별 (연·월 고르기)</option>
             <option value="custom">직접 기간 지정</option>
           </select>
         </div>
         <div class="field hidden" id="stats-year-wrap">
           <label class="label" for="stats-year">연도 고르기</label>
           <select id="stats-year" class="select" onchange="onStatsYearChange(this.value)"></select>
+        </div>
+        <div class="field hidden" id="stats-month-wrap">
+          <label class="label" for="stats-month">월 고르기</label>
+          <select id="stats-month" class="select" onchange="onStatsMonthChange(this.value)"></select>
         </div>
         <div class="field">
           <label class="label" for="stats-class">반별 보기</label>
@@ -6634,6 +6661,7 @@ function renderEventsView() {
               '</div>' +
             '</div>' +
           '</div>' +
+          staffBadgeHtml(ev.staff) +
           (ev.desc ? '<div class="ev-desc">' + escapeHtml(ev.desc) + '</div>' : '') +
         '</div>';
       }).join('');
@@ -6662,7 +6690,7 @@ function renderEventsView() {
             '<span class="muted" style="font-size:9.5px">[' + escapeHtml(ev.target) + ']</span>' +
             (ev.sourceMeetingId ? '<span class="badge b-sync" style="font-size:9px">연동</span>' : '') +
             (done ? '<span class="badge b-done" style="font-size:9px">완료</span>' : '') +
-          '</div><span class="t">' + escapeHtml(ev.title) + '</span></div>' +
+          '</div><span class="t">' + escapeHtml(ev.title) + '</span>' + staffBadgeHtml(ev.staff) + '</div>' +
           '<span class="time">' + escapeHtml(ev.time || '') + '</span>' +
           '</div>' +
           '<div class="mi-acts">' +
@@ -6690,6 +6718,8 @@ function openEventModal(defaultDate, eventId) {
     document.getElementById('edit-event-location').value = ev.location || '';
     document.getElementById('edit-event-manager').value = ev.manager || '';
     document.getElementById('edit-event-desc').value = ev.desc || '';
+    refreshTeacherNameList();
+    resetStaffList(document.getElementById('edit-event-staff'), ev.staff || []);
   } else {
     if (titleEl) titleEl.textContent = '새 행사 등록';
     document.getElementById('edit-event-id').value = '';
@@ -6701,11 +6731,26 @@ function openEventModal(defaultDate, eventId) {
     document.getElementById('edit-event-location').value = '';
     document.getElementById('edit-event-manager').value = appState.lastTeacherName || '';
     document.getElementById('edit-event-desc').value = '';
+    refreshTeacherNameList();
+    resetStaffList(document.getElementById('edit-event-staff'), []);
   }
   openModal('event-modal');
 }
 
 function closeEventModal() { closeModal('event-modal'); }
+
+/* [행사]에서 고친 세부 담당을 회의록의 그 일정(또는 회의록 본문)에도 되적는다 */
+function syncEventStaffToMeeting(ev) {
+  if (!ev || !ev.sourceMeetingId || !ev.sourceScheduleId) return;
+  const meeting = (appState.meetings || []).find(function (m) { return m.id === ev.sourceMeetingId; });
+  if (!meeting) return;
+  if (ev.sourceScheduleId === MEETING_NOTE_EVENT_KEY) {
+    meeting.staff = normalizeEventStaff(ev.staff || []);
+    return;
+  }
+  const sc = (meeting.schedules || []).find(function (s) { return s.id === ev.sourceScheduleId; });
+  if (sc) sc.staff = normalizeEventStaff(ev.staff || []);
+}
 
 function saveEventForm(e) {
   if (e && e.preventDefault) e.preventDefault();
@@ -6718,13 +6763,18 @@ function saveEventForm(e) {
     title: document.getElementById('edit-event-title').value.trim(),
     location: document.getElementById('edit-event-location').value.trim(),
     manager: document.getElementById('edit-event-manager').value.trim(),
-    desc: document.getElementById('edit-event-desc').value.trim()
+    desc: document.getElementById('edit-event-desc').value.trim(),
+    staff: readStaffList(document.getElementById('edit-event-staff'))
   };
   if (!payload.date || !payload.title) { showToast('날짜와 제목을 입력해 주세요.', 'error'); return; }
 
   if (id) {
     const idx = appState.events.findIndex(function (ev) { return ev.id === id; });
-    if (idx !== -1) appState.events[idx] = Object.assign({}, appState.events[idx], payload);
+    if (idx !== -1) {
+      appState.events[idx] = Object.assign({}, appState.events[idx], payload);
+      /* 회의록에서 만든 행사라면 회의록의 그 일정에도 같은 세부 담당을 적어 둔다(양쪽에서 같이 관리) */
+      syncEventStaffToMeeting(appState.events[idx]);
+    }
     showToast('행사를 수정했습니다.');
   } else {
     appState.events.push(Object.assign({ id: 'evt_' + Date.now(), done: false }, payload));
@@ -6739,6 +6789,7 @@ function saveEventForm(e) {
   saveState();
   closeEventModal();
   renderEventsView();
+  if (currentTab === 'meetings') renderMeetingsView();
 }
 
 function deleteEventRecord(eventId) {
@@ -6810,6 +6861,7 @@ function openEventDetail(eventId) {
       '<div class="ev-detail-rows">' + rows.map(function (r) {
         return '<div class="r"><span>' + escapeHtml(r[0]) + '</span><b>' + escapeHtml(r[1]) + '</b></div>';
       }).join('') + '</div>' +
+      staffBadgeHtml(ev.staff) +
       (ev.desc ? '<div class="ev-desc" style="border-radius:10px;border:1px solid var(--line);padding:9px 10px">' + escapeHtml(ev.desc) + '</div>' : '');
   }
 
@@ -6854,10 +6906,108 @@ function normalizeDeletedEvents(list) {
   }).filter(function (t) { return t && (t.id || (t.meetingId && t.scheduleId)); }).slice(-200);
 }
 
+/* ---------------------- 👥 세부 담당교사 (역할 + 담당 교사) ----------------------
+   행사 하나에 진행·간식·차량·기도처럼 역할별 담당을 여러 개 붙인다.
+   교사회의록의 일정 안건에서 적으면 그 행사로 함께 넘어가고, [행사]에서 고쳐도 회의록에 다시 적힌다. */
+function normalizeEventStaff(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(function (s) {
+    if (!s || typeof s !== 'object') return null;
+    const role = String(s.role == null ? '' : s.role).trim();
+    const name = String(s.name == null ? '' : s.name).trim();
+    if (!role && !name) return null;
+    return { role: role, name: name };
+  }).filter(Boolean).slice(0, 20);
+}
+
+/* "진행 · 김흥국 장로 / 간식 · 박진선 집사" — 한 줄 글 */
+function staffText(list) {
+  return normalizeEventStaff(list).map(function (s) {
+    if (s.role && s.name) return s.role + ' · ' + s.name;
+    return s.role || s.name;
+  }).join(' / ');
+}
+
+/* 화면에 보여 주는 별도 상자 — 일반 내용과 눈에 띄게 구분한다 */
+function staffBadgeHtml(list) {
+  const staff = normalizeEventStaff(list);
+  if (!staff.length) return '';
+  return '<div class="staff-box"><span class="sk">👥 세부 담당교사</span>' +
+    staff.map(function (s) {
+      const role = s.role ? '<span class="role">' + escapeHtml(s.role) + '</span>' : '';
+      const sep = (s.role && s.name) ? '<span class="sep">·</span>' : '';
+      return '<span class="staff-chip">' + role + sep + escapeHtml(s.name || '미정') + '</span>';
+    }).join('') + '</div>';
+}
+
+function refreshTeacherNameList() {
+  const dl = document.getElementById('teacher-name-list');
+  if (!dl) return;
+  dl.innerHTML = (appState.teachers || []).map(function (t) {
+    return '<option value="' + escapeHtml(t.name || '') + '"></option>';
+  }).join('');
+}
+
+function updateStaffEmpty(listEl) {
+  if (!listEl) return;
+  const has = listEl.querySelectorAll('.staff-row').length > 0;
+  let empty = listEl.querySelector('.staff-empty');
+  if (!has) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'staff-empty';
+      empty.textContent = '아직 없습니다. [+ 세부 담당 추가]를 누르면 진행·간식처럼 역할마다 한 줄 적을 수 있습니다.';
+      listEl.appendChild(empty);
+    }
+  } else if (empty && empty.parentNode) {
+    empty.parentNode.removeChild(empty);
+  }
+}
+
+function addStaffRow(listEl, data) {
+  if (typeof listEl === 'string') listEl = document.getElementById(listEl);
+  if (!listEl) return null;
+  const s = data || {};
+  const row = document.createElement('div');
+  row.className = 'staff-row';
+  row.innerHTML =
+    '<input type="text" class="input input-sm staff-role" placeholder="역할 (예: 진행)" value="' + escapeHtml(s.role || '') + '" aria-label="세부 담당 역할" />' +
+    '<input type="text" class="input input-sm staff-name" list="teacher-name-list" placeholder="담당 교사" value="' + escapeHtml(s.name || '') + '" aria-label="세부 담당 교사" />' +
+    '<button type="button" class="btn btn-sm btn-soft-red" onclick="removeStaffRow(this)" aria-label="이 담당 지우기">✕</button>';
+  listEl.appendChild(row);
+  updateStaffEmpty(listEl);
+  return row;
+}
+
+function removeStaffRow(btn) {
+  const row = btn && btn.closest ? btn.closest('.staff-row') : null;
+  const listEl = row && row.parentNode ? row.parentNode : null;
+  if (row && listEl) listEl.removeChild(row);
+  updateStaffEmpty(listEl);
+}
+
+function readStaffList(listEl) {
+  if (typeof listEl === 'string') listEl = document.getElementById(listEl);
+  if (!listEl) return [];
+  return normalizeEventStaff(Array.prototype.slice.call(listEl.querySelectorAll('.staff-row')).map(function (r) {
+    const roleEl = r.querySelector('.staff-role');
+    const nameEl = r.querySelector('.staff-name');
+    return { role: roleEl ? roleEl.value : '', name: nameEl ? nameEl.value : '' };
+  }));
+}
+
+function resetStaffList(listEl, list) {
+  if (typeof listEl === 'string') listEl = document.getElementById(listEl);
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  normalizeEventStaff(list).forEach(function (s) { addStaffRow(listEl, s); });
+  updateStaffEmpty(listEl);
+}
+
 /* 일정의 지금 모숍 — 이 모숍이 바뀌면 ‘일정을 고쳤다’고 본다 */
 function eventScheduleSig(sc) {
   if (!sc) return '';
-  return [sc.title || '', sc.date || '', sc.time || '', sc.location || '', sc.note || ''].join('|');
+  return [sc.title || '', sc.date || '', sc.time || '', sc.location || '', sc.note || '', staffText(sc.staff)].join('|');
 }
 
 function findEventTombstone(meetingId, scheduleId) {
@@ -7153,6 +7303,7 @@ function meetingCardHtml(m) {
                 '<span class="d">회의록</span>' +
                 '<span class="t">' + escapeHtml(String(noteEv.title || '회의록').replace(/^\[회의록\]\s*/, '')) + '</span>' +
                 (isEventDone(noteEv) ? '<span class="badge b-done">완료</span>' : '') +
+                staffBadgeHtml(m.staff) +
               '</div>'
             : '') +
           (noteTomb
@@ -7174,6 +7325,7 @@ function meetingCardHtml(m) {
               '<span class="t">' + escapeHtml(s.title || '일정명 없음') + '</span>' +
               (s.location ? '<span class="m">· ' + escapeHtml(s.location) + '</span>' : '') +
               (s.note ? '<span class="m">· ' + escapeHtml(s.note) + '</span>' : '') +
+              staffBadgeHtml(s.staff) +
               (s.linkedEventId
                 ? '<span class="badge b-sync">행사 연동</span>' + (done ? '<span class="badge b-done">완료</span>' : '')
                 : (findEventTombstone(m.id, s.id)
@@ -7296,8 +7448,15 @@ function addMeetingScheduleRow(data) {
     '<div class="form-grid g2">' +
       '<select class="select input-sm ms-cat" aria-label="행사 구분">' + catOptions + '</select>' +
       '<input type="text" class="input input-sm ms-note" placeholder="비고" value="' + escapeHtml(s.note || '') + '" aria-label="일정 비고" />' +
+    '</div>' +
+    '<div class="field" style="gap:5px">' +
+      '<span class="label" style="margin:0">👥 세부 담당교사 <span class="label-note">역할마다 한 줄 (진행·간식·차량)</span></span>' +
+      '<div class="staff-list"></div>' +
+      '<button type="button" class="btn btn-sm btn-soft" style="align-self:flex-start" onclick="addStaffRow(this.parentNode.querySelector(\'.staff-list\'))">+ 세부 담당 추가</button>' +
     '</div>';
   box.appendChild(row);
+  refreshTeacherNameList();
+  resetStaffList(row.querySelector('.staff-list'), s.staff || []);
   updateMeetingScheduleIndexes();
 }
 
@@ -7322,7 +7481,8 @@ function readMeetingScheduleRows() {
       time: tmEl ? String(tmEl.value).trim() : '',
       location: lEl ? String(lEl.value).trim() : '',
       category: cEl ? cEl.value : '교사회의',
-      note: nEl ? String(nEl.value).trim() : ''
+      note: nEl ? String(nEl.value).trim() : '',
+      staff: readStaffList(r.querySelector('.staff-list'))
     };
   });
 }
@@ -7422,6 +7582,7 @@ function syncMeetingEvents(meeting) {
     location: '고등부 교사회의',
     manager: meeting.title || '교사회의',
     desc: buildMeetingNoteEventDesc(meeting),
+    staff: normalizeEventStaff(meeting.staff || []),
     sourceMeetingId: meeting.id,
     sourceScheduleId: MEETING_NOTE_EVENT_KEY
   };
@@ -7469,6 +7630,7 @@ function syncMeetingEvents(meeting) {
       location: sc.location || '',
       manager: meeting.title || '교사회의',
       desc: sc.note || '',
+      staff: normalizeEventStaff(sc.staff || []),
       sourceMeetingId: meeting.id,
       sourceScheduleId: sc.id
     };
@@ -8027,7 +8189,7 @@ function globalSearchMatches(rawQuery) {
   out.visitations.sort(function (a, b) { return String(b.v.date).localeCompare(String(a.v.date)); });
 
   (appState.events || []).forEach(function (ev) {
-    const hay = [ev.date, ev.time, ev.title, ev.desc, ev.location, ev.manager, ev.category, ev.target].join(' ');
+    const hay = [ev.date, ev.time, ev.title, ev.desc, ev.location, ev.manager, ev.category, ev.target, staffText(ev.staff)].join(' ');
     if (searchHit(hay, q, qDigits)) out.events.push(ev);
   });
   out.events.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -12447,9 +12609,9 @@ function exportVisitationCSV() {
 }
 
 function exportEventsCSV() {
-  const rows = [['날짜', '시간', '행사구분', '대상', '행사제목', '장소', '담당자', '세부내용', '완료']];
+  const rows = [['날짜', '시간', '행사구분', '대상', '행사제목', '장소', '담당자', '세부 담당교사', '세부내용', '완료']];
   appState.events.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }).forEach(function (ev) {
-    rows.push([ev.date, ev.time || '', ev.category, ev.target, ev.title, ev.location || '', ev.manager || '', ev.desc || '', isEventDone(ev) ? '완료' : '']);
+    rows.push([ev.date, ev.time || '', ev.category, ev.target, ev.title, ev.location || '', ev.manager || '', staffText(ev.staff), ev.desc || '', isEventDone(ev) ? '완료' : '']);
   });
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\n'), '행사일정표_' + getTodayString() + '.csv', 'text/csv;charset=utf-8;');
   showToast('행사 일정표를 내려받습니다.');
@@ -12518,7 +12680,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 09:53';
+const APP_BUILD = '2026-12-16 10:22';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -14057,7 +14219,8 @@ const STATS_REGULAR_ABSENCE_MAX = 3;
 let statsRange = 'year';
 let statsFrom = '';
 let statsTo = '';
-let statsYear = '';          /* 연도별 전체(연간)에서 고른 해 — 비어 있으면 올해 */
+let statsYear = '';          /* 연도별 전체(연간)·월별에서 고른 해 — 비어 있으면 올해 */
+let statsPickMonth = '';     /* 📅 월별에서 고른 달(1~12) — 비어 있으면 이번 달 */
 let statsClass = 'ALL';
 let statsFilter = 'all';
 
@@ -14073,6 +14236,16 @@ function statsPeriod() {
   const today = getTodayString();
   if (statsRange === 'month') return { from: statsMonthStart(0), to: statsMonthEnd(0), label: '이번 달' };
   if (statsRange === '3m') return { from: statsMonthStart(-2), to: statsMonthEnd(0), label: '최근 3개월' };
+  /* 📅 월별 — 고른 해·달의 1일부터 그 달 마지막 날까지 (지난 달·원하는 달 한 번에) */
+  if (statsRange === 'pickmonth') {
+    const y = statsSelectedYear();
+    const m = statsSelectedMonth();
+    return {
+      from: y + '-' + pad2(m) + '-01',
+      to: formatDateObj(new Date(Number(y), m, 0)),
+      label: y + '년 ' + m + '월'
+    };
+  }
   if (statsRange === 'custom') {
     let from = /^\d{4}-\d{2}-\d{2}$/.test(statsFrom) ? statsFrom : today;
     let to = /^\d{4}-\d{2}-\d{2}$/.test(statsTo) ? statsTo : today;
@@ -14106,6 +14279,27 @@ function populateStatsYearSelect() {
   sel.innerHTML = statsYearOptions().map(function (y) {
     return '<option value="' + y + '">' + y + '년</option>';
   }).join('');
+  sel.value = want;
+}
+/* 📅 월별 — 1월~12월 고르는 칸 (그 달에 기록이 있으면 "· 기록 N회"를 붙여 찾기 쉽게) */
+function statsSelectedMonth() {
+  const m = parseInt(String(statsPickMonth || '').replace(/[^0-9]/g, ''), 10);
+  if (m >= 1 && m <= 12) return m;
+  return new Date().getMonth() + 1;
+}
+function populateStatsMonthSelect() {
+  const sel = document.getElementById('stats-month');
+  if (!sel) return;
+  const y = statsSelectedYear();
+  const want = String(statsSelectedMonth());
+  const html = [];
+  for (let m = 1; m <= 12; m++) {
+    const first = y + '-' + pad2(m) + '-01';
+    const last = formatDateObj(new Date(Number(y), m, 0));
+    const cnt = statsRecordedSundays(first, last).length;
+    html.push('<option value="' + m + '">' + m + '월' + (cnt ? ' · 기록 ' + cnt + '회' : '') + '</option>');
+  }
+  sel.innerHTML = html.join('');
   sel.value = want;
 }
 function statsRecordedSundays(from, to) {
@@ -14190,8 +14384,12 @@ function renderStatsView() {
   const customWrap = document.getElementById('stats-custom-wrap');
   if (customWrap) customWrap.classList.toggle('hidden', statsRange !== 'custom');
   const yearWrap = document.getElementById('stats-year-wrap');
-  if (yearWrap) yearWrap.classList.toggle('hidden', statsRange !== 'year');
-  if (statsRange === 'year') populateStatsYearSelect();
+  const yearShown = statsRange === 'year' || statsRange === 'pickmonth';
+  if (yearWrap) yearWrap.classList.toggle('hidden', !yearShown);
+  if (yearShown) populateStatsYearSelect();
+  const monthWrap = document.getElementById('stats-month-wrap');
+  if (monthWrap) monthWrap.classList.toggle('hidden', statsRange !== 'pickmonth');
+  if (statsRange === 'pickmonth') populateStatsMonthSelect();
   const fromEl = document.getElementById('stats-from');
   const toEl = document.getElementById('stats-to');
   if (fromEl) fromEl.value = statsRange === 'custom' ? (statsFrom || period.from) : period.from;
@@ -14236,8 +14434,10 @@ function openStatsModal() {
   statsRange = statsRange || 'year';
   const sel = document.getElementById('stats-range');
   if (sel) sel.value = statsRange;
+  if (!statsPickMonth) statsPickMonth = String(new Date().getMonth() + 1);
   populateStatsClassSelect();
   populateStatsYearSelect();
+  populateStatsMonthSelect();
   if (!statsFrom || !statsTo) {
     const p = statsPeriod();
     statsFrom = p.from;
@@ -14250,6 +14450,11 @@ function closeStatsModal() { closeModal('stats-modal'); }
 function onStatsYearChange(value) {
   const v = String(value || '').replace(/[^0-9]/g, '');
   statsYear = v.length === 4 ? v : '';
+  renderStatsView();
+}
+function onStatsMonthChange(value) {
+  const m = parseInt(String(value || '').replace(/[^0-9]/g, ''), 10);
+  statsPickMonth = (m >= 1 && m <= 12) ? String(m) : '';
   renderStatsView();
 }
 function onStatsRangeChange(value) {
