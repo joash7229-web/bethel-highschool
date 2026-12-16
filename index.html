@@ -607,16 +607,18 @@ button{font-family:inherit}
 /* ---------- 🔍 프로필 사진 크게 보기 ---------- */
 .stu-avatar.has-photo.zoomable{cursor:zoom-in;-webkit-tap-highlight-color:transparent}
 .stu-avatar.has-photo.zoomable:focus-visible{outline:2px solid var(--brass-2);outline-offset:2px}
-#photo-zoom-modal{align-items:center;padding:12px;z-index:80}
+#photo-zoom-modal{align-items:center;justify-content:center;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;overflow:hidden}
 .zoom-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 10px 10px;
-  background:var(--surface);border-radius:18px;box-shadow:var(--shadow-pop);max-width:100%;animation:zoomPop .18s ease-out}
-.zoom-frame{width:min(360px,calc(100vw - 68px));height:min(360px,calc(100vw - 68px));display:flex;align-items:center;justify-content:center;
+  background:var(--surface);border-radius:18px;box-shadow:var(--shadow-pop);width:100%;max-width:min(96vw,420px);box-sizing:border-box;
+  max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px - env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;animation:zoomPop .18s ease-out}
+.zoom-frame{width:100%;max-width:min(360px,calc(100vw - 72px));aspect-ratio:1/1;height:auto;display:flex;align-items:center;justify-content:center;
   background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.zoom-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.zoom-frame img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;margin:0 auto}
 .zoom-caption{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:100%;padding:0 4px}
 .zoom-caption b{font-family:'Jua',sans-serif;font-weight:400;font-size:17px;color:var(--strong);line-height:1.25;word-break:keep-all}
 .zoom-caption span{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;word-break:keep-all}
-.zoom-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:1px}
+.zoom-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:1px;max-width:100%}
+.zoom-acts .btn{max-width:100%}
 .zoom-close{position:absolute;top:6px;right:6px;z-index:2;width:30px;height:30px;border:0;border-radius:9px;
   background:rgba(14,20,34,.55);color:#fff;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .zoom-close:hover{background:rgba(14,20,34,.72)}
@@ -1370,19 +1372,23 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
 .bul-row.current{border-color:rgba(185,138,53,.55);background:linear-gradient(180deg,rgba(246,238,218,.5),rgba(246,238,218,0))}
 .mt-sched.mt-tomb{border-style:dashed;opacity:.95}
 .mt-sched .btn-sm{padding:3px 7px;font-size:10.5px}
-/* 주보 사진 크게 보기 */
-#bulletin-zoom-modal{align-items:center;padding:8px;z-index:82;background:rgba(9,12,20,.9)}
-.bul-zoom-box{position:relative;display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(780px,100%);max-height:100%;min-height:0}
-.bul-zoom-bar{display:flex;align-items:center;gap:8px;min-width:0}
-.bul-zoom-bar b{flex:1 1 auto;min-width:0;font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bul-zoom-nav{flex:0 0 auto;display:flex;align-items:center;gap:6px}
-.bul-zoom-nav button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+/* 주보 사진 크게 보기 — 좁은 휴대폰(360px)에서도 절대 화면을 넘지 않는다 */
+#bulletin-zoom-modal{align-items:center;justify-content:center;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));z-index:82;background:rgba(9,12,20,.9);overflow:hidden}
+.bul-zoom-box{position:relative;display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(96vw,560px);box-sizing:border-box;min-height:0;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-bottom));overflow:hidden}
+.bul-zoom-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:0 0 auto}
+.bul-zoom-bar b{flex:1 1 120px;min-width:0;font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bul-zoom-nav{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-left:auto}
+.bul-zoom-nav button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
 .bul-zoom-nav button:disabled{opacity:.32;cursor:default}
 .bul-zoom-count{font-size:11px;font-weight:900;color:#dfe4ee;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bul-zoom-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;border-radius:12px;background:rgba(255,255,255,.05);padding:6px}
-.bul-zoom-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}
-.bul-zoom-foot{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
-.bul-zoom-foot a{display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:900;text-decoration:none}
+.bul-zoom-stage{flex:1 1 auto;min-width:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:auto;border-radius:12px;background:rgba(255,255,255,.05);padding:6px}
+.bul-zoom-stage img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px - env(safe-area-inset-bottom));object-fit:contain;margin:0 auto;border-radius:8px;background:#fff}
+.bul-zoom-foot{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;flex:0 0 auto;padding-bottom:2px}
+.bul-zoom-foot a{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:900;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+@media (min-width:760px){
+  .bul-zoom-box{max-width:min(90vw,860px)}
+  .bul-zoom-stage img{max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px - env(safe-area-inset-bottom))}
+}
 /* 첨부 파일 미리보기 */
 .bul-prev-frame{width:100%;height:min(62vh,520px);border:1px solid var(--line);border-radius:10px;background:#fff}
 .bul-prev-img{display:block;width:100%;max-height:min(62vh,520px);object-fit:contain;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
@@ -1781,7 +1787,23 @@ body.large-font .ledger-cell b{font-size:17px}
 .duty-hero-date{font-size:14px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums}
 .duty-hero-memo{font-size:11.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
 .duty-hero-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-@media (min-width:560px){.duty-hero-roles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:560px){.duty-hero-roles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.duty-word-line{margin:0;font-size:11.5px;font-weight:800;color:var(--brass);background:var(--brass-bg);border:1px dashed rgba(185,138,53,.5);border-radius:9px;padding:6px 9px;overflow-wrap:anywhere}
+.duty-part2-line{margin:0;font-size:11.5px;font-weight:800;color:var(--sky);background:var(--t-sky);border:1px dashed rgba(42,100,130,.45);border-radius:9px;padding:6px 9px;overflow-wrap:anywhere}
+.duty-part2-field{grid-column:1/-1}
+.duty-part2-row{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.duty-part2-row .input{flex:1 1 140px;min-width:0}
+.duty-group-title{margin:10px 0 6px;font-size:12.5px;font-weight:800;color:var(--brass);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;line-height:1.45}
+.duty-group-title span{font-size:11px;font-weight:700;color:var(--muted)}
+.duty-fixed{margin-top:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:8px 10px;min-width:0}
+.duty-fixed > summary{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;min-height:36px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:var(--strong);line-height:1.45;-webkit-tap-highlight-color:transparent}
+.duty-fixed > summary::-webkit-details-marker{display:none}
+.duty-fixed > summary::before{content:'▸';color:var(--faint);font-size:10px;margin-right:2px}
+.duty-fixed[open] > summary::before{content:'▾'}
+.duty-fixed > summary span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.duty-fixed .duty-form-grid{margin-top:8px}
+.duty-fixed-note{margin:8px 0 0;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.55;word-break:keep-all}
+#duty-form .duty-memo-field{margin-top:10px}
 .duty-role{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
 .duty-role span{display:block;font-size:10.5px;font-weight:800;color:var(--faint)}
 .duty-role b{display:block;font-size:13px;font-weight:800;color:var(--faint);overflow-wrap:anywhere}
@@ -1896,6 +1918,91 @@ body.large-font .rp-line,body.large-font .rp-list,body.large-font table.rp-table
 .school-warn{font-size:10.5px}
 .school-empty{padding:22px 12px;text-align:center;color:var(--faint);font-size:12px;font-weight:700}
 body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
+
+/* ---------- 📲💵 회계 연도별 총예산 ---------- */
+.budget-set{display:flex;flex-wrap:wrap;gap:10px;margin-top:11px;padding:11px 12px;border:1px solid rgba(44,115,85,.32);background:rgba(44,115,85,.06);border-radius:12px;min-width:0}
+.bs-main{flex:1 1 240px;min-width:0}
+.bs-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.bs-input{flex:1 1 130px;min-width:0;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.bs-unit{font-size:12.5px;font-weight:800;color:var(--muted);flex:0 0 auto}
+.bs-note{margin:6px 0 0;font-size:11px;font-weight:600;color:var(--muted);line-height:1.55;word-break:keep-all}
+.ledger-cell.budget b{color:var(--green)}
+.ledger-cell.over b{color:var(--red)}
+.ledger-cell.rate b{color:var(--violet)}
+.ledger-cell.month b{color:var(--sky)}
+.budget-bar{grid-column:1/-1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.budget-bar .bb-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:800;color:var(--muted)}
+.budget-bar .bb-track{margin-top:6px;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.budget-bar .bb-track i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .25s ease}
+.budget-bar.over .bb-track i{background:var(--red)}
+.budget-bar.over .bb-head{color:var(--red)}
+.rp-money-cell.budget b{color:var(--green)}
+.rp-money-cell small{display:block;font-size:10px;font-weight:700;color:var(--faint);margin-top:2px}
+
+/* ---------- 📲 학생 참석 응답 (RSVP) ---------- */
+.rsvp-card-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;min-width:0}
+.rsvp-open{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-size:11.5px;font-weight:800;border-radius:9px}
+.rsvp-open .rsvp-mini{font-variant-numeric:tabular-nums;color:var(--green)}
+.rsvp-open .rsvp-mini i{font-style:normal;color:var(--faint);font-weight:700}
+.mi-rsvp{min-height:28px;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;flex:0 0 auto}
+.rsvp-box{margin-top:8px;border:1px solid rgba(42,100,130,.34);background:rgba(42,100,130,.06);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rsvp-box-head{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rsvp-box-head b{font-size:12.5px;font-weight:800;color:var(--sky);letter-spacing:-.2px}
+.rsvp-box-head span{font-size:11px;font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all}
+.rsvp-box-counts{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.rsvp-box-counts .rc{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);white-space:nowrap}
+.rsvp-box-counts .rc.attend{color:var(--green);border-color:rgba(44,115,85,.45);background:var(--t-green)}
+.rsvp-box-counts .rc.absent{color:var(--red);border-color:rgba(177,58,48,.4);background:var(--t-red)}
+.rsvp-box-counts .rc.undecided{color:var(--amber);border-color:rgba(163,119,28,.42);background:var(--t-amber)}
+.rsvp-box-counts .rc.none{color:var(--sky);border-color:rgba(42,100,130,.4);background:var(--t-sky)}
+.rsvp-box-acts{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.rsvp-box-acts .btn{min-height:36px;font-size:12px;font-weight:800;flex:1 1 132px;justify-content:center}
+
+/* 참석 현황 창 */
+.rsvp-status-line{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.55;word-break:keep-all}
+.rsvp-status-line.ok{color:var(--green)}
+.rsvp-status-line.off{color:var(--amber)}
+.rsvp-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rsvp-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:8px 6px;text-align:center;min-width:0}
+.rsvp-stat span{display:block;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsvp-stat b{display:block;font-size:19px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums;line-height:1.25}
+.rsvp-stat.attend b{color:var(--green)}
+.rsvp-stat.absent b{color:var(--red)}
+.rsvp-stat.undecided b{color:var(--amber)}
+.rsvp-stat.none b{color:var(--sky)}
+.rsvp-link-box{border:1px dashed var(--line-2);border-radius:11px;background:var(--surface-2);padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rsvp-link-box .lb{font-size:10.5px;font-weight:800;color:var(--brass);letter-spacing:.02em}
+.rsvp-link-box .url{font-size:11px;font-weight:700;color:var(--muted);word-break:break-all;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-height:74px;overflow:auto}
+.rsvp-hint{font-size:11px;font-weight:700;color:var(--muted);line-height:1.55;word-break:keep-all}
+.rsvp-class{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);overflow:hidden;min-width:0}
+.rsvp-class > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 11px;font-size:12px;font-weight:800;color:var(--strong);min-height:40px;-webkit-tap-highlight-color:transparent}
+.rsvp-class > summary::-webkit-details-marker{display:none}
+.rsvp-class > summary .arrow{font-size:10px;color:var(--faint);transition:transform .15s ease}
+.rsvp-class[open] > summary .arrow{transform:rotate(90deg)}
+.rsvp-class > summary .cnt{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.rsvp-class > summary .cnt i{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);color:var(--muted)}
+.rsvp-class > summary .cnt i.a{color:var(--green);border-color:rgba(44,115,85,.42)}
+.rsvp-class > summary .cnt i.b{color:var(--red);border-color:rgba(177,58,48,.38)}
+.rsvp-class > summary .cnt i.c{color:var(--amber);border-color:rgba(163,119,28,.4)}
+.rsvp-rows{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rsvp-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line);min-width:0}
+.rsvp-row:last-child{border-bottom:0}
+.rsvp-row .nm{font-size:12.5px;font-weight:800;color:var(--strong);flex:1 1 74px;min-width:0;overflow-wrap:anywhere}
+.rsvp-row .nt{flex:1 1 100%;font-size:10.5px;font-weight:700;color:var(--sky);line-height:1.5;overflow-wrap:anywhere}
+.rsvp-row .when{font-size:10px;font-weight:700;color:var(--faint);white-space:nowrap}
+.rsvp-picks{display:flex;gap:4px;flex:0 0 auto}
+.rsvp-pick{min-height:32px;min-width:44px;padding:5px 7px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rsvp-pick.on[data-st="attend"]{background:var(--t-green);border-color:var(--green);color:var(--green)}
+.rsvp-pick.on[data-st="absent"]{background:var(--t-red);border-color:var(--red);color:var(--red)}
+.rsvp-pick.on[data-st="undecided"]{background:var(--t-amber);border-color:var(--amber);color:var(--amber)}
+.rsvp-extra{margin-top:2px}
+.rsvp-extra .row-name{font-size:11.5px;font-weight:800;color:var(--muted)}
+.rsvp-empty{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:14px 10px;border:1px dashed var(--line-2);border-radius:10px;line-height:1.6}
+body.simple-mode .rsvp-open{min-height:40px;font-size:13px}
+body.simple-mode .rsvp-pick{min-height:40px;min-width:52px;font-size:12.5px}
+body.simple-mode .rsvp-stat b{font-size:21px}
+body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
+@media (max-width:400px){.rsvp-stat b{font-size:17px}.rsvp-pick{min-width:40px;padding:5px 5px}}
 
 /* ---------- 🖨️ 보고서 인쇄 / PDF 저장 ---------- */
 #report-print-sheet{display:none;white-space:pre-wrap;font-family:Pretendard,system-ui,sans-serif;font-size:11.5pt;line-height:1.55;color:#111;padding:8mm}
@@ -3013,6 +3120,17 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
           <button type="button" class="btn btn-outline btn-sm" id="ledger-csv-btn" onclick="exportLedgerCSV()">📥 회계 장부 CSV(엑셀)</button>
         </div>
       </div>
+      <div class="budget-set" id="ledger-budget-box">
+        <div class="bs-main">
+          <label class="label" for="ledger-budget-amount" id="ledger-budget-label">올해 총예산</label>
+          <div class="bs-row">
+            <input type="text" id="ledger-budget-amount" class="input bs-input" inputmode="numeric" autocomplete="off" placeholder="예: 5,000,000" aria-label="연도 총예산(원)" oninput="formatBudgetInput(this)" />
+            <span class="bs-unit">원</span>
+            <button type="button" class="btn btn-primary btn-sm" id="ledger-budget-save" onclick="saveBudget()">저장</button>
+          </div>
+          <p class="bs-note" id="ledger-budget-note">올해 쓸 수 있는 총예산을 적어 두면 남은 예산과 집행률로 보여 줍니다.</p>
+        </div>
+      </div>
       <div class="ledger-filters" style="margin-top:10px">
         <div class="field">
           <label class="label" for="ledger-year">연도</label>
@@ -3104,7 +3222,7 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">🙏 주일 예배 당번표</h2>
-          <p class="panel-sub">주일마다 사회·대표기도·헌금위원·찬양인도·안내/정리를 정해 두면 이번 주 당번을 한눈에 보고 그대로 카톡에 붙여넣을 수 있습니다.</p>
+          <p class="panel-sub">주보의 예배 순서 그대로 — 경배와 찬양 · 대표기도 · 예물봉헌 · 봉헌기도 · 말씀 · 결단 찬양 · 축도 · 광고를 정해 두면 이번 주 당번을 한눈에 보고 그대로 카톡에 붙여넣을 수 있습니다.</p>
         </div>
         <button type="button" class="btn btn-kakao btn-sm" id="duty-share-btn" onclick="shareDutyWeek()">📤 이번 주 당번 카톡 공지</button>
       </div>
@@ -3124,39 +3242,72 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
       <div class="panel-head">
         <div>
           <h3 class="panel-title">당번 정하기</h3>
-          <p class="panel-sub">등록된 교사·학생 임원·학생 이름을 골라도 되고, 직접 적어도 됩니다.</p>
+          <p class="panel-sub">매주 바뀌는 네 가지만 고치면 됩니다. 경배와 찬양·봉헌기도·축도·광고는 지난번 값을 그대로 이어 씁니다.</p>
         </div>
       </div>
       <div class="duty-quick">
         <button type="button" class="btn btn-sm btn-soft" id="duty-copy-prev-btn" onclick="copyDutyFromPrevSunday()">⬅️ 지난주 그대로 복사</button>
+        <button type="button" class="btn btn-sm btn-soft" id="duty-fill-fixed-btn" onclick="fillDutyFixedValues()">📌 고정 항목 채우기</button>
         <button type="button" class="btn btn-sm btn-soft" id="duty-rotate-btn" onclick="autoFillDutyRotation()">🔁 순번 자동 채우기</button>
       </div>
       <form id="duty-form" onsubmit="saveDutyForm(event)">
-        <div class="duty-form-grid">
+        <p class="duty-group-title">✏️ 매주 바뀌는 항목 <span>이 네 가지만 고치면 됩니다 (2부는 있을 때만)</span></p>
+        <div class="duty-form-grid" id="duty-weekly-grid">
           <div class="field">
-            <label class="label" for="duty-host">사회</label>
-            <input type="text" id="duty-host" class="input" list="duty-name-list" placeholder="이름" />
-          </div>
-          <div class="field">
-            <label class="label" for="duty-prayer">대표기도</label>
-            <input type="text" id="duty-prayer" class="input" list="duty-name-list" placeholder="이름" />
+            <label class="label" for="duty-prayer">2. 대표기도</label>
+            <input type="text" id="duty-prayer" class="input" list="duty-name-list" placeholder="예: 조재영 학생" />
           </div>
           <div class="field">
-            <label class="label" for="duty-offering">헌금위원</label>
-            <input type="text" id="duty-offering" class="input" list="duty-name-list" placeholder="이름" />
+            <label class="label" for="duty-offering">3. 예물봉헌 (찬양·곡명)</label>
+            <input type="text" id="duty-offering" class="input" list="duty-name-list" placeholder="예: 봉헌송 · 2학년 1반" />
           </div>
           <div class="field">
-            <label class="label" for="duty-praise">찬양인도</label>
-            <input type="text" id="duty-praise" class="input" list="duty-name-list" placeholder="이름" />
+            <label class="label" for="duty-word">5. 말씀 (설교자)</label>
+            <input type="text" id="duty-word" class="input" list="duty-name-list" placeholder="예: 이병문 목사님" />
           </div>
           <div class="field">
-            <label class="label" for="duty-guide">안내/정리</label>
-            <input type="text" id="duty-guide" class="input" list="duty-name-list" placeholder="이름" />
+            <label class="label" for="duty-word-text">말씀 본문 · 제목</label>
+            <input type="text" id="duty-word-text" class="input" placeholder="예: 사 3:19 ‘충분한’" />
           </div>
-          <div class="field duty-memo-field">
-            <label class="label" for="duty-memo">안내 메모</label>
-            <input type="text" id="duty-memo" class="input" placeholder="예: 성찬식 · 2부 예배 후 반별 모임" />
+          <div class="field">
+            <label class="label" for="duty-decide">6. 결단 찬양</label>
+            <input type="text" id="duty-decide" class="input" list="duty-name-list" placeholder="예: 그 사람" />
           </div>
+          <div class="field duty-part2-field">
+            <label class="label" for="duty-part2-1">2부 순서 <span style="font-weight:700;color:var(--muted)">(있을 때만)</span></label>
+            <div class="duty-part2-row">
+              <input type="text" id="duty-part2-1" class="input" placeholder="예: 분반모임 · 각 반 교사" />
+              <input type="text" id="duty-part2-2" class="input" placeholder="예: 레크리에이션 · 임원진" aria-label="2부 순서 두 번째" />
+            </div>
+          </div>
+        </div>
+
+        <details class="duty-fixed" id="duty-fixed-box">
+          <summary>📌 매주 거의 그대로인 항목 <span>경배와 찬양 · 봉헌기도 · 축도 · 광고</span></summary>
+          <div class="duty-form-grid">
+            <div class="field">
+              <label class="label" for="duty-worship">1. 경배와 찬양</label>
+              <input type="text" id="duty-worship" class="input" list="duty-name-list" placeholder="예: 주의 비전 찬양단" />
+            </div>
+            <div class="field">
+              <label class="label" for="duty-offering-prayer">4. 봉헌기도</label>
+              <input type="text" id="duty-offering-prayer" class="input" list="duty-name-list" placeholder="예: 이병문 목사님" />
+            </div>
+            <div class="field">
+              <label class="label" for="duty-bless">7. 축도</label>
+              <input type="text" id="duty-bless" class="input" list="duty-name-list" placeholder="예: 이병문 목사님" />
+            </div>
+            <div class="field">
+              <label class="label" for="duty-notice">8. 광고</label>
+              <input type="text" id="duty-notice" class="input" list="duty-name-list" placeholder="예: 임원진" />
+            </div>
+          </div>
+          <p class="duty-fixed-note">새 주일을 열면 이 네 칸은 지난번에 저장한 값(처음이면 기본값)으로 채워집니다. 바꾸면 다음 주일에도 그 값이 이어집니다.</p>
+        </details>
+
+        <div class="field duty-memo-field">
+          <label class="label" for="duty-memo">안내 메모</label>
+          <input type="text" id="duty-memo" class="input" placeholder="예: 성찬식 · 2부 예배 후 반별 모임" />
         </div>
         <div class="offer-form-acts">
           <button type="submit" class="btn btn-primary" id="duty-save-btn">당번 저장</button>
@@ -3309,7 +3460,7 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 14:55</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 15:55</p>
       </div>
 
     </div>
@@ -3761,6 +3912,25 @@ body.large-font .nc-step b,body.large-font .school-chip{font-size:13px}
       <button type="button" class="btn btn-outline" onclick="closeModal('event-detail-modal')">닫기</button>
       <button type="button" class="btn btn-soft-red" style="min-height:38px;font-weight:800" onclick="deleteEventFromDetail()">🗑️ 삭제</button>
       <button type="button" class="btn btn-primary" style="min-height:38px;font-weight:800" onclick="editEventFromDetail()">✏️ 수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 📲 학생 참석 현황 (응답 링크 · 모인 응답 · 교사 직접 체크) ===== -->
+<div id="rsvp-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="rsvp-modal-title">👥 학생 참석 현황</h3>
+        <p id="rsvp-modal-sub" style="margin:3px 0 0;font-size:11.5px;font-weight:700;color:var(--head-muted);word-break:keep-all"></p>
+      </div>
+      <button class="modal-close" onclick="closeRsvpPanel()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="rsvp-modal-body"></div>
+    <div class="modal-foot" style="flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" onclick="closeRsvpPanel()">닫기</button>
+      <button type="button" class="btn btn-outline" id="rsvp-refresh-btn" onclick="rsvpReload()">🔄 새로 고침</button>
+      <button type="button" class="btn btn-primary" onclick="rsvpCopyLink(rsvpPanelId)">📲 응답 링크 복사</button>
     </div>
   </div>
 </div>
@@ -5326,6 +5496,7 @@ function buildSeedState(deletedEvents) {
     bulletins: normalizeBulletins(src.bulletins),
     ledger: normalizeLedger(src.ledger),
     duty: normalizeDuty(src.duty),
+    budgets: normalizeBudgets(src.budgets),
     reportNotes: normalizeReportNotes(src.reportNotes),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
@@ -5350,6 +5521,7 @@ function buildFactoryState(deletedEvents) {
     bulletins: [],
     ledger: [],
     duty: [],
+    budgets: {},
     reportNotes: {},
     deletedEvents: deletedEvents,
     lastTeacherName: '',
@@ -5379,6 +5551,9 @@ function mergeSeedInto(state, seed) {
   if (has(seed.meetings)) state.meetings = normalizeMeetings(cloneJson(seed.meetings));
   if (has(seed.bulletins)) state.bulletins = normalizeBulletins(cloneJson(seed.bulletins));
   if (has(seed.ledger)) state.ledger = normalizeLedger(cloneJson(seed.ledger));
+  if (seed.budgets && typeof seed.budgets === 'object' && !has(Object.keys(state.budgets || {}))) {
+    state.budgets = normalizeBudgets(cloneJson(seed.budgets));
+  }
   if (has(seed.duty)) state.duty = normalizeDuty(cloneJson(seed.duty));
   if (seed.reportNotes && !has(Object.keys(state.reportNotes || {}))) {
     state.reportNotes = normalizeReportNotes(cloneJson(seed.reportNotes));
@@ -5496,6 +5671,7 @@ function loadState() {
           bulletins: normalizeBulletins(parsed.bulletins),
           ledger: normalizeLedger(parsed.ledger),
           duty: normalizeDuty(parsed.duty),
+          budgets: normalizeBudgets(parsed.budgets),
           reportNotes: normalizeReportNotes(parsed.reportNotes),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
@@ -7566,6 +7742,7 @@ function renderEventsView() {
           '</div>' +
           staffBadgeHtml(ev.staff) +
           eventChecklistBadgeHtml(ev) +
+          rsvpCardRowHtml(ev) +
           (ev.desc ? '<div class="ev-desc">' + escapeHtml(ev.desc) + '</div>' : '') +
         '</div>';
       }).join('');
@@ -7598,6 +7775,7 @@ function renderEventsView() {
           '<span class="time">' + escapeHtml(ev.time || '') + '</span>' +
           '</div>' +
           '<div class="mi-acts">' +
+            rsvpMonthButtonHtml(ev) +
             '<button type="button" class="btn btn-sm btn-soft mi-act" onclick="event.stopPropagation(); openEventModal(\'' + ev.date + '\',\'' + ev.id + '\')">✏️ 수정</button>' +
             '<button type="button" class="btn btn-sm btn-soft-red mi-act" onclick="event.stopPropagation(); deleteEventRecord(\'' + ev.id + '\')">🗑️ 삭제</button>' +
           '</div>' +
@@ -7770,6 +7948,7 @@ function openEventDetail(eventId) {
       }).join('') + '</div>' +
       staffBadgeHtml(ev.staff) +
       (ev.desc ? '<div class="ev-desc" style="border-radius:10px;border:1px solid var(--line);padding:9px 10px">' + escapeHtml(ev.desc) + '</div>' : '') +
+      rsvpDetailBoxHtml(ev) +
       eventChecklistDetailHtml(ev);
   }
 
@@ -7792,6 +7971,586 @@ function deleteEventFromDetail() {
   if (!id) return;
   closeModal('event-detail-modal');
   deleteEventRecord(id);
+}
+
+/* ---------------------- 📲 학생 참석 응답 (RSVP) ----------------------
+   카톡방에 학생용 링크(rsvp.html)를 올리면 학생이 직접 참석·불참·미정을 보내고,
+   선생님은 이 화면에서 한눈에 모아 본다. 카톡으로 따로 답한 학생은 선생님이 직접 눌러 적는다.
+
+   ⚠ 저장 자리는 기존 교회 자료(bethel_state)와 완전히 나눠 둔다.
+      · 학생 응답 : bethel_rsvp/{행사번호}/{반+이름 열쇠}
+      · 행사 안내 : bethel_rsvp_meta/{행사번호}   ← 제목·날짜·장소·안내만. 학생 명단은 절대 넣지 않는다.
+   그래서 응답을 받아도 출석·신상·헌금 자료는 하나도 건드리지 않는다. */
+const RSVP_DB_URL = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+const RSVP_PAGE_URL = 'https://joash7229-web.github.io/bethel-highschool/rsvp.html';
+const RSVP_LOCAL_KEY = 'bethel_rsvp_local_v1';
+const RSVP_STATUS_LIST = [
+  { key: 'attend', label: '참석', emoji: '🙆' },
+  { key: 'absent', label: '불참', emoji: '🙅' },
+  { key: 'undecided', label: '미정', emoji: '🤔' }
+];
+let rsvpCache = {};          /* 행사번호 → { 열쇠: 응답 } (서버에서 받은 것) */
+let rsvpLoadState = {};      /* 행사번호 → 'loading' | 'ok' | 'offline' */
+let rsvpLocal = null;        /* 서버에 못 올린 교사 표시(이 폰에만) */
+let rsvpPanelId = '';
+let rsvpOpenClasses = {};    /* 다시 그려도 펼쳐 둔 반을 기억한다 */
+
+function rsvpSafeEventId(id) {
+  const s = String(id == null ? '' : id).trim();
+  return /^[A-Za-z0-9_-]{1,80}$/.test(s) ? s : '';
+}
+function rsvpFindEvent(eventId) {
+  return (appState.events || []).find(function (e) { return String(e.id) === String(eventId); }) || null;
+}
+function rsvpStatusMeta(key) {
+  return RSVP_STATUS_LIST.find(function (s) { return s.key === key; }) || { key: '', label: '미정', emoji: '🤔' };
+}
+/* 같은 반 + 같은 이름이면 늘 같은 열쇠 — 학생이 다시 보내면 앞의 응답을 덮어쓴다 */
+function rsvpRecordKey(cls, name) {
+  const raw = String(cls == null ? '' : cls).trim() + '|' + String(name == null ? '' : name).trim();
+  let b64 = '';
+  try {
+    const bytes = new TextEncoder().encode(raw);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    b64 = btoa(bin);
+  } catch (e) {
+    b64 = raw.replace(/[^0-9A-Za-z\uAC00-\uD7A3]/g, '');
+  }
+  return 'p_' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function rsvpShortTime(at) {
+  const n = Number(at) || 0;
+  if (!n) return '';
+  const d = new Date(n);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+/* 학생에게 보낼 주소 — 행사 안내를 링크 안에도 함께 담는다(서버에 닿지 않아도 화면이 채워진다) */
+function rsvpEventUrl(ev) {
+  const id = rsvpSafeEventId(ev && ev.id);
+  if (!id) return '';
+  const q = ['event=' + encodeURIComponent(id)];
+  if (ev.title) q.push('t=' + encodeURIComponent(String(ev.title).slice(0, 60)));
+  if (ev.date) q.push('d=' + encodeURIComponent(String(ev.date)));
+  if (ev.time) q.push('tm=' + encodeURIComponent(String(ev.time)));
+  if (ev.location) q.push('p=' + encodeURIComponent(String(ev.location).slice(0, 40)));
+  return RSVP_PAGE_URL + '?' + q.join('&');
+}
+function rsvpMetaPayload(ev) {
+  return {
+    title: String(ev.title || '행사').slice(0, 80),
+    date: String(ev.date || ''),
+    time: String(ev.time || ''),
+    place: String(ev.location || '').slice(0, 60),
+    note: String(ev.desc || '').slice(0, 300),
+    updatedAt: Date.now(),
+    app: 'bethel-highschool'
+  };
+}
+
+/* 카톡방에 그대로 붙여넣을 안내 글 */
+function rsvpGuideText(ev, url) {
+  const day = ev.date ? getKoreanDayLabel(ev.date) : '';
+  const when = ev.date ? String(ev.date) + (day ? ' (' + day + ')' : '') + (ev.time ? ' ' + ev.time : '') : '';
+  const lines = [];
+  lines.push('[벧엘교회 고등부] ' + (ev.title || '행사') + ' 참석 확인');
+  if (when) lines.push('📅 ' + when);
+  if (ev.location) lines.push('📍 ' + ev.location);
+  if (ev.target && ev.target !== '전체') lines.push('👥 대상 ' + ev.target);
+  lines.push('');
+  lines.push('참석 여부를 아래 링크에서 1분이면 보낼 수 있어요.');
+  lines.push('👉 ' + url);
+  lines.push('');
+  lines.push('이름과 반을 고르고 참석 · 불참 · 미정만 누르면 됩니다.');
+  lines.push('같은 이름·반으로 다시 보내면 앞의 응답이 고쳐집니다.');
+  return lines.join('\n');
+}
+
+/* ---------------------- 서버와 주고받기 (가벼운 REST) ---------------------- */
+function rsvpRequest(path, method, body, timeoutMs) {
+  const url = RSVP_DB_URL + path;
+  const opt = {
+    method: method || 'GET',
+    cache: 'no-store',
+    credentials: 'omit',
+    mode: 'cors'
+  };
+  if (body) {
+    opt.headers = { 'Content-Type': 'application/json' };
+    opt.body = JSON.stringify(body);
+  }
+  let timer = null;
+  if (typeof AbortController !== 'undefined') {
+    const ctrl = new AbortController();
+    opt.signal = ctrl.signal;
+    timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* 무시 */ } }, timeoutMs || 12000);
+  }
+  return fetch(url, opt).then(function (res) {
+    if (timer) clearTimeout(timer);
+    if (!res.ok) {
+      const err = new Error('HTTP ' + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    return res.text();
+  }, function (err) {
+    if (timer) clearTimeout(timer);
+    throw err;
+  });
+}
+
+function rsvpIsWebVersion() { return typeof BethelSync !== 'undefined'; }
+
+/* ---------------------- 이 폰에만 남는 표시(서버에 못 올렸을 때) ---------------------- */
+function rsvpLocalAll() {
+  if (rsvpLocal && typeof rsvpLocal === 'object') return rsvpLocal;
+  try { rsvpLocal = JSON.parse(localStorage.getItem(RSVP_LOCAL_KEY) || '{}') || {}; }
+  catch (e) { rsvpLocal = {}; }
+  if (!rsvpLocal || typeof rsvpLocal !== 'object' || Array.isArray(rsvpLocal)) rsvpLocal = {};
+  return rsvpLocal;
+}
+function rsvpSaveLocal() {
+  try { localStorage.setItem(RSVP_LOCAL_KEY, JSON.stringify(rsvpLocal || {})); } catch (e) { /* 무시 */ }
+}
+function rsvpLocalGet(eventId) {
+  const all = rsvpLocalAll();
+  return (all[eventId] && typeof all[eventId] === 'object') ? all[eventId] : {};
+}
+function rsvpLocalSet(eventId, key, rec) {
+  const all = rsvpLocalAll();
+  all[eventId] = all[eventId] || {};
+  all[eventId][key] = rec;
+  rsvpSaveLocal();
+}
+function rsvpLocalRemove(eventId, key) {
+  const all = rsvpLocalAll();
+  if (all[eventId]) {
+    delete all[eventId][key];
+    if (!Object.keys(all[eventId]).length) delete all[eventId];
+  }
+  rsvpSaveLocal();
+}
+
+function rsvpNormalizeRecords(data) {
+  const out = {};
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return out;
+  Object.keys(data).forEach(function (key) {
+    const r = data[key];
+    if (!r || typeof r !== 'object') return;
+    const name = String(r.name == null ? '' : r.name).trim();
+    const cls = String(r.cls == null ? '' : r.cls).trim();
+    if (!name || !cls) return;
+    const status = (r.status === 'attend' || r.status === 'absent' || r.status === 'undecided') ? r.status : 'undecided';
+    out[key] = {
+      name: name.slice(0, 20),
+      cls: cls.slice(0, 20),
+      status: status,
+      note: String(r.note == null ? '' : r.note).slice(0, 120),
+      by: r.by === 'teacher' ? 'teacher' : 'student',
+      at: Number(r.at) || 0
+    };
+  });
+  return out;
+}
+
+/* 서버에 있는 응답 + 이 폰에만 있는 표시를 합쳐 본다 */
+function rsvpRecords(eventId) {
+  const id = rsvpSafeEventId(eventId);
+  const out = {};
+  const local = rsvpLocalGet(id);
+  Object.keys(local).forEach(function (k) { out[k] = local[k]; });
+  const remote = rsvpCache[id] || {};
+  Object.keys(remote).forEach(function (k) { out[k] = remote[k]; });
+  return out;
+}
+
+function rsvpCounts(eventId) {
+  const recs = rsvpRecords(eventId);
+  const c = { attend: 0, absent: 0, undecided: 0, total: 0 };
+  Object.keys(recs).forEach(function (k) {
+    const st = recs[k].status;
+    if (c[st] != null) c[st] += 1;
+    c.total += 1;
+  });
+  return c;
+}
+
+/* 행사 대상(전체·학년·새가족반)에 해당하는 학생 */
+function rsvpTargetStudents(ev) {
+  const target = String((ev && ev.target) || '전체').trim();
+  const all = (appState.students || []).slice();
+  if (!target || target === '전체') return all;
+  if (target === NEW_FAMILY_GRADE) {
+    return all.filter(function (s) {
+      return s.grade === NEW_FAMILY_GRADE || s.team === NEW_FAMILY_TEAM_CODE || classIdOf(s) === NEW_FAMILY_CLASS_ID;
+    });
+  }
+  return all.filter(function (s) { return s.grade === target; });
+}
+
+/* 반별로 묶은 명단 — 반 순서는 앱의 반 순서를 따른다 */
+function rsvpRoster(ev) {
+  const students = rsvpTargetStudents(ev);
+  const groups = [];
+  (appState.classes || []).forEach(function (cls) {
+    const list = students.filter(function (s) { return classIdOf(s) === cls.id; });
+    if (!list.length) return;
+    groups.push({ label: classDisplayName(cls), students: list });
+  });
+  const rest = students.filter(function (s) { return !classIdOf(s); });
+  if (rest.length) groups.push({ label: '반 미지정', students: rest });
+  return groups;
+}
+
+/* ---------------------- 학생에게 링크 보내기 ---------------------- */
+function rsvpCopyLink(eventId) {
+  const ev = rsvpFindEvent(eventId);
+  if (!ev) { showToast('행사를 찾지 못했습니다.', 'warning'); return; }
+  const id = rsvpSafeEventId(ev.id);
+  const url = rsvpEventUrl(ev);
+  if (!id || !url) { showToast('이 행사는 응답 링크를 만들 수 없습니다.', 'error'); return; }
+  /* 행사 안내를 서버에도 가볍게 올려 둔다(링크가 짧아도 학생 화면에 제목·날짜가 뜨게) */
+  rsvpRequest('/bethel_rsvp_meta/' + encodeURIComponent(id) + '.json', 'PUT', rsvpMetaPayload(ev))
+    .then(function () { /* 조융히 */ }, function () { /* 서버에 못 올려도 링크는 그대로 쓴다 */ });
+  shareKakaoText(rsvpGuideText(ev, url), (ev.title || '행사') + ' 참석 확인');
+}
+
+/* ---------------------- 응답 불러오기 ---------------------- */
+function rsvpFlushLocal(eventId) {
+  const local = rsvpLocalGet(eventId);
+  const keys = Object.keys(local);
+  if (!keys.length) return;
+  keys.forEach(function (key) {
+    if (rsvpCache[eventId] && rsvpCache[eventId][key]) { rsvpLocalRemove(eventId, key); return; }
+    rsvpRequest('/bethel_rsvp/' + encodeURIComponent(eventId) + '/' + key + '.json', 'PUT', local[key])
+      .then(function () { rsvpLocalRemove(eventId, key); }, function () { /* 다음에 또 시도한다 */ });
+  });
+}
+
+function rsvpReload() {
+  const ev = rsvpFindEvent(rsvpPanelId);
+  if (!ev) return;
+  const id = rsvpSafeEventId(ev.id);
+  if (!id) return;
+  if (rsvpLoadState[id] === 'loading') return;
+  rsvpLoadState[id] = 'loading';
+  renderRsvpPanel();
+  rsvpRequest('/bethel_rsvp/' + encodeURIComponent(id) + '.json', 'GET').then(function (text) {
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+    rsvpCache[id] = rsvpNormalizeRecords(data);
+    rsvpLoadState[id] = 'ok';
+    rsvpFlushLocal(id);
+    renderRsvpPanel();
+    try { renderEventsView(); } catch (e) { /* 무시 */ }
+    const detail = document.getElementById('event-detail-modal');
+    if (detail && detail.classList.contains('open') && String(eventDetailId) === String(id)) {
+      try { openEventDetail(id); } catch (e) { /* 무시 */ }
+    }
+  }, function () {
+    rsvpLoadState[id] = 'offline';
+    renderRsvpPanel();
+  });
+}
+
+/* ---------------------- 교사가 직접 참석·불참·미정 적기 ---------------------- */
+function rsvpSetMark(eventId, cls, name, status) {
+  const id = rsvpSafeEventId(eventId);
+  const c = String(cls == null ? '' : cls).trim();
+  const n = String(name == null ? '' : name).trim();
+  if (!id || !c || !n || !status) return;
+  const key = rsvpRecordKey(c, n);
+  const before = rsvpRecords(id)[key] || null;
+  const rec = {
+    name: n.slice(0, 20),
+    cls: c.slice(0, 20),
+    status: status,
+    note: before ? String(before.note || '').slice(0, 120) : '',
+    by: 'teacher',
+    at: Date.now(),
+    v: 1
+  };
+  rsvpCache[id] = rsvpCache[id] || {};
+  rsvpCache[id][key] = rec;
+  renderRsvpPanel();
+  const meta = rsvpStatusMeta(status);
+  rsvpRequest('/bethel_rsvp/' + encodeURIComponent(id) + '/' + key + '.json', 'PUT', rec).then(function () {
+    showToast(meta.emoji + ' ' + n + ' — ' + meta.label + '으로 적었습니다.');
+  }, function () {
+    rsvpLocalSet(id, key, rec);
+    showToast('서버에 올리지 못해 이 폰에만 남겨 두었습니다. [🔄 새로 고침] 때 함께 올라갑니다.', 'warning');
+    renderRsvpPanel();
+  });
+}
+
+/* 이름을 누르면 그 줄의 반·이름으로 저장한다 (버튼마다 주소를 싣지 않으려고 한 곳에서 받는다) */
+function rsvpOnPickClick(ev) {
+  const t = ev && ev.target;
+  const btn = (t && t.closest) ? t.closest('.rsvp-pick') : null;
+  if (!btn) return;
+  const row = btn.closest('.rsvp-row');
+  if (!row) return;
+  if (ev.preventDefault) ev.preventDefault();
+  rsvpSetMark(row.getAttribute('data-ev'), row.getAttribute('data-cls'), row.getAttribute('data-name'), btn.getAttribute('data-st'));
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', rsvpOnPickClick);
+}
+
+/* ---------------------- 화면 그리기 ---------------------- */
+function rsvpStatusLineHtml(id) {
+  const st = rsvpLoadState[id] || 'idle';
+  if (st === 'loading') return '<div class="rsvp-status-line">🔄 학생 응답을 불러오는 중…</div>';
+  if (st === 'ok') {
+    const c = rsvpCounts(id);
+    const localN = Object.keys(rsvpLocalGet(id)).length;
+    return '<div class="rsvp-status-line ok">🟢 학생 응답 ' + c.total + '건을 불러왔습니다. 학생이 보낼 때마다 [🔄 새로 고침]을 눌러 주세요.' +
+      (localN ? ' (이 폰에만 있는 표시 ' + localN + '건)' : '') + '</div>';
+  }
+  if (st === 'offline') {
+    return '<div class="rsvp-status-line off">🟠 응답 서버에 연결하지 못했습니다. ' +
+      (rsvpIsWebVersion() ? '' : '이 앱 화면은 인터넷 서버에 연결할 수 없어, 모인 응답은 웹 주소판에서 볼 수 있습니다. ') +
+      '학생에게 보낼 링크는 그대로 복사해 쓰실 수 있습니다.' +
+      (Object.keys(rsvpLocalGet(id)).length ? ' 이 폰에만 남은 표시는 아래에 함께 보입니다.' : '') + '</div>' +
+      (rsvpIsWebVersion() ? '' : '<div class="rsvp-box-acts"><a class="btn btn-outline" style="min-height:38px;font-size:12px;font-weight:800;flex:1 1 160px;justify-content:center" href="https://joash7229-web.github.io/bethel-highschool/">🌐 웹 주소판에서 학생 응답 보기</a></div>');
+  }
+  return '<div class="rsvp-status-line">아직 학생 응답을 불러오지 않았습니다. [🔄 새로 고침]을 눌러 주세요.</div>';
+}
+
+function rsvpStatGridHtml(id, missingKnown, missing) {
+  const c = rsvpCounts(id);
+  const st = rsvpLoadState[id] || 'idle';
+  const blank = st === 'idle' || st === 'loading';
+  function n(v) { return blank ? '–' : String(v); }
+  return '<div class="rsvp-stat-grid">' +
+    '<div class="rsvp-stat attend"><span>🙆 참석</span><b>' + n(c.attend) + '</b></div>' +
+    '<div class="rsvp-stat absent"><span>🙅 불참</span><b>' + n(c.absent) + '</b></div>' +
+    '<div class="rsvp-stat undecided"><span>🤔 미정</span><b>' + n(c.undecided) + '</b></div>' +
+    '<div class="rsvp-stat none"><span>⬜ 미응답</span><b>' + (missingKnown ? (blank ? '–' : String(missing)) : '–') + '</b></div>' +
+  '</div>';
+}
+
+function rsvpRowHtml(eventId, cls, name, rec, labelPrefix) {
+  const on = rec ? rec.status : '';
+  const picks = RSVP_STATUS_LIST.map(function (s) {
+    return '<button type="button" class="rsvp-pick' + (on === s.key ? ' on' : '') + '" data-st="' + s.key + '"' +
+      ' aria-pressed="' + (on === s.key ? 'true' : 'false') + '">' + s.emoji + ' ' + s.label + '</button>';
+  }).join('');
+  const note = (rec && rec.note) ? '<div class="nt">' + escapeHtml(rec.note) + '</div>' : '';
+  const when = (rec && rec.at) ? '<span class="when">' + (rec.by === 'teacher' ? '선생님 ' : '학생 ') + rsvpShortTime(rec.at) + '</span>' : '';
+  return '<div class="rsvp-row" data-rsvp-key="' + escapeHtml(rsvpRecordKey(cls, name)) + '" data-ev="' + escapeHtml(eventId) + '" data-cls="' + escapeHtml(cls) + '" data-name="' + escapeHtml(name) + '">' +
+    '<span class="nm">' + escapeHtml(name) + (labelPrefix ? ' <span class="row-name">' + escapeHtml(labelPrefix) + '</span>' : '') + '</span>' +
+    '<span class="rsvp-picks">' + picks + '</span>' + when + note + '</div>';
+}
+
+function rsvpPanelHtml(ev) {
+  const id = rsvpSafeEventId(ev.id);
+  if (!id) return '<div class="rsvp-empty">이 행사는 응답 현황을 볼 수 없습니다.</div>';
+  const recs = rsvpRecords(id);
+  const url = rsvpEventUrl(ev);
+  const roster = rsvpRoster(ev);
+  const rosterKeys = {};
+  let rosterTotal = 0;
+  let responded = 0;
+  roster.forEach(function (g) {
+    g.students.forEach(function (s) {
+      const key = rsvpRecordKey(g.label, s.name);
+      rosterKeys[key] = 1;
+      rosterTotal += 1;
+      if (recs[key]) responded += 1;
+    });
+  });
+  const missing = Math.max(0, rosterTotal - responded);
+
+  let html = '';
+  html += rsvpStatusLineHtml(id);
+  html += rsvpStatGridHtml(id, rosterTotal > 0, missing);
+
+  html += '<div class="rsvp-link-box">' +
+    '<span class="lb">학생에게 보낼 주소</span>' +
+    '<div class="url">' + escapeHtml(RSVP_PAGE_URL + '?event=' + encodeURIComponent(id)) + '</div>' +
+    '<span class="rsvp-hint">복사하면 행사 제목·날짜까지 링크 안에 함께 담깁니다.</span>' +
+    '<div class="rsvp-box-acts">' +
+      '<button type="button" class="btn btn-primary" onclick="rsvpCopyLink(\'' + id + '\')">📲 응답 링크 복사</button>' +
+      '<button type="button" class="btn btn-brass" onclick="rsvpShareList(\'' + id + '\')">📤 참석 명단 카톡 복사</button>' +
+    '</div></div>';
+
+  html += '<p class="rsvp-hint">아래에서 반별로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 카톡으로 따로 답한 학생에게 쓰세요.</p>';
+
+  const classHtml = roster.map(function (g) {
+    const cs = { attend: 0, absent: 0, undecided: 0 };
+    let any = 0;
+    g.students.forEach(function (s) {
+      const rec = recs[rsvpRecordKey(g.label, s.name)];
+      if (rec) { cs[rec.status] += 1; any += 1; }
+    });
+    const keepOpen = rsvpOpenClasses[id + '|' + g.label];
+    const open = (keepOpen === 1 || (keepOpen !== 0 && any > 0)) ? ' open' : '';
+    return '<details class="rsvp-class"' + open + ' data-label="' + escapeHtml(g.label) + '">' +
+      '<summary><span class="arrow">▶</span>' + escapeHtml(g.label) +
+        '<span class="cnt"><i class="a">🙆 ' + cs.attend + '</i><i class="b">🙅 ' + cs.absent + '</i><i class="c">🤔 ' + cs.undecided + '</i><i>' + g.students.length + '명</i></span>' +
+      '</summary><div class="rsvp-rows">' +
+        g.students.map(function (s) { return rsvpRowHtml(id, g.label, s.name, recs[rsvpRecordKey(g.label, s.name)] || null, ''); }).join('') +
+      '</div></details>';
+  }).join('');
+
+  html += classHtml || '<div class="rsvp-empty">이 행사의 대상 학생이 없습니다. 행사의 [대상]을 확인해 주세요.</div>';
+
+  const extras = Object.keys(recs).filter(function (k) { return !rosterKeys[k]; });
+  if (extras.length) {
+    html += '<details class="rsvp-class"' + (rsvpOpenClasses[id + '|*'] !== 0 ? ' open' : '') + ' data-label="*">' +
+      '<summary><span class="arrow">▶</span>링크로 들어온 다른 이름' +
+        '<span class="cnt"><i>' + extras.length + '건</i></span></summary>' +
+      '<div class="rsvp-rows">' +
+        extras.map(function (k) {
+          const r = recs[k];
+          return rsvpRowHtml(id, r.cls, r.name, r, '(' + r.cls + ')');
+        }).join('') +
+      '</div></details>';
+  }
+  return html;
+}
+
+function renderRsvpPanel() {
+  const body = document.getElementById('rsvp-modal-body');
+  if (!body) return;
+  const ev = rsvpFindEvent(rsvpPanelId);
+  if (!ev) { body.innerHTML = '<div class="rsvp-empty">행사를 찾지 못했습니다.</div>'; return; }
+  const scroll = body.scrollTop;
+  body.innerHTML = rsvpPanelHtml(ev);
+  body.scrollTop = scroll;
+  const id = rsvpSafeEventId(ev.id);
+  Array.prototype.forEach.call(body.querySelectorAll('details.rsvp-class'), function (d) {
+    d.addEventListener('toggle', function () {
+      const key = id + '|' + (d.getAttribute('data-label') || '');
+      rsvpOpenClasses[key] = d.open ? 1 : 0;
+    });
+  });
+}
+
+function openRsvpPanel(eventId) {
+  const ev = rsvpFindEvent(eventId);
+  if (!ev) { showToast('행사를 찾지 못했습니다.', 'warning'); return; }
+  rsvpPanelId = String(ev.id);
+  const id = rsvpSafeEventId(ev.id);
+  const subEl = document.getElementById('rsvp-modal-sub');
+  if (subEl) {
+    const day = ev.date ? getKoreanDayLabel(ev.date) : '';
+    subEl.textContent = (ev.title || '행사') + (ev.date ? ' · ' + ev.date + (day ? ' (' + day + ')' : '') : '');
+  }
+  renderRsvpPanel();
+  openModal('rsvp-modal');
+  if (rsvpLoadState[id] !== 'loading' && rsvpLoadState[id] !== 'ok') rsvpReload();
+}
+
+function closeRsvpPanel() { closeModal('rsvp-modal'); }
+
+/* ---------------------- 참석 명단 글 (카톡용) ---------------------- */
+function rsvpBuildListText(eventId) {
+  const ev = rsvpFindEvent(eventId);
+  if (!ev) return '';
+  const id = rsvpSafeEventId(ev.id);
+  const recs = rsvpRecords(id);
+  const c = rsvpCounts(id);
+  const roster = rsvpRoster(ev);
+  const day = ev.date ? getKoreanDayLabel(ev.date) : '';
+  const lines = [];
+  lines.push('[벧엘교회 고등부] ' + (ev.title || '행사') + ' 참석 명단');
+  if (ev.date) lines.push('📅 ' + ev.date + (day ? ' (' + day + ')' : '') + (ev.time ? ' ' + ev.time : ''));
+  lines.push('🙆 참석 ' + c.attend + ' · 🙅 불참 ' + c.absent + ' · 🤔 미정 ' + c.undecided);
+  let respondedInRoster = 0;
+  roster.forEach(function (g) {
+    const rows = g.students.map(function (s) {
+      const rec = recs[rsvpRecordKey(g.label, s.name)] || null;
+      if (rec) respondedInRoster += 1;
+      return { name: s.name, rec: rec };
+    }).filter(function (r) { return !!r.rec; });
+    if (!rows.length) return;
+    const attendN = rows.filter(function (r) { return r.rec.status === 'attend'; }).length;
+    lines.push('');
+    lines.push('■ ' + g.label + ' (참석 ' + attendN + ')');
+    rows.forEach(function (r) {
+      const m = rsvpStatusMeta(r.rec.status);
+      lines.push('· ' + m.emoji + ' ' + r.name + (r.rec.note ? ' — ' + r.rec.note : ''));
+    });
+  });
+  const rosterKeys = {};
+  let rosterTotal = 0;
+  roster.forEach(function (g) {
+    g.students.forEach(function (s) { rosterKeys[rsvpRecordKey(g.label, s.name)] = 1; rosterTotal += 1; });
+  });
+  const extras = Object.keys(recs).filter(function (k) { return !rosterKeys[k]; });
+  if (extras.length) {
+    lines.push('');
+    lines.push('■ 명단에 없는 이름');
+    extras.forEach(function (k) {
+      const r = recs[k];
+      lines.push('· ' + rsvpStatusMeta(r.status).emoji + ' ' + r.name + ' (' + r.cls + ')' + (r.note ? ' — ' + r.note : ''));
+    });
+  }
+  const missing = Math.max(0, rosterTotal - respondedInRoster);
+  if (missing) {
+    lines.push('');
+    lines.push('※ 아직 응답하지 않은 학생 ' + missing + '명 (모두 ' + rosterTotal + '명)');
+  }
+  return lines.join('\n');
+}
+
+function rsvpShareList(eventId) {
+  const ev = rsvpFindEvent(eventId);
+  if (!ev) { showToast('행사를 찾지 못했습니다.', 'warning'); return; }
+  const id = rsvpSafeEventId(ev.id);
+  const st = rsvpLoadState[id] || 'idle';
+  if (st !== 'ok' && !Object.keys(rsvpRecords(id)).length) {
+    showToast('아직 학생 응답을 불러오지 않았습니다. [🔄 새로 고침]을 먼저 눌러 주세요.', 'warning');
+    return;
+  }
+  shareKakaoText(rsvpBuildListText(id), (ev.title || '행사') + ' 참석 명단');
+}
+
+/* ---------------------- 행사 카드·상세에 붙는 작은 단추 ---------------------- */
+function rsvpCardRowHtml(ev) {
+  const id = rsvpSafeEventId(ev && ev.id);
+  if (!id) return '';
+  const st = rsvpLoadState[id] || 'idle';
+  let mini = '';
+  if (st === 'ok') {
+    const c = rsvpCounts(id);
+    mini = '<span class="rsvp-mini">🙆 ' + c.attend + ' <i>·</i> 🙅 ' + c.absent + ' <i>·</i> 🤔 ' + c.undecided + '</span>';
+  }
+  return '<div class="rsvp-card-row"><button type="button" class="btn btn-soft rsvp-open" onclick="openRsvpPanel(\'' + id + '\')" title="학생이 보낸 참석 응답을 모아 봅니다">📲 참석 확인 ' + mini + '</button></div>';
+}
+
+function rsvpMonthButtonHtml(ev) {
+  const id = rsvpSafeEventId(ev && ev.id);
+  if (!id) return '';
+  return '<button type="button" class="btn btn-soft mi-rsvp" onclick="event.stopPropagation(); openRsvpPanel(\'' + id + '\')" title="학생 참석 응답 보기">📲</button>';
+}
+
+function rsvpDetailBoxHtml(ev) {
+  const id = rsvpSafeEventId(ev && ev.id);
+  if (!id) return '';
+  const st = rsvpLoadState[id] || 'idle';
+  let chips = '';
+  if (st === 'ok') {
+    const c = rsvpCounts(id);
+    chips = '<span class="rc attend">🙆 참석 ' + c.attend + '</span>' +
+      '<span class="rc absent">🙅 불참 ' + c.absent + '</span>' +
+      '<span class="rc undecided">🤔 미정 ' + c.undecided + '</span>';
+  } else if (st === 'offline') {
+    chips = '<span class="rc none">응답 서버에 연결하지 못했습니다</span>';
+  } else {
+    chips = '<span class="rc">학생 응답을 아직 불러오지 않았습니다</span>';
+  }
+  return '<div class="rsvp-box">' +
+    '<div class="rsvp-box-head"><b>📲 학생 참석 확인</b>' +
+      '<span>링크를 카톡방에 올리면 학생이 직접 참석·불참을 보냅니다. 카톡으로 따로 답한 학생은 선생님이 눌러 적을 수 있어요.</span></div>' +
+    '<div class="rsvp-box-counts">' + chips + '</div>' +
+    '<div class="rsvp-box-acts">' +
+      '<button type="button" class="btn btn-primary" onclick="rsvpCopyLink(\'' + id + '\')">📲 응답 링크 복사</button>' +
+      '<button type="button" class="btn btn-soft-brass" onclick="openRsvpPanel(\'' + id + '\')">👥 참석 현황</button>' +
+    '</div></div>';
 }
 
 /* ---------------------- 행사에서 지운 기록(무덤표) ----------------------
@@ -13916,7 +14675,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 14:55';
+const APP_BUILD = '2026-12-16 15:55';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -16257,14 +17016,28 @@ function exportSettlementCSV() {
    ========================================================================== */
 const LEDGER_KINDS = ['수입', '지출'];
 const LEDGER_CATS = ['간식·식비', '행사비', '선교·구제', '비품·교재', '부서지원금', '기타'];
-const DUTY_ROLES = ['사회', '대표기도', '헌금위원', '찬양인도', '안내/정리'];
+/* 우리 교회 주보의 실제 예배 순서 그대로 8가지 */
+const DUTY_ROLES = ['경배와 찬양', '대표기도', '예물봉헌', '봉헌기도', '말씀', '결단 찬양', '축도', '광고'];
 const DUTY_FIELDS = [
-  { id: 'duty-host', role: '사회' },
+  { id: 'duty-worship', role: '경배와 찬양' },
   { id: 'duty-prayer', role: '대표기도' },
-  { id: 'duty-offering', role: '헌금위원' },
-  { id: 'duty-praise', role: '찬양인도' },
-  { id: 'duty-guide', role: '안내/정리' }
+  { id: 'duty-offering', role: '예물봉헌' },
+  { id: 'duty-offering-prayer', role: '봉헌기도' },
+  { id: 'duty-word', role: '말씀' },
+  { id: 'duty-decide', role: '결단 찬양' },
+  { id: 'duty-bless', role: '축도' },
+  { id: 'duty-notice', role: '광고' }
 ];
+/* 2부 순서 — 있을 때만 적는 자유 글 2칸(비면 어디에도 나오지 않는다) */
+const DUTY_PART2_IDS = ['duty-part2-1', 'duty-part2-2'];
+/* 매주 거의 그대로인 항목 — 새 주일을 열면 이 값으로 채워 둔다 */
+const DUTY_FIXED_ROLES = ['경배와 찬양', '봉헌기도', '축도', '광고'];
+const DUTY_FIXED_DEFAULTS = {
+  '경배와 찬양': '주의 비전 찬양단',
+  '봉헌기도': '이병문 목사님',
+  '축도': '이병문 목사님',
+  '광고': '임원진'
+};
 let ledgerYear = '';
 let ledgerMonth = String(new Date().getMonth() + 1);
 let ledgerKindFilter = 'ALL';
@@ -16302,6 +17075,53 @@ function normalizeLedger(list) {
 }
 
 function ledgerAll() { return Array.isArray(appState.ledger) ? appState.ledger : []; }
+
+/* ------------------------------ ⓪ 연도별 총예산 ------------------------------
+   벧엘교회 고등부는 ‘1년 총예산에서 지출을 차감’하는 방식이다.
+   budgets = { '2026': 5000000 } 처럼 연도별 한 숫자만 둔다.
+   총예산 + 추가 수입 − 누적 지출 = 남은 예산. */
+function normalizeBudgets(src) {
+  const out = {};
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  Object.keys(src).forEach(function (key) {
+    const y = String(key == null ? '' : key).trim();
+    if (!/^\d{4}$/.test(y)) return;
+    const n = Math.max(0, Math.round(Number(String(src[key] == null ? '' : src[key]).replace(/[^0-9]/g, '')) || 0));
+    if (n > 0) out[y] = n;
+  });
+  return out;
+}
+function budgetAll() {
+  if (!appState.budgets || typeof appState.budgets !== 'object' || Array.isArray(appState.budgets)) appState.budgets = {};
+  return appState.budgets;
+}
+function budgetOf(year) { return Number(budgetAll()[String(year)]) || 0; }
+/* 한 해 예산 계산 — month 를 주지 않으면 회계 화면에서 고른 기간을 따른다 */
+function budgetStats(year, month) {
+  const y = String(year || ledgerSelectedYear());
+  const sel = (month === undefined) ? ledgerMonth : String(month);
+  const budget = budgetOf(y);
+  const today = new Date();
+  let mm = '';
+  if (sel !== 'ALL') mm = String(parseInt(String(sel).replace(/[^0-9]/g, ''), 10) || '');
+  else if (String(today.getFullYear()) === y) mm = String(today.getMonth() + 1);
+  let income = 0, expense = 0, monthExpense = 0;
+  ledgerAll().forEach(function (r) {
+    if (String(r.date).slice(0, 4) !== y) return;
+    const amt = Number(r.amount) || 0;
+    if (r.kind === '수입') { income += amt; return; }
+    expense += amt;
+    if (mm && parseInt(String(r.date).slice(5, 7), 10) === parseInt(mm, 10)) monthExpense += amt;
+  });
+  const pool = budget + income;
+  const remain = pool - expense;
+  const rate = pool > 0 ? Math.round((expense / pool) * 1000) / 10 : 0;
+  return {
+    year: y, budget: budget, income: income, expense: expense, pool: pool,
+    remain: remain, rate: rate, month: mm, monthExpense: monthExpense
+  };
+}
+
 function ledgerMonthOf(dateStr) { return String(dateStr || '').slice(0, 7); }
 function ledgerSigned(rec) { const amt = Number(rec && rec.amount) || 0; return rec && rec.kind === '수입' ? amt : -amt; }
 function ledgerSorted(list) {
@@ -16394,12 +17214,43 @@ function renderLedgerView() {
   if (!sumBox) return;
   populateLedgerSelects();
   const st = ledgerStats();
-  sumBox.innerHTML =
-    ledgerCellHtml('총 수입', wonText(st.income), 'in', ledgerMonthLabel()) +
-    ledgerCellHtml('총 지출', wonText(st.expense), 'out', ledgerMonthLabel()) +
-    ledgerCellHtml((ledgerMonth === 'ALL' ? '기간 수지' : '이번 달 수지'), (st.net > 0 ? '+' : '') + wonText(st.net), 'net', '수입 − 지출') +
-    ledgerCellHtml('이월 잔액', wonText(st.carry), 'carry', ledgerMonth === 'ALL' ? '지난해까지 누적' : '전월까지 누적') +
-    ledgerCellHtml('현재 잔액', wonText(st.balance), 'balance', '이월 + 수입 − 지출');
+  const bud = budgetStats(ledgerSelectedYear());
+  /* 총예산 입력칸 — 고른 연도의 예산을 보여 준다 */
+  const budInput = document.getElementById('ledger-budget-amount');
+  if (budInput && document.activeElement !== budInput) {
+    budInput.value = bud.budget ? bud.budget.toLocaleString('ko-KR') : '';
+  }
+  const budLabel = document.getElementById('ledger-budget-label');
+  if (budLabel) budLabel.textContent = bud.year + '년 총예산';
+  const budNote = document.getElementById('ledger-budget-note');
+  if (budNote) {
+    budNote.textContent = bud.budget
+      ? '올해 총예산에서 지출을 빼고 남은 예산을 셈니다. 총예산을 바꾸고 [저장]을 누르세요.'
+      : '올해 쓸 수 있는 총예산을 적어 두면 남은 예산과 집행률로 보여 줍니다.';
+  }
+
+  if (bud.budget > 0) {
+    const over = bud.remain < 0;
+    sumBox.innerHTML =
+      ledgerCellHtml(bud.year + '년 총예산', wonText(bud.budget), 'budget', '한 해 쓸 수 있는 돈') +
+      ledgerCellHtml('누적 지출', wonText(bud.expense), 'out', bud.year + '년 전체 지출') +
+      ledgerCellHtml('추가 수입', wonText(bud.income), 'in', bud.income ? '지원금·회비 등' : '없음') +
+      ledgerCellHtml('남은 예산', (over ? '−' : '') + wonText(Math.abs(bud.remain)), over ? 'balance over' : 'balance', '총예산 + 수입 − 지출') +
+      ledgerCellHtml('집행률', bud.rate + '%', over ? 'rate over' : 'rate', '지출 ÷ (총예산 + 수입)') +
+      ledgerCellHtml((bud.month ? parseInt(bud.month, 10) + '월' : '이번 달') + ' 지출', wonText(bud.monthExpense), 'month', '이번 달 쓴 돈') +
+      '<div class="budget-bar' + (over ? ' over' : '') + '">' +
+        '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 집행률 ' + bud.rate + '%') + '</span>' +
+          '<span>' + escapeHtml(wonText(bud.expense) + ' / ' + wonText(bud.pool)) + '</span></div>' +
+        '<div class="bb-track"><i style="width:' + Math.max(0, Math.min(100, bud.rate)) + '%"></i></div>' +
+      '</div>';
+  } else {
+    sumBox.innerHTML =
+      ledgerCellHtml('총 수입', wonText(st.income), 'in', ledgerMonthLabel()) +
+      ledgerCellHtml('총 지출', wonText(st.expense), 'out', ledgerMonthLabel()) +
+      ledgerCellHtml((ledgerMonth === 'ALL' ? '기간 수지' : '이번 달 수지'), (st.net > 0 ? '+' : '') + wonText(st.net), 'net', '수입 − 지출') +
+      ledgerCellHtml('이월 잔액', wonText(st.carry), 'carry', ledgerMonth === 'ALL' ? '지난해까지 누적' : '전월까지 누적') +
+      ledgerCellHtml('현재 잔액', wonText(st.balance), 'balance', '이월 + 수입 − 지출');
+  }
 
   const listEl = document.getElementById('ledger-list');
   const sumEl = document.getElementById('ledger-list-summary');
@@ -16516,6 +17367,29 @@ function editLedgerRecord(id) {
   }
 }
 function cancelLedgerEdit() { resetLedgerForm(true); }
+
+/* 연도별 총예산 입력 — 숫자만 남기고, [저장]을 누를 때 appState.budgets 에 담는다 */
+function formatBudgetInput(el) {
+  if (!el) return;
+  const digits = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 12);
+  el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+}
+function saveBudget() {
+  const el = document.getElementById('ledger-budget-amount');
+  const y = ledgerSelectedYear();
+  const digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
+  const amount = Math.max(0, Math.round(Number(digits) || 0));
+  if (amount > 999999999999) { showToast('금액이 너무 큽니다. 다시 확인해 주세요.', 'warning'); return; }
+  const budgets = budgetAll();
+  if (amount > 0) budgets[y] = amount;
+  else delete budgets[y];
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  renderLedgerView();
+  try { renderMonthlyReport(); } catch (e) { /* 보고서를 그리는 중이 아니면 무시 */ }
+  showToast(amount
+    ? y + '년 총예산을 ' + wonText(amount) + '으로 적었습니다.'
+    : y + '년 총예산을 지웠습니다.');
+}
 function deleteLedgerRecord(id) {
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
@@ -16542,8 +17416,15 @@ function onLedgerMonthChange(value) {
 }
 function buildLedgerMonthText() {
   const st = ledgerStats();
+  const bud = budgetStats(ledgerSelectedYear());
   const lines = [];
   lines.push('💵 벧엘교회 고등부 부서 회계 — ' + ledgerMonthLabel());
+  if (bud.budget > 0) {
+    lines.push('· 올해 총예산 ' + wonText(bud.budget) + ' · 누적 지출 ' + wonText(bud.expense));
+    lines.push('· 추가 수입 ' + wonText(bud.income) + ' · 남은 예산 ' +
+      (bud.remain < 0 ? '−' : '') + wonText(Math.abs(bud.remain)) + ' (집행률 ' + bud.rate + '%)');
+    lines.push('· 이번 달 지출 ' + wonText(bud.monthExpense));
+  }
   lines.push('· 총 수입 ' + wonText(st.income) + ' · 총 지출 ' + wonText(st.expense));
   lines.push('· 이번 기간 수지 ' + (st.net > 0 ? '+' : '') + wonText(st.net));
   lines.push('· 이월 잔액 ' + wonText(st.carry) + ' → 현재 잔액 ' + wonText(st.balance));
@@ -16574,6 +17455,16 @@ function exportLedgerCSV() {
   rows.push(['합계 수입', ledgerAll().filter(function (r) { return r.kind === '수입'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
   rows.push(['합계 지출', ledgerAll().filter(function (r) { return r.kind === '지출'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
   rows.push(['현재 잔액', running]);
+  const budCsv = budgetStats(ledgerSelectedYear());
+  if (budCsv.budget > 0) {
+    rows.push([]);
+    rows.push([budCsv.year + '년 총예산', budCsv.budget]);
+    rows.push(['누적 지출', budCsv.expense]);
+    rows.push(['추가 수입', budCsv.income]);
+    rows.push(['남은 예산', budCsv.remain]);
+    rows.push(['집행률(%)', budCsv.rate]);
+    rows.push(['이번 달 지출', budCsv.monthExpense]);
+  }
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\r\n'), '부서회계장부_' + getTodayString() + '.csv', 'text/csv;charset=utf-8;');
   showToast('부서 회계 장부 CSV를 내려받습니다.');
 }
@@ -16593,6 +17484,11 @@ function normalizeDuty(list) {
       id: String(raw.id || ('duty_' + date)),
       date: date,
       roles: roles,
+      wordText: String(raw.wordText == null ? '' : raw.wordText).trim(),
+      part2: (function () {
+        const src2 = Array.isArray(raw.part2) ? raw.part2 : (typeof raw.part2 === 'string' ? [raw.part2] : []);
+        return src2.map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).slice(0, 2);
+      })(),
       memo: String(raw.memo == null ? '' : raw.memo).trim(),
       updatedAt: Number(raw.updatedAt) || 0
     };
@@ -16626,6 +17522,33 @@ function dutyWeekLabel(dateStr) {
   if (diff === 0) return '이번 주';
   return diff > 0 ? diff + '주 후' : Math.abs(diff) + '주 전';
 }
+/* 새 주일에 채워 둘 고정값 — 가장 최근에 저장한 당번의 고정값(없으면 기본값) */
+function dutyFixedValues() {
+  const out = {};
+  DUTY_FIXED_ROLES.forEach(function (r) { out[r] = DUTY_FIXED_DEFAULTS[r]; });
+  const rows = dutyAll().slice().sort(function (a, b) { return String(a.date) < String(b.date) ? 1 : -1; });
+  for (let i = 0; i < rows.length; i++) {
+    const roles = rows[i].roles || {};
+    let any = false;
+    DUTY_FIXED_ROLES.forEach(function (r) {
+      const v = String(roles[r] == null ? '' : roles[r]).trim();
+      if (v) { out[r] = v; any = true; }
+    });
+    if (any) break;
+  }
+  return out;
+}
+/* [📌 고정 항목 채우기] — 네 칸을 (최근 저장값·기본값)으로 다시 채운다 */
+function fillDutyFixedValues() {
+  const fixed = dutyFixedValues();
+  let n = 0;
+  DUTY_FIXED_ROLES.forEach(function (role) {
+    const f = DUTY_FIELDS.find(function (x) { return x.role === role; });
+    const el = f ? document.getElementById(f.id) : null;
+    if (el) { el.value = fixed[role] || ''; n += 1; }
+  });
+  showToast('고정 항목 ' + n + '칸을 채웠습니다. 매주 바뀌는 항목만 고쳐 저장하세요.');
+}
 function dutyNamePool() {
   const names = [];
   const push = function (n) { const v = String(n || '').trim(); if (v && names.indexOf(v) === -1) names.push(v); };
@@ -16651,6 +17574,8 @@ function dutyHeroHtml(dateStr, rec) {
       (rec && rec.memo ? '<span class="duty-hero-memo">' + escapeHtml(rec.memo) + '</span>' : '') +
     '</div>' +
     '<div class="duty-hero-roles">' + DUTY_ROLES.map(function (role) { return dutyRoleValueHtml(role, roles[role]); }).join('') + '</div>' +
+    (rec && rec.wordText ? '<p class="duty-word-line">📖 말씀 본문 · ' + escapeHtml(rec.wordText) + '</p>' : '') +
+    ((rec && Array.isArray(rec.part2) && rec.part2.length) ? '<p class="duty-part2-line">📌 2부 순서: ' + escapeHtml(rec.part2.join(' / ')) + '</p>' : '') +
     (DUTY_ROLES.every(function (role) { return !String(roles[role] || '').trim(); })
       ? '<p class="duty-hero-empty">아직 정해지지 않았습니다. 아래 [당번 정하기]에서 이름을 넣어 주세요.</p>'
       : '');
@@ -16658,9 +17583,20 @@ function dutyHeroHtml(dateStr, rec) {
 function fillDutyForm(dateStr) {
   const rec = dutyRecordFor(dateStr);
   const roles = (rec && rec.roles) || {};
+  const fixed = dutyFixedValues();
   DUTY_FIELDS.forEach(function (f) {
     const el = document.getElementById(f.id);
-    if (el) el.value = roles[f.role] || '';
+    if (!el) return;
+    if (rec) { el.value = roles[f.role] || ''; return; }
+    /* 새 주일 : 매주 바뀌는 칸은 비우고, 고정 항목은 미리 채워 둔다 */
+    el.value = DUTY_FIXED_ROLES.indexOf(f.role) !== -1 ? (fixed[f.role] || '') : '';
+  });
+  const wordEl = document.getElementById('duty-word-text');
+  if (wordEl) wordEl.value = (rec && rec.wordText) || '';
+  const part2 = (rec && Array.isArray(rec.part2)) ? rec.part2 : [];
+  DUTY_PART2_IDS.forEach(function (id, i) {
+    const el = document.getElementById(id);
+    if (el) el.value = part2[i] || '';
   });
   const memoEl = document.getElementById('duty-memo');
   if (memoEl) memoEl.value = (rec && rec.memo) || '';
@@ -16699,6 +17635,7 @@ function renderDutyView() {
         '</span>' +
       '</div>' +
       '<div class="duty-row-roles">' + parts + '</div>' +
+      ((Array.isArray(r.part2) && r.part2.length) ? '<div class="duty-row-memo">📌 2부 순서: ' + escapeHtml(r.part2.join(' / ')) + '</div>' : '') +
       (r.memo ? '<div class="duty-row-memo">' + escapeHtml(r.memo) + '</div>' : '') +
     '</div>';
   }).join('');
@@ -16731,8 +17668,12 @@ function saveDutyForm(e) {
   const date = (document.getElementById('duty-date') || {}).value || dutySelectedDate();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('주일 날짜를 골라 주세요.', 'error'); return; }
   const roles = readDutyFormRoles();
+  const wordText = String((document.getElementById('duty-word-text') || {}).value || '').trim();
+  const part2 = DUTY_PART2_IDS
+    .map(function (id) { return String((document.getElementById(id) || {}).value || '').trim(); })
+    .filter(Boolean);
   const memo = String((document.getElementById('duty-memo') || {}).value || '').trim();
-  if (!DUTY_ROLES.some(function (r) { return roles[r]; }) && !memo) {
+  if (!DUTY_ROLES.some(function (r) { return roles[r]; }) && !memo && !wordText && !part2.length) {
     showToast('당번 이름을 한 칸 이상 넣어 주세요.', 'warning');
     return;
   }
@@ -16740,10 +17681,12 @@ function saveDutyForm(e) {
   const rec = appState.duty.find(function (r) { return r.date === date; });
   if (rec) {
     rec.roles = roles;
+    rec.wordText = wordText;
+    rec.part2 = part2;
     rec.memo = memo;
     rec.updatedAt = Date.now();
   } else {
-    appState.duty.push({ id: 'duty_' + date, date: date, roles: roles, memo: memo, updatedAt: Date.now() });
+    appState.duty.push({ id: 'duty_' + date, date: date, roles: roles, wordText: wordText, part2: part2, memo: memo, updatedAt: Date.now() });
   }
   dutyDate = date;
   saveState();
@@ -16774,6 +17717,13 @@ function copyDutyFromPrevSunday() {
     const el = document.getElementById(f.id);
     if (el) el.value = prev.roles[f.role] || '';
   });
+  const wordEl = document.getElementById('duty-word-text');
+  if (wordEl) wordEl.value = prev.wordText || '';
+  const prevPart2 = Array.isArray(prev.part2) ? prev.part2 : [];
+  DUTY_PART2_IDS.forEach(function (id, i) {
+    const el = document.getElementById(id);
+    if (el) el.value = prevPart2[i] || '';
+  });
   const memoEl = document.getElementById('duty-memo');
   if (memoEl) memoEl.value = prev.memo || '';
   showToast('지난주(' + formatDateObj(dt) + ') 당번을 그대로 채웠습니다. 저장을 눌러 주세요.');
@@ -16793,7 +17743,7 @@ function autoFillDutyRotation() {
     filled++;
   });
   if (filled) showToast('빈 칸 ' + filled + '개를 순번대로 채웠습니다. 저장을 눌러 주세요.');
-  else showToast('다섯 자리가 모두 정해져 있습니다. 바꾸려면 칸을 직접 고쳐 주세요.');
+  else showToast('여덟 자리가 모두 정해져 있습니다. 바꾸려면 칸을 직접 고쳐 주세요.');
 }
 function buildDutyWeekText(dateStr) {
   const day = dateStr || dutySelectedDate();
@@ -16803,8 +17753,11 @@ function buildDutyWeekText(dateStr) {
   lines.push('🙏 벧엘교회 고등부 주일 예배 당번');
   lines.push('· ' + day + ' (' + getKoreanDayLabel(day) + ') ' + dutyWeekLabel(day));
   DUTY_ROLES.forEach(function (role) {
-    lines.push('· ' + role + ': ' + (String(roles[role] || '').trim() || '—'));
+    const who = String(roles[role] || '').trim() || '—';
+    const extra = (role === '말씀' && rec && rec.wordText) ? ' (' + rec.wordText + ')' : '';
+    lines.push('· ' + role + ': ' + who + extra);
   });
+  if (rec && Array.isArray(rec.part2) && rec.part2.length) lines.push('· 📌 2부 순서: ' + rec.part2.join(' / '));
   if (rec && rec.memo) lines.push('· 안내: ' + rec.memo);
   lines.push('');
   lines.push('모두 수고하시고, 예배 가운데 함께해 주세요.');
@@ -17089,6 +18042,7 @@ function monthlyReportData() {
   });
   const carry = ledgerAll().filter(function (r) { return String(r.date) < from; })
     .reduce(function (s, r) { return s + ledgerSigned(r); }, 0);
+  const bud = budgetStats(year, month);
   return {
     year: year, month: month, ym: ym, from: from, to: to,
     enrolled: enrolled, sundays: sundays, recorded: recorded, perSunday: perSunday,
@@ -17097,6 +18051,7 @@ function monthlyReportData() {
     followup: visits.filter(function (v) { return v.followup; }),
     events: events, doneEvents: doneEvents, plannedEvents: plannedEvents,
     income: income, expense: expense, carry: carry, balance: carry + income - expense,
+    budget: bud,
     memo: reportNotes()[ym] || ''
   };
 }
@@ -17145,6 +18100,16 @@ function renderMonthlyReport() {
         '<div class="rp-money-cell"><span>이월</span><b>' + escapeHtml(wonText(d.carry)) + '</b></div>' +
         '<div class="rp-money-cell bal"><span>현재 잔액</span><b>' + escapeHtml(wonText(d.balance)) + '</b></div>' +
       '</div>' +
+      (d.budget.budget > 0
+        ? '<div class="rp-money" style="margin-top:7px">' +
+            '<div class="rp-money-cell budget"><span>올해 총예산</span><b>' + escapeHtml(wonText(d.budget.budget)) + '</b></div>' +
+            '<div class="rp-money-cell out"><span>누적 지출</span><b>' + escapeHtml(wonText(d.budget.expense)) + '</b></div>' +
+            '<div class="rp-money-cell in"><span>추가 수입</span><b>' + escapeHtml(wonText(d.budget.income)) + '</b></div>' +
+            '<div class="rp-money-cell ' + (d.budget.remain < 0 ? 'over' : 'bal') + '"><span>남은 예산</span><b>' +
+              escapeHtml((d.budget.remain < 0 ? '−' : '') + wonText(Math.abs(d.budget.remain))) + '</b>' +
+              '<small>집행률 ' + d.budget.rate + '%</small></div>' +
+          '</div>'
+        : '<p class="rp-line rp-muted">[💵 회계]에서 올해 총예산을 적으면 남은 예산·집행률이 여기에 함께 나옵니다.</p>') +
       '<p class="rp-line rp-muted">입출금 내역은 [💵 회계] 탭에서 자세히 볼 수 있습니다.</p>') +
     reportSectionHtml('📝 총무 특이사항',
       '<textarea id="report-memo" class="textarea rp-memo" rows="3" placeholder="보고에 한 줄 덧붙일 내용 (예: 다음 달 교사 워크숍 준비)" onchange="saveMonthlyReportMemo()">' +
@@ -17204,6 +18169,11 @@ function buildMonthlyReportText() {
   lines.push('');
   lines.push('■ 재정');
   lines.push('· 총 수입 ' + wonText(d.income) + ' · 총 지출 ' + wonText(d.expense));
+  if (d.budget.budget > 0) {
+    lines.push('· 올해 총예산 ' + wonText(d.budget.budget) + ' · 누적 지출 ' + wonText(d.budget.expense));
+    lines.push('· 남은 예산 ' + (d.budget.remain < 0 ? '−' : '') + wonText(Math.abs(d.budget.remain)) + ' (집행률 ' + d.budget.rate + '%)' +
+      (d.budget.income ? ' · 추가 수입 ' + wonText(d.budget.income) : ''));
+  }
   lines.push('· 이월 ' + wonText(d.carry) + ' → 현재 잔액 ' + wonText(d.balance));
   if (d.memo) {
     lines.push('');
@@ -17412,12 +18382,12 @@ const UNDO_MAX_CHARS = 1200000;    /* 이 폰 저장 공간을 넘지 않게 보
 const UNDO_COALESCE_MS = 20000;    /* 같은 종류를 잠갔다 고치면 한 시점으로 묶는다 */
 const UNDO_FIELDS = ['classes', 'students', 'attendance', 'visitations', 'events', 'announcements',
   'teachers', 'teacherAttendance', 'meetings', 'offerings', 'evangelism', 'bulletins',
-  'ledger', 'duty', 'reportNotes', 'deletedEvents', 'lastTeacherName', 'security'];
+  'ledger', 'duty', 'budgets', 'reportNotes', 'deletedEvents', 'lastTeacherName', 'security'];
 const UNDO_FIELD_LABEL = {
   classes: '반 설정', students: '학생 명단', attendance: '출석', visitations: '심방 기록',
   events: '행사', announcements: '공지', teachers: '교사 명단', teacherAttendance: '교사 출석',
   meetings: '교사회의록', offerings: '헌금 명단', evangelism: '전도 기록', bulletins: '주보',
-  ledger: '부서 회계 장부', duty: '주일 당번표', reportNotes: '총무 보고 메모',
+  ledger: '부서 회계 장부', duty: '주일 당번표', budgets: '연도별 총예산', reportNotes: '총무 보고 메모',
   deletedEvents: '지운 행사', lastTeacherName: '담당 선생님', security: '비밀번호·잠금 설정'
 };
 
@@ -17650,6 +18620,7 @@ function refreshAfterUndo() {
     appState.bulletins = normalizeBulletins(appState.bulletins);
     appState.ledger = normalizeLedger(appState.ledger);
     appState.duty = normalizeDuty(appState.duty);
+    appState.budgets = normalizeBudgets(appState.budgets);
     appState.reportNotes = normalizeReportNotes(appState.reportNotes);
     appState.deletedEvents = normalizeDeletedEvents(appState.deletedEvents);
   } catch (e) { /* 모양이 깨진 칸은 그대로 두고 화면만 그린다 */ }
@@ -18132,7 +19103,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets'];
   var STRING_FIELDS = ['lastTeacherName'];
 
   var clientId = '';
@@ -18243,6 +19214,7 @@ var BethelSync = (function () {
       evangelism: normalizeEvangelism(remote.evangelism),
       bulletins: normalizeBulletins(remote.bulletins),
       deletedEvents: deleted,
+      budgets: normalizeBudgets(remote.budgets),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security)
     };

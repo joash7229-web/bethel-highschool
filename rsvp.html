@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>벧엘교회 고등부 · 참석 확인</title>
+<meta name="application-name" content="벧엘교회 고등부 참석 확인" />
+<meta name="theme-color" content="#1b2742" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+<style>
+:root{
+  --paper:#f6f1e4;
+  --card:#fffdf8;
+  --ink:#1b2742;
+  --ink-2:#3d4a63;
+  --muted:#6b7688;
+  --line:#e4dbc7;
+  --line-2:#cfc3a9;
+  --brass:#a3782e;
+  --brass-soft:#f6eeda;
+  --green:#2c7355;
+  --green-soft:#e8f3ec;
+  --red:#b13a30;
+  --red-soft:#fbeae8;
+  --amber:#a3771c;
+  --amber-soft:#fbf2dd;
+  --shadow:0 1px 2px rgba(27,39,66,.05),0 18px 40px -26px rgba(27,39,66,.6);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0e1116;
+    --card:#181c24;
+    --ink:#f1efe8;
+    --ink-2:#d7dae2;
+    --muted:#a3aab8;
+    --line:#2b313c;
+    --line-2:#3d4553;
+    --brass:#d3ae74;
+    --brass-soft:#282317;
+    --green:#7cc9a3;
+    --green-soft:#17281f;
+    --red:#e59a90;
+    --red-soft:#2a1a19;
+    --amber:#dcb56a;
+    --amber-soft:#2a2416;
+    --shadow:0 18px 40px -26px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+  min-height:100vh;
+  background-image:radial-gradient(circle at 18% 0%,rgba(163,120,46,.10),transparent 42%);
+}
+.wrap{max-width:520px;margin:0 auto}
+
+/* ---------- 머리 : 행사 안내 ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.head{
+  background:linear-gradient(160deg,#1b2742 0%,#243454 62%,#1b2742 100%);
+  color:#fff;
+  padding:18px 18px 20px;
+  position:relative;
+}
+.head .church{
+  margin:0;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.22em;
+  color:#d8c59a;
+}
+.head h1{
+  margin:8px 0 0;
+  font-size:23px;
+  line-height:1.32;
+  font-weight:800;
+  letter-spacing:-.4px;
+  word-break:keep-all;
+}
+.head .when{
+  margin:10px 0 0;
+  font-size:14.5px;
+  font-weight:700;
+  color:#e9e3d4;
+  display:flex;
+  gap:7px;
+  align-items:flex-start;
+}
+.head .where{
+  margin:5px 0 0;
+  font-size:13.5px;
+  font-weight:600;
+  color:#c7cee0;
+}
+.head .where:empty,.head .when:empty{display:none}
+.notice{
+  margin:12px 0 0;
+  padding:10px 12px;
+  border-radius:11px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.14);
+  font-size:13px;
+  font-weight:600;
+  line-height:1.6;
+  color:#e7e9f0;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.notice:empty{display:none}
+/* 카드 사이 점선(티켓 뜯는 자리) */
+.perf{
+  position:relative;
+  height:22px;
+  background:var(--card);
+}
+.perf::before{
+  content:'';
+  position:absolute;
+  left:14px;right:14px;top:11px;
+  border-top:2px dashed var(--line-2);
+}
+.perf::after{
+  content:'';
+  position:absolute;
+  left:50%;top:4px;
+  width:14px;height:14px;
+  margin-left:-7px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1px solid var(--line);
+}
+
+/* ---------- 입력 ---------- */
+form{padding:2px 18px 20px}
+.step{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:16px 0 8px;
+  font-size:13px;
+  font-weight:800;
+  color:var(--brass);
+  letter-spacing:.02em;
+}
+.step .n{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px;height:20px;
+  border-radius:50%;
+  background:var(--brass-soft);
+  border:1px solid var(--line-2);
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--brass);
+  flex:0 0 auto;
+}
+label.fld{display:block;font-size:13.5px;font-weight:800;color:var(--ink-2);margin:14px 0 6px}
+input[type=text],select,textarea{
+  width:100%;
+  min-height:52px;
+  padding:12px 14px;
+  font-size:17px;
+  font-family:inherit;
+  font-weight:700;
+  color:var(--ink);
+  background:var(--card);
+  border:2px solid var(--line-2);
+  border-radius:13px;
+  outline:none;
+  appearance:none;
+  -webkit-appearance:none;
+}
+select{
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 19px) 23px,calc(100% - 13px) 23px;
+  background-size:6px 6px,6px 6px;
+  background-repeat:no-repeat;
+  padding-right:38px;
+}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(163,120,46,.16)}
+input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font-size:15px}
+.hide{display:none!important}
+
+/* 참석 여부 — 큰 세 버튼 */
+.picks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+.pick{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-height:88px;
+  padding:10px 4px;
+  border-radius:15px;
+  border:2px solid var(--line-2);
+  background:var(--card);
+  color:var(--ink-2);
+  font-family:inherit;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .08s ease,border-color .12s ease,background .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.pick .em{font-size:26px;line-height:1}
+.pick:active{transform:scale(.97)}
+.pick[aria-pressed="true"]{border-width:2px;box-shadow:inset 0 0 0 1px currentColor}
+.pick[data-st="attend"][aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.pick[data-st="absent"][aria-pressed="true"]{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.pick[data-st="undecided"][aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+
+.submit{
+  width:100%;
+  min-height:56px;
+  margin-top:20px;
+  border:0;
+  border-radius:15px;
+  background:var(--ink);
+  color:#fff;
+  font-family:inherit;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.2px;
+  cursor:pointer;
+  box-shadow:0 12px 24px -16px rgba(27,39,66,.9);
+  -webkit-tap-highlight-color:transparent;
+}
+.submit:disabled{opacity:.55}
+@media (prefers-color-scheme: dark){.submit{background:#c2a166;color:#161a21}}
+.privacy{
+  margin:12px 0 0;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+  line-height:1.6;
+  text-align:center;
+  word-break:keep-all;
+}
+.warn{
+  margin:10px 0 0;
+  padding:10px 12px;
+  border-radius:11px;
+  border:1px solid rgba(177,58,48,.4);
+  background:var(--red-soft);
+  color:var(--red);
+  font-size:13px;
+  font-weight:800;
+  line-height:1.55;
+  word-break:keep-all;
+}
+.err{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(177,58,48,.14)!important}
+
+/* ---------- 보낸 뒤 ---------- */
+.done{padding:26px 18px 22px;text-align:center}
+.done .mark{
+  width:74px;height:74px;
+  margin:0 auto 12px;
+  border-radius:50%;
+  background:var(--green-soft);
+  border:2px solid var(--green);
+  color:var(--green);
+  font-size:36px;
+  line-height:70px;
+  font-weight:800;
+}
+.done h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.done .sub{margin:6px 0 0;font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.6;word-break:keep-all}
+.summary{
+  margin:18px 0 0;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--paper);
+  padding:12px 14px;
+  text-align:left;
+}
+.summary .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+.summary .row span{color:var(--muted);font-weight:700;flex:0 0 auto}
+.summary .row b{font-weight:800;color:var(--ink);text-align:right;word-break:break-word}
+.summary .row + .row{border-top:1px dashed var(--line-2)}
+.st-again{
+  margin-top:16px;
+  min-height:50px;
+  padding:0 18px;
+  border-radius:13px;
+  border:2px solid var(--line-2);
+  background:var(--card);
+  color:var(--ink-2);
+  font-family:inherit;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+}
+.foot{
+  margin:16px 0 0;
+  text-align:center;
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted);
+  letter-spacing:.04em;
+}
+.loading{padding:22px 18px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+@media (max-width:340px){
+  .pick{min-height:80px;font-size:14px}
+  .head h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <p class="church">벧엘교회 고등부</p>
+      <h1 id="ev-title">행사 참석 확인</h1>
+      <p class="when" id="ev-when"></p>
+      <p class="where" id="ev-where"></p>
+      <p class="notice" id="ev-notice"></p>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+
+    <form id="rsvp-form" novalidate autocomplete="off">
+      <div class="step"><span class="n">1</span>이름</div>
+      <input type="text" id="f-name" name="name" inputmode="text" maxlength="20" placeholder="예: 김하늘" aria-label="이름" />
+
+      <label class="fld" for="f-class">학년 · 반</label>
+      <select id="f-class" name="cls" aria-label="학년과 반">
+        <option value="">— 골라 주세요 —</option>
+        <option value="1학년 1반">1학년 1반</option>
+        <option value="1학년 2반">1학년 2반</option>
+        <option value="1학년 3반">1학년 3반</option>
+        <option value="2학년 1반">2학년 1반</option>
+        <option value="2학년 2반">2학년 2반</option>
+        <option value="3학년 1반">3학년 1반</option>
+        <option value="3학년 2반">3학년 2반</option>
+        <option value="3학년 3반">3학년 3반</option>
+        <option value="새가족반">새가족반</option>
+        <option value="기타">기타</option>
+      </select>
+      <input type="text" id="f-class-etc" class="hide" maxlength="20" placeholder="소속(반)을 적어 주세요" aria-label="기타 소속" style="margin-top:8px" />
+
+      <div class="step"><span class="n">2</span>참석 여부</div>
+      <div class="picks" role="group" aria-label="참석 여부">
+        <button type="button" class="pick" data-st="attend" aria-pressed="false"><span class="em">🙆</span><span>참석</span></button>
+        <button type="button" class="pick" data-st="absent" aria-pressed="false"><span class="em">🙅</span><span>불참</span></button>
+        <button type="button" class="pick" data-st="undecided" aria-pressed="false"><span class="em">🤔</span><span>미정</span></button>
+      </div>
+
+      <label class="fld" for="f-note">한마디 <span style="font-weight:700;color:var(--muted)">(선택)</span></label>
+      <input type="text" id="f-note" name="note" maxlength="120" placeholder="차량 탑승, 식사, 알레르기 등" aria-label="한마디" />
+
+      <div class="warn hide" id="form-warn"></div>
+      <button type="submit" class="submit" id="f-submit">응답 보내기</button>
+      <p class="privacy">이름과 반은 이 행사 참석 확인에만 씁니다.<br />같은 이름·반으로 다시 보내면 앞의 응답이 바뀝니다.</p>
+    </form>
+
+    <div class="done hide" id="done-panel">
+      <div class="mark">✓</div>
+      <h2 id="done-title">응답이 전달되었어요!</h2>
+      <p class="sub" id="done-sub">고맙습니다. 담당 선생님이 확인합니다.</p>
+      <div class="summary">
+        <div class="row"><span>행사</span><b id="done-event">—</b></div>
+        <div class="row"><span>이름</span><b id="done-name">—</b></div>
+        <div class="row"><span>학년·반</span><b id="done-class">—</b></div>
+        <div class="row"><span>참석 여부</span><b id="done-status">—</b></div>
+        <div class="row hide" id="done-note-row"><span>한마디</span><b id="done-note">—</b></div>
+      </div>
+      <button type="button" class="st-again" id="btn-again">답을 고칠게요 (다시 보내기)</button>
+      <p class="sub" style="margin-top:12px">같은 이름·반으로 다시 보내면 앞의 응답이 덮어써집니다.</p>
+    </div>
+
+    <div class="loading hide" id="loading-panel">행사 안내를 불러오는 중…</div>
+  </div>
+  <p class="foot">벧엘교회 고등부 · 참석 확인 전용 화면</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+  var STATUS_TEXT = { attend: '🙆 참석', absent: '🙅 불참', undecided: '🤔 미정' };
+  var EVENT_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
+
+  var q = {};
+  try {
+    (location.search || '').replace(/^\?/, '').split('&').forEach(function (pair) {
+      if (!pair) return;
+      var i = pair.indexOf('=');
+      var k = i < 0 ? pair : pair.slice(0, i);
+      var v = i < 0 ? '' : pair.slice(i + 1);
+      try { q[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { q[k] = v; }
+    });
+  } catch (e) { q = {}; }
+
+  var eventId = String(q.event || '').trim();
+  var eventOk = EVENT_ID_RE.test(eventId);
+  var state = { status: '', name: '', cls: '', note: '' };
+  var meta = {
+    title: String(q.t || '').trim(),
+    date: String(q.d || '').trim(),
+    time: String(q.tm || '').trim(),
+    place: String(q.p || '').trim(),
+    note: ''
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function text(s) { return String(s == null ? '' : s).trim(); }
+
+  /* ---------- 반 + 이름 → 늘 같은 열쇠(같은 학생이 다시 보내면 덮어쓴다) ---------- */
+  function recordKey(cls, name) {
+    var raw = text(cls) + '|' + text(name);
+    var b64 = '';
+    try {
+      var bytes = new TextEncoder().encode(raw);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      b64 = btoa(bin);
+    } catch (e) {
+      b64 = raw.replace(/[^0-9A-Za-z가-힣]/g, '');
+    }
+    return 'p_' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  /* ---------- 행사 안내 그리기 ---------- */
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function dateLabel(d) {
+    var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(d || '');
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var day = DAYS[dt.getDay()] || '';
+    return Number(m[1]) + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일' + (day ? ' (' + day + ')' : '');
+  }
+
+  function paint() {
+    var title = meta.title || '행사 참석 확인';
+    document.title = title + ' · 벧엘교회 고등부';
+    $('ev-title').textContent = title;
+    var when = '';
+    if (meta.date) when = '📅 ' + dateLabel(meta.date) + (meta.time ? ' ' + meta.time : '');
+    else if (meta.time) when = '🕘 ' + meta.time;
+    $('ev-when').textContent = when;
+    $('ev-where').textContent = meta.place ? '📍 ' + meta.place : '';
+    $('ev-notice').textContent = meta.note || '';
+    $('done-event').textContent = title;
+  }
+
+  /* ---------- 서버(Firebase) ---------- */
+  function fetchJson(path, timeoutMs) {
+    var opt = { method: 'GET', cache: 'no-store', credentials: 'omit', mode: 'cors' };
+    var timer = null;
+    if (typeof AbortController !== 'undefined') {
+      var ctrl = new AbortController();
+      opt.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 9000);
+    }
+    return fetch(DB + path, opt).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) { var err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
+      return res.text();
+    }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+
+  function putJson(path, body, timeoutMs) {
+    var opt = {
+      method: 'PUT',
+      cache: 'no-store',
+      credentials: 'omit',
+      mode: 'cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    };
+    var timer = null;
+    if (typeof AbortController !== 'undefined') {
+      var ctrl = new AbortController();
+      opt.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 12000);
+    }
+    return fetch(DB + path, opt).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) { var err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
+      return res.text();
+    }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+
+  function loadMeta() {
+    if (!eventOk) return;
+    fetchJson('/bethel_rsvp_meta/' + encodeURIComponent(eventId) + '.json', 8000).then(function (body) {
+      var m = null;
+      try { m = body ? JSON.parse(body) : null; } catch (e) { m = null; }
+      if (!m || typeof m !== 'object') return;
+      /* 서버에 적힌 안내가 있으면 그쪽을 쓴다(선생님이 링크를 만들 때 함께 올린다) */
+      if (text(m.title)) meta.title = text(m.title);
+      if (text(m.date)) meta.date = text(m.date);
+      if (text(m.time)) meta.time = text(m.time);
+      if (text(m.place)) meta.place = text(m.place);
+      if (text(m.note)) meta.note = text(m.note);
+      paint();
+    }, function () { /* 서버에 닿지 않으면 링크에 담긴 안내만 보여 준다 */ });
+  }
+
+  /* ---------- 화면 조작 ---------- */
+  function setStatus(st) {
+    state.status = st || '';
+    var picks = document.querySelectorAll('.pick');
+    for (var i = 0; i < picks.length; i++) {
+      picks[i].setAttribute('aria-pressed', picks[i].getAttribute('data-st') === state.status ? 'true' : 'false');
+    }
+  }
+
+  function warn(msg) {
+    var el = $('form-warn');
+    if (!msg) { el.classList.add('hide'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.remove('hide');
+  }
+
+  function clearErr() {
+    ['f-name', 'f-class', 'f-class-etc'].forEach(function (id) { $(id).classList.remove('err'); });
+  }
+
+  function chosenClass() {
+    var v = $('f-class').value;
+    if (v === '기타') return text($('f-class-etc').value) || '기타';
+    return v;
+  }
+
+  function showDone(rec) {
+    $('rsvp-form').classList.add('hide');
+    $('loading-panel').classList.add('hide');
+    $('done-panel').classList.remove('hide');
+    $('done-name').textContent = rec.name;
+    $('done-class').textContent = rec.cls;
+    $('done-status').textContent = STATUS_TEXT[rec.status] || rec.status;
+    if (rec.note) {
+      $('done-note').textContent = rec.note;
+      $('done-note-row').classList.remove('hide');
+    } else {
+      $('done-note-row').classList.add('hide');
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function showForm() {
+    $('done-panel').classList.add('hide');
+    $('rsvp-form').classList.remove('hide');
+    $('f-submit').disabled = false;
+    $('f-submit').textContent = '응답 보내기';
+    try { $('f-name').focus(); } catch (e) {}
+  }
+
+  /* ---------- 보내기 ---------- */
+  function submit(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (!eventOk) { warn('이 링크가 올바르지 않습니다. 선생님이 보내 준 링크를 다시 눌러 주세요.'); return; }
+    clearErr();
+
+    var name = text($('f-name').value);
+    var cls = chosenClass();
+    var note = text($('f-note').value);
+    state.name = name;
+    state.cls = cls;
+    state.note = note;
+
+    if (!name) { $('f-name').classList.add('err'); warn('이름을 적어 주세요.'); try { $('f-name').focus(); } catch (e) {} return; }
+    if (!cls) { $('f-class').classList.add('err'); warn('학년·반을 골라 주세요.'); return; }
+    if (cls === '기타') { $('f-class-etc').classList.add('err'); warn('어느 반인지 적어 주세요.'); return; }
+    if (!state.status) { warn('참석 여부를 눌러 주세요. (참석 · 불참 · 미정)'); return; }
+    warn('');
+
+    var rec = {
+      name: name,
+      cls: cls,
+      status: state.status,
+      note: note,
+      by: 'student',
+      at: Date.now(),
+      v: 1
+    };
+    var key = recordKey(cls, name);
+    var btn = $('f-submit');
+    btn.disabled = true;
+    btn.textContent = '보내는 중…';
+
+    putJson('/bethel_rsvp/' + encodeURIComponent(eventId) + '/' + key + '.json', rec).then(function () {
+      try {
+        localStorage.setItem('bethel_rsvp_last_v1', JSON.stringify({ name: name, cls: ($('f-class').value === '기타' ? '기타' : cls) }));
+      } catch (e) {}
+      showDone(rec);
+    }, function () {
+      btn.disabled = false;
+      btn.textContent = '응답 보내기';
+      warn('보내지 못했어요. 인터넷 연결을 확인하고 [응답 보내기]를 다시 눌러 주세요.');
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  function start() {
+    paint();
+    loadMeta();
+
+    if (!eventOk) {
+      $('rsvp-form').classList.add('hide');
+      $('ev-title').textContent = '링크를 확인해 주세요';
+      $('form-warn').classList.add('hide');
+      var warnBox = document.createElement('div');
+      warnBox.className = 'warn';
+      warnBox.style.margin = '0 18px 20px';
+      warnBox.textContent = '이 주소에는 행사 정보가 없습니다. 선생님이 카톡으로 보내 준 링크를 다시 눌러 주세요.';
+      document.querySelector('.card').insertBefore(warnBox, $('rsvp-form'));
+      return;
+    }
+
+    /* 지난번에 적은 이름·반은 미리 채워 둔다(다시 보낼 때 편하게) */
+    try {
+      var last = JSON.parse(localStorage.getItem('bethel_rsvp_last_v1') || 'null');
+      if (last && text(last.name)) {
+        $('f-name').value = text(last.name);
+        var opt = String(last.cls || '');
+        var has = false;
+        for (var i = 0; i < $('f-class').options.length; i++) {
+          if ($('f-class').options[i].value === opt) has = true;
+        }
+        if (has) $('f-class').value = opt;
+        else if (opt) { $('f-class').value = '기타'; $('f-class-etc').value = opt; $('f-class-etc').classList.remove('hide'); }
+      }
+    } catch (e) {}
+
+    var picks = document.querySelectorAll('.pick');
+    for (var k = 0; k < picks.length; k++) {
+      picks[k].addEventListener('click', function () {
+        setStatus(this.getAttribute('data-st'));
+        warn('');
+      });
+    }
+    $('f-class').addEventListener('change', function () {
+      if (this.value === '기타') {
+        $('f-class-etc').classList.remove('hide');
+        try { $('f-class-etc').focus(); } catch (e) {}
+      } else {
+        $('f-class-etc').classList.add('hide');
+      }
+      warn('');
+    });
+    $('rsvp-form').addEventListener('submit', submit);
+    $('btn-again').addEventListener('click', function () {
+      showForm();
+      setStatus(state.status);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>

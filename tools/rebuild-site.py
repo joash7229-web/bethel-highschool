@@ -38,7 +38,7 @@ MINI_APP_ID = "43a78296-655d-4ad4-8ed8-f1d9338b28c2"
 STATE_KEY = "attendance_pastoral_app_v5_sunday"
 FIELDS = ["classes", "students", "attendance", "visitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
-          "bulletins", "ledger", "duty", "reportNotes", "lastTeacherName", "security"]
+          "bulletins", "ledger", "duty", "budgets", "reportNotes", "lastTeacherName", "security"]
 
 NOINDEX = ('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />\n'
            '<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />\n')
@@ -86,6 +86,7 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     bulletins: [],
     ledger: [],
     duty: [],
+    budgets: {},
     reportNotes: {},
     deletedEvents: freshDeleted,
     lastTeacherName: '',

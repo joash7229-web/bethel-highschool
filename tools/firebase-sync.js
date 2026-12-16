@@ -23,7 +23,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets'];
   var STRING_FIELDS = ['lastTeacherName'];
 
   var clientId = '';
@@ -134,6 +134,7 @@ var BethelSync = (function () {
       evangelism: normalizeEvangelism(remote.evangelism),
       bulletins: normalizeBulletins(remote.bulletins),
       deletedEvents: deleted,
+      budgets: normalizeBudgets(remote.budgets),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security)
     };
