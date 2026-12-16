@@ -186,7 +186,9 @@ var BethelSync = (function () {
     applyingRemote = true;
     try {
       appState = state;
-      saveState();          /* 이 폰 저장값(오프라인 캐시)도 함께 맞춘다 */
+      /* 다른 사람의 변경을 받아들일 때는 이 폰의 '실수 되돌리기' 기록을 만들지 않는다 */
+      window.__bethelApplyingRemote = true;
+      try { saveState(); } finally { window.__bethelApplyingRemote = false; }   /* 이 폰 저장값(오프라인 캐시)도 함께 맞춘다 */
     } finally {
       applyingRemote = false;
     }

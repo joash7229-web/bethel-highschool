@@ -15,6 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
+WORKSPACE = os.path.dirname(os.path.dirname(SITE))
 HTML = os.path.join(SITE, "index.html")
 SEED_JSON = os.path.join(HERE, "seed-state.json")
 MINI_APP_ID = "43a78296-655d-4ad4-8ed8-f1d9338b28c2"
@@ -35,7 +36,18 @@ def refresh_from_mini_app():
     if end > 0:
         body = body[:end]
     obj, _ = json.JSONDecoder().raw_decode(body.strip())
-    state = json.loads(obj["data"]["values"][STATE_KEY])
+    value = obj["data"]["values"][STATE_KEY]
+    # 저장값이 크면 CLI 가 {omitted, saved_to} 로 돌려준다 — 그 파일에서 읽는다
+    if isinstance(value, dict) and value.get("saved_to"):
+        path = value["saved_to"]
+        if not os.path.isabs(path):
+            path = os.path.join(WORKSPACE, path)
+        text = open(path, encoding="utf-8").read()
+        idx = text.find('{"')
+        if idx > 0:
+            text = text[idx:]
+        value = json.loads(text)
+    state = json.loads(value) if isinstance(value, str) else value
     seed = {k: state.get(k) for k in FIELDS}
     with open(SEED_JSON, "w", encoding="utf-8") as f:
         json.dump(seed, f, ensure_ascii=False, indent=1)
