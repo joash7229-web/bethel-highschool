@@ -180,6 +180,8 @@ var BethelSync = (function () {
       else if (t === 'announcements') renderAnnouncementsView();
       else if (t === 'meetings') renderMeetingsView();
       else if (t === 'offerings') renderOfferingsView();
+      else if (t === 'ledger') renderLedgerView();
+      else if (t === 'duty') renderDutyView();
     } catch (e) { /* 한 화면이 실패해도 나머지는 그대로 */ }
   }
 

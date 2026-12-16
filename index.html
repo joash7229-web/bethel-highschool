@@ -1780,7 +1780,9 @@ body.large-font .ledger-cell.pickable .pick-hint{font-size:11.5px}
 .ledger-amt{margin-left:auto;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .ledger-amt.in{color:var(--green)}
 .ledger-amt.out{color:var(--red)}
-.ledger-row-acts{display:flex;gap:4px}
+.ledger-row-acts{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px;min-width:0;flex-wrap:wrap}
+.ledger-row-acts .btn{min-height:34px;padding:0 12px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+@media (max-width:560px){.ledger-row-acts .btn{min-height:36px;padding:0 14px;font-size:12.5px}}
 .ledger-row-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-weight:600;min-width:0}
 .ledger-row-sub .t{font-weight:800;color:var(--strong)}
 .ledger-row-sub .memo{overflow-wrap:anywhere}
@@ -3560,7 +3562,7 @@ body.large-font .bp-tot b{font-size:16px}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 16:30</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-16 17:15</p>
       </div>
 
     </div>
@@ -14861,7 +14863,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-16 16:30';
+const APP_BUILD = '2026-12-16 17:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -17568,15 +17570,15 @@ function renderLedgerView() {
         '<span class="badge ' + (income ? 'b-in' : 'b-out') + '">' + escapeHtml(ledgerKindLabel(r.kind)) + '</span>' +
         '<span class="badge b-count">' + escapeHtml(r.category) + '</span>' +
         '<b class="ledger-amt ' + (income ? 'in' : 'out') + '">' + (income ? '+' : '−') + escapeHtml(wonText(r.amount)) + '</b>' +
-        '<span class="ledger-row-acts">' +
-          '<button type="button" class="btn btn-sm btn-soft" onclick="editLedgerRecord(\'' + escapeHtml(r.id) + '\')">✏️</button>' +
-          '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteLedgerRecord(\'' + escapeHtml(r.id) + '\')">🗑️</button>' +
-        '</span>' +
       '</div>' +
       '<div class="ledger-row-sub"><span class="t">' + escapeHtml(r.title) + '</span>' +
         (r.owner ? '<span>담당 <b>' + escapeHtml(r.owner) + '</b></span>' : '') +
         (r.memo ? '<span class="memo">' + escapeHtml(r.memo) + '</span>' : '') +
         (balanceBy[r.id] !== undefined ? '<span class="bal">잔액 ' + escapeHtml(wonText(balanceBy[r.id])) + '</span>' : '') +
+      '</div>' +
+      '<div class="ledger-row-acts">' +
+        '<button type="button" class="btn btn-sm btn-soft ledger-edit-btn" aria-label="' + escapeHtml(r.title + ' 수정') + '" onclick="editLedgerRecord(\'' + escapeHtml(r.id) + '\')">✏️ 수정</button>' +
+        '<button type="button" class="btn btn-sm btn-soft-red ledger-del-btn" aria-label="' + escapeHtml(r.title + ' 삭제') + '" onclick="deleteLedgerRecord(\'' + escapeHtml(r.id) + '\')">🗑️ 삭제</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -17638,7 +17640,8 @@ function saveLedgerForm(e) {
   if (!amount) { showToast('금액을 숫자로 적어 주세요.', 'error'); return; }
 
   if (!Array.isArray(appState.ledger)) appState.ledger = [];
-  if (id) {
+  const editing = !!id;
+  if (editing) {
     const rec = appState.ledger.find(function (r) { return String(r.id) === String(id); });
     if (!rec) { showToast('고칠 기록을 찾지 못했습니다.', 'warning'); return; }
     Object.assign(rec, { date: date, kind: kind, category: category, title: title, amount: amount, owner: owner, memo: memo });
@@ -17651,10 +17654,21 @@ function saveLedgerForm(e) {
   }
   ledgerYear = String(date).slice(0, 4);
   ledgerMonth = String(parseInt(String(date).slice(5, 7), 10));
-  saveState();
+  let saved = true;
+  if (editing) {
+    /* 수정 한 건마다 되돌리기 시점을 따로 남긴다(방금 전 다른 변경과 묶이지 않게) */
+    undoForceNewEntry = true;
+    try { saved = saveState() !== false; } finally { undoForceNewEntry = false; }
+  } else {
+    saved = saveState() !== false;
+  }
   resetLedgerForm(true);
   renderLedgerView();
-  showToast(id ? '입출금 기록을 고쳤습니다.' : kind + ' ' + wonText(amount) + '을 장부에 적었습니다.');
+  try { renderMonthlyReport(); } catch (e) { /* 보고서를 그리는 중이 아니면 무시 */ }
+  if (!saved) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  showToast(editing
+    ? '입출금 기록을 고쳤습니다. — ' + title + ' · ' + ledgerKindLabel(kind) + ' ' + wonText(amount) + ' (↩️ 되돌리기 가능)'
+    : kind + ' ' + wonText(amount) + '을 장부에 적었습니다.');
 }
 function editLedgerRecord(id) {
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
@@ -17674,12 +17688,22 @@ function editLedgerRecord(id) {
   if (cancel) cancel.classList.remove('hidden');
   const formTitle = document.getElementById('ledger-form-title');
   if (formTitle) formTitle.textContent = '입출금 기록 수정';
-  const dateEl = document.getElementById('ledger-date');
-  if (dateEl && dateEl.scrollIntoView) {
-    try { dateEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { dateEl.scrollIntoView(); }
+  const form = document.getElementById('ledger-form');
+  if (form && form.scrollIntoView) {
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { form.scrollIntoView(); }
   }
+  if (form) {
+    form.classList.add('ledger-form-flash');
+    setTimeout(function () { form.classList.remove('ledger-form-flash'); }, 1400);
+  }
+  const titleEl = document.getElementById('ledger-title');
+  if (titleEl) { try { titleEl.focus({ preventScroll: true }); } catch (e) { try { titleEl.focus(); } catch (e2) {} } }
+  showToast('✏️ 수정 모드 — 내용을 고친 뒤 [수정 저장]을 눌러 주세요.');
 }
-function cancelLedgerEdit() { resetLedgerForm(true); }
+function cancelLedgerEdit() {
+  resetLedgerForm(true);
+  showToast('수정을 취소했습니다. 장부에는 그대로 남아 있습니다.');
+}
 
 /* 연도별 총예산 입력 — 숫자만 남기고, [저장]을 누를 때 appState.budgets 에 담는다 */
 function formatBudgetInput(el) {
@@ -17726,9 +17750,15 @@ function deleteLedgerRecord(id) {
     (rec.date + ' · ' + rec.title + '\n' + rec.kind + ' ' + wonText(rec.amount) + '\n\n이 기록을 장부에서 지울까요?'),
     function () {
       appState.ledger = ledgerAll().filter(function (r) { return String(r.id) !== String(rec.id); });
-      saveState();
+      const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
+      if (editId && String(editId) === String(rec.id)) resetLedgerForm(true);
+      undoForceNewEntry = true;
+      let saved = true;
+      try { saved = saveState() !== false; } finally { undoForceNewEntry = false; }
       renderLedgerView();
-      showToast('장부에서 지웠습니다.');
+      try { renderMonthlyReport(); } catch (e) { /* 보고서를 그리는 중이 아니면 무시 */ }
+      if (!saved) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+      showToast('🗑️ 장부에서 지웠습니다. — ' + rec.title + ' (↩️ 되돌리기로 복구)');
     });
 }
 function onLedgerYearChange(value) {
@@ -19055,6 +19085,7 @@ const UNDO_FIELD_LABEL = {
 
 let undoFieldCache = null;          /* 마지막 저장 때의 칸별 JSON */
 let undoSkipping = false;           /* 되돌리기 적용 중에는 새 기록을 만들지 않는다 */
+let undoForceNewEntry = false;      /* 잠깐 켜 두면 바로 앞 기록과 묶지 않고 새 시점으로 남긴다 */
 let undoStackCache = null;
 
 function undoFieldMap(state) {
@@ -19132,7 +19163,7 @@ function captureUndoBefore(map) {
   const now = Date.now();
   const stack = undoStack();
   const top = stack.entries[stack.entries.length - 1];
-  if (top && top.label === label && (now - (Number(top.ts) || 0)) < UNDO_COALESCE_MS) {
+  if (top && top.label === label && (now - (Number(top.ts) || 0)) < UNDO_COALESCE_MS && !undoForceNewEntry) {
     top.ts = now;
     top.n = (Number(top.n) || 1) + 1;
   } else {
@@ -19924,6 +19955,8 @@ var BethelSync = (function () {
       else if (t === 'announcements') renderAnnouncementsView();
       else if (t === 'meetings') renderMeetingsView();
       else if (t === 'offerings') renderOfferingsView();
+      else if (t === 'ledger') renderLedgerView();
+      else if (t === 'duty') renderDutyView();
     } catch (e) { /* 한 화면이 실패해도 나머지는 그대로 */ }
   }
 
