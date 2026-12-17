@@ -229,7 +229,8 @@ var BethelSync = (function () {
       statusEl = document.getElementById('bethel-sync-status');
       return;
     }
-    var actions = document.querySelector('.mast-actions');
+    /* 상태 알약은 보조 버튼줄에 넣는다 — 고정 머리말은 제목·모드·탭만 남겨 얇게 유지한다(2026-12-17) */
+    var actions = document.querySelector('.mast-tool-row') || document.querySelector('.mast-actions');
     if (!actions) return;
     if (!document.getElementById('bethel-sync-style')) {
       var style = document.createElement('style');

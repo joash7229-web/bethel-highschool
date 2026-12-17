@@ -1179,11 +1179,24 @@ button{font-family:inherit}
 .stu-flags{display:flex;flex-wrap:wrap;gap:4px}
 
 /* ---------- 쉬운 공유 (카톡 · 초보자 안내) ---------- */
-.mast-actions .btn-share{background:rgba(185,138,53,.24);border-color:rgba(217,187,132,.55);color:#f7edd9}
-.mast-actions .btn-share:hover{background:rgba(185,138,53,.38)}
+.mast-actions .btn-share,.mast-tool-row .btn-share{background:rgba(185,138,53,.24);border-color:rgba(217,187,132,.55);color:#f7edd9}
+.mast-actions .btn-share:hover,.mast-tool-row .btn-share:hover{background:rgba(185,138,53,.38)}
+/* ---------- 보조 버튼줄 · 통합 검색 ----------
+   화면 맨 위에 붙는(sticky) 머리말 밖에 둔다. 스크롤하면 자연스럽게 위로 올라가서
+   관리모드에서도 본문 첫 줄이 고정 머리말 뒤로 가려지지 않는다. */
+.mast-tools{background:var(--head-bg);color:var(--head-fg);border-top:1px solid rgba(255,255,255,.07);padding:7px 0 4px}
+.mast-tool-row{max-width:1180px;margin:0 auto;padding:0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mast-tool-row .btn{min-height:34px}
+.mast-tools .qsearch-wrap{padding-bottom:6px}
 @media (max-width:520px){
-  .mast-row{flex-wrap:wrap;row-gap:7px}
-  .mast-actions{flex:1 1 100%;justify-content:space-between;gap:5px}
+  .mast-tool-row{padding:0 11px;gap:5px}
+  .mast-tool-row .btn{padding:6px 9px;font-size:12.5px;border-radius:9px}
+  .mast-tools .qsearch-wrap{padding:0 11px 6px}
+}
+@media (max-width:520px){
+  /* 머리말 한 줄에 제목 + 교사모드|관리자모드 — 보조 버튼은 아래 보조 버튼줄(.mast-tools)로 나갔으므로 줄바꿈하지 않는다 */
+  .mast-row{flex-wrap:nowrap;row-gap:0;gap:8px}
+  .mast-actions{flex:0 0 auto;justify-content:flex-end;gap:5px}
 }
 .btn-kakao{background:#FEE500;color:#3C1E1E;border-color:rgba(0,0,0,.14);font-weight:800}
 .btn-kakao:hover{filter:brightness(.965)}
@@ -1445,7 +1458,7 @@ textarea.auto-grow{overflow:hidden;resize:vertical;min-height:92px}
 .lockscreen{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:22px 14px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(130% 70% at 50% 0%,#2a3850 0%,#18202e 55%,#10161f 100%);color:#f2f1ec;-webkit-overflow-scrolling:touch}
 .lockscreen.hidden{display:none!important}
 body.lock-on{overflow:hidden}
-body.lock-on .masthead,body.lock-on .main,body.lock-on .modal,body.lock-on #toast-container{display:none!important}
+body.lock-on .masthead,body.lock-on .mast-tools,body.lock-on .main,body.lock-on .modal,body.lock-on #toast-container{display:none!important}
 .lock-card{width:100%;max-width:430px;margin:auto 0;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 16px 16px;box-shadow:0 24px 60px -24px rgba(0,0,0,.85)}
 .lock-brand{display:flex;align-items:center;gap:11px}
 .lock-seal{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(160deg,#d5b16a,#a3782e);color:#1b2742;font-family:'Jua',sans-serif;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
@@ -1878,6 +1891,10 @@ body.large-font .ledger-cell b{font-size:17px}
 .duty-role b{display:block;font-size:13px;font-weight:800;color:var(--faint);overflow-wrap:anywhere}
 .duty-role.on{border-color:var(--brass-2)}
 .duty-role.on b{color:var(--strong);font-size:14px}
+/* 💬 담당자에게 미리 안내 문자 — 당번 카드 안의 작은 단추 */
+.duty-sms{display:inline-flex;align-items:center;justify-content:center;gap:3px;margin-top:5px;min-height:28px;padding:3px 9px;border-radius:8px;border:1px solid rgba(185,138,53,.55);background:rgba(185,138,53,.16);color:var(--brass);font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.duty-sms:active{transform:scale(.97)}
+.duty-sms-hint{margin:0;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
 .duty-hero-empty{margin:0;font-size:11.5px;font-weight:700;color:var(--muted)}
 .duty-quick{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
 .duty-quick .btn{min-height:40px;font-weight:800}
@@ -2165,10 +2182,10 @@ body.large-font .bp-budget-input.long{font-size:12.5px}
    🛠️ 관리모드 · 깔끔한 기본 화면 (2026-12-17)
    기본은 일반 교사용(핵심 5탭 + 한 줄 요약) · [🛠️ 관리모드]를 켜면 총무·부장용 전체 메뉴
    ========================================================================== */
-/* 상단 고정 머리말에 반 선택 칩·카드가 가려지지 않게 */
-html{scroll-padding-top:136px}
-.classchips-wrap,#att-class-chips,#vis-class-chips,#stu-class-chips,#att-mybar{scroll-margin-top:140px}
-.att-row,.att-group-head,.tch-row,.panel{scroll-margin-top:140px}
+/* 상단 고정 머리말에 반 선택 칩·카드가 가려지지 않게 — 높이는 화면마다 재어 넣는다(--mast-h) */
+html{scroll-padding-top:calc(var(--mast-h, 120px) + 8px)}
+.classchips-wrap,#att-class-chips,#vis-class-chips,#stu-class-chips,#att-mybar{scroll-margin-top:calc(var(--mast-h, 120px) + 8px)}
+.att-row,.att-group-head,.tch-row,.panel{scroll-margin-top:calc(var(--mast-h, 120px) + 8px)}
 
 /* 머리말을 낮고 단정하게 */
 .mast-row{padding:7px 12px}
@@ -2242,6 +2259,16 @@ body.admin-mode .admin-only.hidden{display:none}
 .hub-btn span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.45}
 
 /* 반 일괄 배정 · 교사 반 지정 */
+/* 💬 단체문자 보내기 */
+.bulk-sms-scope{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.bulk-sms-scope .chip{min-height:38px;font-size:12.5px;font-weight:800;padding:6px 11px}
+.bsms-row{cursor:pointer}
+.bsms-row .bsms-phone{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bsms-row.off{opacity:.62}
+.bulk-sms-acts{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.bulk-sms-acts2{display:flex;gap:6px;flex-wrap:wrap}
+.bulk-sms-acts2 .btn{flex:1 1 140px}
+#bulk-sms-open.is-off{opacity:.55}
 .bulk-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .bulk-count{font-size:12px;font-weight:800;color:var(--muted);margin-left:auto}
 .bulk-all{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
@@ -2465,21 +2492,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·행사·주보">교사모드</button>
         <button type="button" class="mode-btn" id="btn-mode-admin" onclick="setAdminMode(true)" aria-pressed="false" title="관리자모드 — 헌금·회계·교사 관리·일괄 처리 도구">관리자모드</button>
       </div>
-      <button class="btn btn-sm btn-ghost btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
-      <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
-      <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
-      <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
-      <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
-      <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
     </div>
-  </div>
-  <div class="qsearch-wrap" id="qsearch-wrap">
-    <div class="qsearch-row">
-      <span class="qsearch-ico" aria-hidden="true">🔍</span>
-      <input type="text" id="global-search" class="qsearch-input" placeholder="학생·교사·연락처·직책 빠른 검색" autocomplete="off" aria-label="통합 검색" oninput="onGlobalSearchInput()" onfocus="onGlobalSearchFocus()" onkeydown="onGlobalSearchKey(event)" />
-      <button type="button" id="global-search-clear" class="qsearch-clear hidden" onclick="clearGlobalSearch()" aria-label="검색 지우기" title="검색 지우기">✕</button>
-    </div>
-    <div id="global-search-panel" class="qsearch-panel hidden" aria-label="검색 결과"></div>
   </div>
   <nav class="tabs">
     <div class="tabs-inner">
@@ -2516,6 +2529,27 @@ body.simple-mode .att-memo{display:none}
     </div>
   </nav>
 </header>
+
+<!-- 🔧 보조 버튼줄 · 통합 검색 — 화면 맨 위에 붙는 머리말 **밖**에 둔다.
+     스크롤하면 자연스럽게 위로 올라가서, 관리모드에서도 본문 첫 줄이 고정 머리말에 가려지지 않는다. -->
+<div class="mast-tools" id="mast-tools">
+  <div class="mast-tool-row" id="mast-tool-row">
+    <button class="btn btn-sm btn-ghost btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
+    <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
+    <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
+    <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
+    <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
+    <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
+  </div>
+  <div class="qsearch-wrap" id="qsearch-wrap">
+    <div class="qsearch-row">
+      <span class="qsearch-ico" aria-hidden="true">🔍</span>
+      <input type="text" id="global-search" class="qsearch-input" placeholder="학생·교사·연락처·직책 빠른 검색" autocomplete="off" aria-label="통합 검색" oninput="onGlobalSearchInput()" onfocus="onGlobalSearchFocus()" onkeydown="onGlobalSearchKey(event)" />
+      <button type="button" id="global-search-clear" class="qsearch-clear hidden" onclick="clearGlobalSearch()" aria-label="검색 지우기" title="검색 지우기">✕</button>
+    </div>
+    <div id="global-search-panel" class="qsearch-panel hidden" aria-label="검색 결과"></div>
+  </div>
+</div>
 
 <main class="main">
 
@@ -3691,6 +3725,7 @@ body.simple-mode .att-memo{display:none}
         <div>
           <h2 class="panel-title">🙏 주일 예배 당번표</h2>
           <p class="panel-sub">주보의 예배 순서 그대로 — 경배와 찬양 · 대표기도 · 예물봉헌 · 봉헌기도 · 말씀 · 결단 찬양 · 축도 · 광고를 정해 두면 이번 주 당번을 한눈에 보고 그대로 카톡에 붙여넣을 수 있습니다.</p>
+          <p class="panel-sub" id="duty-pdf-note" style="margin-top:5px;color:var(--brass);font-weight:800">📰 주보 탭에 PDF 주보를 올리면 이 당번표가 저절로 채워집니다.</p>
         </div>
         <button type="button" class="btn btn-kakao btn-sm" id="duty-share-btn" onclick="shareDutyWeek()">📤 이번 주 당번 카톡 공지</button>
       </div>
@@ -3717,6 +3752,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="btn btn-sm btn-soft" id="duty-copy-prev-btn" onclick="copyDutyFromPrevSunday()">⬅️ 지난주 그대로 복사</button>
         <button type="button" class="btn btn-sm btn-soft" id="duty-fill-fixed-btn" onclick="fillDutyFixedValues()">📌 고정 항목 채우기</button>
         <button type="button" class="btn btn-sm btn-soft" id="duty-rotate-btn" onclick="autoFillDutyRotation()">🔁 순번 자동 채우기</button>
+        <button type="button" class="btn btn-sm btn-brass" id="duty-from-bulletin-btn" onclick="fillDutyFromBulletinPdf()" title="주보 탭에 올린 PDF 주보의 예배 순서를 읽어 이 당번표를 채웁니다">📰 주보 PDF에서 채우기</button>
       </div>
       <form id="duty-form" onsubmit="saveDutyForm(event)">
         <p class="duty-group-title">✏️ 매주 바뀌는 항목 <span>이 네 가지만 고치면 됩니다 (2부는 있을 때만)</span></p>
@@ -3928,7 +3964,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 08:32</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 10:45</p>
       </div>
 
     </div>
@@ -3961,7 +3997,49 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="hub-btn" onclick="bulkHubGo('year')"><b>📅 1년 행사 계획</b><span>1~12월 행사를 한 번에 입력·수정</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
         <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>💬 단체문자 보내기</b><span>교사·학생에게 같은 안내를 한 번에</span></button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 💬 단체문자 보내기 (일괄 처리) ===== -->
+<div id="bulk-sms-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>💬 단체문자 보내기</h3>
+        <p>교사·학생에게 같은 안내를 한 번에 보냅니다. 문자 앱이 열리면 [보내기]만 누르면 됩니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeBulkSmsModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bulk-sms-scope" role="group" aria-label="받는 사람 고르기">
+        <button type="button" class="chip" id="bulk-sms-scope-teachers" onclick="setBulkSmsScope('teachers')">👩‍🏫 교사 전체</button>
+        <button type="button" class="chip" id="bulk-sms-scope-students" onclick="setBulkSmsScope('students')">🎓 학생 전체</button>
+        <button type="button" class="chip" id="bulk-sms-scope-class" onclick="setBulkSmsScope('class')">🏫 학년·반별</button>
+      </div>
+      <div class="bulk-target" id="bulk-sms-class-row" style="display:none">
+        <select class="select" id="bulk-sms-class" onchange="onBulkSmsClassChange()" aria-label="학년·반 고르기"></select>
+      </div>
+      <div class="bulk-tools">
+        <label class="bulk-all"><input type="checkbox" class="check" id="bulk-sms-all" checked onchange="toggleBulkSmsAll(this.checked)" /> 전체 선택</label>
+        <span class="bulk-count" id="bulk-sms-count">전화번호 있는 0명</span>
+      </div>
+      <div class="bulk-list" id="bulk-sms-list"></div>
+      <div class="field" style="margin-top:11px">
+        <label class="label" for="bulk-sms-text">문자 내용</label>
+        <textarea class="textarea" id="bulk-sms-text" rows="4" placeholder="예: 이번 주일 오후 1시 교사회의가 있습니다. 모두 참석해 주세요." oninput="updateBulkSmsOpenHref()"></textarea>
+        <label class="bulk-all" style="margin:7px 0 0"><input type="checkbox" class="check" id="bulk-sms-prefix" checked onchange="updateBulkSmsOpenHref()" /> 머리말 [벧엘교회 고등부] 넣기</label>
+      </div>
+      <div class="bulk-sms-acts">
+        <a class="btn btn-brass btn-block" id="bulk-sms-open" href="#" onclick="onBulkSmsOpenClick(event)">💬 문자 앱으로 열기</a>
+        <div class="bulk-sms-acts2">
+          <button type="button" class="btn btn-sm btn-outline" id="bulk-sms-copy-numbers" onclick="copyBulkSmsNumbers()">📋 번호 목록 복사</button>
+          <button type="button" class="btn btn-sm btn-outline" id="bulk-sms-copy-text" onclick="copyBulkSmsMessage()">📋 문자 내용 복사</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:9px">문자 앱이 열리지 않는 화면(앱·PC)에서는 [📋 문자 내용 복사]와 [📋 번호 목록 복사]로 직접 보내면 됩니다.</p>
     </div>
   </div>
 </div>
@@ -6715,15 +6793,21 @@ function switchTab(tabName) {
   }
   updateGlobalBriefingBar();
 
-  /* 임원 명단이 화면의 주인공이 되게 — 탭을 열면 이 화면 첫 부분을 고정 머리 바로 아래로 맞춘다
-     (공지·알림 줄이 위에 있어도 명단이 첫 화면에 들어온다) */
-  if (tabName === 'officers') {
-    const sec = document.getElementById('section-officers');
-    scrollSectionUnderMasthead(sec);
+  /* 어느 탭을 눌러도 그 화면의 첫 줄이 고정 머리말에 가려지지 않고 온전히 보이게 —
+     화면 첫 부분을 고정 머리말 바로 아래로 맞춘다(맨 위에 있을 때는 검색창을 그대로 둔다). */
+  if (window.scrollY > 0) {
+    scrollSectionUnderMasthead(target);
     if (window.requestAnimationFrame) {
-      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(sec); });
+      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
+    }
+  } else if (tabName === 'officers' && target) {
+    /* 임원 명단이 화면의 주인공이 되게 — 공지·알림 줄이 위에 있어도 명단이 첫 화면에 들어온다 */
+    scrollSectionUnderMasthead(target);
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
     }
   }
+  syncMastheadHeight();
 }
 
 /* 화면 첫 부분을 고정 머리(.masthead) 바로 아래로 맞춘다 — 공지·알림 줄에 밀려 내용이 아래로 내려가 있을 때 */
@@ -6734,6 +6818,15 @@ function scrollSectionUnderMasthead(section) {
   const delta = section.getBoundingClientRect().top - headBottom - 8;
   if (Math.abs(delta) < 3) return;
   try { window.scrollBy(0, delta); } catch (e) { /* 무시 */ }
+}
+
+/* 고정 머리말의 실제 높이를 재어 --mast-h 에 넣는다.
+   (탭·글씨 크기·화면 폭에 따라 높이가 달라지므로, 본문을 맞출 기준을 늘 실제 높이로 둔다) */
+function syncMastheadHeight() {
+  const head = document.querySelector('.masthead');
+  if (!head || !document.documentElement) return;
+  const h = Math.round(head.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty('--mast-h', h + 'px');
 }
 
 /* ------------------------------ 필터 ------------------------------ */
@@ -16094,7 +16187,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 09:02';
+const APP_BUILD = '2026-12-17 10:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -16731,6 +16824,9 @@ function saveBulletinForm(event) {
 
   const prevList = (appState.bulletins || []).slice();
   const prevRecord = editId ? bulletinById(editId) : null;
+  /* 📰 주보 PDF 글자로 당번표를 채우려고 — 저장 뒤에 지워지지 않게 미리 붙잡아 둔다 */
+  const pdfFilesForDuty = bulletinPendingFiles.filter(isPdfFile).slice(0, 2);
+  const hadImagesForDuty = bulletinPendingImages.length > 0;
   const nowIso = new Date().toISOString();
   const nextList = prevList.filter(function (b) { return String(b.id) !== editId; });
   nextList.push({
@@ -16764,6 +16860,16 @@ function saveBulletinForm(event) {
   showToast(prevRecord ? '주보를 고쳤습니다.' : '주보를 등록했습니다. 이번 주 주보에 바로 보입니다.');
   const hero = document.getElementById('bulletin-hero');
   if (hero) { try { hero.scrollIntoView({ block: 'start' }); } catch (e) { /* 무시 */ } }
+
+  /* 📰 올린 주보 PDF 에서 예배 순서 이름을 읽어 🙏 당번표를 저절로 채운다 (저장은 이미 끝났다) */
+  if (pdfFilesForDuty.length) {
+    dutyAutoFillFromBulletinPdf(pdfFilesForDuty, date);
+  } else if (hadImagesForDuty) {
+    const sundayKey = dutySundayForBulletin(date);
+    const rec = dutyRecordFor(sundayKey);
+    const filledAny = rec && DUTY_ROLES.some(function (r) { return String((rec.roles || {})[r] || '').trim(); });
+    if (!filledAny) showToast('📷 사진 주보는 자동 인식이 어려워요. [🙏 당번표]에서 직접 입력해 주세요.');
+  }
   return true;
 }
 
@@ -19946,20 +20052,25 @@ function populateDutyNameList() {
   if (!list) return;
   list.innerHTML = dutyNamePool().map(function (n) { return '<option value="' + escapeHtml(n) + '"></option>'; }).join('');
 }
-function dutyRoleValueHtml(role, value) {
-  return '<div class="duty-role' + (value ? ' on' : '') + '"><span>' + escapeHtml(role) + '</span><b>' +
-    (value ? escapeHtml(value) : '—') + '</b></div>';
+function dutyRoleValueHtml(role, value, dateStr) {
+  const who = String(value || '').trim();
+  return '<div class="duty-role' + (who ? ' on' : '') + '"><span>' + escapeHtml(role) + '</span><b>' +
+    (who ? escapeHtml(who) : '—') + '</b>' + (who ? dutySmsButtonHtml(role, who, dateStr) : '') + '</div>';
 }
 function dutyHeroHtml(dateStr, rec) {
   const roles = (rec && rec.roles) || {};
+  const smsCount = DUTY_ROLES.filter(function (role) {
+    return String(roles[role] || '').trim() && dutySmsButtonHtml(role, roles[role], dateStr);
+  }).length;
   return '<div class="duty-hero-top">' +
       '<span class="badge b-warn">' + escapeHtml(dutyWeekLabel(dateStr)) + '</span>' +
       '<b class="duty-hero-date">' + escapeHtml(dateStr) + ' (' + escapeHtml(getKoreanDayLabel(dateStr)) + ')</b>' +
       (rec && rec.memo ? '<span class="duty-hero-memo">' + escapeHtml(rec.memo) + '</span>' : '') +
     '</div>' +
-    '<div class="duty-hero-roles">' + DUTY_ROLES.map(function (role) { return dutyRoleValueHtml(role, roles[role]); }).join('') + '</div>' +
+    '<div class="duty-hero-roles">' + DUTY_ROLES.map(function (role) { return dutyRoleValueHtml(role, roles[role], dateStr); }).join('') + '</div>' +
     (rec && rec.wordText ? '<p class="duty-word-line">📖 말씀 본문 · ' + escapeHtml(rec.wordText) + '</p>' : '') +
     ((rec && Array.isArray(rec.part2) && rec.part2.length) ? '<p class="duty-part2-line">📌 2부 순서: ' + escapeHtml(rec.part2.join(' / ')) + '</p>' : '') +
+    (smsCount ? '<p class="duty-sms-hint">💬 문자를 누르면 그 담당자에게 보낼 안내 문자가 준비됩니다. 번호가 없는 분은 안내 문구만 복사됩니다.</p>' : '') +
     (DUTY_ROLES.every(function (role) { return !String(roles[role] || '').trim(); })
       ? '<p class="duty-hero-empty">아직 정해지지 않았습니다. 아래 [당번 정하기]에서 이름을 넣어 주세요.</p>'
       : '');
@@ -20148,6 +20259,347 @@ function buildDutyWeekText(dateStr) {
   return lines.join('\n');
 }
 function shareDutyWeek() { shareKakaoText(buildDutyWeekText(dutySelectedDate()), '벧엘교회 고등부 ' + dutySelectedDate() + ' 당번'); }
+
+/* ------------------------------ 💬 당번 담당자에게 미리 안내 문자 ------------------------------
+   당번 칸의 이름이 교사·학생 명단과 맞으면 그 카드에 [💬 문자] 단추를 붙인다.
+   번호가 있으면 sms:... ?body=... 로 문자 앱을 바로 열고(앱 화면에서는 문구 복사로 대신),
+   번호가 없으면 안내 문구만 복사해 준다. */
+function dutyNameKey(name) {
+  return String(name || '').replace(/\s+/g, '')
+    .replace(/(선생님|집사님|목사님|장로님|부장님|전도사님|권사님|명예집사님|선생|집사|목사|장로)$/, '')
+    .replace(/님$/, '');
+}
+
+/* 이름으로 교사·학생 명단에서 전화번호를 찾는다 ('김흥국 장로' ↔ '김흥국' 도 같은 사람) */
+function dutyPersonFor(rawName) {
+  const raw = String(rawName || '').trim();
+  if (!raw) return null;
+  const want = dutyNameKey(raw);
+  if (!want) return null;
+  const pool = [];
+  (appState.teachers || []).forEach(function (t) { if (t && t.name) pool.push({ kind: 'teacher', name: String(t.name), phone: String(t.phone || '') }); });
+  (appState.students || []).forEach(function (s) { if (s && s.name) pool.push({ kind: 'student', name: String(s.name), phone: String(s.phone || '') }); });
+  const hits = [];
+  pool.forEach(function (p) {
+    const k = dutyNameKey(p.name);
+    if (!k) return;
+    let score = 0;
+    if (String(p.name).trim() === raw) score = 4;
+    else if (k === want) score = 3;
+    else if (want.length >= 2 && k.length >= 2 && (k.indexOf(want) === 0 || want.indexOf(k) === 0)) score = 2;
+    if (!score) return;
+    const info = splitPhoneText(p.phone);
+    if (info.digits) score += 1;            /* 번호가 있는 쪽을 먼저 고른다 */
+    hits.push({ person: p, score: score, info: info });
+  });
+  if (!hits.length) return null;
+  hits.sort(function (a, b) { return b.score - a.score; });
+  return { name: hits[0].person.name, kind: hits[0].person.kind, phone: hits[0].person.phone, digits: hits[0].info.digits, display: hits[0].info.display };
+}
+
+function dutySmsMessage(role, dateStr) {
+  const day = (dateStr || dutySelectedDate()) + '(' + getKoreanDayLabel(dateStr || dutySelectedDate()) + ')';
+  return '[벧엘교회 고등부] ' + day + ' 예배 「' + role + '」 담당 안내드립니다. 은혜로운 섬김 부탁드려요 🙏';
+}
+
+function dutySmsButtonHtml(role, name, dateStr) {
+  const person = dutyPersonFor(name);
+  if (!person) return '';
+  const date = dateStr || dutySelectedDate();
+  const attrs = ' data-duty-role="' + escapeHtml(role) + '" data-duty-date="' + escapeHtml(date) + '"';
+  if (person.digits) {
+    const body = encodeURIComponent(dutySmsMessage(role, date));
+    return '<a class="duty-sms" href="sms:' + escapeHtml(person.digits) + '?body=' + escapeHtml(body) + '"' + attrs +
+      ' onclick="copyDutySmsText(this)" title="' + escapeHtml((person.display || person.digits) + ' 님께 안내 문자') + '">💬 문자</a>';
+  }
+  return '<button type="button" class="duty-sms"' + attrs +
+    ' onclick="copyDutySmsNoPhone(this)" title="번호가 없어 안내 문구를 복사합니다">💬 문자</button>';
+}
+
+function dutySmsInfoFromEl(el) {
+  const role = (el && el.getAttribute && el.getAttribute('data-duty-role')) || '';
+  const date = (el && el.getAttribute && el.getAttribute('data-duty-date')) || dutySelectedDate();
+  const rec = dutyRecordFor(date);
+  const name = (rec && rec.roles && rec.roles[role]) || '';
+  return { role: role, date: date, name: name, text: role ? dutySmsMessage(role, date) : '' };
+}
+
+/* 문자 앱이 바로 열리지 않는 화면(앱)에서도 보낼 수 있게 안내 문구를 복사해 둔다 */
+function copyDutySmsText(el) {
+  const info = dutySmsInfoFromEl(el);
+  if (!info.text) return;
+  const ok = copyShareText(info.text);
+  showToast(ok
+    ? '안내 문구를 복사했어요. 문자 앱이 안 열리면 받는 사람 칸에 붙여넣으세요.'
+    : '안내 문구를 길게 눌러 복사한 뒤 문자 앱에 붙여넣으세요.', ok ? undefined : 'warning');
+}
+
+function copyDutySmsNoPhone(el) {
+  const info = dutySmsInfoFromEl(el);
+  if (!info.text) return;
+  const ok = copyShareText(info.text);
+  if (!ok) { showToast('안내 문구를 복사하지 못했습니다. [교사 관리]·[개인신상]에서 번호를 먼저 넣어 주세요.', 'warning'); return; }
+  const who = String(info.name || '').trim();
+  const whoLabel = who ? (/님$/.test(who) ? who : who + ' 님') : '이 분';
+  showToast(whoLabel + ' 번호가 없어 안내 문구를 복사했습니다. 연락처에 붙여넣어 보내세요.');
+}
+
+/* ------------------------------ 📰 주보 PDF → 🙏 당번표 자동 채우기 ------------------------------
+   주보에 붙인 PDF 의 글자를 pdf.js 로 이 기기 안에서 읽어, 예배 순서의 이름 칸을 저절로 채운다.
+   그림으로만 된 스캔 주보는 글자가 없어 읽지 못하므로, 그때는 직접 입력 안내만 한다. */
+const DUTY_PDF_ROLE_KEYS = [
+  { role: '결단 찬양', keys: ['결단\\s*찬양', '결단'] },
+  { role: '경배와 찬양', keys: ['경배와\\s*찬양', '찬양과\\s*경배', '경배\\s*찬양', '경배'] },
+  { role: '대표기도', keys: ['대표\\s*기도'] },
+  { role: '봉헌기도', keys: ['봉헌\\s*기도'] },
+  { role: '예물봉헌', keys: ['예물\\s*봉헌', '예물', '헌금\\s*봉헌', '헌금'] },
+  { role: '말씀', keys: ['말씀', '설교'] },
+  { role: '축도', keys: ['축도'] },
+  { role: '광고', keys: ['광고'] }
+];
+DUTY_PDF_ROLE_KEYS.forEach(function (item) {
+  item.res = item.keys.map(function (k) { try { return new RegExp(k); } catch (e) { return null; } }).filter(Boolean);
+});
+
+/* 한 줄 안에서 가장 앞에 나온 예배 순서 이름을 찾는다 (여럿이면 긴 쪽) */
+function dutyPdfLabelHit(line) {
+  const text = String(line || '');
+  if (!text) return null;
+  let best = null;
+  DUTY_PDF_ROLE_KEYS.forEach(function (item) {
+    item.res.forEach(function (re) {
+      const m = re.exec(text);
+      if (!m) return;
+      const cand = { role: item.role, index: m.index, length: m[0].length };
+      if (!best || cand.index < best.index || (cand.index === best.index && cand.length > best.length)) best = cand;
+    });
+  });
+  return best;
+}
+
+/* pdf.js 글자 조각을 사람이 읽는 줄로 묶는다 (같은 높이 = 같은 줄, 왼쪽에서 오른쪽) */
+function dutyPdfTextLines(textContent) {
+  const items = (textContent && textContent.items) || [];
+  const rows = [];
+  items.forEach(function (it) {
+    const s = String((it && it.str) || '');
+    if (!s.trim()) return;
+    const tr = it.transform || [1, 0, 0, 1, 0, 0];
+    const x = Number(tr[4]) || 0;
+    const y = Number(tr[5]) || 0;
+    const h = Math.abs(Number(tr[3]) || Number(it.height) || 10) || 10;
+    let row = null;
+    for (let i = 0; i < rows.length; i++) {
+      if (Math.abs(rows[i].y - y) <= Math.max(2, h * 0.45)) { row = rows[i]; break; }
+    }
+    if (!row) { row = { y: y, h: h, cells: [] }; rows.push(row); }
+    row.cells.push({ x: x, w: Number(it.width) || 0, s: s });
+  });
+  rows.sort(function (a, b) { return b.y - a.y; });
+  return rows.map(function (row) {
+    row.cells.sort(function (a, b) { return a.x - b.x; });
+    let out = '';
+    let prevEnd = null;
+    row.cells.forEach(function (c) {
+      if (prevEnd != null) {
+        const gap = c.x - prevEnd;
+        if (gap > Math.max(1.5, row.h * 0.5)) out += ' ';
+      }
+      out += c.s;
+      prevEnd = c.x + (c.w || 0);
+    });
+    return out.replace(/\s+/g, ' ').trim();
+  }).filter(Boolean);
+}
+
+function dutyPdfValueText(raw) {
+  let v = String(raw || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  v = v.replace(/^[\s:：;·•∙\-–—_>|)\]}〉》]+/, '');
+  v = v.replace(/[\s:：;·•∙\-–—_<|([{〈《]+$/, '');
+  return v.trim();
+}
+
+function dutyPdfValueOk(v) {
+  if (!v) return false;
+  if (v.length > 24) return false;
+  if (/\d{3,}/.test(v)) return false;                                  /* 전화·금액·날짜 */
+  if (/@|https?:|www\./i.test(v)) return false;
+  if (/[0-9]{1,2}\s*[:：]\s*[0-9]{1,2}/.test(v)) return false;          /* 성경 절 표시 */
+  if (dutyPdfLabelHit(v)) return false;                                /* 순서 이름이 또 나오면 이름 칸이 아니다 */
+  return true;
+}
+
+/* 라벨만 있는 줄이면 바로 다음 줄에서 이름을 가져온다 */
+function dutyPdfNextLineValue(lines, from) {
+  for (let k = from; k < Math.min(lines.length, from + 3); k++) {
+    const t = String(lines[k] || '').trim();
+    if (!t) continue;
+    if (dutyPdfLabelHit(t)) return '';
+    return t;
+  }
+  return '';
+}
+
+/* 2부 순서 — '2부 순서 : 특별찬양 / 김OO' 같은 줄 */
+function dutyPdfPart2Value(line, next) {
+  const t = String(line || '');
+  if (!/[2２]\s*부/.test(t)) return [];
+  if (!/(순서|예배|특송|찬양|안내|광고)/.test(t)) return [];
+  let rest = t.replace(/^[\s\S]*?[2２]\s*부/, '');
+  rest = rest.replace(/^\s*(예배\s*)?(순서|안내|광고)?\s*[:：]?\s*/, '');
+  if (!rest.trim()) rest = String(next || '');
+  return rest.split(/[\/·•∙,，|]+|\s{2,}/)
+    .map(function (v) { return dutyPdfValueText(v); })
+    .filter(function (v) { return !!v && v.length <= 20 && !dutyPdfLabelHit(v); })
+    .slice(0, 2);
+}
+
+function dutyParsePdfLines(lines) {
+  const roles = {};
+  const part2 = [];
+  const list = lines || [];
+  for (let i = 0; i < list.length; i++) {
+    const line = String(list[i] || '');
+    if (!line) continue;
+    if (part2.length < 2) {
+      dutyPdfPart2Value(line, list[i + 1]).forEach(function (v) {
+        if (part2.length < 2 && part2.indexOf(v) === -1) part2.push(v);
+      });
+    }
+    const hit = dutyPdfLabelHit(line);
+    if (!hit || roles[hit.role]) continue;
+    let rest = dutyPdfValueText(line.slice(hit.index + hit.length));
+    if (!rest || dutyPdfLabelHit(rest)) rest = dutyPdfNextLineValue(list, i + 1);
+    const v = dutyPdfValueText(rest);
+    if (dutyPdfValueOk(v)) roles[hit.role] = v;
+  }
+  return { roles: roles, part2: part2 };
+}
+
+function dutyPdfDocKey(file) {
+  return String((file && file.id) || '') + '|' + String((file && file.name) || '') + '|' + String(((file && file.dataUrl) || '').length);
+}
+
+async function dutyPdfLinesFromFile(file) {
+  const doc = await pdfLoadDocument(dutyPdfDocKey(file), file.dataUrl);
+  const out = [];
+  const pages = Math.min(Number(doc.numPages) || 0, 8);
+  for (let p = 1; p <= pages; p++) {
+    try {
+      const page = await doc.getPage(p);
+      const tc = await page.getTextContent();
+      dutyPdfTextLines(tc).forEach(function (l) { out.push(l); });
+    } catch (e) { /* 한 장을 못 읽어도 나머지 장을 본다 */ }
+  }
+  return out;
+}
+
+/* 붙인 PDF(최대 2개)에서 예배 순서 이름을 뽑는다 */
+async function dutyExtractFromPdfFiles(files) {
+  const list = (files || []).filter(isPdfFile).slice(0, 2);
+  const result = { roles: {}, part2: [], textPages: 0, pdfs: list.length };
+  for (let i = 0; i < list.length; i++) {
+    let lines = [];
+    try { lines = await dutyPdfLinesFromFile(list[i]); } catch (e) { lines = []; }
+    if (!lines.length) continue;
+    result.textPages += 1;
+    const parsed = dutyParsePdfLines(lines);
+    Object.keys(parsed.roles).forEach(function (r) { if (!result.roles[r]) result.roles[r] = parsed.roles[r]; });
+    parsed.part2.forEach(function (v) { if (result.part2.length < 2 && result.part2.indexOf(v) === -1) result.part2.push(v); });
+  }
+  return result;
+}
+
+/* 주보 날짜 → 가장 가까운 주일 (수요일까지는 지난 주일, 목요일부터는 다가오는 주일) */
+function dutySundayForBulletin(dateStr) {
+  const s = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getTodayString();
+  const d = parseDateStr(s);
+  if (!d || isNaN(d.getTime())) return getSundayOfWeek(getTodayString());
+  const dow = d.getDay();
+  if (dow === 0) return formatDateObj(d);
+  d.setDate(d.getDate() + (dow <= 3 ? -dow : (7 - dow)));
+  return formatDateObj(d);
+}
+
+/* 뽑은 이름을 그 주일 당번에 넣고 저장한다. 바뀐 칸 수를 돌려준다. */
+function dutyApplyFromPdf(parsed, sundayKey) {
+  if (!parsed || !sundayKey) return 0;
+  const rolesIn = parsed.roles || {};
+  const part2In = (parsed.part2 || []).slice(0, 2).filter(Boolean);
+  const keys = Object.keys(rolesIn).filter(function (r) { return DUTY_ROLES.indexOf(r) !== -1 && String(rolesIn[r] || '').trim(); });
+  if (!keys.length && !part2In.length) return 0;
+  const before = dutyAll().map(function (r) { return JSON.parse(JSON.stringify(r)); });
+  if (!Array.isArray(appState.duty)) appState.duty = [];
+  let rec = dutyAll().find(function (r) { return r.date === sundayKey; });
+  if (!rec) {
+    const blank = {};
+    DUTY_ROLES.forEach(function (r) { blank[r] = ''; });
+    rec = { id: 'duty_' + sundayKey, date: sundayKey, roles: blank, wordText: '', part2: [], memo: '', updatedAt: 0 };
+    appState.duty.push(rec);
+  }
+  if (!rec.roles || typeof rec.roles !== 'object') rec.roles = {};
+  let n = 0;
+  keys.forEach(function (role) {
+    const v = String(rolesIn[role]).trim();
+    if (String(rec.roles[role] || '').trim() === v) return;
+    rec.roles[role] = v;
+    n += 1;
+  });
+  if (part2In.length) {
+    const cur = (Array.isArray(rec.part2) ? rec.part2 : []).join(' / ');
+    if (cur !== part2In.join(' / ')) { rec.part2 = part2In; n += 1; }
+  }
+  if (!n) { appState.duty = before; return 0; }
+  rec.updatedAt = Date.now();
+  appState.duty = normalizeDuty(appState.duty);
+  if (!saveState()) { appState.duty = before; return 0; }
+  return n;
+}
+
+/* 주보 PDF를 읽어 당번표를 채우고, 무엇을 했는지 토스트로 알린다 */
+async function dutyAutoFillFromBulletinPdf(files, bulletinDate) {
+  const list = (files || []).filter(isPdfFile);
+  if (!list.length) return 0;
+  const sundayKey = dutySundayForBulletin(bulletinDate);
+  let parsed = null;
+  try { parsed = await dutyExtractFromPdfFiles(list); } catch (e) { parsed = null; }
+  if (!parsed || !parsed.textPages) {
+    showToast('이미지 주보는 자동 인식이 어려워 당번표에서 직접 입력해 주세요.');
+    return 0;
+  }
+  const n = dutyApplyFromPdf(parsed, sundayKey);
+  if (n > 0) {
+    showToast('📰 주보에서 당번표 ' + n + '개 항목을 자동으로 채웠습니다 (' + sundayKey + ' ' + getKoreanDayLabel(sundayKey) + ')');
+    const sec = document.getElementById('section-duty');
+    if (sec && !sec.classList.contains('hidden')) { try { renderDutyView(); } catch (e) { /* 무시 */ } }
+    return n;
+  }
+  showToast('주보 글자에서 당번 항목을 찾지 못했습니다. [🙏 당번표]에서 직접 입력해 주세요.');
+  return 0;
+}
+
+/* 이 주일과 가장 가까운, PDF 가 붙은 주보 */
+function dutyBulletinWithPdf(dateStr) {
+  const withPdf = (appState.bulletins || []).filter(function (b) { return bulletinPdfFiles(b).length; });
+  if (!withPdf.length) return null;
+  const key = dutySundayForBulletin(dateStr);
+  const exact = withPdf.filter(function (b) { return dutySundayForBulletin(b.date) === key; });
+  if (exact.length) return exact[0];
+  const target = parseDateStr(key);
+  withPdf.sort(function (a, b) {
+    return Math.abs(parseDateStr(b.date) - target) - Math.abs(parseDateStr(a.date) - target);
+  });
+  return withPdf[0];
+}
+
+/* [📰 주보 PDF에서 채우기] — 이미 올려 둔 주보로도 다시 채울 수 있게 */
+async function fillDutyFromBulletinPdf() {
+  const b = dutyBulletinWithPdf(dutySelectedDate());
+  if (!b) { showToast('주보 탭에 PDF 주보를 먼저 올려 주세요.', 'warning'); return; }
+  showToast('📰 ' + bulletinTitleText(b) + ' PDF 글자를 읽는 중…');
+  const n = await dutyAutoFillFromBulletinPdf(bulletinPdfFiles(b), b.date);
+  if (n > 0) { try { renderDutyView(); } catch (e) { /* 무시 */ } }
+}
 
 /* ------------------------------ ③ 행사 준비물 체크리스트 ------------------------------ */
 function normalizeEventChecklist(list) {
@@ -21391,6 +21843,7 @@ function applyAdminMode(on) {
   if (!admin && SIMPLE_TABS.indexOf(currentTab) === -1) switchTab('attendance');
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
+  try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
 
 /* 옛 이름 — [간편 모드]를 쓰던 곳이 있어도 그대로 동작하게 */
@@ -21618,7 +22071,220 @@ function bulkHubGo(action) {
     else if (action === 'present') markAllFilteredPresent();
     else if (action === 'teachers-present') { switchTab('teachers'); }
     else if (action === 'newstudent') openNewStudentModal();
+    else if (action === 'sms') openBulkSmsModal();
   }, 80);
+}
+
+/* ----- 💬 단체문자 보내기 -----
+   교사·학생에게 같은 안내를 한 번에. 문자 앱이 열리면 [보내기]만 누르면 되고,
+   앱·PC 처럼 sms: 가 막힌 화면에게는 번호·내용 복사로 대신한다. */
+const BULK_SMS_PREFIX = '[벧엘교회 고등부] ';
+let bulkSmsScope = 'teachers';
+let bulkSmsClassPick = 'all';
+let bulkSmsPicked = {};
+
+function openBulkSmsModal() {
+  bulkSmsScope = 'teachers';
+  bulkSmsClassPick = 'all';
+  bulkSmsPicked = {};
+  const textEl = document.getElementById('bulk-sms-text');
+  if (textEl) textEl.value = '';
+  const prefixEl = document.getElementById('bulk-sms-prefix');
+  if (prefixEl) prefixEl.checked = true;
+  renderBulkSmsClassOptions();
+  resetBulkSmsPicks();
+  renderBulkSms();
+  openModal('bulk-sms-modal');
+}
+function closeBulkSmsModal() { closeModal('bulk-sms-modal'); }
+
+function teacherRoleText(t) {
+  if (!t) return '';
+  const roles = Array.isArray(t.roles) && t.roles.length ? t.roles : (t.role ? [t.role] : []);
+  return roles.join(' · ');
+}
+
+function renderBulkSmsClassOptions() {
+  const sel = document.getElementById('bulk-sms-class');
+  if (!sel) return;
+  const grades = [];
+  const order = (typeof GRADE_ORDER !== 'undefined' && GRADE_ORDER.length) ? GRADE_ORDER : [];
+  order.forEach(function (g) {
+    if ((appState.students || []).some(function (s) { return s.grade === g; })) grades.push(g);
+  });
+  (appState.students || []).forEach(function (s) {
+    if (s.grade && grades.indexOf(s.grade) === -1) grades.push(s.grade);
+  });
+  let html = '<option value="all">전체 학생</option>';
+  grades.forEach(function (g) { html += '<option value="grade:' + escapeHtml(g) + '">' + escapeHtml(g) + ' 전체</option>'; });
+  (appState.classes || []).forEach(function (c) {
+    html += '<option value="class:' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayName(c)) + '</option>';
+  });
+  sel.innerHTML = html;
+  sel.value = 'all';
+}
+
+function bulkSmsInClassPick(s) {
+  if (!bulkSmsClassPick || bulkSmsClassPick === 'all') return true;
+  if (bulkSmsClassPick.indexOf('grade:') === 0) return String(s.grade || '') === bulkSmsClassPick.slice(6);
+  if (bulkSmsClassPick.indexOf('class:') === 0) return classIdOf(s) === bulkSmsClassPick.slice(6);
+  return true;
+}
+
+function bulkSmsPool() {
+  const out = [];
+  if (bulkSmsScope === 'teachers') {
+    (appState.teachers || []).forEach(function (t) {
+      if (!t) return;
+      out.push({ key: 't:' + String(t.id || t.name), name: String(t.name || ''), phone: String(t.phone || ''), sub: teacherRoleText(t), kind: 'teacher' });
+    });
+  } else {
+    (appState.students || []).forEach(function (s) {
+      if (!s) return;
+      if (bulkSmsScope === 'class' && !bulkSmsInClassPick(s)) return;
+      out.push({ key: 's:' + String(s.id || s.name), name: String(s.name || ''), phone: String(s.phone || ''), sub: studentClassLabel(s), kind: 'student' });
+    });
+  }
+  return out;
+}
+
+function resetBulkSmsPicks() {
+  bulkSmsPicked = {};
+  bulkSmsPool().forEach(function (p) {
+    if (splitPhoneText(p.phone).digits) bulkSmsPicked[p.key] = true;
+  });
+}
+
+function setBulkSmsScope(scope) {
+  bulkSmsScope = String(scope || 'teachers');
+  resetBulkSmsPicks();
+  renderBulkSms();
+}
+
+function onBulkSmsClassChange() {
+  const sel = document.getElementById('bulk-sms-class');
+  bulkSmsClassPick = sel ? String(sel.value || 'all') : 'all';
+  resetBulkSmsPicks();
+  renderBulkSms();
+}
+
+function toggleBulkSmsPick(key, on) {
+  if (on) bulkSmsPicked[String(key)] = true;
+  else delete bulkSmsPicked[String(key)];
+  renderBulkSms();
+}
+
+function toggleBulkSmsAll(on) {
+  bulkSmsPicked = {};
+  if (on) {
+    bulkSmsPool().forEach(function (p) {
+      if (splitPhoneText(p.phone).digits) bulkSmsPicked[p.key] = true;
+    });
+  }
+  renderBulkSms();
+}
+
+function bulkSmsNumbers() {
+  const out = [];
+  bulkSmsPool().forEach(function (p) {
+    if (!bulkSmsPicked[p.key]) return;
+    const digits = splitPhoneText(p.phone).digits;
+    if (digits && out.indexOf(digits) === -1) out.push(digits);
+  });
+  return out;
+}
+
+function bulkSmsMessage() {
+  const raw = String((document.getElementById('bulk-sms-text') || {}).value || '').trim();
+  if (!raw) return '';
+  const prefixEl = document.getElementById('bulk-sms-prefix');
+  const withPrefix = !prefixEl || prefixEl.checked;
+  const already = raw.indexOf('[벧엘교회 고등부]') === 0;
+  return (withPrefix && !already ? BULK_SMS_PREFIX : '') + raw;
+}
+
+function renderBulkSms() {
+  [['teachers', 'bulk-sms-scope-teachers'], ['students', 'bulk-sms-scope-students'], ['class', 'bulk-sms-scope-class']].forEach(function (pair) {
+    const el = document.getElementById(pair[1]);
+    if (el) el.classList.toggle('chip-on', bulkSmsScope === pair[0]);
+  });
+  const classRow = document.getElementById('bulk-sms-class-row');
+  if (classRow) classRow.style.display = bulkSmsScope === 'class' ? '' : 'none';
+
+  const pool = bulkSmsPool();
+  const listEl = document.getElementById('bulk-sms-list');
+  if (listEl) {
+    listEl.innerHTML = pool.length ? pool.map(function (p) {
+      const info = splitPhoneText(p.phone);
+      const key = escapeHtml(p.key);
+      return '<label class="bulk-row bsms-row' + (info.digits ? '' : ' off') + '">' +
+        '<input type="checkbox" class="check" data-bulk-sms-key="' + key + '"' + (bulkSmsPicked[p.key] ? ' checked' : '') + (info.digits ? '' : ' disabled') +
+          ' onchange="toggleBulkSmsPick(\'' + key + '\', this.checked)" />' +
+        '<span class="bulk-name">' + escapeHtml(p.name) + '</span>' +
+        '<span class="bulk-sub">' + escapeHtml(p.sub || '') + '</span>' +
+        '<span class="bsms-phone">' + (info.digits ? escapeHtml(info.display) : '번호 없음') + '</span>' +
+        '</label>';
+    }).join('') : '<p class="bulk-empty">보낼 사람이 없습니다.</p>';
+  }
+
+  const nums = bulkSmsNumbers();
+  const missing = pool.filter(function (p) { return !splitPhoneText(p.phone).digits; }).length;
+  const countEl = document.getElementById('bulk-sms-count');
+  if (countEl) countEl.textContent = '전화번호 있는 ' + nums.length + '명' + (missing ? ' · 번호 없음 ' + missing + '명' : '');
+  const allEl = document.getElementById('bulk-sms-all');
+  if (allEl) {
+    allEl.checked = pool.length > 0 && pool.every(function (p) { return !splitPhoneText(p.phone).digits || bulkSmsPicked[p.key]; });
+  }
+  updateBulkSmsOpenHref();
+}
+
+function updateBulkSmsOpenHref() {
+  const a = document.getElementById('bulk-sms-open');
+  if (!a) return;
+  const nums = bulkSmsNumbers();
+  const body = bulkSmsMessage();
+  if (!nums.length || !body) {
+    a.setAttribute('href', '#');
+    a.classList.add('is-off');
+    return;
+  }
+  a.classList.remove('is-off');
+  a.setAttribute('href', 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(body));
+}
+
+function onBulkSmsOpenClick(event) {
+  const nums = bulkSmsNumbers();
+  const body = bulkSmsMessage();
+  if (!nums.length) {
+    if (event && event.preventDefault) event.preventDefault();
+    showToast('문자를 보낼 번호가 없습니다. [교사 관리]·[개인신상]에서 번호를 먼저 넣어 주세요.', 'warning');
+    return;
+  }
+  if (!body) {
+    if (event && event.preventDefault) event.preventDefault();
+    showToast('문자 내용을 넣어 주세요.', 'warning');
+    return;
+  }
+  /* 앱·PC 처럼 문자 앱이 안 열리는 화면에게 — 내용을 미리 복사해 둔다 */
+  const ok = copyShareText(body);
+  showToast('💬 문자 앱을 엽니다. 안 열리면 받는 사람 칸에 붙여넣으세요. (받는 사람 ' + nums.length + '명' + (ok ? ' · 내용 복사됨' : '') + ')');
+}
+
+function copyBulkSmsNumbers() {
+  const nums = bulkSmsNumbers();
+  if (!nums.length) { showToast('복사할 번호가 없습니다. 번호를 먼저 넣어 주세요.', 'warning'); return; }
+  const text = nums.map(function (d) { return splitPhoneText(d).display; }).join(', ');
+  const ok = copyShareText(text);
+  showToast(ok
+    ? '번호 ' + nums.length + '개를 복사했습니다. 문자 앱 받는 사람 칸에 붙여넣으세요.'
+    : '번호를 복사하지 못했습니다. 화면의 번호를 길게 눌러 복사해 주세요.', ok ? undefined : 'warning');
+}
+
+function copyBulkSmsMessage() {
+  const body = bulkSmsMessage();
+  if (!body) { showToast('문자 내용을 넣어 주세요.', 'warning'); return; }
+  const ok = copyShareText(body);
+  showToast(ok ? '문자 내용을 복사했습니다.' : '문자 내용을 복사하지 못했습니다.', ok ? undefined : 'warning');
 }
 
 /* ----- 학생 반 일괄 배정·이동 ----- */
@@ -21904,7 +22570,14 @@ function startApp() {
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
 
   window.addEventListener('resize', updateWideLayout);
+  window.addEventListener('resize', syncMastheadHeight);
   document.addEventListener('click', onDocumentClickForSearch);
+  /* 머리말·탭 높이를 재어 본문이 가려지지 않을 기준을 잡아 둔다 */
+  syncMastheadHeight();
+  if (window.requestAnimationFrame) window.requestAnimationFrame(syncMastheadHeight);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () { syncMastheadHeight(); }).catch(function () { /* 무시 */ });
+  }
 
   /* 🔍 사진 크게 보기 — Esc 로 닫고, 동그란 사진에 초점을 두고 Enter·스페이스로도 연다 */
   document.addEventListener('keydown', function (e) {
@@ -22156,7 +22829,8 @@ var BethelSync = (function () {
       statusEl = document.getElementById('bethel-sync-status');
       return;
     }
-    var actions = document.querySelector('.mast-actions');
+    /* 상태 알약은 보조 버튼줄에 넣는다 — 고정 머리말은 제목·모드·탭만 남겨 얇게 유지한다(2026-12-17) */
+    var actions = document.querySelector('.mast-tool-row') || document.querySelector('.mast-actions');
     if (!actions) return;
     if (!document.getElementById('bethel-sync-style')) {
       var style = document.createElement('style');
