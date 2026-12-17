@@ -647,6 +647,23 @@ body.simple-mode .tab-sms{display:none!important}
 .seg button{border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:7px;cursor:pointer}
 .seg button.active{background:var(--surface);color:var(--brass);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 
+/* ---------- 🔀 명단 순서 (가나다순 · 출석순 · 심방순 · 등록순) ----------
+   ✅ 출석 · 🙏 심방 · 👤 신상 세 탭이 같은 단추 줄을 쓴다. 360px 에서도 한 줄에 들어가게
+   좁은 화면에서는 글씨·여백을 줄이고, 넘치면 줄바꿈으로 내려가며 절대 잘리지 않는다. */
+.sorter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 11px;min-width:0}
+.sorter-lbl{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.sorter-chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 11px;border:1.5px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--strong);font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-text-size-adjust:100%}
+.sorter-chip.on{background:var(--brass);border-color:var(--brass-2);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sorter-chip:active{transform:translateY(1px)}
+#att-sort-bar{padding:8px 11px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+#stu-sort-bar{margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+/* 심방 탭은 이미 카드 안이라, 상자 대신 한 줄로만 둔다(카드 안의 카드가 되지 않게) */
+#vis-sort-bar{padding:0 0 9px;margin-bottom:8px;border-bottom:1px dashed var(--line);border-radius:0}
+body.simple-mode .sorter{padding:7px 9px;gap:5px}
+body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
+@media (max-width:359px){.sorter,#att-sort-bar,#stu-sort-bar,#vis-sort-bar{padding:7px 8px;gap:4px}.sorter-lbl{font-size:11px}.sorter-chip{padding:5px 8px;font-size:11px}}
+@media (max-width:359px){#vis-sort-bar{padding:4px 0 7px}}
+
 /* ---------- 표 ---------- */
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
@@ -2837,6 +2854,8 @@ body.simple-mode .att-memo{display:none}
     </button>
 
     <div class="panel panel-flush">
+      <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (한 번 누르면 그 순서로) -->
+      <div id="att-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
       <div class="panel-note">
         <span class="note-long">학생 <b>이름</b>을 누르면 개인신상 수정·삭제와 심방 기록 창이 열립니다. 같은 출결 버튼을 다시 누르면 체크가 해제됩니다.</span>
         <span id="att-list-summary-text" class="note-strong"></span>
@@ -2906,6 +2925,8 @@ body.simple-mode .att-memo{display:none}
     </div>
 
     <div id="stu-class-chips" class="classchips-wrap" style="margin-bottom:10px"></div>
+    <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (세 탭이 같은 순서를 쓴다) -->
+    <div id="stu-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
     <div class="stu-tools">
       <button type="button" class="stu-tool-chip" id="stu-memo-filter" onclick="toggleStudentMemoFilter()" aria-pressed="false" title="특이사항 메모가 있는 학생만 모아 봅니다">⚠️ 특이사항 있음 <span id="stu-memo-count" class="stu-tool-n">0</span></button>
       <button type="button" class="stu-tool-chip" id="stu-school-view" onclick="toggleStudentSchoolView()" aria-pressed="false" title="학교 이름별로 학생을 묶어 봅니다">🏫 학교별 모아 보기</button>
@@ -3188,6 +3209,8 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="care-chip teacher" data-care="teacher" onclick="setCareFilter('teacher')">👩‍🏫 교사 <b id="care-count-teacher">0</b></button>
       </div>
       <p id="care-hint" class="care-hint">이름을 누르면 출석·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기</p>
+      <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (세 탭이 같은 순서를 쓴다) -->
+      <div id="vis-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
       <div id="care-list" class="care-list"></div>
     </div>
     <div id="vis-class-summary" class="vis-sum"></div>
@@ -4035,7 +4058,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 13:50</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 22:50</p>
       </div>
 
     </div>
@@ -7676,6 +7699,136 @@ function rowClassOf(status) {
   return '';
 }
 
+/* ============================== 🔀 명단 순서 ==============================
+   흥국 님이 2026-12-17 에 "학생들 출석부에서 순번 정하기 가능 / 예 : 가나다, 출석을 순"
+   이어 "🙏 심방 화면에 순서 기준이 없어서"라고 하셨다.
+   → ✅ 출석 · 🙏 심방 · 👤 신상 세 탭 모두 학생 명단 위에 같은 순서 단추를 두고,
+     어느 탭에서 바꿔도 세 탭이 함께 바뀌고 이 기기에 기억한다(초등부는 저장 키만 따로).
+   · 가나다순 — 이름을 한국어 가나다 차례로
+   · 출석순   — 그 주일 이전 주일까지 출석 인정(출석+본당예배)이 많은 학생부터 (같으면 가나다순)
+   · 심방순   — 심방 기록이 오래된 학생부터, 기록이 없는 학생이 맨 앞 (같으면 가나다순)
+   · 등록순   — 명단에 등록한 차례 그대로
+   처음 열었을 때는 출석·신상이 '등록순', 심방이 '심방순'(예전 그대로)이고,
+   한 번 고르면 세 탭이 그 순서를 함께 쓰며 이 기기에 기억된다.
+   출석순은 '그 주일 이전'까지만 세므로, 오늘 출석을 누를 때마다 줄이 갑자기 움직이지 않는다. */
+const ATT_SORT_KEY = 'bethel_att_sort_v1';
+const SORT_MODES = ['name', 'attend', 'visit', 'reg'];
+const SORT_LABELS = { name: '가나다순', attend: '출석순', visit: '심방순', reg: '등록순' };
+const SORT_HINTS = {
+  name: '이름을 가나다 차례로 줄을 세웁니다',
+  attend: '지난 주일까지 출석 인정이 많은 학생부터 (같으면 가나다순)',
+  visit: '심방 기록이 오래된 학생부터, 기록이 없는 학생이 맨 앞',
+  reg: '명단에 등록한 차례 그대로'
+};
+
+function loadSortMode() {
+  /* 아직 한 번도 고르지 않았으면 '' */
+  let v = '';
+  try { v = localStorage.getItem(ATT_SORT_KEY) || ''; } catch (e) { v = ''; }
+  return SORT_MODES.indexOf(v) >= 0 ? v : '';
+}
+let studentSortChoice = loadSortMode();   /* 흥국 님이 직접 고른 순서 (없으면 빈 값) */
+/* 아직 고른 적이 없을 때 탭마다 처음 보이는 순서 —
+   심방은 원래대로 '심방이 오래된 학생부터'가 맨 앞에 오게 두고, 출석·신상은 등록 차례 */
+function sortModeForTab(tab) {
+  return studentSortChoice || (tab === 'visitation' ? 'visit' : 'reg');
+}
+function sortModeLabel(mode) { return SORT_LABELS[mode] || SORT_LABELS.reg; }
+function sortBarHtml(mode) {
+  return '<span class="sorter-lbl">순서</span>' + SORT_MODES.map(function (m) {
+    const on = m === mode;
+    return '<button type="button" class="sorter-chip' + (on ? ' on' : '') + '" data-sort="' + m + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
+      ' title="' + escapeHtml(SORT_HINTS[m] || '') + '"' +
+      ' onclick="setStudentSort(\'' + m + '\')">' + SORT_LABELS[m] + '</button>';
+  }).join('');
+}
+
+/* 세 탭의 단추 줄을 같은 상태로 맞춘다 (탭마다 처음 보이는 순서만 다를 수 있다) */
+function renderSortBars() {
+  [['att-sort-bar', 'attendance'], ['stu-sort-bar', 'students'], ['vis-sort-bar', 'visitation']].forEach(function (pair) {
+    const box = document.getElementById(pair[0]);
+    if (!box) return;
+    const html = sortBarHtml(sortModeForTab(pair[1]));
+    if (box.innerHTML !== html) box.innerHTML = html;
+  });
+}
+
+/* 순서 단추를 눌렀을 때 — 이 기기에 기억하고 지금 보고 있는 화면을 바로 다시 그린다 */
+function setStudentSort(mode) {
+  if (SORT_MODES.indexOf(mode) < 0) return;
+  if (mode !== studentSortChoice) {
+    studentSortChoice = mode;
+    try { localStorage.setItem(ATT_SORT_KEY, mode); } catch (e) { /* 무시 */ }
+    showToast('명단 순서를 ' + sortModeLabel(mode) + '(으)로 바꿨습니다.');
+  }
+  renderSortBars();
+  if (currentTab === 'attendance') renderAttendanceView();
+  else if (currentTab === 'students') renderStudentsView();
+  else if (currentTab === 'visitation') renderVisitationView();
+}
+
+function compareKoName(a, b) {
+  return String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'ko');
+}
+
+/* 출석순 — 그 주일(beforeDate) 이전 주일까지의 출석 인정 횟수 */
+function attendanceTotalsBefore(beforeDate) {
+  const totals = {};
+  (appState.students || []).forEach(function (s) { totals[s.id] = 0; });
+  Object.keys(appState.attendance || {}).forEach(function (d) {
+    if (!isSundayDate(d)) return;
+    if (beforeDate && d >= beforeDate) return;
+    const day = appState.attendance[d] || {};
+    Object.keys(day).forEach(function (sid) {
+      if (totals[sid] === undefined) return;
+      if (isPresentStatus(normStatus(day[sid] && day[sid].status))) totals[sid] += 1;
+    });
+  });
+  return totals;
+}
+
+/* 심방순 — 마지막 심방이 며칠 전인지 (기록이 없으면 null) */
+function visitationDaysOf(studentId) {
+  const recs = visitationRecordsOf(studentId);
+  if (!recs.length) return null;
+  return dateDiffDays(recs[0].date, getTodayString());
+}
+
+/* 세 탭이 함께 쓰는 정렬 — 학생 배열을 새 배열로 돌려준다(원래 명단은 그대로) */
+function sortStudentsForView(list, opts) {
+  const arr = (list || []).slice();
+  const mode = sortModeForTab((opts && opts.tab) || 'attendance');
+  if (mode === 'reg' || arr.length < 2) return arr;
+  const idx = {};
+  arr.forEach(function (s, i) { idx[s.id] = i; });
+  if (mode === 'name') {
+    arr.sort(function (a, b) { return compareKoName(a, b) || (idx[a.id] - idx[b.id]); });
+    return arr;
+  }
+  if (mode === 'attend') {
+    const before = (opts && opts.beforeDate) || currentAttendanceSunday();
+    const totals = attendanceTotalsBefore(before);
+    arr.sort(function (a, b) {
+      const d = (totals[b.id] || 0) - (totals[a.id] || 0);
+      if (d) return d;
+      return compareKoName(a, b) || (idx[a.id] - idx[b.id]);
+    });
+    return arr;
+  }
+  if (mode === 'visit') {
+    const days = {};
+    arr.forEach(function (s) { days[s.id] = visitationDaysOf(s.id); });
+    arr.sort(function (a, b) {
+      const ad = days[a.id] === null || days[a.id] === undefined ? 1e9 : days[a.id];
+      const bd = days[b.id] === null || days[b.id] === undefined ? 1e9 : days[b.id];
+      if (ad !== bd) return bd - ad;
+      return compareKoName(a, b) || (idx[a.id] - idx[b.id]);
+    });
+  }
+  return arr;
+}
+
 function renderAttendanceView() {
   const dateInput = document.getElementById('attendance-date');
   const dateStr = (dateInput && dateInput.value) || getCurrentOrRecentSundayString();
@@ -7685,6 +7838,7 @@ function renderAttendanceView() {
   renderAttendanceClassSummary(dateStr);
   renderMyBar();
   renderBirthdayWeekBanner(dateStr);
+  renderSortBars();
 
   const dayRecords = appState.attendance[dateStr] || {};
   const f = readAttendanceFilters();
@@ -7694,7 +7848,7 @@ function renderAttendanceView() {
   const absenceFlagged = absenceStudents(basePool, dateStr);
   /* 결석이 풀려 대상이 없어지면 필터를 저절로 풀어 빈 화면에 갇히지 않게 한다 */
   if (attAbsenceOnly && absenceFlagged.length === 0) attAbsenceOnly = false;
-  const filtered = getFilteredAttendanceStudents();
+  const filtered = sortStudentsForView(getFilteredAttendanceStudents(), { tab: 'attendance', beforeDate: dateStr });
   paintAbsenceAlert('att-absence-alert', absenceFlagged, { dateStr: dateStr });
   const absenceChip = document.getElementById('att-absence-chip');
   if (absenceChip) {
@@ -7736,7 +7890,8 @@ function renderAttendanceView() {
   set('stat-rate', rate + '%');
   const bar = document.getElementById('stat-rate-bar');
   if (bar) bar.style.width = rate + '%';
-  set('att-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명');
+  set('att-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명' +
+    (sortModeForTab('attendance') !== 'reg' ? ' · ' + sortModeLabel(sortModeForTab('attendance')) : ''));
 
   const listEl = document.getElementById('attendance-list');
   const emptyEl = document.getElementById('attendance-empty-state');
@@ -8373,7 +8528,7 @@ function renderStudentsView() {
     keyword: k ? String(k.value || '').trim().toLowerCase() : ''
   };
 
-  const filtered = appState.students.filter(function (stu) {
+  const filteredBase = appState.students.filter(function (stu) {
     if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
     if (!matchesFilters(stu, f)) return false;
     if (f.keyword) {
@@ -8384,6 +8539,9 @@ function renderStudentsView() {
     }
     return true;
   });
+  /* 🔀 명단 순서 — ✅ 출석·🙏 심방과 같은 순서를 쓴다 */
+  const filtered = sortStudentsForView(filteredBase, { tab: 'students' });
+  renderSortBars();
 
   fillChipBar('stu-class-chips', 'stu', f.team, {
     title: '개인신상 · 반별 원터치',
@@ -8560,7 +8718,7 @@ function populateVisitationStudentSelect() {
   const sel = document.getElementById('vis-student-id');
   if (!sel) return;
   const prev = sel.value;
-  const list = visitationScopeStudents();
+  const list = sortStudentsForView(visitationScopeStudents(), { tab: 'visitation' });
   let html = '';
   if (visClassChip === 'ALL') {
     appState.classes.forEach(function (c) {
@@ -8807,6 +8965,7 @@ function fillVisTemplate(kind) {
 function renderVisitationView() {
   if (visClassChip !== 'ALL' && !getClassById(visClassChip)) visClassChip = 'ALL';
   fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치' });
+  renderSortBars();
   renderVisitationCare();
   renderVisitationSummary();
   populateVisitationStudentSelect();
@@ -16374,7 +16533,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 13:50';
+const APP_BUILD = '2026-12-17 22:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -18297,14 +18456,10 @@ function careRowOf(stu) {
   };
 }
 
-/* 심방이 오래된 학생일수록 위로 — 기도서은 그대로 아래쪽 */
+/* 🔀 심방 목록 — ✅ 출석·👤 신상과 같은 순서 단추를 쓴다.
+   기본(등록순)은 명단 차례, [심방순]은 예전처럼 심방이 오래된 학생부터(기록 없는 학생이 맨 앞) */
 function careRows() {
-  return visitationScopeStudents().map(careRowOf).sort(function (a, b) {
-    const ad = a.days === null ? 99999 : a.days;
-    const bd = b.days === null ? 99999 : b.days;
-    if (ad !== bd) return bd - ad;
-    return String(a.student.name).localeCompare(String(b.student.name), 'ko');
-  });
+  return sortStudentsForView(visitationScopeStudents(), { tab: 'visitation' }).map(careRowOf);
 }
 
 function careCountsOf(rows) {
