@@ -36,7 +36,7 @@ BOOT_TRIGGER = ("if (document.readyState === 'loading') document.addEventListene
 DEFAULT_SOURCE = os.path.join(WORKSPACE, "mini-apps", "church-sunday-admin", "index.html")
 MINI_APP_ID = "43a78296-655d-4ad4-8ed8-f1d9338b28c2"
 STATE_KEY = "attendance_pastoral_app_v5_sunday"
-FIELDS = ["classes", "students", "attendance", "visitations", "teacherVisitations", "events", "announcements",
+FIELDS = ["deptName", "hiddenTabs", "classes", "students", "attendance", "visitations", "teacherVisitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
           "bulletins", "ledger", "duty", "budgets", "budgetPlans", "carryovers", "reportNotes", "lastTeacherName", "security"]
 
@@ -72,6 +72,8 @@ LOAD_SAVED_NEW = """          deletedEvents: deletedEvents,
 
 FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
   appState = {
+    deptName: DEFAULT_DEPT_NAME,
+    hiddenTabs: [],
     classes: createInitialClasses(),
     students: createInitialStudents(),
     attendance: {},

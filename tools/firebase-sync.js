@@ -22,9 +22,9 @@ var BethelSync = (function () {
   var CHUNK_CHARS = 1200000;      /* 한 번에 보내는 최대 크기(넘으면 나눠 보낸다) */
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
-    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
+    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
-  var STRING_FIELDS = ['lastTeacherName'];
+  var STRING_FIELDS = ['lastTeacherName', 'deptName'];
 
   var clientId = '';
   var seq = 0;
@@ -121,6 +121,8 @@ var BethelSync = (function () {
     if (!Array.isArray(remote.students) || !remote.students.length) return null;
     var deleted = mergeDeletedEvents(normalizeDeletedEvents(remote.deletedEvents), readDeletedEventsKey());
     return {
+      deptName: normalizeDeptName(remote.deptName),
+      hiddenTabs: normalizeHiddenTabs(remote.hiddenTabs),
       classes: normalizeClasses(remote.classes),
       students: normalizeStudents(remote.students),
       attendance: isObj(remote.attendance) ? clone(remote.attendance) : {},
@@ -195,6 +197,8 @@ var BethelSync = (function () {
     applyingRemote = true;
     try {
       appState = state;
+      /* 다른 사람이 바꾼 부서 이름·꺼 둔 메뉴도 이 화면에 바로 반영한다 */
+      try { if (typeof applyDeptConfig === 'function') applyDeptConfig(); } catch (e) { /* 무시 */ }
       /* 다른 사람의 변경을 받아들일 때는 이 폰의 '실수 되돌리기' 기록을 만들지 않는다 */
       window.__bethelApplyingRemote = true;
       try { saveState(); } finally { window.__bethelApplyingRemote = false; }   /* 이 폰 저장값(오프라인 캐시)도 함께 맞춘다 */

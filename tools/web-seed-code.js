@@ -26,6 +26,8 @@ function buildSeedState(deletedEvents) {
   if (!seed) return buildFactoryState(deletedEvents);
   const src = cloneJson(seed);
   return {
+    deptName: normalizeDeptName(src.deptName),
+    hiddenTabs: normalizeHiddenTabs(src.hiddenTabs),
     classes: normalizeClasses(src.classes),
     students: normalizeStudents(src.students),
     attendance: src.attendance || {},
@@ -55,6 +57,8 @@ function buildSeedState(deletedEvents) {
 /* 전체 초기화 때 돌아가는 빈 상태 — 9개 반 · 88명, 교사·헌금 기록 없음 */
 function buildFactoryState(deletedEvents) {
   return {
+    deptName: DEFAULT_DEPT_NAME,
+    hiddenTabs: [],
     classes: createInitialClasses(),
     students: createInitialStudents(),
     attendance: {},

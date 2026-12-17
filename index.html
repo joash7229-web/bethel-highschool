@@ -2250,6 +2250,25 @@ body.simple-mode .stat-line{gap:6px}
 body.admin-mode .admin-only{display:inline-flex}
 body.admin-mode .admin-only.hidden{display:none}
 
+/* ⚙️ 부서 설정 — 🏷️ 부서 이름 바꾸기 · 🎛️ 메뉴 켜고 끄기 */
+.tab.dept-hidden{display:none!important}
+.dept-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.dept-name-row{display:flex;gap:6px;align-items:center}
+.dept-name-row .input{flex:1 1 auto;min-width:0}
+.dept-name-row .btn{flex:0 0 auto;white-space:nowrap}
+.dept-menu-head{display:flex;flex-direction:column;gap:3px}
+.dept-menu-head b{font-size:13.5px;font-weight:800;color:var(--strong)}
+.dept-menu-head span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all}
+.dept-tab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (max-width:420px){.dept-tab-grid{grid-template-columns:1fr}}
+.dept-tab-item{display:flex;align-items:center;gap:7px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--strong);min-width:0;cursor:pointer}
+.dept-tab-item.off{opacity:.55}
+.dept-tab-item .check{width:19px;height:19px;flex:0 0 auto}
+.dept-tab-item .dt-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-tab-item .dt-req{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.dept-menu-acts{display:flex;gap:6px;flex-wrap:wrap}
+.dept-menu-acts .btn{flex:1 1 90px}
+
 /* 🧰 일괄 처리 창 */
 .hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (max-width:420px){.hub-grid{grid-template-columns:1fr}}
@@ -2483,7 +2502,7 @@ body.simple-mode .att-memo{display:none}
     <div class="brand">
       <span class="seal">주일</span>
       <div class="brand-txt">
-        <h1>벧엘교회 고등부</h1>
+        <h1 id="brand-title" data-dept-name>벧엘교회 고등부</h1>
         <p>주일 출석 · 신상 · 심방 · 교사 · 행사 · 공지 통합 관리</p>
       </div>
     </div>
@@ -2625,6 +2644,7 @@ body.simple-mode .att-memo{display:none}
           <button class="btn btn-outline" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
           <button type="button" class="btn btn-outline" id="att-stats-btn" onclick="openStatsModal()" title="이번 달·최근 3개월·올해 출석률과 개근자를 뽑습니다">📊 출석 통계</button>
           <button type="button" class="btn btn-soft-brass admin-only" id="att-bulk-hub-btn" onclick="openBulkHub()" title="총무·부장용 일괄 처리">🧰 일괄 처리</button>
+          <button type="button" class="btn btn-outline admin-only" id="dept-settings-btn" onclick="openDeptSettings()" title="부서 이름과 우리 부서가 쓰는 메뉴만 남기기">⚙️ 부서 설정</button>
           <button type="button" id="att-absence-chip" class="absence-chip hidden" onclick="toggleAbsenceFilter()" title="3주 이상 연속 결석한 학생만 보기">
             ⚠️ 3주+ 결석 <span class="cnt" id="att-absence-chip-count">0</span>
           </button>
@@ -3964,7 +3984,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 10:45</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 11:20</p>
       </div>
 
     </div>
@@ -3988,6 +4008,7 @@ body.simple-mode .att-memo{display:none}
     </div>
     <div class="modal-body">
       <div class="hub-grid">
+        <button type="button" class="hub-btn" onclick="bulkHubGo('dept')"><b>⚙️ 부서 설정</b><span>부서 이름 바꾸기 · 안 쓰는 메뉴 켜고 끄기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('class')"><b>🧑‍🎓 반 일괄 배정</b><span>반 미지정·신상카드로 온 친구까지 한 번에</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('teacher')"><b>👩‍🏫 교사 반 일괄 지정</b><span>담당 반을 한 화면에서 저장</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('lastweek')"><b>⏪ 지난주 출석 불러오기</b><span>지난 주일 그대로 채우기</span></button>
@@ -3998,6 +4019,42 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
         <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>💬 단체문자 보내기</b><span>교사·학생에게 같은 안내를 한 번에</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ⚙️ 부서 설정 — 부서 이름 바꾸기 · 안 쓰는 메뉴 켜고 끄기 ===== -->
+<div id="dept-settings-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3>⚙️ 부서 설정</h3>
+        <p>부서 이름과, 우리 부서가 쓰는 메뉴만 남길 수 있습니다. 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeDeptSettings()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="dept-card">
+        <label class="label" for="dept-name-input">🏷️ 부서 이름</label>
+        <div class="dept-name-row">
+          <input type="text" id="dept-name-input" class="input" maxlength="24" autocomplete="off"
+                 placeholder="예) 벧엘교회 초등부" onkeydown="onDeptNameKey(event)" />
+          <button type="button" id="dept-name-save" class="btn btn-primary" onclick="saveDeptName()">저장</button>
+        </div>
+        <p class="hint" id="dept-name-hint">머리말 제목과 카톡 공유 머리말에 함께 쓰입니다. (예: [벧엘교회 초등부])</p>
+      </div>
+      <div class="dept-card">
+        <div class="dept-menu-head">
+          <b>🎛️ 메뉴 켜고 끄기</b>
+          <span>체크를 풀면 위쪽 탭 줄에서 사라집니다. <b>주일 출석</b>은 꼭 필요한 화면이라 끌 수 없습니다. 나중에 이 창에서 언제든 다시 켤 수 있어요.</span>
+        </div>
+        <div class="dept-tab-grid" id="dept-tab-grid"></div>
+        <div class="dept-menu-acts">
+          <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(true)">모두 켜기</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(false)">모두 끄기</button>
+          <button type="button" class="btn btn-green btn-sm" onclick="closeDeptSettings()">확인</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4030,7 +4087,7 @@ body.simple-mode .att-memo{display:none}
       <div class="field" style="margin-top:11px">
         <label class="label" for="bulk-sms-text">문자 내용</label>
         <textarea class="textarea" id="bulk-sms-text" rows="4" placeholder="예: 이번 주일 오후 1시 교사회의가 있습니다. 모두 참석해 주세요." oninput="updateBulkSmsOpenHref()"></textarea>
-        <label class="bulk-all" style="margin:7px 0 0"><input type="checkbox" class="check" id="bulk-sms-prefix" checked onchange="updateBulkSmsOpenHref()" /> 머리말 [벧엘교회 고등부] 넣기</label>
+        <label class="bulk-all" style="margin:7px 0 0"><input type="checkbox" class="check" id="bulk-sms-prefix" checked onchange="updateBulkSmsOpenHref()" /> 머리말 <span id="bulk-sms-prefix-label">[벧엘교회 고등부]</span> 넣기</label>
       </div>
       <div class="bulk-sms-acts">
         <a class="btn btn-brass btn-block" id="bulk-sms-open" href="#" onclick="onBulkSmsOpenClick(event)">💬 문자 앱으로 열기</a>
@@ -5226,7 +5283,7 @@ body.simple-mode .att-memo{display:none}
     <div class="lock-brand">
       <span class="lock-seal" aria-hidden="true">주일</span>
       <div>
-        <h2 id="lock-title">벧엘교회 고등부</h2>
+        <h2 id="lock-title" data-dept-name>벧엘교회 고등부</h2>
         <p>출석·심방 수첩 · 들어가려면 잠금을 풀어 주세요</p>
       </div>
     </div>
@@ -5251,7 +5308,7 @@ body.simple-mode .att-memo{display:none}
     </div>
 
     <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
-    <p class="lock-foot">벧엘교회 고등부 · 주일 출석·심방 수첩</p>
+    <p class="lock-foot"><span data-dept-name>벧엘교회 고등부</span> · 주일 출석·심방 수첩</p>
   </div>
 </div>
 
@@ -5491,6 +5548,32 @@ const SEED_MARK_KEY = 'bethel_web_seed_applied_v2';
 /* v2 : 학생 임원 5명(회장·부회장·총무·서기·부장)을 이미 쓰던 폰에도 한 번 채우려고 표식을 올렸다 */
 const LEGACY_KEYS = ['attendance_pastoral_app_v4_sunday', 'attendance_pastoral_app_v3', 'attendance_pastoral_app_v2'];
 const GRADE_ORDER = ['3학년', '2학년', '1학년', '새가족반'];
+
+/* ------------------------------ 🏷️ 부서 이름 · 🎛️ 메뉴 켜고 끄기 ------------------------------
+   다른 부서(유초등부·중등부·청년부 …)에서 이 앱을 그대로 받아 쓰실 때,
+   [관리자모드 → ⚙️ 부서 설정]에서 머리말 제목과 안 쓰는 메뉴를 직접 바꾸실 수 있다.
+   부서 이름은 저장값(appState.deptName)에 담겨 실시간 공유로 모든 선생님 화면에 함께 내려간다. */
+const DEFAULT_DEPT_NAME = '벧엘교회 고등부';
+const DEPT_NAME_MAX = 24;
+/* 탭 줄에 보이는 메뉴 — required: true 인 주일 출석은 끌 수 없다(앱의 중심 화면) */
+const TAB_MENUS = [
+  { id: 'attendance', label: '주일 출석', ic: '✅', required: true },
+  { id: 'visitation', label: '심방', ic: '🙏' },
+  { id: 'students', label: '개인신상', ic: '👤' },
+  { id: 'events', label: '행사', ic: '📅' },
+  { id: 'bulletins', label: '주보', ic: '📰' },
+  { id: 'teachers', label: '교사 관리', ic: '🧑‍🏫' },
+  { id: 'officers', label: '학생 임원', ic: '👑' },
+  { id: 'meetings', label: '교사회의록', ic: '📝' },
+  { id: 'announcements', label: '부서 공지', ic: '📢' },
+  { id: 'offerings', label: '헌금 관리', ic: '💰' },
+  { id: 'ledger', label: '회계', ic: '💵' },
+  { id: 'duty', label: '당번표', ic: '🙏' },
+  { id: 'report', label: '총무 보고서', ic: '📄' },
+  { id: 'export', label: '백업·엑셀', ic: '💾' }
+];
+const TAB_MENU_IDS = TAB_MENUS.map(function (t) { return t.id; });
+
 /* 새가족반 : 4주 등반 후 학년별 반(3학년·2학년·1학년)으로 이동 */
 const NEW_FAMILY_GRADE = '새가족반';
 const NEW_FAMILY_CLASS_ID = 'newfamily';
@@ -5536,6 +5619,39 @@ function getSundaysInMonth(year, monthIndex) {
     dt.setDate(dt.getDate() + 1);
   }
   return list;
+}
+
+/* 🏷️ 지금 부서 이름 — 저장값이 비어 있으면 기본값(벧엘교회 고등부)으로 돌아간다.
+   share·복사·문자처럼 사람에게 보이는 글은 모두 이 함수를 거친다. */
+function normalizeDeptName(value) {
+  const s = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  return s ? s.slice(0, DEPT_NAME_MAX) : DEFAULT_DEPT_NAME;
+}
+function deptNameText() {
+  try { return normalizeDeptName(appState && appState.deptName); } catch (e) { return DEFAULT_DEPT_NAME; }
+}
+/* 🎛️ 꺼 둔 메뉴 — 아는 탭 이름만 받고, 주일 출석은 어떤 값이 와도 켜 둔다 */
+function normalizeHiddenTabs(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  value.forEach(function (id) {
+    const key = String(id == null ? '' : id).trim();
+    if (!key) return;
+    const menu = TAB_MENUS.filter(function (t) { return t.id === key; })[0];
+    if (!menu || menu.required) return;
+    if (out.indexOf(key) === -1) out.push(key);
+  });
+  return out;
+}
+function isTabHidden(tabId) {
+  return normalizeHiddenTabs(appState && appState.hiddenTabs).indexOf(String(tabId)) !== -1;
+}
+/* 사람에게 보이는 글에 든 기본 부서 이름을 지금 부서 이름으로 바꾼다 (이름을 그대로 두면 그대로 나온다) */
+function deptBranded(text) {
+  const now = deptNameText();
+  const raw = String(text == null ? '' : text);
+  if (now === DEFAULT_DEPT_NAME) return raw;
+  return raw.split(DEFAULT_DEPT_NAME).join(now);
 }
 
 function escapeHtml(str) {
@@ -6069,7 +6185,7 @@ function createInitialAnnouncements() {
 }
 
 /* ------------------------------ 상태 ------------------------------ */
-let appState = { classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
+let appState = { deptName: DEFAULT_DEPT_NAME, hiddenTabs: [], classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
 let currentTab = 'attendance';
 let studentViewMode = 'grid';
 let currentEditingStudentId = null;
@@ -6270,6 +6386,8 @@ function buildSeedState(deletedEvents) {
   if (!seed) return buildFactoryState(deletedEvents);
   const src = cloneJson(seed);
   return {
+    deptName: normalizeDeptName(src.deptName),
+    hiddenTabs: normalizeHiddenTabs(src.hiddenTabs),
     classes: normalizeClasses(src.classes),
     students: normalizeStudents(src.students),
     attendance: src.attendance || {},
@@ -6299,6 +6417,8 @@ function buildSeedState(deletedEvents) {
 /* 전체 초기화 때 돌아가는 빈 상태 — 9개 반 · 88명, 교사·헌금 기록 없음 */
 function buildFactoryState(deletedEvents) {
   return {
+    deptName: DEFAULT_DEPT_NAME,
+    hiddenTabs: [],
     classes: createInitialClasses(),
     students: createInitialStudents(),
     attendance: {},
@@ -6458,6 +6578,8 @@ function loadState() {
       if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
         const deletedEvents = mergeDeletedEvents(normalizeDeletedEvents(parsed.deletedEvents), readDeletedEventsKey());
         appState = {
+          deptName: normalizeDeptName(parsed.deptName),
+          hiddenTabs: normalizeHiddenTabs(parsed.hiddenTabs),
           classes: normalizeClasses(parsed.classes),
           students: normalizeStudents(parsed.students),
           attendance: normalizeStudentAttendanceMap(parsed.attendance),
@@ -6762,6 +6884,8 @@ function updateGlobalBriefingBar() {
 }
 
 function switchTab(tabName) {
+  /* 꺼 둔 메뉴는 열지 않는다 — 그런 이름으로 들어와도 주일 출석으로 간다 */
+  if (tabName && tabName !== 'attendance' && isTabHidden(tabName)) tabName = 'attendance';
   currentTab = tabName;
   const tabs = document.querySelectorAll('.tab');
   for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove('tab-active');
@@ -13880,7 +14004,7 @@ function buildMeetingShareText(meeting) {
 function copyTextViaTextarea(text) {
   try {
     const ta = document.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
+    ta.value = deptBranded(text);
     ta.setAttribute('readonly', 'readonly');
     ta.style.position = 'fixed';
     ta.style.top = '-2000px';
@@ -13911,7 +14035,7 @@ function openShareTextModal(text, copied) {
   const ta = document.getElementById('share-text-area');
   const note = document.getElementById('share-text-note');
   if (ta) {
-    ta.value = String(text == null ? '' : text);
+    ta.value = deptBranded(text);
     ta.readOnly = true;
   }
   if (note) {
@@ -13953,9 +14077,9 @@ function copyShareTextAgain() {
 /* 공유창(휴대폰) → 없으면 글이 보이는 복사 상자.
    이 화면에서는 클립보드 API 가 막히므로 상자까지는 반드시 열어 100% 되게 한다. */
 function shareKakaoText(text, title) {
-  const body = String(text == null ? '' : text);
+  const body = deptBranded(text);
   if (!body.trim()) { showToast('공유할 내용이 없습니다.', 'warning'); return; }
-  const head = title || '벧엘교회 고등부';
+  const head = deptBranded(title || deptNameText());
   let usedShare = false;
   try {
     if (typeof navigator.share === 'function') {
@@ -14545,7 +14669,7 @@ function shareLatestMeetingFromGuide() {
 
 /* 백업 파일을 카톡으로 바로 보내기 — 파일 공유가 안 되면 내려받기로 넘어간다 */
 function backupShareFileName() {
-  return '벧엘교회_고등부_백업_' + getTodayString() + '.json';
+  return deptNameText().replace(/\s+/g, '_') + '_백업_' + getTodayString() + '.json';
 }
 
 function shareBackupFile() {
@@ -14561,7 +14685,7 @@ function shareBackupFile() {
     const canFiles = file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' &&
       navigator.canShare({ files: [file] });
     if (canFiles) {
-      navigator.share({ files: [file], title: '벧엘교회 고등부 백업 파일' }).then(function () {
+      navigator.share({ files: [file], title: deptNameText() + ' 백업 파일' }).then(function () {
         showToast('백업 파일을 보냈습니다.');
       }).catch(function (err) {
         if (err && err.name === 'AbortError') return;
@@ -14971,7 +15095,7 @@ function shareSundayReportKakao() {
   if (!text.trim()) { showToast('보낼 내용이 없습니다.', 'warning'); return; }
   try {
     if (typeof navigator.share === 'function') {
-      navigator.share({ title: '벧엘교회 고등부 주일 보고', text: text }).catch(function () { /* 스스로 닫음 */ });
+      navigator.share({ title: deptNameText() + ' 주일 보고', text: deptBranded(text) }).catch(function () { /* 스스로 닫음 */ });
       return;
     }
   } catch (e) { /* 공유창을 못 쓰는 화면 — 아래에서 복사 */ }
@@ -16187,7 +16311,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 10:45';
+const APP_BUILD = '2026-12-17 11:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -18042,7 +18166,7 @@ function statsCSVText() {
 }
 function exportStatsCSV() {
   const info = statsRows();
-  const filename = '벧엘교회_고등부_출석통계_' + info.period.from + '_' + info.period.to + '.csv';
+  const filename = deptNameText().replace(/\s+/g, '_') + '_출석통계_' + info.period.from + '_' + info.period.to + '.csv';
   downloadFile('\uFEFF' + statsCSVText(), filename, 'text/csv;charset=utf-8;');
   showToast('출석 통계 CSV(' + info.rows.length + '명)를 내려받습니다.');
 }
@@ -19899,7 +20023,7 @@ function buildBudgetPlanSheetHtml(year) {
       '<td class="num">' + escapeHtml(wonText(r.spent)) + '</td>' +
       '<td class="num">' + (r.remain < 0 ? '−' : '') + escapeHtml(wonText(Math.abs(r.remain))) + '</td></tr>';
   }).join('');
-  return '<h1>벧엘교회 고등부 ' + escapeHtml(sum.year) + '년 예산계획서</h1>' +
+  return '<h1>' + escapeHtml(deptNameText()) + ' ' + escapeHtml(sum.year) + '년 예산계획서</h1>' +
     '<p class="meta">총예산 ' + escapeHtml(wonText(sum.budget)) + ' · 배정 합계 ' + escapeHtml(wonText(sum.planTotal)) +
       ' · ' + (sum.unassigned < 0 ? '초과 ' : '미배정 ') + escapeHtml(wonText(Math.abs(sum.unassigned))) +
       ' · 실제 지출 ' + escapeHtml(wonText(sum.spentAll)) + '</p>' +
@@ -19907,7 +20031,7 @@ function buildBudgetPlanSheetHtml(year) {
     '<tbody>' + (rows || '<tr><td colspan="5">적은 항목이 없습니다.</td></tr>') + '</tbody>' +
     '<tfoot><tr><th colspan="2">합계</th><th class="num">' + escapeHtml(wonText(sum.planTotal)) + '</th><th class="num">' +
       escapeHtml(wonText(sum.spentAll)) + '</th><th class="num">' + escapeHtml(wonText(sum.planTotal - sum.spentAll)) + '</th></tr></tfoot></table>' +
-    '<p class="foot">벧엘교회 고등부 · ' + escapeHtml(getTodayString()) + ' 작성</p>';
+    '<p class="foot">' + escapeHtml(deptNameText()) + ' · ' + escapeHtml(getTodayString()) + ' 작성</p>';
 }
 let budgetPlanPrintingAt = 0;
 function printBudgetPlan() {
@@ -20299,7 +20423,7 @@ function dutyPersonFor(rawName) {
 
 function dutySmsMessage(role, dateStr) {
   const day = (dateStr || dutySelectedDate()) + '(' + getKoreanDayLabel(dateStr || dutySelectedDate()) + ')';
-  return '[벧엘교회 고등부] ' + day + ' 예배 「' + role + '」 담당 안내드립니다. 은혜로운 섬김 부탁드려요 🙏';
+  return '[' + deptNameText() + '] ' + day + ' 예배 「' + role + '」 담당 안내드립니다. 은혜로운 섬김 부탁드려요 🙏';
 }
 
 function dutySmsButtonHtml(role, name, dateStr) {
@@ -22072,13 +22196,141 @@ function bulkHubGo(action) {
     else if (action === 'teachers-present') { switchTab('teachers'); }
     else if (action === 'newstudent') openNewStudentModal();
     else if (action === 'sms') openBulkSmsModal();
+    else if (action === 'dept') openDeptSettings();
   }, 80);
+}
+
+/* ==========================================================================
+   ⚙️ 부서 설정 — 🏷️ 부서 이름 바꾸기 · 🎛️ 안 쓰는 메뉴 켜고 끄기
+   다른 부서(유초등부·중등부·청년부 …)가 이 앱을 그대로 받아 쓸 때
+   부서 이름과 쓰는 메뉴만 남길 수 있다. 바꾼 값은 저장값에 담겨 함께 쓰는 모든 화면에 내려간다.
+   ========================================================================== */
+function openDeptSettings() {
+  renderDeptSettings();
+  openModal('dept-settings-modal');
+}
+function closeDeptSettings() { closeModal('dept-settings-modal'); }
+
+function renderDeptSettings() {
+  const input = document.getElementById('dept-name-input');
+  if (input) input.value = deptNameText();
+  renderDeptTabGrid();
+}
+
+/* 메뉴 체크 목록 — 주일 출석은 [필수]로 잠겨 있다 */
+function renderDeptTabGrid() {
+  const grid = document.getElementById('dept-tab-grid');
+  if (!grid) return;
+  const hidden = normalizeHiddenTabs(appState.hiddenTabs);
+  let html = '';
+  TAB_MENUS.forEach(function (t) {
+    const on = !!t.required || hidden.indexOf(t.id) === -1;
+    html += '<label class="dept-tab-item' + (on ? '' : ' off') + '" for="dept-tab-' + t.id + '">' +
+      '<input type="checkbox" class="check" id="dept-tab-' + t.id + '" data-tab="' + t.id + '"' +
+      (on ? ' checked' : '') + (t.required ? ' disabled' : '') +
+      ' onchange="onDeptTabToggle(this)" />' +
+      '<span class="dt-name">' + t.ic + ' ' + escapeHtml(t.label) + '</span>' +
+      (t.required ? '<span class="dt-req">필수</span>' : '') + '</label>';
+  });
+  grid.innerHTML = html;
+}
+
+function onDeptTabToggle(checkbox) {
+  if (!checkbox) return;
+  const id = String(checkbox.getAttribute('data-tab') || '');
+  const menu = TAB_MENUS.filter(function (t) { return t.id === id; })[0];
+  if (!menu || menu.required) { checkbox.checked = true; return; }
+  const next = normalizeHiddenTabs(appState.hiddenTabs).filter(function (k) { return k !== id; });
+  if (!checkbox.checked) next.push(id);
+  appState.hiddenTabs = normalizeHiddenTabs(next);
+  saveState();
+  applyHiddenTabs();
+  renderDeptTabGrid();
+  showToast(checkbox.checked
+    ? '✅ ' + menu.label + ' 메뉴를 켰습니다.'
+    : '🙈 ' + menu.label + ' 메뉴를 껐습니다. 위쪽 탭 줄에서 사라집니다.');
+}
+
+function setAllDeptTabs(on) {
+  if (on) {
+    appState.hiddenTabs = [];
+  } else {
+    appState.hiddenTabs = TAB_MENUS.filter(function (t) { return !t.required; })
+      .map(function (t) { return t.id; });
+  }
+  appState.hiddenTabs = normalizeHiddenTabs(appState.hiddenTabs);
+  saveState();
+  applyHiddenTabs();
+  renderDeptTabGrid();
+  showToast(on ? '모든 메뉴를 켰습니다.' : '주일 출석만 남기고 모든 메뉴를 껐습니다.');
+}
+
+function saveDeptName() {
+  const input = document.getElementById('dept-name-input');
+  if (!input) return;
+  const before = deptNameText();
+  const next = normalizeDeptName(input.value);
+  input.value = next;
+  if (next === before) {
+    showToast('부서 이름은 그대로입니다: ' + next);
+    return;
+  }
+  appState.deptName = next;
+  saveState();
+  applyDeptName();
+  showToast('🏷️ 부서 이름을 바꿨습니다: ' + next + ' — 머리말과 카톡 공유 머리말에 바로 반영됩니다.');
+}
+function onDeptNameKey(e) {
+  if (e && e.key === 'Enter') { e.preventDefault(); saveDeptName(); }
+}
+
+/* 부서 이름을 머리말·잠금 화면·탭 제목·단체문자 머리말에 바로 반영한다 */
+function applyDeptName() {
+  const name = deptNameText();
+  try { document.title = name; } catch (e) { /* 무시 */ }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dept-name]'), function (el) {
+    if (el && el.textContent !== name) el.textContent = name;
+  });
+  const appName = document.querySelector('meta[name="application-name"]');
+  if (appName) appName.setAttribute('content', name);
+  const appleName = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleName) appleName.setAttribute('content', name);
+  const prefix = document.getElementById('bulk-sms-prefix-label');
+  if (prefix) prefix.textContent = '[' + name + ']';
+}
+
+/* 꺼 둔 메뉴는 탭 줄에서 숨긴다 — 지금 보던 탭을 꿨으면 주일 출석으로 돌아온다 */
+function applyHiddenTabs() {
+  const hidden = normalizeHiddenTabs(appState.hiddenTabs);
+  /* 모르는 이름·중복·주일 출석이 섮여 있으면 저장값도 바로잡아 둔다 */
+  try {
+    if (JSON.stringify(hidden) !== JSON.stringify(appState.hiddenTabs)) appState.hiddenTabs = hidden;
+  } catch (e) { appState.hiddenTabs = hidden; }
+  TAB_MENUS.forEach(function (t) {
+    const btn = document.getElementById('nav-tab-' + t.id);
+    if (!btn) return;
+    const hide = !t.required && hidden.indexOf(t.id) !== -1;
+    btn.classList.toggle('dept-hidden', hide);
+    if (hide) btn.setAttribute('aria-hidden', 'true');
+    else btn.removeAttribute('aria-hidden');
+  });
+  if (currentTab !== 'attendance' && hidden.indexOf(currentTab) !== -1) switchTab('attendance');
+  try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+}
+
+function applyDeptConfig() {
+  applyDeptName();
+  applyHiddenTabs();
 }
 
 /* ----- 💬 단체문자 보내기 -----
    교사·학생에게 같은 안내를 한 번에. 문자 앱이 열리면 [보내기]만 누르면 되고,
    앱·PC 처럼 sms: 가 막힌 화면에게는 번호·내용 복사로 대신한다. */
 const BULK_SMS_PREFIX = '[벧엘교회 고등부] ';
+/* 지금 부서 이름으로 만든 단체문자 머리말 — 부서 이름을 바꾸면 함께 바뀐다 */
+function bulkSmsPrefix() {
+  return '[' + deptNameText() + '] ';
+}
 let bulkSmsScope = 'teachers';
 let bulkSmsClassPick = 'all';
 let bulkSmsPicked = {};
@@ -22199,8 +22451,8 @@ function bulkSmsMessage() {
   if (!raw) return '';
   const prefixEl = document.getElementById('bulk-sms-prefix');
   const withPrefix = !prefixEl || prefixEl.checked;
-  const already = raw.indexOf('[벧엘교회 고등부]') === 0;
-  return (withPrefix && !already ? BULK_SMS_PREFIX : '') + raw;
+  const already = raw.indexOf(bulkSmsPrefix()) === 0;
+  return (withPrefix && !already ? bulkSmsPrefix() : '') + raw;
 }
 
 function renderBulkSms() {
@@ -22525,6 +22777,8 @@ function boot() {
   applyLargeFont();
   const buildEl = document.getElementById('app-build-line');
   if (buildEl) buildEl.textContent = '이 앱 판 · ' + APP_BUILD;
+  /* 🏷️ 부서 이름 — 잠금 화면에도 지금 부서 이름으로 보인다 */
+  try { applyDeptName(); } catch (e) { /* 무시 */ }
   /* 🔒 잠금 — 처음 온 기기·사람에게는 잠금 화면을 먼저 보여 주고, 풀린 뒤에 화면을 그린다 */
   if (lockShouldShow()) {
     showLockScreen();
@@ -22565,6 +22819,8 @@ function startApp() {
   renderUndoUI();
   renderWeeklyAlertBanner();
   applyAdminMode(readAdminMode());
+  /* ⚙️ 부서 설정(부서 이름·꺼 둔 메뉴)을 화면에 반영한다 */
+  applyDeptConfig();
   initMeetingNoteEditor();
   /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
@@ -22622,9 +22878,9 @@ var BethelSync = (function () {
   var CHUNK_CHARS = 1200000;      /* 한 번에 보내는 최대 크기(넘으면 나눠 보낸다) */
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
-    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents'];
+    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
-  var STRING_FIELDS = ['lastTeacherName'];
+  var STRING_FIELDS = ['lastTeacherName', 'deptName'];
 
   var clientId = '';
   var seq = 0;
@@ -22721,6 +22977,8 @@ var BethelSync = (function () {
     if (!Array.isArray(remote.students) || !remote.students.length) return null;
     var deleted = mergeDeletedEvents(normalizeDeletedEvents(remote.deletedEvents), readDeletedEventsKey());
     return {
+      deptName: normalizeDeptName(remote.deptName),
+      hiddenTabs: normalizeHiddenTabs(remote.hiddenTabs),
       classes: normalizeClasses(remote.classes),
       students: normalizeStudents(remote.students),
       attendance: isObj(remote.attendance) ? clone(remote.attendance) : {},
@@ -22795,6 +23053,8 @@ var BethelSync = (function () {
     applyingRemote = true;
     try {
       appState = state;
+      /* 다른 사람이 바꾼 부서 이름·꺼 둔 메뉴도 이 화면에 바로 반영한다 */
+      try { if (typeof applyDeptConfig === 'function') applyDeptConfig(); } catch (e) { /* 무시 */ }
       /* 다른 사람의 변경을 받아들일 때는 이 폰의 '실수 되돌리기' 기록을 만들지 않는다 */
       window.__bethelApplyingRemote = true;
       try { saveState(); } finally { window.__bethelApplyingRemote = false; }   /* 이 폰 저장값(오프라인 캐시)도 함께 맞춘다 */
