@@ -9,13 +9,14 @@
     python3 tools/rebuild-site.py --source <파일>      # 다른 원본 파일로 만들기
     python3 tools/rebuild-site.py --from-state        # 저장값을 미니앱에서 새로 읽어 함께 갱신
 
-웹 주소판이 미니앱 원본과 다른 곳은 아래 여섯 가지뿐이고, 모두 이 스크립트가 넣는다.
+웹 주소판이 미니앱 원본과 다른 곳은 아래 일곱 가지뿐이고, 모두 이 스크립트가 넣는다.
   1) noindex 메타 태그 (검색 노출 방지)
   2) <script type="application/json" id="seed-state"> 기본값 블록
   3) SEED_MARK_KEY 상수
   4) 웹 주소 기본값 코드 묶음(tools/web-seed-code.js) — 처음 여는 화면에 흥국 님 저장값을 채운다
   5) 저장값 읽기(loadState)에서 기본값을 쓰고, 비어 있던 폰에만 한 번 합치기 + 전체 초기화는 빈 상태로
   6) Firebase 실시간 공유 코드(tools/firebase-sync.js) — 링크로 들어온 모든 사람이 같은 자료를 함께 쓴다
+  7) 새 판 자동 반영 코드(tools/auto-refresh.js) + 같은 판 표시 version.json — 새로고침 없이 새 판을 불러온다
 """
 import json
 import os
@@ -31,6 +32,9 @@ SEED_JSON = os.path.join(HERE, "seed-state.json")
 CODE_JS = os.path.join(HERE, "web-seed-code.js")
 SYNC_JS = os.path.join(HERE, "firebase-sync.js")
 SYNC_MARKER = "/* ===== Firebase 실시간 공유 ===== */"
+AUTO_JS = os.path.join(HERE, "auto-refresh.js")
+AUTO_MARKER = "/* ===== 새 판 자동 반영 ===== */"
+VERSION_JSON = os.path.join(SITE, "version.json")
 BOOT_TRIGGER = ("if (document.readyState === 'loading') document.addEventListener"
                 "('DOMContentLoaded', boot);")
 DEFAULT_SOURCE = os.path.join(WORKSPACE, "mini-apps", "church-sunday-admin", "index.html")
@@ -164,6 +168,25 @@ def apply_firebase_sync(html):
     return replace_once(html, BOOT_TRIGGER, code + "\n" + BOOT_TRIGGER, "실시간 공유 코드 자리")
 
 
+def apply_auto_refresh(html):
+    """새 판 자동 반영 코드를 넣고, 같은 판 표시(version.json)를 함께 만든다.
+
+    화면을 열 때·다시 볼 때 서버의 version.json 을 확인해, 지금 화면의 APP_BUILD 와 다르면
+    ?v=<판> 을 붙여 새 판을 불러온다(무한 반복 방지·입력 창이 뜬 때는 미룸).
+    """
+    with open(AUTO_JS, encoding="utf-8") as f:
+        code = f.read()
+    if AUTO_MARKER not in html:
+        html = replace_once(html, BOOT_TRIGGER, code + "\n" + BOOT_TRIGGER, "새 판 자동 반영 코드 자리")
+    match = re.search(r"const APP_BUILD = '([^']*)';", html)
+    build = match.group(1) if match else ""
+    with open(VERSION_JSON, "w", encoding="utf-8") as f:
+        json.dump({"build": build}, f, ensure_ascii=False)
+        f.write("\n")
+    print("version.json : %s" % (build or "(판 표시 없음)"))
+    return html
+
+
 def main():
     if "--from-state" in sys.argv:
         refresh_from_mini_app()
@@ -205,6 +228,9 @@ def main():
 
     # 6) Firebase 실시간 공유
     html = apply_firebase_sync(html)
+
+    # 7) 새 판 자동 반영 + version.json
+    html = apply_auto_refresh(html)
 
     with open(HTML, "w", encoding="utf-8") as f:
         f.write(html)
