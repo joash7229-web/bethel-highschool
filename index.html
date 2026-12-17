@@ -4006,7 +4006,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 13:20</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 13:35</p>
       </div>
 
     </div>
@@ -4111,6 +4111,7 @@ body.simple-mode .att-memo{display:none}
         <label class="bulk-all"><input type="checkbox" class="check" id="bulk-sms-all" checked onchange="toggleBulkSmsAll(this.checked)" /> 전체 선택</label>
         <span class="bulk-count" id="bulk-sms-count">전화번호 있는 0명</span>
       </div>
+      <p class="hint" id="bulk-sms-notice" style="display:none;margin:0"></p>
       <div class="bulk-list" id="bulk-sms-list"></div>
       <div class="field" style="margin-top:11px">
         <label class="label" for="bulk-sms-text">문자 내용</label>
@@ -16344,7 +16345,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 13:20';
+const APP_BUILD = '2026-12-17 13:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -22617,6 +22618,15 @@ function renderBulkSms() {
   if (merged > 0) parts.push('같은 번호 ' + merged + '명 합침');
   const countEl = document.getElementById('bulk-sms-count');
   if (countEl) countEl.textContent = parts.join(' · ');
+  /* 학부모를 골랐는데 보호자 번호가 하나도 없을 때 — 어디서 넣는지 한 줄로 알려 준다 */
+  const noticeEl = document.getElementById('bulk-sms-notice');
+  if (noticeEl) {
+    const noParentNumber = want.parent && !nums.length && missOf('parent') > 0;
+    noticeEl.style.display = noParentNumber ? '' : 'none';
+    noticeEl.textContent = noParentNumber
+      ? '👨‍👩‍👧 보호자 연락처가 아직 없습니다. [👤 개인신상] → [✏️ 신상 빠른 입력]에서 보호자 연락처를 넣으면 여기에 나옵니다.'
+      : '';
+  }
   const allEl = document.getElementById('bulk-sms-all');
   if (allEl) {
     allEl.checked = pool.length > 0 && pool.every(function (p) { return !splitPhoneText(p.phone).digits || bulkSmsPicked[p.key]; });
