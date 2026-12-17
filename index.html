@@ -21,6 +21,9 @@
 <style>
 /* ===== 벧엘교회 고등부 — 주일 출석·심방 수첩 (자체 완결형 스타일) ===== */
 :root{
+  /* 화면 맨 아래·가운데에 떠 있는 폰/브라우저의 버튼(⌃)이 앱 단추를 가리지 않도록 화면 끝에 두는 여유.
+     (2026-12-17 흥국 님 "눌려서 입력이 안되서" — [＋ 입출금 입력]이 가려지던 문제) */
+  --bottom-clear:88px;
   --bg:#f4f1e9;
   --surface:#fffdf9;
   --surface-2:#f8f5ee;
@@ -101,7 +104,7 @@ body{
   font-size:15px;
   line-height:1.5;
   -webkit-tap-highlight-color:transparent;
-  padding-bottom:calc(1.5rem + env(safe-area-inset-bottom));
+  padding-bottom:calc(1.5rem + var(--bottom-clear) + env(safe-area-inset-bottom));
 }
 h1,h2,h3,h4,p{margin:0}
 button{font-family:inherit}
@@ -1707,6 +1710,8 @@ body.large-font .care-chip{font-size:12.5px}
 .settle-head h3{font-size:13.5px;font-weight:800;color:var(--strong);margin:0;min-width:0}
 .settle-head-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;min-width:0}
 .settle-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;min-width:0}
+/* 좁은 화면에서 고른 값이 드롭다운 화살표에 겹치지 않도록 오른쪽에 화살표 자리를 비워 둔다 */
+.settle-filters .select{padding-right:26px;text-overflow:ellipsis}
 .settle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px;min-width:0}
 .settle-cell{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
 .settle-cell span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2116,6 +2121,10 @@ body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 .bp-open-btn{min-height:46px;font-size:14px;font-weight:800;justify-content:center;width:100%}
 .bp-entry-sum{margin:0;font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.5;word-break:keep-all}
 #budget-plan-modal .modal-box{max-width:560px}
+/* 창 안의 연도 고르기 — 제목·설명 아래에 작게 한 줄 */
+.bp-year-row{display:flex;align-items:center;gap:8px;margin-top:7px;max-width:210px}
+.bp-year-row .label{margin:0;white-space:nowrap}
+.bp-year-row .select{min-height:34px;font-size:13px;font-weight:800;padding-right:26px}
 /* 상단 큰 숫자 — 총예산 / 배정 합계 / 남은 금액 딱 세 칸 */
 .bp-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
 .bp-tot{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 4px;min-width:0;text-align:center}
@@ -3620,6 +3629,9 @@ body.simple-mode .att-memo{display:none}
           <p class="panel-sub">예산 청구(재정부에서 받은 돈)는 총예산에서 차감하고, 지출은 통장 잔액에서 빠집니다. 기타 수입(찬조·이월)은 총예산과 상관없이 잔액에만 더해집니다. 💰 헌금 탭(이름 명단)과는 따로 관리됩니다.</p>
         </div>
         <div class="ledger-head">
+          <!-- 화면 아래 카드까지 내리지 않아도 바로 입력칸이 열리는 단추 (2026-12-17 — 화면 맨 아래에 뜬 떠 있는 버튼이
+               아래쪽 [＋ 입출금 입력]을 가려 누를 수 없던 문제) -->
+          <button type="button" class="btn btn-primary btn-sm" id="ledger-head-open" onclick="openLedgerFormFromHead()" title="화면 맨 아래까지 내리지 않아도 입출금 입력칸이 열립니다">＋ 입출금 입력</button>
           <button type="button" class="btn btn-kakao btn-sm" id="ledger-share-btn" onclick="shareLedgerMonth()">📤 월간 재정 보고 카톡 복사</button>
           <button type="button" class="btn btn-outline btn-sm" id="ledger-csv-btn" onclick="exportLedgerCSV()">📥 회계 장부 CSV(엑셀)</button>
         </div>
@@ -3990,7 +4002,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 11:50</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 12:45</p>
       </div>
 
     </div>
@@ -5416,6 +5428,11 @@ body.simple-mode .att-memo{display:none}
       <div>
         <h3 id="budget-plan-title">📋 2027년 예산 맞추기</h3>
         <p>행사명과 예상 금액만 적으면 총예산에 맞춰 얼마가 남았는지 바로 보입니다.</p>
+        <!-- 2026-12-17 흥국 님 "모든 곳에서 연도 자유롭게" — 창 안에서 바로 그 해를 바꿔 본다 -->
+        <div class="bp-year-row">
+          <label class="label" for="bp-year">연도</label>
+          <select id="bp-year" class="select select-slim" aria-label="예산 배분 연도" onchange="onBudgetPlanYearChange(this.value)"></select>
+        </div>
       </div>
       <button type="button" class="modal-close" onclick="closeBudgetPlanModal()" aria-label="닫기">✕</button>
     </div>
@@ -16317,7 +16334,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 11:50';
+const APP_BUILD = '2026-12-17 12:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -18642,18 +18659,23 @@ let settleMonth = 'ALL';      /* ALL | '1' ~ '12' */
 let settleType = 'ALL';
 
 function settlementYears() {
-  const years = {};
+  /* 기록이 아직 없어도 작년·올해·내년·내후년(2025~2028)은 늘 고를 수 있게 한다 — 회계·출석 통계와 같은 기준
+     (2026-12-17 흥국 님 — "결산표 연도에 2027년이 없다") */
+  const years = yearChoiceBase();
   offeringsAll().forEach(function (o) {
     const y = String(o.date || '').slice(0, 4);
     if (/^\d{4}$/.test(y)) years[y] = true;
   });
-  years[String(new Date().getFullYear())] = true;
   return Object.keys(years).sort().reverse();
 }
 
 function populateSettlementSelects() {
   const years = settlementYears();
-  if (!settleYear || years.indexOf(settleYear) === -1) settleYear = years[0] || String(new Date().getFullYear());
+  if (!settleYear || years.indexOf(String(settleYear)) === -1) {
+    /* 기본값은 올해 — 올해 기록이 목록에 없으면 가장 최근 해 */
+    const nowY = String(new Date().getFullYear());
+    settleYear = years.indexOf(nowY) !== -1 ? nowY : (years[0] || nowY);
+  }
   const ySel = document.getElementById('settle-year');
   if (ySel) {
     ySel.innerHTML = years.map(function (y) { return '<option value="' + y + '">' + y + '년</option>'; }).join('');
@@ -18661,8 +18683,9 @@ function populateSettlementSelects() {
   }
   const mSel = document.getElementById('settle-month');
   if (mSel) {
-    let html = '<option value="ALL">' + settleYear + '년 전체</option>';
-    for (let m = 1; m <= 12; m++) html += '<option value="' + m + '">' + settleYear + '년 ' + m + '월</option>';
+    /* 연도는 바로 위 [연도] 칸에 있으므로 기간 칸은 짧게 적어 화살표에 가리지 않게 한다 */
+    let html = '<option value="ALL">1~12월</option>';
+    for (let m = 1; m <= 12; m++) html += '<option value="' + m + '">' + m + '월</option>';
     mSel.innerHTML = html;
     mSel.value = settleMonth;
   }
@@ -19008,11 +19031,13 @@ function ledgerSorted(list) {
 function defaultViewYear() {
   return String(Math.max(2027, new Date().getFullYear()));
 }
-/* 연도 고르기 기본값 — 기록이 아직 없어도 작년·올해·내년·내후년은 늘 고를 수 있게 한다.
-   (해가 바뀌기 전에 다음 해 총예산을 미리 잡아 둘 수 있어야 하므로 nowY + 1, nowY + 2 를 넣는다) */
+/* 연도 고르기 기본값 — 2025~2030년은 기록이 없어도 늘 고를 수 있게 한다.
+   (2026-12-17 흥국 님 : "모든 곳에서 연도 자유롭게 선택하기" — 회계·헌금 결산·총무 보고서·출석 통계·예산 배분·1년 행사 계획이 모두 이 목록을 함께 쓴다)
+   해가 바뀌어 2030년이 지나면 그때는 올해 기준 작년·올해·내년·내후년도 함께 넣는다. */
 function yearChoiceBase() {
   const nowY = new Date().getFullYear();
   const years = {};
+  for (let y = 2025; y <= 2030; y++) years[String(y)] = 1;
   [nowY - 1, nowY, nowY + 1, nowY + 2].forEach(function (y) { years[String(y)] = 1; });
   years[defaultViewYear()] = 1;
   return years;
@@ -19745,6 +19770,12 @@ function renderBudgetPlan() {
   const y = ledgerSelectedYear();
   const sum = budgetPlanSummary(y);
   budgetPlanPaintEntry(sum);
+  /* 창 안의 연도 칸도 다른 화면과 같은 목록(2025~2030년 + 자료가 있는 해)을 쓴다 */
+  const ySel = document.getElementById('bp-year');
+  if (ySel) {
+    ySel.innerHTML = ledgerYearOptions().map(function (v) { return '<option value="' + v + '">' + v + '년</option>'; }).join('');
+    ySel.value = y;
+  }
   const box = document.getElementById('budget-plan-body');
   if (!box) return;
   const head = '<div class="bp-totals">' +
@@ -19792,6 +19823,13 @@ function openBudgetPlanModal() {
   if (cat) { try { cat.focus({ preventScroll: true }); } catch (e) { try { cat.focus(); } catch (e2) {} } }
 }
 function closeBudgetPlanModal() { closeModal('budget-plan-modal'); }
+/* 예산 배분 창에서 고른 연도 — 회계 탭 연도·요약도 함께 그 해로 맞춘다 */
+function onBudgetPlanYearChange(value) {
+  onLedgerYearChange(value);
+  renderBudgetPlan();
+  const sel = document.getElementById('bp-year');
+  if (sel) sel.value = ledgerSelectedYear();
+}
 /* 예산 배분 창의 총예산 칸 — 금액을 누르면 바로 고치고, 바꾸면 그 해 총예산으로 저장·공유된다 */
 function bpBudgetText(amount) {
   const n = Math.max(0, Math.round(Number(amount) || 0));
@@ -22031,8 +22069,24 @@ function setLedgerFormOpen(on) {
   ledgerFormOpen = !!on;
   const card = document.getElementById('ledger-form-card');
   const btn = document.getElementById('ledger-form-open');
+  const headBtn = document.getElementById('ledger-head-open');
   if (card) card.classList.toggle('ledger-collapsed', !ledgerFormOpen);
   if (btn) btn.classList.toggle('hidden', ledgerFormOpen);
+  /* 제목줄의 바로가기는 입력칸이 열려 있는 동안에는 숨긴다(같은 단추가 두 개로 보이지 않게) */
+  if (headBtn) headBtn.classList.toggle('hidden', ledgerFormOpen);
+}
+/* 회계 탭 제목줄의 [＋ 입출금 입력] — 화면 맨 아래 카드까지 내리지 않아도 입력칸을 연다 */
+function openLedgerFormFromHead() {
+  setLedgerFormOpen(true);
+  const card = document.getElementById('ledger-form-card');
+  if (card && card.scrollIntoView) {
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { try { card.scrollIntoView(); } catch (e2) { /* 무시 */ } }
+  }
+  const first = document.getElementById('ledger-title');
+  if (first) {
+    setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }, 420);
+  }
 }
 function openLedgerForm() {
   setLedgerFormOpen(true);
@@ -22671,13 +22725,12 @@ let yearPlanYear = '';
 let yearPlanSeq = 0;
 
 function yearPlanYears() {
-  const years = {};
+  /* 1년 행사 계획도 다른 화면과 같은 연도 목록(2025~2030년 + 행사가 있는 해)을 쓴다 */
+  const years = yearChoiceBase();
   (appState.events || []).forEach(function (e) {
     const y = String(e.date || '').slice(0, 4);
     if (/^\d{4}$/.test(y)) years[y] = 1;
   });
-  const now = new Date().getFullYear();
-  [now, now + 1, now + 2].forEach(function (y) { years[String(y)] = 1; });
   return Object.keys(years).sort();
 }
 
