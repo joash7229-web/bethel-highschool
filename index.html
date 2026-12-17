@@ -186,7 +186,7 @@ button{font-family:inherit}
 .textarea{resize:vertical;min-height:86px;line-height:1.55}
 .input-sm{min-height:34px;padding:5px 9px;font-size:12px;border-radius:8px}
 .select-slim{min-height:32px;padding:4px 8px;font-size:12px;border-radius:8px;max-width:230px}
-.date-input{font-weight:800;font-size:14px;min-height:38px;width:auto;max-width:165px}
+.date-input{font-weight:800;font-size:14px;min-height:38px;width:auto;min-width:140px;max-width:165px}
 .check{width:17px;height:17px;accent-color:var(--brass-2)}
 .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:620px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2174,9 +2174,16 @@ html{scroll-padding-top:136px}
 .mast-row{padding:7px 12px}
 .masthead .brand-txt p{font-size:11px;opacity:.72}
 .mast-actions .btn{min-height:34px}
-#btn-simple-mode{font-weight:800}
-body.admin-mode #btn-simple-mode{background:rgba(185,138,53,.92);border-color:rgba(217,187,132,.7);color:#fff}
-body.simple-mode #btn-simple-mode{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
+/* 🎛️ 2칸 모드 스위치 — 교사모드 | 관리자모드 (지금 모드가 채워진 색으로 바로 보인다) */
+.mode-switch{display:inline-flex;align-items:stretch;flex:0 0 auto;border:1px solid rgba(255,255,255,.3);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08)}
+.mode-btn{border:0;background:transparent;color:rgba(255,255,255,.76);font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.15;letter-spacing:-.2px;padding:6px 10px;min-height:32px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.mode-btn + .mode-btn{border-left:1px solid rgba(255,255,255,.24)}
+.mode-btn:active{opacity:.85}
+body.simple-mode #btn-mode-teacher{background:#fff;color:#1b2742}
+body.admin-mode #btn-mode-admin{background:rgba(185,138,53,.95);color:#fff}
+@media (max-width:430px){
+  .mode-btn{font-size:11.5px;padding:6px 7px;min-height:34px}
+}
 
 /* 탭 — 핵심 5개는 또렷하게, 관리 탭은 한 단계 낮게 */
 .tab.tab-admin{font-size:12.5px;color:rgba(255,255,255,.62)}
@@ -2292,7 +2299,12 @@ body.simple-mode .quick-suns{display:none!important}
 body.simple-mode .att-top{gap:8px}
 body.simple-mode #section-attendance .panel{padding:10px 11px}
 body.simple-mode .date-row{gap:5px;flex-wrap:nowrap}
-body.simple-mode .date-input{min-width:0;flex:1 1 auto}
+/* 기본 화면에서는 '주일 전용' 배지를 내려 날짜 칸에 자리를 주고, 날짜 전체(2026. 12. 13)가 잘리지 않게 최소 너비를 준다 */
+body.simple-mode .date-row .b-a{display:none}
+body.simple-mode .date-input{min-width:140px;flex:1 1 auto;padding-left:8px;padding-right:6px;font-size:15px}
+@media (max-width:340px){
+  body.simple-mode .date-row .b-sun{display:none}
+}
 body.simple-mode #att-mybar{padding:8px 10px;border-radius:12px;gap:8px}
 body.simple-mode #att-mybar .mybar-sub{display:none}
 body.simple-mode #mybar-sub{display:none}
@@ -2449,7 +2461,10 @@ body.simple-mode .att-memo{display:none}
       </div>
     </div>
     <div class="mast-actions">
-      <button class="btn btn-sm btn-brass" id="btn-simple-mode" onclick="toggleSimpleMode()" aria-pressed="false" title="꼭 필요한 네 가지만 남긴 간편 화면으로 보기"><span class="lbl"><span class="ic">📱</span> 간편 모드</span></button>
+      <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
+        <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·행사·주보">교사모드</button>
+        <button type="button" class="mode-btn" id="btn-mode-admin" onclick="setAdminMode(true)" aria-pressed="false" title="관리자모드 — 헌금·회계·교사 관리·일괄 처리 도구">관리자모드</button>
+      </div>
       <button class="btn btn-sm btn-ghost btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
       <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
@@ -11934,6 +11949,23 @@ function teacherRolesLabel(t) {
   return teacherRolesOf(t).join(TEACHER_ROLE_SEP);
 }
 
+/* 교사 호칭 — '김흥국 부장님' · '장효린 선생님' · '이병문 목사님' · '김흥국 장로' 처럼
+   이름 끝에 호칭이 이미 붙어 있으면 '선생님'을 또 붙이지 않는다. */
+function teacherHonorName(name) {
+  const n = String(name == null ? '' : name).trim();
+  if (!n) return '선생님';
+  if (/(님|장로|목사|전도사|집사|권사|선생)$/.test(n)) return n;
+  return n + ' 선생님';
+}
+
+/* 받침에 따라 조사를 고른다 — '부장님은' · '장로는' */
+function koreanParticle(word, withBatchim, withoutBatchim) {
+  const s = String(word == null ? '' : word).trim();
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) ? withBatchim : withoutBatchim;
+  return withBatchim;
+}
+
 function teacherPrimaryRole(t) {
   const roles = teacherRolesOf(t);
   return roles.length ? roles[0] : TEACHER_DEFAULT_ROLE;
@@ -12647,12 +12679,13 @@ function saveTeacherForm(e) {
       if (pendingTeacherPhoto) t.photo = pendingTeacherPhoto;
       else delete t.photo;
     }
-    showToast(payload.name + ' 선생님 정보를 저장했습니다.');
+    showToast(teacherHonorName(payload.name) + ' 정보를 저장했습니다.');
   } else {
     const created = Object.assign({ id: 'tch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6) }, payload);
     if (pendingTeacherPhoto) created.photo = pendingTeacherPhoto;
     appState.teachers.push(created);
-    showToast(payload.name + ' 선생님을 명부에 등록했습니다.');
+    const honor65 = teacherHonorName(payload.name);
+    showToast(honor65 + koreanParticle(honor65, '을', '를') + ' 명부에 등록했습니다.');
   }
   pendingTeacherPhoto = null;
 
@@ -12676,7 +12709,7 @@ function deleteTeacherRecord(teacherId) {
   if (!t) return;
   const recCount = countTeacherAttendanceRecords(teacherId);
   openConfirmModal('교사 삭제',
-    (t.name || '이름 미등록') + ' 선생님을 명부에서 지울까요?' +
+    teacherHonorName(t.name || '이름 미등록') + koreanParticle(teacherHonorName(t.name || '이름 미등록'), '을', '를') + ' 명부에서 지울까요?' +
     (recCount > 0 ? ' 저장된 주일 출석 기록 ' + recCount + '건도 함께 지워집니다.' : ''),
     function () {
       appState.teachers = appState.teachers.filter(function (x) { return x.id !== teacherId; });
@@ -12689,7 +12722,8 @@ function deleteTeacherRecord(teacherId) {
       closeTeacherModal();
       renderTeachersView();
       refreshMyClassUI();
-      showToast((t.name || '선생님') + ' 선생님을 명부에서 지웠습니다.');
+      const honor86 = teacherHonorName(t.name);
+      showToast(honor86 + koreanParticle(honor86, '을', '를') + ' 명부에서 지웠습니다.');
     });
 }
 
@@ -13191,7 +13225,7 @@ function applyPhotoZoomPhoto(dataUrl) {
       t.photo = dataUrl;
       saveState();
       refreshTeacherPhotoSurfaces(t);
-      showToast(t.name + ' 선생님 사진을 바꿨습니다.');
+      showToast(teacherHonorName(t.name) + ' 사진을 바꿨습니다.');
     } else {
       pendingTeacherPhoto = dataUrl;
       refreshTeacherPhotoField();
@@ -13227,7 +13261,7 @@ function deletePhotoFromZoom() {
       delete t.photo;
       saveState();
       refreshTeacherPhotoSurfaces(t);
-      showToast(t.name + ' 선생님 사진을 지웠습니다.');
+      showToast(teacherHonorName(t.name) + ' 사진을 지웠습니다.');
     } else {
       pendingTeacherPhoto = '';
       refreshTeacherPhotoField();
@@ -14041,7 +14075,7 @@ function renderTeacherDetailBody(t) {
   const cardEl = document.getElementById('tch-detail-card');
   if (cardEl) {
     cardEl.innerHTML =
-      '<div class="mh-head"><h4>👤 선생님 정보</h4><span class="mh-sub">' + escapeHtml(t.name) + ' 선생님</span></div>' +
+      '<div class="mh-head"><h4>👤 선생님 정보</h4><span class="mh-sub">' + escapeHtml(teacherHonorName(t.name)) + '</span></div>' +
       '<div class="tch-detail-grid">' +
         '<div><span>역할</span><div>' + (rolesHtml || '<span class="contact-missing">역할 미등록</span>') + '</div></div>' +
         '<div class="tch-cls-pick"><span>담당 반</span><div>' +
@@ -14130,7 +14164,7 @@ function deleteTeacherVisitationRecord(visId) {
   const target = (appState.teacherVisitations || []).find(function (v) { return v.id === visId; });
   if (!target) return;
   const t = getTeacherById(target.teacherId);
-  openConfirmModal('교사 심방 기록 삭제', (t ? t.name + ' 선생님의 ' : '') + (target.date || '') + ' 교사 심방 기록을 지울까요? 되돌릴 수 없습니다.', function () {
+  openConfirmModal('교사 심방 기록 삭제', (t ? teacherHonorName(t.name) + '의 ' : '') + (target.date || '') + ' 교사 심방 기록을 지울까요? 되돌릴 수 없습니다.', function () {
     appState.teacherVisitations = (appState.teacherVisitations || []).filter(function (v) { return v.id !== visId; });
     saveState();
     if (t && currentTeacherDetailId === t.id) renderTeacherDetailBody(t);
@@ -14145,7 +14179,7 @@ function openTeacherDetailModal(teacherId) {
   currentTeacherDetailId = teacherId;
   const roles = teacherRolesLabel(t) || '교사';
   const titleEl = document.getElementById('tch-detail-title');
-  if (titleEl) titleEl.textContent = t.name + ' 선생님';
+  if (titleEl) titleEl.textContent = teacherHonorName(t.name);
   const badgeEl = document.getElementById('tch-detail-badge');
   if (badgeEl) badgeEl.textContent = roles + ' · ' + teacherClassLabel(t);
   paintStudentAvatar(document.getElementById('tch-detail-avatar'), t.name, teacherPhotoOf(t), 'lg', teacherPhotoZoomInfo(t));
@@ -14550,12 +14584,12 @@ function renderMyBar() {
     if (badgeEl) { badgeEl.className = 'badge b-count'; badgeEl.textContent = '한 번만 고르면 기억'; }
     if (subEl) subEl.textContent = '내 이름을 고르면 담당 반 학생만 열립니다.';
   } else if (!cls) {
-    if (titleEl) titleEl.textContent = t.name + ' 선생님';
+    if (titleEl) titleEl.textContent = teacherHonorName(t.name);
     if (badgeEl) { badgeEl.className = 'badge b-warn'; badgeEl.textContent = '반 미지정'; }
     if (subEl) subEl.textContent = '담당 반이 없습니다. [교사 관리]에서 먼저 정해 주세요.';
   } else {
     const label = classDisplayLabel(cls.grade, classShortLabel(cls));
-    if (titleEl) titleEl.textContent = t.name + ' 선생님';
+    if (titleEl) titleEl.textContent = teacherHonorName(t.name);
     if (badgeEl) { badgeEl.className = 'badge b-teacher'; badgeEl.textContent = label + ' 담당'; }
     if (subEl) {
       subEl.textContent = active
@@ -14588,7 +14622,7 @@ function openMyClass() {
   if (!t) { showToast('먼저 내 이름을 골라 주세요.', 'warning'); return; }
   const cls = myTeacherClassOf(t);
   if (!cls) {
-    showToast(t.name + ' 선생님은 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
+    showToast(teacherHonorName(t.name) + koreanParticle(teacherHonorName(t.name), '은', '는') + ' 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
     return;
   }
   applyClassFilter(cls);
@@ -14617,7 +14651,7 @@ function onMyTeacherPicked(value) {
   const cls = myTeacherClassOf(t);
   if (!cls) {
     renderMyBar();
-    showToast(t.name + ' 선생님은 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
+    showToast(teacherHonorName(t.name) + koreanParticle(teacherHonorName(t.name), '은', '는') + ' 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
     return;
   }
   openMyClass();
@@ -16060,7 +16094,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 08:32';
+const APP_BUILD = '2026-12-17 09:02';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -17311,7 +17345,7 @@ function attemptTeacherUnlock() {
     return false;
   }
   writeLockPass('teacher', t.id);
-  showLockScreenDone(t.name + ' 선생님으로 확인했습니다.');
+  showLockScreenDone(teacherHonorName(t.name) + koreanParticle(teacherHonorName(t.name), '으로', '로') + ' 확인했습니다.');
   return true;
 }
 function attemptPinUnlock() {
@@ -17381,10 +17415,10 @@ function renderSecurityPanel() {
     const p = readLockPass();
     if (p) {
       const t = p.teacherId ? getTeacherById(p.teacherId) : null;
-      dh.innerHTML = '이 기기는 <b>' + (t ? escapeHtml(t.name) + ' 선생님' : '공통 비밀번호') + '</b> 으로 열리도록 기억되어 있습니다.';
+      dh.innerHTML = '이 기기는 <b>' + (t ? escapeHtml(teacherHonorName(t.name)) : '공통 비밀번호') + '</b> 으로 열리도록 기억되어 있습니다.';
     } else if (readMyTeacherId()) {
       const t = getTeacherById(readMyTeacherId());
-      dh.innerHTML = '이 기기는 <b>' + escapeHtml(t ? t.name + ' 선생님' : '등록된 교사') + '</b> 의 내 반 기억으로 바로 열립니다.';
+      dh.innerHTML = '이 기기는 <b>' + escapeHtml(t ? teacherHonorName(t.name) : '등록된 교사') + '</b> 의 내 반 기억으로 바로 열립니다.';
     } else {
       dh.textContent = '이 기기는 아직 기억되어 있지 않습니다. 다음에 열 때 잠금 화면이 뜹니다.';
     }
@@ -17564,7 +17598,7 @@ function birthdayGreetingText(p) {
   const name = String(p.name || '').trim();
   if (p.kind === 'teacher') {
     return [
-      name + ' 선생님, 생일 축하드립니다! 🎂',
+      teacherHonorName(name) + ', 생일 축하드립니다! 🎂',
       '벧엘교회 고등부 학생들과 함께 진심으로 축하드려요.',
       '늘 건강하시고, 하나님의 사랑과 은혜가 가득한 한 해가 되시길 기도합니다. 💛'
     ].join('\n');
@@ -21334,14 +21368,18 @@ function applyAdminMode(on) {
     document.body.classList.toggle('admin-mode', admin);
     document.body.classList.toggle('simple-mode', !admin);
   }
-  const btn = document.getElementById('btn-simple-mode');
-  if (btn) {
-    btn.textContent = admin ? '✓ 관리모드' : '🛠️ 관리모드';
-    btn.setAttribute('aria-pressed', admin ? 'true' : 'false');
-    btn.classList.toggle('on', admin);
-    btn.title = admin ? '관리모드를 끄면 일반 교사용 화면(주일 출석·심방·신상·행사·주보)으로 돌아갑니다'
-      : '총무·부장용 관리모드 — 헌금·회계·교사 관리·일괄 처리 도구가 열립니다';
+  const tBtn = document.getElementById('btn-mode-teacher');
+  const aBtn = document.getElementById('btn-mode-admin');
+  if (tBtn) {
+    tBtn.classList.toggle('on', !admin);
+    tBtn.setAttribute('aria-pressed', admin ? 'false' : 'true');
   }
+  if (aBtn) {
+    aBtn.classList.toggle('on', admin);
+    aBtn.setAttribute('aria-pressed', admin ? 'true' : 'false');
+  }
+  const sw = document.getElementById('mode-switch');
+  if (sw) sw.title = admin ? '지금 관리자모드입니다' : '지금 교사모드입니다';
   applySimpleTabLabels(!admin);
   const hint = document.getElementById('simple-hint');
   if (hint) hint.classList.add('hidden');
@@ -21364,8 +21402,8 @@ function setAdminMode(on) {
   } catch (e) { /* 무시 */ }
   applyAdminMode(on);
   showToast(on
-    ? '🛠️ 관리모드를 켰습니다. 헌금·회계·교사 관리와 일괄 처리 도구가 모두 열립니다.'
-    : '관리모드를 껐습니다. 주일 출석 · 심방 · 개인신상 · 행사 · 주보만 보입니다.');
+    ? '🛠️ 관리자모드로 바꿨습니다. 헌금·회계·교사 관리와 일괄 처리 도구가 모두 열립니다.'
+    : '👩‍🏫 교사모드로 바꿨습니다. 주일 출석 · 심방 · 개인신상 · 행사 · 주보만 보입니다.');
 }
 function setSimpleMode(on) { setAdminMode(!on); }
 function toggleSimpleMode() { setAdminMode(!adminModeOn()); }
@@ -21480,7 +21518,7 @@ function renderQuickVisTeacherContact(t) {
   const box = document.getElementById('qv-contact');
   if (!box) return;
   const digits = teacherPhoneDigits(t);
-  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(t.name) + '</b><span class="vqc-num">선생님</span>' +
+  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(teacherHonorName(t.name)) + '</b>' +
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
