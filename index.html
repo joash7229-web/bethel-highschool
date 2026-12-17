@@ -138,6 +138,10 @@ button{font-family:inherit}
 .tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:11px 11px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--head-muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}
 .tab:active{opacity:.75}
 .tab.tab-active{color:var(--head-fg);border-bottom-color:var(--brass-2);font-weight:800}
+/* 💬 단체문자 바로가기 탭 —화면을 바꾸는 탭이 아니라 문자 창을 바로 열린다(관리자모드) */
+.tabs-inner .tab-sms{color:#ffe6a8;background:rgba(185,138,53,.3);border-radius:9px 9px 0 0}
+.tabs-inner .tab-sms:active{opacity:.8}
+body.simple-mode .tab-sms{display:none!important}
 .tab .ico{font-size:14px;line-height:1}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 5px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(255,255,255,.16);color:var(--head-fg)}
 
@@ -2266,8 +2270,6 @@ body.admin-mode .admin-only.hidden{display:none}
 .dept-tab-item .check{width:19px;height:19px;flex:0 0 auto}
 .dept-tab-item .dt-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dept-tab-item .dt-req{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--brass);white-space:nowrap}
-.dept-menu-acts{display:flex;gap:6px;flex-wrap:wrap}
-.dept-menu-acts .btn{flex:1 1 90px}
 
 /* 🧰 일괄 처리 창 */
 .hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -2545,6 +2547,7 @@ body.simple-mode .att-memo{display:none}
       <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 당번표</button>
       <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📄</span> 총무 보고서</button>
       <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
+      <button type="button" id="nav-tab-sms" data-simple="0" onclick="openBulkSmsModal()" class="tab tab-admin tab-sms admin-only" title="교사·학생에게 같은 안내를 문자로 한 번에 보냅니다 (화면을 바꾸지 않고 문자 창만 열립니다)"><span class="ic">💬</span> 단체문자</button>
     </div>
   </nav>
 </header>
@@ -2558,6 +2561,7 @@ body.simple-mode .att-memo{display:none}
     <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
+    <button class="btn btn-sm btn-kakao btn-quiet-hide" id="btn-mast-sms" onclick="openBulkSmsModal()" title="교사·학생에게 같은 안내를 문자로 한 번에 보냅니다 (관리자모드 · 교사 관리·개인신상 탭에서도 열 수 있습니다)"><span class="lbl"><span class="ic">💬</span> 단체문자</span></button>
     <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
   </div>
   <div class="qsearch-wrap" id="qsearch-wrap">
@@ -2821,6 +2825,7 @@ body.simple-mode .att-memo{display:none}
             <button id="btn-view-grid" class="active" onclick="setStudentViewMode('grid')">카드</button>
             <button id="btn-view-list" onclick="setStudentViewMode('list')">목록</button>
           </div>
+          <button class="btn btn-kakao btn-sm" id="stu-sms-btn" onclick="openBulkSmsModal('students')" title="학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [🎓 학생 전체]로 열립니다)">💬 단체문자</button>
           <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
           <button class="btn btn-brass btn-sm" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
           <button class="btn btn-primary btn-sm" onclick="openNewStudentModal()">+ 학생 등록</button>
@@ -2938,6 +2943,7 @@ body.simple-mode .att-memo{display:none}
           <p class="panel-sub">선생님을 등록해 두면 주일마다 교사 출석을 체크하고 엑셀로 받을 수 있습니다. 반 이름을 바꾸면 여기에도 그대로 따라옵니다.</p>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-kakao btn-sm" id="tch-sms-btn" onclick="openBulkSmsModal('teachers')" title="교사들에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [👩‍🏫 교사 전체]로 열립니다)">💬 단체문자</button>
           <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
           <button id="btn-add-teacher" class="btn btn-sm btn-primary" onclick="openNewTeacherModal()">+ 교사 등록</button>
@@ -3984,7 +3990,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 11:20</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-17 11:50</p>
       </div>
 
     </div>
@@ -4050,12 +4056,12 @@ body.simple-mode .att-memo{display:none}
           <span>체크를 풀면 위쪽 탭 줄에서 사라집니다. <b>주일 출석</b>은 꼭 필요한 화면이라 끌 수 없습니다. 나중에 이 창에서 언제든 다시 켤 수 있어요.</span>
         </div>
         <div class="dept-tab-grid" id="dept-tab-grid"></div>
-        <div class="dept-menu-acts">
-          <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(true)">모두 켜기</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(false)">모두 끄기</button>
-          <button type="button" class="btn btn-green btn-sm" onclick="closeDeptSettings()">확인</button>
-        </div>
       </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(true)">모두 켜기</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(false)">모두 끄기</button>
+      <button type="button" class="btn btn-green btn-sm" onclick="closeDeptSettings()">확인</button>
     </div>
   </div>
 </div>
@@ -16311,7 +16317,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-17 11:20';
+const APP_BUILD = '2026-12-17 11:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -22335,8 +22341,9 @@ let bulkSmsScope = 'teachers';
 let bulkSmsClassPick = 'all';
 let bulkSmsPicked = {};
 
-function openBulkSmsModal() {
-  bulkSmsScope = 'teachers';
+function openBulkSmsModal(scope) {
+  /* 어느 탭에서 열었는지에 따라 받는 사람을 먼저 골라 둔다 (교사 관리 → 교사, 개인신상 → 학생) */
+  bulkSmsScope = (scope === 'students' || scope === 'class') ? scope : 'teachers';
   bulkSmsClassPick = 'all';
   bulkSmsPicked = {};
   const textEl = document.getElementById('bulk-sms-text');
