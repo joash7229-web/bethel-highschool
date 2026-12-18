@@ -1746,14 +1746,45 @@ body.simple-mode .week-events-strip.hidden{display:none}
 .week-events-strip .we-list{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .week-events-strip .we-go{flex:0 0 auto;margin-left:auto;opacity:.8}
 body.large-font .week-events-strip{font-size:13.5px;padding:7px 12px}
-/* 📢 공지사항 한 줄 알림 — 떠 있는 공지가 있으면 이번 주 행사 위에 얇게 보인다(닫아도 눌러서 다시 본다) */
-.notice-strip{display:flex;align-items:center;gap:6px;width:100%;border:1px solid rgba(177,58,48,.34);background:var(--t-red);color:var(--red);border-radius:999px;padding:6px 11px;margin:0 0 8px;font-family:inherit;font-size:12px;font-weight:800;line-height:1.3;text-align:left;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+/* 📢 공지사항 상단 배너 — 무관심한 사람도 첫눈에 보이도록 광고 배너처럼(닫아도 눌러서 다시 본다) */
+.notice-strip{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:58px;padding:8px 8px 8px 9px;margin:0 0 2px;border:0;border-radius:15px;background:linear-gradient(135deg,#a01016 0%,#c22e12 52%,#c94a08 100%);color:#fff;font-family:inherit;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 6px 18px -6px rgba(160,16,22,.72),0 1px 0 rgba(255,255,255,.28) inset;-webkit-tap-highlight-color:transparent;animation:ns-glow 2.8s ease-in-out infinite}
 .notice-strip.hidden{display:none}
-.notice-strip:active{transform:scale(.995)}
-.notice-strip .ns-label{flex:0 0 auto}
-.notice-strip .ns-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.notice-strip .ns-go{flex:0 0 auto;margin-left:auto;opacity:.85}
-body.large-font .notice-strip{font-size:13.5px;padding:7px 12px}
+.notice-strip:active{transform:scale(.992)}
+.notice-strip::after{content:"";position:absolute;top:-12%;left:-45%;width:36%;height:124%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);pointer-events:none;animation:ns-shine 3.8s ease-in-out infinite}
+.notice-strip .ns-badge{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;background:#ffe45c;color:#8e1111;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:900;line-height:1.12;letter-spacing:-.3px;white-space:nowrap;box-shadow:0 1px 2px rgba(70,0,0,.35),0 0 0 1.5px rgba(255,255,255,.9)}
+.notice-strip .ns-badge-ico{display:inline-block;font-size:14px;line-height:1;transform-origin:50% 60%;animation:ns-ring 1.8s ease-in-out infinite}
+.notice-strip .ns-viewport{position:relative;z-index:1;display:flex;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden;height:24px;line-height:24px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}
+.notice-strip .ns-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform}
+.notice-strip.ns-scroll .ns-track{animation:ns-scroll var(--ns-dur,16s) linear infinite}
+.notice-strip:not(.ns-scroll) .ns-viewport{justify-content:center}
+.notice-strip:not(.ns-scroll) .ns-dup{display:none}
+.notice-strip .ns-chunk{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding-right:46px;white-space:nowrap}
+.notice-strip:not(.ns-scroll) .ns-chunk{padding-right:0}
+.notice-strip .ns-title{font-size:15px;font-weight:900;letter-spacing:-.2px;color:#fff;text-shadow:0 1px 2px rgba(70,0,0,.5)}
+.notice-strip .ns-sep{flex:0 0 auto;font-size:8px;line-height:1;color:#ffe45c}
+.notice-strip .ns-body{font-size:14px;font-weight:700;color:#fff6e8;text-shadow:0 1px 2px rgba(70,0,0,.5)}
+.notice-strip.no-body .ns-sep,.notice-strip.no-body .ns-body{display:none}
+.notice-strip .ns-go{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;background:#fff;color:#a8161b;border-radius:999px;padding:8px 10px;font-size:13.5px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgba(70,0,0,.4)}
+.notice-strip .ns-arrow{display:inline-block;animation:ns-arrow 1.1s ease-in-out infinite}
+@keyframes ns-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ns-shine{0%,58%{left:-45%}100%{left:135%}}
+@keyframes ns-glow{0%,100%{box-shadow:0 6px 18px -6px rgba(160,16,22,.72),0 0 0 0 rgba(255,210,80,0),0 1px 0 rgba(255,255,255,.28) inset}50%{box-shadow:0 6px 20px -5px rgba(194,46,18,.85),0 0 0 4px rgba(255,210,80,.36),0 1px 0 rgba(255,255,255,.28) inset}}
+@keyframes ns-ring{0%,72%,100%{transform:rotate(0)}78%{transform:rotate(-16deg)}84%{transform:rotate(13deg)}90%{transform:rotate(-9deg)}96%{transform:rotate(5deg)}}
+@keyframes ns-arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+body.large-font .notice-strip{min-height:64px;padding:9px 9px 9px 10px}
+body.large-font .notice-strip .ns-badge{font-size:14px;padding:7px 9px}
+body.large-font .notice-strip .ns-badge-ico{font-size:15px}
+body.large-font .notice-strip .ns-viewport{height:27px;line-height:27px}
+body.large-font .notice-strip .ns-title{font-size:17px}
+body.large-font .notice-strip .ns-body{font-size:16px}
+body.large-font .notice-strip .ns-go{font-size:15px;padding:9px 11px}
+@media (prefers-reduced-motion: reduce){
+  .notice-strip{animation:none}
+  .notice-strip::after{display:none}
+  .notice-strip .ns-badge-ico,.notice-strip .ns-arrow{animation:none}
+  .notice-strip.ns-scroll .ns-track{animation:none!important}
+  .notice-strip .ns-dup{display:none}
+}
 /* 📢 공지사항 팝업 — 화면 가운데에 탁 뜨고, 체크하면 다시 안 뜬다 */
 #notice-popup-modal{align-items:center;padding:16px}
 #notice-popup-modal .modal-box{border-radius:18px;animation:pop .18s ease-out;max-height:calc(100dvh - 48px)}
@@ -2775,11 +2806,24 @@ body.simple-mode .att-memo{display:none}
 
 <main class="main">
 
-  <!-- 📢 공지사항 한 줄 알림 — 떠 있는 공지가 있으면 이번 주 행사 위에 얇게 보인다(눌러서 다시 보기) -->
+  <!-- 📢 공지사항 상단 배너 — 떠 있는 공지가 있으면 이번 주 행사 위에 광고 배너처럼 크게 보인다(눌러서 다시 보기) -->
   <button type="button" id="notice-strip" class="notice-strip hidden" onclick="openNoticePopup()" aria-live="polite">
-    <span class="ns-label">📢 공지:</span>
-    <span class="ns-title" id="notice-strip-text"></span>
-    <span class="ns-go" aria-hidden="true">보기 →</span>
+    <span class="ns-badge" aria-hidden="true"><span class="ns-badge-ico">📢</span><span class="ns-badge-txt">공지</span></span>
+    <span class="ns-viewport" aria-hidden="true">
+      <span class="ns-track" id="notice-strip-track">
+        <span class="ns-chunk">
+          <span class="ns-title" id="notice-strip-text"></span>
+          <span class="ns-sep">●</span>
+          <span class="ns-body" id="notice-strip-body"></span>
+        </span>
+        <span class="ns-chunk ns-dup">
+          <span class="ns-title" id="notice-strip-text-dup"></span>
+          <span class="ns-sep">●</span>
+          <span class="ns-body" id="notice-strip-body-dup"></span>
+        </span>
+      </span>
+    </span>
+    <span class="ns-go" aria-hidden="true">보기 <span class="ns-arrow">→</span></span>
   </button>
 
   <!-- 📅 이번 주 행사 한 줄 알림 — 오늘부터 7일 안에 미완료 행사가 있을 때만 보인다 (일반 교사 화면에도) -->
@@ -4258,7 +4302,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 08:45</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 10:57</p>
       </div>
 
     </div>
@@ -5127,7 +5171,7 @@ body.simple-mode .att-memo{display:none}
         <span>☑️ 확인했습니다 (이 공지 더 이상 보지 않기)</span>
         <input type="checkbox" id="notice-popup-dismiss" class="check" onchange="onNoticeDismissToggle(this.checked)" />
       </label>
-      <p class="hint" id="notice-popup-hint">체크하고 닫으면 다음에 앱을 열어도 이 공지는 다시 뜨지 않습니다. 위의 📢 한 줄을 누르면 언제든 다시 볼 수 있어요.</p>
+      <p class="hint" id="notice-popup-hint">체크하고 닫으면 다음에 앱을 열어도 이 공지는 다시 뜨지 않습니다. 위의 📢 공지 배너를 누르면 언제든 다시 볼 수 있어요.</p>
     </div>
     <div class="modal-foot notice-popup-foot">
       <button type="button" class="btn btn-primary btn-block" onclick="closeNoticePopup()">닫기</button>
@@ -17228,7 +17272,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 09:50';
+const APP_BUILD = '2026-12-18 10:57';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -19622,21 +19666,57 @@ function noticeUpdatedLabel(ts) {
   } catch (e) { return ''; }
 }
 
-/* 📢 이번 주 행사 위 한 줄 — 떠 있는 공지가 있으면 닫았어도 계속 보인다(눌러서 다시 보기) */
+/* 📢 공지 배너에 흐를 내용 앞부분 — 줄바꿈·빈칸은 한 줄로 펴고 앞부분만 쓴다 */
+function noticeStripPreview(body) {
+  const flat = String(body || '').replace(/\s+/g, ' ').trim();
+  if (!flat) return '';
+  return flat.length > 70 ? flat.slice(0, 70).replace(/\s+$/, '') + '…' : flat;
+}
+
+/* 📢 상단 배너 — 글씨가 화면보다 길 때만 전광판처럼 흐르게 하고, 짧으면 가운데에 고정한다 */
+function layoutNoticeTicker() {
+  const el = document.getElementById('notice-strip');
+  if (!el || el.classList.contains('hidden')) return;
+  const viewport = el.querySelector('.ns-viewport');
+  const chunk = el.querySelector('.ns-chunk');
+  if (!viewport || !chunk) return;
+  el.classList.remove('ns-scroll');
+  const gapPx = 46;   /* 이어 붙는 다음 바퀴와의 사이 여백(.ns-chunk padding-right) */
+  const textW = Math.max(0, chunk.getBoundingClientRect().width - gapPx);
+  if (textW > viewport.clientWidth + 2) {
+    const dur = Math.max(9, Math.min(34, (textW + gapPx) / 52));
+    el.style.setProperty('--ns-dur', dur.toFixed(1) + 's');
+    el.classList.add('ns-scroll');
+  } else {
+    el.style.removeProperty('--ns-dur');
+  }
+}
+
+/* 📢 이번 주 행사 위 배너 — 떠 있는 공지가 있으면 닫았어도 계속 보인다(눌러서 다시 보기) */
 function updateNoticeStrip() {
   const el = document.getElementById('notice-strip');
   if (!el) return;
   const n = activeNotice();
   if (!n) {
     el.classList.add('hidden');
+    el.classList.remove('ns-scroll');
     el.removeAttribute('title');
     return;
   }
+  const preview = noticeStripPreview(n.body);
   const textEl = document.getElementById('notice-strip-text');
   if (textEl) textEl.textContent = n.title;
+  const textDup = document.getElementById('notice-strip-text-dup');
+  if (textDup) textDup.textContent = n.title;
+  const bodyEl = document.getElementById('notice-strip-body');
+  if (bodyEl) bodyEl.textContent = preview;
+  const bodyDup = document.getElementById('notice-strip-body-dup');
+  if (bodyDup) bodyDup.textContent = preview;
+  el.classList.toggle('no-body', !preview);
   el.setAttribute('aria-label', '공지사항: ' + n.title + '. 눌러서 공지 창 다시 열기');
   el.setAttribute('title', n.title + ' — 눌러서 다시 보기');
   el.classList.remove('hidden');
+  layoutNoticeTicker();
 }
 
 /* 앱을 열었을 때 · 다른 선생님이 공지를 올렸을 때 — 아직 확인하지 않은 공지면 크게 띄운다 */
@@ -24359,12 +24439,14 @@ function startApp() {
 
   window.addEventListener('resize', updateWideLayout);
   window.addEventListener('resize', syncMastheadHeight);
+  window.addEventListener('resize', layoutNoticeTicker);
+  if (window.requestAnimationFrame) window.requestAnimationFrame(layoutNoticeTicker);
   document.addEventListener('click', onDocumentClickForSearch);
   /* 머리말·탭 높이를 재어 본문이 가려지지 않을 기준을 잡아 둔다 */
   syncMastheadHeight();
   if (window.requestAnimationFrame) window.requestAnimationFrame(syncMastheadHeight);
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-    document.fonts.ready.then(function () { syncMastheadHeight(); }).catch(function () { /* 무시 */ });
+    document.fonts.ready.then(function () { syncMastheadHeight(); try { layoutNoticeTicker(); } catch (e) { /* 무시 */ } }).catch(function () { /* 무시 */ });
   }
 
   /* 🔍 사진 크게 보기 — Esc 로 닫고, 동그란 사진에 초점을 두고 Enter·스페이스로도 연다 */
