@@ -2916,27 +2916,32 @@ body.simple-mode .att-memo{display:none}
 .pastor-stat.on{border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(185,138,53,.22),var(--shadow)}
 
 /* ===== 💬 목사님 ↔ 반별 교사 코멘트(채팅) ===== */
-.pcom-compose{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 9px;min-width:0}
+.pcom-compose{display:flex;flex-direction:column;gap:6px;background:#fffcf3;border:1px solid #e8dcc0;border-radius:12px;padding:8px 9px;min-width:0;box-shadow:0 1px 0 rgba(160,130,70,.12)}
 .pcom-targets{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
 .pcom-target{font-family:inherit;border:1.5px solid var(--line-2);background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
 .pcom-target.on{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
-.pcom-inputrow{display:flex;gap:5px;align-items:stretch;min-width:0}
-.pcom-input{flex:1 1 auto;min-width:0;min-height:42px;font-size:14px}
+.pcom-inputrow{display:flex;gap:6px;align-items:flex-end;min-width:0}
+/* 노트 칸 — 여러 줄 textarea, 크림색 종이에 옅은 줄선 */
+.pcom-input{flex:1 1 auto;min-width:0;min-height:68px;font-size:14px;line-height:1.7;padding:6px 9px;border-radius:9px;border:1px solid #dccdaa;color:#3d3222;font-family:inherit;resize:vertical;white-space:pre-wrap;box-sizing:border-box;
+  background-color:#fffdf6;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), #efe3c6 calc(1.7em - 1px), #efe3c6 1.7em)}
+.pcom-input::placeholder{color:#a3946f}
+.pcom-tip{margin:0 2px;font-size:10.5px;font-weight:700;color:#8a7850;line-height:1.4}
 .pcom-send{flex:0 0 auto;min-height:42px;padding:0 14px;font-weight:900;font-size:13.5px}
 .pcom-list{display:flex;flex-direction:column;gap:7px;min-width:0}
-.pcom-item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brass-2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pcom-item{background:#fffcf3;border:1px solid #e8dcc0;border-left:4px solid var(--brass-2);border-radius:12px;padding:9px 11px 8px;display:flex;flex-direction:column;gap:5px;min-width:0;box-shadow:0 1px 0 rgba(160,130,70,.12)}
 .pcom-item.mine{border-left-color:var(--green)}
 .pcom-item-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11px;font-weight:800;color:var(--muted);min-width:0}
 .pcom-tbadge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#5a4213;background:var(--brass-bg,#f6eed7);border:1px solid var(--brass-2,#d9b96a);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .pcom-item-top .pcom-who{font-size:12.5px;font-weight:900;color:var(--strong)}
 .pcom-item-top .pcom-when{margin-left:auto;font-size:10.5px;color:var(--faint);font-weight:700;white-space:nowrap}
-.pcom-text{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.pcom-text{font-size:14px;font-weight:700;color:#3d3222;line-height:1.85;letter-spacing:-.01em;overflow-wrap:anywhere;white-space:pre-wrap;padding:2px 0 4px;
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.85em - 1px), rgba(190,160,100,.30) calc(1.85em - 1px), rgba(190,160,100,.30) 1.85em)}
 .pcom-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0}
 .pcom-check{font-size:11.5px;font-weight:800;color:var(--brass);white-space:nowrap}
 .pcom-foot .btn{min-height:34px;font-size:11.5px;padding:0 10px;border-radius:8px}
 .pcom-confirm-btn.on{background:var(--green);border-color:var(--green);color:#fff}
 .pcom-replies{display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:5px;min-width:0}
-.pcom-reply{background:var(--surface-2);border-radius:9px;padding:5px 8px;font-size:12px;color:var(--text);line-height:1.45;overflow-wrap:anywhere}
+.pcom-reply{background:#faf3e1;border:1px solid #ecdfc2;border-radius:9px;padding:5px 8px;font-size:12.5px;color:#3d3222;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
 .pcom-reply b{font-weight:900;color:var(--strong);margin-right:4px}
 .pcom-reply-form{display:flex;gap:4px;min-width:0}
 .pcom-reply-input{flex:1 1 auto;min-width:0;min-height:36px;font-size:12.5px;padding:4px 8px}
@@ -3651,9 +3656,10 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
       <div class="pcom-compose">
         <div class="pcom-targets" id="pastor-comment-targets" role="group" aria-label="코멘트 받을 반 고르기"></div>
         <div class="pcom-inputrow">
-          <input type="text" id="pastor-comment-input" class="input pcom-input" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="300" autocomplete="off" onkeydown="onPastorCommentKey(event)" />
+          <textarea id="pastor-comment-input" class="input pcom-input" rows="2" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="500" autocomplete="off" onkeydown="onPastorCommentKey(event)" aria-label="목사님 코멘트 노트 — 여러 줄로 적을 수 있습니다"></textarea>
           <button type="button" class="btn btn-primary pcom-send" id="pastor-comment-send" onclick="sendPastorComment()">보내기</button>
         </div>
+        <p class="pcom-tip">여러 줄로 적을 수 있어요 · 줄을 바꾸려면 Enter, 보내기는 Ctrl+Enter</p>
       </div>
       <div id="pastor-comment-list" class="pcom-list"></div>
     </div>
@@ -19687,7 +19693,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 07:52';
+const APP_BUILD = '2026-12-19 08:08';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -28007,7 +28013,7 @@ function sendPastorComment() {
   if (!el) return;
   const text = String(el.value || '').trim();
   if (!text) { showToast('보낼 코멘트를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
-  if (text.length > 300) { showToast('코멘트는 300자까지 적을 수 있습니다.', 'warning'); return; }
+  if (text.length > 500) { showToast('코멘트는 500자까지 적을 수 있습니다.', 'warning'); return; }
   const t = myTeacher();
   const list = pastorCommentsList();
   const target = pastorCommentTarget || 'all';
@@ -28023,7 +28029,8 @@ function sendPastorComment() {
   showToast(pastorCommentTargetLabel(target) + '에게 코멘트를 보냈습니다.');
 }
 function onPastorCommentKey(e) {
-  if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); sendPastorComment(); }
+  /* 노트 칸(textarea)이라 Enter 는 줄바꿈 — 보내기는 Ctrl(⌘)+Enter */
+  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); sendPastorComment(); }
 }
 function deletePastorComment(id) {
   const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
