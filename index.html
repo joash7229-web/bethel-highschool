@@ -321,7 +321,7 @@ button{font-family:inherit}
 .classchip.on{background:var(--brass-2);border-color:var(--brass-2);color:#231a08}
 .classchip.on .cnt{opacity:.9}
 .classchip.nf.on{background:var(--head-bg);color:var(--head-fg);border-color:var(--head-bg)}
-/* 🕊️ 가나안 — 관리자모드에서만 보이는 전용 방 칩 */
+/* 🏜️ 광야 — 관리자모드에서만 보이는 전용 방 칩 */
 .classchip.canaan{border-color:rgba(42,100,130,.4);color:var(--sky);background:var(--t-sky)}
 .classchip.canaan.on{background:var(--sky);color:#fff;border-color:var(--sky)}
 .classchip:active{transform:scale(.97)}
@@ -2596,7 +2596,7 @@ body.simple-mode .admin-move{display:none!important}
 .dept-tab-item .dt-mv:disabled{opacity:.3}
 
 /* 🧰 일괄 처리 창 */
-/* 🧰 일괄 처리 창 안 🕊️ 출석 C → 가나안 일괄 이동 상자 */
+/* 🧰 일괄 처리 창 안 🏜️ 출석 C → 광야 일괄 이동 상자 */
 .hub-canaan{border:1px solid rgba(42,100,130,.32);background:var(--t-sky);border-radius:13px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:7px}
 .hub-canaan:empty{display:none}
 .hc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sky)}
@@ -2872,6 +2872,253 @@ body.simple-mode .att-memo{display:none}
   .seal{width:30px;height:30px;flex-basis:30px}
   .mode-switch{flex:0 0 auto}
 }
+
+/* ================= ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ================= */
+#section-pastor{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pastor-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.pastor-hero-txt{min-width:0;flex:1 1 200px}
+.pastor-hero .panel-sub{margin:3px 0 0}
+.pastor-hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pastor-hero-meta .badge{font-size:11.5px;padding:3px 9px}
+.pastor-sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pastor-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 2px}
+.pastor-sec-title{margin:0;font-family:'Jua',sans-serif;font-size:17px;font-weight:400;color:var(--strong);letter-spacing:-.02em;display:flex;align-items:center;gap:6px;min-width:0}
+.pastor-sec-sub{font-size:12px;color:var(--muted);font-weight:700;line-height:1.45}
+.pastor-go{flex:0 0 auto;min-height:38px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+.pastor-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.pastor-card{appearance:none;-webkit-appearance:none;font-family:inherit;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;width:100%;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-2);border-radius:13px;padding:10px 11px;box-shadow:var(--shadow);cursor:pointer;color:var(--text);transition:transform .08s,border-color .15s,box-shadow .15s}
+.pastor-card:active{transform:scale(.985)}
+.pastor-card.on{border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(185,138,53,.22),var(--shadow)}
+.pastor-card .pc-label{font-size:12px;font-weight:800;color:var(--muted);display:flex;align-items:center;flex-wrap:wrap;gap:4px;line-height:1.25}
+.pastor-card .pc-val{font-size:21px;font-weight:900;color:var(--strong);line-height:1.2;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.pastor-card .pc-val small{font-size:12px;font-weight:800;color:var(--muted);margin-left:2px}
+.pastor-card .pc-val.money{font-size:19px}
+.pastor-card .pc-val.over{color:var(--red)}
+.pastor-card .pc-sub{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.pastor-card .pc-sub.dim{color:var(--faint)}
+.pastor-card .pc-go{margin-top:2px;font-size:11px;font-weight:800;color:var(--brass);text-align:right}
+.pastor-card.wide{grid-column:1 / -1}
+.pastor-card.need{border-left-color:var(--red)}
+.pastor-card.prayer{border-left-color:var(--violet)}
+.pastor-card.done{border-left-color:var(--green)}
+.pastor-card.canaan{border-left-color:var(--sky)}
+.pastor-card.att{border-left-color:var(--green)}
+.pastor-card.money{border-left-color:var(--brass-2)}
+.pastor-card.info .pc-val{font-size:20px}
+.pc-count{display:inline-flex;align-items:center;font-size:11px;font-weight:800;background:var(--surface-3);color:var(--strong);border-radius:99px;padding:1px 7px;margin-left:2px;line-height:1.6}
+.pc-lines{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pc-line{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;font-weight:700;color:var(--text);line-height:1.4;min-width:0}
+.pc-line .k{flex:0 0 auto}
+.pc-line .v{min-width:0;overflow-wrap:anywhere}
+.pc-line.muted{color:var(--muted);font-weight:600}
+.pc-dday{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:1px 5px;border-radius:7px;background:var(--t-amber);color:var(--amber);font-size:11px;font-weight:900;white-space:nowrap}
+.pc-tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;background:var(--t-red);color:var(--red);border-radius:6px;padding:0 5px;margin-right:3px;line-height:1.6}
+.pc-dim{font-weight:600;color:var(--muted)}
+.pastor-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.pastor-chip{font-family:inherit;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:800;border-radius:999px;padding:7px 11px;min-height:40px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;line-height:1.25}
+.pastor-chip b{font-size:11.5px;color:var(--strong)}
+.pastor-chip.on{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+.pastor-chip.on b{color:var(--primary-fg)}
+.pastor-chip.need{border-color:rgba(190,70,60,.45);color:var(--red)}
+.pastor-chip.need.on{background:var(--red);border-color:var(--red);color:#fff}
+.pastor-chip.canaan.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.pastor-chip.prayer.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.pastor-list{display:flex;flex-direction:column;gap:7px;min-width:0}
+.pastor-row,.pastor-tch{border:1px solid var(--line);border-left:4px solid var(--line-2);background:var(--surface);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:var(--shadow)}
+.pastor-row.need{border-left-color:var(--red)}
+.pastor-row.prayer{border-left-color:var(--violet)}
+.pastor-row.canaan{border-left-color:var(--sky)}
+.pastor-row.week{border-left-color:var(--green)}
+.pastor-row-top,.pastor-tch-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;min-width:0}
+.pastor-name{font-family:inherit;font-size:16px;font-weight:900;color:var(--strong);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;line-height:1.25}
+.pastor-name:active{color:var(--brass)}
+.pastor-phone{font-size:11.5px;font-weight:700;color:var(--muted)}
+.pastor-meta{font-size:12px;color:var(--muted);font-weight:700;line-height:1.4;display:flex;flex-wrap:wrap;gap:2px 8px;min-width:0;overflow-wrap:anywhere}
+.pastor-note{background:var(--surface-2);border-radius:8px;padding:5px 8px;font-size:12px;color:var(--text);line-height:1.4;overflow-wrap:anywhere}
+.pastor-note .k{font-weight:800;color:var(--muted);margin-right:5px}
+.pastor-acts{display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:stretch}
+.pastor-acts .btn{min-height:42px;font-size:12.5px;padding:8px 10px;border-radius:10px;flex:1 1 auto;white-space:nowrap}
+.pastor-nophone{font-size:11.5px;color:var(--muted);font-weight:700;align-self:center}
+.pastor-tch-att{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.pastor-att-btn{font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:48px;padding:5px 2px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:11.5px;font-weight:800;line-height:1.2;cursor:pointer;white-space:nowrap}
+.pastor-att-btn .ic{font-size:15px;line-height:1.1}
+.pastor-att-btn.on.present{background:var(--t-green);border-color:var(--green);color:var(--green)}
+.pastor-att-btn.on.absent{background:var(--t-red);border-color:var(--red);color:var(--red)}
+.pastor-att-btn.on.vacation{background:var(--t-violet);border-color:var(--violet);color:var(--violet)}
+.pastor-att-btn.on.worship{background:var(--t-worship);border-color:var(--worship);color:var(--worship)}
+.pastor-att-btn.suggest{border-style:dashed;border-color:var(--violet);color:var(--violet)}
+.pastor-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.pastor-stat{font-family:inherit;text-align:left;appearance:none;-webkit-appearance:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 10px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:1px;color:var(--text)}
+button.pastor-stat{cursor:pointer}
+button.pastor-stat:active{transform:scale(.985)}
+.pastor-stat .ps-label{font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.25}
+.pastor-stat .ps-val{font-size:21px;font-weight:900;color:var(--strong);line-height:1.2}
+.pastor-stat .ps-sub{font-size:11px;font-weight:700;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.pastor-stat.present .ps-val,.pastor-stat.present .ps-label{color:var(--green)}
+.pastor-stat.absent .ps-val,.pastor-stat.absent .ps-label{color:var(--red)}
+.pastor-stat.vacation .ps-val,.pastor-stat.vacation .ps-label{color:var(--violet)}
+.pastor-stat.worship .ps-val,.pastor-stat.worship .ps-label{color:var(--worship)}
+.pastor-stat.warn{border-color:rgba(163,119,28,.4);background:var(--brass-bg)}
+.pastor-stat.warn .ps-label,.pastor-stat.warn .ps-val{color:var(--brass)}
+.pastor-empty{border:1px dashed var(--line-2);border-radius:12px;padding:14px 12px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:7px}
+.pastor-empty .btn{min-height:42px;font-size:12.5px}
+.pastor-empty-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+@media (min-width:700px){
+  .pastor-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pastor-cards .pastor-card.wide{grid-column:1 / -1}
+  .pastor-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pastor-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pastor-actions-row{display:flex}
+}
+body.large-font .pastor-sec-title{font-size:19px}
+body.large-font .pastor-card .pc-label{font-size:13.5px}
+body.large-font .pastor-card .pc-val{font-size:23px}
+body.large-font .pastor-card .pc-val.money{font-size:21px}
+body.large-font .pastor-card .pc-sub{font-size:13px}
+body.large-font .pastor-chip{font-size:14px;min-height:44px}
+body.large-font .pastor-name{font-size:18px}
+body.large-font .pastor-meta,body.large-font .pastor-note{font-size:13.5px}
+body.large-font .pastor-acts .btn{font-size:14px;min-height:46px}
+body.large-font .pastor-att-btn{font-size:13px;min-height:52px}
+body.large-font .pastor-stat .ps-label{font-size:13px}
+body.large-font .pastor-stat .ps-val{font-size:23px}
+
+/* ===== 관리자모드 2단 탭 — 1단: 큰 묶음 4개 / 2단: 고른 묶음의 세부 탭 ===== */
+.admin-groups{display:none}
+body.admin-mode .admin-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:1180px;margin:0 auto;padding:5px 6px 0}
+.agrp-btn{font-family:inherit;appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:38px;padding:4px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#eef1f8;font-size:11.5px;font-weight:800;letter-spacing:-.03em;line-height:1.15;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .15s,color .15s,transform .08s}
+.agrp-btn .agrp-ic{font-size:14px;line-height:1.1;flex:0 0 auto}
+.agrp-btn .agrp-lb{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.agrp-btn.on{background:var(--brass-2);border-color:var(--brass-2);color:#1c1507;font-weight:900}
+.agrp-btn:active{transform:scale(.98)}
+@media (min-width:520px){
+  body.admin-mode .admin-groups{padding:7px 12px 0;gap:6px}
+  .agrp-btn{font-size:13px;min-height:42px;gap:5px}
+  .agrp-btn .agrp-ic{font-size:16px}
+}
+@media (max-width:340px){.agrp-btn{font-size:10.5px;gap:2px;min-height:36px}.agrp-btn .agrp-ic{font-size:13px}}
+body.admin-mode .tabs{background:rgba(0,0,0,.16);border-top:1px solid rgba(255,255,255,.08)}
+body.admin-mode .tabs.grp-single{display:none}
+body.admin-mode .tab.grp-hidden{display:none!important}
+.subtab-action{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;border-bottom:3px solid transparent;background:none;color:#ffe6a8;font-family:inherit;font-size:12.5px;font-weight:800;padding:11px 10px 9px;cursor:pointer;white-space:nowrap}
+.subtab-action:active{opacity:.75}
+@media (max-width:520px){
+  .subtab-action{flex-direction:column;justify-content:center;gap:1px;font-size:13px;padding:6px 8px 5px;line-height:1.2;border-bottom-width:3px}
+}
+body.large-font .agrp-btn{font-size:13px}
+body.large-font .subtab-action{font-size:14.5px}
+body.large-font .agrp-btn .agrp-ic{font-size:16px}
+
+/* 🏜️ 광야 방 카드 — 반별 출석 현황 판(관리자모드 전용 · 통계 제외) */
+.acs-card.acs-canaan{border-color:rgba(42,100,130,.42);background:var(--t-sky)}
+.acs-card.acs-canaan.sel{background:var(--t-sky);border-color:var(--sky);box-shadow:0 0 0 2px rgba(42,100,130,.2)}
+.acs-card.acs-canaan .acs-top{flex-wrap:wrap;justify-content:flex-start;gap:3px 5px}
+.acs-excl{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;color:var(--sky);background:var(--surface);border:1px solid rgba(42,100,130,.35);border-radius:6px;padding:0 5px;line-height:1.6;white-space:nowrap}
+
+/* ===== 📒 회계 — 초보자용 금전출납부(회계장부 노트) ===== */
+.ledger-sum3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ledger-sum3 .ledger-cell{padding:10px 11px;background:#fffdf6;border-color:#dccdaa}
+.ledger-sum3 .ledger-cell span{font-size:12px;color:#6b5a36}
+.ledger-sum3 .ledger-cell b{font-size:19px;color:#3d3222;line-height:1.25;white-space:nowrap}
+.ledger-sum3 .ledger-cell small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#8a7850;line-height:1.4}
+.ledger-sum3 .ledger-cell.balance{background:#f6edd6;border-color:#c9ad6e}
+.ledger-sum3 .ledger-cell.balance b{color:#7a5a19}
+.ledger-sum3 .ledger-cell.over b{color:var(--red)}
+.ledger-sum3 .ledger-cell.in b{color:#1f6b44}
+.ledger-sum3 .ledger-cell.out b{color:#a63b2c}
+.ledger-sum3 .budget-bar{grid-column:1 / -1}
+@media (min-width:760px){.ledger-sum3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.ledger-find{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.ledger-kindchips{display:flex;flex-wrap:wrap;gap:6px}
+.lkchip{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:38px;padding:6px 12px;border-radius:99px;border:1.5px solid #d8c59a;background:#fffdf6;color:#5a4a2a;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.lkchip.on{background:var(--brass-2);border-color:var(--brass-2);color:#1c1507;font-weight:900}
+.lkchip:active{transform:scale(.98)}
+body.large-font .lkchip{font-size:14.5px}
+
+.ledger-book{position:relative;background:#fbf4df;border:1px solid #d6c294;border-radius:14px;box-shadow:0 3px 12px rgba(90,70,30,.14);overflow:hidden;color:#3d3222;min-width:0}
+.lb-titlebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;background:#efe2bf;border-bottom:1.5px solid #cdb47d}
+.lb-title{font-family:'Jua',sans-serif;font-size:16px;font-weight:400;color:#4a3a1c;margin:0}
+.lb-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lb-count{font-size:12px;font-weight:800;color:#6b5a36}
+#ledger-undo-last-btn{min-height:34px;font-size:12px;font-weight:800;padding:4px 10px;border-color:#c2a465;background:#fff8e4;color:#6b4f12}
+.lb-legend,.lb-rows-head{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 54px 60px;gap:2px;padding:5px 8px;font-size:10.5px;font-weight:800;color:#7a6640;background:#f3e8c8;border-bottom:1px solid #c9b17a;letter-spacing:-.02em}
+.lb-legend span,.lb-rows-head span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-legend span:nth-child(2),.lb-rows-head span:nth-child(2){text-align:left;padding-left:3px}
+.lb-legend span:nth-child(3),.lb-rows-head span:nth-child(3){color:#256b45}
+.lb-legend span:nth-child(4),.lb-rows-head span:nth-child(4){color:#a63b2c}
+.lb-legend span:nth-child(5),.lb-rows-head span:nth-child(5){color:#7a5a19}
+.lb-entry{display:flex;flex-direction:column;gap:6px;padding:7px 8px 8px;background:#fdf8e8;border-bottom:2px solid #b99a58;min-width:0}
+.lb-entry-kinds{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch;min-width:0}
+.ledger-bigkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1 1 100%;min-width:0}
+.lbk{font-family:inherit;appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:46px;padding:4px 2px;border-radius:10px;border:1.5px solid #cdb47d;background:#fffdf4;color:#5a4a2a;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer;text-align:center;letter-spacing:-.03em}
+.lbk small{font-size:9.5px;font-weight:700;color:#8a7850;letter-spacing:-.02em}
+.lbk.on{color:#fff;border-color:transparent}
+.lbk-out.on{background:#b5503f}
+.lbk-claim.on{background:#2f6b8a}
+.lbk-other.on{background:#3f7a52}
+.lbk.on small{color:rgba(255,255,255,.92)}
+.lb-kindsel{flex:1 1 100%;min-height:34px;font-size:12px;background:#fffdf4;border-color:#cdb47d;color:#5a4a2a;min-width:0}
+@media (min-width:700px){
+  .ledger-bigkinds{flex:1 1 auto}
+  .lb-kindsel{flex:0 0 250px}
+  .lb-entry-kinds{flex-wrap:nowrap}
+  .lbk{font-size:13.5px;min-height:48px}
+  .lbk small{font-size:10.5px}
+}
+.lb-entry-row{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"date amount" "desc desc" "submit submit";gap:5px 6px;align-items:end;min-width:0}
+.lb-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lb-mlabel{font-size:10.5px;font-weight:800;color:#7a6640}
+.lb-c-date{grid-area:date}
+.lb-c-desc{grid-area:desc}
+.lb-c-amount{grid-area:amount}
+.lb-submit{grid-area:submit;min-height:46px;font-size:15px;font-weight:900;border-radius:10px;background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
+.lb-submit:active{transform:scale(.99)}
+.lb-input-date,.lb-input-title,.lb-input-amount{background:#fffdf6;border:1.5px solid #c9b17a;color:#3d3222;font-weight:700;min-height:42px;min-width:0}
+.lb-input-title{font-size:15px}
+.lb-input-amount{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.lb-c-bal{display:none}
+@media (min-width:700px){
+  .lb-entry-row{grid-template-columns:64px minmax(0,1fr) 222px 110px;grid-template-areas:"date desc amount submit";column-gap:2px;align-items:end}
+  .lb-submit{min-height:42px;font-size:14px}
+}
+.lb-chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.lb-chips-lbl{font-size:10.5px;font-weight:800;color:#7a6640;margin-right:2px}
+.ltchip{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:34px;padding:4px 10px;border-radius:99px;border:1.5px solid #d3bd8c;background:#f8efd7;color:#5a4a2a;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ltchip.on{background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
+.ltchip.amt{background:#eef3e6;border-color:#b7c8a4;color:#2f5a35}
+.ltchip.amt:active{transform:scale(.97)}
+.lb-chips-hint{font-size:10px;font-weight:700;color:#8a7850}
+.lb-meta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;min-width:0}
+.lb-catfield{flex:0 0 158px;min-width:0}
+.lb-catfield .select{min-height:36px;font-size:12.5px;background:#fffdf6;border-color:#c9b17a}
+.lb-meta .ledger-cat-hint{flex:1 1 180px;margin:0;font-size:10.5px;line-height:1.45;color:#7a6640}
+.lb-extra{border-color:#d3bd8c;background:#f8efd7;border-radius:9px;padding:4px 9px}
+.lb-extra summary{font-size:12px;font-weight:800;color:#6b5a36;min-height:30px;display:flex;align-items:center}
+.lb-acts{padding-top:0}
+.lb-acts .btn{min-height:36px;font-size:12.5px}
+.ledger-list.lb-rows{display:flex;flex-direction:column;background:transparent}
+.lb-rows .ledger-empty{background:#fdf8e8;color:#8a7850}
+.ledger-list.lb-rows .ledger-row{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 54px 60px;grid-template-areas:"date desc in out bal" "acts acts acts acts acts";column-gap:2px;row-gap:2px;align-items:center;padding:6px 8px;background:#fdf8e8;border-bottom:1px solid #d9c79c;color:#3d3222}
+.lb-rows .ledger-row:nth-child(even){background:#f9f1da}
+.lb-rows .ledger-row .lr-date{grid-area:date;font-size:11px;font-weight:800;color:#5a4a2a;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-rows .ledger-row .lr-desc{grid-area:desc;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0;font-size:11.5px}
+.lb-rows .ledger-row .lr-desc .t{font-weight:800;color:#3d3222;font-size:12px;overflow-wrap:anywhere;line-height:1.3}
+.lb-rows .ledger-row .lr-desc .badge{font-size:9.5px;padding:0 4px;height:16px;line-height:16px;border-radius:5px}
+.lb-rows .ledger-row .lr-desc .lr-own,.lb-rows .ledger-row .lr-desc .memo{font-size:10px;color:#7a6640;font-weight:700}
+.lb-rows .ledger-row .lr-num{font-size:11px;font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.lb-rows .ledger-row .lr-in{grid-area:in;color:#256b45}
+.lb-rows .ledger-row .lr-out{grid-area:out;color:#a63b2c}
+.lb-rows .ledger-row .lr-bal{grid-area:bal;color:#7a5a19}
+.lb-rows .ledger-row .ledger-row-acts{grid-area:acts;display:flex;justify-content:flex-end;gap:5px;margin-top:1px}
+.lb-rows .ledger-row .ledger-row-acts .btn{min-height:34px;padding:0 10px;font-size:11.5px;border-radius:8px}
+@media (min-width:760px){
+  .lb-legend,.lb-rows-head{grid-template-columns:64px minmax(0,1fr) 110px 110px 110px;font-size:11.5px;padding:6px 12px}
+  .lb-rows .ledger-row{grid-template-columns:64px minmax(0,1fr) 110px 110px 110px;padding:7px 12px}
+  .lb-rows .ledger-row .lr-date{font-size:12.5px}
+  .lb-rows .ledger-row .lr-desc .t{font-size:13.5px}
+  .lb-rows .ledger-row .lr-num{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -2891,9 +3138,11 @@ body.simple-mode .att-memo{display:none}
       </div>
     </div>
   </div>
+  <div class="admin-groups" id="admin-groups" role="group" aria-label="관리자모드 큰 묶음"></div>
   <nav class="tabs">
     <div class="tabs-inner">
       <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active"><span class="ic">✅</span> <span class="tab-long">주일 </span>출석</button>
+      <button id="nav-tab-pastor" data-simple="0" onclick="switchTab('pastor')" class="tab tab-admin" title="목사님 한눈에 — 고등부 전체·학생 심방·교사 관리 종합 현황"><span class="ic">⛪</span> 목사님 한눈에</button>
       <button id="nav-tab-visitation" data-simple="0" onclick="switchTab('visitation')" class="tab tab-admin"><span class="ic">🙏</span> 심방
         <span id="badge-followup-count" class="tab-badge hidden">0</span>
       </button>
@@ -2919,10 +3168,10 @@ body.simple-mode .att-memo{display:none}
       <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab tab-admin"><span class="ic">📢</span> 공지
         <span id="badge-pinned-notices" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab tab-admin"><span class="ic">💰</span> 헌금 관리</button>
-      <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab tab-admin"><span class="ic">💵</span> 회계</button>
+      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab tab-admin"><span class="ic">💛</span> 헌금</button>
+      <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab tab-admin"><span class="ic">📒</span> 회계</button>
       <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 예배위원</button>
-      <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📄</span> 총무 보고서</button>
+      <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📋</span> 총무 보고서</button>
       <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
     </div>
   </nav>
@@ -3227,6 +3476,52 @@ body.simple-mode .att-memo{display:none}
       </div>
     </div>
 
+  </section>
+
+  <!-- ===== TAB : ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ===== -->
+  <section id="section-pastor" class="tab-section hidden">
+    <div class="panel pastor-hero">
+      <div class="pastor-hero-txt">
+        <h2 class="panel-title">⛪ 목사님 한눈에</h2>
+        <p class="panel-sub">고등부 전체 현황과 학생 심방, 교사 관리 상황을 이 화면 하나로 위아래로 훑어봅니다. 카드를 누르면 그 화면으로 바로 이동합니다.</p>
+      </div>
+      <div class="pastor-hero-meta">
+        <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
+        <button type="button" class="btn btn-sm btn-outline" id="pastor-refresh-btn" onclick="renderPastorView()">🔄 새로고침</button>
+      </div>
+    </div>
+
+    <!-- ① 고등부 전체 한눈에 -->
+    <div class="pastor-sec" id="pastor-overview-sec">
+      <div class="pastor-sec-head">
+        <h3 class="pastor-sec-title">🏫 고등부 전체 한눈에</h3>
+        <span class="pastor-sec-sub">카드를 누르면 해당 탭으로 이동합니다.</span>
+      </div>
+      <div id="pastor-overview" class="pastor-cards"></div>
+    </div>
+
+    <!-- ② 학생 심방 한눈에 -->
+    <div class="pastor-sec" id="pastor-student-sec">
+      <div class="pastor-sec-head">
+        <h3 class="pastor-sec-title">🎓 학생 심방 한눈에</h3>
+        <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
+      </div>
+      <div id="pastor-student-cards" class="pastor-cards"></div>
+      <div id="pastor-student-chips" class="pastor-chips" role="group" aria-label="학생 심방 빠른 필터"></div>
+      <p id="pastor-student-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
+      <div id="pastor-student-list" class="pastor-list"></div>
+    </div>
+
+    <!-- ③ 교사 관리 한눈에 -->
+    <div class="pastor-sec" id="pastor-teacher-sec">
+      <div class="pastor-sec-head">
+        <h3 class="pastor-sec-title">👩‍🏫 교사 관리 한눈에</h3>
+        <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-teachers" onclick="switchTab('teachers')">교사 관리 전체 →</button>
+      </div>
+      <div id="pastor-teacher-cards" class="pastor-stats"></div>
+      <p id="pastor-teacher-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
+      <div id="pastor-teacher-list" class="pastor-list"></div>
+    </div>
   </section>
 
   <!-- ===== TAB 2 : 개인신상 카드 ===== -->
@@ -4105,13 +4400,11 @@ body.simple-mode .att-memo{display:none}
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">💵 부서 회계 · 입출금부</h2>
-          <p class="panel-sub">예산 청구(재정부에서 받은 돈)는 총예산에서 차감하고, 지출은 통장 잔액에서 빠집니다. 기타 수입(찬조·이월)은 총예산과 상관없이 잔액에만 더해집니다. 💰 헌금 탭(이름 명단)과는 따로 관리됩니다.</p>
+          <h2 class="panel-title">📒 회계 장부 · 입출금부</h2>
+          <p class="panel-sub">돈을 쓴 날은 [💸 지출], 교회에서 예산을 받은 날은 [🏛️ 예산 청구], 찬조·이월처럼 다른 돈은 [💰 기타 수입]으로 적으면 됩니다. 예산 청구는 총예산에서 차감하고, 지출은 통장 잔액에서 빠집니다. 💰 헌금 탭(이번 주 헌금 명단)과는 따로 계산됩니다.</p>
         </div>
         <div class="ledger-head">
-          <!-- 화면 아래 카드까지 내리지 않아도 바로 입력칸이 열리는 단추 (2026-12-17 — 화면 맨 아래에 뜬 떠 있는 버튼이
-               아래쪽 [＋ 입출금 입력]을 가려 누를 수 없던 문제) -->
-          <button type="button" class="btn btn-primary btn-sm" id="ledger-head-open" onclick="openLedgerFormFromHead()" title="화면 맨 아래까지 내리지 않아도 입출금 입력칸이 열립니다">＋ 입출금 입력</button>
+          <button type="button" class="btn btn-primary btn-sm" id="ledger-head-open" onclick="openLedgerFormFromHead()" title="금전출납부 첫 줄 입력칸으로 내려갑니다">＋ 입출금 입력</button>
           <button type="button" class="btn btn-kakao btn-sm" id="ledger-share-btn" onclick="shareLedgerMonth()">📤 월간 재정 보고 카톡 복사</button>
           <button type="button" class="btn btn-outline btn-sm" id="ledger-csv-btn" onclick="exportLedgerCSV()">📥 회계 장부 CSV(엑셀)</button>
         </div>
@@ -4140,99 +4433,130 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="btn btn-soft-brass bp-open-btn" id="budget-plan-open-btn" onclick="openBudgetPlanModal()">📋 2027년 예산 배분 창 열기</button>
         <p class="bp-entry-sum" id="budget-plan-entry-sum">총예산 0원 · 배정 합계 0원 · 남은 금액 0원</p>
       </div>
-      <div class="ledger-filters" style="margin-top:10px">
-        <div class="field">
-          <label class="label" for="ledger-year">연도</label>
-          <select id="ledger-year" class="select" onchange="onLedgerYearChange(this.value)"></select>
+      <!-- 한눈에 보는 요약 3칸 — 남은 예산 · 보유 잔액 · 올해 지출 -->
+      <div id="ledger-summary" class="ledger-grid ledger-sum3"></div>
+      <!-- 찾아보기 — 구분 칩 + 월별·연도 필터 -->
+      <div class="ledger-find" id="ledger-find">
+        <div class="ledger-kindchips" id="ledger-kind-chips" role="group" aria-label="내역 구분 필터">
+          <button type="button" class="lkchip" id="ledger-chip-all" data-kind="ALL" onclick="setLedgerKindFilterChip('ALL')">전체</button>
+          <button type="button" class="lkchip" id="ledger-chip-expense" data-kind="지출" onclick="setLedgerKindFilterChip('지출')">💸 지출만</button>
+          <button type="button" class="lkchip" id="ledger-chip-claim" data-kind="예산청구" onclick="setLedgerKindFilterChip('예산청구')">🏛️ 예산청구만</button>
+          <button type="button" class="lkchip" id="ledger-chip-other" data-kind="기타수입" onclick="setLedgerKindFilterChip('기타수입')">💰 기타만</button>
         </div>
-        <div class="field">
-          <label class="label" for="ledger-month">기간</label>
-          <select id="ledger-month" class="select" onchange="onLedgerMonthChange(this.value)"></select>
-        </div>
-        <div class="field">
-          <label class="label" for="ledger-kind-filter">구분</label>
-          <select id="ledger-kind-filter" class="select" onchange="onLedgerKindFilterChange(this.value)">
-            <option value="ALL">전체</option>
-            <option value="예산청구">예산 청구</option>
-            <option value="지출">지출</option>
-            <option value="기타수입">기타 수입</option>
-          </select>
+        <div class="ledger-filters">
+          <div class="field">
+            <label class="label" for="ledger-year">연도</label>
+            <select id="ledger-year" class="select" onchange="onLedgerYearChange(this.value)"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="ledger-month">월별로 찾기</label>
+            <select id="ledger-month" class="select" onchange="onLedgerMonthChange(this.value)"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="ledger-kind-filter">구분</label>
+            <select id="ledger-kind-filter" class="select" onchange="onLedgerKindFilterChange(this.value)">
+              <option value="ALL">전체</option>
+              <option value="예산청구">예산 청구</option>
+              <option value="지출">지출</option>
+              <option value="기타수입">기타 수입</option>
+            </select>
+          </div>
         </div>
       </div>
-      <div id="ledger-summary" class="ledger-grid"></div>
     </div>
 
-    <div class="offer-layout">
-      <div class="panel offer-form-card ledger-collapsed" id="ledger-form-card">
-        <h3 class="offer-form-title" id="ledger-form-title">입출금 기록 추가</h3>
-        <button type="button" class="btn btn-primary ledger-open-btn" id="ledger-form-open" onclick="openLedgerForm()">＋ 입출금 입력</button>
-        <form id="ledger-form" onsubmit="saveLedgerForm(event)">
-          <input type="hidden" id="edit-ledger-id" />
-          <div class="form-grid g2 ledger-two">
-            <div class="field">
-              <label class="label" for="ledger-kind">구분</label>
-              <select id="ledger-kind" class="select">
-                <option value="예산청구">예산 청구(수입 · 총예산 차감)</option>
-                <option value="지출" selected>지출</option>
-                <option value="기타수입">기타 수입(찬조·이월)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label class="label" for="ledger-cat">분류</label>
-              <select id="ledger-cat" class="select">
-                <option value="간식·식비">간식·식비</option>
-                <option value="행사비">행사비</option>
-                <option value="선교·구제">선교·구제</option>
-                <option value="비품·교재">비품·교재</option>
-                <option value="교사·사역비">교사·사역비</option>
-                <option value="임원 활동비">임원 활동비</option>
-                <option value="부서지원금">부서지원금</option>
-                <option value="기타">기타</option>
-              </select>
-            </div>
+    <!-- 📒 금전출납부 노트 — 맨 윗줄이 바로 입력 행, [✅ 기록]을 누르면 그 아래 장부 줄로 내려간다 -->
+    <div class="ledger-book" id="ledger-form-card">
+      <div class="lb-titlebar">
+        <h3 class="lb-title" id="ledger-form-title">📒 금전출납부 — 바로 기록</h3>
+        <span class="lb-tools">
+          <span class="lb-count" id="ledger-list-summary">기록 0건</span>
+          <button type="button" class="btn btn-sm btn-soft" id="ledger-undo-last-btn" onclick="undoLastLedgerEntry()" title="방금 적은 입출금 기록을 되돌립니다">↩️ 방금 입력 되돌리기</button>
+        </span>
+      </div>
+      <div class="lb-legend" aria-hidden="true">
+        <span>날짜</span><span>내용(적요)</span><span>수입</span><span>지출</span><span>잔액</span>
+      </div>
+      <form id="ledger-form" class="lb-entry" onsubmit="saveLedgerForm(event)">
+        <input type="hidden" id="edit-ledger-id" />
+        <div class="lb-entry-kinds">
+          <div class="ledger-bigkinds" id="ledger-bigkinds" role="group" aria-label="구분 (지출·예산청구·기타 수입)">
+            <button type="button" class="lbk lbk-out" id="ledger-big-out" data-kind="지출" onclick="pickLedgerKind('지출')">💸 지출<small>돈 썼어요</small></button>
+            <button type="button" class="lbk lbk-claim" id="ledger-big-claim" data-kind="예산청구" onclick="pickLedgerKind('예산청구')">🏛️ 예산 청구<small>교회에서 받음</small></button>
+            <button type="button" class="lbk lbk-other" id="ledger-big-other" data-kind="기타수입" onclick="pickLedgerKind('기타수입')">💰 기타 수입</button>
+          </div>
+          <select id="ledger-kind" class="select lb-kindsel" aria-label="구분" onchange="syncLedgerKindButtons()">
+            <option value="예산청구">예산 청구 (교회에서 받은 돈 · 총예산 차감)</option>
+            <option value="지출" selected>지출 (돈 썼어요)</option>
+            <option value="기타수입">기타 수입 (찬조·이월)</option>
+          </select>
+        </div>
+        <div class="lb-entry-row">
+          <label class="lb-cell lb-c-date" for="ledger-date">
+            <span class="lb-mlabel">날짜</span>
+            <input type="date" id="ledger-date" class="input lb-input-date" required />
+          </label>
+          <label class="lb-cell lb-c-desc" for="ledger-title">
+            <span class="lb-mlabel">내용(적요) <span class="req">*</span></span>
+            <input type="text" id="ledger-title" class="input lb-input-title" required placeholder="예: 성탄절 간식 구매" oninput="syncLedgerTitleChips()" />
+          </label>
+          <label class="lb-cell lb-c-amount" for="ledger-amount">
+            <span class="lb-mlabel">금액(원) <span class="req">*</span></span>
+            <input type="number" id="ledger-amount" class="input lb-input-amount" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
+          </label>
+          <button type="submit" class="btn btn-primary lb-submit" id="ledger-submit-btn">✅ 기록</button>
+        </div>
+        <div class="lb-chips" id="ledger-title-chips">
+          <span class="lb-chips-lbl">자주 쓰는 내용</span>
+          <button type="button" class="ltchip" data-title="간식·다과" onclick="pickLedgerTitleChip(this)">간식·다과</button>
+          <button type="button" class="ltchip" data-title="심방·선물" onclick="pickLedgerTitleChip(this)">심방·선물</button>
+          <button type="button" class="ltchip" data-title="수련회" onclick="pickLedgerTitleChip(this)">수련회</button>
+          <button type="button" class="ltchip" data-title="임원 활동비" onclick="pickLedgerTitleChip(this)">임원 활동비</button>
+          <button type="button" class="ltchip" data-title="교재·문구" onclick="pickLedgerTitleChip(this)">교재·문구</button>
+          <button type="button" class="ltchip" data-title="기타" onclick="pickLedgerTitleChip(this)">기타</button>
+        </div>
+        <div class="lb-chips lb-amtchips" id="ledger-amount-chips">
+          <span class="lb-chips-lbl">금액 빠르게 더하기</span>
+          <button type="button" class="ltchip amt" onclick="addLedgerAmount(10000)">+1만</button>
+          <button type="button" class="ltchip amt" onclick="addLedgerAmount(50000)">+5만</button>
+          <button type="button" class="ltchip amt" onclick="addLedgerAmount(100000)">+10만</button>
+          <span class="lb-chips-hint">누르면 금액에 더해집니다</span>
+        </div>
+        <div class="lb-meta">
+          <div class="field lb-catfield">
+            <label class="label" for="ledger-cat">분류</label>
+                <select id="ledger-cat" class="select">
+                  <option value="간식·식비">간식·식비</option>
+                  <option value="행사비">행사비</option>
+                  <option value="선교·구제">선교·구제</option>
+                  <option value="비품·교재">비품·교재</option>
+                  <option value="교사·사역비">교사·사역비</option>
+                  <option value="임원 활동비">임원 활동비</option>
+                  <option value="부서지원금">부서지원금</option>
+                  <option value="기타">기타</option>
+                </select>
           </div>
           <p class="hint ledger-cat-hint" id="ledger-cat-hint">예산계획서에 적은 행사·항목 이름이 분류에도 함께 나옵니다.</p>
-          <div class="field">
-            <label class="label" for="ledger-title">내용(행사명) <span class="req">*</span></label>
-            <input type="text" id="ledger-title" class="input" required placeholder="예: 여름수련회 참가비" />
-          </div>
-          <div class="form-grid ledger-two">
-            <div class="field">
-              <label class="label" for="ledger-amount">금액(원) <span class="req">*</span></label>
-              <input type="number" id="ledger-amount" class="input" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
-            </div>
-            <div class="field">
-              <label class="label" for="ledger-date">날짜 <span class="req">*</span></label>
-              <input type="date" id="ledger-date" class="input" required />
-            </div>
-          </div>
-          <details class="bp-extra" id="ledger-extra">
-            <summary>＋ 담당자·메모 더 적기 (선택)</summary>
-            <div class="form-grid g2">
-              <div class="field">
-                <label class="label" for="ledger-owner">담당자</label>
-                <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
-              </div>
-              <div class="field">
-                <label class="label" for="ledger-memo">메모</label>
-                <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
-              </div>
-            </div>
-          </details>
-          <div class="offer-form-acts">
-            <button type="button" class="btn btn-outline hidden" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
-            <button type="submit" class="btn btn-primary" id="ledger-submit-btn">입출금 기록 추가</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel panel-flush">
-        <div class="panel-note">
-          <span>부서 회계는 이 기기·공유 화면에 저장됩니다. [백업·엑셀]에서 JSON 백업을 함께 받아 두세요.</span>
-          <span id="ledger-list-summary" class="note-strong">기록 0건</span>
         </div>
-        <div id="ledger-list" class="ledger-list"></div>
-      </div>
+            <details class="bp-extra" id="ledger-extra">
+              <summary>＋ 담당자·메모 더 적기 (선택)</summary>
+              <div class="form-grid g2">
+                <div class="field">
+                  <label class="label" for="ledger-owner">담당자</label>
+                  <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
+                </div>
+                <div class="field">
+                  <label class="label" for="ledger-memo">메모</label>
+                  <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
+                </div>
+              </div>
+            </details>
+        <div class="offer-form-acts lb-acts">
+          <button type="button" class="btn btn-outline hidden" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
+          <button type="button" class="btn btn-outline" id="ledger-form-reset" onclick="resetLedgerForm(true)" title="적던 내용을 비웁니다">비우기</button>
+        </div>
+      </form>
+      <div id="ledger-list" class="ledger-list lb-rows"></div>
     </div>
   </section>
 
@@ -4530,7 +4854,7 @@ body.simple-mode .att-memo{display:none}
       <button class="modal-close" onclick="closeBulkHub()" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <!-- 🕊️ 출석 C → 가나안 일괄 이동 (renderBulkHubCanaanBox 가 채운다) -->
+      <!-- 🏜️ 출석 C → 광야 일괄 이동 (renderBulkHubCanaanBox 가 채운다) -->
       <div id="bulk-hub-canaan" class="hub-canaan"></div>
       <div class="hub-grid">
         <button type="button" class="hub-btn" onclick="bulkHubGo('dept')"><b>⚙️ 부서 설정</b><span>부서 이름 바꾸기 · 안 쓰는 메뉴 켜고 끄기</span></button>
@@ -4652,7 +4976,7 @@ body.simple-mode .att-memo{display:none}
           <option value="UNASSIGNED">반 미지정만</option>
           <option value="NEWFAMILY">새가족반</option>
           <option value="ALL">전체 학생</option>
-          <option value="CANAAN">🕊️ 가나안</option>
+          <option value="CANAAN">🏜️ 광야</option>
         </select>
         <input type="text" id="bulk-class-search" class="input input-sm" placeholder="이름 검색" oninput="renderBulkClassList()" aria-label="이름 검색" />
         <span id="bulk-class-count" class="bulk-count">0명</span>
@@ -4799,7 +5123,7 @@ body.simple-mode .att-memo{display:none}
     <div class="modal-head">
       <div>
         <h3>반 이름 · 담당 선생님</h3>
-        <p>반 이름·학년을 바꾸면 그 반 학생의 학년·반도 함께 맞춰집니다. 반을 추가하거나 지울 수도 있습니다. <b>🕊️ 가나안</b>은 관리자 전용 기본 방이라 이 목록에 없고 지워지지도 않습니다.</p>
+        <p>반 이름·학년을 바꾸면 그 반 학생의 학년·반도 함께 맞춰집니다. 반을 추가하거나 지울 수도 있습니다. <b>🏜️ 광야</b>은 관리자 전용 기본 방이라 이 목록에 없고 지워지지도 않습니다.</p>
       </div>
       <button class="modal-close" onclick="closeClassManageModal()" aria-label="닫기">✕</button>
     </div>
@@ -6346,6 +6670,7 @@ const DEPT_NAME_MAX = 24;
 /* 탭 줄에 보이는 메뉴 — required: true 인 주일 출석은 끌 수 없다(앱의 중심 화면) */
 const TAB_MENUS = [
   { id: 'attendance', label: '주일 출석', ic: '✅', required: true },
+  { id: 'pastor', label: '목사님 한눈에', ic: '⛪' },
   { id: 'visitation', label: '심방', ic: '🙏' },
   { id: 'students', label: '개인신상', ic: '👤' },
   { id: 'events', label: '행사', ic: '📅' },
@@ -6363,8 +6688,137 @@ const TAB_MENUS = [
 const TAB_MENU_IDS = TAB_MENUS.map(function (t) { return t.id; });
 /* 🎛️ 탭 순서 — 위 탭 줄에 놓이는 순서. 💬 단체문자(sms)는 화면을 바꾸지 않는 바로가기 탭이라
    TAB_MENUS 와 따로 두지만, 순서 목록에는 함께 넣어 👤 신상 바로 뒤에 놓는다(기본 순서). */
-const TAB_ORDER_DEFAULT = ['attendance', 'visitation', 'students', 'sms', 'events', 'bulletins', 'officers',
+const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sms', 'events', 'bulletins', 'officers',
   'teachers', 'meetings', 'announcements', 'offerings', 'ledger', 'duty', 'report', 'export'];
+
+/* ==========================================================================
+   🗂️ 관리자모드 2단 탭 — 1단(큰 묶음 4개) → 2단(고른 묶음의 세부 탭)
+   · 교사모드(simple-mode)는 지금처럼 6개 탭 한 줄 그대로다.
+   · 묶음 안 세부 탭 순서는 [🎛️ 메뉴 켜고 끄기·순서]의 탭 순서(tabOrder)를 따른다.
+   · 묶음 안의 도구(📊 출석 통계 · 🧰 일괄 처리)는 탭이 아니라 창을 여는 바로가기다.
+   · 기존 tabOrder 에 없던 [부서 공지]·[백업·엑셀]은 [📅 사역·설정] 묶음에 이어 둔다.
+   ========================================================================== */
+const ADMIN_GROUPS = [
+  { id: 'overview', label: '한눈에', ic: '⛪', tabs: ['pastor'], acts: [] },
+  { id: 'attend', label: '출석·명단', ic: '📋', tabs: ['attendance', 'visitation', 'students', 'sms', 'officers'], acts: [] },
+  { id: 'finance', label: '재정·보고', ic: '💛', tabs: ['offerings', 'ledger', 'report'],
+    acts: [{ id: 'stats', label: '📊 출석 통계', onclick: 'openStatsModal()', title: '출석 통계 — 이번 달·최근 3개월·연간 출석률과 개근자' }] },
+  { id: 'ministry', label: '사역·설정', ic: '📅', tabs: ['events', 'bulletins', 'duty', 'teachers', 'meetings', 'announcements', 'export'],
+    acts: [{ id: 'bulkhub', label: '🧰 일괄 처리', onclick: 'openBulkHub()', title: '총무·부장용 일괄 처리 — 반 배정·교사 반 지정·광야 이동' }] }
+];
+let adminGroup = 'attend';
+
+function adminGroupById(groupId) {
+  const id = String(groupId == null ? '' : groupId);
+  for (let i = 0; i < ADMIN_GROUPS.length; i++) if (ADMIN_GROUPS[i].id === id) return ADMIN_GROUPS[i];
+  return null;
+}
+function adminGroupOfTab(tabId) {
+  const id = String(tabId == null ? '' : tabId);
+  for (let i = 0; i < ADMIN_GROUPS.length; i++) {
+    if (ADMIN_GROUPS[i].tabs.indexOf(id) !== -1) return ADMIN_GROUPS[i].id;
+  }
+  return '';
+}
+/* 묶음 안 세부 탭을 지금 탭 순서(tabOrder)대로 늘어놓는다 */
+function adminGroupTabsOrdered(g) {
+  const order = normalizeTabOrder(appState && appState.tabOrder);
+  const out = [];
+  order.forEach(function (id) { if (g && g.tabs.indexOf(id) !== -1) out.push(id); });
+  return out;
+}
+/* 묶음을 눌렀을 때 처음 열어 줄 탭 — 꺼 둔 메뉴는 건너뛴다. 단체문자(바로가기)는 기본 탭이 될 수 없다 */
+function adminGroupFirstVisible(groupId) {
+  const g = adminGroupById(groupId);
+  if (!g) return '';
+  const list = adminGroupTabsOrdered(g);
+  for (let i = 0; i < list.length; i++) {
+    const id = list[i];
+    if (id === 'sms') continue;
+    if (!isTabHidden(id)) return id;
+  }
+  return '';
+}
+/* 2단 줄에 붙는 이 묶음의 바로가기 도구(출석 통계 · 일괄 처리) */
+function renderAdminGroupActions() {
+  const inner = document.querySelector('.tabs-inner');
+  if (!inner) return;
+  Array.prototype.forEach.call(inner.querySelectorAll('.subtab-action'), function (b) {
+    if (b.parentNode) b.parentNode.removeChild(b);
+  });
+  if (!adminModeOn()) return;
+  const g = adminGroupById(adminGroup);
+  if (!g || !g.acts || !g.acts.length) return;
+  g.acts.forEach(function (act) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'subtab-action';
+    b.id = 'nav-act-' + act.id;
+    b.setAttribute('data-act', act.id);
+    b.textContent = act.label;
+    if (act.title) b.title = act.title;
+    b.setAttribute('onclick', act.onclick);
+    inner.appendChild(b);
+  });
+}
+/* 지금 고른 묶음에 맞춰 1단 버튼·2단 탭·도구를 한 번에 맞춘다 */
+function applyAdminGroup() {
+  const admin = adminModeOn();
+  const bar = document.getElementById('admin-groups');
+  if (bar) {
+    if (bar.getAttribute('data-built') !== '1') {
+      bar.innerHTML = ADMIN_GROUPS.map(function (g) {
+        return '<button type="button" class="agrp-btn" id="agrp-' + g.id + '" data-group="' + g.id + '"' +
+          ' aria-pressed="false" onclick="selectAdminGroup(\'' + g.id + '\')" title="' + escapeHtml(g.ic + ' ' + g.label) + '">' +
+          '<span class="agrp-ic">' + g.ic + '</span><span class="agrp-lb">' + escapeHtml(g.label) + '</span></button>';
+      }).join('');
+      bar.setAttribute('data-built', '1');
+    }
+    Array.prototype.forEach.call(bar.querySelectorAll('.agrp-btn'), function (b) {
+      const on = b.getAttribute('data-group') === adminGroup;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  /* 관리자모드에서는 고른 묶음의 세부 탭만 2단에 보인다 (교사모드는 6탭 그대로) */
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs-inner .tab'), function (btn) {
+    const id = String(btn.id || '').replace('nav-tab-', '');
+    const grp = adminGroupOfTab(id);
+    btn.classList.toggle('grp-hidden', !!(admin && grp && grp !== adminGroup));
+  });
+  renderAdminGroupActions();
+  /* 고른 묶음에 세부 탭이 하나뿐이고 도구도 없으면(⛪ 한눈에) 2단 줄을 접고 바로 본문을 보여 준다 */
+  const nav = document.querySelector('nav.tabs');
+  if (nav) {
+    const g = adminGroupById(adminGroup);
+    let visCount = 0;
+    if (g) {
+      adminGroupTabsOrdered(g).forEach(function (id) {
+        const b = document.getElementById('nav-tab-' + id);
+        if (b && !b.classList.contains('dept-hidden')) visCount += 1;
+      });
+    }
+    const actCount = g && g.acts ? g.acts.length : 0;
+    nav.classList.toggle('grp-single', !!(admin && g && visCount <= 1 && actCount === 0));
+  }
+  try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+}
+/* 1단 큰 묶음 버튼을 눌렀을 때 */
+function selectAdminGroup(groupId) {
+  const g = adminGroupById(groupId);
+  if (!g || !adminModeOn()) return;
+  adminGroup = g.id;
+  const target = adminGroupFirstVisible(g.id);
+  if (target) {
+    if (currentTab !== target) { switchTab(target); return; }
+    applyAdminGroup();
+    return;
+  }
+  /* 이 묶음에 켜 둔 세부 탭이 없으면 도구(출석 통계·일괄 처리)만 보여 주고 안내한다 */
+  applyAdminGroup();
+  showToast(g.ic + ' ' + g.label + ' — 이 묶음에 켜 둔 메뉴가 없습니다. [⚙️ 부서 설정]에서 메뉴를 켜 주세요.', 'warning');
+}
+
 function normalizeTabOrder(value) {
   const out = [];
   if (Array.isArray(value)) {
@@ -6393,6 +6847,7 @@ function applyTabOrder() {
     const btn = document.getElementById('nav-tab-' + id);
     if (btn && btn.parentNode === inner) inner.appendChild(btn);
   });
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
 
 /* 새가족반 : 4주 등반 후 학년별 반(3학년·2학년·1학년)으로 이동 */
@@ -6401,15 +6856,20 @@ const NEW_FAMILY_CLASS_ID = 'newfamily';
 const NEW_FAMILY_TEAM_CODE = 'nf';
 const NEW_FAMILY_WEEKS = 4;
 
-/* 🕊️ 가나안 — 연 1회 출석·출석 C 학생을 목사님·부장님이 관리자모드에서만 따로 관리하는 전용 방.
+/* 🏜️ 광야 — 연 1회 출석·출석 C 학생을 목사님·부장님이 관리자모드에서만 따로 관리하는 전용 방.
    appState.classes(반·교사 설정)와 나눠 둔 기본 방이라 실수로 지워지지 않는다.
-   · 교사모드에서는 가나안 칩·가나안 학생이 전체 목록·검색·출석부에 보이지 않는다.
-   · 주일 출석률·보고서·통계에서는 가나안 학생을 빼고 센다(헌금 기록은 그대로 남는다). */
+   · 교사모드에서는 광야 칩·광야 학생이 전체 목록·검색·출석부에 보이지 않는다.
+   · 주일 출석률·보고서·통계에서는 광야 학생을 빼고 센다(헌금 기록은 그대로 남는다). */
 const CANAAN_CLASS_ID = 'cls_canaan';
-const CANAAN_GRADE = '가나안';
-const CANAAN_TEAM_CODE = 'canaan';
-const CANAAN_CLASS_NAME = '가나안';
-const CANAAN_CHIP_LABEL = '🕊️ 가나안';
+const CANAAN_GRADE = '광야';             /* 새 이름 */
+const CANAAN_GRADE_LEGACY = '가나안';    /* 예전 저장값·백업 호환 — 학년이 '가나안'이어도 같은 광야 방으로 읽는다 */
+const CANAAN_TEAM_CODE = 'canaan';       /* 내부 식별자(team)는 그대로 둔다 — 저장값·백업·동기화 호환 */
+const CANAAN_CLASS_NAME = '광야';
+const CANAAN_CHIP_LABEL = '🏜️ 광야';
+function isCanaanGrade(g) {
+  const s = String(g == null ? '' : g).trim();
+  return s === CANAAN_GRADE || s === CANAAN_GRADE_LEGACY;
+}
 
 function createCanaanClass() {
   return { id: CANAAN_CLASS_ID, grade: CANAAN_GRADE, code: CANAAN_TEAM_CODE, name: CANAAN_CLASS_NAME, teacher: '', teacherPhone: '', canaan: true };
@@ -6419,17 +6879,17 @@ function isCanaanClass(cls) { return !!cls && (isCanaanClassId(cls.id) || cls.ca
 function isCanaanStudent(stu) {
   if (!stu) return false;
   if (stu.canaan === true) return true;
-  return String(stu.grade == null ? '' : stu.grade).trim() === CANAAN_GRADE ||
+  return isCanaanGrade(stu.grade) ||
     String(stu.team == null ? '' : stu.team).trim() === CANAAN_TEAM_CODE;
 }
-/* 일반 학생 — 전체 목록·통계·보고서는 언제나 이 목록(가나안 제외)을 쓴다 */
+/* 일반 학생 — 전체 목록·통계·보고서는 언제나 이 목록(광야 제외)을 쓴다 */
 function normalStudents() { return (appState.students || []).filter(function (s) { return !isCanaanStudent(s); }); }
 function canaanStudents() { return (appState.students || []).filter(isCanaanStudent); }
-/* 반 칸(team id) 기준으로 그 방에 보여 줄 학생 — 가나안 방을 골랐을 때만 가나안 학생이 나온다 */
+/* 반 칸(team id) 기준으로 그 방에 보여 줄 학생 — 광야 방을 골랐을 때만 광야 학생이 나온다 */
 function studentsInRoom(teamId) {
   return isCanaanClassId(teamId) ? canaanStudents() : normalStudents();
 }
-/* 가나안 학생을 가나안 방으로 옮긴다 — 원래 반은 canaanFrom 에 기억해 두어 복귀할 때 참고한다 */
+/* 광야 학생을 광야 방으로 옮긴다 — 원래 반은 canaanFrom 에 기억해 두어 복귀할 때 참고한다 */
 function moveStudentToCanaan(stu) {
   if (!stu || isCanaanStudent(stu)) return false;
   stu.canaanFrom = { grade: stu.grade, team: stu.team };
@@ -6437,7 +6897,7 @@ function moveStudentToCanaan(stu) {
   stu.team = CANAAN_TEAM_CODE;
   return true;
 }
-/* 가나안 방에서 일반 반(또는 고른 반)으로 복귀 */
+/* 광야 방에서 일반 반(또는 고른 반)으로 복귀 */
 function moveStudentOutOfCanaan(stu, target) {
   if (!stu) return false;
   const to = target || (stu.canaanFrom && stu.canaanFrom.grade ? stu.canaanFrom : null);
@@ -7106,6 +7566,8 @@ function normalizeStudents(list) {
   if (!Array.isArray(list)) return [];
   return list.map(function (s) {
     if (s && s.grade === NEW_FAMILY_GRADE && !s.team) s.team = NEW_FAMILY_TEAM_CODE;
+    /* 🏜️ 광야 — 예전 학년 이름 '가나안'으로 남은 저장값·백업도 새 이름 '광야'로 맞춰 읽는다 (team 'canaan' 은 그대로) */
+    if (s && typeof s === 'object' && isCanaanGrade(s.grade)) s.grade = CANAAN_GRADE;
     /* 새가족 4주 정착 체크 — 저장값이 있으면 [true/false × 4] 로 맞춰 둔다 */
     if (s && Array.isArray(s.newcomerSteps)) s.newcomerSteps = normalizeNewcomerSteps(s.newcomerSteps);
     /* 임원 직책도 모두 같은 모양으로 맞춰 둔다 (기존 학생은 빈 직책으로 그대로 둔다) */
@@ -7537,7 +7999,7 @@ function saveStateVerified() {
 
 /* ------------------------------ 반 정보 ------------------------------ */
 function getClassInfo(grade, teamCode) {
-  if (String(grade == null ? '' : grade).trim() === CANAAN_GRADE || String(teamCode == null ? '' : teamCode).trim() === CANAAN_TEAM_CODE) return createCanaanClass();
+  if (isCanaanGrade(grade) || String(teamCode == null ? '' : teamCode).trim() === CANAAN_TEAM_CODE) return createCanaanClass();
   const found = appState.classes.find(function (c) { return c.grade === grade && c.code === teamCode; });
   if (found) return found;
   return { id: '', grade: grade, code: teamCode, name: teamCode || '미지정', teacher: '', teacherPhone: '' };
@@ -7628,7 +8090,7 @@ function runAutoAssignStudents(notify) {
 }
 
 /* ------------------------------ 배지 색 ------------------------------ */
-function gradeBadge(g) { return g === '3학년' ? 'b-g3' : g === '2학년' ? 'b-g2' : g === '새가족반' ? 'b-nf' : g === CANAAN_GRADE ? 'b-canaan' : 'b-fr'; }
+function gradeBadge(g) { return g === '3학년' ? 'b-g3' : g === '2학년' ? 'b-g2' : g === '새가족반' ? 'b-nf' : isCanaanGrade(g) ? 'b-canaan' : 'b-fr'; }
 function levelBadge(l) {
   switch (l) {
     case 'A': return 'b-a';
@@ -7693,7 +8155,7 @@ function showToast(message, type) {
 
 function updateGlobalBadges() {
   const total = document.getElementById('badge-total-students');
-  if (total) total.textContent = normalStudents().length;   /* 🕊️ 가나안 학생은 개인신상 탭 숫자에서 빠진다 */
+  if (total) total.textContent = normalStudents().length;   /* 🏜️ 광야 학생은 개인신상 탭 숫자에서 빠진다 */
 
   const teacherBadge = document.getElementById('badge-total-teachers');
   if (teacherBadge) teacherBadge.textContent = (appState.teachers || []).length;
@@ -7776,6 +8238,9 @@ function switchTab(tabName) {
   /* 꺼 둔 메뉴는 열지 않는다 — 그런 이름으로 들어와도 주일 출석으로 간다 */
   if (tabName && tabName !== 'attendance' && isTabHidden(tabName)) tabName = 'attendance';
   currentTab = tabName;
+  /* 관리자모드 2단 탭 — 부른 탭이 든 큰 묶음을 함께 골라 둔다 (다른 화면에서 switchTab 으로 점프해도 그 묶음이 열린다) */
+  const grpOfTab = adminGroupOfTab(tabName);
+  if (grpOfTab) adminGroup = grpOfTab;
   const tabs = document.querySelectorAll('.tab');
   for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove('tab-active');
   const activeBtn = document.getElementById('nav-tab-' + tabName);
@@ -7787,6 +8252,7 @@ function switchTab(tabName) {
   if (target) target.classList.remove('hidden');
 
   if (tabName === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
+  if (tabName === 'pastor') renderPastorView();
   if (tabName === 'bulletins') renderBulletinsView();
   if (tabName === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
   if (tabName === 'officers') renderOfficersView();
@@ -7805,6 +8271,7 @@ function switchTab(tabName) {
     if (label) label.textContent = (d && d.value) || getTodayString();
   }
   updateGlobalBriefingBar();
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 
   /* 어느 탭을 눌러도 그 화면의 첫 줄이 고정 머리말에 가려지지 않고 온전히 보이게 —
      화면 첫 부분을 고정 머리말 바로 아래로 맞춘다(맨 위에 있을 때는 검색창을 그대로 둔다). */
@@ -7860,7 +8327,7 @@ function populateTeamFilterSelect(prefix, opts) {
     });
     if (grade === 'ALL') html += '</optgroup>';
   });
-  /* 🕊️ 가나안 — 관리자모드에서 가나안 방을 고른 동안에만 목록에 들어간다.
+  /* 🏜️ 광야 — 관리자모드에서 광야 방을 고른 동안에만 목록에 들어간다.
      평소 반 선택 목록은 지금처럼 9개 반 그대로다. */
   const wantCanaan = adminModeOn() && grade === 'ALL' &&
     ((opts && opts.canaan) || prev === CANAAN_CLASS_ID);
@@ -7894,7 +8361,7 @@ function updateAttendanceClassBanner() {
   if (team && team !== 'ALL') {
     const cls = getClassById(team);
     if (cls && isCanaanClass(cls)) {
-      /* 🕊️ 가나안 방 상단 — 이 방을 직접 골랐을 때만 별도 요약을 보여 준다 */
+      /* 🏜️ 광야 방 상단 — 이 방을 직접 골랐을 때만 별도 요약을 보여 준다 */
       const dayEl = document.getElementById('attendance-date');
       const dayStr = (dayEl && dayEl.value) || getCurrentOrRecentSundayString();
       const dayRec = (appState.attendance && appState.attendance[dayStr]) || {};
@@ -7911,7 +8378,7 @@ function updateAttendanceClassBanner() {
       nameEl.textContent = CANAAN_CHIP_LABEL;
       teacherEl.className = 'badge b-teacher';
       teacherEl.textContent = '목사님 · 부장님 전담 (관리자모드)';
-      subEl.textContent = '가나안 ' + list.length + '명 · 출석 ' + cAttended + '명' +
+      subEl.textContent = '광야 ' + list.length + '명 · 출석 ' + cAttended + '명' +
         (cWorship ? ' (본당 ' + cWorship + ')' : '') + ' · 결석 ' + cAbsent + '명' +
         (cUnchecked ? ' · 미체크 ' + cUnchecked + '명' : '') +
         ' · 이 방 학생은 전체 출석률·보고서·통계에서 빠집니다.';
@@ -7953,7 +8420,7 @@ function classChipBtnHtml(scope, classId, label, count, on, isNf, tone) {
 function classChipBarHtml(scope, activeId, opts) {
   const o = opts || {};
   const active = activeId && activeId !== 'ALL' ? activeId : 'ALL';
-  const total = normalStudents().length;   /* 전체 = 일반 학생(가나안 제외) */
+  const total = normalStudents().length;   /* 전체 = 일반 학생(광야 제외) */
   const orphans = unassignedStudents().length;
   let html = '<div class="classchips-head"><b>' + escapeHtml(o.title || '반별 원터치 보기') + '</b>';
   if (orphans > 0) html += '<span class="sub warn">반 미배정 ' + orphans + '명 · [반·교사 설정]에서 자동 배정</span>';
@@ -7964,7 +8431,7 @@ function classChipBarHtml(scope, activeId, opts) {
     html += classChipBtnHtml(scope, c.id, classDisplayName(c), studentsInClass(c.id).length,
       active === c.id, c.grade === NEW_FAMILY_GRADE);
   });
-  /* 🕊️ 가나안 — 관리자모드일 때만 맨 뒤에 보인다(교사모드에서는 감춘다) */
+  /* 🏜️ 광야 — 관리자모드일 때만 맨 뒤에 보인다(교사모드에서는 감춘다) */
   if (adminModeOn()) {
     html += classChipBtnHtml(scope, CANAAN_CLASS_ID, CANAAN_CHIP_LABEL, canaanStudents().length,
       active === CANAAN_CLASS_ID, false, 'canaan');
@@ -7997,7 +8464,7 @@ function fillChipBar(boxId, scope, activeId, opts) {
 /* scope 의 칩을 누를 때 : 그 반만 보기 / 같은 칩을 다시 누르면 전체로 */
 function setClassChip(scope, classId) {
   const wantId = classId && classId !== 'ALL' ? String(classId) : 'ALL';
-  /* 🕊️ 가나안 방은 관리자모드에서만 열린다 */
+  /* 🏜️ 광야 방은 관리자모드에서만 열린다 */
   if (isCanaanClassId(wantId) && !adminModeOn()) return;
   if (scope === 'vis') {
     visClassChip = (wantId !== 'ALL' && visClassChip === wantId) ? 'ALL' : wantId;
@@ -8017,7 +8484,7 @@ function setClassChip(scope, classId) {
   const already = !!cls && teamSel && teamSel.value === cls.id;
   const nextVal = (cls && !already) ? cls.id : 'ALL';
   if (gradeSel) gradeSel.value = (cls && !already && !canaanCls) ? cls.grade : 'ALL';
-  if (teamSel) teamSel.value = 'ALL';   /* 가나안 선택을 새로 고를 때만 목록에 가나안이 들어간다 */
+  if (teamSel) teamSel.value = 'ALL';   /* 광야 선택을 새로 고를 때만 목록에 광야이 들어간다 */
   populateTeamFilterSelect(prefix, { canaan: nextVal === CANAAN_CLASS_ID });
   if (teamSel) teamSel.value = nextVal;
   if (prefix === 'att') { updateAttendanceClassBanner(); renderAttendanceView(); }
@@ -8449,20 +8916,20 @@ function openStudentMoveModal(studentId) {
     });
     html += '</optgroup>';
   });
-  /* 일반 반 학생은 관리자모드에서 🕊️ 가나안으로도 옮길 수 있다(가나안 학생은 위 일반 반 목록으로 복귀) */
+  /* 일반 반 학생은 관리자모드에서 🏜️ 광야으로도 옮길 수 있다(광야 학생은 위 일반 반 목록으로 복귀) */
   if (!inCanaan) {
     html += '<option value="' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + ' (관리자 전용 방)</option>';
   }
 
   const titleEl = document.getElementById('nf-move-title');
-  if (titleEl) titleEl.textContent = inCanaan ? '🕊️ 가나안 → 반 이동' : (nf ? (done ? '4주 등반 · 반 이동' : '새가족반 반 이동') : '반 이동');
+  if (titleEl) titleEl.textContent = inCanaan ? '🏜️ 광야 → 반 이동' : (nf ? (done ? '4주 등반 · 반 이동' : '새가족반 반 이동') : '반 이동');
   const descEl = document.getElementById('nf-move-desc');
   if (descEl) {
     descEl.textContent = inCanaan
-      ? '가나안 학생을 일반 반으로 돌려 보냅니다. 지난 출석·심방 기록은 그대로 남습니다.'
+      ? '광야 학생을 일반 반으로 돌려 보냅니다. 지난 출석·심방 기록은 그대로 남습니다.'
       : (nf
         ? '새가족반 학생을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다.'
-        : '학생의 소속 반을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다. 일반 반 학생을 🕊️ 가나안으로 옮길 수도 있습니다.');
+        : '학생의 소속 반을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다. 일반 반 학생을 🏜️ 광야으로 옮길 수도 있습니다.');
   }
   const memoLabel = document.getElementById('nf-move-memo-label');
   if (memoLabel) memoLabel.textContent = nf ? '등반 기록을 학생 메모에 남기기' : '반 이동 기록을 학생 메모에 남기기';
@@ -8479,7 +8946,7 @@ function openStudentMoveModal(studentId) {
   const warn = document.getElementById('nf-move-warning');
   if (warn) {
     warn.textContent = inCanaan
-      ? '지금 🕊️ 가나안 학생입니다. 일반 반을 고르면 바로 복귀합니다.'
+      ? '지금 🏜️ 광야 학생입니다. 일반 반을 고르면 바로 복귀합니다.'
       : (nf
         ? (done
           ? '4주를 모두 채웠습니다. 옮길 반을 골라 주세요.'
@@ -8740,7 +9207,7 @@ function renderAttendanceView() {
 
   const dayRecords = appState.attendance[dateStr] || {};
   const f = readAttendanceFilters();
-  /* 전체 목록은 가나안 학생을 빼고, 🕊️ 가나안 칩을 골랐을 때만 그 방 학생만 보인다 */
+  /* 전체 목록은 광야 학생을 빼고, 🏜️ 광야 칩을 골랐을 때만 그 방 학생만 보인다 */
   const basePool = studentsInRoom(f.team).filter(function (stu) { return matchesFilters(stu, f); });
 
   /* 3주 이상 연속 결석 — 알림 카드 + 원터치 필터 칩 */
@@ -8891,6 +9358,26 @@ function renderAttendanceClassSummary(dateStr) {
       (c.risk ? '<span class="acs-risk">⚠️ 3주+ 결석 ' + c.risk + '명</span>' : '') +
     '</button>';
   }).join('');
+  /* 🏜️ 광야 방 카드 — 관리자모드에서만 보인다. 광야 친구들이 이번 주일 어떻게 나왔는지 현황만 보여 주고,
+     통계(전체 출석률·주일 보고서·출석 통계)에는 넣지 않는다(위 totalAll·attendedAll 에 더하지 않는다). */
+  let canaanCard = '';
+  if (adminModeOn()) {
+    const ccls = createCanaanClass();
+    const cc = attendanceClassCounts(ccls, day);
+    const csel = f.team === CANAAN_CLASS_ID;
+    canaanCard = '<button type="button" class="acs-card acs-canaan' + (csel ? ' sel' : '') + '"' +
+      ' data-class-id="' + CANAAN_CLASS_ID + '" data-stat-excluded="1"' +
+      ' data-total="' + cc.total + '" data-present="' + cc.present + '"' +
+      ' data-absent="' + cc.absent + '" data-online="' + cc.online + '" data-worship="' + cc.worship + '"' +
+      ' data-attended="' + cc.attended + '" data-rate="' + cc.rate + '" data-risk="' + cc.risk + '"' +
+      ' aria-label="🏜️ 광야 방 출석 인정 ' + cc.attended + '명 / ' + cc.total + '명 · 통계 제외 · 누르면 광야 방을 엽니다"' +
+      ' onclick="selectAttendanceClass(\'' + CANAAN_CLASS_ID + '\')">' +
+      '<span class="acs-top"><span class="acs-name">🏜️ 광야</span><span class="acs-excl">(통계 제외)</span></span>' +
+      '<span class="acs-line">출석 인정 <b class="p">' + cc.attended + '</b> / ' + cc.total + '명</span>' +
+      '<span class="acs-sub">출석 ' + cc.present + ' · 본당 <b class="w">' + cc.worship + '</b></span>' +
+      '<span class="acs-sub">결석 <b class="a">' + cc.absent + '</b> · 미체크 ' + cc.unchecked + '</span>' +
+    '</button>';
+  }
   const overall = totalAll ? Math.round(attendedAll * 100 / totalAll) : 0;
   let html = '<div class="acs-head">' +
     '<b>반별 출석 현황 및 관리</b>' +
@@ -8901,8 +9388,9 @@ function renderAttendanceClassSummary(dateStr) {
       (attClassSummaryOpen ? 'true' : 'false') + '">' + (attClassSummaryOpen ? '접기' : '펼치기') + '</button>' +
   '</div>';
   if (attClassSummaryOpen) {
-    html += '<div class="acs-grid">' + cards + '</div>' +
-      '<p class="acs-hint">출석 인정: 출석·본당예배 포함(결석·미체크 제외) · 출석률 = 출석 인정 ÷ 총원. 카드를 누르면 그 반 학생만 모아 바로 출석을 체크할 수 있습니다.</p>';
+    html += '<div class="acs-grid">' + cards + canaanCard + '</div>' +
+      '<p class="acs-hint">출석 인정: 출석·본당예배 포함(결석·미체크 제외) · 출석률 = 출석 인정 ÷ 총원. 카드를 누르면 그 반 학생만 모아 바로 출석을 체크할 수 있습니다.' +
+      (adminModeOn() ? ' · 🏜️ 광야은 현황만 보여 주고 통계(전체 %·보고서·출석 통계)에는 넣지 않습니다.' : '') + '</p>';
   }
   box.innerHTML = html;
 }
@@ -10364,7 +10852,7 @@ function renderVisitationView() {
     if (visClassChip !== 'ALL') {
       if (classIdOf(stu) !== visClassChip) return false;
     } else {
-      if (isCanaanStudent(stu)) return false;   /* 가나안 학생의 심방 기록은 가나안 방에서만 본다 */
+      if (isCanaanStudent(stu)) return false;   /* 광야 학생의 심방 기록은 광야 방에서만 본다 */
       if (fGrade !== 'ALL' && stu.grade !== fGrade) return false;
     }
     if (fFollowup === 'FOLLOWUP_ONLY' && !v.followup) return false;
@@ -11162,7 +11650,7 @@ function rsvpCounts(eventId) {
 /* 행사 대상(전체·학년·새가족반)에 해당하는 학생 */
 function rsvpTargetStudents(ev) {
   const target = String((ev && ev.target) || '전체').trim();
-  const all = normalStudents().slice();   /* 🕊️ 가나안 학생은 일반 행사 명단에서 뺀다 */
+  const all = normalStudents().slice();   /* 🏜️ 광야 학생은 일반 행사 명단에서 뺀다 */
   if (!target || target === '전체') return all;
   if (target === NEW_FAMILY_GRADE) {
     return all.filter(function (s) {
@@ -13308,7 +13796,7 @@ function updateClassStudentSummary() {
   const canaanCount = canaanStudents().length;
   if (totalEl) {
     totalEl.textContent = '반 ' + appState.classes.length + '개 · 학생 ' + normalCount + '명' +
-      (canaanCount ? ' · 🕊️ 가나안 ' + canaanCount + '명(관리자 전용)' : ' · 🕊️ 가나안 기본 방 있음');
+      (canaanCount ? ' · 🏜️ 광야 ' + canaanCount + '명(관리자 전용)' : ' · 🏜️ 광야 기본 방 있음');
   }
   const sum = document.getElementById('class-assign-summary');
   if (sum) {
@@ -13486,7 +13974,7 @@ function removeClass(classId) {
   const cls = getClassById(classId);
   if (!cls) return;
   if (isCanaanClass(cls)) {
-    showToast('🕊️ 가나안은 관리자 전용 기본 방이라 지울 수 없습니다.', 'warning');
+    showToast('🏜️ 광야은 관리자 전용 기본 방이라 지울 수 없습니다.', 'warning');
     return;
   }
   if (classId === NEW_FAMILY_CLASS_ID) {
@@ -13574,7 +14062,7 @@ function globalSearchMatches(rawQuery) {
   if (!q) return out;
 
   (appState.students || []).forEach(function (s) {
-    /* 교사모드에서는 가나안 학생이 검색에 잡히지 않는다(관리자모드에서만 찾힘) */
+    /* 교사모드에서는 광야 학생이 검색에 잡히지 않는다(관리자모드에서만 찾힘) */
     if (isCanaanStudent(s) && !adminModeOn()) return;
     const cls = getClassInfo(s.grade, s.team);
     const hay = [s.name, s.grade, s.team, classShortLabel(cls), studentClassLabel(s),
@@ -15479,7 +15967,7 @@ function exportTeachersCSV() {
 }
 
 /* --------------------------- 학생 상세 모달 --------------------------- */
-/* 🕊️ 가나안 학년 선택칸 — 관리자모드일 때만 학년 칸에 '가나안'을 넣는다 */
+/* 🏜️ 광야 학년 선택칸 — 관리자모드일 때만 학년 칸에 '광야'을 넣는다 */
 function syncEditGradeCanaanOption() {
   const gradeEl = document.getElementById('edit-stu-grade');
   if (!gradeEl) return;
@@ -16093,7 +16581,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
   document.getElementById('edit-stu-id').value = stu.id;
   document.getElementById('edit-stu-name').value = stu.name;
   syncEditGradeCanaanOption();
-  document.getElementById('edit-stu-grade').value = stu.grade;
+  document.getElementById('edit-stu-grade').value = isCanaanStudent(stu) ? CANAAN_GRADE : stu.grade;
   populateEditStudentTeamSelect(stu.team);
   document.getElementById('edit-stu-gender').value = stu.gender;
   document.getElementById('edit-stu-level').value = stu.level;
@@ -16347,7 +16835,7 @@ function saveStudentProfile(e) {
       });
       /* 선생님이 반을 골라 저장했으니 '반 배정 기다림'은 끝 */
       delete appState.students[idx].pendingClass;
-      /* 가나안 밖의 반으로 고쳤으면 가나안 복귀 기억은 지운다 */
+      /* 광야 밖의 반으로 고쳤으면 광야 복귀 기억은 지운다 */
       if (!isCanaanStudent(appState.students[idx])) delete appState.students[idx].canaanFrom;
       /* 사진을 뺐으면 저장값에서도 지운다 (photo 키가 없으면 이니셜 아바타) */
       if (pendingStudentPhoto !== null && !pendingStudentPhoto) delete appState.students[idx].photo;
@@ -16449,7 +16937,7 @@ function buildAttendanceShareText(dateStr) {
   const pool = (appState.students || []).filter(function (stu) {
     if (scopeClass) return classIdOf(stu) === scopeClass.id;
     if (gradeScope) return stu.grade === gradeScope;
-    return !isCanaanStudent(stu);   /* 전체 보기에서는 가나안 제외 */
+    return !isCanaanStudent(stu);   /* 전체 보기에서는 광야 제외 */
   });
 
   let present = 0, worship = 0, absent = 0, unchecked = 0;
@@ -17543,7 +18031,7 @@ function applyClassFilter(cls) {
   const gradeSel = document.getElementById('att-filter-grade');
   if (!cls) {
     if (gradeSel) gradeSel.value = 'ALL';
-    if (teamSel) teamSel.value = 'ALL';   /* 가나안 방을 보던 중이었어도 전체 반으로 돌아온다 */
+    if (teamSel) teamSel.value = 'ALL';   /* 광야 방을 보던 중이었어도 전체 반으로 돌아온다 */
     populateTeamFilterSelect('att');
     if (teamSel) teamSel.value = 'ALL';
     return;
@@ -17635,7 +18123,7 @@ function sundayReportClassLine(cls, day) {
 
 function buildSundayReportText(dateStr) {
   const day = sundayRefOf(dateStr || currentAttendanceSunday());
-  /* 🕊️ 가나안 학생은 주일 보고(재적·출석·출석률)에서 제외 — 헌금 명단은 그대로 적는다 */
+  /* 🏜️ 광야 학생은 주일 보고(재적·출석·출석률)에서 제외 — 헌금 명단은 그대로 적는다 */
   const students = normalStudents();
   const records = (appState.attendance && appState.attendance[day]) || {};
   let present = 0, worship = 0, absent = 0, unchecked = 0;
@@ -18510,7 +18998,7 @@ function renderBulkOfferModal() {
       const label = classDisplayLabel(c.grade, classShortLabel(c));
       bulkOfferClassChipPush(chips, c, label, counts[c.id] || 0);
     });
-    /* 🕊️ 가나안 학생이 있으면 헌금 기록도 빠지지 않게 가나안 칩을 하나 더 둔다 */
+    /* 🏜️ 광야 학생이 있으면 헌금 기록도 빠지지 않게 광야 칩을 하나 더 둔다 */
     if (canaanStudents().length) {
       const cnOn = bulkOfferState.classId === CANAAN_CLASS_ID;
       chips.push('<button type="button" class="bulk-offer-class-chip' + (cnOn ? ' on' : '') + '" data-class="' + CANAAN_CLASS_ID +
@@ -19038,7 +19526,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 21:57';
+const APP_BUILD = '2026-12-19 06:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -21343,7 +21831,7 @@ function statsRecordedSundays(from, to) {
   const out = [];
   const att = appState.attendance || {};
   const canaanIds = {};
-  canaanStudents().forEach(function (s) { canaanIds[s.id] = true; });   /* 가나안 학생은 통계에서 뺀다 */
+  canaanStudents().forEach(function (s) { canaanIds[s.id] = true; });   /* 광야 학생은 통계에서 뺀다 */
   Object.keys(att).forEach(function (d) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
     if (d < from || d > to) return;
@@ -21366,7 +21854,7 @@ function statsPersonStatus(dateStr, studentId) {
 function statsRows() {
   const period = statsPeriod();
   const sundays = statsRecordedSundays(period.from, period.to);
-  /* 주일 출석 통계에서는 가나안 학생을 늘 뺀다 */
+  /* 주일 출석 통계에서는 광야 학생을 늘 뺀다 */
   const pool = normalStudents().filter(function (s) {
     return statsClass === 'ALL' || classIdOf(s) === statsClass;
   });
@@ -21618,6 +22106,7 @@ function refreshCareAfterPrayerNeed() {
   if (currentTab === 'visitation') {
     try { renderVisitationSummary(); } catch (e) { /* 무시 */ }
   }
+  if (currentTab === 'pastor') { try { renderPastorView(); } catch (e) { /* 무시 */ } }
   try { updateGlobalBadges(); } catch (e) { /* 무시 */ }
 }
 
@@ -22865,11 +23354,100 @@ function startLedgerEntry(kind) {
   }
   showToast(k + ' — 내용과 금액을 적어 주세요.');
 }
+
+/* ==========================================================================
+   📒 금전출납부(회계장부 노트) — 초보자도 바로 적는 도우미
+   · 큰 구분 버튼(💸 지출 · 🏛️ 예산 청구 · 💰 기타 수입) ↔ #ledger-kind
+   · 자주 쓰는 내용 칩 → #ledger-title, 금액 빠르게 더하기(+1만/5만/10만) → #ledger-amount
+   · 구분 필터 칩(전체/지출만/예산청구만/기타만) ↔ #ledger-kind-filter
+   · ↩️ 방금 입력 되돌리기 — 되돌리기 기록(undo stack) 중 마지막 'ledger' 변경을 되돌린다
+   ========================================================================== */
+function ledgerYearExpense(year) {
+  let sum = 0;
+  ledgerAll().forEach(function (r) {
+    if (String(r.date || '').slice(0, 4) !== String(year)) return;
+    if (r.kind === '지출') sum += Number(r.amount) || 0;
+  });
+  return sum;
+}
+function syncLedgerKindButtons() {
+  const k = (document.getElementById('ledger-kind') || {}).value || '지출';
+  Array.prototype.forEach.call(document.querySelectorAll('#ledger-bigkinds .lbk'), function (b) {
+    const on = b.getAttribute('data-kind') === k;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function pickLedgerKind(kind) {
+  const k = (kind === '예산청구' || kind === '기타수입') ? kind : '지출';
+  if (typeof startLedgerEntry === 'function') {
+    /* 구분을 맞추고 입력칸으로 부드럽게 내려가 내용 칸에 커서를 둔다 */
+    startLedgerEntry(k);
+  } else {
+    const sel = document.getElementById('ledger-kind');
+    if (sel) sel.value = k;
+    const titleEl = document.getElementById('ledger-title');
+    if (titleEl) { try { titleEl.focus(); } catch (e) { /* 무시 */ } }
+  }
+  syncLedgerKindButtons();
+}
+function syncLedgerTitleChips() {
+  const v = String((document.getElementById('ledger-title') || {}).value || '').trim();
+  Array.prototype.forEach.call(document.querySelectorAll('#ledger-title-chips .ltchip'), function (b) {
+    b.classList.toggle('on', !!v && b.getAttribute('data-title') === v);
+  });
+}
+function pickLedgerTitleChip(el) {
+  const t = String((el && el.getAttribute && el.getAttribute('data-title')) || '').trim();
+  if (!t) return;
+  const titleEl = document.getElementById('ledger-title');
+  if (titleEl) titleEl.value = t;
+  syncLedgerTitleChips();
+  const amtEl = document.getElementById('ledger-amount');
+  if (amtEl) { try { amtEl.focus({ preventScroll: true }); } catch (e) { try { amtEl.focus(); } catch (e2) { /* 무시 */ } } }
+}
+function addLedgerAmount(add) {
+  const el = document.getElementById('ledger-amount');
+  if (!el) return;
+  const cur = Number(String(el.value || '').replace(/[^0-9]/g, '')) || 0;
+  const next = Math.max(0, cur + (Number(add) || 0));
+  el.value = String(next);
+  try { el.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+  showToast('금액 ' + wonText(next) + ' — 더 넣거나 [✅ 기록]을 누르세요.');
+}
+function setLedgerKindFilterChip(kind) {
+  const k = (kind === '예산청구' || kind === '지출' || kind === '기타수입') ? kind : 'ALL';
+  ledgerKindFilter = k;
+  const sel = document.getElementById('ledger-kind-filter');
+  if (sel) sel.value = k;
+  renderLedgerView();
+}
+function syncLedgerKindFilterChips() {
+  Array.prototype.forEach.call(document.querySelectorAll('#ledger-kind-chips .lkchip'), function (b) {
+    const on = b.getAttribute('data-kind') === ledgerKindFilter;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+/* ↩️ 방금 입력 되돌리기 — 되돌리기 기록 중 마지막 장부(ledger) 변경을 되돌린다 */
+function undoLastLedgerEntry() {
+  const stack = (typeof undoStack === 'function' ? (undoStack().entries || []) : []);
+  let target = null;
+  for (let i = stack.length - 1; i >= 0; i--) {
+    if (stack[i] && stack[i].fields && Object.prototype.hasOwnProperty.call(stack[i].fields, 'ledger')) { target = stack[i]; break; }
+  }
+  if (!target) { showToast('↩️ 되돌릴 입출금 기록이 없습니다.', 'warning'); return; }
+  applyUndoEntry(target.id);
+}
+
 function renderLedgerView() {
   const sumBox = document.getElementById('ledger-summary');
   if (!sumBox) return;
   try { syncLedgerFormCollapse(); } catch (e) { /* 무시 */ }
   populateLedgerSelects();
+  try { syncLedgerKindFilterChips(); } catch (e) { /* 무시 */ }
+  try { syncLedgerKindButtons(); } catch (e) { /* 무시 */ }
+  try { syncLedgerTitleChips(); } catch (e) { /* 무시 */ }
   /* 이 해 예산계획서에 적은 항목 이름을 [분류] 목록에 함께 보이게 한다 */
   renderLedgerCatOptions();
   ledgerPrefillDate();
@@ -22882,26 +23460,26 @@ function renderLedgerView() {
   if (sumEl) sumEl.textContent = '기록 ' + scope.length + '건';
   if (!listEl) return;
   if (!scope.length) {
-    listEl.innerHTML = '<p class="ledger-empty">' + escapeHtml(ledgerMonthLabel()) + '에 적힌 입출금이 없습니다.<br>왼쪽 입력칸에서 부서 운영비를 적어 주세요.</p>';
+    listEl.innerHTML = '<p class="ledger-empty">' + escapeHtml(ledgerMonthLabel()) + '에 적힌 입출금이 없습니다.<br>위 금전출납부 첫 줄에서 바로 적어 주세요.</p>';
     return;
   }
   let running = st.carry;
   const balanceBy = {};
   st.period.forEach(function (r) { running += ledgerSigned(r); balanceBy[r.id] = running; });
-  listEl.innerHTML = scope.slice().reverse().map(function (r) {
+  const headHtml = '<div class="lb-rows-head" aria-hidden="true"><span>날짜</span><span>내용(적요)</span><span>수입</span><span>지출</span><span>잔액</span></div>';
+  listEl.innerHTML = headHtml + scope.slice().reverse().map(function (r) {
     const income = ledgerIsIncome(r);
-    return '<div class="ledger-row" data-ledger-id="' + escapeHtml(r.id) + '">' +
-      '<div class="ledger-row-top">' +
-        '<span class="d">' + escapeHtml(String(r.date).slice(5).replace('-', '/')) + '</span>' +
-        '<span class="badge ' + (income ? 'b-in' : 'b-out') + '">' + escapeHtml(ledgerKindLabel(r.kind)) + '</span>' +
-        '<span class="badge b-count">' + escapeHtml(r.category) + '</span>' +
-        '<b class="ledger-amt ' + (income ? 'in' : 'out') + '">' + (income ? '+' : '−') + escapeHtml(wonText(r.amount)) + '</b>' +
-      '</div>' +
-      '<div class="ledger-row-sub"><span class="t">' + escapeHtml(r.title) + '</span>' +
-        (r.owner ? '<span>담당 <b>' + escapeHtml(r.owner) + '</b></span>' : '') +
-        (r.memo ? '<span class="memo">' + escapeHtml(r.memo) + '</span>' : '') +
-        (balanceBy[r.id] !== undefined ? '<span class="bal">잔액 ' + escapeHtml(wonText(balanceBy[r.id])) + '</span>' : '') +
-      '</div>' +
+    const extra = [];
+    if (r.owner) extra.push('<span class="lr-own">담당 ' + escapeHtml(r.owner) + '</span>');
+    if (r.memo) extra.push('<span class="memo">' + escapeHtml(r.memo) + '</span>');
+    return '<div class="ledger-row' + (income ? ' is-in' : ' is-out') + '" data-ledger-id="' + escapeHtml(r.id) + '">' +
+      '<span class="d lr-date">' + escapeHtml(String(r.date).slice(5).replace('-', '/')) + '</span>' +
+      '<span class="ledger-row-sub lr-desc"><span class="t">' + escapeHtml(r.title) + '</span>' +
+        '<span class="badge ' + (income ? 'b-in' : 'b-out') + ' lr-kind">' + escapeHtml(ledgerKindLabel(r.kind)) + '</span>' +
+        '<span class="badge b-count">' + escapeHtml(r.category || '기타') + '</span>' + extra.join('') + '</span>' +
+      '<span class="lr-num lr-in ledger-amt in">' + (income ? '+' + escapeHtml(wonText(r.amount)) : '') + '</span>' +
+      '<span class="lr-num lr-out ledger-amt out">' + (!income ? '−' + escapeHtml(wonText(r.amount)) : '') + '</span>' +
+      '<span class="lr-num lr-bal bal">' + (balanceBy[r.id] !== undefined ? escapeHtml(wonText(balanceBy[r.id])) : '') + '</span>' +
       '<div class="ledger-row-acts">' +
         '<button type="button" class="btn btn-sm btn-soft ledger-edit-btn" aria-label="' + escapeHtml(r.title + ' 수정') + '" onclick="editLedgerRecord(\'' + escapeHtml(r.id) + '\')">✏️ 수정</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red ledger-del-btn" aria-label="' + escapeHtml(r.title + ' 삭제') + '" onclick="deleteLedgerRecord(\'' + escapeHtml(r.id) + '\')">🗑️ 삭제</button>' +
@@ -22943,28 +23521,29 @@ function renderLedgerSummaryBox() {  const sumBox = document.getElementById('led
       : '한 해 청구할 수 있는 총예산을 적어 두면 남은 예산과 집행률을 보여 줍니다.';
   }
 
-  if (bud.budget > 0) {
-    const over = bud.remain < 0;
-    sumBox.innerHTML =
-      ledgerCellHtml(bud.year + '년 총예산', wonText(bud.budget), 'budget', '한 해 청구할 수 있는 돈') +
-      ledgerCellHtml('청구 누계(수입)', wonText(bud.claim), 'in', bud.monthClaim ? '이번 달 ' + wonText(bud.monthClaim) : '받은 예산', '예산청구') +
-      ledgerCellHtml('남은 예산', (over ? '−' : '') + wonText(Math.abs(bud.remain)), over ? 'balance over' : 'balance', '총예산 − 청구 누계 · 집행률 ' + bud.rate + '%') +
-      ledgerCellHtml('실제 지출', wonText(bud.expense), 'out', '올해 누계' + (bud.month ? ' · 이번 달 ' + wonText(bud.monthExpense) : ''), '지출') +
-      ledgerCellHtml('보유 잔액(통장)', wonText(bud.bank), 'balance', (bud.carry ? '이월 ' + wonText(bud.carry) + ' + 청구 + 기타수입 − 지출' : '청구 + 기타수입 ' + wonText(bud.other) + ' − 지출')) +
-      ledgerCellHtml((bud.month ? parseInt(bud.month, 10) + '월' : '이번 달') + ' 지출', wonText(bud.monthExpense), 'month', '이번 달 쓴 돈') +
-      '<div class="budget-bar' + (over ? ' over' : '') + '">' +
-        '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 예산 집행률 ' + bud.rate + '%') + '</span>' +
-          '<span>' + escapeHtml('청구 ' + wonText(bud.claim) + ' / 총예산 ' + wonText(bud.budget)) + '</span></div>' +
-        '<div class="bb-track"><i style="width:' + Math.max(0, Math.min(100, bud.rate)) + '%"></i></div>' +
-      '</div>';
-  } else {
-    sumBox.innerHTML =
-      ledgerCellHtml('총 수입', wonText(st.income), 'in', ledgerMonthLabel()) +
-      ledgerCellHtml('총 지출', wonText(st.expense), 'out', ledgerMonthLabel()) +
-      ledgerCellHtml((ledgerMonth === 'ALL' ? '기간 수지' : '이번 달 수지'), (st.net > 0 ? '+' : '') + wonText(st.net), 'net', '수입 − 지출') +
-      ledgerCellHtml('이월 잔액', wonText(st.carry), 'carry', st.carryExplicit ? '전년도 이월 잔액' : (ledgerMonth === 'ALL' ? '지난해까지 누적' : '전월까지 누적')) +
-      ledgerCellHtml('현재 잔액', wonText(st.balance), 'balance', '이월 + 수입 − 지출');
-  }
+  /* 한눈에 보는 상단 요약 3칸 — 남은 예산 · 보유 잔액 · 올해 지출 (뜻을 한 줄씩 붙인다)
+     계산 공식은 그대로다: 남은 예산 = 총예산 − 청구, 보유 잔액 = 이월 + 청구 + 기타 − 지출, 올해 지출 = 그 해 지출 누계 */
+  const hasBud = bud.budget > 0;
+  const over = hasBud && bud.remain < 0;
+  const remainVal = hasBud ? ((over ? '−' : '') + wonText(Math.abs(bud.remain))) : '예산 미입력';
+  const yearExp = hasBud ? bud.expense : ledgerYearExpense(bud.year);
+  const bankVal = wonText(hasBud ? bud.bank : st.balance);
+  const carryShow = hasBud ? bud.carry : (st.carryExplicit || 0);
+  const mLabel = bud.month ? parseInt(bud.month, 10) + '월' : '이번 달';
+  const remainNote = '총예산 − 청구한 금액' + (hasBud ? ' · 청구 ' + wonText(bud.claim) + ' · 집행률 ' + bud.rate + '%' : ' · 총예산을 위 칸에 먼저 적어 주세요');
+  const bankNote = '청구·수입 − 지출' + (carryShow ? ' · 이월 ' + wonText(carryShow) + ' 포함' : '');
+  const expNote = '지금까지 쓴 금액' + (hasBud ? ' · ' + mLabel + ' ' + wonText(bud.monthExpense) : ' · ' + ledgerMonthLabel() + ' ' + wonText(st.expense));
+  sumBox.innerHTML =
+    ledgerCellHtml('남은 예산', remainVal, over ? 'balance over' : 'balance', remainNote) +
+    ledgerCellHtml('보유 잔액', bankVal, 'in', bankNote) +
+    ledgerCellHtml('올해 지출', wonText(yearExp), 'out', expNote) +
+    (hasBud
+      ? '<div class="budget-bar' + (over ? ' over' : '') + '">' +
+          '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 예산 집행률 ' + bud.rate + '%') + '</span>' +
+            '<span>' + escapeHtml('청구 ' + wonText(bud.claim) + ' / 총예산 ' + wonText(bud.budget)) + '</span></div>' +
+          '<div class="bb-track"><i style="width:' + Math.max(0, Math.min(100, bud.rate)) + '%"></i></div>' +
+        '</div>'
+      : '');
   return st;
 }
 /* 입력칸 날짜 기본값 — 고른 연도가 올해면 오늘, 다른 해면 그 해의 같은 월·일(없는 날이면 1월 1일) */
@@ -23007,9 +23586,11 @@ function resetLedgerForm(keepDate) {
   /* 선택 입력(담당자·메모)은 다시 접어 둔다 — 화면이 짧아 [등록]까지 한 번에 보인다 */
   const extra = document.getElementById('ledger-extra');
   if (extra) extra.open = false;
-  if (btn) btn.textContent = '입출금 기록 추가';
+  if (btn) btn.textContent = '✅ 기록';
   if (cancel) cancel.classList.add('hidden');
-  if (formTitle) formTitle.textContent = '입출금 기록 추가';
+  if (formTitle) formTitle.textContent = '📒 금전출납부 — 바로 기록';
+  try { syncLedgerKindButtons(); } catch (e) { /* 무시 */ }
+  try { syncLedgerTitleChips(); } catch (e) { /* 무시 */ }
 }
 function saveLedgerForm(e) {
   if (e && e.preventDefault) e.preventDefault();
@@ -23052,6 +23633,13 @@ function saveLedgerForm(e) {
   resetLedgerForm(true);
   renderLedgerView();
   try { renderMonthlyReport(); } catch (e) { /* 보고서를 그리는 중이 아니면 무시 */ }
+  if (saved && !editing) {
+    /* 연속 입력 — 입력 칸만 비우고 커서는 다음 줄(내용)로 돌아간다 */
+    setTimeout(function () {
+      const t = document.getElementById('ledger-title');
+      if (t) { try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) { /* 무시 */ } } }
+    }, 30);
+  }
   if (!saved) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
   showToast(editing
     ? '입출금 기록을 고쳤습니다. — ' + title + ' · ' + ledgerKindLabel(kind) + ' ' + wonText(amount) + ' (↩️ 되돌리기 가능)'
@@ -23078,7 +23666,9 @@ function editLedgerRecord(id) {
   const cancel = document.getElementById('ledger-cancel-edit');
   if (cancel) cancel.classList.remove('hidden');
   const formTitle = document.getElementById('ledger-form-title');
-  if (formTitle) formTitle.textContent = '입출금 기록 수정';
+  if (formTitle) formTitle.textContent = '✏️ 입출금 기록 수정';
+  try { syncLedgerKindButtons(); } catch (e) { /* 무시 */ }
+  try { syncLedgerTitleChips(); } catch (e) { /* 무시 */ }
   const form = document.getElementById('ledger-form');
   if (form && form.scrollIntoView) {
     try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { form.scrollIntoView(); }
@@ -24663,7 +25253,7 @@ function reportStatusCounts(list, day) {
 
 function weeklyReportData() {
   const date = reportWeekSunday();
-  const students = normalStudents();   /* 🕊️ 가나안 학생은 주간 보고에서 제외 */
+  const students = normalStudents();   /* 🏜️ 광야 학생은 주간 보고에서 제외 */
   const day = (appState.attendance || {})[date] || {};
   const all = reportStatusCounts(students, day);
   const rate = all.enrolled ? Math.round((all.present / all.enrolled) * 1000) / 10 : 0;
@@ -24898,7 +25488,7 @@ function monthlyReportData() {
   const to = formatDateObj(new Date(Number(year), month, 0));
   const sundays = getSundaysInMonth(Number(year), month - 1);
   const att = appState.attendance || {};
-  /* 🕊️ 가나안 학생은 월간·연간 통계·보고서에서 제외한다 */
+  /* 🏜️ 광야 학생은 월간·연간 통계·보고서에서 제외한다 */
   const normalStu = normalStudents();
   const normalIds = {};
   normalStu.forEach(function (s) { normalIds[s.id] = true; });
@@ -24936,7 +25526,7 @@ function monthlyReportData() {
     const d = String(v.date || '');
     if (d < from || d > to) return false;
     const stu = (appState.students || []).find(function (s) { return s.id === v.studentId; });
-    return !(stu && isCanaanStudent(stu));   /* 가나안 학생 심방은 보고서에서 뺀다 */
+    return !(stu && isCanaanStudent(stu));   /* 광야 학생 심방은 보고서에서 뺀다 */
   });
   const events = (appState.events || []).filter(function (ev) {
     const d = String(ev.date || '');
@@ -25540,6 +26130,7 @@ function refreshAfterUndo() {
     renderMonthlyReport();
     renderBirthdayPanels();
     renderSecurityPanel();
+    renderPastorView();
   } catch (e) { /* 한 화면이 실패해도 나머지는 그대로 */ }
 }
 
@@ -25955,7 +26546,7 @@ const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
 const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers'];
 const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '👤 신상',
   events: '📅 행사', bulletins: '📰 주보' };
-const FULL_ONLY_TABS = ['visitation', 'teachers', 'meetings', 'announcements', 'offerings',
+const FULL_ONLY_TABS = ['pastor', 'visitation', 'teachers', 'meetings', 'announcements', 'offerings',
   'ledger', 'duty', 'report', 'export'];
 
 function readAdminMode() {
@@ -26011,6 +26602,11 @@ function applyAdminMode(on) {
   if (back) back.classList.add('hidden');
   if (!admin && FULL_ONLY_TABS.indexOf(currentTab) !== -1) switchTab('attendance');
   if (!admin && SIMPLE_TABS.indexOf(currentTab) === -1) switchTab('attendance');
+  if (admin) {
+    const grpNow = adminGroupOfTab(currentTab);
+    if (grpNow) adminGroup = grpNow;
+  }
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncCanaanRoomForAdminMode(); } catch (e) { /* 무시 */ }
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
@@ -26021,8 +26617,8 @@ function applyAdminMode(on) {
   try { if (admin) refreshDeviceApprovals(); } catch (e) { /* 무시 */ }
 }
 
-/* 🕊️ 가나안 방은 관리자모드에서만 — 모드를 바꾸면 칩·반 목록·보고 있는 화면을 바로 맞춘다.
-   교사모드로 내릴 때는 가나안 방을 보고 있었으면 전체 반으로 돌려 놓는다. */
+/* 🏜️ 광야 방은 관리자모드에서만 — 모드를 바꾸면 칩·반 목록·보고 있는 화면을 바로 맞춘다.
+   교사모드로 내릴 때는 광야 방을 보고 있었으면 전체 반으로 돌려 놓는다. */
 function syncCanaanRoomForAdminMode() {
   if (!adminModeOn()) {
     ['att', 'stu'].forEach(function (p) {
@@ -26092,24 +26688,21 @@ function syncAdminOnlyUI() {
   if (yearBtn) yearBtn.classList.toggle('hidden', !on);
 }
 
-/* 회계 — 평소에는 [＋ 입출금 입력]만 두고, 누를 때만 입력칸을 연다 */
-let ledgerFormOpen = false;
+/* 회계 — 📒 금전출납부 첫 줄 입력칸은 화면에 늘 펼쳐 둔다 (접기 없음) */
+let ledgerFormOpen = true;
 function setLedgerFormOpen(on) {
-  ledgerFormOpen = !!on;
+  ledgerFormOpen = true;
   const card = document.getElementById('ledger-form-card');
+  if (card) card.classList.remove('ledger-collapsed');
   const btn = document.getElementById('ledger-form-open');
-  const headBtn = document.getElementById('ledger-head-open');
-  if (card) card.classList.toggle('ledger-collapsed', !ledgerFormOpen);
-  if (btn) btn.classList.toggle('hidden', ledgerFormOpen);
-  /* 제목줄의 바로가기는 입력칸이 열려 있는 동안에는 숨긴다(같은 단추가 두 개로 보이지 않게) */
-  if (headBtn) headBtn.classList.toggle('hidden', ledgerFormOpen);
+  if (btn) btn.classList.add('hidden');
 }
-/* 회계 탭 제목줄의 [＋ 입출금 입력] — 화면 맨 아래 카드까지 내리지 않아도 입력칸을 연다 */
+/* 회계 탭 제목줄의 [＋ 입출금 입력] — 금전출납부 첫 줄 입력칸으로 내려가 내용 칸에 커서를 둔다 */
 function openLedgerFormFromHead() {
   setLedgerFormOpen(true);
   const card = document.getElementById('ledger-form-card');
   if (card && card.scrollIntoView) {
-    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     catch (e) { try { card.scrollIntoView(); } catch (e2) { /* 무시 */ } }
   }
   const first = document.getElementById('ledger-title');
@@ -26125,7 +26718,7 @@ function openLedgerForm() {
   if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
 }
 function closeLedgerForm() { setLedgerFormOpen(false); }
-function syncLedgerFormCollapse() { setLedgerFormOpen(ledgerFormOpen); }
+function syncLedgerFormCollapse() { setLedgerFormOpen(true); }
 
 /* ==========================================================================
    ➕ 심방 한 줄 빠른 기록 — 출석·심방 어느 화면에서든 바로
@@ -26273,6 +26866,7 @@ function saveQuickVis() {
     closeQuickVis();
     if (currentTab === 'teachers') renderTeachersView();
     if (currentTab === 'visitation') renderVisitationView();
+    if (currentTab === 'pastor') renderPastorView();
     if (currentTeacherDetailId === t.id) renderTeacherDetailBody(t);
     showToast(t.name + ' 심방을 기록했습니다. (' + quickVisType + ')');
     return;
@@ -26296,6 +26890,7 @@ function saveQuickVis() {
   closeQuickVis();
   renderAttendanceView();
   if (currentTab === 'visitation') renderVisitationView();
+  if (currentTab === 'pastor') renderPastorView();
   showToast(stu.name + ' 학생 심방을 기록했습니다. (' + quickVisType + ')');
 }
 
@@ -26308,7 +26903,7 @@ function openBulkHub() {
 }
 function closeBulkHub() { closeModal('bulk-hub-modal'); }
 
-/* 🕊️ 출석 C → 가나안 일괄 이동 — 일괄 처리 창에서 C 등급 학생 수·명단을 바로 보고 한 번에 옮긴다 */
+/* 🏜️ 출석 C → 광야 일괄 이동 — 일괄 처리 창에서 C 등급 학생 수·명단을 바로 보고 한 번에 옮긴다 */
 function canaanLevelCStudents() {
   return normalStudents().filter(function (s) { return String(s.level == null ? '' : s.level).trim() === 'C'; });
 }
@@ -26320,13 +26915,13 @@ function renderBulkHubCanaanBox() {
     return '<span class="hc-chip">' + escapeHtml(s.name) +
       '<small>' + escapeHtml(studentClassLabel(s)) + '</small></span>';
   }).join('');
-  box.innerHTML = '<div class="hc-head"><b>🕊️ 출석 C → 가나안 일괄 이동</b>' +
+  box.innerHTML = '<div class="hc-head"><b>🏜️ 출석 C → 광야 일괄 이동</b>' +
       '<span class="hc-count">출석 C ' + list.length + '명</span></div>' +
     (list.length
       ? '<div class="hc-list">' + names + '</div>' +
-        '<button type="button" class="btn btn-primary btn-sm hc-btn" id="bulk-hub-canaan-btn" onclick="bulkMoveLevelCToCanaan()">🕊️ 출석 C ' + list.length + '명 → 가나안으로 옮기기</button>' +
-        '<p class="hc-hint">옮긴 학생은 교사모드의 전체 목록·출석부·출석률·통계에서 빠지고, 관리자모드의 🕊️ 가나안 칩에서만 보입니다. 지난 출석·심방·헌금 기록은 그대로 남습니다.</p>'
-      : '<p class="hc-empty">출석 C 등급 학생이 없습니다. (이미 가나안에 있는 학생은 빼고 셉니다)</p>');
+        '<button type="button" class="btn btn-primary btn-sm hc-btn" id="bulk-hub-canaan-btn" onclick="bulkMoveLevelCToCanaan()">🏜️ 출석 C ' + list.length + '명 → 광야으로 옮기기</button>' +
+        '<p class="hc-hint">옮긴 학생은 교사모드의 전체 목록·출석부·출석률·통계에서 빠지고, 관리자모드의 🏜️ 광야 칩에서만 보입니다. 지난 출석·심방·헌금 기록은 그대로 남습니다.</p>'
+      : '<p class="hc-empty">출석 C 등급 학생이 없습니다. (이미 광야에 있는 학생은 빼고 셉니다)</p>');
 }
 function bulkMoveLevelCToCanaan() {
   const list = canaanLevelCStudents();
@@ -26339,7 +26934,7 @@ function bulkMoveLevelCToCanaan() {
   renderStudentsView();
   if (currentTab === 'visitation') renderVisitationView();
   if (currentTab === 'officers') renderOfficersView();
-  showToast('출석 C 학생 ' + moved + '명을 🕊️ 가나안으로 옮겼습니다.');
+  showToast('출석 C 학생 ' + moved + '명을 🏜️ 광야으로 옮겼습니다.');
 }
 function bulkHubGo(action) {
   closeBulkHub();
@@ -26510,6 +27105,7 @@ function applyHiddenTabs() {
     else btn.removeAttribute('aria-hidden');
   });
   if (currentTab !== 'attendance' && hidden.indexOf(currentTab) !== -1) switchTab('attendance');
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
 
@@ -26517,7 +27113,550 @@ function applyDeptConfig() {
   applyDeptName();
   applyTabOrder();
   applyHiddenTabs();
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
+
+/* ==========================================================================
+   ⛪ 목사님 한눈에 — 관리자모드 전용 종합 현황
+   목사님이 이 화면 하나만 위아래로 훑어보면 고등부 전체 상황을 파악한다.
+   ① 고등부 전체 한눈에 — 재적 · 이번 주일 출석 · 이번 주 헌금 · 남은 예산 · 공지 · 행사 · 투표
+   ② 학생 심방 한눈에 — 심방 필요 · 기도 필요 · 이번 주 심방 완료 · 광야 방 + 원터치 전화·문자·심방 기록
+   ③ 교사 관리 한눈에 — 전체 교사 · 이번 주일 출석(출석·결석·휴가·본당예배) · 반 미배정 + 교사 심방
+   ========================================================================== */
+let pastorStudentFilter = 'need';
+const PASTOR_STUDENT_FILTERS = ['all', 'need', 'prayer', 'canaan', 'recent', 'week'];
+
+function pastorSunday() { return getCurrentOrRecentSundayString(); }
+
+/* 이번 주 범위 — 이번 주 주일(일요일)부터 토요일까지 */
+function pastorWeekRange() {
+  const start = pastorSunday();
+  const d = parseDateStr(start);
+  d.setDate(d.getDate() + 6);
+  return { start: start, end: formatDateObj(d) };
+}
+
+/* 학생마다 심방·기도·결석 현황 한 벌 — 목사님 한눈에 화면의 숫자와 목록이 모두 이 값에서 나온다 */
+function pastorStudentRows() {
+  const sunday = pastorSunday();
+  const wk = pastorWeekRange();
+  const list = Array.isArray(appState.students) ? appState.students : [];
+  return list.map(function (stu) {
+    const canaan = isCanaanStudent(stu);
+    const recs = visitationRecordsOf(stu.id);
+    const last = recs.length ? recs[0] : null;
+    const days = last ? dateDiffDays(last.date, getTodayString()) : null;
+    const prayerRec = latestPrayerRecordOf(stu.id);
+    const prayer = prayerRec ? String(prayerRec.prayer || '').trim() : '';
+    const prayerNeed = !!(stu && stu.prayerNeed);
+    let weekCount = 0;
+    recs.forEach(function (v) {
+      const d = String(v.date || '');
+      if (d >= wk.start && d <= wk.end) weekCount += 1;
+    });
+    /* 광야 방 학생은 출석률·3주 결석 집계에서 빼고 따로 본다 */
+    const weeks = canaan ? 0 : studentAbsenceStreak(stu.id, sunday);
+    const followup = !!(last && last.followup) && !attendedAfterDate(stu.id, last.date);
+    const reasons = [];
+    if (weeks >= ABSENCE_ALERT_WEEKS) reasons.push(weeks + '주 연속 결석');
+    if (followup) reasons.push('후속 연락');
+    return {
+      student: stu, canaan: canaan, count: recs.length, last: last, days: days,
+      weeks: weeks, followup: followup, reasons: reasons,
+      prayer: prayer, prayerNeed: prayerNeed, need: reasons.length > 0,
+      weekCount: weekCount, weekDone: weekCount > 0
+    };
+  });
+}
+
+function pastorStudentStats(rows) {
+  const out = { all: rows.length, need: 0, prayer: 0, prayerNeed: 0, weekDone: 0, weekRecords: 0, canaan: 0, recent: 0 };
+  rows.forEach(function (r) {
+    if (!r.canaan && r.need) out.need += 1;
+    if (r.prayer || r.prayerNeed) out.prayer += 1;
+    if (r.prayerNeed) out.prayerNeed += 1;
+    if (r.weekDone) out.weekDone += 1;
+    out.weekRecords += r.weekCount;
+    if (r.canaan) out.canaan += 1;
+    if (r.count > 0) out.recent += 1;
+  });
+  return out;
+}
+
+function pastorFilteredRows(rows) {
+  const f = pastorStudentFilter;
+  const byName = function (a, b) { return String(a.student.name).localeCompare(String(b.student.name), 'ko'); };
+  if (f === 'need') {
+    return rows.filter(function (r) { return !r.canaan && r.need; })
+      .sort(function (a, b) { return (b.weeks - a.weeks) || byName(a, b); });
+  }
+  if (f === 'prayer') {
+    return rows.filter(function (r) { return !!r.prayer || r.prayerNeed; })
+      .sort(function (a, b) {
+        if (a.prayerNeed !== b.prayerNeed) return a.prayerNeed ? -1 : 1;
+        return byName(a, b);
+      });
+  }
+  if (f === 'canaan') return rows.filter(function (r) { return r.canaan; });
+  if (f === 'recent') {
+    return rows.filter(function (r) { return r.count > 0; }).sort(function (a, b) {
+      return String((b.last && b.last.date) || '').localeCompare(String((a.last && a.last.date) || '')) ||
+        ((Number(b.last && b.last.createdAt) || 0) - (Number(a.last && a.last.createdAt) || 0)) || byName(a, b);
+    });
+  }
+  if (f === 'week') {
+    return rows.filter(function (r) { return r.weekDone; }).sort(function (a, b) {
+      return String((b.last && b.last.date) || '').localeCompare(String((a.last && a.last.date) || '')) || byName(a, b);
+    });
+  }
+  return rows;
+}
+
+function setPastorStudentFilter(filter) {
+  const key = String(filter == null ? '' : filter);
+  pastorStudentFilter = PASTOR_STUDENT_FILTERS.indexOf(key) !== -1 ? key : 'need';
+  renderPastorStudents();
+}
+
+function pastorOpenEvents() {
+  if (currentTab !== 'events') switchTab('events');
+  setEventSubTab('events');
+}
+
+function pastorOpenPolls() {
+  if (currentTab !== 'events') switchTab('events');
+  setEventSubTab('polls');
+}
+
+/* ---------------------- ① 고등부 전체 한눈에 ---------------------- */
+function pastorOverviewData() {
+  const sunday = pastorSunday();
+  const wk = pastorWeekRange();
+  const students = Array.isArray(appState.students) ? appState.students : [];
+  const normal = students.filter(function (s) { return !isCanaanStudent(s); });
+  const canaan = students.filter(isCanaanStudent);
+  const newFamily = normal.filter(isNewFamilyStudent);
+
+  const day = (appState.attendance || {})[sunday] || {};
+  let present = 0, worship = 0, absent = 0, unchecked = 0;
+  normal.forEach(function (s) {
+    const st = normStatus(day[s.id] && day[s.id].status);
+    if (st === '출석') present += 1;
+    else if (st === '본당예배') worship += 1;
+    else if (st === '결석') absent += 1;
+    else unchecked += 1;
+  });
+  const recorded = present + worship + absent;
+  const attended = present + worship;
+
+  const offers = offeringsAll().filter(function (o) {
+    const d = String(o.date || '');
+    return d >= wk.start && d <= wk.end;
+  });
+  const offerPeople = offeringPersonCount(offers);
+  let offerAmount = 0;
+  const typeCounts = {};
+  offers.forEach(function (o) {
+    offerAmount += Number(o.amount) || 0;
+    const k = String(o.type || '기타');
+    typeCounts[k] = (typeCounts[k] || 0) + 1;
+  });
+  const offerTypeLine = OFFERING_TYPES.filter(function (t) { return typeCounts[t]; })
+    .map(function (t) { return t + ' ' + typeCounts[t]; }).join(' · ');
+
+  const year = defaultViewYear();
+  const bud = budgetStats(year, 'ALL');
+
+  const notice = activeNotice();
+  const anns = Array.isArray(appState.announcements) ? appState.announcements.slice() : [];
+  const pinned = anns.filter(function (a) { return a && a.pinned && a.title; });
+  const noticeLines = [];
+  if (notice) noticeLines.push({ tag: '배너', title: notice.title });
+  pinned.forEach(function (a) {
+    if (noticeLines.length < 3 && !noticeLines.some(function (x) { return x.title === a.title; })) {
+      noticeLines.push({ tag: a.target || '중요', title: a.title });
+    }
+  });
+  if (!noticeLines.length && anns.length) {
+    const latest = anns.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })[0];
+    if (latest && latest.title) noticeLines.push({ tag: latest.target || '최근', title: latest.title });
+  }
+  const noticeCount = anns.length + (notice ? 1 : 0);
+
+  const today = getTodayString();
+  const upcoming = (appState.events || []).filter(function (ev) {
+    const d = String(ev.date || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && !isEventDone(ev);
+  }).sort(function (a, b) {
+    return String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''), 'ko');
+  });
+
+  const openPolls = (appState.polls || []).filter(function (p) { return p && !pollIsClosed(p); });
+
+  return {
+    sunday: sunday, wk: wk,
+    total: students.length, normalCount: normal.length, canaanCount: canaan.length,
+    newFamilyCount: newFamily.length, regularCount: normal.length - newFamily.length,
+    present: present, worship: worship, absent: absent, unchecked: unchecked,
+    recorded: recorded, attended: attended, rateText: attendanceRateText(attended, normal.length),
+    offers: offers, offerPeople: offerPeople, offerAmount: offerAmount, offerTypeLine: offerTypeLine,
+    year: year, bud: bud,
+    notice: notice, noticeLines: noticeLines, noticeCount: noticeCount, annCount: anns.length,
+    upcoming: upcoming, openPolls: openPolls
+  };
+}
+
+function renderPastorOverview() {
+  const box = document.getElementById('pastor-overview');
+  if (!box) return;
+  const d = pastorOverviewData();
+  const dateEl = document.getElementById('pastor-date-label');
+  if (dateEl) dateEl.textContent = d.sunday + ' (' + getKoreanDayLabel(d.sunday) + ') 주일 기준';
+  const over = d.bud.remain < 0;
+  const budBig = d.bud.budget > 0 ? ((over ? '−' : '') + wonText(Math.abs(d.bud.remain))) : '미설정';
+  const budSub = d.bud.budget > 0
+    ? '총예산 ' + wonText(d.bud.budget) + ' · 청구 ' + wonText(d.bud.claim) + ' · 집행률 ' + d.bud.rate + '%'
+    : d.year + '년 총예산이 아직 정해지지 않았습니다.';
+
+  let html = '';
+
+  /* 재적 현황 */
+  html += '<button type="button" class="pastor-card info" id="psn-card-roll" onclick="switchTab(\'students\')" title="개인신상 탭 열기">' +
+    '<span class="pc-label">🏫 재적 현황</span>' +
+    '<b class="pc-val" id="psn-val-total">' + d.total + '명</b>' +
+    '<span class="pc-sub" id="psn-val-roll-sub">일반 반 ' + d.regularCount + ' · 광야 ' + d.canaanCount + ' · 새가족반 ' + d.newFamilyCount + '</span>' +
+    '<span class="pc-go">개인신상 탭 →</span></button>';
+
+  /* 이번 주일 출석 */
+  html += '<button type="button" class="pastor-card info att" id="psn-card-att" onclick="switchTab(\'attendance\')" title="주일 출석 탭 열기">' +
+    '<span class="pc-label">✅ 이번 주일 출석</span>' +
+    '<b class="pc-val" id="psn-val-att">' + d.attended + '명 <small>/ ' + d.normalCount + '명</small></b>' +
+    '<span class="pc-sub" id="psn-val-att-sub">출석률 ' + escapeHtml(d.rateText) + ' · 출석 ' + d.present + ' · 본당예배 ' + d.worship + ' · 결석 ' + d.absent + ' · 미체크 ' + d.unchecked + '</span>' +
+    (d.recorded ? '' : '<span class="pc-sub dim">아직 이번 주일 출석 체크가 없습니다.</span>') +
+    '<span class="pc-go">주일 출석 탭 →</span></button>';
+
+  /* 이번 주 헌금 */
+  const offerSub = '합계 ' + d.offerPeople + '명 · 기록 ' + d.offers.length + '건' + (d.offerAmount ? ' · ' + wonText(d.offerAmount) : '');
+  html += '<button type="button" class="pastor-card info money" id="psn-card-offer" onclick="switchTab(\'offerings\')" title="헌금 관리 탭 열기">' +
+    '<span class="pc-label">💰 이번 주 헌금</span>' +
+    '<b class="pc-val money" id="psn-val-offer">' + (d.offerAmount ? escapeHtml(wonText(d.offerAmount)) : (d.offerPeople + '명')) + '</b>' +
+    '<span class="pc-sub" id="psn-val-offer-sub">' + escapeHtml(offerSub) + '</span>' +
+    (d.offerTypeLine ? '<span class="pc-sub">' + escapeHtml(d.offerTypeLine) + '</span>' : '') +
+    (d.offers.length ? '' : '<span class="pc-sub dim">이번 주 등록된 헌금이 없습니다.</span>') +
+    '<span class="pc-go">헌금 관리 탭 →</span></button>';
+
+  /* 남은 예산 */
+  html += '<button type="button" class="pastor-card info money" id="psn-card-budget" onclick="switchTab(\'ledger\')" title="회계 탭 열기">' +
+    '<span class="pc-label">💵 남은 예산 (' + d.year + '년)</span>' +
+    '<b class="pc-val money' + (over ? ' over' : '') + '" id="psn-val-budget">' + escapeHtml(budBig) + '</b>' +
+    '<span class="pc-sub" id="psn-val-budget-sub">' + escapeHtml(budSub) + '</span>' +
+    '<span class="pc-go">회계 탭 →</span></button>';
+
+  /* 진행 중 공지 */
+  let noticeHtml = '';
+  if (d.noticeLines.length) {
+    noticeHtml = d.noticeLines.map(function (x) {
+      return '<span class="pc-line"><span class="k">' + (x.tag === '배너' ? '📢' : '📌') + '</span><span class="v">' +
+        (x.tag === '배너' ? '<span class="pc-tag">배너</span>' : '') + escapeHtml(x.title) + '</span></span>';
+    }).join('');
+  } else {
+    noticeHtml = '<span class="pc-line muted"><span class="v">진행 중인 공지가 없습니다.</span></span>';
+  }
+  html += '<button type="button" class="pastor-card wide info" id="psn-card-notice" onclick="switchTab(\'announcements\')" title="공지 탭 열기">' +
+    '<span class="pc-label">📢 진행 중 공지 <span class="pc-count" id="psn-val-notice">' + d.noticeCount + '건</span></span>' +
+    '<span class="pc-lines" id="psn-notice-lines">' + noticeHtml + '</span>' +
+    '<span class="pc-go">공지 탭 →</span></button>';
+
+  /* 다가오는 행사 */
+  let evHtml = '';
+  if (d.upcoming.length) {
+    evHtml = d.upcoming.slice(0, 3).map(function (ev) {
+      return '<span class="pc-line"><span class="pc-dday">' + escapeHtml(dDayLabel(ev.date)) + '</span><span class="v">' +
+        escapeHtml(shortDateLabel(ev.date) + ' ' + (ev.title || '행사')) +
+        (ev.time ? ' <span class="pc-dim">· ' + escapeHtml(ev.time) + '</span>' : '') + '</span></span>';
+    }).join('');
+    if (d.upcoming.length > 3) evHtml += '<span class="pc-line muted"><span class="v">외 ' + (d.upcoming.length - 3) + '건 더 있습니다.</span></span>';
+  } else {
+    evHtml = '<span class="pc-line muted"><span class="v">다가오는 행사가 없습니다.</span></span>';
+  }
+  html += '<button type="button" class="pastor-card wide info" id="psn-card-events" onclick="pastorOpenEvents()" title="행사 탭 열기">' +
+    '<span class="pc-label">📅 다가오는 행사 <span class="pc-count" id="psn-val-events">' + d.upcoming.length + '건</span></span>' +
+    '<span class="pc-lines" id="psn-events-lines">' + evHtml + '</span>' +
+    '<span class="pc-go">행사 달력 →</span></button>';
+
+  /* 진행 중 교사 투표 */
+  let pollHtml = '';
+  if (d.openPolls.length) {
+    pollHtml = d.openPolls.slice(0, 3).map(function (p) {
+      const dl = String(p.deadline || '');
+      return '<span class="pc-line"><span class="k">🟢</span><span class="v">' + escapeHtml(p.title || '투표') +
+        (dl ? ' <span class="pc-dim">· 마감 ' + escapeHtml(dl) + '</span>' : '') + '</span></span>';
+    }).join('');
+    if (d.openPolls.length > 3) pollHtml += '<span class="pc-line muted"><span class="v">외 ' + (d.openPolls.length - 3) + '건 더 있습니다.</span></span>';
+  } else {
+    pollHtml = '<span class="pc-line muted"><span class="v">진행 중인 교사 투표가 없습니다.</span></span>';
+  }
+  html += '<button type="button" class="pastor-card wide info" id="psn-card-polls" onclick="pastorOpenPolls()" title="교사 투표 화면 열기">' +
+    '<span class="pc-label">🗳️ 진행 중 교사 투표 <span class="pc-count" id="psn-val-polls">' + d.openPolls.length + '건</span></span>' +
+    '<span class="pc-lines" id="psn-polls-lines">' + pollHtml + '</span>' +
+    '<span class="pc-go">투표 화면 →</span></button>';
+
+  box.innerHTML = html;
+}
+
+/* ---------------------- ② 학생 심방 한눈에 ---------------------- */
+function pastorStudentCardHtml(id, filter, cls, label, valId, value, sub) {
+  const on = pastorStudentFilter === filter;
+  return '<button type="button" class="pastor-card ' + cls + (on ? ' on' : '') + '" id="' + id + '" data-filter="' + filter + '"' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '" onclick="setPastorStudentFilter(\'' + filter + '\')">' +
+    '<span class="pc-label">' + label + '</span>' +
+    '<b class="pc-val" id="' + valId + '">' + value + '</b>' +
+    '<span class="pc-sub">' + sub + '</span>' +
+    '<span class="pc-go">눌러서 보기 →</span></button>';
+}
+
+function pastorStudentRowHtml(r) {
+  const stu = r.student;
+  const cls = getClassInfo(stu.grade, stu.team);
+  const classLabel = classDisplayLabel(stu.grade, classShortLabel(cls));
+  const phone = visPhoneDigits(stu);
+  const parentOnly = !String(stu.phone || '').replace(/[^0-9]/g, '') && !!studentParentPhone(stu);
+  const smsName = parentOnly ? (stu.name + ' ' + studentParentLabel(stu)) : stu.name;
+  const smsKind = parentOnly ? '보호자' : '학생';
+  const smsBody = visStudentSmsBody(stu, '안부');
+  const smsVars = smsStudentVars(stu);
+  const smsOpts = smsDataAttrs({ kind: smsKind, name: smsName, vars: smsVars });
+
+  let badges = '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(classLabel) + '</span>';
+  if (r.canaan) badges += '<span class="badge b-canaan">🏜️ 광야 방</span>';
+  if (r.weeks >= ABSENCE_ALERT_WEEKS) badges += '<span class="badge b-warn">⚠️ ' + r.weeks + '주 연속 결석</span>';
+  if (r.followup) badges += '<span class="badge b-warn">후속 연락</span>';
+  if (r.prayerNeed) badges += '<span class="badge b-prayer">🙏 기도 필요</span>';
+  if (r.weekCount > 0) badges += '<span class="badge b-sun">이번 주 심방 ' + r.weekCount + '건</span>';
+
+  let meta = r.last
+    ? '심방 ' + r.count + '회 · 최근 ' + escapeHtml(String(r.last.date)) + ' (' + escapeHtml(daysAgoLabel(r.days)) + ')' +
+      (r.last.teacher ? ' · 담당 ' + escapeHtml(r.last.teacher) : '')
+    : '심방 기록 없음';
+
+  let notes = '';
+  if (r.prayer) notes += '<div class="pastor-note"><span class="k">🙏 기도제목</span>' + escapeHtml(r.prayer) + '</div>';
+  else if (r.prayerNeed) notes += '<div class="pastor-note"><span class="k">🙏 기도 필요</span>교사가 기도 필요로 표시한 학생입니다.</div>';
+  if (r.last && String(r.last.content || '').trim()) {
+    notes += '<div class="pastor-note"><span class="k">💬 최근 심방</span>' + escapeHtml(String(r.last.content).trim()) + '</div>';
+  }
+
+  let acts = '<button type="button" class="btn btn-primary psn-btn" data-act="visit" onclick="openQuickVis(\'' + escapeHtml(stu.id) + '\')">📝 심방 기록</button>';
+  if (phone) {
+    acts += '<a class="btn btn-outline psn-btn" data-act="call" href="tel:' + escapeHtml(phone) + '">📞 전화</a>' +
+      '<a class="btn btn-outline psn-btn" data-act="sms" href="' + buildSmsHref(phone, smsBody) + '"' + smsOpts + '>💬 문자</a>';
+  } else {
+    acts += '<span class="pastor-nophone">📞 번호 없음</span>' +
+      '<button type="button" class="btn btn-outline psn-btn" data-act="sms" data-sms-phone="" data-sms-kind="' + escapeHtml(smsKind) +
+      '" data-sms-name="' + escapeHtml(smsName) + '" data-sms-body="' + escapeHtml(smsBody) + '" data-sms-vars="' + escapeHtml(JSON.stringify(smsVars)) +
+      '" onclick="openSmsComposeFromEl(event, this)">💬 문자</button>';
+  }
+
+  const rowCls = 'pastor-row' + (r.need ? ' need' : (r.prayer || r.prayerNeed ? ' prayer' : (r.canaan ? ' canaan' : (r.weekDone ? ' week' : ''))));
+  return '<div class="' + rowCls + '" data-student-id="' + escapeHtml(stu.id) + '">' +
+    '<div class="pastor-row-top">' +
+      '<button type="button" class="pastor-name" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + escapeHtml(stu.id) + '\')">' + escapeHtml(stu.name) + '</button>' +
+      badges +
+    '</div>' +
+    '<div class="pastor-meta">' + meta + '</div>' +
+    notes +
+    '<div class="pastor-acts">' + acts + '</div>' +
+  '</div>';
+}
+
+function renderPastorStudents() {
+  const cardsEl = document.getElementById('pastor-student-cards');
+  const chipsEl = document.getElementById('pastor-student-chips');
+  const listEl = document.getElementById('pastor-student-list');
+  const hintEl = document.getElementById('pastor-student-hint');
+  if (!cardsEl || !listEl) return;
+  const rows = pastorStudentRows();
+  const st = pastorStudentStats(rows);
+  const wk = pastorWeekRange();
+  const wkLabel = wk.start.slice(5).replace('-', '/') + '~' + wk.end.slice(5).replace('-', '/');
+
+  cardsEl.innerHTML =
+    pastorStudentCardHtml('psn-card-need', 'need', 'need', '🚨 심방 필요', 'psn-val-need', st.need + '명', '3주 연속 결석 · 후속 연락') +
+    pastorStudentCardHtml('psn-card-prayer', 'prayer', 'prayer', '🙏 기도 필요', 'psn-val-prayer', st.prayer + '명', '기도제목 · 🙏 표시한 학생') +
+    pastorStudentCardHtml('psn-card-week', 'week', 'done', '✅ 이번 주 심방 완료', 'psn-val-week', st.weekDone + '명', '이번 주 ' + wkLabel + ' · 기록 ' + st.weekRecords + '건') +
+    pastorStudentCardHtml('psn-card-canaan', 'canaan', 'canaan', '🏜️ 광야 방', 'psn-val-canaan', st.canaan + '명', '관리자모드 전용 · 광야 학생');
+
+  if (chipsEl) {
+    let defs = [
+      ['all', '전체', st.all, ''],
+      ['need', '🚨 심방 필요', st.need, 'need'],
+      ['prayer', '🙏 기도 필요', st.prayer, 'prayer'],
+      ['canaan', '🏜️ 광야 방', st.canaan, 'canaan'],
+      ['recent', '🕘 최근 심방 기록', st.recent, '']
+    ];
+    if (pastorStudentFilter === 'week') defs.push(['week', '✅ 이번 주 심방 완료', st.weekDone, '']);
+    chipsEl.innerHTML = defs.map(function (d) {
+      const on = pastorStudentFilter === d[0];
+      return '<button type="button" class="pastor-chip' + (d[3] ? ' ' + d[3] : '') + (on ? ' on' : '') + '" id="psn-chip-' + d[0] + '" data-filter="' + d[0] + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '" onclick="setPastorStudentFilter(\'' + d[0] + '\')">' + d[1] + ' <b>' + d[2] + '</b></button>';
+    }).join('');
+  }
+
+  const hints = {
+    all: '전체 학생 ' + st.all + '명입니다. 이름을 누르면 출석·심방 기록이 열립니다.',
+    need: '3주 이상 연속 결석했거나 후속 연락이 필요한 학생 ' + st.need + '명입니다.',
+    prayer: '기도제목을 적었거나 🙏 기도 필요로 표시한 학생 ' + st.prayer + '명입니다.',
+    canaan: '광야 방 학생 ' + st.canaan + '명입니다. (관리자모드 전용)',
+    recent: '심방 기록이 있는 학생 ' + st.recent + '명 · 최근 심방 날짜가 최근인 순서입니다.',
+    week: '이번 주(' + wkLabel + ') 심방 완료 학생 ' + st.weekDone + '명 · 기록 ' + st.weekRecords + '건입니다.'
+  };
+  if (hintEl) hintEl.textContent = hints[pastorStudentFilter] || hints.need;
+
+  const list = pastorFilteredRows(rows);
+  if (!list.length) {
+    const msgs = {
+      all: '등록된 학생이 없습니다.',
+      need: '지금 심방이 필요한 학생이 없습니다. (3주 연속 결석 · 후속 연락 기준)',
+      prayer: '기도제목이 있거나 🙏 기도 필요로 표시한 학생이 없습니다.',
+      canaan: '광야 방에 학생이 없습니다.',
+      recent: '심방 기록이 있는 학생이 없습니다.',
+      week: '이번 주 심방 완료 기록이 없습니다.'
+    };
+    let btns = '';
+    if (pastorStudentFilter !== 'all') btns += '<button type="button" class="btn btn-outline" onclick="setPastorStudentFilter(\'all\')">전체 학생 보기</button>';
+    if (pastorStudentFilter !== 'need') btns += '<button type="button" class="btn btn-outline" onclick="setPastorStudentFilter(\'need\')">심방 필요 보기</button>';
+    listEl.innerHTML = '<div class="pastor-empty" id="pastor-student-empty"><b>' + escapeHtml(msgs[pastorStudentFilter] || msgs.all) + '</b>' +
+      (btns ? '<span class="pastor-empty-acts">' + btns + '</span>' : '') + '</div>';
+    return;
+  }
+  listEl.innerHTML = list.map(pastorStudentRowHtml).join('');
+}
+
+/* ---------------------- ③ 교사 관리 한눈에 ---------------------- */
+function pastorTeacherStats() {
+  const sunday = pastorSunday();
+  const day = teacherSundayRecords(sunday);
+  const list = sortedTeachers();
+  let present = 0, worship = 0, absent = 0, vac = 0, vacReg = 0, unchecked = 0;
+  list.forEach(function (t) {
+    const st = normStatus((day[t.id] && day[t.id].status) || '');
+    if (st === '출석') present += 1;
+    else if (st === '본당예배') worship += 1;
+    else if (st === '결석') absent += 1;
+    else if (st === '휴가') vac += 1;
+    else if (teacherVacationAt(t, sunday)) vacReg += 1;
+    else unchecked += 1;
+  });
+  const unassigned = list.filter(function (t) { return !teacherClassRef(t); }).length;
+  return {
+    sunday: sunday, list: list, day: day, total: list.length,
+    present: present, worship: worship, absent: absent, vac: vac + vacReg, vacChecked: vac, vacReg: vacReg,
+    unchecked: unchecked, attended: present + worship, unassigned: unassigned
+  };
+}
+
+/* 이번 주일 교사 출석 원터치 — 같은 단추를 다시 누르면 해제된다(교사 관리 탭과 같은 규칙) */
+function pastorSetTeacherAttendance(teacherId, status) {
+  const t = getTeacherById(teacherId);
+  if (!t) return;
+  const dateStr = pastorSunday();
+  if (!appState.teacherAttendance) appState.teacherAttendance = {};
+  if (!appState.teacherAttendance[dateStr]) appState.teacherAttendance[dateStr] = {};
+  const prev = appState.teacherAttendance[dateStr][teacherId] || { status: '', note: '' };
+  const nextStatus = prev.status === status ? '' : status;
+  if (!nextStatus && !prev.note) delete appState.teacherAttendance[dateStr][teacherId];
+  else appState.teacherAttendance[dateStr][teacherId] = { status: nextStatus, note: prev.note || '' };
+  if (!Object.keys(appState.teacherAttendance[dateStr]).length) delete appState.teacherAttendance[dateStr];
+  /* 교사 관리 탭도 같은 주일을 보도록 날짜를 맞춘다 */
+  const td = document.getElementById('teacher-date');
+  if (td && td.value !== dateStr) td.value = dateStr;
+  saveState();
+  try { renderTeachersView(); } catch (e) { /* 무시 */ }
+  if (currentTab === 'pastor') renderPastorView();
+}
+
+function pastorTeacherRowHtml(t, rec, sunday) {
+  const st = rec && rec.status ? normStatus(rec.status) : '';
+  const vacOnDay = teacherVacationAt(t, sunday);
+  const vacHint = !st && !!vacOnDay;
+  const cls = teacherClassRef(t);
+  const digits = teacherPhoneDigits(t);
+  const smsBody = visTeacherSmsBody(t);
+  const smsOpts = smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) });
+  const statusLabel = st ? ('이번 주일 ' + st) : (vacHint ? '등록 휴가 기간' : '이번 주일 미체크');
+  const statusBadge = st === '출석' ? 'b-sun' : st === '결석' ? 'b-out' : st === '휴가' ? 'b-prayer' : st === '본당예배' ? 'b-worship' : 'b-count';
+
+  /* ✅ 출석 / ❌ 결석 / 🌴 휴가 / ⛪ 본당예배 — 한 번 눌러 바로 바뀐다 */
+  const attBtn = function (value, ic, label, tone) {
+    const on = st === value;
+    const suggest = value === '휴가' && vacHint;
+    return '<button type="button" class="pastor-att-btn ' + tone + (on ? ' on' : '') + (suggest ? ' suggest' : '') + '"' +
+      ' data-status="' + value + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pastorSetTeacherAttendance(\'' + escapeHtml(t.id) + '\',\'' + value + '\')">' +
+      '<span class="ic">' + ic + '</span>' + label + '</button>';
+  };
+
+  let acts = '<button type="button" class="btn btn-soft-brass psn-btn" data-act="tvisit" onclick="openTeacherQuickVis(\'' + escapeHtml(t.id) + '\')">🙏 교사 심방</button>';
+  if (digits) {
+    acts += '<a class="btn btn-outline psn-btn" data-act="call" href="tel:' + escapeHtml(digits) + '">📞 전화</a>' +
+      '<a class="btn btn-outline psn-btn" data-act="sms" href="' + buildSmsHref(digits, smsBody) + '"' + smsOpts + '>💬 문자</a>';
+  } else {
+    acts += '<span class="pastor-nophone">📞 번호 없음</span>';
+  }
+
+  return '<div class="pastor-tch" data-teacher-id="' + escapeHtml(t.id) + '">' +
+    '<div class="pastor-tch-top">' +
+      teacherAvatarHtml(t, 'md') +
+      '<button type="button" class="pastor-name" title="선생님 상세·심방 기록 보기" onclick="openTeacherDetailModal(\'' + escapeHtml(t.id) + '\')">' + escapeHtml(t.name) + '</button>' +
+      '<span class="badge b-teacher">' + escapeHtml(teacherRolesLabel(t) || '교사') + '</span>' +
+      (cls ? '<span class="badge b-count">' + escapeHtml(classDisplayLabel(cls.grade, cls.name)) + '</span>' : '<span class="badge b-warn">반 미배정</span>') +
+      '<span class="badge ' + statusBadge + '" data-role="status">' + escapeHtml(statusLabel) + '</span>' +
+      (t.phone ? '<span class="pastor-phone">' + escapeHtml(t.phone) + '</span>' : '') +
+    '</div>' +
+    '<div class="pastor-tch-att" role="group" aria-label="' + escapeHtml(t.name + ' 이번 주일 출결') + '">' +
+      attBtn('출석', '✅', '출석', 'present') +
+      attBtn('결석', '❌', '결석', 'absent') +
+      attBtn('휴가', '🌴', '휴가', 'vacation') +
+      attBtn('본당예배', '⛪', '본당예배', 'worship') +
+    '</div>' +
+    '<div class="pastor-acts">' + acts + '</div>' +
+  '</div>';
+}
+
+function renderPastorTeachers() {
+  const cardsEl = document.getElementById('pastor-teacher-cards');
+  const listEl = document.getElementById('pastor-teacher-list');
+  const hintEl = document.getElementById('pastor-teacher-hint');
+  if (!cardsEl || !listEl) return;
+  const ts = pastorTeacherStats();
+  cardsEl.innerHTML =
+    '<div class="pastor-stat" id="psn-tch-total"><span class="ps-label">👩‍🏫 전체 교사</span><b class="ps-val" id="psn-val-tch-total">' + ts.total + '명</b>' +
+      '<span class="ps-sub">출석 인정 ' + ts.attended + '명 · 미체크 ' + ts.unchecked + '명</span></div>' +
+    '<div class="pastor-stat present" id="psn-tch-present"><span class="ps-label">✅ 출석</span><b class="ps-val" id="psn-val-tch-present">' + ts.present + '명</b><span class="ps-sub">이번 주일 출석 체크</span></div>' +
+    '<div class="pastor-stat absent" id="psn-tch-absent"><span class="ps-label">❌ 결석</span><b class="ps-val" id="psn-val-tch-absent">' + ts.absent + '명</b><span class="ps-sub">이번 주일 결석 체크</span></div>' +
+    '<div class="pastor-stat vacation" id="psn-tch-vacation"><span class="ps-label">🌴 휴가</span><b class="ps-val" id="psn-val-tch-vacation">' + ts.vac + '명</b><span class="ps-sub">휴가 체크 ' + ts.vacChecked + ' · 등록 휴가 ' + ts.vacReg + '</span></div>' +
+    '<div class="pastor-stat worship" id="psn-tch-worship"><span class="ps-label">⛪ 본당예배</span><b class="ps-val" id="psn-val-tch-worship">' + ts.worship + '명</b><span class="ps-sub">이번 주일 본당예배 체크</span></div>' +
+    '<button type="button" class="pastor-stat warn" id="psn-tch-unassigned" onclick="switchTab(\'teachers\')" title="교사 관리 탭에서 담당 반을 정합니다">' +
+      '<span class="ps-label">📌 반 미배정</span><b class="ps-val" id="psn-val-tch-unassigned">' + ts.unassigned + '명</b><span class="ps-sub">눌러서 담당 반 정하기 →</span></button>';
+  if (hintEl) {
+    hintEl.textContent = ts.sunday + ' (' + getKoreanDayLabel(ts.sunday) + ') 주일 기준 · 전체 ' + ts.total + '명 · 출석 인정 ' +
+      ts.attended + '명 · 이름을 누르면 선생님 상세·심방 기록이 열립니다.';
+  }
+  if (!ts.list.length) {
+    listEl.innerHTML = '<div class="pastor-empty" id="pastor-teacher-empty"><b>아직 등록된 선생님이 없습니다.</b>' +
+      '<span class="pastor-empty-acts"><button type="button" class="btn btn-primary" onclick="switchTab(\'teachers\')">교사 관리 열기 →</button></span></div>';
+    return;
+  }
+  listEl.innerHTML = ts.list.map(function (t) { return pastorTeacherRowHtml(t, ts.day[t.id], ts.sunday); }).join('');
+}
+
+function renderPastorView() {
+  if (!document.getElementById('section-pastor')) return;
+  renderPastorOverview();
+  renderPastorStudents();
+  renderPastorTeachers();
+  try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+}
+
 
 /* ----- 💬 단체문자 보내기 -----
    교사·학생·학부모(보호자)에게 같은 안내를 한 번에. 문자 앱이 열리면 [보내기]만 누르면 되고,
@@ -26572,7 +27711,7 @@ function renderBulkSmsClassOptions() {
   (appState.classes || []).forEach(function (c) {
     html += '<option value="class:' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayName(c)) + '</option>';
   });
-  /* 🕊️ 가나안 — 관리자모드에서만 이 반 학생·학부모에게 따로 문자를 보낼 수 있다 */
+  /* 🏜️ 광야 — 관리자모드에서만 이 반 학생·학부모에게 따로 문자를 보낼 수 있다 */
   if (adminModeOn()) html += '<option value="class:' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + '</option>';
   sel.innerHTML = html;
   sel.value = 'all';
@@ -27340,6 +28479,7 @@ var BethelSync = (function () {
       else if (t === 'bulletins') renderBulletinsView();
       else if (t === 'officers') renderOfficersView();
       else if (t === 'visitation') renderVisitationView();
+      else if (t === 'pastor') { if (typeof renderPastorView === 'function') renderPastorView(); }
       else if (t === 'events') renderEventsView();
       else if (t === 'announcements') renderAnnouncementsView();
       else if (t === 'meetings') renderMeetingsView();

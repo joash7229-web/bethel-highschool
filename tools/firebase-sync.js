@@ -195,6 +195,7 @@ var BethelSync = (function () {
       else if (t === 'bulletins') renderBulletinsView();
       else if (t === 'officers') renderOfficersView();
       else if (t === 'visitation') renderVisitationView();
+      else if (t === 'pastor') { if (typeof renderPastorView === 'function') renderPastorView(); }
       else if (t === 'events') renderEventsView();
       else if (t === 'announcements') renderAnnouncementsView();
       else if (t === 'meetings') renderMeetingsView();
