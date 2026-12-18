@@ -49,6 +49,8 @@ function buildSeedState(deletedEvents) {
     budgetPlans: normalizeBudgetPlans(src.budgetPlans),
     carryovers: normalizeCarryovers(src.carryovers),
     reportNotes: normalizeReportNotes(src.reportNotes),
+    polls: normalizePolls(src.polls),
+    tabOrder: normalizeTabOrder(src.tabOrder),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
     security: normalizeSecurity(src.security)
@@ -80,6 +82,8 @@ function buildFactoryState(deletedEvents) {
     budgetPlans: {},
     carryovers: {},
     reportNotes: {},
+    polls: [],
+    tabOrder: TAB_ORDER_DEFAULT.slice(),
     deletedEvents: deletedEvents,
     lastTeacherName: '',
     security: normalizeSecurity(null)

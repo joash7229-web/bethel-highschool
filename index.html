@@ -151,7 +151,6 @@ button{font-family:inherit}
 /* 💬 단체문자 바로가기 탭 —화면을 바꾸는 탭이 아니라 문자 창을 바로 열린다(관리자모드) */
 .tabs-inner .tab-sms{color:#ffe6a8;background:rgba(185,138,53,.3);border-radius:9px 9px 0 0}
 .tabs-inner .tab-sms:active{opacity:.8}
-body.simple-mode .tab-sms{display:none!important}
 .tab .ico{font-size:14px;line-height:1}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 5px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(255,255,255,.16);color:var(--head-fg)}
 
@@ -1643,6 +1642,15 @@ body.large-font .dev-b-main small{font-size:12px}
 #bd-greet-text{width:100%;min-height:136px;font-family:inherit;font-size:13.5px;line-height:1.66;padding:11px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);resize:vertical}
 .bd-greet-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .bd-greet-who{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--strong)}
+/* 💬 문자 보내기 — 문구를 고쳐 보내는 편집 창 */
+#sms-compose-modal{z-index:75}
+#sms-compose-modal .modal-box{max-width:520px}
+#sms-compose-text{width:100%;min-height:150px;font-family:inherit;font-size:14px;line-height:1.66;padding:11px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);resize:vertical}
+#sms-compose-modal .modal-foot{flex-wrap:wrap}
+#sms-compose-modal .modal-foot .btn,#sms-compose-modal .modal-foot .cbtn{min-height:38px;font-weight:800}
+#sms-compose-who b{color:var(--strong)}
+#sms-compose-who .num{color:var(--muted);font-variant-numeric:tabular-nums}
+#sms-compose-who .warn-line{display:block;margin-top:3px;color:var(--amber);font-weight:700;word-break:keep-all}
 
 /* ---------- 📊 출석 통계 ---------- */
 #stats-modal .modal-box{max-width:780px}
@@ -2333,6 +2341,77 @@ body.simple-mode .rsvp-stat b{font-size:21px}
 body.simple-mode .rsvp-box-acts .btn{min-height:44px;font-size:13.5px}
 @media (max-width:400px){.rsvp-stat b{font-size:17px}.rsvp-pick{min-width:40px;padding:5px 5px}}
 
+/* ---------- 🗳️ 교사 투표 (앱 안 투표 · 카톡 투표 링크 vote.html) ---------- */
+.ev-subtabs{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.ev-subtab{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:7px 14px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ev-subtab.on{background:var(--brass-bg);border-color:var(--brass-2);color:var(--brass)}
+.ev-subtab .cnt{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--muted)}
+.ev-subtab .cnt.hidden{display:none}
+body.simple-mode .ev-subtab{min-height:44px;font-size:14.5px}
+.poll-strip{display:flex;align-items:center;gap:6px;width:100%;border:1px solid rgba(163,120,46,.34);background:var(--brass-bg);color:var(--brass);border-radius:999px;padding:6px 11px;margin:0 0 9px;font-family:inherit;font-size:12px;font-weight:800;line-height:1.3;text-align:left;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.poll-strip.hidden{display:none}
+.poll-strip:active{transform:scale(.995)}
+.poll-strip .we-label{flex:0 0 auto}
+.poll-strip .we-list{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.poll-strip .we-go{flex:0 0 auto;margin-left:auto;opacity:.8}
+body.large-font .poll-strip{font-size:13.5px;padding:7px 12px}
+.poll-me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;min-width:0}
+.poll-me label{font-size:12.5px;font-weight:800;color:var(--strong);flex:0 0 auto}
+.poll-me .select{flex:1 1 150px;min-width:0;min-height:44px;font-size:15px;font-weight:800}
+.poll-me .hint{flex:1 1 100%;margin:0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.poll-list{display:flex;flex-direction:column;gap:10px;min-width:0}
+.poll-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:12px 12px 13px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.poll-card.closed{background:var(--surface-2)}
+.poll-head{display:flex;flex-direction:column;gap:5px;min-width:0}
+.poll-head-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.poll-badge{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(44,115,85,.42);background:var(--t-green);color:var(--green);white-space:nowrap}
+.poll-badge.closed{border-color:var(--line-2);background:var(--surface-2);color:var(--muted)}
+.poll-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.poll-tag.multi{color:var(--sky);border-color:rgba(42,100,130,.4);background:var(--t-sky)}
+.poll-tag.anon{color:var(--brass);border-color:rgba(163,120,46,.4);background:var(--brass-bg)}
+.poll-title{font-size:16px;font-weight:800;color:var(--strong);letter-spacing:-.3px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.poll-options{display:flex;flex-direction:column;gap:7px;min-width:0}
+.poll-opt{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:10px 12px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:14.5px;font-weight:800;text-align:left;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
+.poll-opt .mark{flex:0 0 auto;font-size:18px;line-height:1;color:var(--faint)}
+.poll-opt .txt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.poll-opt.on{border-color:var(--brass);background:var(--brass-bg);color:var(--brass)}
+.poll-opt.on .mark{color:var(--brass)}
+.poll-opt:disabled{opacity:.6;cursor:default}
+.poll-vote-row{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.poll-submit-btn{flex:1 1 140px;min-height:46px;font-size:14.5px;font-weight:800;justify-content:center}
+.poll-closed-note{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--muted);text-align:center;padding:8px 10px;border:1px dashed var(--line-2);border-radius:10px}
+.poll-admin{display:flex;flex-wrap:wrap;gap:6px;min-width:0;border-top:1px dashed var(--line-2);padding-top:8px}
+.poll-admin .btn{min-height:36px;font-size:11.5px;font-weight:800;flex:1 1 120px;justify-content:center}
+.poll-results{border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.poll-result-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--strong)}
+.poll-result-head b{font-variant-numeric:tabular-nums}
+.poll-anon-tag{font-size:10.5px;font-weight:800;color:var(--brass);border:1px solid rgba(163,120,46,.4);background:var(--brass-bg);border-radius:999px;padding:1px 8px}
+.poll-bar-row{display:flex;flex-direction:column;gap:3px;min-width:0}
+.poll-bar-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.poll-bar-txt{font-size:13px;font-weight:800;color:var(--text);overflow-wrap:anywhere;min-width:0}
+.poll-bar-num{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.poll-bar-num b{color:var(--strong);font-size:13px}
+.poll-bar-track{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.poll-bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brass-2),var(--brass))}
+.poll-bar-who{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.poll-missing{font-size:11px;font-weight:700;color:var(--muted);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.poll-missing.all{color:var(--green)}
+.poll-sync-line{margin:0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.poll-empty{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:18px 12px;border:1px dashed var(--line-2);border-radius:12px;line-height:1.6}
+body.simple-mode .poll-opt{min-height:54px;font-size:15.5px}
+body.simple-mode .poll-submit-btn{min-height:52px;font-size:16px}
+body.simple-mode .poll-title{font-size:17px}
+/* 투표 만들기 창 — 보기 입력 줄 */
+.poll-opt-row{display:flex;gap:6px;align-items:center;min-width:0}
+.poll-opt-row .poll-opt-input{flex:1 1 auto;min-width:0;min-height:44px;font-size:14.5px;font-weight:700}
+.poll-opt-row .poll-opt-del{flex:0 0 auto;min-height:44px;min-width:40px;padding:4px 8px}
+.poll-opt-add{min-height:40px;font-size:12.5px;font-weight:800;margin-top:2px}
+.poll-check-rows{display:flex;flex-direction:column;gap:6px;min-width:0}
+.poll-check{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);line-height:1.5;min-width:0;cursor:pointer}
+.poll-check .check{width:20px;height:20px;flex:0 0 auto}
+.poll-form-warn{font-size:12px;font-weight:800;color:var(--red);line-height:1.5}
+.poll-form-warn.hidden{display:none}
+
 /* ---------- 🖨️ 보고서 인쇄 / PDF 저장 ---------- */
 /* ---------- 📋 예산 배분 창 ---------- */
 .budget-plan-entry{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -2496,13 +2575,15 @@ body.simple-mode .admin-move{display:none!important}
 .dept-menu-head{display:flex;flex-direction:column;gap:3px}
 .dept-menu-head b{font-size:13.5px;font-weight:800;color:var(--strong)}
 .dept-menu-head span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.5;word-break:keep-all}
-.dept-tab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-@media (max-width:420px){.dept-tab-grid{grid-template-columns:1fr}}
-.dept-tab-item{display:flex;align-items:center;gap:7px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--strong);min-width:0;cursor:pointer}
+.dept-tab-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.dept-tab-item{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--strong);min-width:0}
 .dept-tab-item.off{opacity:.55}
 .dept-tab-item .check{width:19px;height:19px;flex:0 0 auto}
-.dept-tab-item .dt-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dept-tab-item .dt-req{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.dept-tab-item .dt-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.dept-tab-item .dt-req{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.dept-tab-item .dt-mv-box{display:inline-flex;gap:4px;flex:0 0 auto}
+.dept-tab-item .dt-mv{min-width:34px;min-height:34px;padding:4px 6px;font-size:13px;font-weight:800;justify-content:center;line-height:1}
+.dept-tab-item .dt-mv:disabled{opacity:.3}
 
 /* 🧰 일괄 처리 창 */
 /* 🧰 일괄 처리 창 안 🕊️ 출석 C → 가나안 일괄 이동 상자 */
@@ -2806,6 +2887,7 @@ body.simple-mode .att-memo{display:none}
       <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core"><span class="ic">👤</span> <span class="tab-long">개인</span>신상
         <span id="badge-total-students" class="tab-badge">88</span>
       </button>
+      <button type="button" id="nav-tab-sms" data-simple="1" onclick="openBulkSmsModal()" class="tab tab-core tab-sms" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (화면을 바꾸지 않고 문자 창만 열립니다)"><span class="ic">💬</span> 단체문자</button>
       <button id="nav-tab-events" data-simple="1" onclick="switchTab('events')" class="tab tab-core"><span class="ic">📅</span> 행사
         <span id="badge-events-count" class="tab-badge">0</span>
       </button>
@@ -2829,7 +2911,6 @@ body.simple-mode .att-memo{display:none}
       <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 예배위원</button>
       <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📄</span> 총무 보고서</button>
       <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
-      <button type="button" id="nav-tab-sms" data-simple="0" onclick="openBulkSmsModal()" class="tab tab-admin tab-sms admin-only" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (화면을 바꾸지 않고 문자 창만 열립니다)"><span class="ic">💬</span> 단체문자</button>
     </div>
   </nav>
 </header>
@@ -2882,6 +2963,13 @@ body.simple-mode .att-memo{display:none}
   <button type="button" id="week-events-strip" class="week-events-strip hidden" onclick="openWeekEventsStrip()" aria-live="polite">
     <span class="we-label">📅 이번 주 행사:</span>
     <span class="we-list" id="week-events-text"></span>
+    <span class="we-go" aria-hidden="true">→</span>
+  </button>
+
+  <!-- 🗳️ 진행 중 투표 한 줄 알림 — 교사모드·관리자모드 모두, 진행 중 투표가 있을 때만 -->
+  <button type="button" id="poll-strip" class="poll-strip hidden" onclick="openPollFromStrip()" aria-live="polite">
+    <span class="we-label">🗳️ 진행 중 투표:</span>
+    <span class="we-list" id="poll-strip-text"></span>
     <span class="we-go" aria-hidden="true">→</span>
   </button>
 
@@ -3375,7 +3463,7 @@ body.simple-mode .att-memo{display:none}
 
     <div class="panel panel-flush">
       <div class="panel-note">
-        <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다.</span>
+        <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. ⛪ 본당예배는 학생 출석 카드와 같이 아래 보조 단추로 체크하고, 누르면 사유 칸으로 바로 갑니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다.</span>
         <span id="tch-list-summary-text" class="note-strong"></span>
       </div>
       <div class="tch-head" aria-hidden="true">
@@ -3628,6 +3716,11 @@ body.simple-mode .att-memo{display:none}
 
   <!-- ===== TAB 4 : 행사 ===== -->
   <section id="section-events" class="tab-section hidden">
+    <div class="ev-subtabs" id="ev-subtabs" role="group" aria-label="행사 탭 안 화면 선택">
+      <button type="button" class="ev-subtab on" id="ev-subtab-events" onclick="setEventSubTab('events')" aria-pressed="true">📅 행사</button>
+      <button type="button" class="ev-subtab" id="ev-subtab-polls" onclick="setEventSubTab('polls')" aria-pressed="false">🗳️ 교사 투표 <span class="cnt hidden" id="ev-subtab-polls-count">0</span></button>
+    </div>
+    <div id="ev-pane-events">
     <div id="ev-bulletin-shortcut" class="ev-bulletin-shortcut hidden">
       <button type="button" class="btn btn-outline" onclick="switchTab('bulletins')">📰 이번 주 주보 보기</button>
     </div>
@@ -3699,6 +3792,21 @@ body.simple-mode .att-memo{display:none}
         </div>
       </div>
 
+    </div>
+    </div>
+    <div id="ev-pane-polls" class="hidden">
+      <div class="ev-actionbar">
+        <button type="button" class="btn btn-primary ev-add-main admin-only" id="poll-add-btn" onclick="openPollModal()">➕ 새 투표 만들기</button>
+        <button type="button" class="btn btn-outline" id="poll-refresh-btn" onclick="refreshPollsNow()">🔄 새로 고침</button>
+        <p class="ev-actionbar-hint">보기를 눌러 고르고 <b>🗳️ 투표하기</b>를 누르면 결과 막대에 바로 반영됩니다. <b>📲 카톡 투표 링크 복사</b>로 선생님들께 링크를 보내면 카톡에서도 투표할 수 있어요.</p>
+      </div>
+      <div class="poll-me">
+        <label for="poll-voter-select">🙋 투표하는 선생님</label>
+        <select id="poll-voter-select" class="select" onchange="onPollVoterChange(this.value)" aria-label="투표하는 선생님 이름"></select>
+        <p class="hint">이 이름으로 1표가 들어갑니다. 같은 이름으로 다시 누르면 앞의 선택이 바뀝니다.</p>
+      </div>
+      <div id="poll-sync-line"></div>
+      <div id="poll-list" class="poll-list"></div>
     </div>
   </section>
 
@@ -4452,15 +4560,16 @@ body.simple-mode .att-memo{display:none}
       </div>
       <div class="dept-card">
         <div class="dept-menu-head">
-          <b>🎛️ 메뉴 켜고 끄기</b>
-          <span>체크를 풀면 위쪽 탭 줄에서 사라집니다. <b>주일 출석</b>은 꼭 필요한 화면이라 끌 수 없습니다. 나중에 이 창에서 언제든 다시 켤 수 있어요.</span>
+          <b>🎛️ 메뉴 켜고 끄기 · 순서</b>
+          <span>체크를 풀면 위쪽 탭 줄에서 사라집니다. <b>▲ ▼</b> 버튼으로 탭 순서도 바꿀 수 있어요. <b>주일 출석</b>은 꼭 필요한 화면이라 끌 수 없습니다. 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</span>
         </div>
         <div class="dept-tab-grid" id="dept-tab-grid"></div>
       </div>
     </div>
-    <div class="modal-foot">
+    <div class="modal-foot" style="flex-wrap:wrap">
       <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(true)">모두 켜기</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(false)">모두 끄기</button>
+      <button type="button" class="btn btn-soft-brass btn-sm" id="dept-order-reset-btn" onclick="resetDeptTabOrder()">↺ 기본 순서</button>
       <button type="button" class="btn btn-green btn-sm" onclick="closeDeptSettings()">확인</button>
     </div>
   </div>
@@ -5157,6 +5266,45 @@ body.simple-mode .att-memo{display:none}
       <button type="button" class="btn btn-soft-red" style="min-height:38px;font-weight:800" onclick="deleteEventFromDetail()">🗑️ 삭제</button>
       <button type="button" class="btn btn-primary" style="min-height:38px;font-weight:800" onclick="editEventFromDetail()">✏️ 수정</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== 🗳️ 새 투표 만들기 (관리자모드) ===== -->
+<div id="poll-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <h3 id="poll-modal-title">🗳️ 새 투표 만들기</h3>
+      <button class="modal-close" onclick="closePollModal()" aria-label="닫기">✕</button>
+    </div>
+    <form onsubmit="savePollFromModal(event)">
+      <div class="modal-body">
+        <div class="field">
+          <label class="label" for="poll-title-input">질문 · 제목 <span class="req">*</span></label>
+          <input type="text" id="poll-title-input" class="input" maxlength="80" autocomplete="off" placeholder="예: 1월 교사 야유회 날짜 투표" />
+        </div>
+        <div class="field">
+          <span class="label" id="poll-options-label">보기 항목 <span class="label-note">2~8개 · 빈 칸은 저장되지 않습니다</span></span>
+          <div id="poll-options" class="poll-check-rows" role="group" aria-labelledby="poll-options-label"></div>
+          <button type="button" class="btn btn-outline btn-sm poll-opt-add" id="poll-add-option-btn" onclick="addPollOptionInput('')">+ 보기 추가</button>
+        </div>
+        <div class="field">
+          <span class="label">옵션</span>
+          <div class="poll-check-rows">
+            <label class="poll-check" for="poll-multi"><input type="checkbox" class="check" id="poll-multi" /> ☑️ 복수 선택 허용 (여러 보기를 고를 수 있어요)</label>
+            <label class="poll-check" for="poll-anon"><input type="checkbox" class="check" id="poll-anon" /> 🔒 익명 투표 (누가 무엇을 골랐는지 숨기고 인원·득표수만 보여요)</label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="poll-deadline">마감일 <span class="label-note">(선택 · 그날까지 받습니다)</span></label>
+          <input type="date" id="poll-deadline" class="input" />
+        </div>
+        <div id="poll-form-warn" class="poll-form-warn hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closePollModal()">취소</button>
+        <button type="submit" class="btn btn-primary">🗳️ 투표 만들기</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -5917,6 +6065,33 @@ body.simple-mode .att-memo{display:none}
   </div>
 </div>
 
+<!-- ===== 💬 문자 보내기 — 예시 문구를 고쳐서 보내는 편집 창 ===== -->
+<div id="sms-compose-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="sms-compose-title">💬 문자 보내기</h3>
+        <p id="sms-compose-sub">문구를 고친 뒤 [💬 문자로 바로 보내기]를 누르세요.</p>
+      </div>
+      <button class="modal-close" onclick="closeSmsCompose()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bd-greet-who" id="sms-compose-who">받는 사람</div>
+      <label class="label" for="sms-compose-text" style="margin-top:10px">보낼 문구 <span class="label-note">자유롭게 고칠 수 있어요</span></label>
+      <textarea id="sms-compose-text" rows="6" aria-label="보낼 문자 문구" oninput="syncSmsComposeHref()"></textarea>
+      <div class="share-tip" id="sms-compose-note">글을 고치면 문자 앱에 채워지는 문구도 바로 바뀝니다. [💾 기본 문구로 저장]을 누르면 이 기기에 기억해 두고 다음부터 이 문구로 채워집니다.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeSmsCompose()">닫기</button>
+      <button type="button" class="btn btn-outline btn-sm" id="sms-compose-reset-btn" onclick="resetSmsComposeDefault()">↺ 기본 예시로</button>
+      <button type="button" class="btn btn-soft-brass btn-sm" id="sms-compose-save-btn" onclick="saveSmsComposeTemplate()">💾 기본 문구로 저장</button>
+      <a class="cbtn cbtn-call" id="sms-compose-call" href="#" title="전화 걸기">📞 전화</a>
+      <a class="btn btn-primary" id="sms-compose-send" href="#" onclick="return onSmsComposeSend(event, this)">💬 문자로 바로 보내기</a>
+      <button type="button" class="btn btn-primary hidden" id="sms-compose-copy-btn" onclick="copySmsComposeText()">📋 문구 복사</button>
+    </div>
+  </div>
+</div>
+
 <!-- 교사 이름 고르기(직접 적어도 된다) — 세부 담당교사 입력 칸이 함께 쓴다 -->
 <datalist id="teacher-name-list"></datalist>
 
@@ -6160,6 +6335,39 @@ const TAB_MENUS = [
   { id: 'export', label: '백업·엑셀', ic: '💾' }
 ];
 const TAB_MENU_IDS = TAB_MENUS.map(function (t) { return t.id; });
+/* 🎛️ 탭 순서 — 위 탭 줄에 놓이는 순서. 💬 단체문자(sms)는 화면을 바꾸지 않는 바로가기 탭이라
+   TAB_MENUS 와 따로 두지만, 순서 목록에는 함께 넣어 👤 신상 바로 뒤에 놓는다(기본 순서). */
+const TAB_ORDER_DEFAULT = ['attendance', 'visitation', 'students', 'sms', 'events', 'bulletins', 'officers',
+  'teachers', 'meetings', 'announcements', 'offerings', 'ledger', 'duty', 'report', 'export'];
+function normalizeTabOrder(value) {
+  const out = [];
+  if (Array.isArray(value)) {
+    value.forEach(function (id) {
+      const key = String(id == null ? '' : id).trim();
+      if (TAB_ORDER_DEFAULT.indexOf(key) !== -1 && out.indexOf(key) === -1) out.push(key);
+    });
+  }
+  /* 빠진 메뉴(새로 생긴 메뉴 포함)는 기본 순서 자리에 끼워 넣는다 */
+  TAB_ORDER_DEFAULT.forEach(function (id, i) {
+    if (out.indexOf(id) !== -1) return;
+    let at = out.length;
+    for (let j = i + 1; j < TAB_ORDER_DEFAULT.length; j++) {
+      const k = out.indexOf(TAB_ORDER_DEFAULT[j]);
+      if (k !== -1) { at = k; break; }
+    }
+    out.splice(at, 0, id);
+  });
+  return out;
+}
+function applyTabOrder() {
+  const inner = document.querySelector('.tabs-inner');
+  if (!inner) return;
+  const order = normalizeTabOrder(appState && appState.tabOrder);
+  order.forEach(function (id) {
+    const btn = document.getElementById('nav-tab-' + id);
+    if (btn && btn.parentNode === inner) inner.appendChild(btn);
+  });
+}
 
 /* 새가족반 : 4주 등반 후 학년별 반(3학년·2학년·1학년)으로 이동 */
 const NEW_FAMILY_GRADE = '새가족반';
@@ -7044,6 +7252,8 @@ function buildSeedState(deletedEvents) {
     budgetPlans: normalizeBudgetPlans(src.budgetPlans),
     carryovers: normalizeCarryovers(src.carryovers),
     reportNotes: normalizeReportNotes(src.reportNotes),
+    polls: normalizePolls(src.polls),
+    tabOrder: normalizeTabOrder(src.tabOrder),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
     security: normalizeSecurity(src.security)
@@ -7075,6 +7285,8 @@ function buildFactoryState(deletedEvents) {
     budgetPlans: {},
     carryovers: {},
     reportNotes: {},
+    polls: [],
+    tabOrder: TAB_ORDER_DEFAULT.slice(),
     deletedEvents: deletedEvents,
     lastTeacherName: '',
     security: normalizeSecurity(null)
@@ -7238,6 +7450,8 @@ function loadState() {
           budgetPlans: normalizeBudgetPlans(parsed.budgetPlans),
           carryovers: normalizeCarryovers(parsed.carryovers),
           reportNotes: normalizeReportNotes(parsed.reportNotes),
+          polls: normalizePolls(parsed.polls),
+          tabOrder: normalizeTabOrder(parsed.tabOrder),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
           security: normalizeSecurity(parsed.security)
@@ -7527,6 +7741,7 @@ function updateGlobalBriefingBar() {
   /* 🔔 이번 주 알림 배너(다가오는 행사 D-day · 3주+ 결석)도 함께 맞춘다 */
   try { updateNoticeStrip(); } catch (e) { /* 무시 */ }
   try { renderWeeklyAlertBanner(); } catch (e) { /* 무시 */ }
+  try { renderPollStrip(); } catch (e) { /* 무시 */ }
 }
 
 function switchTab(tabName) {
@@ -7857,15 +8072,15 @@ function absenceBadgeHtml(weeks, extraCls) {
   return '<span class="streak-badge' + (extraCls ? ' ' + extraCls : '') + '" title="' + n + '주 연속 결석">⚠️ ' + n + '주 연속 결석</span>';
 }
 
-function personPhoneHtml(phone, label, smsBody) {
+function personPhoneHtml(phone, label, smsBody, smsOpts) {
   const p = String(phone || '').trim();
   if (!p) return '<span class="meta">연락처 없음</span>';
   const digits = p.replace(/[^0-9+]/g, '');
   const href = 'tel:' + digits;
   const smsHref = buildSmsHref(digits, smsBody || '');
   return '<a class="tel" href="' + escapeHtml(href) + '">' + (label ? escapeHtml(label) + ' ' : '') + escapeHtml(p) + '</a>' +
-    (smsHref ? ' <a class="cbtn cbtn-sms cbtn-mini" href="' + smsHref +
-      '" onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' : '');
+    (smsHref ? ' <a class="cbtn cbtn-sms cbtn-mini" href="' + smsHref + '"' + smsDataAttrs(smsOpts) +
+      ' onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' : '');
 }
 
 /* 3주 이상 연속 결석 알림 카드(주일 출석 · 심방 · 교사 관리 공통) */
@@ -7894,7 +8109,7 @@ function absenceAlertHtml(items, opts) {
         '<span class="badge b-teacher">' + escapeHtml(teacherRolesLabel(t) || '교사') + '</span>' +
         '<span class="meta">' + escapeHtml(teacherClassLabel(t)) + '</span>' +
         '<span class="streak-badge">⚠️ ' + it.weeks + '주 연속 결석</span>' +
-        personPhoneHtml(t.phone, '', visTeacherSmsBody(t)) +
+        personPhoneHtml(t.phone, '', visTeacherSmsBody(t), { kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) +
         '<span class="act"><button type="button" class="btn btn-sm btn-soft" onclick="openTeacherEditModal(\'' + t.id + '\')">정보 수정</button></span>' +
       '</div>';
     }
@@ -7905,7 +8120,8 @@ function absenceAlertHtml(items, opts) {
       '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(stu.grade) + '</span>' +
       '<span class="meta">' + escapeHtml(classDisplayLabel(stu.grade, classShortLabel(cls))) + '</span>' +
       '<span class="streak-badge">⚠️ ' + it.weeks + '주 연속 결석</span>' +
-      personPhoneHtml(stu.phone || stu.parentPhone, stu.phone ? '' : '보호자', visStudentSmsBody(stu, stu.phone ? '결석' : '보호자')) +
+      personPhoneHtml(stu.phone || stu.parentPhone, stu.phone ? '' : '보호자', visStudentSmsBody(stu, stu.phone ? '결석' : '보호자'),
+        { kind: stu.phone ? '결석' : '보호자', name: stu.phone ? stu.name : stu.name + ' 보호자', vars: smsStudentVars(stu) }) +
       '<span class="act">' +
         '<button type="button" class="btn btn-sm btn-soft-red" onclick="startAbsenceVisitation(\'' + stu.id + '\')">+ 심방 기록</button>' +
       '</span>' +
@@ -8318,6 +8534,14 @@ function quickVisBtnHtml(studentId, dateStr) {
     ' onclick="openQuickVis(\'' + studentId + '\')"' +
     ' title="' + (n ? '이 주일 심방 ' + n + '건 · 눌러서 더 적기' : '이 학생 심방을 바로 적습니다') + '">' +
     '<span class="ic">🙏</span> 심방' + (n ? ' ' + n : '') + '</button>';
+}
+
+/* ⛪ 교사 본당예배 — 학생 카드의 ⛪ 본당예배와 같은 자리(보조 줄)에 같은 방식으로 둔다 */
+function teacherWorshipSmallBtnHtml(teacherId, current) {
+  const on = current === '본당예배';
+  return '<button type="button" class="st-act-btn st-worship tch-worship' + (on ? ' on' : '') + '"' +
+    ' onclick="setTeacherAttendance(\'' + teacherId + '\',\'본당예배\')"' +
+    ' title="' + (on ? '본당예배로 출석 인정 · 다시 누르면 해제' : '본당예배로 출석 인정') + '">⛪ 본당예배' + (on ? ' ✓' : '') + '</button>';
 }
 
 /* ⛪ 본당예배 — 일 년에 한두 번이라 큰 자리에서 빼고 작은 보조 단추로 내린다 (저장값은 그대로 '본당예배') */
@@ -9287,9 +9511,14 @@ function studentContactLineHtml(label, rawPhone, studentId, target, stu) {
   const body = stu
     ? visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부')
     : fillSmsTemplate(target === 'parent' ? '보호자' : '안부', { 학생: '', 부서: deptNameText(), 반: '', 선생님: '담당 선생님' });
+  const smsOpts139 = {
+    kind: target === 'parent' ? '보호자' : '학생',
+    name: stu ? (target === 'parent' ? stu.name + ' 보호자' : stu.name) : '',
+    vars: stu ? smsStudentVars(stu) : { 부서: deptNameText() }
+  };
   return '<div class="r stu-contact-r">' + labelHtml +
     '<span class="stu-contact-val"><b>' + escapeHtml(info.display) + '</b>' +
-      contactButtonsHtml(info.digits, 'mini-all', body) +
+      contactButtonsHtml(info.digits, 'mini-all', body, smsOpts139) +
     '</span></div>';
 }
 
@@ -9301,7 +9530,8 @@ function studentTableContactHtml(stu) {
         '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="event.stopPropagation();jumpToStudentPhoneFromList(\'' + stu.id + '\',\'' + target + '\')">✏️ 입력</button></div>';
     }
     return '<div class="contact-line"><b>' + escapeHtml(info.display) + '</b>' +
-      contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부')) + '</div>';
+      contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부'),
+        { kind: target === 'parent' ? '보호자' : '학생', name: target === 'parent' ? stu.name + ' 보호자' : stu.name, vars: smsStudentVars(stu) }) + '</div>';
   }
   return line('본인', stu.phone, 'student') + line('보호자', stu.parentPhone, 'parent');
 }
@@ -9606,6 +9836,241 @@ function buildSmsHref(digits, body) {
   return raw ? escapeHtml(raw) : '';
 }
 
+/* ---------------------- 💬 문자 보내기 — 예시 문구를 고쳐 보내는 편집 창 ----------------------
+   모든 [💬 문자] 단추는 문자 앱을 곧바로 열지 않고, 예시 문구가 채워진 이 창을 먼저 연다.
+   글을 고치면 문자 앱에 채워지는 sms: 주소도 바로 따라 바뀐다.
+   [💾 기본 문구로 저장]은 이 기기·이 부서의 기본 문구로 기억한다(localStorage, 부서 이름별로 나눠 둔다). */
+const SMS_TEMPLATES_KEY = 'bethel_sms_templates_v1';
+let smsCompose = null;
+
+function smsDataAttrs(opts) {
+  const o = opts || {};
+  let s = '';
+  if (o.kind) s += ' data-sms-kind="' + escapeHtml(o.kind) + '"';
+  if (o.name) s += ' data-sms-name="' + escapeHtml(o.name) + '"';
+  if (o.label) s += ' data-sms-label="' + escapeHtml(o.label) + '"';
+  if (o.vars) s += ' data-sms-vars="' + escapeHtml(JSON.stringify(o.vars)) + '"';
+  return s;
+}
+function smsStudentVars(stu) {
+  return {
+    학생: (stu && stu.name) || '학생',
+    부서: deptNameText(),
+    반: visSmsClassLabel(stu),
+    선생님: visSmsSenderNamesFor(stu).join(', ')
+  };
+}
+function smsTeacherVars(t) {
+  const me = (typeof myTeacher === 'function') ? myTeacher() : null;
+  const sender = (me && me.name) ? teacherHonorName(me.name)
+    : (appState && appState.lastTeacherName ? teacherHonorName(appState.lastTeacherName) : '');
+  return {
+    선생님: (t && t.name) ? teacherHonorName(t.name) : '선생님',
+    부서: deptNameText(),
+    보내는이: sender || '담당 선생님'
+  };
+}
+function smsTemplatesAll() {
+  try {
+    const o = JSON.parse(localStorage.getItem(SMS_TEMPLATES_KEY) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  } catch (e) { return {}; }
+}
+function smsTemplateKey(kind) { return deptNameText() + '|' + String(kind || '기본'); }
+function smsTemplateGet(kind) {
+  const v = smsTemplatesAll()[smsTemplateKey(kind)];
+  return typeof v === 'string' ? v : '';
+}
+function smsTemplateSet(kind, tpl) {
+  const all = smsTemplatesAll();
+  all[smsTemplateKey(kind)] = tpl;
+  try { localStorage.setItem(SMS_TEMPLATES_KEY, JSON.stringify(all)); } catch (e) { /* 무시 */ }
+}
+/* 지금 쓴 글에서 이름·반·역할 같은 값을 {학생}·{반}·{역할} 자리표시자로 바꿔 둔다(다른 사람에게도 그대로 쓸 수 있게) */
+function smsTemplateFromText(text, vars) {
+  let out = String(text == null ? '' : text);
+  const pairs = [];
+  Object.keys(vars || {}).forEach(function (k) {
+    const v = String(vars[k] == null ? '' : vars[k]).trim();
+    if (v && v.length >= 2) pairs.push([v, '{' + k + '}']);
+  });
+  pairs.sort(function (a, b) { return b[0].length - a[0].length; });
+  pairs.forEach(function (p) { out = out.split(p[0]).join(p[1]); });
+  return out;
+}
+function smsFillVars(tpl, vars) {
+  let out = String(tpl == null ? '' : tpl);
+  Object.keys(vars || {}).forEach(function (k) {
+    const v = String(vars[k] == null ? '' : vars[k]).trim();
+    out = out.split('{' + k + '}').join(v);
+  });
+  return out;
+}
+function smsComposeText() {
+  const ta = document.getElementById('sms-compose-text');
+  return String(ta ? ta.value : '').trim();
+}
+/* 입력칸 글을 고치면 [💬 문자로 바로 보내기]의 sms: 주소도 바로 따라 바뀐다 */
+function syncSmsComposeHref() {
+  if (!smsCompose) return;
+  const send = document.getElementById('sms-compose-send');
+  if (send && smsCompose.phone) {
+    const raw = smsHrefRaw(smsCompose.phone, smsComposeText());
+    if (raw) send.setAttribute('href', raw);
+  }
+}
+function renderSmsComposeWho() {
+  const who = document.getElementById('sms-compose-who');
+  if (!who || !smsCompose) return;
+  const nm = String(smsCompose.name || '').trim();
+  const label = String(smsCompose.label || '').trim();
+  const whoTxt = (nm ? '<b>' + escapeHtml(nm) + '</b>' : '<b>받는 분</b>') +
+    (label && label !== nm ? ' <span class="num">· ' + escapeHtml(label) + '</span>' : '') +
+    (smsCompose.phone ? ' <span class="num">· ' + escapeHtml(smsCompose.display) + '</span>'
+      : '<span class="warn-line">⚠️ 연락처가 등록되어 있지 않습니다. 문구를 복사해 카톡·문자에 붙여넣어 보내 주세요.</span>');
+  who.innerHTML = whoTxt;
+}
+function openSmsCompose(opts) {
+  const o = opts || {};
+  const info = splitPhoneText(o.phone || '');
+  const vars = Object.assign({ 부서: deptNameText() }, o.vars || {});
+  const kind = String(o.kind || '기본');
+  const base = String(o.body == null ? '' : o.body).trim();
+  smsCompose = {
+    phone: info.digits,
+    display: info.display || info.digits,
+    name: String(o.name || ''),
+    label: String(o.label || ''),
+    kind: kind,
+    body: base,
+    vars: vars
+  };
+  const saved = smsTemplateGet(kind);
+  const text = saved ? smsFillVars(saved, vars) : base;
+  const ta = document.getElementById('sms-compose-text');
+  if (ta) ta.value = text;
+  const title = document.getElementById('sms-compose-title');
+  if (title) title.textContent = '💬 문자 보내기' + (smsCompose.name ? ' — ' + smsCompose.name : '');
+  renderSmsComposeWho();
+  const note = document.getElementById('sms-compose-note');
+  if (note) note.innerHTML = saved
+    ? '💾 저장해 둔 기본 문구로 채웠습니다. 고쳐서 보내면 이번 문자에만 바뀌고, [💾 기본 문구로 저장]을 누르면 바꾼 글이 다음 기본 문구가 됩니다.'
+    : '글을 고치면 문자 앱에 채워지는 문구도 바로 바뀝니다. [💾 기본 문구로 저장]을 누르면 이 기기에 기억해 두고 다음부터 이 문구로 채워집니다.';
+  const call = document.getElementById('sms-compose-call');
+  if (call) {
+    if (smsCompose.phone) { call.setAttribute('href', 'tel:' + smsCompose.phone); call.classList.remove('hidden'); }
+    else { call.setAttribute('href', '#'); call.classList.add('hidden'); }
+  }
+  const send = document.getElementById('sms-compose-send');
+  const copyBtn = document.getElementById('sms-compose-copy-btn');
+  if (send) {
+    if (smsCompose.phone) { send.classList.remove('hidden'); } else { send.classList.add('hidden'); }
+  }
+  if (copyBtn) copyBtn.classList.toggle('hidden', !!smsCompose.phone);
+  syncSmsComposeHref();
+  openModal('sms-compose-modal');
+}
+function closeSmsCompose() { closeModal('sms-compose-modal'); }
+/* 지금 글 대신 처음 예시 문구로 되돌린다 */
+function resetSmsComposeDefault() {
+  if (!smsCompose) return;
+  const ta = document.getElementById('sms-compose-text');
+  if (ta) ta.value = smsCompose.body;
+  syncSmsComposeHref();
+  showToast('↺ 기본 예시 문구로 되돌렸습니다.');
+}
+/* 지금 글을 이 부서·이 기기의 기본 문구로 저장한다(이름·반 등은 자리표시자로 바꿔 둔다) */
+function saveSmsComposeTemplate() {
+  if (!smsCompose) return;
+  const text = smsComposeText();
+  if (!text) { showToast('저장할 문구가 없습니다.', 'warning'); return; }
+  smsTemplateSet(smsCompose.kind, smsTemplateFromText(text, smsCompose.vars));
+  const note = document.getElementById('sms-compose-note');
+  if (note) note.innerHTML = '💾 기본 문구로 저장했습니다. 다음부터 이 종류의 문자에는 저장한 문구가 먼저 채워집니다.';
+  showToast('💾 기본 문구로 저장했습니다. 다음부터 이 문구로 채워집니다.');
+}
+/* 문자 앱이 열리지 않는 화면(피클 앱)에서도 보낼 수 있게 문구를 클립보드에 백업해 둔다 */
+function copySmsComposeText() {
+  const text = smsComposeText();
+  if (!text) { showToast('복사할 문구가 없습니다.', 'warning'); return; }
+  const ok = copyShareText(text);
+  const note = document.getElementById('sms-compose-note');
+  if (note) note.innerHTML = ok
+    ? '✅ 문구를 복사했습니다. 카톡·문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
+    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 한 뒤 카톡·문자에 붙여넣어 주세요.';
+  showToast(ok ? '문구를 복사했어요. 문자·카톡에 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.',
+    ok ? undefined : 'warning');
+}
+function onSmsComposeSend(ev, el) {
+  const text = smsComposeText();
+  if (!text) {
+    showToast('보낼 문구가 없습니다.', 'warning');
+    if (ev && ev.preventDefault) ev.preventDefault();
+    return false;
+  }
+  const ok = copyShareText(text);
+  const note = document.getElementById('sms-compose-note');
+  if (note) note.innerHTML = ok
+    ? '✅ 문자 앱으로 넘어갑니다. 문구가 클립보드에도 복사되어 있어 안 되면 문자 입력창에 <b>[붙여넣기]</b> 하세요.'
+    : '문자 앱이 열리면 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 해 주세요.';
+  showToast(ok ? '문자 앱으로 넘어갑니다. 문구도 함께 복사해 두었어요.' : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.',
+    ok ? undefined : 'warning');
+  return true;
+}
+/* sms: 주소(href)에서 번호와 문구를 되살려 편집 창을 연다 */
+function openSmsComposeFromAnchor(a) {
+  if (!a) return;
+  const href = String(a.getAttribute('href') || '');
+  let rest = href.replace(/^sms:/, '');
+  let body = '';
+  const ji = rest.search(/[?&]body=/);
+  if (ji !== -1) {
+    const enc = rest.slice(ji + 6);
+    rest = rest.slice(0, ji);
+    try { body = decodeURIComponent(enc.replace(/\+/g, ' ')); } catch (e) { body = enc; }
+  }
+  const digits = rest.replace(/[^0-9+]/g, '').split(',')[0] || '';
+  let vars = {};
+  try { vars = JSON.parse(a.getAttribute('data-sms-vars') || '{}') || {}; } catch (e) { vars = {}; }
+  openSmsCompose({
+    phone: digits,
+    name: a.getAttribute('data-sms-name') || '',
+    label: a.getAttribute('data-sms-label') || '',
+    kind: a.getAttribute('data-sms-kind') || '기본',
+    body: body,
+    vars: vars
+  });
+}
+/* 번호가 없는 [💬 문자] 단추처럼 anchor 가 아닌 단추가 부르는 길 */
+function openSmsComposeFromEl(ev, el) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (!el) return;
+  let vars = {};
+  try { vars = JSON.parse(el.getAttribute('data-sms-vars') || '{}') || {}; } catch (e) { vars = {}; }
+  openSmsCompose({
+    phone: el.getAttribute('data-sms-phone') || '',
+    name: el.getAttribute('data-sms-name') || '',
+    label: el.getAttribute('data-sms-label') || '',
+    kind: el.getAttribute('data-sms-kind') || '기본',
+    body: el.getAttribute('data-sms-body') || '',
+    vars: vars
+  });
+}
+/* 모든 [💬 문자] 링크를 가로채 문자 앱 대신 편집 창을 먼저 연다.
+   (생일 인사 창 · 단체문자 창 · 이 편집 창 안의 링크는 각자 화면이 있어 건드리지 않는다) */
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', function (ev) {
+    const t = ev && ev.target;
+    const a = (t && t.closest) ? t.closest('a[href^="sms:"]') : null;
+    if (!a) return;
+    if (a.closest('#sms-compose-modal, #bd-greet-modal, #bulk-sms-modal')) return;
+    if (ev.preventDefault) ev.preventDefault();
+    if (ev.stopPropagation) ev.stopPropagation();
+    openSmsComposeFromAnchor(a);
+  }, true);
+}
+
 /* 반 담당 선생님 — 반 설정의 담당 선생님과 [교사 관리]의 담당 반 배정을 합친다.
    '김OO'처럼 채워 넣지 않은 자리표시자는 빼고, 여러 명이면 함께 적는다. */
 function classTeacherNamesOf(stu) {
@@ -9648,12 +10113,7 @@ function visSmsClassLabel(stu) {
 
 /* 학생·보호자에게 보내는 문자 — 반 담당 선생님 이름으로 */
 function visStudentSmsBody(stu, kind) {
-  return fillSmsTemplate(kind || '안부', {
-    학생: (stu && stu.name) || '학생',
-    부서: deptNameText(),
-    반: visSmsClassLabel(stu),
-    선생님: visSmsSenderNamesFor(stu).join(', ')
-  });
+  return fillSmsTemplate(kind || '안부', smsStudentVars(stu));
 }
 
 /* 선생님에게 보내는 문자 — 보내는 사람은 이 기기에서 고른 내 이름 */
@@ -9661,11 +10121,7 @@ function visTeacherSmsBody(t) {
   const me = (typeof myTeacher === 'function') ? myTeacher() : null;
   const sender = (me && me.name) ? teacherHonorName(me.name)
     : (appState.lastTeacherName ? teacherHonorName(appState.lastTeacherName) : '');
-  return fillSmsTemplate(sender ? '교사' : '교사_부서', {
-    선생님: (t && t.name) ? teacherHonorName(t.name) : '선생님',
-    부서: deptNameText(),
-    보내는이: sender || '담당 선생님'
-  });
+  return fillSmsTemplate(sender ? '교사' : '교사_부서', smsTeacherVars(t));
 }
 
 /* 💬 보낼 문자 예시 미리보기 — [문자 보내기]에 이 문구가 그대로 붙는다 */
@@ -9721,7 +10177,7 @@ function renderVisContactStrip() {
     '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '">💬 문자 보내기</a>' +
+      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + '>💬 문자 보내기</a>' +
     '</div>' : '') +
     (digits ? visSmsPreviewHtml(body) : '') +
     '<div class="vqc-tpl">' +
@@ -10163,6 +10619,7 @@ function renderEventsView() {
     }
   }
   renderEventRsvpShortcut();
+  renderEventsSubTabUI();
 }
 
 /* 행사 탭 맨 위 [📲 참석 확인] 바로가기 — 달력을 끝까지 내리지 않아도 다가오는 행사 응답 현황을 바로 연다 */
@@ -11044,6 +11501,697 @@ function rsvpDetailBoxHtml(ev) {
       '<button type="button" class="btn btn-primary" onclick="rsvpCopyLink(\'' + id + '\')">📲 응답 링크 복사</button>' +
       '<button type="button" class="btn btn-soft-brass" onclick="openRsvpPanel(\'' + id + '\')">👥 참석 현황</button>' +
     '</div></div>';
+}
+
+/* ---------------------- 🗳️ 교사 투표 (앱 안 투표 · 카톡 투표 링크 vote.html) ----------------------
+   투표 안건(질문·보기·마감·익명·복수)은 appState.polls 에 담겨 bethel_state 로 모든 기기에 함께 간다.
+   표는 두 갈래로 모인다.
+     · 앱 안에서 누른 표 : appState.polls[].votes  (실시간 공유로 모든 기기에 바로 반영)
+     · 카톡 링크(vote.html)로 받은 표 : bethel_polls/{투표번호}/{이름 열쇠}
+   링크 화면이 읽을 안내(제목·보기·교사 이름)는 bethel_polls_meta/{투표번호} 에 가볍게 올려 둔다(학생 명단 없음). */
+const POLL_PAGE_URL = 'https://joash7229-web.github.io/bethel-highschool/vote.html';
+const POLL_META_PATH = '/bethel_polls_meta/';
+const POLL_VOTES_PATH = '/bethel_polls/';
+const POLL_VOTER_KEY = 'bethel_poll_voter_v1';
+const POLL_POLL_MS = 10000;
+const POLL_MIN_OPTIONS = 2;
+const POLL_MAX_OPTIONS = 8;
+const POLL_MAX_TITLE = 80;
+const POLL_MAX_OPTION_TEXT = 80;
+let pollRemote = {};          /* 투표번호 → { 이름 열쇠: 카톡 링크로 받은 표 } */
+let pollRemoteState = {};     /* 투표번호 → 'loading' | 'ok' | 'offline' */
+let pollDrafts = {};          /* 투표번호 → 지금 화면에서 골라 둔 보기 id 들 */
+let pollRefreshTimer = null;
+let eventSubTab = 'events';   /* 행사 탭 안에서 보고 있는 화면 — 'events' | 'polls' */
+
+function pollIdValid(id) { return /^[A-Za-z0-9_-]{1,80}$/.test(String(id == null ? '' : id).trim()); }
+function pollFind(id) { return (appState.polls || []).find(function (p) { return String(p.id) === String(id); }) || null; }
+function pollIsWebVersion() { return typeof BethelSync !== 'undefined'; }
+
+function pollNormalizeChoices(list, optionIds) {
+  const out = [];
+  if (!Array.isArray(list)) return out;
+  list.forEach(function (c) {
+    const k = String(c == null ? '' : c);
+    if (optionIds.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k);
+  });
+  return out;
+}
+
+function pollNormalizeVotes(raw, optionIds) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).forEach(function (key) {
+    const r = raw[key];
+    if (!r || typeof r !== 'object') return;
+    const name = String(r.name == null ? '' : r.name).trim().slice(0, 30);
+    if (!name) return;
+    let choices = Array.isArray(r.choices) ? r.choices.map(String) : (r.choice ? [String(r.choice)] : []);
+    if (Array.isArray(optionIds)) choices = pollNormalizeChoices(choices, optionIds);
+    else choices = choices.filter(function (c, i) { return c && choices.indexOf(c) === i; });
+    if (!choices.length) return;
+    const k = String(key || '').trim() || pollVoterKey(name);
+    out[k] = { name: name, choices: choices, at: Number(r.at) || 0, by: r.by === 'teacher' ? 'teacher' : 'link' };
+  });
+  return out;
+}
+
+function normalizePolls(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = {};
+  list.forEach(function (raw) {
+    if (!raw || typeof raw !== 'object') return;
+    const id = String(raw.id == null ? '' : raw.id).trim();
+    if (!pollIdValid(id) || seen[id]) return;
+    const title = String(raw.title == null ? '' : raw.title).trim().slice(0, POLL_MAX_TITLE);
+    if (!title) return;
+    const options = [];
+    (Array.isArray(raw.options) ? raw.options : []).forEach(function (o, j) {
+      const text = String(o && typeof o === 'object' ? (o.text == null ? '' : o.text) : (o == null ? '' : o)).trim().slice(0, POLL_MAX_OPTION_TEXT);
+      if (!text) return;
+      let oid = String((o && o.id) || ('o' + (j + 1))).replace(/[^A-Za-z0-9_-]/g, '');
+      if (!oid || options.some(function (x) { return x.id === oid; })) oid = 'o' + (j + 1);
+      while (options.some(function (x) { return x.id === oid; })) oid = oid + 'x';
+      options.push({ id: oid, text: text });
+    });
+    if (!options.length) return;
+    const optionIds = options.map(function (o) { return o.id; });
+    seen[id] = true;
+    out.push({
+      id: id,
+      title: title,
+      options: options.slice(0, POLL_MAX_OPTIONS),
+      multi: !!raw.multi,
+      anonymous: !!raw.anonymous,
+      deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.deadline || '')) ? String(raw.deadline) : '',
+      status: raw.status === 'closed' ? 'closed' : 'open',
+      createdAt: Number(raw.createdAt) || 0,
+      updatedAt: Number(raw.updatedAt) || 0,
+      votes: pollNormalizeVotes(raw.votes, optionIds)
+    });
+  });
+  return out;
+}
+
+/* 같은 이름이면 늘 같은 열쇠 — 다시 투표하면 앞의 표를 덮어쓴다 (vote.html 과 같은 규칙) */
+function pollVoterKey(name) {
+  const raw = String(name == null ? '' : name).trim();
+  let b64 = '';
+  try {
+    const bytes = new TextEncoder().encode(raw);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    b64 = btoa(bin);
+  } catch (e) {
+    b64 = raw.replace(/[^0-9A-Za-z\uAC00-\uD7A3]/g, '');
+  }
+  return 'v_' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function pollTeacherNames() {
+  return (appState.teachers || []).filter(function (t) { return t && String(t.name || '').trim(); })
+    .map(function (t) { return String(t.name).trim(); });
+}
+function pollIsClosed(poll) {
+  if (!poll) return true;
+  if (poll.status === 'closed') return true;
+  const d = String(poll.deadline || '');
+  return !!d && d < getTodayString();
+}
+function pollDeadlineLabel(poll) {
+  const d = String((poll && poll.deadline) || '');
+  if (!d) return '';
+  const day = getKoreanDayLabel(d);
+  return d + (day ? ' (' + day + ')' : '');
+}
+function pollCurrentVoter() {
+  let saved = '';
+  try { saved = String(localStorage.getItem(POLL_VOTER_KEY) || ''); } catch (e) { saved = ''; }
+  const names = pollTeacherNames();
+  if (saved && names.indexOf(saved) !== -1) return saved;
+  const last = String((appState && appState.lastTeacherName) || '').trim();
+  if (last && names.indexOf(last) !== -1) return last;
+  return '';
+}
+function onPollVoterChange(value) {
+  const v = String(value || '').trim();
+  try {
+    if (v) localStorage.setItem(POLL_VOTER_KEY, v); else localStorage.removeItem(POLL_VOTER_KEY);
+  } catch (e) { /* 무시 */ }
+  renderPollsView();
+}
+
+/* 앱 안 표 + 카톡 링크로 받은 표를 이름 열쇠로 합친다(같은 사람은 더 최근 것 하나) */
+function pollAllVotes(poll) {
+  const out = {};
+  const local = (poll && poll.votes && typeof poll.votes === 'object') ? poll.votes : {};
+  Object.keys(local).forEach(function (k) { out[k] = local[k]; });
+  const remote = pollRemote[poll.id];
+  if (remote && typeof remote === 'object') {
+    Object.keys(remote).forEach(function (k) {
+      const r = remote[k];
+      if (!r) return;
+      const cur = out[k];
+      if (!cur || (Number(r.at) || 0) >= (Number(cur.at) || 0)) out[k] = r;
+    });
+  }
+  return out;
+}
+
+function pollTally(poll) {
+  const votes = pollAllVotes(poll);
+  const counts = {};
+  const byOpt = {};
+  poll.options.forEach(function (o) { counts[o.id] = 0; byOpt[o.id] = []; });
+  let voters = 0;
+  Object.keys(votes).forEach(function (k) {
+    const v = votes[k];
+    if (!v) return;
+    let ch = Array.isArray(v.choices) ? v.choices.slice() : [];
+    ch = ch.filter(function (c, i) { return Object.prototype.hasOwnProperty.call(counts, c) && ch.indexOf(c) === i; });
+    if (!poll.multi) ch = ch.slice(0, 1);
+    if (!ch.length) return;
+    voters += 1;
+    ch.forEach(function (c) { counts[c] += 1; byOpt[c].push(String(v.name || '')); });
+  });
+  return { counts: counts, byOpt: byOpt, voters: voters, votes: votes };
+}
+
+function pollUrl(poll) {
+  const id = pollIdValid(poll && poll.id) ? String(poll.id) : '';
+  if (!id) return '';
+  const q = ['poll=' + encodeURIComponent(id)];
+  if (poll.title) q.push('t=' + encodeURIComponent(String(poll.title).slice(0, 60)));
+  return POLL_PAGE_URL + '?' + q.join('&');
+}
+function pollMetaPayload(poll) {
+  return {
+    title: String(poll.title || '').slice(0, POLL_MAX_TITLE),
+    options: (poll.options || []).map(function (o) { return { id: o.id, text: o.text }; }),
+    multi: !!poll.multi,
+    anonymous: !!poll.anonymous,
+    deadline: String(poll.deadline || ''),
+    closed: pollIsClosed(poll),
+    names: pollTeacherNames(),
+    updatedAt: Date.now(),
+    app: 'bethel-highschool'
+  };
+}
+function pollPublishMeta(poll) {
+  const id = pollIdValid(poll && poll.id) ? String(poll.id) : '';
+  if (!id) return;
+  rsvpRequest(POLL_META_PATH + encodeURIComponent(id) + '.json', 'PUT', pollMetaPayload(poll))
+    .then(function () { /* 조용히 */ }, function () { /* 서버에 못 올려도 링크는 그대로 쓴다 */ });
+}
+
+function pollGuideText(poll, url) {
+  const lines = [];
+  lines.push('[' + deptNameText() + '] ' + (poll.title || '교사 투표'));
+  if (poll.deadline) lines.push('📅 마감 ' + pollDeadlineLabel(poll));
+  if (poll.multi) lines.push('☑️ 복수 선택 가능 (여러 개 고를 수 있어요)');
+  if (poll.anonymous) lines.push('🔒 익명 투표 (누가 무엇을 골랐는지는 보이지 않아요)');
+  lines.push('');
+  lines.push('아래 링크에서 이름을 고르고 보기를 선택해 [🗳️ 투표하기]만 누르면 됩니다.');
+  lines.push('👉 ' + url);
+  lines.push('');
+  lines.push('같은 이름으로 다시 보내면 앞의 선택이 바뀝니다.');
+  return lines.join('\n');
+}
+
+function pollResultText(poll) {
+  const t = pollTally(poll);
+  const names = pollTeacherNames();
+  const total = t.voters;
+  const lines = [];
+  lines.push('[' + deptNameText() + '] ' + (poll.title || '교사 투표') + ' 결과');
+  lines.push(pollIsClosed(poll) ? '🔒 마감' : '🟢 진행 중');
+  if (poll.deadline) lines.push('📅 마감 ' + pollDeadlineLabel(poll));
+  if (poll.anonymous) lines.push('🔒 익명 투표');
+  if (poll.multi) lines.push('☑️ 복수 선택');
+  lines.push('참여 ' + total + '명' + (names.length ? ' / 교사 ' + names.length + '명' : ''));
+  lines.push('');
+  poll.options.forEach(function (o) {
+    const n = t.counts[o.id] || 0;
+    const pct = total ? Math.round(n / total * 100) : 0;
+    lines.push('■ ' + o.text + ' — ' + n + '표 (' + pct + '%)');
+    if (!poll.anonymous && t.byOpt[o.id].length) lines.push('   ' + t.byOpt[o.id].join(', '));
+  });
+  if (!poll.anonymous) {
+    const missing = names.filter(function (n) { return !t.votes[pollVoterKey(n)]; });
+    if (missing.length) {
+      lines.push('');
+      lines.push('※ 아직 투표하지 않은 선생님 ' + missing.length + '명: ' + missing.join(', '));
+    }
+  }
+  return lines.join('\n');
+}
+
+function pollResultsHtml(poll) {
+  const t = pollTally(poll);
+  const names = pollTeacherNames();
+  const total = t.voters;
+  let html = '<div class="poll-result-head"><span>참여 <b>' + total + '</b>명' + (names.length ? ' / 교사 ' + names.length + '명' : '') + '</span>' +
+    (poll.anonymous ? '<span class="poll-anon-tag">🔒 익명 투표</span>' : '') + '</div>';
+  html += poll.options.map(function (o) {
+    const n = t.counts[o.id] || 0;
+    const pct = total ? Math.round(n / total * 100) : 0;
+    const who = poll.anonymous ? '' : (t.byOpt[o.id].length ? '<div class="poll-bar-who">' + t.byOpt[o.id].map(escapeHtml).join(', ') + '</div>' : '');
+    return '<div class="poll-bar-row" data-opt-id="' + escapeHtml(o.id) + '">' +
+      '<div class="poll-bar-label"><span class="poll-bar-txt">' + escapeHtml(o.text) + '</span>' +
+      '<span class="poll-bar-num"><b>' + n + '</b>표 · ' + pct + '%</span></div>' +
+      '<div class="poll-bar-track"><i class="poll-bar-fill" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>' + who + '</div>';
+  }).join('');
+  if (!poll.anonymous) {
+    const missing = names.filter(function (n) { return !t.votes[pollVoterKey(n)]; });
+    if (missing.length) html += '<div class="poll-missing">아직 투표하지 않은 선생님: ' + missing.map(escapeHtml).join(', ') + '</div>';
+    else if (names.length) html += '<div class="poll-missing all">모든 선생님이 투표했어요 🎉</div>';
+  }
+  return html;
+}
+
+function pollSyncLineHtml() {
+  if (!pollIsWebVersion()) {
+    return '<p class="poll-sync-line">ℹ️ 피클 앱에서는 앱 안에서 누른 표가 바로 반영됩니다. 카톡 투표 링크로 받은 표는 🌐 웹 주소판에서 함께 보입니다.</p>';
+  }
+  const ids = (appState.polls || []).map(function (p) { return p.id; });
+  const off = ids.some(function (id) { return pollRemoteState[id] === 'offline'; });
+  if (off) return '<p class="poll-sync-line">🟠 표 서버에 연결하지 못했습니다. 지금은 이 기기에서 누른 표만 보입니다.</p>';
+  return '<p class="poll-sync-line">🟢 카톡 투표 링크로 들어온 표를 10초마다 자동으로 불러옵니다.</p>';
+}
+
+function pollCardHtml(poll) {
+  const id = escapeHtml(poll.id);
+  const closed = pollIsClosed(poll);
+  const draft = pollDrafts[poll.id] || [];
+  const voter = pollCurrentVoter();
+  const votes = pollAllVotes(poll);
+  const mine = voter ? votes[pollVoterKey(voter)] : null;
+  const tags = ['<span class="poll-badge' + (closed ? ' closed' : '') + '">' + (closed ? '🔒 마감' : '🟢 진행 중') + '</span>'];
+  if (poll.multi) tags.push('<span class="poll-tag multi">☑️ 복수 선택</span>');
+  if (poll.anonymous) tags.push('<span class="poll-tag anon">🔒 익명 투표</span>');
+  if (poll.deadline) tags.push('<span class="poll-tag">📅 마감 ' + escapeHtml(pollDeadlineLabel(poll)) + '</span>');
+  const opts = poll.options.map(function (o) {
+    const on = draft.indexOf(o.id) !== -1;
+    const mark = poll.multi ? (on ? '☑' : '☐') : (on ? '◉' : '○');
+    return '<button type="button" class="poll-opt' + (on ? ' on' : '') + '" data-poll-id="' + id + '" data-opt-id="' + escapeHtml(o.id) + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '"' + (closed ? ' disabled' : '') +
+      ' onclick="togglePollOption(\'' + id + '\',\'' + escapeHtml(o.id) + '\')">' +
+      '<span class="mark">' + mark + '</span><span class="txt">' + escapeHtml(o.text) + '</span></button>';
+  }).join('');
+  let mineLine = '';
+  if (voter && mine) {
+    const mineTxt = (mine.choices || []).map(function (c) {
+      const o = poll.options.find(function (x) { return x.id === c; });
+      return o ? o.text : '';
+    }).filter(Boolean).join(', ');
+    mineLine = '<p class="poll-sync-line">✏️ ' + escapeHtml(voter) + ' 님은 <b>' + escapeHtml(mineTxt) + '</b>' + (closed ? ' 을(를) 골랐습니다.' : ' 을(를) 골랐습니다. 다시 눌러 바꿀 수 있어요.') + '</p>';
+  }
+  const voteRow = closed
+    ? '<div class="poll-closed-note">🔒 마감된 투표입니다. 결과만 볼 수 있어요.</div>'
+    : '<div class="poll-vote-row"><button type="button" class="btn btn-primary poll-submit-btn" onclick="submitPollVote(\'' + id + '\')">🗳️ 투표하기</button></div>';
+  const adminRow = '<div class="poll-admin admin-only">' +
+    '<button type="button" class="btn btn-outline" onclick="togglePollClosed(\'' + id + '\')">' + (closed ? '🔓 다시 열기' : '🔒 마감하기') + '</button>' +
+    '<button type="button" class="btn btn-brass" onclick="pollCopyLink(\'' + id + '\')">📲 카톡 투표 링크 복사</button>' +
+    '<button type="button" class="btn btn-soft-brass" onclick="pollShareResult(\'' + id + '\')">📋 결과 공유 복사</button>' +
+    '<button type="button" class="btn btn-soft-red" onclick="deletePoll(\'' + id + '\')">🗑️ 삭제</button>' +
+    '</div>';
+  return '<div class="poll-card' + (closed ? ' closed' : '') + '" data-poll-id="' + id + '">' +
+    '<div class="poll-head"><div class="poll-head-top">' + tags.join('') + '</div>' +
+      '<div class="poll-title">' + escapeHtml(poll.title) + '</div></div>' +
+    '<div class="poll-options" role="group" aria-label="' + escapeHtml(poll.title) + ' 보기">' + opts + '</div>' +
+    voteRow + mineLine +
+    '<div class="poll-results" data-poll-id="' + id + '">' + pollResultsHtml(poll) + '</div>' +
+    adminRow + '</div>';
+}
+
+function renderPollVoterSelect() {
+  const sel = document.getElementById('poll-voter-select');
+  if (!sel) return;
+  const names = pollTeacherNames();
+  const cur = pollCurrentVoter();
+  let html = '<option value="">— 선생님 이름을 골라 주세요 —</option>';
+  names.forEach(function (n) { html += '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; });
+  sel.innerHTML = html;
+  sel.value = cur;
+  sel.disabled = !names.length;
+}
+
+function updatePollSubtabCount(polls) {
+  const cnt = document.getElementById('ev-subtab-polls-count');
+  if (!cnt) return;
+  const list = polls || (appState.polls || []);
+  const openN = list.filter(function (p) { return !pollIsClosed(p); }).length;
+  cnt.textContent = String(openN);
+  cnt.classList.toggle('hidden', openN === 0);
+}
+
+function renderPollsView() {
+  const listEl = document.getElementById('poll-list');
+  if (!listEl) return;
+  renderPollVoterSelect();
+  const syncEl = document.getElementById('poll-sync-line');
+  if (syncEl) syncEl.innerHTML = pollSyncLineHtml();
+  Object.keys(pollDrafts).forEach(function (id) { if (!pollFind(id)) delete pollDrafts[id]; });
+  const polls = (appState.polls || []).slice().sort(function (a, b) {
+    const ca = pollIsClosed(a) ? 1 : 0, cb = pollIsClosed(b) ? 1 : 0;
+    if (ca !== cb) return ca - cb;
+    return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+  });
+  listEl.innerHTML = polls.length
+    ? polls.map(pollCardHtml).join('')
+    : '<div class="poll-empty">아직 만든 투표가 없습니다.' + (adminModeOn() ? ' 위의 [➕ 새 투표 만들기]를 눌러 첫 투표를 만들어 보세요.' : ' 선생님이 투표를 만들면 여기에 보입니다.') + '</div>';
+  updatePollSubtabCount(polls);
+}
+
+function updatePollResultsDom() {
+  (appState.polls || []).forEach(function (p) {
+    const el = document.querySelector('.poll-results[data-poll-id="' + p.id + '"]');
+    if (el) el.innerHTML = pollResultsHtml(p);
+  });
+  const syncEl = document.getElementById('poll-sync-line');
+  if (syncEl) syncEl.innerHTML = pollSyncLineHtml();
+}
+
+function renderPollStrip() {
+  const el = document.getElementById('poll-strip');
+  if (!el) return;
+  const open = (appState.polls || []).filter(function (p) { return p && !pollIsClosed(p); });
+  if (!open.length) {
+    el.classList.add('hidden');
+    el.removeAttribute('data-first-poll-id');
+    return;
+  }
+  const first = open[0];
+  const text = (first.title || '투표') + (open.length > 1 ? ' 외 ' + (open.length - 1) + '건' : '');
+  const textEl = document.getElementById('poll-strip-text');
+  if (textEl) textEl.textContent = text;
+  el.title = open.map(function (p) { return p.title || '투표'; }).join(' / ');
+  el.setAttribute('aria-label', '진행 중 투표: ' + text + '. 눌러서 투표 화면 열기');
+  el.setAttribute('data-first-poll-id', first.id || '');
+  el.classList.remove('hidden');
+}
+
+function openPollFromStrip() {
+  if (currentTab !== 'events') switchTab('events');
+  setEventSubTab('polls');
+  const pane = document.getElementById('ev-pane-polls');
+  if (pane && pane.scrollIntoView) {
+    try { pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { pane.scrollIntoView(); } catch (e2) { /* 무시 */ } }
+  }
+}
+
+function setEventSubTab(which) {
+  eventSubTab = which === 'polls' ? 'polls' : 'events';
+  const ev = document.getElementById('ev-pane-events');
+  const pl = document.getElementById('ev-pane-polls');
+  const b1 = document.getElementById('ev-subtab-events');
+  const b2 = document.getElementById('ev-subtab-polls');
+  if (ev) ev.classList.toggle('hidden', eventSubTab !== 'events');
+  if (pl) pl.classList.toggle('hidden', eventSubTab !== 'polls');
+  if (b1) { b1.classList.toggle('on', eventSubTab === 'events'); b1.setAttribute('aria-pressed', eventSubTab === 'events' ? 'true' : 'false'); }
+  if (b2) { b2.classList.toggle('on', eventSubTab === 'polls'); b2.setAttribute('aria-pressed', eventSubTab === 'polls' ? 'true' : 'false'); }
+  if (eventSubTab === 'polls') { renderPollsView(); pollStartAutoRefresh(); }
+  else pollStopAutoRefresh();
+  try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+}
+
+/* renderEventsView 가 불릴 때마다 지금 보고 있는 하위 화면을 그대로 맞춘다 */
+function renderEventsSubTabUI() {
+  if (!document.getElementById('ev-pane-events')) return;
+  const pollsActive = eventSubTab === 'polls';
+  const ev = document.getElementById('ev-pane-events');
+  const pl = document.getElementById('ev-pane-polls');
+  const b1 = document.getElementById('ev-subtab-events');
+  const b2 = document.getElementById('ev-subtab-polls');
+  if (ev) ev.classList.toggle('hidden', pollsActive);
+  if (pl) pl.classList.toggle('hidden', !pollsActive);
+  if (b1) { b1.classList.toggle('on', !pollsActive); b1.setAttribute('aria-pressed', !pollsActive ? 'true' : 'false'); }
+  if (b2) { b2.classList.toggle('on', pollsActive); b2.setAttribute('aria-pressed', pollsActive ? 'true' : 'false'); }
+  if (pollsActive) renderPollsView();
+  else updatePollSubtabCount();
+}
+
+function togglePollOption(pollId, optId) {
+  const poll = pollFind(pollId);
+  if (!poll || pollIsClosed(poll)) return;
+  if (!poll.options.some(function (o) { return o.id === optId; })) return;
+  let cur = (pollDrafts[pollId] || []).filter(function (id) { return poll.options.some(function (o) { return o.id === id; }); });
+  if (poll.multi) {
+    const i = cur.indexOf(optId);
+    if (i === -1) cur.push(optId); else cur.splice(i, 1);
+  } else {
+    cur = [optId];
+  }
+  pollDrafts[pollId] = cur;
+  const card = document.querySelector('.poll-card[data-poll-id="' + pollId + '"]');
+  if (!card) return;
+  Array.prototype.forEach.call(card.querySelectorAll('.poll-opt'), function (btn) {
+    const on = cur.indexOf(btn.getAttribute('data-opt-id')) !== -1;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const mark = btn.querySelector('.mark');
+    if (mark) mark.textContent = poll.multi ? (on ? '☑' : '☐') : (on ? '◉' : '○');
+  });
+}
+
+function submitPollVote(pollId) {
+  const poll = pollFind(pollId);
+  if (!poll) { showToast('투표를 찾지 못했습니다.', 'warning'); return; }
+  if (pollIsClosed(poll)) { showToast('마감된 투표입니다.', 'warning'); return; }
+  const voter = pollCurrentVoter();
+  if (!voter) {
+    showToast('먼저 🙋 투표하는 선생님 이름을 골라 주세요.', 'warning');
+    const sel = document.getElementById('poll-voter-select');
+    if (sel) { try { sel.focus(); } catch (e) { /* 무시 */ } }
+    return;
+  }
+  const picked = (pollDrafts[pollId] || []).filter(function (c) { return poll.options.some(function (o) { return o.id === c; }); });
+  if (!picked.length) { showToast('보기를 하나 골라 주세요.', 'warning'); return; }
+  const choices = poll.multi ? picked.slice() : [picked[0]];
+  const key = pollVoterKey(voter);
+  if (!poll.votes || typeof poll.votes !== 'object') poll.votes = {};
+  const had = !!poll.votes[key];
+  const rec = { name: voter, choices: choices, at: Date.now(), by: 'teacher', v: 1 };
+  poll.votes[key] = rec;
+  poll.updatedAt = Date.now();
+  saveState();
+  pollDrafts[pollId] = choices.slice();
+  renderPollsView();
+  showToast(had ? '✏️ ' + voter + ' 님의 선택을 바꿨습니다.' : '🗳️ ' + voter + ' 님의 투표를 받았습니다.');
+  rsvpRequest(POLL_VOTES_PATH + encodeURIComponent(pollId) + '/' + key + '.json', 'PUT', rec).then(function () {
+    pollRemote[pollId] = pollRemote[pollId] || {};
+    pollRemote[pollId][key] = { name: voter, choices: choices, at: rec.at, by: 'teacher' };
+    pollRemoteState[pollId] = 'ok';
+    updatePollResultsDom();
+  }, function () { /* 서버에 못 올려도 앱 안 표는 남는다 — 웹 주소판은 bethel_state 로 함께 간다 */ });
+}
+
+function pollReloadVotes(id) {
+  if (!pollIdValid(id)) return;
+  const poll = pollFind(id);
+  if (!poll) return;
+  if (pollRemoteState[id] === 'loading') return;
+  pollRemoteState[id] = 'loading';
+  const optionIds = poll.options.map(function (o) { return o.id; });
+  rsvpRequest(POLL_VOTES_PATH + encodeURIComponent(id) + '.json', 'GET').then(function (text) {
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+    pollRemote[id] = pollNormalizeVotes(data, optionIds);
+    pollRemoteState[id] = 'ok';
+    updatePollResultsDom();
+  }, function () {
+    pollRemoteState[id] = 'offline';
+    updatePollResultsDom();
+  });
+}
+function pollRefreshAll() {
+  (appState.polls || []).forEach(function (p) { if (p && pollIdValid(p.id)) pollReloadVotes(p.id); });
+}
+function pollStartAutoRefresh() {
+  /* 피클 미니앱(외부 연결 없음)에서는 저절로 서버에 묻지 않는다 — 웹 주소판에서만 */
+  if (!pollIsWebVersion()) return;
+  if (pollRefreshTimer) return;
+  pollRefreshAll();
+  pollRefreshTimer = setInterval(function () {
+    if (document.visibilityState === 'hidden') return;
+    if (currentTab !== 'events' || eventSubTab !== 'polls') return;
+    pollRefreshAll();
+  }, POLL_POLL_MS);
+}
+function pollStopAutoRefresh() {
+  if (pollRefreshTimer) { clearInterval(pollRefreshTimer); pollRefreshTimer = null; }
+}
+function refreshPollsNow() {
+  renderPollsView();
+  pollRefreshAll();
+  showToast('🔄 투표 결과를 새로 불러옵니다.');
+}
+
+function togglePollClosed(pollId) {
+  const poll = pollFind(pollId);
+  if (!poll) return;
+  if (pollIsClosed(poll)) {
+    poll.status = 'open';
+    /* 마감일이 이미 지났으면 다시 열어도 곧바로 마감되지 않게 마감일을 비운다 */
+    if (poll.deadline && poll.deadline < getTodayString()) poll.deadline = '';
+    poll.updatedAt = Date.now();
+    saveState();
+    renderPollsView();
+    if (pollIsWebVersion()) pollPublishMeta(poll);
+    showToast('🔓 투표를 다시 열었습니다: ' + poll.title);
+  } else {
+    poll.status = 'closed';
+    poll.updatedAt = Date.now();
+    saveState();
+    renderPollsView();
+    if (pollIsWebVersion()) pollPublishMeta(poll);
+    showToast('🔒 투표를 마감했습니다: ' + poll.title);
+  }
+}
+
+function deletePoll(pollId) {
+  const poll = pollFind(pollId);
+  if (!poll) return;
+  openConfirmModal('투표 삭제',
+    '‘' + (poll.title || '투표') + '’ 투표를 지울까요?\n지금까지 모인 표도 함께 사라지고 카톡 링크도 열리지 않습니다.\n되돌릴 수 없습니다.',
+    function () {
+      const prev = (appState.polls || []).slice();
+      appState.polls = prev.filter(function (p) { return String(p.id) !== String(pollId); });
+      delete pollDrafts[pollId];
+      delete pollRemote[pollId];
+      delete pollRemoteState[pollId];
+      if (!saveState()) {
+        appState.polls = prev;
+        renderPollsView();
+        showToast('이 폰에 저장하지 못해 지우지 않았습니다.', 'error');
+        return;
+      }
+      renderPollsView();
+      rsvpRequest(POLL_VOTES_PATH + encodeURIComponent(pollId) + '.json', 'DELETE').then(function () { /* 조용히 */ }, function () { /* 서버에 못 닿아도 화면에서는 지워짐 */ });
+      rsvpRequest(POLL_META_PATH + encodeURIComponent(pollId) + '.json', 'DELETE').then(function () { /* 조용히 */ }, function () { /* 무시 */ });
+      showToast('🗑️ 투표를 삭제했습니다.');
+    });
+}
+
+function pollCopyLink(pollId) {
+  const poll = pollFind(pollId);
+  if (!poll) { showToast('투표를 찾지 못했습니다.', 'warning'); return; }
+  const url = pollUrl(poll);
+  if (!url) { showToast('이 투표는 링크를 만들 수 없습니다.', 'error'); return; }
+  /* 링크 화면이 읽을 제목·보기를 서버에도 가볍게 올려 둔다 */
+  pollPublishMeta(poll);
+  shareKakaoText(pollGuideText(poll, url), (poll.title || '투표') + ' 투표');
+}
+
+function pollShareResult(pollId) {
+  const poll = pollFind(pollId);
+  if (!poll) { showToast('투표를 찾지 못했습니다.', 'warning'); return; }
+  shareKakaoText(pollResultText(poll), (poll.title || '투표') + ' 결과');
+}
+
+/* ---------------------- 🗳️ 새 투표 만들기 창 ---------------------- */
+function openPollModal() {
+  const t = document.getElementById('poll-title-input');
+  if (t) t.value = '';
+  const multi = document.getElementById('poll-multi');
+  if (multi) multi.checked = false;
+  const anon = document.getElementById('poll-anon');
+  if (anon) anon.checked = false;
+  const dl = document.getElementById('poll-deadline');
+  if (dl) dl.value = '';
+  const warn = document.getElementById('poll-form-warn');
+  if (warn) { warn.textContent = ''; warn.classList.add('hidden'); }
+  const box = document.getElementById('poll-options');
+  if (box) box.innerHTML = '';
+  addPollOptionInput('');
+  addPollOptionInput('');
+  openModal('poll-modal');
+}
+function closePollModal() { closeModal('poll-modal'); }
+
+function updatePollOptionButtons() {
+  const box = document.getElementById('poll-options');
+  if (!box) return;
+  const rows = Array.prototype.slice.call(box.querySelectorAll('.poll-opt-row'));
+  rows.forEach(function (row, i) {
+    const inp = row.querySelector('.poll-opt-input');
+    if (inp) inp.placeholder = '보기 ' + (i + 1);
+    const del = row.querySelector('.poll-opt-del');
+    if (del) del.disabled = rows.length <= POLL_MIN_OPTIONS;
+  });
+  const addBtn = document.getElementById('poll-add-option-btn');
+  if (addBtn) addBtn.disabled = rows.length >= POLL_MAX_OPTIONS;
+}
+function addPollOptionInput(value) {
+  const box = document.getElementById('poll-options');
+  if (!box) return;
+  if (box.querySelectorAll('.poll-opt-row').length >= POLL_MAX_OPTIONS) {
+    showToast('보기는 최대 ' + POLL_MAX_OPTIONS + '개까지 넣을 수 있습니다.', 'warning');
+    return;
+  }
+  const row = document.createElement('div');
+  row.className = 'poll-opt-row';
+  row.innerHTML = '<input type="text" class="input poll-opt-input" maxlength="' + POLL_MAX_OPTION_TEXT + '" placeholder="보기" value="' + escapeHtml(value || '') + '" />' +
+    '<button type="button" class="btn btn-sm btn-soft-red poll-opt-del" onclick="removePollOption(this)" aria-label="이 보기 지우기">✕</button>';
+  box.appendChild(row);
+  updatePollOptionButtons();
+  try { const inp = row.querySelector('.poll-opt-input'); if (inp && !value) inp.focus(); } catch (e) { /* 무시 */ }
+}
+function removePollOption(btn) {
+  const row = btn && btn.closest ? btn.closest('.poll-opt-row') : null;
+  const box = document.getElementById('poll-options');
+  if (!row || !box) return;
+  if (box.querySelectorAll('.poll-opt-row').length <= POLL_MIN_OPTIONS) {
+    showToast('보기는 ' + POLL_MIN_OPTIONS + '개 이상 있어야 합니다.', 'warning');
+    return;
+  }
+  box.removeChild(row);
+  updatePollOptionButtons();
+}
+
+function savePollFromModal(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  const warn = document.getElementById('poll-form-warn');
+  const showWarn = function (msg) {
+    if (!warn) return;
+    warn.textContent = msg;
+    warn.classList.remove('hidden');
+  };
+  const titleEl = document.getElementById('poll-title-input');
+  const title = String(titleEl ? titleEl.value : '').trim().slice(0, POLL_MAX_TITLE);
+  const box = document.getElementById('poll-options');
+  const texts = box ? Array.prototype.slice.call(box.querySelectorAll('.poll-opt-input')).map(function (i) { return String(i.value || '').trim(); })
+    .filter(function (t) { return !!t; }) : [];
+  if (!title) { showWarn('질문 · 제목을 적어 주세요.'); try { if (titleEl) titleEl.focus(); } catch (e) { /* 무시 */ } return; }
+  if (texts.length < POLL_MIN_OPTIONS) { showWarn('보기를 2개 이상 적어 주세요.'); return; }
+  const options = texts.slice(0, POLL_MAX_OPTIONS).map(function (t, i) {
+    return { id: 'o' + (i + 1), text: t.slice(0, POLL_MAX_OPTION_TEXT) };
+  });
+  const multiEl = document.getElementById('poll-multi');
+  const anonEl = document.getElementById('poll-anon');
+  const dlEl = document.getElementById('poll-deadline');
+  const dl = String(dlEl ? dlEl.value : '').trim();
+  const now = Date.now();
+  const poll = {
+    id: 'poll_' + now.toString(36) + Math.random().toString(36).slice(2, 6),
+    title: title,
+    options: options,
+    multi: !!(multiEl && multiEl.checked),
+    anonymous: !!(anonEl && anonEl.checked),
+    deadline: /^\d{4}-\d{2}-\d{2}$/.test(dl) ? dl : '',
+    status: 'open',
+    createdAt: now,
+    updatedAt: now,
+    votes: {}
+  };
+  appState.polls = (appState.polls || []).concat([poll]);
+  if (!saveState()) { showWarn('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+  closePollModal();
+  setEventSubTab('polls');
+  renderPollsView();
+  if (pollIsWebVersion()) pollPublishMeta(poll);
+  showToast('🗳️ 투표를 만들었습니다: ' + poll.title);
 }
 
 /* ---------------------- 행사에서 지운 기록(무덤표) ----------------------
@@ -12393,8 +13541,8 @@ function searchContactButtonsHtml(stu) {
   const smsHref = buildSmsHref(info.digits, stu ? visStudentSmsBody(stu, '안부') : '');
   return '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(info.digits) +
       '" onclick="event.stopPropagation()" title="전화걸기">📞</a>' +
-    (smsHref ? '<a class="cbtn cbtn-sms cbtn-mini" href="' + smsHref +
-      '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(info.digits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)">💬</a>' : '');
+    (smsHref ? '<a class="cbtn cbtn-sms cbtn-mini" href="' + smsHref + '"' + smsDataAttrs({ kind: '학생', name: stu ? stu.name : '', vars: smsStudentVars(stu) }) +
+      ' onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(info.digits) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)">💬</a>' : '');
 }
 
 function searchSectionHtml(label, rows, total, kind, moreText) {
@@ -12432,8 +13580,8 @@ function globalSearchPanelHtml(res) {
     const tActs = phone.digits
       ? '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(phone.digits) +
           '" onclick="event.stopPropagation()" title="전화걸기">📞</a>' +
-        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phone.digits, visTeacherSmsBody(t)) +
-          '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(phone.digits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)">💬</a>'
+        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phone.digits, visTeacherSmsBody(t)) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) +
+          ' onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(phone.digits) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)">💬</a>'
       : '';
     return '<div class="qres" role="button" tabindex="0" data-kind="teacher" data-id="' + t.id +
       '" onclick="pickSearchTeacher(\'' + t.id + '\')">' +
@@ -12968,7 +14116,7 @@ function officerGroupsFor(list) {
 function officerRowHtml(stu, role) {
   const info = splitPhoneText(stu.phone);
   const contact = info.digits
-    ? contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, '안부'))
+    ? contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, '안부'), { kind: '학생', name: stu.name, vars: smsStudentVars(stu) })
     : '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="jumpToStudentPhoneFromList(\'' + stu.id + '\',\'student\')">✏️ 번호 입력</button>';
   const noteBits = [];
   if (stu.officerTerm) noteBits.push('임기 ' + stu.officerTerm);
@@ -13835,7 +14983,7 @@ function teacherRowHtml(t, idx, rec, dateStr) {
   const contactHtml = phoneDigits
     ? '<div class="tch-contact">' +
         '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(phoneDigits) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
-        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phoneDigits, visTeacherSmsBody(t)) + '" onclick="copyNumberForSms(\'' + escapeHtml(phoneDigits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' +
+        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phoneDigits, visTeacherSmsBody(t)) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="copyNumberForSms(\'' + escapeHtml(phoneDigits) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' +
       '</div>'
     : '';
   return '<div class="tch-row ' + rowCls + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
@@ -13854,8 +15002,10 @@ function teacherRowHtml(t, idx, rec, dateStr) {
     '<div class="tch-status"><div class="st-row">' +
       tchStBtn(t.id, st, '출석', '출석', 'present') +
       tchStBtn(t.id, st, '결석', '결석', 'absent') +
-      tchStBtn(t.id, st, '본당예배', '본당예배', 'worship') +
       tchStBtn(t.id, st, '휴가', '휴가', 'vacation' + (vacHint ? ' suggest' : '')) +
+    '</div>' +
+    '<div class="st-row st-row-act">' +
+      teacherWorshipSmallBtnHtml(t.id, st) +
     '</div></div>' +
     '<div class="tch-memo' + (memoMode ? ' ' + memoMode : '') + '">' +
       '<span class="tch-memo-label">' + memoLabel + '</span>' +
@@ -15432,17 +16582,17 @@ function splitPhoneText(raw) {
 
 /* 📞 전화걸기 · 💬 문자 버튼 한 벌 (compact = 목록·카드용 짧은 이름,
    'mini-all' = 짧은 이름이면서 문자 버튼까지 — 임원 명단처럼 좁은 줄에 쓴다) */
-function contactButtonsHtml(digits, compact, body) {
+function contactButtonsHtml(digits, compact, body, smsOpts) {
   const d = String(digits || '').trim();
   if (!d) return '';
   const mini = !!compact;
   const withSms = !mini || compact === 'mini-all';
   const call = '<a class="cbtn cbtn-call' + (mini ? ' cbtn-mini' : '') + '" href="tel:' + escapeHtml(d) +
     '" onclick="event.stopPropagation()" title="전화걸기"><span class="lbl"><span class="ic">📞</span> ' + (mini ? '전화' : '전화걸기') + '</span></a>';
-  /* 보낼 문구가 있으면 문자에 그대로 붙는다(없으면 예전처럼 번호만) */
+  /* 누르면 예시 문구가 채워진 편집 창(#sms-compose-modal)이 먼저 열린다 */
   const smsHref = buildSmsHref(d, body) || ('sms:' + escapeHtml(d));
-  const sms = withSms ? '<a class="cbtn cbtn-sms' + (mini ? ' cbtn-mini' : '') + '" href="' + smsHref +
-    '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(d) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' : '';
+  const sms = withSms ? '<a class="cbtn cbtn-sms' + (mini ? ' cbtn-mini' : '') + '" href="' + smsHref + '"' + smsDataAttrs(smsOpts) +
+    ' onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(d) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' : '';
   return call + sms;
 }
 
@@ -15473,11 +16623,23 @@ function contactRowHtml(roleLabel, rawPhone, ownerKind, ownerId, target, body) {
       '<span class="contact-acts">' + missingPhoneButtonHtml(ownerKind, target) + '</span>' +
       '</div>';
   }
+  let smsOpts = null;
+  if (ownerKind === 'teacher') {
+    const t = (appState.teachers || []).find(function (x) { return String(x.id) === String(ownerId); }) || null;
+    smsOpts = { kind: '교사', name: t ? teacherHonorName(t.name) : '', vars: smsTeacherVars(t || {}) };
+  } else if (ownerKind === 'student') {
+    const stu = (appState.students || []).find(function (x) { return String(x.id) === String(ownerId); }) || null;
+    smsOpts = {
+      kind: target === 'parent' ? '보호자' : '학생',
+      name: stu ? (target === 'parent' ? stu.name + ' 보호자' : stu.name) : '',
+      vars: smsStudentVars(stu || {})
+    };
+  }
   return '<div class="contact-row">' +
     '<span class="contact-role">' + escapeHtml(roleLabel) + '</span>' +
     '<span class="contact-num">' + escapeHtml(info.display) +
       (info.note ? '<span class="note">(' + escapeHtml(info.note) + ')</span>' : '') + '</span>' +
-    '<span class="contact-acts">' + contactButtonsHtml(info.digits, false, body) + '</span>' +
+    '<span class="contact-acts">' + contactButtonsHtml(info.digits, false, body, smsOpts) + '</span>' +
     '</div>';
 }
 
@@ -15515,7 +16677,12 @@ function renderStudentContactStrip(stu) {
 function contactInlineHtml(rawPhone, ownerKind, ownerId, target, body) {
   const info = splitPhoneText(rawPhone);
   if (!info.digits) return '<span class="contact-missing">번호를 적으면 전화·카톡이 바로 열립니다.</span>';
-  return contactButtonsHtml(info.digits, false, body);
+  let smsOpts = null;
+  if (ownerKind === 'student') {
+    const stu = (appState.students || []).find(function (x) { return String(x.id) === String(ownerId); }) || null;
+    smsOpts = { kind: target === 'parent' ? '보호자' : '학생', name: stu ? (target === 'parent' ? stu.name + ' 보호자' : stu.name) : '', vars: smsStudentVars(stu || {}) };
+  }
+  return contactButtonsHtml(info.digits, false, body, smsOpts);
 }
 
 function renderProfileContactActions(stu) {
@@ -17628,7 +18795,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 15:50';
+const APP_BUILD = '2026-12-18 17:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -18994,6 +20161,8 @@ function ensureStateExtras() {
   if (!appState || typeof appState !== 'object') return;
   appState.settings = normalizeSettings(appState.settings);
   appState.deviceApprovals = normalizeDeviceApprovals(appState.deviceApprovals);
+  appState.polls = normalizePolls(appState.polls);
+  appState.tabOrder = normalizeTabOrder(appState.tabOrder);
 }
 function settingsOf() { ensureStateExtras(); return appState.settings; }
 function deviceApprovalsOf() { ensureStateExtras(); return appState.deviceApprovals; }
@@ -20349,7 +21518,7 @@ function careCardHtml(r) {
       '<button type="button" class="btn btn-sm btn-soft" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">기록</button>' +
       (phone
         ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(phone) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
-          '<a class="btn btn-sm btn-outline" href="' + buildSmsHref(phone, visStudentSmsBody(stu, '안부')) + '" title="문자 보내기 (반 담당 선생님 이름으로 예시가 붙습니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>'
+          '<a class="btn btn-sm btn-outline" href="' + buildSmsHref(phone, visStudentSmsBody(stu, '안부')) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + ' title="문자 보내기 (문구를 고쳐 보낼 수 있어요)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>'
         : '') +
     '</div>' +
   '</div>';
@@ -20429,7 +21598,7 @@ function teacherCareCardHtml(r) {
       '<button type="button" class="btn btn-sm btn-soft" title="선생님 상세·심방 기록 보기" onclick="openTeacherDetailModal(\'' + t.id + '\')">기록</button>' +
       (phone
         ? '<a class="btn btn-sm btn-outline" href="tel:' + escapeHtml(phone) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
-          '<a class="btn btn-sm btn-outline" href="' + buildSmsHref(phone, visTeacherSmsBody(t)) + '" onclick="copyNumberForSms(\'' + escapeHtml(phone) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>'
+          '<a class="btn btn-sm btn-outline" href="' + buildSmsHref(phone, visTeacherSmsBody(t)) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="copyNumberForSms(\'' + escapeHtml(phone) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>'
         : '') +
     '</div>' +
   '</div>';
@@ -22754,14 +23923,24 @@ function dutySmsButtonHtml(role, name, dateStr) {
   if (!person) return '';
   const date = dateStr || dutySelectedDate();
   const attrs = ' data-duty-role="' + escapeHtml(role) + '" data-duty-date="' + escapeHtml(date) + '"';
+  const body = dutySmsMessage(role, date);
+  const smsOpts = smsDataAttrs({
+    kind: '예배위원',
+    name: String(person.name || name || '').trim(),
+    label: '예배위원 · ' + role,
+    vars: { 역할: role, 날짜: date + '(' + getKoreanDayLabel(date) + ')', 이름: String(person.name || name || '').trim(), 부서: deptNameText() }
+  });
   if (person.digits) {
     return '<a class="duty-tel" href="tel:' + escapeHtml(person.digits) + '"' + attrs +
       ' title="' + escapeHtml((person.display || person.digits) + ' 님께 전화') + '">📞 전화</a>' +
-      '<a class="duty-sms" href="' + buildSmsHref(person.digits, dutySmsMessage(role, date)) + '"' + attrs +
-      ' onclick="copyDutySmsText(this)" title="' + escapeHtml((person.display || person.digits) + ' 님께 안내 문자') + '">💬 문자</a>';
+      '<a class="duty-sms" href="' + buildSmsHref(person.digits, body) + '"' + attrs + smsOpts +
+      ' onclick="copyDutySmsText(this)" title="' + escapeHtml((person.display || person.digits) + ' 님께 안내 문자 (문구를 고쳐 보낼 수 있어요)') + '">💬 문자</a>';
   }
   return '<button type="button" class="duty-sms"' + attrs +
-    ' onclick="copyDutySmsNoPhone(this)" title="번호가 없어 안내 문구를 복사합니다">💬 문자</button>';
+    ' data-sms-phone="" data-sms-kind="예배위원" data-sms-name="' + escapeHtml(String(person.name || name || '').trim()) + '"' +
+    ' data-sms-label="예배위원 · ' + escapeHtml(role) + '" data-sms-body="' + escapeHtml(body) + '"' +
+    ' data-sms-vars="' + escapeHtml(JSON.stringify({ 역할: role, 날짜: date + '(' + getKoreanDayLabel(date) + ')', 이름: String(person.name || name || '').trim(), 부서: deptNameText() })) + '"' +
+    ' onclick="openSmsComposeFromEl(event, this)" title="번호가 없어 문구를 고쳐 복사합니다">💬 문자</button>';
 }
 
 function dutySmsInfoFromEl(el) {
@@ -23852,13 +25031,13 @@ const UNDO_MAX_CHARS = 1200000;    /* 이 폰 저장 공간을 넘지 않게 보
 const UNDO_COALESCE_MS = 20000;    /* 같은 종류를 잠갔다 고치면 한 시점으로 묶는다 */
 const UNDO_FIELDS = ['classes', 'students', 'attendance', 'visitations', 'teacherVisitations', 'events', 'announcements',
   'teachers', 'teacherAttendance', 'meetings', 'offerings', 'evangelism', 'bulletins',
-  'ledger', 'duty', 'budgets', 'budgetPlans', 'carryovers', 'reportNotes', 'deletedEvents', 'lastTeacherName', 'security'];
+  'ledger', 'duty', 'budgets', 'budgetPlans', 'carryovers', 'reportNotes', 'polls', 'tabOrder', 'deletedEvents', 'lastTeacherName', 'security'];
 const UNDO_FIELD_LABEL = {
   classes: '반 설정', students: '학생 명단', attendance: '출석', visitations: '심방 기록', teacherVisitations: '교사 심방 기록',
   events: '행사', announcements: '공지', teachers: '교사 명단', teacherAttendance: '교사 출석',
   meetings: '교사회의록', offerings: '헌금 명단', evangelism: '전도 기록', bulletins: '주보',
   ledger: '부서 회계 장부', duty: '주일 예배위원', budgets: '연도별 총예산', budgetPlans: '연도별 예산계획서', carryovers: '전년도 이월 잔액', reportNotes: '총무 보고 메모',
-  deletedEvents: '지운 행사', lastTeacherName: '담당 선생님', security: '비밀번호·잠금 설정'
+  polls: '교사 투표', tabOrder: '탭 순서', deletedEvents: '지운 행사', lastTeacherName: '담당 선생님', security: '비밀번호·잠금 설정'
 };
 
 let undoFieldCache = null;          /* 마지막 저장 때의 칸별 JSON */
@@ -24669,7 +25848,7 @@ function renderQuickVisTeacherContact(t) {
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '" onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')">💬 문자 보내기</a></div>' : '') +
+      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')">💬 문자 보내기</a></div>' : '') +
     (digits ? visSmsPreviewHtml(body) : '');
 }
 
@@ -24682,7 +25861,7 @@ function renderQuickVisContact(stu) {
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '">💬 문자 보내기</a></div>' : '') +
+      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + '>💬 문자 보내기</a></div>' : '') +
     (digits ? visSmsPreviewHtml(body) : '');
 }
 
@@ -24823,22 +26002,59 @@ function renderDeptSettings() {
   renderDeptTabGrid();
 }
 
-/* 메뉴 체크 목록 — 주일 출석은 [필수]로 잠겨 있다 */
+/* 메뉴 체크 목록 + 순서 — 주일 출석은 [필수]로 잠겨 있고, ▲ ▼ 로 탭 순서를 바꾼다 */
+function deptMenuItem(id) {
+  if (id === 'sms') return { id: 'sms', label: '단체문자', ic: '💬', sms: true };
+  return TAB_MENUS.filter(function (t) { return t.id === id; })[0] || null;
+}
 function renderDeptTabGrid() {
   const grid = document.getElementById('dept-tab-grid');
   if (!grid) return;
   const hidden = normalizeHiddenTabs(appState.hiddenTabs);
+  const order = normalizeTabOrder(appState.tabOrder);
   let html = '';
-  TAB_MENUS.forEach(function (t) {
-    const on = !!t.required || hidden.indexOf(t.id) === -1;
-    html += '<label class="dept-tab-item' + (on ? '' : ' off') + '" for="dept-tab-' + t.id + '">' +
+  order.forEach(function (id, idx) {
+    const t = deptMenuItem(id);
+    if (!t) return;
+    const isSms = !!t.sms;
+    const on = isSms || !!t.required || hidden.indexOf(t.id) === -1;
+    const first = idx === 0;
+    const last = idx === order.length - 1;
+    html += '<div class="dept-tab-item' + (on ? '' : ' off') + '" data-tab="' + t.id + '">' +
       '<input type="checkbox" class="check" id="dept-tab-' + t.id + '" data-tab="' + t.id + '"' +
-      (on ? ' checked' : '') + (t.required ? ' disabled' : '') +
+      (on ? ' checked' : '') + ((t.required || isSms) ? ' disabled' : '') +
       ' onchange="onDeptTabToggle(this)" />' +
-      '<span class="dt-name">' + t.ic + ' ' + escapeHtml(t.label) + '</span>' +
-      (t.required ? '<span class="dt-req">필수</span>' : '') + '</label>';
+      '<label class="dt-name" for="dept-tab-' + t.id + '">' + t.ic + ' ' + escapeHtml(t.label) + '</label>' +
+      (t.required ? '<span class="dt-req">필수</span>' : (isSms ? '<span class="dt-req">항상</span>' : '')) +
+      '<span class="dt-mv-box">' +
+        '<button type="button" class="btn btn-sm btn-outline dt-mv" onclick="moveDeptTab(\'' + t.id + '\',-1)"' + (first ? ' disabled' : '') + ' aria-label="' + escapeHtml(t.label) + ' 탭을 앞으로 이동">▲</button>' +
+        '<button type="button" class="btn btn-sm btn-outline dt-mv" onclick="moveDeptTab(\'' + t.id + '\',1)"' + (last ? ' disabled' : '') + ' aria-label="' + escapeHtml(t.label) + ' 탭을 뒤로 이동">▼</button>' +
+      '</span></div>';
   });
   grid.innerHTML = html;
+}
+
+function moveDeptTab(id, dir) {
+  const order = normalizeTabOrder(appState.tabOrder);
+  const i = order.indexOf(String(id));
+  if (i === -1) return;
+  const j = i + (dir < 0 ? -1 : 1);
+  if (j < 0 || j >= order.length) return;
+  const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  appState.tabOrder = order;
+  saveState();
+  applyTabOrder();
+  renderDeptTabGrid();
+  const item = deptMenuItem(String(id));
+  showToast('↕️ ' + (item ? item.label : '탭') + ' 탭을 ' + (dir < 0 ? '앞으로' : '뒤로') + ' 옮겼습니다.');
+}
+
+function resetDeptTabOrder() {
+  appState.tabOrder = TAB_ORDER_DEFAULT.slice();
+  saveState();
+  applyTabOrder();
+  renderDeptTabGrid();
+  showToast('↺ 탭 순서를 기본 순서로 되돌렸습니다.');
 }
 
 function onDeptTabToggle(checkbox) {
@@ -24926,6 +26142,7 @@ function applyHiddenTabs() {
 
 function applyDeptConfig() {
   applyDeptName();
+  applyTabOrder();
   applyHiddenTabs();
 }
 
@@ -25577,7 +26794,8 @@ var BethelSync = (function () {
   var CHUNK_CHARS = 1200000;      /* 한 번에 보내는 최대 크기(넘으면 나눠 보낸다) */
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
-    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs'];
+    'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs',
+    'polls', 'tabOrder'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
@@ -25704,6 +26922,8 @@ var BethelSync = (function () {
       budgetPlans: normalizeBudgetPlans(remote.budgetPlans),
       carryovers: normalizeCarryovers(remote.carryovers),
       reportNotes: normalizeReportNotes(remote.reportNotes),
+      polls: normalizePolls(remote.polls),
+      tabOrder: normalizeTabOrder(remote.tabOrder),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security),
       /* 🔐 새 기기 승인 — 이 두 칸은 **읽기만** 한다(아래 pickState 에 넣지 않아 위로 올리지 않는다).
