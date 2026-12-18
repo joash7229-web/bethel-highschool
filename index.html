@@ -466,6 +466,12 @@ button{font-family:inherit}
 .st-btn.vis{color:var(--brass);border-color:rgba(163,120,46,.5);background:var(--brass-bg)}
 .st-btn.vis.on{background:var(--brass);border-color:var(--brass);color:#231a08}
 .st-act-btn.st-worship.on{background:var(--worship);border-style:solid;border-color:var(--worship);color:#fff}
+/* 🧑‍🏫 교사 카드 — 윗줄 [출석]·[결석] 크게, 아랫줄 [🌴 휴가]·[⛪ 본당예배] 작게 나란히 (2026-12-19 흥국 님 "휴가는 아주 작게 밑으로") */
+.st-act-btn.st-vacation.on{background:var(--violet);border-style:solid;border-color:var(--violet);color:#fff}
+.st-act-btn.st-vacation.suggest{border-style:dashed;border-color:var(--violet);color:var(--violet);background:var(--t-violet)}
+.tch-row .st-row-main .st-btn{min-height:42px;font-size:13px;font-weight:800;padding:8px 4px;border-radius:9px}
+.tch-row .st-row-act{margin-top:5px;gap:5px;flex-wrap:nowrap}
+.tch-row .st-row-act .st-act-btn{flex:1 1 0;min-width:0;min-height:32px;padding:4px 6px;font-size:11px;border-radius:8px}
 .quick-history{display:flex;flex-direction:column;gap:4px}
 .quick-history-row{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:700;color:var(--strong);min-width:0}
 .quick-history-row .q-amt{color:var(--brass);font-weight:800;font-variant-numeric:tabular-nums}
@@ -2643,16 +2649,30 @@ body.simple-mode .admin-move{display:none!important}
 .bulk-target .btn{flex:0 0 auto}
 
 /* 📅 1년 행사 계획 */
-.yp-tools{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
-.yp-body{display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--surface-2)}
+.yp-tools{display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.yp-tools #year-plan-year{flex:1 1 92px;min-width:0;max-width:none}
+.yp-tools .bulk-count{margin-left:0}
+.yp-modes{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.yp-mode{min-height:36px;padding:5px 12px;border-radius:9px;font-size:12.5px;font-weight:800}
+.yp-subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:7px}
+.yp-subs.yp-subs-q{grid-template-columns:repeat(2,minmax(0,1fr))}
+.yp-subchip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:5px 3px;border-radius:9px;font-size:11.5px;font-weight:800;white-space:nowrap;line-height:1.1}
+.yp-subchip .yp-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--surface-3);color:var(--muted);font-size:10.5px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;flex:0 0 auto}
+.yp-subchip.chip-on .yp-badge{background:var(--brass-2);color:#1b2742}
+.yp-body{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--surface-2)}
 .yp-head{display:none}
 @media (min-width:560px){.yp-head{display:grid;grid-template-columns:110px 1fr 72px 1fr 34px;gap:5px;padding:2px 6px;font-size:10.5px;font-weight:800;color:var(--faint)}}
-.yp-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.yp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:4px;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
 @media (min-width:560px){.yp-row{grid-template-columns:110px 1fr 72px 1fr 34px}}
+.yp-row .input-sm{min-height:32px;padding:3px 7px;font-size:12px}
+.yp-row .yp-date{grid-column:1 / 3}
 .yp-row .yp-title{grid-column:1 / -1}
-@media (min-width:560px){.yp-row .yp-title{grid-column:auto}}
-.yp-row .yp-del{grid-column:2;justify-self:end}
-@media (min-width:560px){.yp-row .yp-del{grid-column:auto;justify-self:stretch}}
+.yp-row .yp-del{grid-column:3;grid-row:1;min-height:32px;padding:0 8px}
+@media (min-width:560px){.yp-row .yp-date{grid-column:auto}.yp-row .yp-title{grid-column:auto}.yp-row .yp-del{grid-column:auto;grid-row:auto;padding:2px 9px}}
+/* 화면 맨 아래·가운데에 떠 있는 폰/브라우저 버튼(⌃)이 이 창의 [닫기]를 가리지 않도록
+   발 단추를 양끝에 두어 가운데를 비워 둔다 (2026-12-19 흥국 님 캡처) */
+.yp-modal .modal-foot{justify-content:space-between}
+@media (max-width:340px){.yp-modal .modal-foot{padding-bottom:calc(11px + env(safe-area-inset-bottom) + 44px)}}
 
 /* 💵 회계 — 요약은 한눈에, 입력칸은 접어 두고, 내역은 가계부처럼 */
 .offer-form-card.ledger-collapsed #ledger-form{display:none}
@@ -2885,6 +2905,48 @@ body.simple-mode .att-memo{display:none}
 .pastor-sec-title{margin:0;font-family:'Jua',sans-serif;font-size:17px;font-weight:400;color:var(--strong);letter-spacing:-.02em;display:flex;align-items:center;gap:6px;min-width:0}
 .pastor-sec-sub{font-size:12px;color:var(--muted);font-weight:700;line-height:1.45}
 .pastor-go{flex:0 0 auto;min-height:38px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+.pastor-head-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pastor-head-acts .btn{min-height:38px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+.pastor-detail{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pastor-detail.hidden{display:none!important}
+.pastor-detail-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
+.pastor-detail-title{font-size:12px;font-weight:800;color:var(--brass);line-height:1.4;min-width:0}
+.pastor-detail-head .btn{min-height:32px;font-size:11.5px;padding:4px 9px;border-radius:8px;flex:0 0 auto}
+.pastor-stat .ps-go{display:block;margin-top:2px;font-size:10.5px;font-weight:800;color:var(--brass);text-align:right}
+.pastor-stat.on{border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(185,138,53,.22),var(--shadow)}
+
+/* ===== 💬 목사님 ↔ 반별 교사 코멘트(채팅) ===== */
+.pcom-compose{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 9px;min-width:0}
+.pcom-targets{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.pcom-target{font-family:inherit;border:1.5px solid var(--line-2);background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+.pcom-target.on{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+.pcom-inputrow{display:flex;gap:5px;align-items:stretch;min-width:0}
+.pcom-input{flex:1 1 auto;min-width:0;min-height:42px;font-size:14px}
+.pcom-send{flex:0 0 auto;min-height:42px;padding:0 14px;font-weight:900;font-size:13.5px}
+.pcom-list{display:flex;flex-direction:column;gap:7px;min-width:0}
+.pcom-item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brass-2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pcom-item.mine{border-left-color:var(--green)}
+.pcom-item-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:11px;font-weight:800;color:var(--muted);min-width:0}
+.pcom-tbadge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:#5a4213;background:var(--brass-bg,#f6eed7);border:1px solid var(--brass-2,#d9b96a);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pcom-item-top .pcom-who{font-size:12.5px;font-weight:900;color:var(--strong)}
+.pcom-item-top .pcom-when{margin-left:auto;font-size:10.5px;color:var(--faint);font-weight:700;white-space:nowrap}
+.pcom-text{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.pcom-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0}
+.pcom-check{font-size:11.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.pcom-foot .btn{min-height:34px;font-size:11.5px;padding:0 10px;border-radius:8px}
+.pcom-confirm-btn.on{background:var(--green);border-color:var(--green);color:#fff}
+.pcom-replies{display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:5px;min-width:0}
+.pcom-reply{background:var(--surface-2);border-radius:9px;padding:5px 8px;font-size:12px;color:var(--text);line-height:1.45;overflow-wrap:anywhere}
+.pcom-reply b{font-weight:900;color:var(--strong);margin-right:4px}
+.pcom-reply-form{display:flex;gap:4px;min-width:0}
+.pcom-reply-input{flex:1 1 auto;min-width:0;min-height:36px;font-size:12.5px;padding:4px 8px}
+.pcom-reply-form .btn{flex:0 0 auto;min-height:36px;font-size:11.5px;padding:0 10px}
+.pcom-empty{margin:0;font-size:12px;color:var(--muted);font-weight:700;text-align:center;padding:8px 4px}
+/* 교사모드 출석 화면 맨 위 — 목사님 코멘트 상자 */
+#att-pastor-comments{display:flex;flex-direction:column;gap:7px;background:#fff8e4;border:1.5px solid var(--brass-2,#d9b96a);border-radius:14px;padding:9px 10px;box-shadow:var(--shadow);min-width:0}
+#att-pastor-comments.hidden{display:none!important}
+.pcom-box-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:900;color:#5a4213}
+.pcom-box-head .pcom-box-count{margin-left:auto;font-size:11px;font-weight:800;color:#7a5c1c;background:#f6e7bd;border-radius:999px;padding:2px 8px}
 .pastor-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 .pastor-card{appearance:none;-webkit-appearance:none;font-family:inherit;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;width:100%;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-2);border-radius:13px;padding:10px 11px;box-shadow:var(--shadow);cursor:pointer;color:var(--text);transition:transform .08s,border-color .15s,box-shadow .15s}
 .pastor-card:active{transform:scale(.985)}
@@ -2939,7 +3001,10 @@ body.simple-mode .att-memo{display:none}
 .pastor-acts{display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:stretch}
 .pastor-acts .btn{min-height:42px;font-size:12.5px;padding:8px 10px;border-radius:10px;flex:1 1 auto;white-space:nowrap}
 .pastor-nophone{font-size:11.5px;color:var(--muted);font-weight:700;align-self:center}
-.pastor-tch-att{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.pastor-tch-att{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.pastor-tch-sub .pastor-att-btn{flex-direction:row;gap:4px;min-height:32px;padding:4px 6px;font-size:11.5px;border-radius:8px;border-width:1px;border-style:dashed}
+.pastor-tch-sub .pastor-att-btn .ic{font-size:12px}
+.pastor-tch-sub .pastor-att-btn.on{border-style:solid}
 .pastor-att-btn{font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:48px;padding:5px 2px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:11.5px;font-weight:800;line-height:1.2;cursor:pointer;white-space:nowrap}
 .pastor-att-btn .ic{font-size:15px;line-height:1.1}
 .pastor-att-btn.on.present{background:var(--t-green);border-color:var(--green);color:var(--green)}
@@ -3015,91 +3080,124 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .acs-card.acs-canaan .acs-top{flex-wrap:wrap;justify-content:flex-start;gap:3px 5px}
 .acs-excl{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;color:var(--sky);background:var(--surface);border:1px solid rgba(42,100,130,.35);border-radius:6px;padding:0 5px;line-height:1.6;white-space:nowrap}
 
-/* ===== 📒 회계 — 초보자용 금전출납부(회계장부 노트) ===== */
-.ledger-sum3{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ledger-sum3 .ledger-cell{padding:10px 11px;background:#fffdf6;border-color:#dccdaa}
-.ledger-sum3 .ledger-cell span{font-size:12px;color:#6b5a36}
-.ledger-sum3 .ledger-cell b{font-size:19px;color:#3d3222;line-height:1.25;white-space:nowrap}
-.ledger-sum3 .ledger-cell small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#8a7850;line-height:1.4}
+/* ===== 📒 회계 — 초보자용 금전출납부(회계장부 노트) =====
+   2026-12-19 흥국 님 — "종이 장부처럼 청구금액 받으면 수입이 잡히고 현재 잔액이 한눈에"
+   입력칸을 2줄로 줄여 요약 → 입력 → 장부 줄이 한 화면에 함께 들어오게 한다. */
+/* 한 줄 3칸 요약 — 장부 바로 위에 고정(sticky)해서 청구할 때마다 남은 예산·현재 잔액이 함께 보인다 */
+.ledger-sum3{grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;top:var(--mast-h,120px);z-index:30;background:var(--bg);margin-top:0;padding:4px 0 3px;gap:5px}
+.ledger-grid{gap:5px;margin-top:0}
+.ledger-sum3 .ledger-cell{padding:5px 6px;background:#fffdf6;border-color:#dccdaa;border-radius:9px;overflow:hidden}
+.ledger-sum3 .lc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;line-height:1.2;min-width:0}
+.ledger-sum3 .ledger-cell span{font-size:10.5px;color:#6b5a36}
+.ledger-sum3 .lc-tag{font-style:normal;font-size:9.5px;font-weight:800;color:#8a7850;white-space:nowrap}
+.ledger-sum3 .ledger-cell b{font-size:clamp(12px,3.5vw,16.5px);color:#3d3222;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}
+.ledger-sum3 .ledger-cell small{display:block;margin-top:1px;font-size:9.5px;font-weight:700;color:#8a7850;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ledger-sum3 .ledger-cell.balance{background:#f6edd6;border-color:#c9ad6e}
 .ledger-sum3 .ledger-cell.balance b{color:#7a5a19}
 .ledger-sum3 .ledger-cell.over b{color:var(--red)}
 .ledger-sum3 .ledger-cell.in b{color:#1f6b44}
 .ledger-sum3 .ledger-cell.out b{color:#a63b2c}
 .ledger-sum3 .budget-bar{grid-column:1 / -1}
-@media (min-width:760px){.ledger-sum3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.budget-bar{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;min-width:0}
+.budget-bar .bb-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:800;color:var(--muted)}
+.budget-bar .bb-track{margin-top:2px;height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.budget-bar .bb-track i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .25s ease}
+.budget-bar.over .bb-track i{background:var(--red)}
+.budget-bar.over .bb-head{color:var(--red)}
+@media (min-width:760px){.ledger-sum3{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}}
 
-.ledger-find{display:flex;flex-direction:column;gap:8px;margin-top:11px}
-.ledger-kindchips{display:flex;flex-wrap:wrap;gap:6px}
-.lkchip{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:38px;padding:6px 12px;border-radius:99px;border:1.5px solid #d8c59a;background:#fffdf6;color:#5a4a2a;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
-.lkchip.on{background:var(--brass-2);border-color:var(--brass-2);color:#1c1507;font-weight:900}
-.lkchip:active{transform:scale(.98)}
-body.large-font .lkchip{font-size:14.5px}
+/* 위쪽 총예산·이월은 두 칸 나란히, 예산 배분은 한 줄로 — 요약·입력·장부 줄에 화면을 내준다 */
+.budget-set{gap:6px 8px;margin-top:6px;padding:7px 9px;border-radius:11px}
+.bs-main{flex:1 1 140px}
+.bs-row{gap:4px}
+.bs-input{flex:1 1 70px;min-height:34px;padding:4px 6px;font-size:12.5px}
+.bs-unit{font-size:11px}
+.bs-row .btn{padding:4px 8px;font-size:11.5px;min-height:32px}
+.bs-note{margin:3px 0 0;font-size:10px;line-height:1.4}
+.bs-main.bs-carry{border-left:1px dashed rgba(44,115,85,.35);padding-left:9px}
+@media (max-width:560px){
+  .budget-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bs-main{flex:1 1 auto;min-width:0}
+}
+.budget-plan-entry{flex-direction:row;align-items:center;gap:7px;margin-top:5px;padding:5px 8px;border-radius:10px}
+.bp-open-btn{width:auto;flex:0 0 auto;min-height:36px;font-size:12px;padding:4px 9px}
+.bp-entry-sum{flex:1 1 auto;min-width:0;text-align:left;font-size:10.5px;line-height:1.4}
 
-.ledger-book{position:relative;background:#fbf4df;border:1px solid #d6c294;border-radius:14px;box-shadow:0 3px 12px rgba(90,70,30,.14);overflow:hidden;color:#3d3222;min-width:0}
-.lb-titlebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;background:#efe2bf;border-bottom:1.5px solid #cdb47d}
-.lb-title{font-family:'Jua',sans-serif;font-size:16px;font-weight:400;color:#4a3a1c;margin:0}
-.lb-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.lb-count{font-size:12px;font-weight:800;color:#6b5a36}
-#ledger-undo-last-btn{min-height:34px;font-size:12px;font-weight:800;padding:4px 10px;border-color:#c2a465;background:#fff8e4;color:#6b4f12}
-.lb-legend,.lb-rows-head{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 54px 60px;gap:2px;padding:5px 8px;font-size:10.5px;font-weight:800;color:#7a6640;background:#f3e8c8;border-bottom:1px solid #c9b17a;letter-spacing:-.02em}
+/* 찾아보기 — 구분 칩은 한 줄 가로 스크롤, 연도·월·구분은 한 줄에 */
+.ledger-find{gap:5px;margin-top:7px}
+.ledger-kindchips{flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ledger-kindchips::-webkit-scrollbar{display:none}
+.lkchip{flex:0 0 auto;min-height:32px;padding:4px 10px;font-size:12px;border-width:1px}
+.ledger-filters{gap:5px}
+.ledger-filters .select{min-height:36px;font-size:12px;padding:4px 7px}
+@media (max-width:600px){
+  .ledger-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ledger-filters .label{display:none}
+}
+
+.ledger-book{position:relative;background:#fbf4df;border:1px solid #d6c294;border-radius:14px;box-shadow:0 3px 12px rgba(90,70,30,.14);overflow:hidden;color:#3d3222;min-width:0;margin-top:8px}
+.lb-titlebar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px 6px;padding:5px 9px;background:#efe2bf;border-bottom:1.5px solid #cdb47d}
+.lb-title{font-family:'Jua',sans-serif;font-size:14px;font-weight:400;color:#4a3a1c;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+/* 장부 줄이 있을 때는 목록 머리글(lb-rows-head)이 같은 역할을 하므로 위 머리글을 접는다 */
+.ledger-book.has-rows .lb-legend{display:none}
+.lb-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lb-count{font-size:11px;font-weight:800;color:#6b5a36}
+#ledger-undo-last-btn{min-height:30px;font-size:11px;font-weight:800;padding:2px 7px;border-color:#c2a465;background:#fff8e4;color:#6b4f12}
+#ledger-form-reset{min-height:30px;font-size:11px;padding:2px 8px}
+.lb-legend,.lb-rows-head{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 54px 60px;gap:2px;padding:3px 8px;font-size:10px;font-weight:800;color:#7a6640;background:#f3e8c8;border-bottom:1px solid #c9b17a;letter-spacing:-.02em}
 .lb-legend span,.lb-rows-head span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-legend span:nth-child(2),.lb-rows-head span:nth-child(2){text-align:left;padding-left:3px}
 .lb-legend span:nth-child(3),.lb-rows-head span:nth-child(3){color:#256b45}
 .lb-legend span:nth-child(4),.lb-rows-head span:nth-child(4){color:#a63b2c}
 .lb-legend span:nth-child(5),.lb-rows-head span:nth-child(5){color:#7a5a19}
-.lb-entry{display:flex;flex-direction:column;gap:6px;padding:7px 8px 8px;background:#fdf8e8;border-bottom:2px solid #b99a58;min-width:0}
-.lb-entry-kinds{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch;min-width:0}
-.ledger-bigkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1 1 100%;min-width:0}
-.lbk{font-family:inherit;appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:46px;padding:4px 2px;border-radius:10px;border:1.5px solid #cdb47d;background:#fffdf4;color:#5a4a2a;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer;text-align:center;letter-spacing:-.03em}
-.lbk small{font-size:9.5px;font-weight:700;color:#8a7850;letter-spacing:-.02em}
+.lb-entry{display:flex;flex-direction:column;gap:4px;padding:5px 7px 6px;background:#fdf8e8;border-bottom:2px solid #b99a58;min-width:0}
+.ledger-bigkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0}
+.lbk{font-family:inherit;appearance:none;-webkit-appearance:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:36px;padding:3px 2px;border-radius:8px;border:1.5px solid #cdb47d;background:#fffdf4;color:#5a4a2a;font-size:12.5px;font-weight:800;line-height:1.2;cursor:pointer;text-align:center;letter-spacing:-.03em;white-space:nowrap}
 .lbk.on{color:#fff;border-color:transparent}
 .lbk-out.on{background:#b5503f}
 .lbk-claim.on{background:#2f6b8a}
 .lbk-other.on{background:#3f7a52}
-.lbk.on small{color:rgba(255,255,255,.92)}
-.lb-kindsel{flex:1 1 100%;min-height:34px;font-size:12px;background:#fffdf4;border-color:#cdb47d;color:#5a4a2a;min-width:0}
-@media (min-width:700px){
-  .ledger-bigkinds{flex:1 1 auto}
-  .lb-kindsel{flex:0 0 250px}
-  .lb-entry-kinds{flex-wrap:nowrap}
-  .lbk{font-size:13.5px;min-height:48px}
-  .lbk small{font-size:10.5px}
-}
-.lb-entry-row{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"date amount" "desc desc" "submit submit";gap:5px 6px;align-items:end;min-width:0}
-.lb-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
-.lb-mlabel{font-size:10.5px;font-weight:800;color:#7a6640}
-.lb-c-date{grid-area:date}
-.lb-c-desc{grid-area:desc}
-.lb-c-amount{grid-area:amount}
-.lb-submit{grid-area:submit;min-height:46px;font-size:15px;font-weight:900;border-radius:10px;background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
+.lb-kindsel{display:none!important}
+.lb-entry-row{display:flex;align-items:flex-end;gap:5px;min-width:0}
+.lb-cell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lb-mlabel{font-size:10px;font-weight:800;color:#7a6640;line-height:1.25}
+.lb-row1 .lb-c-date{flex:0 0 122px;min-width:0}
+.lb-row1 .lb-c-desc{flex:1 1 auto;min-width:0}
+.lb-row2 .lb-c-amount{flex:1 1 auto;min-width:0}
+.lb-input-date,.lb-input-title,.lb-input-amount{background:#fffdf6;border:1.5px solid #c9b17a;color:#3d3222;font-weight:700;min-height:36px;min-width:0;padding:4px 8px}
+.lb-input-date{font-size:12.5px;padding:4px 4px}
+.lb-input-title{font-size:14px}
+.lb-input-amount{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.lb-submit{flex:0 0 auto;min-width:88px;min-height:38px;padding:0 12px;font-size:14px;font-weight:900;border-radius:9px;background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
 .lb-submit:active{transform:scale(.99)}
-.lb-input-date,.lb-input-title,.lb-input-amount{background:#fffdf6;border:1.5px solid #c9b17a;color:#3d3222;font-weight:700;min-height:42px;min-width:0}
-.lb-input-title{font-size:15px}
-.lb-input-amount{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-.lb-c-bal{display:none}
-@media (min-width:700px){
-  .lb-entry-row{grid-template-columns:64px minmax(0,1fr) 222px 110px;grid-template-areas:"date desc amount submit";column-gap:2px;align-items:end}
-  .lb-submit{min-height:42px;font-size:14px}
-}
-.lb-chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
-.lb-chips-lbl{font-size:10.5px;font-weight:800;color:#7a6640;margin-right:2px}
-.ltchip{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:34px;padding:4px 10px;border-radius:99px;border:1.5px solid #d3bd8c;background:#f8efd7;color:#5a4a2a;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.lb-cancel-edit{flex:0 0 auto;min-height:38px;padding:0 9px;font-size:12px}
+.lb-chips{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lb-chips::-webkit-scrollbar{display:none}
+.lb-chips-lbl{flex:0 0 auto;font-size:10px;font-weight:800;color:#7a6640;margin-right:1px}
+.ltchip{flex:0 0 auto;font-family:inherit;appearance:none;-webkit-appearance:none;min-height:30px;padding:3px 9px;border-radius:99px;border:1.5px solid #d3bd8c;background:#f8efd7;color:#5a4a2a;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .ltchip.on{background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
 .ltchip.amt{background:#eef3e6;border-color:#b7c8a4;color:#2f5a35}
 .ltchip.amt:active{transform:scale(.97)}
-.lb-chips-hint{font-size:10px;font-weight:700;color:#8a7850}
-.lb-meta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;min-width:0}
-.lb-catfield{flex:0 0 158px;min-width:0}
-.lb-catfield .select{min-height:36px;font-size:12.5px;background:#fffdf6;border-color:#c9b17a}
-.lb-meta .ledger-cat-hint{flex:1 1 180px;margin:0;font-size:10.5px;line-height:1.45;color:#7a6640}
-.lb-extra{border-color:#d3bd8c;background:#f8efd7;border-radius:9px;padding:4px 9px}
-.lb-extra summary{font-size:12px;font-weight:800;color:#6b5a36;min-height:30px;display:flex;align-items:center}
-.lb-acts{padding-top:0}
-.lb-acts .btn{min-height:36px;font-size:12.5px}
+.lb-chips-hint{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a7850}
+.lb-optrow{display:flex;gap:4px;min-width:0}
+.lb-optrow > .lb-extra{flex:1 1 0;min-width:0}
+.lb-extra{border:1px solid #d3bd8c;background:#f8efd7;border-radius:8px;padding:2px 7px;min-width:0}
+.lb-extra > summary{font-size:11px;font-weight:800;color:#6b5a36;min-height:28px;display:flex;align-items:center;gap:3px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden}
+.lb-extra > summary small{font-size:9.5px;font-weight:700;color:#8a7850;overflow:hidden;text-overflow:ellipsis}
+.lb-extra > summary::-webkit-details-marker{display:none}
+.lb-more-body{display:flex;flex-direction:column;gap:5px;padding:2px 0 6px}
+.lb-meta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 8px;min-width:0}
+.lb-catfield{flex:1 1 130px;max-width:200px;min-width:0}
+.lb-catfield .select{min-height:34px;font-size:12px;background:#fffdf6;border-color:#c9b17a}
+.lb-meta .ledger-cat-hint{flex:1 1 120px;margin:0;font-size:10px;line-height:1.45;color:#7a6640}
+@media (min-width:700px){
+  .ledger-bigkinds{gap:5px}
+  .lbk{min-height:40px;font-size:13.5px}
+  .lb-row1 .lb-c-date{flex:0 0 150px}
+}
 .ledger-list.lb-rows{display:flex;flex-direction:column;background:transparent}
 .lb-rows .ledger-empty{background:#fdf8e8;color:#8a7850}
-.ledger-list.lb-rows .ledger-row{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 54px 60px;grid-template-areas:"date desc in out bal" "acts acts acts acts acts";column-gap:2px;row-gap:2px;align-items:center;padding:6px 8px;background:#fdf8e8;border-bottom:1px solid #d9c79c;color:#3d3222}
+.lb-rows .ledger-row{display:grid;grid-template-columns:38px minmax(0,1fr) 54px 54px 60px;grid-template-areas:"date desc in out bal" "acts acts acts acts acts";column-gap:2px;row-gap:2px;align-items:center;padding:6px 8px;background:#fdf8e8;border-bottom:1px solid #d9c79c;color:#3d3222}
 .lb-rows .ledger-row:nth-child(even){background:#f9f1da}
 .lb-rows .ledger-row .lr-date{grid-area:date;font-size:11px;font-weight:800;color:#5a4a2a;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lb-rows .ledger-row .lr-desc{grid-area:desc;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0;font-size:11.5px}
@@ -3113,7 +3211,7 @@ body.large-font .lkchip{font-size:14.5px}
 .lb-rows .ledger-row .ledger-row-acts{grid-area:acts;display:flex;justify-content:flex-end;gap:5px;margin-top:1px}
 .lb-rows .ledger-row .ledger-row-acts .btn{min-height:34px;padding:0 10px;font-size:11.5px;border-radius:8px}
 @media (min-width:760px){
-  .lb-legend,.lb-rows-head{grid-template-columns:64px minmax(0,1fr) 110px 110px 110px;font-size:11.5px;padding:6px 12px}
+  .lb-legend,.lb-rows-head{grid-template-columns:64px minmax(0,1fr) 110px 110px 110px;font-size:11.5px;padding:4px 12px}
   .lb-rows .ledger-row{grid-template-columns:64px minmax(0,1fr) 110px 110px 110px;padding:7px 12px}
   .lb-rows .ledger-row .lr-date{font-size:12.5px}
   .lb-rows .ledger-row .lr-desc .t{font-size:13.5px}
@@ -3281,6 +3379,9 @@ body.large-font .lkchip{font-size:14.5px}
 
   <!-- ===== TAB 1 : 주일 출석부 ===== -->
   <section id="section-attendance" class="tab-section">
+
+    <!-- 💬 목사님 코멘트 — 전체 교사·내 반(또는 지금 보는 반) 대상 코멘트가 있을 때만 맨 위에 뜬다 -->
+    <div id="att-pastor-comments" class="hidden" aria-live="polite"></div>
 
     <div class="panel">
       <div class="att-top">
@@ -3483,7 +3584,7 @@ body.large-font .lkchip{font-size:14.5px}
     <div class="panel pastor-hero">
       <div class="pastor-hero-txt">
         <h2 class="panel-title">⛪ 목사님 한눈에</h2>
-        <p class="panel-sub">고등부 전체 현황과 학생 심방, 교사 관리 상황을 이 화면 하나로 위아래로 훑어봅니다. 카드를 누르면 그 화면으로 바로 이동합니다.</p>
+        <p class="panel-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 봅니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
       </div>
       <div class="pastor-hero-meta">
         <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
@@ -3500,27 +3601,61 @@ body.large-font .lkchip{font-size:14.5px}
       <div id="pastor-overview" class="pastor-cards"></div>
     </div>
 
-    <!-- ② 학생 심방 한눈에 -->
+    <!-- ② 학생 심방 한눈에 — 요약 카드만 먼저 보이고, 카드를 누르면 아래 명단이 펼쳐진다 -->
     <div class="pastor-sec" id="pastor-student-sec">
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">🎓 학생 심방 한눈에</h3>
-        <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
+        <span class="pastor-head-acts">
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-student-toggle" onclick="togglePastorDetail('student')" aria-expanded="false" aria-controls="pastor-student-detail">목록 펼치기 ▾</button>
+          <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
+        </span>
       </div>
       <div id="pastor-student-cards" class="pastor-cards"></div>
-      <div id="pastor-student-chips" class="pastor-chips" role="group" aria-label="학생 심방 빠른 필터"></div>
-      <p id="pastor-student-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
-      <div id="pastor-student-list" class="pastor-list"></div>
+      <div id="pastor-student-detail" class="pastor-detail hidden">
+        <div class="pastor-detail-head">
+          <span class="pastor-detail-title" id="pastor-student-detail-title">학생 심방 명단</span>
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-student-close" onclick="togglePastorDetail('student', false)">▴ 접기</button>
+        </div>
+        <div id="pastor-student-chips" class="pastor-chips" role="group" aria-label="학생 심방 빠른 필터"></div>
+        <p id="pastor-student-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
+        <div id="pastor-student-list" class="pastor-list"></div>
+      </div>
     </div>
 
-    <!-- ③ 교사 관리 한눈에 -->
+    <!-- ③ 교사 관리 한눈에 — 요약 카드만 먼저 보이고, 카드를 누르면 선생님 명단이 펼쳐진다 -->
     <div class="pastor-sec" id="pastor-teacher-sec">
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">👩‍🏫 교사 관리 한눈에</h3>
-        <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-teachers" onclick="switchTab('teachers')">교사 관리 전체 →</button>
+        <span class="pastor-head-acts">
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-teacher-toggle" onclick="togglePastorDetail('teacher')" aria-expanded="false" aria-controls="pastor-teacher-detail">목록 펼치기 ▾</button>
+          <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-teachers" onclick="switchTab('teachers')">교사 관리 전체 →</button>
+        </span>
       </div>
       <div id="pastor-teacher-cards" class="pastor-stats"></div>
-      <p id="pastor-teacher-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
-      <div id="pastor-teacher-list" class="pastor-list"></div>
+      <div id="pastor-teacher-detail" class="pastor-detail hidden">
+        <div class="pastor-detail-head">
+          <span class="pastor-detail-title" id="pastor-teacher-detail-title">선생님 명단 — 이번 주일 출결 · 심방 · 전화·문자</span>
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-teacher-close" onclick="togglePastorDetail('teacher', false)">▴ 접기</button>
+        </div>
+        <p id="pastor-teacher-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
+        <div id="pastor-teacher-list" class="pastor-list"></div>
+      </div>
+    </div>
+
+    <!-- ④ 💬 반별 선생님께 한마디 — 목사님이 반(또는 전체 교사)에 코멘트를 보내면 그 반 선생님 화면 위에 뜬다 -->
+    <div class="pastor-sec" id="pastor-comment-sec">
+      <div class="pastor-sec-head">
+        <h3 class="pastor-sec-title">💬 반별 선생님께 한마디</h3>
+        <span class="pastor-sec-sub">반을 골라 보내면 그 반 선생님 [출석 화면] 맨 위에 떠요.</span>
+      </div>
+      <div class="pcom-compose">
+        <div class="pcom-targets" id="pastor-comment-targets" role="group" aria-label="코멘트 받을 반 고르기"></div>
+        <div class="pcom-inputrow">
+          <input type="text" id="pastor-comment-input" class="input pcom-input" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="300" autocomplete="off" onkeydown="onPastorCommentKey(event)" />
+          <button type="button" class="btn btn-primary pcom-send" id="pastor-comment-send" onclick="sendPastorComment()">보내기</button>
+        </div>
+      </div>
+      <div id="pastor-comment-list" class="pcom-list"></div>
     </div>
   </section>
 
@@ -4401,7 +4536,7 @@ body.large-font .lkchip{font-size:14.5px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">📒 회계 장부 · 입출금부</h2>
-          <p class="panel-sub">돈을 쓴 날은 [💸 지출], 교회에서 예산을 받은 날은 [🏛️ 예산 청구], 찬조·이월처럼 다른 돈은 [💰 기타 수입]으로 적으면 됩니다. 예산 청구는 총예산에서 차감하고, 지출은 통장 잔액에서 빠집니다. 💰 헌금 탭(이번 주 헌금 명단)과는 따로 계산됩니다.</p>
+          <p class="panel-sub">[💸 지출]은 통장 잔액에서, [🏛️ 예산 청구]는 총예산에서 차감되고, [💰 기타 수입]은 찬조·이월입니다. 💰 헌금 탭과는 따로 계산됩니다.</p>
         </div>
         <div class="ledger-head">
           <button type="button" class="btn btn-primary btn-sm" id="ledger-head-open" onclick="openLedgerFormFromHead()" title="금전출납부 첫 줄 입력칸으로 내려갑니다">＋ 입출금 입력</button>
@@ -4433,8 +4568,6 @@ body.large-font .lkchip{font-size:14.5px}
         <button type="button" class="btn btn-soft-brass bp-open-btn" id="budget-plan-open-btn" onclick="openBudgetPlanModal()">📋 2027년 예산 배분 창 열기</button>
         <p class="bp-entry-sum" id="budget-plan-entry-sum">총예산 0원 · 배정 합계 0원 · 남은 금액 0원</p>
       </div>
-      <!-- 한눈에 보는 요약 3칸 — 남은 예산 · 보유 잔액 · 올해 지출 -->
-      <div id="ledger-summary" class="ledger-grid ledger-sum3"></div>
       <!-- 찾아보기 — 구분 칩 + 월별·연도 필터 -->
       <div class="ledger-find" id="ledger-find">
         <div class="ledger-kindchips" id="ledger-kind-chips" role="group" aria-label="내역 구분 필터">
@@ -4446,15 +4579,15 @@ body.large-font .lkchip{font-size:14.5px}
         <div class="ledger-filters">
           <div class="field">
             <label class="label" for="ledger-year">연도</label>
-            <select id="ledger-year" class="select" onchange="onLedgerYearChange(this.value)"></select>
+            <select id="ledger-year" class="select" aria-label="연도" onchange="onLedgerYearChange(this.value)"></select>
           </div>
           <div class="field">
             <label class="label" for="ledger-month">월별로 찾기</label>
-            <select id="ledger-month" class="select" onchange="onLedgerMonthChange(this.value)"></select>
+            <select id="ledger-month" class="select" aria-label="월별로 찾기" onchange="onLedgerMonthChange(this.value)"></select>
           </div>
           <div class="field">
             <label class="label" for="ledger-kind-filter">구분</label>
-            <select id="ledger-kind-filter" class="select" onchange="onLedgerKindFilterChange(this.value)">
+            <select id="ledger-kind-filter" class="select" aria-label="구분" onchange="onLedgerKindFilterChange(this.value)">
               <option value="ALL">전체</option>
               <option value="예산청구">예산 청구</option>
               <option value="지출">지출</option>
@@ -4465,13 +4598,17 @@ body.large-font .lkchip{font-size:14.5px}
       </div>
     </div>
 
-    <!-- 📒 금전출납부 노트 — 맨 윗줄이 바로 입력 행, [✅ 기록]을 누르면 그 아래 장부 줄로 내려간다 -->
+    <!-- 한눈에 보는 요약 한 줄 3칸 — 남은 예산(청구 가능) · 현재 잔액(보유) · 올해 지출. 장부 바로 위에 붙어 따라온다 -->
+    <div id="ledger-summary" class="ledger-grid ledger-sum3"></div>
+
+    <!-- 📒 금전출납부 노트 — 2줄 입력칸 바로 아래에 종이 장부 줄이 이어진다 -->
     <div class="ledger-book" id="ledger-form-card">
       <div class="lb-titlebar">
-        <h3 class="lb-title" id="ledger-form-title">📒 금전출납부 — 바로 기록</h3>
+        <h3 class="lb-title" id="ledger-form-title">📒 금전출납부</h3>
         <span class="lb-tools">
           <span class="lb-count" id="ledger-list-summary">기록 0건</span>
-          <button type="button" class="btn btn-sm btn-soft" id="ledger-undo-last-btn" onclick="undoLastLedgerEntry()" title="방금 적은 입출금 기록을 되돌립니다">↩️ 방금 입력 되돌리기</button>
+          <button type="button" class="btn btn-sm btn-soft" id="ledger-undo-last-btn" onclick="undoLastLedgerEntry()" title="방금 적은 입출금 기록을 되돌립니다">↩️ 되돌리기</button>
+          <button type="button" class="btn btn-sm btn-outline" id="ledger-form-reset" onclick="resetLedgerForm(true)" title="적던 내용을 비웁니다">비우기</button>
         </span>
       </div>
       <div class="lb-legend" aria-hidden="true">
@@ -4479,19 +4616,18 @@ body.large-font .lkchip{font-size:14.5px}
       </div>
       <form id="ledger-form" class="lb-entry" onsubmit="saveLedgerForm(event)">
         <input type="hidden" id="edit-ledger-id" />
-        <div class="lb-entry-kinds">
-          <div class="ledger-bigkinds" id="ledger-bigkinds" role="group" aria-label="구분 (지출·예산청구·기타 수입)">
-            <button type="button" class="lbk lbk-out" id="ledger-big-out" data-kind="지출" onclick="pickLedgerKind('지출')">💸 지출<small>돈 썼어요</small></button>
-            <button type="button" class="lbk lbk-claim" id="ledger-big-claim" data-kind="예산청구" onclick="pickLedgerKind('예산청구')">🏛️ 예산 청구<small>교회에서 받음</small></button>
-            <button type="button" class="lbk lbk-other" id="ledger-big-other" data-kind="기타수입" onclick="pickLedgerKind('기타수입')">💰 기타 수입</button>
-          </div>
-          <select id="ledger-kind" class="select lb-kindsel" aria-label="구분" onchange="syncLedgerKindButtons()">
-            <option value="예산청구">예산 청구 (교회에서 받은 돈 · 총예산 차감)</option>
-            <option value="지출" selected>지출 (돈 썼어요)</option>
-            <option value="기타수입">기타 수입 (찬조·이월)</option>
-          </select>
+        <div class="ledger-bigkinds" id="ledger-bigkinds" role="group" aria-label="구분 (지출·예산청구·기타 수입)">
+          <button type="button" class="lbk lbk-out" id="ledger-big-out" data-kind="지출" onclick="pickLedgerKind('지출')" title="지출 — 돈 썼어요">💸 지출</button>
+          <button type="button" class="lbk lbk-claim" id="ledger-big-claim" data-kind="예산청구" onclick="pickLedgerKind('예산청구')" title="예산 청구 — 교회에서 받은 돈 (총예산 차감)">🏛️ 예산청구</button>
+          <button type="button" class="lbk lbk-other" id="ledger-big-other" data-kind="기타수입" onclick="pickLedgerKind('기타수입')" title="기타 수입 — 찬조·이월">💰 기타수입</button>
         </div>
-        <div class="lb-entry-row">
+        <!-- 칩 3개가 구분을 고르므로 이 드롭다운은 화면에서만 숨긴다(기존 저장값·코드와 맞추는 용도) -->
+        <select id="ledger-kind" class="select lb-kindsel hidden" aria-label="구분" onchange="syncLedgerKindButtons()" tabindex="-1">
+          <option value="예산청구">예산 청구 (교회에서 받은 돈 · 총예산 차감)</option>
+          <option value="지출" selected>지출 (돈 썼어요)</option>
+          <option value="기타수입">기타 수입 (찬조·이월)</option>
+        </select>
+        <div class="lb-entry-row lb-row1">
           <label class="lb-cell lb-c-date" for="ledger-date">
             <span class="lb-mlabel">날짜</span>
             <input type="date" id="ledger-date" class="input lb-input-date" required />
@@ -4500,10 +4636,13 @@ body.large-font .lkchip{font-size:14.5px}
             <span class="lb-mlabel">내용(적요) <span class="req">*</span></span>
             <input type="text" id="ledger-title" class="input lb-input-title" required placeholder="예: 성탄절 간식 구매" oninput="syncLedgerTitleChips()" />
           </label>
+        </div>
+        <div class="lb-entry-row lb-row2">
           <label class="lb-cell lb-c-amount" for="ledger-amount">
             <span class="lb-mlabel">금액(원) <span class="req">*</span></span>
             <input type="number" id="ledger-amount" class="input lb-input-amount" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
           </label>
+          <button type="button" class="btn btn-outline hidden lb-cancel-edit" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
           <button type="submit" class="btn btn-primary lb-submit" id="ledger-submit-btn">✅ 기록</button>
         </div>
         <div class="lb-chips" id="ledger-title-chips">
@@ -4515,16 +4654,20 @@ body.large-font .lkchip{font-size:14.5px}
           <button type="button" class="ltchip" data-title="교재·문구" onclick="pickLedgerTitleChip(this)">교재·문구</button>
           <button type="button" class="ltchip" data-title="기타" onclick="pickLedgerTitleChip(this)">기타</button>
         </div>
-        <div class="lb-chips lb-amtchips" id="ledger-amount-chips">
-          <span class="lb-chips-lbl">금액 빠르게 더하기</span>
-          <button type="button" class="ltchip amt" onclick="addLedgerAmount(10000)">+1만</button>
-          <button type="button" class="ltchip amt" onclick="addLedgerAmount(50000)">+5만</button>
-          <button type="button" class="ltchip amt" onclick="addLedgerAmount(100000)">+10만</button>
-          <span class="lb-chips-hint">누르면 금액에 더해집니다</span>
-        </div>
-        <div class="lb-meta">
-          <div class="field lb-catfield">
-            <label class="label" for="ledger-cat">분류</label>
+        <div class="lb-optrow">
+        <details class="lb-extra" id="ledger-more">
+          <summary>＋ 옵션·분류 <small>분류·금액 더하기</small></summary>
+          <div class="lb-more-body">
+            <div class="lb-chips lb-amtchips" id="ledger-amount-chips">
+              <span class="lb-chips-lbl">금액 빠르게 더하기</span>
+              <button type="button" class="ltchip amt" onclick="addLedgerAmount(10000)">+1만</button>
+              <button type="button" class="ltchip amt" onclick="addLedgerAmount(50000)">+5만</button>
+              <button type="button" class="ltchip amt" onclick="addLedgerAmount(100000)">+10만</button>
+              <span class="lb-chips-hint">누르면 금액에 더해집니다</span>
+            </div>
+            <div class="lb-meta">
+              <div class="field lb-catfield">
+                <label class="label" for="ledger-cat">분류</label>
                 <select id="ledger-cat" class="select">
                   <option value="간식·식비">간식·식비</option>
                   <option value="행사비">행사비</option>
@@ -4535,25 +4678,24 @@ body.large-font .lkchip{font-size:14.5px}
                   <option value="부서지원금">부서지원금</option>
                   <option value="기타">기타</option>
                 </select>
-          </div>
-          <p class="hint ledger-cat-hint" id="ledger-cat-hint">예산계획서에 적은 행사·항목 이름이 분류에도 함께 나옵니다.</p>
-        </div>
-            <details class="bp-extra" id="ledger-extra">
-              <summary>＋ 담당자·메모 더 적기 (선택)</summary>
-              <div class="form-grid g2">
-                <div class="field">
-                  <label class="label" for="ledger-owner">담당자</label>
-                  <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
-                </div>
-                <div class="field">
-                  <label class="label" for="ledger-memo">메모</label>
-                  <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
-                </div>
               </div>
-            </details>
-        <div class="offer-form-acts lb-acts">
-          <button type="button" class="btn btn-outline hidden" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
-          <button type="button" class="btn btn-outline" id="ledger-form-reset" onclick="resetLedgerForm(true)" title="적던 내용을 비웁니다">비우기</button>
+              <p class="hint ledger-cat-hint" id="ledger-cat-hint">예산계획서에 적은 행사·항목 이름이 분류에도 함께 나옵니다.</p>
+            </div>
+          </div>
+        </details>
+        <details class="bp-extra lb-extra" id="ledger-extra">
+          <summary>＋ 담당자·메모 <small>더 적기(선택)</small></summary>
+          <div class="form-grid g2">
+            <div class="field">
+              <label class="label" for="ledger-owner">담당자</label>
+              <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
+            </div>
+            <div class="field">
+              <label class="label" for="ledger-memo">메모</label>
+              <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
+            </div>
+          </div>
+        </details>
         </div>
       </form>
       <div id="ledger-list" class="ledger-list lb-rows"></div>
@@ -5093,25 +5235,32 @@ body.large-font .lkchip{font-size:14.5px}
 </div>
 
 <!-- ===== 📅 1년 행사 계획 (관리모드) ===== -->
-<div id="year-plan-modal" class="modal">
+<div id="year-plan-modal" class="modal yp-modal">
   <div class="modal-box">
     <div class="modal-head">
       <div>
         <h3>📅 1년 행사 계획</h3>
-        <p>1~12월 행사를 한 화면에서 입력·수정·삭제합니다. 저장하면 [행사] 탭과 알림에 그대로 보입니다.</p>
+        <p>한 달씩 · 분기별로 모아 적거나 1년 전체를 한 화면에서 입력·수정·삭제합니다. 저장하면 [행사] 탭과 알림에 그대로 보입니다.</p>
       </div>
       <button class="modal-close" onclick="closeYearPlanModal()" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
       <div class="yp-tools">
-        <select id="year-plan-year" class="select select-slim" onchange="yearPlanYear=this.value; renderYearPlan();" aria-label="연도"></select>
+        <select id="year-plan-year" class="select select-slim" onchange="yearPlanChangeYear(this.value)" aria-label="연도"></select>
         <span id="year-plan-count" class="bulk-count">0건</span>
-        <button type="button" class="btn btn-sm btn-outline" id="year-plan-add" onclick="yearPlanAddRow()">+ 줄 추가</button>
+        <button type="button" class="btn btn-sm btn-outline" id="year-plan-add" onclick="yearPlanAddRows(1)">+ 줄 추가</button>
+        <button type="button" class="btn btn-sm btn-outline" id="year-plan-add3" onclick="yearPlanAddRows(3)">+ 3줄 추가</button>
       </div>
+      <div class="yp-modes" id="year-plan-modes" role="group" aria-label="보기 범위">
+        <button type="button" class="chip yp-mode" id="yp-mode-year" onclick="yearPlanSetMode('year')">전체(1년)</button>
+        <button type="button" class="chip yp-mode" id="yp-mode-quarter" onclick="yearPlanSetMode('quarter')">분기별</button>
+        <button type="button" class="chip yp-mode" id="yp-mode-month" onclick="yearPlanSetMode('month')">월별</button>
+      </div>
+      <div id="year-plan-subs" class="yp-subs hidden" role="group" aria-label="분기·월 선택"></div>
       <div id="year-plan-body" class="yp-body"></div>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-outline" onclick="closeYearPlanModal()">닫기</button>
+      <button type="button" class="btn btn-outline" id="year-plan-close" onclick="closeYearPlanModal()">닫기</button>
       <button type="button" class="btn btn-primary" id="year-plan-save" onclick="saveYearPlan()">💾 한 번에 저장</button>
     </div>
   </div>
@@ -7743,6 +7892,7 @@ function buildSeedState(deletedEvents) {
     carryovers: normalizeCarryovers(src.carryovers),
     reportNotes: normalizeReportNotes(src.reportNotes),
     polls: normalizePolls(src.polls),
+    pastorComments: normalizePastorComments(src.pastorComments),
     tabOrder: normalizeTabOrder(src.tabOrder),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
@@ -7776,6 +7926,7 @@ function buildFactoryState(deletedEvents) {
     carryovers: {},
     reportNotes: {},
     polls: [],
+    pastorComments: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
     deletedEvents: deletedEvents,
     lastTeacherName: '',
@@ -7941,6 +8092,7 @@ function loadState() {
           carryovers: normalizeCarryovers(parsed.carryovers),
           reportNotes: normalizeReportNotes(parsed.reportNotes),
           polls: normalizePolls(parsed.polls),
+          pastorComments: normalizePastorComments(parsed.pastorComments),
           tabOrder: normalizeTabOrder(parsed.tabOrder),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
@@ -15540,6 +15692,14 @@ function tchStBtn(teacherId, current, value, label, tone) {
     '" onclick="setTeacherAttendance(\'' + teacherId + '\',\'' + value + '\')">' + label + '</button>';
 }
 
+/* 🌴 휴가 — 큰 자리에서 내려 [⛪ 본당예배]와 나란히 아랫줄에 작게 (2026-12-19 흥국 님 "휴가는 아주 작게 밑으로") */
+function teacherVacationSmallBtnHtml(teacherId, current, suggest) {
+  const on = current === '휴가';
+  return '<button type="button" class="st-act-btn st-vacation tch-vacation' + (on ? ' on' : '') + (suggest ? ' suggest' : '') + '"' +
+    ' onclick="setTeacherAttendance(\'' + teacherId + '\',\'휴가\')"' +
+    ' title="' + (on ? '휴가로 저장됨 · 다시 누르면 해제' : (suggest ? '등록 휴가 기간 · 눌러서 휴가로 저장' : '휴가로 표시')) + '">🌴 휴가' + (on ? ' ✓' : '') + '</button>';
+}
+
 function teacherRoleBadgesHtml(t) {
   return teacherRolesOf(t).map(function (role) {
     return '<span class="badge b-teacher" data-role="' + escapeHtml(role) + '">' + escapeHtml(role) + '</span>';
@@ -15582,12 +15742,12 @@ function teacherRowHtml(t, idx, rec, dateStr) {
     '</div>' +
     '<div class="tch-role">' + teacherRoleBadgesHtml(t) + '</div>' +
     '<div class="tch-cls">' + clsHtml + '</div>' +
-    '<div class="tch-status"><div class="st-row">' +
+    '<div class="tch-status"><div class="st-row st-row-main">' +
       tchStBtn(t.id, st, '출석', '출석', 'present') +
       tchStBtn(t.id, st, '결석', '결석', 'absent') +
-      tchStBtn(t.id, st, '휴가', '휴가', 'vacation' + (vacHint ? ' suggest' : '')) +
     '</div>' +
     '<div class="st-row st-row-act">' +
+      teacherVacationSmallBtnHtml(t.id, st, vacHint) +
       teacherWorshipSmallBtnHtml(t.id, st) +
     '</div></div>' +
     '<div class="tch-memo' + (memoMode ? ' ' + memoMode : '') + '">' +
@@ -18023,6 +18183,7 @@ function renderMyBar() {
   if (openBtn) openBtn.classList.toggle('hidden', !(cls && !active));
   if (allBtn) allBtn.classList.toggle('hidden', !active);
   if (forgetBtn) forgetBtn.classList.toggle('hidden', !t);
+  try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
 }
 
 /* 담당 반 필터만 그 반으로 맞춘다 */
@@ -19526,7 +19687,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 06:25';
+const APP_BUILD = '2026-12-19 07:52';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -20894,6 +21055,7 @@ function ensureStateExtras() {
   appState.deviceApprovals = normalizeDeviceApprovals(appState.deviceApprovals);
   appState.polls = normalizePolls(appState.polls);
   appState.tabOrder = normalizeTabOrder(appState.tabOrder);
+  appState.pastorComments = normalizePastorComments(appState.pastorComments);
 }
 function settingsOf() { ensureStateExtras(); return appState.settings; }
 function deviceApprovalsOf() { ensureStateExtras(); return appState.deviceApprovals; }
@@ -23320,8 +23482,10 @@ function ledgerStats() {
     net: income - expense, carry: carry, balance: carry + income - expense,
     carryExplicit: explicit, carryFromRecords: ledgerCarryover() };
 }
-function ledgerCellHtml(label, value, extra, note, pickKind) {
-  const inner = '<span>' + escapeHtml(label) + '</span><b>' + escapeHtml(value) + '</b>' +
+function ledgerCellHtml(label, value, extra, note, pickKind, tag) {
+  const inner = '<div class="lc-head"><span>' + escapeHtml(label) + '</span>' +
+    (tag ? '<em class="lc-tag">' + escapeHtml(tag) + '</em>' : '') + '</div>' +
+    '<b>' + escapeHtml(value) + '</b>' +
     (note ? '<small>' + escapeHtml(note) + '</small>' : '');
   if (!pickKind) return '<div class="ledger-cell' + (extra ? ' ' + extra : '') + '">' + inner + '</div>';
   /* 누르면 아래 입력칸의 구분을 그 값으로 맞춰 준다 */
@@ -23333,7 +23497,8 @@ function ledgerCellHtml(label, value, extra, note, pickKind) {
 }
 /* 요약 카드(청구 누계·실제 지출)를 누르면 그 구분으로 바로 적게 해 준다 */
 function startLedgerEntry(kind) {
-  const k = (kind === '예산청구' || kind === '지출') ? kind : '지출';
+  /* 💰 기타수입 도 그대로 받는다 — 예전에 둘(지출·예산청구)만 받아 기타수입을 누르면 지출로 바뀌던 버그 수정 (2026-12-19) */
+  const k = (kind === '예산청구' || kind === '기타수입') ? kind : '지출';
   const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
   if (editId) resetLedgerForm(true);   /* 수정 중이던 기록은 저장 전이므로 장부에는 그대로 남아 있다 */
   const kindEl = document.getElementById('ledger-kind');
@@ -23457,6 +23622,9 @@ function renderLedgerView() {
   const listEl = document.getElementById('ledger-list');
   const sumEl = document.getElementById('ledger-list-summary');
   const scope = st.list;
+  /* 장부 줄이 있으면 맨 위 머리글(날짜·내용·수입·지출·잔액)은 장부 목록 머리글 하나만 둔다 — 화면을 아낀다 */
+  const cardEl = document.getElementById('ledger-form-card');
+  if (cardEl) cardEl.classList.toggle('has-rows', scope.length > 0);
   if (sumEl) sumEl.textContent = '기록 ' + scope.length + '건';
   if (!listEl) return;
   if (!scope.length) {
@@ -23521,8 +23689,10 @@ function renderLedgerSummaryBox() {  const sumBox = document.getElementById('led
       : '한 해 청구할 수 있는 총예산을 적어 두면 남은 예산과 집행률을 보여 줍니다.';
   }
 
-  /* 한눈에 보는 상단 요약 3칸 — 남은 예산 · 보유 잔액 · 올해 지출 (뜻을 한 줄씩 붙인다)
-     계산 공식은 그대로다: 남은 예산 = 총예산 − 청구, 보유 잔액 = 이월 + 청구 + 기타 − 지출, 올해 지출 = 그 해 지출 누계 */
+  /* 한눈에 보는 상단 요약 한 줄 3칸 — 남은 예산(청구 가능) · 현재 잔액(보유) · 올해 지출
+     · 남은 예산 (청구 가능) = 총예산 − 청구 누계
+     · 현재 잔액 (보유)     = 이월 + 청구(수입) + 기타 수입 − 지출
+     · 올해 지출            = 그 해 지출 합계 */
   const hasBud = bud.budget > 0;
   const over = hasBud && bud.remain < 0;
   const remainVal = hasBud ? ((over ? '−' : '') + wonText(Math.abs(bud.remain))) : '예산 미입력';
@@ -23530,12 +23700,12 @@ function renderLedgerSummaryBox() {  const sumBox = document.getElementById('led
   const bankVal = wonText(hasBud ? bud.bank : st.balance);
   const carryShow = hasBud ? bud.carry : (st.carryExplicit || 0);
   const mLabel = bud.month ? parseInt(bud.month, 10) + '월' : '이번 달';
-  const remainNote = '총예산 − 청구한 금액' + (hasBud ? ' · 청구 ' + wonText(bud.claim) + ' · 집행률 ' + bud.rate + '%' : ' · 총예산을 위 칸에 먼저 적어 주세요');
+  const remainNote = '총예산 − 청구 누계' + (hasBud ? ' · 청구 ' + wonText(bud.claim) + ' · 집행률 ' + bud.rate + '%' : ' · 총예산을 위 칸에 먼저 적어 주세요');
   const bankNote = '청구·수입 − 지출' + (carryShow ? ' · 이월 ' + wonText(carryShow) + ' 포함' : '');
-  const expNote = '지금까지 쓴 금액' + (hasBud ? ' · ' + mLabel + ' ' + wonText(bud.monthExpense) : ' · ' + ledgerMonthLabel() + ' ' + wonText(st.expense));
+  const expNote = '지출 합계' + (hasBud ? ' · ' + mLabel + ' ' + wonText(bud.monthExpense) : ' · ' + ledgerMonthLabel() + ' ' + wonText(st.expense));
   sumBox.innerHTML =
-    ledgerCellHtml('남은 예산', remainVal, over ? 'balance over' : 'balance', remainNote) +
-    ledgerCellHtml('보유 잔액', bankVal, 'in', bankNote) +
+    ledgerCellHtml('남은 예산', remainVal, over ? 'balance over' : 'balance', remainNote, '', '청구 가능') +
+    ledgerCellHtml('현재 잔액', bankVal, 'in', bankNote, '', '보유') +
     ledgerCellHtml('올해 지출', wonText(yearExp), 'out', expNote) +
     (hasBud
       ? '<div class="budget-bar' + (over ? ' over' : '') + '">' +
@@ -23588,7 +23758,7 @@ function resetLedgerForm(keepDate) {
   if (extra) extra.open = false;
   if (btn) btn.textContent = '✅ 기록';
   if (cancel) cancel.classList.add('hidden');
-  if (formTitle) formTitle.textContent = '📒 금전출납부 — 바로 기록';
+  if (formTitle) formTitle.textContent = '📒 금전출납부';
   try { syncLedgerKindButtons(); } catch (e) { /* 무시 */ }
   try { syncLedgerTitleChips(); } catch (e) { /* 무시 */ }
 }
@@ -27124,6 +27294,9 @@ function applyDeptConfig() {
    ③ 교사 관리 한눈에 — 전체 교사 · 이번 주일 출석(출석·결석·휴가·본당예배) · 반 미배정 + 교사 심방
    ========================================================================== */
 let pastorStudentFilter = 'need';
+/* 학생 심방 상세 목록 · 교사 명단은 처음에는 접어 두고, 요약 카드(또는 [목록 펼치기])를 누르면 펼친다 (2026-12-19 흥국 님) */
+let pastorStudentOpen = false;
+let pastorTeacherOpen = false;
 const PASTOR_STUDENT_FILTERS = ['all', 'need', 'prayer', 'canaan', 'recent', 'week'];
 
 function pastorSunday() { return getCurrentOrRecentSundayString(); }
@@ -27215,7 +27388,32 @@ function pastorFilteredRows(rows) {
 function setPastorStudentFilter(filter) {
   const key = String(filter == null ? '' : filter);
   pastorStudentFilter = PASTOR_STUDENT_FILTERS.indexOf(key) !== -1 ? key : 'need';
+  pastorStudentOpen = true;   /* 칩·버튼을 누르면 그 목록을 펼쳐 보여 준다 */
   renderPastorStudents();
+}
+
+/* 학생 심방 요약 카드를 누르면 — 닫혀 있으면 그 조건으로 펼치고, 같은 카드를 다시 누르면 접는다 */
+function pastorTapStudentCard(filter) {
+  const key = String(filter == null ? '' : filter);
+  const f = PASTOR_STUDENT_FILTERS.indexOf(key) !== -1 ? key : 'need';
+  if (pastorStudentOpen && pastorStudentFilter === f) {
+    pastorStudentOpen = false;
+  } else {
+    pastorStudentFilter = f;
+    pastorStudentOpen = true;
+  }
+  renderPastorStudents();
+}
+
+/* 요약 카드·[목록 펼치기/접기] 단추가 함께 쓰는 토글 */
+function togglePastorDetail(which, force) {
+  if (which === 'teacher') {
+    pastorTeacherOpen = (typeof force === 'boolean') ? force : !pastorTeacherOpen;
+    renderPastorTeachers();
+  } else {
+    pastorStudentOpen = (typeof force === 'boolean') ? force : !pastorStudentOpen;
+    renderPastorStudents();
+  }
 }
 
 function pastorOpenEvents() {
@@ -27406,13 +27604,13 @@ function renderPastorOverview() {
 
 /* ---------------------- ② 학생 심방 한눈에 ---------------------- */
 function pastorStudentCardHtml(id, filter, cls, label, valId, value, sub) {
-  const on = pastorStudentFilter === filter;
+  const on = pastorStudentOpen && pastorStudentFilter === filter;
   return '<button type="button" class="pastor-card ' + cls + (on ? ' on' : '') + '" id="' + id + '" data-filter="' + filter + '"' +
-    ' aria-pressed="' + (on ? 'true' : 'false') + '" onclick="setPastorStudentFilter(\'' + filter + '\')">' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-expanded="' + (on ? 'true' : 'false') + '" onclick="pastorTapStudentCard(\'' + filter + '\')">' +
     '<span class="pc-label">' + label + '</span>' +
     '<b class="pc-val" id="' + valId + '">' + value + '</b>' +
     '<span class="pc-sub">' + sub + '</span>' +
-    '<span class="pc-go">눌러서 보기 →</span></button>';
+    '<span class="pc-go">' + (on ? '눌러서 접기 ▴' : '눌러서 보기 →') + '</span></button>';
 }
 
 function pastorStudentRowHtml(r) {
@@ -27479,6 +27677,15 @@ function renderPastorStudents() {
   const st = pastorStudentStats(rows);
   const wk = pastorWeekRange();
   const wkLabel = wk.start.slice(5).replace('-', '/') + '~' + wk.end.slice(5).replace('-', '/');
+  const detailEl = document.getElementById('pastor-student-detail');
+  if (detailEl) detailEl.classList.toggle('hidden', !pastorStudentOpen);
+  const toggleEl = document.getElementById('pastor-student-toggle');
+  if (toggleEl) {
+    toggleEl.textContent = pastorStudentOpen ? '목록 접기 ▴' : '목록 펼치기 ▾';
+    toggleEl.setAttribute('aria-expanded', pastorStudentOpen ? 'true' : 'false');
+  }
+  const detailTitleEl = document.getElementById('pastor-student-detail-title');
+  if (detailTitleEl) detailTitleEl.textContent = '학생 심방 명단 — ' + st.all + '명 중 ' + (pastorStudentFilter === 'need' ? st.need : pastorStudentFilter === 'prayer' ? st.prayer : pastorStudentFilter === 'canaan' ? st.canaan : pastorStudentFilter === 'week' ? st.weekDone : pastorStudentFilter === 'recent' ? st.recent : st.all) + '명';
 
   cardsEl.innerHTML =
     pastorStudentCardHtml('psn-card-need', 'need', 'need', '🚨 심방 필요', 'psn-val-need', st.need + '명', '3주 연속 결석 · 후속 연락') +
@@ -27615,6 +27822,8 @@ function pastorTeacherRowHtml(t, rec, sunday) {
     '<div class="pastor-tch-att" role="group" aria-label="' + escapeHtml(t.name + ' 이번 주일 출결') + '">' +
       attBtn('출석', '✅', '출석', 'present') +
       attBtn('결석', '❌', '결석', 'absent') +
+    '</div>' +
+    '<div class="pastor-tch-att pastor-tch-sub" role="group" aria-label="' + escapeHtml(t.name + ' 휴가·본당예배') + '">' +
       attBtn('휴가', '🌴', '휴가', 'vacation') +
       attBtn('본당예배', '⛪', '본당예배', 'worship') +
     '</div>' +
@@ -27628,13 +27837,23 @@ function renderPastorTeachers() {
   const hintEl = document.getElementById('pastor-teacher-hint');
   if (!cardsEl || !listEl) return;
   const ts = pastorTeacherStats();
+  const detailEl = document.getElementById('pastor-teacher-detail');
+  if (detailEl) detailEl.classList.toggle('hidden', !pastorTeacherOpen);
+  const toggleEl = document.getElementById('pastor-teacher-toggle');
+  if (toggleEl) {
+    toggleEl.textContent = pastorTeacherOpen ? '목록 접기 ▴' : '목록 펼치기 ▾';
+    toggleEl.setAttribute('aria-expanded', pastorTeacherOpen ? 'true' : 'false');
+  }
+  const openCls = pastorTeacherOpen ? ' on' : '';
+  const openAttr = ' aria-expanded="' + (pastorTeacherOpen ? 'true' : 'false') + '"';
+  const goText = pastorTeacherOpen ? '눌러서 명단 접기 ▴' : '눌러서 명단 보기 ▾';
   cardsEl.innerHTML =
-    '<div class="pastor-stat" id="psn-tch-total"><span class="ps-label">👩‍🏫 전체 교사</span><b class="ps-val" id="psn-val-tch-total">' + ts.total + '명</b>' +
-      '<span class="ps-sub">출석 인정 ' + ts.attended + '명 · 미체크 ' + ts.unchecked + '명</span></div>' +
-    '<div class="pastor-stat present" id="psn-tch-present"><span class="ps-label">✅ 출석</span><b class="ps-val" id="psn-val-tch-present">' + ts.present + '명</b><span class="ps-sub">이번 주일 출석 체크</span></div>' +
-    '<div class="pastor-stat absent" id="psn-tch-absent"><span class="ps-label">❌ 결석</span><b class="ps-val" id="psn-val-tch-absent">' + ts.absent + '명</b><span class="ps-sub">이번 주일 결석 체크</span></div>' +
-    '<div class="pastor-stat vacation" id="psn-tch-vacation"><span class="ps-label">🌴 휴가</span><b class="ps-val" id="psn-val-tch-vacation">' + ts.vac + '명</b><span class="ps-sub">휴가 체크 ' + ts.vacChecked + ' · 등록 휴가 ' + ts.vacReg + '</span></div>' +
-    '<div class="pastor-stat worship" id="psn-tch-worship"><span class="ps-label">⛪ 본당예배</span><b class="ps-val" id="psn-val-tch-worship">' + ts.worship + '명</b><span class="ps-sub">이번 주일 본당예배 체크</span></div>' +
+    '<button type="button" class="pastor-stat' + openCls + '" id="psn-tch-total" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">👩‍🏫 전체 교사</span><b class="ps-val" id="psn-val-tch-total">' + ts.total + '명</b>' +
+      '<span class="ps-sub">출석 인정 ' + ts.attended + '명 · 미체크 ' + ts.unchecked + '명</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat present' + openCls + '" id="psn-tch-present" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">✅ 출석</span><b class="ps-val" id="psn-val-tch-present">' + ts.present + '명</b><span class="ps-sub">이번 주일 출석 체크</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat absent' + openCls + '" id="psn-tch-absent" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">❌ 결석</span><b class="ps-val" id="psn-val-tch-absent">' + ts.absent + '명</b><span class="ps-sub">이번 주일 결석 체크</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat vacation' + openCls + '" id="psn-tch-vacation" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">🌴 휴가</span><b class="ps-val" id="psn-val-tch-vacation">' + ts.vac + '명</b><span class="ps-sub">휴가 체크 ' + ts.vacChecked + ' · 등록 휴가 ' + ts.vacReg + '</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat worship' + openCls + '" id="psn-tch-worship" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">⛪ 본당예배</span><b class="ps-val" id="psn-val-tch-worship">' + ts.worship + '명</b><span class="ps-sub">이번 주일 본당예배 체크</span><span class="ps-go">' + goText + '</span></button>' +
     '<button type="button" class="pastor-stat warn" id="psn-tch-unassigned" onclick="switchTab(\'teachers\')" title="교사 관리 탭에서 담당 반을 정합니다">' +
       '<span class="ps-label">📌 반 미배정</span><b class="ps-val" id="psn-val-tch-unassigned">' + ts.unassigned + '명</b><span class="ps-sub">눌러서 담당 반 정하기 →</span></button>';
   if (hintEl) {
@@ -27649,11 +27868,254 @@ function renderPastorTeachers() {
   listEl.innerHTML = ts.list.map(function (t) { return pastorTeacherRowHtml(t, ts.day[t.id], ts.sunday); }).join('');
 }
 
+/* ---------------------- 💬 목사님 ↔ 반별 교사 코멘트(채팅) ----------------------
+   appState.pastorComments = [{ id, target:'all'|classId, text, author, authorId, date, createdAt,
+                                readBy:{확인한교사키:시각}, replies:[{ id, author, authorId, text, at }] }]
+   · 목사님(관리자모드 → ⛪ 한눈에 맨 아래)이 반을 골라 보낸다.
+   · 교사(교사모드 출석 화면 맨 위)는 전체 교사 대상 · 내 반(또는 지금 보는 반) 대상 코멘트를 보고 ✓ 확인 · 답글을 단다. */
+let pastorCommentTarget = 'all';
+
+function normalizePastorComments(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  list.forEach(function (c) {
+    if (!c || typeof c !== 'object') return;
+    const text = String(c.text || '').trim();
+    if (!text) return;
+    const readBy = {};
+    if (c.readBy && typeof c.readBy === 'object' && !Array.isArray(c.readBy)) {
+      Object.keys(c.readBy).forEach(function (k) { if (c.readBy[k]) readBy[k] = Number(c.readBy[k]) || 1; });
+    }
+    const replies = [];
+    if (Array.isArray(c.replies)) {
+      c.replies.forEach(function (r) {
+        if (!r || typeof r !== 'object') return;
+        const rt = String(r.text || '').trim();
+        if (!rt) return;
+        replies.push({ id: String(r.id || ('pcr_' + Math.random().toString(36).slice(2, 8))), author: String(r.author || '선생님'),
+          authorId: String(r.authorId || ''), text: rt, at: Number(r.at) || 0 });
+      });
+    }
+    out.push({
+      id: String(c.id || ('pcm_' + Math.random().toString(36).slice(2, 8))),
+      target: String(c.target || 'all'),
+      text: text,
+      author: String(c.author || '목사님'),
+      authorId: String(c.authorId || ''),
+      date: String(c.date || getTodayString()),
+      createdAt: Number(c.createdAt) || 0,
+      readBy: readBy,
+      replies: replies
+    });
+  });
+  return out;
+}
+function pastorCommentsList() {
+  if (!Array.isArray(appState.pastorComments)) appState.pastorComments = normalizePastorComments(appState.pastorComments);
+  return appState.pastorComments;
+}
+function pastorCommentTargetLabel(target) {
+  const t = String(target || 'all');
+  if (t === 'all') return '전체 교사';
+  if (isCanaanClassId(t)) return '🏜️ 광야';
+  const cls = getClassById(t);
+  return cls ? classDisplayName(cls) : '알 수 없는 반';
+}
+function pastorCommentTargetList() {
+  const out = [{ id: 'all', label: '전체 교사' }];
+  (appState.classes || []).forEach(function (c) { if (c && c.id) out.push({ id: c.id, label: classDisplayName(c) }); });
+  out.push({ id: CANAAN_CLASS_ID, label: '🏜️ 광야' });
+  return out;
+}
+function pastorCommentAuthorName() {
+  const t = myTeacher();
+  if (t && t.name) return teacherHonorName(t.name) || t.name;
+  const n = String(appState.lastTeacherName || '').trim();
+  if (n) return teacherHonorName(n) || n;
+  return '목사님';
+}
+function pastorCommentMeKey() {
+  const t = myTeacher();
+  if (t && t.id) return 't:' + t.id;
+  const n = String(appState.lastTeacherName || '').trim();
+  if (n) return 'n:' + n;
+  return 'guest';
+}
+function pastorCommentMeName() {
+  const t = myTeacher();
+  if (t && t.name) return teacherHonorName(t.name) || t.name;
+  const n = String(appState.lastTeacherName || '').trim();
+  if (n) return teacherHonorName(n) || n;
+  return '선생님';
+}
+function pastorCommentTimeLabel(ts) {
+  const d = new Date(Number(ts) || 0);
+  if (isNaN(d.getTime()) || !Number(ts)) return '';
+  const hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hh + ':' + mm;
+}
+function pastorCommentsSorted() {
+  return pastorCommentsList().slice().sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+}
+function pickPastorCommentTarget(target) {
+  const key = String(target == null ? '' : target);
+  const ok = pastorCommentTargetList().some(function (x) { return x.id === key; });
+  pastorCommentTarget = ok ? key : 'all';
+  renderPastorCommentTargets();
+  const inp = document.getElementById('pastor-comment-input');
+  if (inp) {
+    inp.placeholder = pastorCommentTarget === 'all'
+      ? '전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)'
+      : pastorCommentTargetLabel(pastorCommentTarget) + ' 선생님께 한마디 (예: 이번 주 반 아이들 잘 부탁드려요!)';
+  }
+}
+function renderPastorCommentTargets() {
+  const box = document.getElementById('pastor-comment-targets');
+  if (!box) return;
+  box.innerHTML = pastorCommentTargetList().map(function (x) {
+    const on = pastorCommentTarget === x.id;
+    return '<button type="button" class="pcom-target' + (on ? ' on' : '') + '" data-target="' + escapeHtml(x.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickPastorCommentTarget(\'' + escapeHtml(x.id) + '\')">' + escapeHtml(x.label) + '</button>';
+  }).join('');
+}
+function renderPastorComments() {
+  const listEl = document.getElementById('pastor-comment-list');
+  if (!listEl) return;
+  renderPastorCommentTargets();
+  const list = pastorCommentsSorted();
+  if (!list.length) {
+    listEl.innerHTML = '<p class="pcom-empty">아직 보낸 코멘트가 없습니다. 위에서 반을 골라 첫 코멘트를 보내 보세요.</p>';
+    return;
+  }
+  listEl.innerHTML = list.map(function (c) {
+    const checks = Object.keys(c.readBy || {}).length;
+    const replies = (c.replies || []).map(function (r) {
+      return '<div class="pcom-reply"><b>' + escapeHtml(r.author || '선생님') + '</b>' + escapeHtml(r.text) + '</div>';
+    }).join('');
+    return '<div class="pcom-item" data-comment-id="' + escapeHtml(c.id) + '">' +
+      '<div class="pcom-item-top"><span class="pcom-tbadge">' + escapeHtml(pastorCommentTargetLabel(c.target)) + '</span>' +
+      '<span class="pcom-who">' + escapeHtml(c.author || '목사님') + '</span>' +
+      '<span class="pcom-when">' + escapeHtml(pastorCommentTimeLabel(c.createdAt)) + '</span></div>' +
+      '<div class="pcom-text">' + escapeHtml(c.text) + '</div>' +
+      '<div class="pcom-foot"><span class="pcom-check" data-role="check-count">✓ ' + checks + '명 확인</span>' +
+      '<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn" onclick="deletePastorComment(\'' + escapeHtml(c.id) + '\')">🗑️ 삭제</button></div>' +
+      (replies ? '<div class="pcom-replies" data-role="replies">' + replies + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+function sendPastorComment() {
+  const el = document.getElementById('pastor-comment-input');
+  if (!el) return;
+  const text = String(el.value || '').trim();
+  if (!text) { showToast('보낼 코멘트를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
+  if (text.length > 300) { showToast('코멘트는 300자까지 적을 수 있습니다.', 'warning'); return; }
+  const t = myTeacher();
+  const list = pastorCommentsList();
+  const target = pastorCommentTarget || 'all';
+  list.push({
+    id: 'pcm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    target: target, text: text, author: pastorCommentAuthorName(), authorId: t ? t.id : '',
+    date: getTodayString(), createdAt: Date.now(), readBy: {}, replies: []
+  });
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  el.value = '';
+  renderPastorComments();
+  try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+  showToast(pastorCommentTargetLabel(target) + '에게 코멘트를 보냈습니다.');
+}
+function onPastorCommentKey(e) {
+  if (e && e.key === 'Enter' && !e.shiftKey) { if (e.preventDefault) e.preventDefault(); sendPastorComment(); }
+}
+function deletePastorComment(id) {
+  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
+  if (!c) return;
+  const cut = String(c.text).slice(0, 60) + (String(c.text).length > 60 ? '…' : '');
+  openConfirmModal('코멘트 삭제', '이 코멘트를 지울까요?\n\n「' + cut + '」\n지우면 선생님 화면에서도 사라집니다.', function () {
+    appState.pastorComments = pastorCommentsList().filter(function (x) { return String(x.id) !== String(id); });
+    saveState();
+    renderPastorComments();
+    try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+    showToast('코멘트를 지웠습니다.');
+  });
+}
+
+/* 교사가 볼 코멘트 — 전체 교사 대상 + 내 담당 반(또는 지금 출석 화면에서 보고 있는 반) 대상 */
+function pastorCommentsForTeacher() {
+  const mine = { all: 1 };
+  const mt = myTeacher();
+  const myCls = myTeacherClassOf(mt);
+  if (myCls && myCls.id) mine[myCls.id] = 1;
+  if (!myCls && mt && mt.name) {
+    (appState.classes || []).forEach(function (c) { if (c.teacher && String(c.teacher).trim() === String(mt.name).trim()) mine[c.id] = 1; });
+  }
+  const teamSel = document.getElementById('att-filter-team');
+  const cur = teamSel ? String(teamSel.value || 'ALL') : 'ALL';
+  if (cur && cur !== 'ALL') mine[cur] = 1;
+  return pastorCommentsList().filter(function (c) { return !!mine[String(c.target || 'all')]; })
+    .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+}
+function renderAttPastorComments() {
+  const box = document.getElementById('att-pastor-comments');
+  if (!box) return;
+  const list = pastorCommentsForTeacher();
+  if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const meKey = pastorCommentMeKey();
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="pcom-box-head"><span>💬 목사님 코멘트</span><span class="pcom-box-count">' + list.length + '건</span></div>' +
+    list.map(function (c) {
+      const checks = Object.keys(c.readBy || {}).length;
+      const mine = !!(c.readBy && c.readBy[meKey]);
+      const replies = (c.replies || []).map(function (r) {
+        return '<div class="pcom-reply"><b>' + escapeHtml(r.author || '선생님') + '</b>' + escapeHtml(r.text) + '</div>';
+      }).join('');
+      return '<div class="pcom-item' + (mine ? ' mine' : '') + '" data-comment-id="' + escapeHtml(c.id) + '">' +
+        '<div class="pcom-item-top"><span class="pcom-tbadge">' + escapeHtml(pastorCommentTargetLabel(c.target)) + '</span>' +
+        '<span class="pcom-who">' + escapeHtml(c.author || '목사님') + '</span>' +
+        '<span class="pcom-when">' + escapeHtml(pastorCommentTimeLabel(c.createdAt)) + '</span></div>' +
+        '<div class="pcom-text">' + escapeHtml(c.text) + '</div>' +
+        '<div class="pcom-foot"><span class="pcom-check" data-role="check-count">✓ ' + checks + '명 확인</span>' +
+        '<button type="button" class="btn btn-sm btn-outline pcom-confirm-btn' + (mine ? ' on' : '') + '" data-comment-id="' + escapeHtml(c.id) + '" aria-pressed="' + (mine ? 'true' : 'false') + '" onclick="confirmPastorComment(\'' + escapeHtml(c.id) + '\')">' + (mine ? '✓ 확인함' : '✓ 확인') + '</button></div>' +
+        (replies ? '<div class="pcom-replies" data-role="replies">' + replies + '</div>' : '') +
+        '<div class="pcom-reply-form"><input type="text" class="input pcom-reply-input" id="pcom-reply-' + escapeHtml(c.id) + '" placeholder="짧은 답글 (예: 네, 확인했습니다!)" maxlength="200" autocomplete="off" onkeydown="onPastorReplyKey(event, \'' + escapeHtml(c.id) + '\')" /><button type="button" class="btn btn-sm btn-primary pcom-reply-send" onclick="sendPastorReply(\'' + escapeHtml(c.id) + '\')">답글</button></div>' +
+      '</div>';
+    }).join('');
+}
+function confirmPastorComment(id) {
+  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
+  if (!c) return;
+  if (!c.readBy || typeof c.readBy !== 'object') c.readBy = {};
+  const key = pastorCommentMeKey();
+  if (c.readBy[key]) { showToast('이미 ✓ 확인한 코멘트입니다.'); return; }
+  c.readBy[key] = Date.now();
+  if (!saveState()) return;
+  renderAttPastorComments();
+  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  showToast('✓ 확인했습니다. 목사님 화면에 ' + Object.keys(c.readBy).length + '명 확인으로 보입니다.');
+}
+function sendPastorReply(id) {
+  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
+  if (!c) return;
+  const el = document.getElementById('pcom-reply-' + id);
+  const text = String(el ? el.value : '').trim();
+  if (!text) { showToast('답글을 적어 주세요.', 'warning'); if (el) { try { el.focus(); } catch (e) { /* 무시 */ } } return; }
+  if (text.length > 200) { showToast('답글은 200자까지 적을 수 있습니다.', 'warning'); return; }
+  if (!Array.isArray(c.replies)) c.replies = [];
+  c.replies.push({ id: 'pcr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    author: pastorCommentMeName(), authorId: myTeacherId || '', text: text, at: Date.now() });
+  if (!saveState()) return;
+  renderAttPastorComments();
+  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  showToast('답글을 보냈습니다.');
+}
+function onPastorReplyKey(e, id) {
+  if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); sendPastorReply(id); }
+}
+
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   renderPastorOverview();
   renderPastorStudents();
   renderPastorTeachers();
+  renderPastorComments();
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
 
@@ -28079,9 +28541,17 @@ function saveBulkTeacherClass() {
   showToast(n ? n + '명 선생님의 담당 반을 저장했습니다.' : '바뀐 담당 반이 없습니다.');
 }
 
-/* ----- 📅 1년 행사 계획 — 여러 건을 한 화면에서 입력·수정·삭제 ----- */
+/* ----- 📅 1년 행사 계획 — 전체(1년)·분기별·월별로 모아 입력·수정·삭제 -----
+   · 범위 칩(전체(1년) | 분기별 | 월별) + 분기/월 버튼(건수 배지)
+   · 입력 중인 줄은 yearPlanPending(고친 것·지운 것·새 줄)에 담아 두어
+     다른 달·분기로 옮겨 다녀도 적던 내용이 사라지지 않는다.
+   · 저장할 때는 이 창에서 손댄 줄만 반영하고, 다른 월·분기의 기존 행사는 그대로 둔다. */
 let yearPlanYear = '';
 let yearPlanSeq = 0;
+let yearPlanMode = 'year';       /* 'year' 전체(1년) | 'quarter' 분기별 | 'month' 월별 */
+let yearPlanQuarter = 1;         /* 1~4분기 */
+let yearPlanMonth = 1;           /* 1~12월 */
+let yearPlanPending = null;      /* { edits:{eid:{date,title,time,location}}, deleted:{eid:1}, newRows:[{k,date,title,time,location}] } */
 
 function yearPlanYears() {
   /* 1년 행사 계획도 다른 화면과 같은 연도 목록(2025~2030년 + 행사가 있는 해)을 쓴다 */
@@ -28092,9 +28562,187 @@ function yearPlanYears() {
   });
   return Object.keys(years).sort();
 }
+function yearPlanResetPending() {
+  yearPlanPending = { edits: {}, deleted: {}, newRows: [] };
+}
+function yearPlanEnsurePending() {
+  if (!yearPlanPending) yearPlanResetPending();
+  return yearPlanPending;
+}
+function yearPlanMonthOf(dateStr) {
+  const m = parseInt(String(dateStr || '').slice(5, 7), 10);
+  return (m >= 1 && m <= 12) ? m : 0;
+}
+function yearPlanScopeMonths() {
+  /* 지금 보고 있는 범위에 드는 달 번호들 */
+  if (yearPlanMode === 'month') return [yearPlanMonth];
+  if (yearPlanMode === 'quarter') {
+    const first = (yearPlanQuarter - 1) * 3 + 1;
+    return [first, first + 1, first + 2];
+  }
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+}
+function yearPlanDefaultDate() {
+  /* [+ 줄 추가]로 새 줄을 만들 때 미리 채우는 날짜 — 고른 달, 분기 첫 달, 전체면 이번 달(다른 해는 1월) */
+  const now = new Date();
+  let month = 1;
+  if (yearPlanMode === 'month') month = yearPlanMonth;
+  else if (yearPlanMode === 'quarter') month = (yearPlanQuarter - 1) * 3 + 1;
+  else month = (String(now.getFullYear()) === String(yearPlanYear)) ? (now.getMonth() + 1) : 1;
+  return yearPlanYear + '-' + ('0' + month).slice(-2) + '-01';
+}
+function yearPlanScopeLabel() {
+  if (yearPlanMode === 'month') return yearPlanYear + '년 ' + yearPlanMonth + '월';
+  if (yearPlanMode === 'quarter') {
+    const a = (yearPlanQuarter - 1) * 3 + 1;
+    return yearPlanYear + '년 ' + yearPlanQuarter + '분기(' + a + '~' + (a + 2) + '월)';
+  }
+  return yearPlanYear + '년';
+}
+
+/* 화면에 있는 줄의 입력값을 yearPlanPending 에 담는다(범위를 바꾸거나 저장하기 전에 부른다) */
+function yearPlanSyncDom() {
+  const pend = yearPlanEnsurePending();
+  const rows = [].slice.call(document.querySelectorAll('#year-plan-body .yp-row'));
+  rows.forEach(function (row) {
+    const date = (row.querySelector('.yp-date') || {}).value || '';
+    const title = String((row.querySelector('.yp-title') || {}).value || '');
+    const time = String((row.querySelector('.yp-time') || {}).value || '');
+    const place = String((row.querySelector('.yp-place') || {}).value || '');
+    const eid = row.getAttribute('data-eid') || '';
+    const k = row.getAttribute('data-k') || '';
+    if (eid) {
+      const orig = (appState.events || []).find(function (x) { return String(x.id) === String(eid); });
+      if (!orig) return;
+      const changed = String(orig.date || '') !== date ||
+        String(orig.title || '').trim() !== title.trim() ||
+        String(orig.time || '').trim() !== time.trim() ||
+        String(orig.location || '').trim() !== place.trim();
+      if (changed) pend.edits[eid] = { date: date, title: title.trim(), time: time.trim(), location: place.trim() };
+      else delete pend.edits[eid];
+    } else if (k) {
+      const draft = pend.newRows.find(function (r) { return r.k === k; });
+      if (draft) { draft.date = date; draft.title = title; draft.time = time; draft.location = place; }
+    }
+  });
+}
+
+/* 달마다 몇 건이 등록되어 있는지 — 저장된 행사 + 아직 저장 안 한 편집·새 줄(이름까지 적은 것) */
+function yearPlanMonthCounts() {
+  const pend = yearPlanEnsurePending();
+  const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  (appState.events || []).forEach(function (e) {
+    if (String(e.date || '').slice(0, 4) !== String(yearPlanYear)) return;
+    if (pend.deleted[e.id]) return;
+    const ed = pend.edits[e.id];
+    const m = yearPlanMonthOf(ed ? ed.date : e.date);
+    if (m) counts[m] += 1;
+  });
+  pend.newRows.forEach(function (r) {
+    if (!String(r.title || '').trim() || !r.date) return;
+    const m = yearPlanMonthOf(r.date);
+    if (m) counts[m] += 1;
+  });
+  return counts;
+}
+function yearPlanRefreshBadges() {
+  const counts = yearPlanMonthCounts();
+  Array.prototype.forEach.call(document.querySelectorAll('#year-plan-subs .yp-badge'), function (sp) {
+    const months = String(sp.getAttribute('data-yp-months') || '').split(',').map(function (v) { return parseInt(v, 10); });
+    let n = 0;
+    months.forEach(function (m) { if (m >= 1 && m <= 12) n += counts[m]; });
+    if (sp.textContent !== String(n)) sp.textContent = String(n);
+  });
+}
+function yearPlanSubChipsHtml() {
+  const counts = yearPlanMonthCounts();
+  if (yearPlanMode === 'quarter') {
+    let out = '';
+    for (let q = 1; q <= 4; q++) {
+      const a = (q - 1) * 3 + 1, b = a + 2;
+      const n = counts[a] + counts[a + 1] + counts[a + 2];
+      out += '<button type="button" class="chip yp-subchip' + (yearPlanQuarter === q ? ' chip-on' : '') + '" data-yp-quarter="' + q + '" onclick="yearPlanPickQuarter(' + q + ')">' +
+        q + '분기(' + a + '~' + b + '월) <span class="yp-badge" data-yp-months="' + a + ',' + (a + 1) + ',' + (a + 2) + '">' + n + '</span></button>';
+    }
+    return out;
+  }
+  if (yearPlanMode === 'month') {
+    let out = '';
+    for (let m = 1; m <= 12; m++) {
+      out += '<button type="button" class="chip yp-subchip' + (yearPlanMonth === m ? ' chip-on' : '') + '" data-yp-month="' + m + '" onclick="yearPlanPickMonth(' + m + ')">' + m + '월 <span class="yp-badge" data-yp-months="' + m + '">' + counts[m] + '</span></button>';
+    }
+    return out;
+  }
+  return '';
+}
+function yearPlanRefreshChips() {
+  ['year', 'quarter', 'month'].forEach(function (m) {
+    const el = document.getElementById('yp-mode-' + m);
+    if (el) el.classList.toggle('chip-on', yearPlanMode === m);
+  });
+  const subs = document.getElementById('year-plan-subs');
+  if (!subs) return;
+  if (yearPlanMode === 'year') { subs.innerHTML = ''; subs.classList.add('hidden'); }
+  else {
+    subs.classList.remove('hidden');
+    subs.classList.toggle('yp-subs-q', yearPlanMode === 'quarter');
+    subs.innerHTML = yearPlanSubChipsHtml();
+  }
+}
+
+function yearPlanRowHtml(ev, k) {
+  yearPlanSeq += 1;
+  const e = ev || {};
+  const key = k ? ' data-k="' + escapeHtml(k) + '"' : '';
+  return '<div class="yp-row" data-eid="' + escapeHtml(e.id || '') + '"' + key + '>' +
+    '<input type="date" class="input input-sm yp-date" value="' + escapeHtml(e.date || '') + '" aria-label="날짜" oninput="yearPlanOnRowInput()" onchange="yearPlanOnRowInput()" />' +
+    '<input type="text" class="input input-sm yp-title" value="' + escapeHtml(e.title || '') + '" placeholder="행사명" aria-label="행사명" oninput="yearPlanOnRowInput()" />' +
+    '<input type="text" class="input input-sm yp-time" value="' + escapeHtml(e.time || '') + '" placeholder="시간" aria-label="시간" oninput="yearPlanOnRowInput()" />' +
+    '<input type="text" class="input input-sm yp-place" value="' + escapeHtml(e.location || '') + '" placeholder="장소·대상" aria-label="장소·대상" oninput="yearPlanOnRowInput()" />' +
+    '<button type="button" class="btn btn-sm btn-soft-red yp-del" onclick="yearPlanRemoveRow(this)" aria-label="이 줄 지우기">✕</button>' +
+  '</div>';
+}
+
+function yearPlanOnRowInput() {
+  /* 이름·날짜를 고치는 대로 아래 분기·월 버튼의 건수 배지도 함께 맞춘다 */
+  if (!yearPlanPending) yearPlanResetPending();
+  yearPlanSyncDom();
+  yearPlanRefreshBadges();
+}
+
+function yearPlanChangeYear(value) {
+  yearPlanYear = String(value || '');
+  yearPlanQuarter = 1;
+  yearPlanMonth = 1;
+  yearPlanResetPending();
+  renderYearPlan();
+}
+function yearPlanSetMode(mode) {
+  if (mode !== 'year' && mode !== 'quarter' && mode !== 'month') return;
+  yearPlanSyncDom();
+  yearPlanMode = mode;
+  renderYearPlan();
+}
+function yearPlanPickQuarter(q) {
+  const n = parseInt(q, 10);
+  if (!(n >= 1 && n <= 4)) return;
+  yearPlanSyncDom();
+  yearPlanQuarter = n;
+  renderYearPlan();
+}
+function yearPlanPickMonth(m) {
+  const n = parseInt(m, 10);
+  if (!(n >= 1 && n <= 12)) return;
+  yearPlanSyncDom();
+  yearPlanMonth = n;
+  renderYearPlan();
+}
 
 function openYearPlanModal() {
   if (!yearPlanYear) yearPlanYear = String(statsSelectedYear() || new Date().getFullYear());
+  if (!yearPlanQuarter) yearPlanQuarter = 1;
+  if (!yearPlanMonth) yearPlanMonth = 1;
+  yearPlanResetPending();
   const sel = document.getElementById('year-plan-year');
   if (sel) {
     sel.innerHTML = yearPlanYears().map(function (y) {
@@ -28106,74 +28754,106 @@ function openYearPlanModal() {
 }
 function closeYearPlanModal() { closeModal('year-plan-modal'); }
 
-function yearPlanRowHtml(ev) {
-  yearPlanSeq += 1;
-  const e = ev || {};
-  return '<div class="yp-row" data-eid="' + escapeHtml(e.id || '') + '">' +
-    '<input type="date" class="input input-sm yp-date" value="' + escapeHtml(e.date || '') + '" aria-label="날짜" />' +
-    '<input type="text" class="input input-sm yp-title" value="' + escapeHtml(e.title || '') + '" placeholder="행사명" aria-label="행사명" />' +
-    '<input type="text" class="input input-sm yp-time" value="' + escapeHtml(e.time || '') + '" placeholder="시간" aria-label="시간" />' +
-    '<input type="text" class="input input-sm yp-place" value="' + escapeHtml(e.location || '') + '" placeholder="장소·대상" aria-label="장소·대상" />' +
-    '<button type="button" class="btn btn-sm btn-soft-red yp-del" onclick="yearPlanRemoveRow(this)" aria-label="이 줄 지우기">✕</button>' +
-  '</div>';
-}
-
 function renderYearPlan() {
   const box = document.getElementById('year-plan-body');
   if (!box) return;
-  const list = (appState.events || []).filter(function (e) { return String(e.date || '').slice(0, 4) === yearPlanYear; })
-    .slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || '')); });
+  const pend = yearPlanEnsurePending();
+  const months = yearPlanScopeMonths();
+  const inScope = function (dateStr) {
+    return String(dateStr || '').slice(0, 4) === String(yearPlanYear) && months.indexOf(yearPlanMonthOf(dateStr)) >= 0;
+  };
+  /* 저장된 그 해 행사 — 이 창에서 지운 줄·고친 값·새 줄을 얹어서 보여 준다 */
+  const list = (appState.events || [])
+    .filter(function (e) { return !pend.deleted[e.id]; })
+    .map(function (e) {
+      const ed = pend.edits[e.id];
+      return ed ? Object.assign({}, e, ed) : e;
+    })
+    .filter(function (e) { return inScope(e.date); })
+    .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || '')); });
+  const drafts = pend.newRows.filter(function (r) { return !r.date || inScope(r.date); });
+  const total = list.length + drafts.length;
   const cnt = document.getElementById('year-plan-count');
-  if (cnt) cnt.textContent = list.length + '건';
-  box.innerHTML = '<div class="yp-head"><span>날짜</span><span>행사명</span><span>시간</span><span>장소·대상</span><span></span></div>' +
-    (list.length ? list.map(yearPlanRowHtml).join('') : '<p class="bulk-empty">' + yearPlanYear + '년에 등록된 행사가 없습니다. [+ 줄 추가]로 한 해 계획을 한 번에 적어 보세요.</p>');
+  if (cnt) cnt.textContent = total + '건';
+  const head = '<div class="yp-head"><span>날짜</span><span>행사명</span><span>시간</span><span>장소·대상</span><span></span></div>';
+  const rowsHtml = list.map(function (e) { return yearPlanRowHtml(e); }).join('') +
+    drafts.map(function (r) { return yearPlanRowHtml({ date: r.date, title: r.title, time: r.time, location: r.location }, r.k); }).join('');
+  box.innerHTML = head + (total ? rowsHtml :
+    '<p class="bulk-empty">' + escapeHtml(yearPlanScopeLabel()) + '에 등록된 행사가 없습니다.<br />[+ 줄 추가]·[+ 3줄 추가]로 한 번에 적어 보세요.</p>');
+  yearPlanRefreshChips();
+  yearPlanRefreshBadges();
 }
 
-function yearPlanAddRow() {
+function yearPlanAddRows(n) {
+  const count = Math.max(1, parseInt(n, 10) || 1);
+  const pend = yearPlanEnsurePending();
+  yearPlanSyncDom();
+  const defDate = yearPlanDefaultDate();
+  let firstK = '';
+  for (let i = 0; i < count; i++) {
+    const k = 'ypnew_' + (++yearPlanSeq) + '_' + Math.random().toString(36).slice(2, 6);
+    if (!firstK) firstK = k;
+    pend.newRows.push({ k: k, date: defDate, title: '', time: '', location: '' });
+  }
+  renderYearPlan();
   const box = document.getElementById('year-plan-body');
-  if (!box) return;
-  const empty = box.querySelector('.bulk-empty');
-  if (empty) { box.querySelector('.yp-head').outerHTML = ''; empty.remove(); }
-  box.insertAdjacentHTML('beforeend', yearPlanRowHtml({}));
+  if (box) box.scrollTop = box.scrollHeight;
+  const first = firstK ? Array.prototype.slice.call(document.querySelectorAll('#year-plan-body .yp-row')).filter(function (r) { return r.getAttribute('data-k') === firstK; })[0] : null;
+  const titleInput = first ? first.querySelector('.yp-title') : null;
+  if (titleInput) { try { titleInput.focus({ preventScroll: true }); } catch (e) { try { titleInput.focus(); } catch (e2) { /* 무시 */ } } }
 }
+function yearPlanAddRow() { yearPlanAddRows(1); }   /* 옛 이름 — [+ 줄 추가] */
 
 function yearPlanRemoveRow(btn) {
   const row = btn && btn.closest ? btn.closest('.yp-row') : null;
-  if (row) row.remove();
+  if (!row) return;
+  const pend = yearPlanEnsurePending();
+  const eid = row.getAttribute('data-eid') || '';
+  const k = row.getAttribute('data-k') || '';
+  yearPlanSyncDom();
+  if (eid) {
+    pend.deleted[eid] = 1;
+    delete pend.edits[eid];
+  } else if (k) {
+    pend.newRows = pend.newRows.filter(function (r) { return r.k !== k; });
+  }
+  row.remove();
+  renderYearPlan();
 }
 
 function saveYearPlan() {
-  const rows = [].slice.call(document.querySelectorAll('#year-plan-body .yp-row'));
-  const keepIds = {};
-  let added = 0, updated = 0;
-  const prevEvents = (appState.events || []).slice();
-  rows.forEach(function (row) {
-    const date = (row.querySelector('.yp-date') || {}).value || '';
-    const title = ((row.querySelector('.yp-title') || {}).value || '').trim();
-    if (!date || !title) return;
-    const time = ((row.querySelector('.yp-time') || {}).value || '').trim();
-    const place = ((row.querySelector('.yp-place') || {}).value || '').trim();
-    const eid = row.getAttribute('data-eid') || '';
-    let ev = eid ? prevEvents.find(function (x) { return String(x.id) === String(eid); }) : null;
-    if (ev) {
-      ev.date = date; ev.title = title; ev.time = time; ev.location = place;
-      keepIds[ev.id] = 1; updated++;
-    } else {
-      const newEv = { id: 'evt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-        date: date, title: title, time: time, location: place, category: '기타', done: false, desc: '' };
-      appState.events.push(newEv);
-      keepIds[newEv.id] = 1; added++;
-    }
-  });
-  /* 이 해에 있던 행사 중 화면에서 지운 줄은 함께 지운다 */
-  let removed = 0;
-  appState.events = (appState.events || []).filter(function (e) {
-    if (String(e.date || '').slice(0, 4) !== yearPlanYear) return true;
-    if (keepIds[e.id]) return true;
+  const pend = yearPlanEnsurePending();
+  yearPlanSyncDom();
+  let added = 0, updated = 0, removed = 0;
+  /* 1) 이 창에서 지운 줄 — 지우기로 한 그 해 행사만 지운다(다른 달·분기 행사는 그대로) */
+  Object.keys(pend.deleted).forEach(function (eid) {
+    const ev = (appState.events || []).find(function (x) { return String(x.id) === String(eid); });
+    if (!ev) return;
+    if (String(ev.date || '').slice(0, 4) !== String(yearPlanYear)) return;
+    appState.events = appState.events.filter(function (x) { return String(x.id) !== String(eid); });
+    try { markEventDeleted(ev); } catch (e) { /* 무시 */ }
     removed++;
-    return false;
+  });
+  /* 2) 이 창에서 고친 줄 */
+  Object.keys(pend.edits).forEach(function (eid) {
+    const ev = (appState.events || []).find(function (x) { return String(x.id) === String(eid); });
+    if (!ev) return;
+    const ed = pend.edits[eid];
+    ev.date = ed.date; ev.title = ed.title; ev.time = ed.time; ev.location = ed.location;
+    updated++;
+  });
+  /* 3) 새로 적은 줄 — 날짜와 행사명이 다 적힌 줄만 저장한다 */
+  pend.newRows.forEach(function (r) {
+    const date = String(r.date || '').trim();
+    const title = String(r.title || '').trim();
+    if (!date || !title) return;
+    appState.events.push({ id: 'evt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      date: date, title: title, time: String(r.time || '').trim(),
+      location: String(r.location || '').trim(), category: '기타', done: false, desc: '' });
+    added++;
   });
   saveState();
+  yearPlanResetPending();
   renderYearPlan();
   renderEventsView();
   updateGlobalBadges();
@@ -28307,7 +28987,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs',
-    'polls', 'tabOrder'];
+    'polls', 'pastorComments', 'tabOrder'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
@@ -28435,6 +29115,7 @@ var BethelSync = (function () {
       carryovers: normalizeCarryovers(remote.carryovers),
       reportNotes: normalizeReportNotes(remote.reportNotes),
       polls: normalizePolls(remote.polls),
+      pastorComments: normalizePastorComments(remote.pastorComments),
       tabOrder: normalizeTabOrder(remote.tabOrder),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security),

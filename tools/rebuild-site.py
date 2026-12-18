@@ -100,6 +100,7 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     carryovers: {},
     reportNotes: {},
     polls: [],
+    pastorComments: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
     deletedEvents: freshDeleted,
     lastTeacherName: '',
