@@ -322,6 +322,9 @@ body.simple-mode .tab-sms{display:none!important}
 .classchip.on{background:var(--brass-2);border-color:var(--brass-2);color:#231a08}
 .classchip.on .cnt{opacity:.9}
 .classchip.nf.on{background:var(--head-bg);color:var(--head-fg);border-color:var(--head-bg)}
+/* 🕊️ 가나안 — 관리자모드에서만 보이는 전용 방 칩 */
+.classchip.canaan{border-color:rgba(42,100,130,.4);color:var(--sky);background:var(--t-sky)}
+.classchip.canaan.on{background:var(--sky);color:#fff;border-color:var(--sky)}
 .classchip:active{transform:scale(.97)}
 .classchips-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .att-group-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 12px;background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--brass)}
@@ -1039,6 +1042,7 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
 
 /* ---------- 새가족반 · 4주 등반 ---------- */
 .b-nf{background:rgba(196,138,62,.13);color:var(--brass);border-color:rgba(163,120,46,.28)}
+.b-canaan{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.25)}
 .b-sync{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.22)}
 .nf-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;font-size:10.5px;font-weight:800;background:rgba(196,138,62,.13);color:var(--brass);border:1px dashed rgba(163,120,46,.4);white-space:nowrap}
 .nf-badge.done{background:var(--brass-2);color:#1b2742;border-style:solid;border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(185,138,53,.18)}
@@ -2093,8 +2097,9 @@ body.large-font .ledger-cell b{font-size:17px}
 .duty-role.on{border-color:var(--brass-2)}
 .duty-role.on b{color:var(--strong);font-size:14px}
 /* 💬 담당자에게 미리 안내 문자 — 예배위원 카드 안의 작은 단추 */
-.duty-sms{display:inline-flex;align-items:center;justify-content:center;gap:3px;margin-top:5px;min-height:28px;padding:3px 9px;border-radius:8px;border:1px solid rgba(185,138,53,.55);background:rgba(185,138,53,.16);color:var(--brass);font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}
-.duty-sms:active{transform:scale(.97)}
+.duty-sms,.duty-tel{display:inline-flex;align-items:center;justify-content:center;gap:3px;margin-top:5px;min-height:28px;padding:3px 9px;border-radius:8px;border:1px solid rgba(185,138,53,.55);background:rgba(185,138,53,.16);color:var(--brass);font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.duty-tel{margin-left:4px;border-color:rgba(44,115,85,.5);background:rgba(44,115,85,.14);color:var(--green)}
+.duty-sms:active,.duty-tel:active{transform:scale(.97)}
 .duty-sms-hint{margin:0;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
 .duty-hero-empty{margin:0;font-size:11.5px;font-weight:700;color:var(--muted)}
 .duty-quick{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
@@ -2500,6 +2505,16 @@ body.simple-mode .admin-move{display:none!important}
 .dept-tab-item .dt-req{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--brass);white-space:nowrap}
 
 /* 🧰 일괄 처리 창 */
+/* 🧰 일괄 처리 창 안 🕊️ 출석 C → 가나안 일괄 이동 상자 */
+.hub-canaan{border:1px solid rgba(42,100,130,.32);background:var(--t-sky);border-radius:13px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:7px}
+.hub-canaan:empty{display:none}
+.hc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sky)}
+.hc-count{font-size:11.5px;font-weight:800;background:var(--surface);border:1px solid rgba(42,100,130,.28);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.hc-list{display:flex;flex-wrap:wrap;gap:5px;max-height:120px;overflow:auto}
+.hc-chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line-2);font-size:11.5px;font-weight:800;color:var(--strong)}
+.hc-chip small{font-weight:700;font-size:10px;color:var(--muted)}
+.hc-btn{align-self:flex-start}
+.hc-hint,.hc-empty{margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
 .hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (max-width:420px){.hub-grid{grid-template-columns:1fr}}
 .hub-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-family:inherit;cursor:pointer;min-height:64px}
@@ -4371,7 +4386,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 10:57</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 15:50</p>
       </div>
 
     </div>
@@ -4394,6 +4409,8 @@ body.simple-mode .att-memo{display:none}
       <button class="modal-close" onclick="closeBulkHub()" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
+      <!-- 🕊️ 출석 C → 가나안 일괄 이동 (renderBulkHubCanaanBox 가 채운다) -->
+      <div id="bulk-hub-canaan" class="hub-canaan"></div>
       <div class="hub-grid">
         <button type="button" class="hub-btn" onclick="bulkHubGo('dept')"><b>⚙️ 부서 설정</b><span>부서 이름 바꾸기 · 안 쓰는 메뉴 켜고 끄기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('class')"><b>🧑‍🎓 반 일괄 배정</b><span>반 미지정·신상카드로 온 친구까지 한 번에</span></button>
@@ -4513,6 +4530,7 @@ body.simple-mode .att-memo{display:none}
           <option value="UNASSIGNED">반 미지정만</option>
           <option value="NEWFAMILY">새가족반</option>
           <option value="ALL">전체 학생</option>
+          <option value="CANAAN">🕊️ 가나안</option>
         </select>
         <input type="text" id="bulk-class-search" class="input input-sm" placeholder="이름 검색" oninput="renderBulkClassList()" aria-label="이름 검색" />
         <span id="bulk-class-count" class="bulk-count">0명</span>
@@ -4659,7 +4677,7 @@ body.simple-mode .att-memo{display:none}
     <div class="modal-head">
       <div>
         <h3>반 이름 · 담당 선생님</h3>
-        <p>반 이름·학년을 바꾸면 그 반 학생의 학년·반도 함께 맞춰집니다. 반을 추가하거나 지울 수도 있습니다.</p>
+        <p>반 이름·학년을 바꾸면 그 반 학생의 학년·반도 함께 맞춰집니다. 반을 추가하거나 지울 수도 있습니다. <b>🕊️ 가나안</b>은 관리자 전용 기본 방이라 이 목록에 없고 지워지지도 않습니다.</p>
       </div>
       <button class="modal-close" onclick="closeClassManageModal()" aria-label="닫기">✕</button>
     </div>
@@ -5887,13 +5905,14 @@ body.simple-mode .att-memo{display:none}
     </div>
     <div class="modal-body">
       <div class="bd-greet-who" id="bd-greet-who">생일인 학생·교사</div>
-      <textarea id="bd-greet-text" rows="7" aria-label="생일 축하 인사 글"></textarea>
+      <textarea id="bd-greet-text" rows="7" aria-label="생일 축하 인사 글" oninput="syncBirthdayGreetSmsLinks()"></textarea>
       <div class="bd-greet-acts" id="bd-greet-acts"></div>
-      <div class="share-tip" id="bd-greet-note">글은 그대로 복사해서 카톡·문자에 붙여넣을 수 있습니다. 필요하면 고쳐서 보내세요.</div>
+      <div class="share-tip" id="bd-greet-note">글을 고친 뒤 [💬 문자로 바로 보내기]를 누르면 받는 사람 번호와 이 인사 글이 문자 앱에 자동으로 채워집니다. 필요하면 고쳐서 보내세요.</div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" onclick="closeBirthdayGreet()">닫기</button>
-      <button type="button" class="btn btn-kakao" id="bd-greet-copy-btn" onclick="copyBirthdayGreet()">📋 인사 복사</button>
+      <button type="button" class="btn btn-outline" id="bd-greet-copy-btn" onclick="copyBirthdayGreet()">📋 인사 복사</button>
+      <a class="btn btn-primary hidden" id="bd-greet-send-btn" href="#" onclick="copyBirthdayGreet(true)">💬 문자로 바로 보내기</a>
     </div>
   </div>
 </div>
@@ -6147,6 +6166,54 @@ const NEW_FAMILY_GRADE = '새가족반';
 const NEW_FAMILY_CLASS_ID = 'newfamily';
 const NEW_FAMILY_TEAM_CODE = 'nf';
 const NEW_FAMILY_WEEKS = 4;
+
+/* 🕊️ 가나안 — 연 1회 출석·출석 C 학생을 목사님·부장님이 관리자모드에서만 따로 관리하는 전용 방.
+   appState.classes(반·교사 설정)와 나눠 둔 기본 방이라 실수로 지워지지 않는다.
+   · 교사모드에서는 가나안 칩·가나안 학생이 전체 목록·검색·출석부에 보이지 않는다.
+   · 주일 출석률·보고서·통계에서는 가나안 학생을 빼고 센다(헌금 기록은 그대로 남는다). */
+const CANAAN_CLASS_ID = 'cls_canaan';
+const CANAAN_GRADE = '가나안';
+const CANAAN_TEAM_CODE = 'canaan';
+const CANAAN_CLASS_NAME = '가나안';
+const CANAAN_CHIP_LABEL = '🕊️ 가나안';
+
+function createCanaanClass() {
+  return { id: CANAAN_CLASS_ID, grade: CANAAN_GRADE, code: CANAAN_TEAM_CODE, name: CANAAN_CLASS_NAME, teacher: '', teacherPhone: '', canaan: true };
+}
+function isCanaanClassId(id) { return String(id == null ? '' : id) === CANAAN_CLASS_ID; }
+function isCanaanClass(cls) { return !!cls && (isCanaanClassId(cls.id) || cls.canaan === true); }
+function isCanaanStudent(stu) {
+  if (!stu) return false;
+  if (stu.canaan === true) return true;
+  return String(stu.grade == null ? '' : stu.grade).trim() === CANAAN_GRADE ||
+    String(stu.team == null ? '' : stu.team).trim() === CANAAN_TEAM_CODE;
+}
+/* 일반 학생 — 전체 목록·통계·보고서는 언제나 이 목록(가나안 제외)을 쓴다 */
+function normalStudents() { return (appState.students || []).filter(function (s) { return !isCanaanStudent(s); }); }
+function canaanStudents() { return (appState.students || []).filter(isCanaanStudent); }
+/* 반 칸(team id) 기준으로 그 방에 보여 줄 학생 — 가나안 방을 골랐을 때만 가나안 학생이 나온다 */
+function studentsInRoom(teamId) {
+  return isCanaanClassId(teamId) ? canaanStudents() : normalStudents();
+}
+/* 가나안 학생을 가나안 방으로 옮긴다 — 원래 반은 canaanFrom 에 기억해 두어 복귀할 때 참고한다 */
+function moveStudentToCanaan(stu) {
+  if (!stu || isCanaanStudent(stu)) return false;
+  stu.canaanFrom = { grade: stu.grade, team: stu.team };
+  stu.grade = CANAAN_GRADE;
+  stu.team = CANAAN_TEAM_CODE;
+  return true;
+}
+/* 가나안 방에서 일반 반(또는 고른 반)으로 복귀 */
+function moveStudentOutOfCanaan(stu, target) {
+  if (!stu) return false;
+  const to = target || (stu.canaanFrom && stu.canaanFrom.grade ? stu.canaanFrom : null);
+  if (!to) return false;
+  stu.grade = to.grade;
+  stu.team = to.team;
+  delete stu.canaanFrom;
+  delete stu.canaan;
+  return true;
+}
 
 /* 출석 상태 — 흥국 님이 [지각]을 빼기로 하셨다(2026-12-17).
    예전 기록에 남은 '지각'은 '출석'으로 안전하게 읽는다. */
@@ -7228,11 +7295,15 @@ function saveStateVerified() {
 
 /* ------------------------------ 반 정보 ------------------------------ */
 function getClassInfo(grade, teamCode) {
+  if (String(grade == null ? '' : grade).trim() === CANAAN_GRADE || String(teamCode == null ? '' : teamCode).trim() === CANAAN_TEAM_CODE) return createCanaanClass();
   const found = appState.classes.find(function (c) { return c.grade === grade && c.code === teamCode; });
   if (found) return found;
   return { id: '', grade: grade, code: teamCode, name: teamCode || '미지정', teacher: '', teacherPhone: '' };
 }
-function getClassById(id) { return appState.classes.find(function (c) { return c.id === id; }) || null; }
+function getClassById(id) {
+  if (isCanaanClassId(id)) return createCanaanClass();
+  return appState.classes.find(function (c) { return c.id === id; }) || null;
+}
 /* 학년과 반 이름이 같거나 새가족반이면 학년을 한 번만 표시 */
 function classDisplayLabel(grade, clsName) {
   const g = String(grade || '').trim();
@@ -7256,10 +7327,10 @@ function classDisplayName(cls) {
   if (!cls) return '';
   return classDisplayLabel(cls.grade, classShortLabel(cls));
 }
-function classIdOf(stu) { const c = getClassInfo(stu.grade, stu.team); return c.id || ''; }
+function classIdOf(stu) { if (isCanaanStudent(stu)) return CANAAN_CLASS_ID; const c = getClassInfo(stu.grade, stu.team); return c.id || ''; }
 function studentsInClass(classId) { return appState.students.filter(function (s) { return classIdOf(s) === classId; }); }
-function unassignedStudents() { return appState.students.filter(function (s) { return !classIdOf(s); }); }
-function gradeTotal(grade) { return appState.students.filter(function (s) { return s.grade === grade; }).length; }
+function unassignedStudents() { return appState.students.filter(function (s) { return !isCanaanStudent(s) && !classIdOf(s); }); }
+function gradeTotal(grade) { return appState.students.filter(function (s) { return !isCanaanStudent(s) && s.grade === grade; }).length; }
 
 /* ------------------------------ 반 배정 보정 ------------------------------ */
 /* 학년·반이 어떤 반과도 연결되지 않은 학생을 가장 가까운 반으로 넣는다.
@@ -7309,13 +7380,13 @@ function runAutoAssignStudents(notify) {
   refreshAfterClassChange();
   if (notify) {
     if (changed.length) showToast('반이 비어 있던 학생 ' + changed.length + '명을 각 반으로 배정했습니다.');
-    else showToast('모든 학생(' + appState.students.length + '명)이 이미 반에 배정되어 있습니다.');
+    else showToast('모든 학생(' + normalStudents().length + '명)이 이미 반에 배정되어 있습니다.');
   }
   return changed.length;
 }
 
 /* ------------------------------ 배지 색 ------------------------------ */
-function gradeBadge(g) { return g === '3학년' ? 'b-g3' : g === '2학년' ? 'b-g2' : g === '새가족반' ? 'b-nf' : 'b-fr'; }
+function gradeBadge(g) { return g === '3학년' ? 'b-g3' : g === '2학년' ? 'b-g2' : g === '새가족반' ? 'b-nf' : g === CANAAN_GRADE ? 'b-canaan' : 'b-fr'; }
 function levelBadge(l) {
   switch (l) {
     case 'A': return 'b-a';
@@ -7380,12 +7451,12 @@ function showToast(message, type) {
 
 function updateGlobalBadges() {
   const total = document.getElementById('badge-total-students');
-  if (total) total.textContent = appState.students.length;
+  if (total) total.textContent = normalStudents().length;   /* 🕊️ 가나안 학생은 개인신상 탭 숫자에서 빠진다 */
 
   const teacherBadge = document.getElementById('badge-total-teachers');
   if (teacherBadge) teacherBadge.textContent = (appState.teachers || []).length;
 
-  const officerCount = (appState.students || []).filter(isStudentOfficer).length;
+  const officerCount = normalStudents().filter(isStudentOfficer).length;
   const offBadge = document.getElementById('badge-total-officers');
   if (offBadge) {
     offBadge.textContent = officerCount;
@@ -7529,7 +7600,7 @@ function syncMastheadHeight() {
 }
 
 /* ------------------------------ 필터 ------------------------------ */
-function populateTeamFilterSelect(prefix) {
+function populateTeamFilterSelect(prefix, opts) {
   const sel = document.getElementById(prefix + '-filter-team');
   if (!sel) return;
   const gradeSel = document.getElementById(prefix + '-filter-grade');
@@ -7546,10 +7617,17 @@ function populateTeamFilterSelect(prefix) {
     });
     if (grade === 'ALL') html += '</optgroup>';
   });
+  /* 🕊️ 가나안 — 관리자모드에서 가나안 방을 고른 동안에만 목록에 들어간다.
+     평소 반 선택 목록은 지금처럼 9개 반 그대로다. */
+  const wantCanaan = adminModeOn() && grade === 'ALL' &&
+    ((opts && opts.canaan) || prev === CANAAN_CLASS_ID);
+  if (wantCanaan) {
+    html += '<option value="' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + ' (' + canaanStudents().length + '명)</option>';
+  }
   sel.innerHTML = html;
-  const stillValid = prev && prev !== 'ALL' && appState.classes.some(function (c) {
+  const stillValid = prev && prev !== 'ALL' && (appState.classes.some(function (c) {
     return c.id === prev && (grade === 'ALL' || c.grade === grade);
-  });
+  }) || (wantCanaan && prev === CANAAN_CLASS_ID));
   sel.value = stillValid ? prev : 'ALL';
 }
 
@@ -7572,6 +7650,31 @@ function updateAttendanceClassBanner() {
 
   if (team && team !== 'ALL') {
     const cls = getClassById(team);
+    if (cls && isCanaanClass(cls)) {
+      /* 🕊️ 가나안 방 상단 — 이 방을 직접 골랐을 때만 별도 요약을 보여 준다 */
+      const dayEl = document.getElementById('attendance-date');
+      const dayStr = (dayEl && dayEl.value) || getCurrentOrRecentSundayString();
+      const dayRec = (appState.attendance && appState.attendance[dayStr]) || {};
+      const list = canaanStudents();
+      let cPresent = 0, cWorship = 0, cAbsent = 0, cUnchecked = 0;
+      list.forEach(function (s) {
+        const st = normStatus((dayRec[s.id] || {}).status || '');
+        if (st === '출석') cPresent++;
+        else if (st === '본당예배') cWorship++;
+        else if (st === '결석') cAbsent++;
+        else cUnchecked++;
+      });
+      const cAttended = cPresent + cWorship;
+      nameEl.textContent = CANAAN_CHIP_LABEL;
+      teacherEl.className = 'badge b-teacher';
+      teacherEl.textContent = '목사님 · 부장님 전담 (관리자모드)';
+      subEl.textContent = '가나안 ' + list.length + '명 · 출석 ' + cAttended + '명' +
+        (cWorship ? ' (본당 ' + cWorship + ')' : '') + ' · 결석 ' + cAbsent + '명' +
+        (cUnchecked ? ' · 미체크 ' + cUnchecked + '명' : '') +
+        ' · 이 방 학생은 전체 출석률·보고서·통계에서 빠집니다.';
+      updateClassLeaderBars();
+      return;
+    }
     if (cls) {
       const n = studentsInClass(cls.id).length;
       nameEl.textContent = classDisplayLabel(cls.grade, classShortLabel(cls));
@@ -7591,13 +7694,13 @@ function updateAttendanceClassBanner() {
   nameEl.textContent = grade === 'ALL' ? '전체 학년 · 전체 반' : grade + ' · 전체 반';
   teacherEl.className = 'badge b-count';
   teacherEl.textContent = '반을 고르면 담당 선생님이 보입니다';
-  subEl.textContent = '학생 ' + (grade === 'ALL' ? appState.students.length : gradeTotal(grade)) + '명 · 학년과 반을 고르면 그 반 이름과 담당 선생님이 여기에 나타납니다.';
+  subEl.textContent = '학생 ' + (grade === 'ALL' ? normalStudents().length : gradeTotal(grade)) + '명 · 학년과 반을 고르면 그 반 이름과 담당 선생님이 여기에 나타납니다.';
   updateClassLeaderBars();
 }
 
 /* ------------------------------ 반별 원터치 칩 ------------------------------ */
-function classChipBtnHtml(scope, classId, label, count, on, isNf) {
-  return '<button type="button" class="classchip' + (on ? ' on' : '') + (isNf ? ' nf' : '') +
+function classChipBtnHtml(scope, classId, label, count, on, isNf, tone) {
+  return '<button type="button" class="classchip' + (on ? ' on' : '') + (isNf ? ' nf' : '') + (tone ? ' ' + tone : '') +
     '" data-class-id="' + escapeHtml(classId) + '" data-scope="' + scope + '" onclick="setClassChip(\'' + scope + '\',\'' +
     String(classId).replace(/'/g, "\\'") + '\')">' + escapeHtml(label) +
     '<span class="cnt">' + count + '</span></button>';
@@ -7607,7 +7710,7 @@ function classChipBtnHtml(scope, classId, label, count, on, isNf) {
 function classChipBarHtml(scope, activeId, opts) {
   const o = opts || {};
   const active = activeId && activeId !== 'ALL' ? activeId : 'ALL';
-  const total = appState.students.length;
+  const total = normalStudents().length;   /* 전체 = 일반 학생(가나안 제외) */
   const orphans = unassignedStudents().length;
   let html = '<div class="classchips-head"><b>' + escapeHtml(o.title || '반별 원터치 보기') + '</b>';
   if (orphans > 0) html += '<span class="sub warn">반 미배정 ' + orphans + '명 · [반·교사 설정]에서 자동 배정</span>';
@@ -7618,6 +7721,11 @@ function classChipBarHtml(scope, activeId, opts) {
     html += classChipBtnHtml(scope, c.id, classDisplayName(c), studentsInClass(c.id).length,
       active === c.id, c.grade === NEW_FAMILY_GRADE);
   });
+  /* 🕊️ 가나안 — 관리자모드일 때만 맨 뒤에 보인다(교사모드에서는 감춘다) */
+  if (adminModeOn()) {
+    html += classChipBtnHtml(scope, CANAAN_CLASS_ID, CANAAN_CHIP_LABEL, canaanStudents().length,
+      active === CANAAN_CLASS_ID, false, 'canaan');
+  }
   html += '</div>';
   if (o.actsHtml) html += '<div class="classchips-acts">' + o.actsHtml + '</div>';
   return html;
@@ -7645,12 +7753,15 @@ function fillChipBar(boxId, scope, activeId, opts) {
 
 /* scope 의 칩을 누를 때 : 그 반만 보기 / 같은 칩을 다시 누르면 전체로 */
 function setClassChip(scope, classId) {
+  const wantId = classId && classId !== 'ALL' ? String(classId) : 'ALL';
+  /* 🕊️ 가나안 방은 관리자모드에서만 열린다 */
+  if (isCanaanClassId(wantId) && !adminModeOn()) return;
   if (scope === 'vis') {
-    visClassChip = (classId && classId !== 'ALL' && visClassChip === classId) ? 'ALL' : (classId || 'ALL');
+    visClassChip = (wantId !== 'ALL' && visClassChip === wantId) ? 'ALL' : wantId;
     const gradeSel = document.getElementById('vis-filter-grade');
     if (gradeSel) {
       const cls = visClassChip !== 'ALL' ? getClassById(visClassChip) : null;
-      gradeSel.value = cls ? cls.grade : 'ALL';
+      gradeSel.value = (cls && !isCanaanClass(cls)) ? cls.grade : 'ALL';
     }
     renderVisitationView();
     return;
@@ -7658,12 +7769,15 @@ function setClassChip(scope, classId) {
   const prefix = scope; /* att | stu */
   const teamSel = document.getElementById(prefix + '-filter-team');
   const gradeSel = document.getElementById(prefix + '-filter-grade');
-  const cls = classId && classId !== 'ALL' ? getClassById(classId) : null;
+  const cls = wantId !== 'ALL' ? getClassById(wantId) : null;
+  const canaanCls = isCanaanClass(cls);
   const already = !!cls && teamSel && teamSel.value === cls.id;
-  if (gradeSel) gradeSel.value = (cls && !already) ? cls.grade : 'ALL';
-  populateTeamFilterSelect(prefix);
-  if (teamSel) teamSel.value = (cls && !already) ? cls.id : 'ALL';
-  if (scope === 'att') { updateAttendanceClassBanner(); renderAttendanceView(); }
+  const nextVal = (cls && !already) ? cls.id : 'ALL';
+  if (gradeSel) gradeSel.value = (cls && !already && !canaanCls) ? cls.grade : 'ALL';
+  if (teamSel) teamSel.value = 'ALL';   /* 가나안 선택을 새로 고를 때만 목록에 가나안이 들어간다 */
+  populateTeamFilterSelect(prefix, { canaan: nextVal === CANAAN_CLASS_ID });
+  if (teamSel) teamSel.value = nextVal;
+  if (prefix === 'att') { updateAttendanceClassBanner(); renderAttendanceView(); }
   else renderStudentsView();
 }
 
@@ -7719,7 +7833,7 @@ function teacherAbsenceStreak(teacherId, dateStr) {
 /* 3주 이상 연속 결석한 학생 목록(주 많은 순) */
 function absenceStudents(list, dateStr) {
   const end = sundayRefOf(dateStr || currentAttendanceSunday());
-  const pool = Array.isArray(list) ? list : appState.students;
+  const pool = Array.isArray(list) ? list : normalStudents();
   return pool.map(function (stu) {
     return { student: stu, weeks: studentAbsenceStreak(stu.id, end) };
   }).filter(function (it) { return it.weeks >= ABSENCE_ALERT_WEEKS; })
@@ -7743,11 +7857,15 @@ function absenceBadgeHtml(weeks, extraCls) {
   return '<span class="streak-badge' + (extraCls ? ' ' + extraCls : '') + '" title="' + n + '주 연속 결석">⚠️ ' + n + '주 연속 결석</span>';
 }
 
-function personPhoneHtml(phone, label) {
+function personPhoneHtml(phone, label, smsBody) {
   const p = String(phone || '').trim();
   if (!p) return '<span class="meta">연락처 없음</span>';
-  const href = 'tel:' + p.replace(/[^0-9+]/g, '');
-  return '<a class="tel" href="' + escapeHtml(href) + '">' + (label ? escapeHtml(label) + ' ' : '') + escapeHtml(p) + '</a>';
+  const digits = p.replace(/[^0-9+]/g, '');
+  const href = 'tel:' + digits;
+  const smsHref = buildSmsHref(digits, smsBody || '');
+  return '<a class="tel" href="' + escapeHtml(href) + '">' + (label ? escapeHtml(label) + ' ' : '') + escapeHtml(p) + '</a>' +
+    (smsHref ? ' <a class="cbtn cbtn-sms cbtn-mini" href="' + smsHref +
+      '" onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' : '');
 }
 
 /* 3주 이상 연속 결석 알림 카드(주일 출석 · 심방 · 교사 관리 공통) */
@@ -7776,7 +7894,7 @@ function absenceAlertHtml(items, opts) {
         '<span class="badge b-teacher">' + escapeHtml(teacherRolesLabel(t) || '교사') + '</span>' +
         '<span class="meta">' + escapeHtml(teacherClassLabel(t)) + '</span>' +
         '<span class="streak-badge">⚠️ ' + it.weeks + '주 연속 결석</span>' +
-        personPhoneHtml(t.phone) +
+        personPhoneHtml(t.phone, '', visTeacherSmsBody(t)) +
         '<span class="act"><button type="button" class="btn btn-sm btn-soft" onclick="openTeacherEditModal(\'' + t.id + '\')">정보 수정</button></span>' +
       '</div>';
     }
@@ -7787,7 +7905,7 @@ function absenceAlertHtml(items, opts) {
       '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(stu.grade) + '</span>' +
       '<span class="meta">' + escapeHtml(classDisplayLabel(stu.grade, classShortLabel(cls))) + '</span>' +
       '<span class="streak-badge">⚠️ ' + it.weeks + '주 연속 결석</span>' +
-      personPhoneHtml(stu.phone || stu.parentPhone, stu.phone ? '' : '보호자') +
+      personPhoneHtml(stu.phone || stu.parentPhone, stu.phone ? '' : '보호자', visStudentSmsBody(stu, stu.phone ? '결석' : '보호자')) +
       '<span class="act">' +
         '<button type="button" class="btn btn-sm btn-soft-red" onclick="startAbsenceVisitation(\'' + stu.id + '\')">+ 심방 기록</button>' +
       '</span>' +
@@ -7952,7 +8070,7 @@ function getFilteredAttendanceStudents() {
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
   const dayRecords = appState.attendance[dateStr] || {};
   const f = readAttendanceFilters();
-  return appState.students.filter(function (stu) {
+  return studentsInRoom(f.team).filter(function (stu) {
     if (!matchesFilters(stu, f)) return false;
     if (attAbsenceOnly && studentAbsenceStreak(stu.id, dateStr) < ABSENCE_ALERT_WEEKS) return false;
     const rec = dayRecords[stu.id];
@@ -8073,6 +8191,7 @@ function openStudentMoveModal(studentId) {
   const done = nf && weeks >= NEW_FAMILY_WEEKS;
   const fromClass = getClassInfo(stu.grade, stu.team);
   const fromLabel = classDisplayLabel(stu.grade, classShortLabel(fromClass));
+  const inCanaan = isCanaanStudent(stu);
   const targets = appState.classes.filter(function (c) { return classIdOf(stu) !== c.id; });
 
   let html = '<option value="">이동할 반 선택</option>';
@@ -8086,14 +8205,20 @@ function openStudentMoveModal(studentId) {
     });
     html += '</optgroup>';
   });
+  /* 일반 반 학생은 관리자모드에서 🕊️ 가나안으로도 옮길 수 있다(가나안 학생은 위 일반 반 목록으로 복귀) */
+  if (!inCanaan) {
+    html += '<option value="' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + ' (관리자 전용 방)</option>';
+  }
 
   const titleEl = document.getElementById('nf-move-title');
-  if (titleEl) titleEl.textContent = nf ? (done ? '4주 등반 · 반 이동' : '새가족반 반 이동') : '반 이동';
+  if (titleEl) titleEl.textContent = inCanaan ? '🕊️ 가나안 → 반 이동' : (nf ? (done ? '4주 등반 · 반 이동' : '새가족반 반 이동') : '반 이동');
   const descEl = document.getElementById('nf-move-desc');
   if (descEl) {
-    descEl.textContent = nf
-      ? '새가족반 학생을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다.'
-      : '학생의 소속 반을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다.';
+    descEl.textContent = inCanaan
+      ? '가나안 학생을 일반 반으로 돌려 보냅니다. 지난 출석·심방 기록은 그대로 남습니다.'
+      : (nf
+        ? '새가족반 학생을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다.'
+        : '학생의 소속 반을 다른 반으로 옮깁니다. 지난 출석·심방 기록은 그대로 남습니다. 일반 반 학생을 🕊️ 가나안으로 옮길 수도 있습니다.');
   }
   const memoLabel = document.getElementById('nf-move-memo-label');
   if (memoLabel) memoLabel.textContent = nf ? '등반 기록을 학생 메모에 남기기' : '반 이동 기록을 학생 메모에 남기기';
@@ -8109,14 +8234,16 @@ function openStudentMoveModal(studentId) {
   document.getElementById('nf-move-memo').checked = true;
   const warn = document.getElementById('nf-move-warning');
   if (warn) {
-    warn.textContent = nf
-      ? (done
-        ? '4주를 모두 채웠습니다. 옮길 반을 골라 주세요.'
-        : '아직 ' + NEW_FAMILY_WEEKS + '주가 차지 않았습니다(' + weeks + '/' + NEW_FAMILY_WEEKS + '주). 지금도 반 이동은 가능합니다.')
-      : '지금 ' + fromLabel + ' 학생입니다. 옮길 반을 고르면 바로 이동합니다.';
+    warn.textContent = inCanaan
+      ? '지금 🕊️ 가나안 학생입니다. 일반 반을 고르면 바로 복귀합니다.'
+      : (nf
+        ? (done
+          ? '4주를 모두 채웠습니다. 옮길 반을 골라 주세요.'
+          : '아직 ' + NEW_FAMILY_WEEKS + '주가 차지 않았습니다(' + weeks + '/' + NEW_FAMILY_WEEKS + '주). 지금도 반 이동은 가능합니다.')
+        : '지금 ' + fromLabel + ' 학생입니다. 옮길 반을 고르면 바로 이동합니다.');
   }
   const submit = document.getElementById('nf-move-submit');
-  if (submit) submit.textContent = (done ? '4주 등반 · 반 이동' : '반 이동 저장');
+  if (submit) submit.textContent = inCanaan ? '일반 반으로 복귀' : (done ? '4주 등반 · 반 이동' : '반 이동 저장');
 
   closeStudentDetailModal();
   openModal('nf-move-modal');
@@ -8143,11 +8270,17 @@ function handleNewFamilyMoveSubmit(e) {
   const done = nf && weeks >= NEW_FAMILY_WEEKS;
   const fromClass = getClassInfo(stu.grade, stu.team);
   const fromLabel = classDisplayLabel(stu.grade, classShortLabel(fromClass));
-  const toLabel = classDisplayLabel(target.grade, classShortLabel(target));
+  const toLabel = isCanaanClass(target) ? CANAAN_CHIP_LABEL : classDisplayLabel(target.grade, classShortLabel(target));
   const movedDate = (dateEl && dateEl.value) || getTodayString();
 
-  stu.grade = target.grade;
-  stu.team = target.code;
+  if (isCanaanClass(target)) {
+    moveStudentToCanaan(stu);
+  } else if (isCanaanStudent(stu)) {
+    moveStudentOutOfCanaan(stu, { grade: target.grade, team: target.code });
+  } else {
+    stu.grade = target.grade;
+    stu.team = target.code;
+  }
   if (nf) {
     stu.newFamilyWeeks = weeks;
     stu.newFamilyMovedAt = movedDate;
@@ -8355,7 +8488,8 @@ function renderAttendanceView() {
 
   const dayRecords = appState.attendance[dateStr] || {};
   const f = readAttendanceFilters();
-  const basePool = appState.students.filter(function (stu) { return matchesFilters(stu, f); });
+  /* 전체 목록은 가나안 학생을 빼고, 🕊️ 가나안 칩을 골랐을 때만 그 방 학생만 보인다 */
+  const basePool = studentsInRoom(f.team).filter(function (stu) { return matchesFilters(stu, f); });
 
   /* 3주 이상 연속 결석 — 알림 카드 + 원터치 필터 칩 */
   const absenceFlagged = absenceStudents(basePool, dateStr);
@@ -8524,10 +8658,13 @@ function renderAttendanceClassSummary(dateStr) {
 /* 반별 현황 카드를 누를 때 그 반을 고른다 */
 function selectAttendanceClass(classId) {
   const cls = classId && classId !== 'ALL' ? getClassById(classId) : null;
+  if (isCanaanClass(cls) && !adminModeOn()) return;
   const teamSel = document.getElementById('att-filter-team');
   const gradeSel = document.getElementById('att-filter-grade');
-  if (gradeSel) gradeSel.value = cls ? cls.grade : 'ALL';
-  populateTeamFilterSelect('att');
+  const canaanCls = isCanaanClass(cls);
+  if (gradeSel) gradeSel.value = (cls && !canaanCls) ? cls.grade : 'ALL';
+  if (teamSel) teamSel.value = 'ALL';
+  populateTeamFilterSelect('att', { canaan: canaanCls });
   if (teamSel) teamSel.value = cls ? cls.id : 'ALL';
   updateAttendanceClassBanner();
   renderAttendanceView();
@@ -9042,7 +9179,7 @@ function renderStudentsView() {
     keyword: k ? String(k.value || '').trim().toLowerCase() : ''
   };
 
-  const filteredBase = appState.students.filter(function (stu) {
+  const filteredBase = studentsInRoom(f.team).filter(function (stu) {
     if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
     if (!matchesFilters(stu, f)) return false;
     if (f.keyword) {
@@ -9137,8 +9274,8 @@ function renderStudentsView() {
   }).join('');
 }
 
-/* 개인신상 카드 · 목록 — 번호 옆에 바로 전화·카톡 */
-function studentContactLineHtml(label, rawPhone, studentId, target) {
+/* 개인신상 카드 · 목록 — 번호 옆에 바로 전화·문자 */
+function studentContactLineHtml(label, rawPhone, studentId, target, stu) {
   const info = splitPhoneText(rawPhone);
   const labelHtml = '<span>' + escapeHtml(label) + '</span>';
   if (!info.digits) {
@@ -9147,9 +9284,12 @@ function studentContactLineHtml(label, rawPhone, studentId, target) {
         '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="event.stopPropagation();jumpToStudentPhoneFromList(\'' + studentId + '\',\'' + target + '\')">✏️ 입력</button>' +
       '</span></div>';
   }
+  const body = stu
+    ? visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부')
+    : fillSmsTemplate(target === 'parent' ? '보호자' : '안부', { 학생: '', 부서: deptNameText(), 반: '', 선생님: '담당 선생님' });
   return '<div class="r stu-contact-r">' + labelHtml +
     '<span class="stu-contact-val"><b>' + escapeHtml(info.display) + '</b>' +
-      contactButtonsHtml(info.digits, true) +
+      contactButtonsHtml(info.digits, 'mini-all', body) +
     '</span></div>';
 }
 
@@ -9161,7 +9301,7 @@ function studentTableContactHtml(stu) {
         '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="event.stopPropagation();jumpToStudentPhoneFromList(\'' + stu.id + '\',\'' + target + '\')">✏️ 입력</button></div>';
     }
     return '<div class="contact-line"><b>' + escapeHtml(info.display) + '</b>' +
-      contactButtonsHtml(info.digits, true) + '</div>';
+      contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부')) + '</div>';
   }
   return line('본인', stu.phone, 'student') + line('보호자', stu.parentPhone, 'parent');
 }
@@ -9196,8 +9336,8 @@ function studentCardHtml(stu) {
       ? '<div class="stu-flags">' + absenceBadgeHtml(absenceWeeks) + newFamilyBadgeHtml(stu) + birthdayBadgeHtml(stu.birth) + evangelismBadgeHtml(stu.id) + '</div>'
       : '') +
     '<div class="stu-meta">' +
-      studentContactLineHtml('본인', stu.phone, stu.id, 'student') +
-      studentContactLineHtml('보호자', stu.parentPhone, stu.id, 'parent') +
+      studentContactLineHtml('본인', stu.phone, stu.id, 'student', stu) +
+      studentContactLineHtml('보호자', stu.parentPhone, stu.id, 'parent', stu) +
       (stu.memo ? '<p>' + escapeHtml(stu.memo) + '</p>' : '') +
     '</div>' +
     '<div class="stu-foot">' +
@@ -9269,8 +9409,9 @@ function studentOptionHtml(s) {
 }
 
 function visitationScopeStudents() {
-  if (!visClassChip || visClassChip === 'ALL') return appState.students.slice();
-  return appState.students.filter(function (s) { return classIdOf(s) === visClassChip; });
+  if (!visClassChip || visClassChip === 'ALL') return normalStudents();
+  if (visClassChip === CANAAN_CLASS_ID) return adminModeOn() ? canaanStudents() : [];
+  return normalStudents().filter(function (s) { return classIdOf(s) === visClassChip; });
 }
 
 /* 이번 달(YYYY-MM)에 심방한 기록인지 */
@@ -9439,12 +9580,30 @@ function fillSmsTemplate(kind, vars) {
   return text.replace(/\s{2,}/g, ' ').trim();
 }
 
-/* 📱 sms: 링크는 한 곳에서 만든다 — 번호 + 보낼 문구(?body=, iOS·안드로이드 공통) */
-function buildSmsHref(digits, body) {
+/* 📱 sms: 링크는 한 곳에서 만든다 — 번호 + 보낼 문구(body).
+   · 안드로이드·PC : sms:<번호>?body=<퍼센트 인코딩>
+   · 아이폰(iOS)   : sms:<번호>&body=<퍼센트 인코딩>  (iOS 문자 앱은 & 로 문구를 붙인다)
+   두 쪽 모두에서 받는 사람 번호와 문구가 자동으로 채워진 채 문자 앱이 열린다. */
+function isAppleIOS() {
+  try {
+    const ua = String((navigator && navigator.userAgent) || '');
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    /* 아이폰 '데스크톱 사이트' 모드: Mac UA + 터치 */
+    return /Macintosh/.test(ua) && typeof document !== 'undefined' && ('ontouchend' in document);
+  } catch (e) { return false; }
+}
+function smsBodySep() { return isAppleIOS() ? '&body=' : '?body='; }
+/* 엔티티 처리 없는 원래 주소 — setAttribute 로 넣을 때 쓴다 */
+function smsHrefRaw(digits, body) {
   const d = String(digits == null ? '' : digits).replace(/[^0-9+]/g, '');
   if (!d) return '';
   const text = String(body == null ? '' : body).trim();
-  return 'sms:' + escapeHtml(d) + (text ? '?body=' + escapeHtml(encodeURIComponent(text)) : '');
+  return 'sms:' + d + (text ? smsBodySep() + encodeURIComponent(text) : '');
+}
+/* HTML 속성(href="...")에 바로 넣을 수 있게 엔티티 처리한 sms: 링크 */
+function buildSmsHref(digits, body) {
+  const raw = smsHrefRaw(digits, body);
+  return raw ? escapeHtml(raw) : '';
 }
 
 /* 반 담당 선생님 — 반 설정의 담당 선생님과 [교사 관리]의 담당 반 배정을 합친다.
@@ -9603,7 +9762,8 @@ function renderVisitationView() {
   const priority = [];
   const priorityIds = {};
 
-  appState.students.forEach(function (s) {
+  const priorityPool = visitationScopeStudents();
+  priorityPool.forEach(function (s) {
     if (visClassChip !== 'ALL' && classIdOf(s) !== visClassChip) return;
     const rec = dayRecords[s.id];
     if (rec && rec.status === '결석') {
@@ -9615,6 +9775,7 @@ function renderVisitationView() {
     if (!v.followup) return;
     const s = appState.students.find(function (st) { return st.id === v.studentId; });
     if (!s) return;
+    if (visClassChip === 'ALL' && isCanaanStudent(s)) return;
     if (visClassChip !== 'ALL' && classIdOf(s) !== visClassChip) return;
     if (priorityIds[s.id]) { priorityIds[s.id].reason += ' · 후속조치'; return; }
     priorityIds[s.id] = { student: s, reason: '후속조치 필요' };
@@ -9651,7 +9812,10 @@ function renderVisitationView() {
     if (!stu) return false;
     if (visClassChip !== 'ALL') {
       if (classIdOf(stu) !== visClassChip) return false;
-    } else if (fGrade !== 'ALL' && stu.grade !== fGrade) return false;
+    } else {
+      if (isCanaanStudent(stu)) return false;   /* 가나안 학생의 심방 기록은 가나안 방에서만 본다 */
+      if (fGrade !== 'ALL' && stu.grade !== fGrade) return false;
+    }
     if (fFollowup === 'FOLLOWUP_ONLY' && !v.followup) return false;
     if (keyword) {
       const cls = getClassInfo(stu.grade, stu.team);
@@ -10446,7 +10610,7 @@ function rsvpCounts(eventId) {
 /* 행사 대상(전체·학년·새가족반)에 해당하는 학생 */
 function rsvpTargetStudents(ev) {
   const target = String((ev && ev.target) || '전체').trim();
-  const all = (appState.students || []).slice();
+  const all = normalStudents().slice();   /* 🕊️ 가나안 학생은 일반 행사 명단에서 뺀다 */
   if (!target || target === '전체') return all;
   if (target === NEW_FAMILY_GRADE) {
     return all.filter(function (s) {
@@ -11897,14 +12061,17 @@ function closeClassManageModal() {
 
 function updateClassStudentSummary() {
   const totalEl = document.getElementById('class-total-summary');
+  const normalCount = normalStudents().length;
+  const canaanCount = canaanStudents().length;
   if (totalEl) {
-    totalEl.textContent = '반 ' + appState.classes.length + '개 · 학생 ' + appState.students.length + '명';
+    totalEl.textContent = '반 ' + appState.classes.length + '개 · 학생 ' + normalCount + '명' +
+      (canaanCount ? ' · 🕊️ 가나안 ' + canaanCount + '명(관리자 전용)' : ' · 🕊️ 가나안 기본 방 있음');
   }
   const sum = document.getElementById('class-assign-summary');
   if (sum) {
     const n = unassignedStudents().length;
     if (n) { sum.textContent = '반 미배정 ' + n + '명'; sum.style.color = 'var(--red)'; }
-    else { sum.textContent = appState.students.length + '명 모두 반에 배정됨'; sum.style.color = 'var(--brass)'; }
+    else { sum.textContent = normalCount + '명 모두 반에 배정됨'; sum.style.color = 'var(--brass)'; }
   }
 }
 
@@ -12075,6 +12242,10 @@ function saveAllClassChanges() {
 function removeClass(classId) {
   const cls = getClassById(classId);
   if (!cls) return;
+  if (isCanaanClass(cls)) {
+    showToast('🕊️ 가나안은 관리자 전용 기본 방이라 지울 수 없습니다.', 'warning');
+    return;
+  }
   if (classId === NEW_FAMILY_CLASS_ID) {
     showToast('새가족반은 기본 반이라 지울 수 없습니다.', 'warning');
     return;
@@ -12160,6 +12331,8 @@ function globalSearchMatches(rawQuery) {
   if (!q) return out;
 
   (appState.students || []).forEach(function (s) {
+    /* 교사모드에서는 가나안 학생이 검색에 잡히지 않는다(관리자모드에서만 찾힘) */
+    if (isCanaanStudent(s) && !adminModeOn()) return;
     const cls = getClassInfo(s.grade, s.team);
     const hay = [s.name, s.grade, s.team, classShortLabel(cls), studentClassLabel(s),
       s.officerRole, s.memo, s.school, s.address, levelLabel(s.level), s.phone, s.parentPhone].join(' ');
@@ -12179,6 +12352,7 @@ function globalSearchMatches(rawQuery) {
 
   (appState.visitations || []).forEach(function (v) {
     const stu = appState.students.find(function (s) { return s.id === v.studentId; });
+    if (stu && isCanaanStudent(stu) && !adminModeOn()) return;
     const hay = [v.date, v.type, v.teacher, v.content, stu ? stu.name : ''].join(' ');
     if (searchHit(hay, q, qDigits)) out.visitations.push({ v: v, student: stu || null });
   });
@@ -12216,10 +12390,11 @@ function globalSearchMatches(rawQuery) {
 function searchContactButtonsHtml(stu) {
   const info = splitPhoneText(stu ? stu.phone : '');
   if (!info.digits) return '';
+  const smsHref = buildSmsHref(info.digits, stu ? visStudentSmsBody(stu, '안부') : '');
   return '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(info.digits) +
       '" onclick="event.stopPropagation()" title="전화걸기">📞</a>' +
-    '<a class="cbtn cbtn-sms cbtn-mini" href="sms:' + escapeHtml(info.digits) +
-      '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(info.digits) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)">💬</a>';
+    (smsHref ? '<a class="cbtn cbtn-sms cbtn-mini" href="' + smsHref +
+      '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(info.digits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)">💬</a>' : '');
 }
 
 function searchSectionHtml(label, rows, total, kind, moreText) {
@@ -12254,6 +12429,12 @@ function globalSearchPanelHtml(res) {
 
   const tchRows = res.teachers.slice(0, GLOBAL_SEARCH_MAX).map(function (t) {
     const phone = splitPhoneText(t.phone);
+    const tActs = phone.digits
+      ? '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(phone.digits) +
+          '" onclick="event.stopPropagation()" title="전화걸기">📞</a>' +
+        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phone.digits, visTeacherSmsBody(t)) +
+          '" onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(phone.digits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)">💬</a>'
+      : '';
     return '<div class="qres" role="button" tabindex="0" data-kind="teacher" data-id="' + t.id +
       '" onclick="pickSearchTeacher(\'' + t.id + '\')">' +
       '<div class="qres-main">' +
@@ -12263,6 +12444,7 @@ function globalSearchPanelHtml(res) {
         '<span class="qres-meta">' + escapeHtml(teacherClassLabel(t)) +
           (phone.digits ? ' · ' + escapeHtml(phone.display) : '') + '</span>' +
       '</div>' +
+      (tActs ? '<div class="qres-acts">' + tActs + '</div>' : '') +
     '</div>';
   });
 
@@ -12548,7 +12730,7 @@ function normalizeStudentOfficerFields(stu) {
 
 function isStudentOfficer(stu) { return officerRolesOf(stu).length > 0; }
 function officerRolesLabel(stu) { return officerRolesOf(stu).join(OFFICER_ROLE_SEP); }
-function officerStudents() { return appState.students.filter(isStudentOfficer); }
+function officerStudents() { return normalStudents().filter(isStudentOfficer); }
 
 /* 이름 옆에 붙는 작은 직책 배지 — 반장·부반장은 따로 한 칸으로 보여 준다 */
 function officerBadgeHtml(stu) {
@@ -12786,7 +12968,7 @@ function officerGroupsFor(list) {
 function officerRowHtml(stu, role) {
   const info = splitPhoneText(stu.phone);
   const contact = info.digits
-    ? contactButtonsHtml(info.digits, 'mini-all')
+    ? contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, '안부'))
     : '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="jumpToStudentPhoneFromList(\'' + stu.id + '\',\'student\')">✏️ 번호 입력</button>';
   const noteBits = [];
   if (stu.officerTerm) noteBits.push('임기 ' + stu.officerTerm);
@@ -12957,7 +13139,7 @@ function officerPickerList() {
   const gradeEl = document.getElementById('officer-student-grade');
   const kw = String(searchEl ? searchEl.value : '').trim().toLowerCase();
   const grade = gradeEl ? gradeEl.value : 'ALL';
-  return appState.students.filter(function (s) {
+  return normalStudents().filter(function (s) {
     if (grade && grade !== 'ALL' && s.grade !== grade) return false;
     if (!kw) return true;
     const hay = (s.name + ' ' + s.grade + ' ' + studentClassLabel(s) + ' ' + officerRolesLabel(s) +
@@ -13653,7 +13835,7 @@ function teacherRowHtml(t, idx, rec, dateStr) {
   const contactHtml = phoneDigits
     ? '<div class="tch-contact">' +
         '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(phoneDigits) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
-        '<a class="cbtn cbtn-sms cbtn-mini" href="sms:' + escapeHtml(phoneDigits) + '" onclick="copyNumberForSms(\'' + escapeHtml(phoneDigits) + '\')" title="문자 보내기 (앱 화면에서는 번호가 복사됩니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' +
+        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phoneDigits, visTeacherSmsBody(t)) + '" onclick="copyNumberForSms(\'' + escapeHtml(phoneDigits) + '\')" title="문자 보내기 (번호와 문구가 자동으로 채워집니다)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' +
       '</div>'
     : '';
   return '<div class="tch-row ' + rowCls + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
@@ -14052,11 +14234,33 @@ function exportTeachersCSV() {
 }
 
 /* --------------------------- 학생 상세 모달 --------------------------- */
+/* 🕊️ 가나안 학년 선택칸 — 관리자모드일 때만 학년 칸에 '가나안'을 넣는다 */
+function syncEditGradeCanaanOption() {
+  const gradeEl = document.getElementById('edit-stu-grade');
+  if (!gradeEl) return;
+  const existing = gradeEl.querySelector ? gradeEl.querySelector('option[value="' + CANAAN_GRADE + '"]') : null;
+  if (adminModeOn()) {
+    if (!existing && document.createElement) {
+      const opt = document.createElement('option');
+      opt.value = CANAAN_GRADE;
+      opt.textContent = CANAAN_CHIP_LABEL;
+      gradeEl.appendChild(opt);
+    }
+  } else if (existing && existing.parentNode) {
+    existing.parentNode.removeChild(existing);
+  }
+}
+
 function populateEditStudentTeamSelect(selectedCode) {
   const gradeEl = document.getElementById('edit-stu-grade');
   const teamSel = document.getElementById('edit-stu-team');
   if (!gradeEl || !teamSel) return;
   const gradeVal = gradeEl.value;
+  if (gradeVal === CANAAN_GRADE) {
+    teamSel.innerHTML = '<option value="' + CANAAN_TEAM_CODE + '">' + CANAAN_CHIP_LABEL + '</option>';
+    teamSel.value = CANAAN_TEAM_CODE;
+    return;
+  }
   const gradeClasses = appState.classes.filter(function (c) { return c.grade === gradeVal; });
   teamSel.innerHTML = gradeClasses.map(function (c) {
     const label = classShortLabel(c) + (c.teacher ? ' (담당: ' + c.teacher + ')' : '');
@@ -14594,6 +14798,7 @@ function openNewStudentModal() {
   currentEditingStudentId = null;
   document.getElementById('edit-stu-id').value = '';
   document.getElementById('edit-stu-name').value = '';
+  syncEditGradeCanaanOption();
   document.getElementById('edit-stu-grade').value = '3학년';
   populateEditStudentTeamSelect();
   document.getElementById('edit-stu-gender').value = '여';
@@ -14641,6 +14846,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
   currentEditingStudentId = studentId;
   document.getElementById('edit-stu-id').value = stu.id;
   document.getElementById('edit-stu-name').value = stu.name;
+  syncEditGradeCanaanOption();
   document.getElementById('edit-stu-grade').value = stu.grade;
   populateEditStudentTeamSelect(stu.team);
   document.getElementById('edit-stu-gender').value = stu.gender;
@@ -14887,6 +15093,8 @@ function saveStudentProfile(e) {
       });
       /* 선생님이 반을 골라 저장했으니 '반 배정 기다림'은 끝 */
       delete appState.students[idx].pendingClass;
+      /* 가나안 밖의 반으로 고쳤으면 가나안 복귀 기억은 지운다 */
+      if (!isCanaanStudent(appState.students[idx])) delete appState.students[idx].canaanFrom;
       /* 사진을 뺐으면 저장값에서도 지운다 (photo 키가 없으면 이니셜 아바타) */
       if (pendingStudentPhoto !== null && !pendingStudentPhoto) delete appState.students[idx].photo;
     }
@@ -14987,7 +15195,7 @@ function buildAttendanceShareText(dateStr) {
   const pool = (appState.students || []).filter(function (stu) {
     if (scopeClass) return classIdOf(stu) === scopeClass.id;
     if (gradeScope) return stu.grade === gradeScope;
-    return true;
+    return !isCanaanStudent(stu);   /* 전체 보기에서는 가나안 제외 */
   });
 
   let present = 0, worship = 0, absent = 0, unchecked = 0;
@@ -15925,11 +16133,13 @@ function applyClassFilter(cls) {
   const gradeSel = document.getElementById('att-filter-grade');
   if (!cls) {
     if (gradeSel) gradeSel.value = 'ALL';
+    if (teamSel) teamSel.value = 'ALL';   /* 가나안 방을 보던 중이었어도 전체 반으로 돌아온다 */
     populateTeamFilterSelect('att');
     if (teamSel) teamSel.value = 'ALL';
     return;
   }
   if (gradeSel) gradeSel.value = cls.grade;
+  if (teamSel) teamSel.value = 'ALL';
   populateTeamFilterSelect('att');
   if (teamSel) teamSel.value = cls.id;
 }
@@ -16015,7 +16225,8 @@ function sundayReportClassLine(cls, day) {
 
 function buildSundayReportText(dateStr) {
   const day = sundayRefOf(dateStr || currentAttendanceSunday());
-  const students = appState.students || [];
+  /* 🕊️ 가나안 학생은 주일 보고(재적·출석·출석률)에서 제외 — 헌금 명단은 그대로 적는다 */
+  const students = normalStudents();
   const records = (appState.attendance && appState.attendance[day]) || {};
   let present = 0, worship = 0, absent = 0, unchecked = 0;
   students.forEach(function (stu) {
@@ -16233,7 +16444,7 @@ function lastWeekTargetPool() {
         scope: classDisplayLabel(cls.grade, classShortLabel(cls)) };
     }
   }
-  return { ids: (appState.students || []).map(function (s) { return s.id; }), scope: '전체 반' };
+  return { ids: normalStudents().map(function (s) { return s.id; }), scope: '전체 반' };
 }
 
 function closeLastWeekModal() { closeModal('lastweek-modal'); }
@@ -16889,6 +17100,12 @@ function renderBulkOfferModal() {
       const label = classDisplayLabel(c.grade, classShortLabel(c));
       bulkOfferClassChipPush(chips, c, label, counts[c.id] || 0);
     });
+    /* 🕊️ 가나안 학생이 있으면 헌금 기록도 빠지지 않게 가나안 칩을 하나 더 둔다 */
+    if (canaanStudents().length) {
+      const cnOn = bulkOfferState.classId === CANAAN_CLASS_ID;
+      chips.push('<button type="button" class="bulk-offer-class-chip' + (cnOn ? ' on' : '') + '" data-class="' + CANAAN_CLASS_ID +
+        '" onclick="setBulkOfferClass(\'' + CANAAN_CLASS_ID + '\')">' + CANAAN_CHIP_LABEL + ' ' + canaanStudents().length + '</button>');
+    }
     classRow.innerHTML = chips.join('');
   }
 
@@ -17288,7 +17505,7 @@ function exportDailyAttendanceCSV() {
   const dateStr = (dateInput && dateInput.value) || getCurrentOrRecentSundayString();
   const dayRecords = appState.attendance[dateStr] || {};
   const rows = [['주일날짜', '요일', '학년', '반이름', '담당선생님', '성별', '출석 구분', '이름', '주일출결상태', '비고/사유', '본인연락처', '보호자연락처', '주일출석횟수', '본당예배횟수', '출석인정횟수', '헌금']];
-  appState.students.forEach(function (s) {
+  normalStudents().forEach(function (s) {
     const rec = dayRecords[s.id] || {};
     const cls = getClassInfo(s.grade, s.team);
     const sun = getStudentSundayAttendanceSummary(s.id);
@@ -17303,7 +17520,7 @@ function exportDailyAttendanceCSV() {
 
 function exportStudentRosterCSV() {
   const rows = [['학년', '반이름', '담당선생님', '성별', '출석 구분', '이름', '생년월일', '본인연락처', '보호자연락처', '학교/반', '주소', '특이사항/기도제목', '임원직책', '임기', '주일출석횟수', '주일결석횟수', '심방횟수', '출석인정횟수']];
-  appState.students.forEach(function (s) {
+  normalStudents().forEach(function (s) {
     const stats = getStudentSundayAttendanceSummary(s.id);
     const cls = getClassInfo(s.grade, s.team);
     const visCount = appState.visitations.filter(function (v) { return v.studentId === s.id; }).length;
@@ -17411,7 +17628,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 11:40';
+const APP_BUILD = '2026-12-18 15:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -19475,7 +19692,7 @@ function birthdayPeopleInWeek(dateStr) {
       }
     }
   };
-  (appState.students || []).forEach(function (s) {
+  normalStudents().forEach(function (s) {
     scan('student', s.id, s.name, classDisplayName(getClassInfo(s.grade, s.team)), s.birth, s.phone || s.parentPhone || '');
   });
   (appState.teachers || []).forEach(function (t) {
@@ -19547,17 +19764,42 @@ function birthdayGreetingText(p) {
   ].join('\n');
 }
 let bdGreetPerson = null;
+function birthdayGreetSmsText() {
+  const ta = document.getElementById('bd-greet-text');
+  return String(ta ? ta.value : '').trim();
+}
+/* 입력칸 글을 고치면 문자 링크(sms:<번호>?body=<지금 글>)도 바로 따라 바뀐다 */
+function syncBirthdayGreetSmsLinks() {
+  const p = bdGreetPerson;
+  if (!p) return;
+  const info = splitPhoneText(p.phone);
+  if (!info.digits) return;
+  const raw = smsHrefRaw(info.digits, birthdayGreetSmsText());
+  ['bd-greet-sms', 'bd-greet-send-btn'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el && raw) el.setAttribute('href', raw);
+  });
+}
 function renderBirthdayGreetActions(p) {
   const box = document.getElementById('bd-greet-acts');
-  if (!box) return;
+  const sendBtn = document.getElementById('bd-greet-send-btn');
+  const copyBtn = document.getElementById('bd-greet-copy-btn');
   const info = splitPhoneText(p ? p.phone : '');
   if (!info.digits) {
-    box.innerHTML = '<span class="lock-hint" style="color:var(--muted)">연락처가 등록되어 있지 않습니다. 인사를 복사해 카톡으로 보내 주세요.</span>';
+    /* 번호가 없으면 문자·전화 단추를 숨기고 복사로 대신한다 */
+    if (box) box.innerHTML = '<span class="lock-hint" style="color:var(--muted)">연락처가 등록되어 있지 않습니다. 인사를 복사해 카톡·문자에 붙여넣어 보내 주세요.</span>';
+    if (sendBtn) sendBtn.classList.add('hidden');
+    if (copyBtn) { copyBtn.className = 'btn btn-primary'; copyBtn.textContent = '📋 인사 복사'; }
     return;
   }
-  box.innerHTML = '<a class="cbtn cbtn-sms" href="sms:' + escapeHtml(info.digits) + '" onclick="copyBirthdayGreet()">💬 문자</a>' +
-    '<a class="cbtn cbtn-call" href="tel:' + escapeHtml(info.digits) + '">📞 전화</a>' +
-    '<span class="lock-hint" style="color:var(--muted)">' + escapeHtml(info.display) + '</span>';
+  if (box) {
+    box.innerHTML = '<a id="bd-greet-sms" class="cbtn cbtn-sms" href="#" onclick="copyBirthdayGreet(true)">💬 문자</a>' +
+      '<a id="bd-greet-tel" class="cbtn cbtn-call" href="tel:' + escapeHtml(info.digits) + '">📞 전화</a>' +
+      '<span class="lock-hint" style="color:var(--muted)">' + escapeHtml(info.display) + '</span>';
+  }
+  if (sendBtn) { sendBtn.classList.remove('hidden'); sendBtn.textContent = '💬 문자로 바로 보내기'; }
+  if (copyBtn) { copyBtn.className = 'btn btn-outline'; copyBtn.textContent = '📋 인사 복사'; }
+  syncBirthdayGreetSmsLinks();
 }
 function openBirthdayGreet(kind, id) {
   const p = birthdayPersonById(kind, id);
@@ -19572,21 +19814,27 @@ function openBirthdayGreet(kind, id) {
   const ta = document.getElementById('bd-greet-text');
   if (ta) ta.value = birthdayGreetingText(p);
   const note = document.getElementById('bd-greet-note');
-  if (note) note.innerHTML = '글은 그대로 복사해서 카톡·문자에 붙여넣을 수 있습니다. 필요하면 고쳐서 보내세요.';
+  if (note) note.innerHTML = '글을 고친 뒤 [💬 문자로 바로 보내기]를 누르면 받는 사람 번호와 이 인사 글이 문자 앱에 자동으로 채워집니다. 필요하면 고쳐서 보내세요.';
   renderBirthdayGreetActions(p);
   openModal('bd-greet-modal');
 }
 function closeBirthdayGreet() { closeModal('bd-greet-modal'); }
-function copyBirthdayGreet() {
-  const ta = document.getElementById('bd-greet-text');
-  const text = ta ? ta.value : '';
+/* 인사 글을 복사한다. 문자 단추로 들어오면(fromSms) 클립보드에도 백업해 두고 문자 앱으로 넘어간다. */
+function copyBirthdayGreet(fromSms) {
+  const text = birthdayGreetSmsText();
   if (!text) { showToast('복사할 인사 글이 없습니다.', 'warning'); return false; }
   const ok = copyShareText(text);
   const note = document.getElementById('bd-greet-note');
-  if (note) note.innerHTML = ok
-    ? '✅ 인사를 복사했습니다. 카톡·문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
-    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 하세요.';
-  showToast(ok ? '생일 축하 인사를 복사했어요. 카톡에 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.', ok ? undefined : 'warning');
+  if (note) note.innerHTML = fromSms
+    ? (ok
+      ? '✅ 문자 앱으로 넘어갑니다. 인사 글이 클립보드에도 복사되어 있어 안 되면 문자 입력창에 <b>[붙여넣기]</b> 하세요.'
+      : '문자 앱이 열리면 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 해 주세요.')
+    : (ok
+      ? '✅ 인사를 복사했습니다. 카톡·문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
+      : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 하세요.');
+  showToast(ok
+    ? (fromSms ? '문자 앱으로 넘어갑니다. 인사 글도 함께 복사해 두었어요.' : '생일 축하 인사를 복사했어요. 카톡에 붙여넣기만 하면 됩니다.')
+    : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.', ok ? undefined : 'warning');
   return ok;
 }
 
@@ -19682,12 +19930,15 @@ function populateStatsMonthSelect() {
 function statsRecordedSundays(from, to) {
   const out = [];
   const att = appState.attendance || {};
+  const canaanIds = {};
+  canaanStudents().forEach(function (s) { canaanIds[s.id] = true; });   /* 가나안 학생은 통계에서 뺀다 */
   Object.keys(att).forEach(function (d) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
     if (d < from || d > to) return;
     if (parseDateStr(d).getDay() !== 0) return;      /* 주일만 센다 */
     const day = att[d] || {};
     const has = Object.keys(day).some(function (id) {
+      if (canaanIds[id]) return false;
       const rec = day[id] || {};
       return isPresentStatus(rec.status) || normStatus(rec.status) === '결석';
     });
@@ -19703,7 +19954,8 @@ function statsPersonStatus(dateStr, studentId) {
 function statsRows() {
   const period = statsPeriod();
   const sundays = statsRecordedSundays(period.from, period.to);
-  const pool = (appState.students || []).filter(function (s) {
+  /* 주일 출석 통계에서는 가나안 학생을 늘 뺀다 */
+  const pool = normalStudents().filter(function (s) {
     return statsClass === 'ALL' || classIdOf(s) === statsClass;
   });
   const all = pool.map(function (s) {
@@ -22239,7 +22491,7 @@ function dutyNamePool() {
   const push = function (n) { const v = String(n || '').trim(); if (v && names.indexOf(v) === -1) names.push(v); };
   (appState.teachers || []).forEach(function (t) { push(t.name); });
   officerStudents().forEach(function (s) { push(s.name); });
-  (appState.students || []).forEach(function (s) { push(s.name); });
+  normalStudents().forEach(function (s) { push(s.name); });
   return names;
 }
 function populateDutyNameList() {
@@ -22265,7 +22517,7 @@ function dutyHeroHtml(dateStr, rec) {
     '<div class="duty-hero-roles">' + DUTY_ROLES.map(function (role) { return dutyRoleValueHtml(role, roles[role], dateStr); }).join('') + '</div>' +
     (rec && rec.wordText ? '<p class="duty-word-line">📖 말씀 본문 · ' + escapeHtml(rec.wordText) + '</p>' : '') +
     ((rec && Array.isArray(rec.part2) && rec.part2.length) ? '<p class="duty-part2-line">📌 2부 순서: ' + escapeHtml(rec.part2.join(' / ')) + '</p>' : '') +
-    (smsCount ? '<p class="duty-sms-hint">💬 문자를 누르면 그 담당자에게 보낼 안내 문자가 준비됩니다. 번호가 없는 분은 안내 문구만 복사됩니다.</p>' : '') +
+    (smsCount ? '<p class="duty-sms-hint">📞 전화·💬 문자를 누르면 그 담당자에게 바로 연결되고, 문자에는 주일 당번 안내 문구가 자동으로 채워집니다. 번호가 없는 분은 안내 문구만 복사됩니다.</p>' : '') +
     (DUTY_ROLES.every(function (role) { return !String(roles[role] || '').trim(); })
       ? '<p class="duty-hero-empty">아직 정해지지 않았습니다. 아래 [예배위원 정하기]에서 이름을 넣어 주세요.</p>'
       : '');
@@ -22503,7 +22755,9 @@ function dutySmsButtonHtml(role, name, dateStr) {
   const date = dateStr || dutySelectedDate();
   const attrs = ' data-duty-role="' + escapeHtml(role) + '" data-duty-date="' + escapeHtml(date) + '"';
   if (person.digits) {
-    return '<a class="duty-sms" href="' + buildSmsHref(person.digits, dutySmsMessage(role, date)) + '"' + attrs +
+    return '<a class="duty-tel" href="tel:' + escapeHtml(person.digits) + '"' + attrs +
+      ' title="' + escapeHtml((person.display || person.digits) + ' 님께 전화') + '">📞 전화</a>' +
+      '<a class="duty-sms" href="' + buildSmsHref(person.digits, dutySmsMessage(role, date)) + '"' + attrs +
       ' onclick="copyDutySmsText(this)" title="' + escapeHtml((person.display || person.digits) + ' 님께 안내 문자') + '">💬 문자</a>';
   }
   return '<button type="button" class="duty-sms"' + attrs +
@@ -22987,7 +23241,7 @@ function reportStatusCounts(list, day) {
 
 function weeklyReportData() {
   const date = reportWeekSunday();
-  const students = appState.students || [];
+  const students = normalStudents();   /* 🕊️ 가나안 학생은 주간 보고에서 제외 */
   const day = (appState.attendance || {})[date] || {};
   const all = reportStatusCounts(students, day);
   const rate = all.enrolled ? Math.round((all.present / all.enrolled) * 1000) / 10 : 0;
@@ -23222,9 +23476,14 @@ function monthlyReportData() {
   const to = formatDateObj(new Date(Number(year), month, 0));
   const sundays = getSundaysInMonth(Number(year), month - 1);
   const att = appState.attendance || {};
+  /* 🕊️ 가나안 학생은 월간·연간 통계·보고서에서 제외한다 */
+  const normalStu = normalStudents();
+  const normalIds = {};
+  normalStu.forEach(function (s) { normalIds[s.id] = true; });
   const recorded = sundays.filter(function (d) {
     const day = att[d] || {};
     return Object.keys(day).some(function (id) {
+      if (!normalIds[id] && (appState.students || []).some(function (x) { return x.id === id && isCanaanStudent(x); })) return false;
       const st = String((day[id] || {}).status || '');
       return st !== '';
     });
@@ -23232,28 +23491,30 @@ function monthlyReportData() {
   const perSunday = recorded.map(function (d) {
     const day = att[d] || {};
     let present = 0, absent = 0;
-    (appState.students || []).forEach(function (s) {
+    normalStu.forEach(function (s) {
       const st = String((day[s.id] || {}).status || '');
       if (isPresentStatus(st)) present++;
       else if (st === '결석') absent++;
     });
     return { date: d, present: present, absent: absent };
   });
-  const enrolled = (appState.students || []).length;
+  const enrolled = normalStu.length;
   const attTotal = perSunday.reduce(function (s, r) { return s + r.present; }, 0);
   const avg = perSunday.length ? Math.round((attTotal / perSunday.length) * 10) / 10 : 0;
   const avgRate = (perSunday.length && enrolled) ? Math.round((attTotal / perSunday.length / enrolled) * 1000) / 10 : 0;
   /* 3주 이상 연속 결석 — 그 달 마지막 집계 주일(없으면 달 마지막 날) 기준 */
   const refDay = perSunday.length ? perSunday[perSunday.length - 1].date : to;
-  const longAbsent = (appState.students || []).filter(function (s) {
+  const longAbsent = normalStu.filter(function (s) {
     return studentAbsenceStreak(s.id, refDay) >= 3;
   });
-  const newFamily = (appState.students || []).filter(function (s) {
+  const newFamily = normalStu.filter(function (s) {
     return s.grade === NEW_FAMILY_GRADE || classIdOf(s) === NEW_FAMILY_CLASS_ID;
   });
   const visits = (appState.visitations || []).filter(function (v) {
     const d = String(v.date || '');
-    return d >= from && d <= to;
+    if (d < from || d > to) return false;
+    const stu = (appState.students || []).find(function (s) { return s.id === v.studentId; });
+    return !(stu && isCanaanStudent(stu));   /* 가나안 학생 심방은 보고서에서 뺀다 */
   });
   const events = (appState.events || []).filter(function (ev) {
     const d = String(ev.date || '');
@@ -23443,7 +23704,7 @@ function tracksNewcomer(stu) {
   return !!(stu && (isNewFamilyStudent(stu) || (Array.isArray(stu.newcomerSteps) && stu.newcomerSteps.length)));
 }
 function newcomerStudents() {
-  return (appState.students || []).filter(tracksNewcomer);
+  return normalStudents().filter(tracksNewcomer);
 }
 function newcomerStepsHtml(stu, opts) {
   const a = newcomerStepsOf(stu);
@@ -23514,7 +23775,7 @@ function renderModalNewcomerBox(stu) {
 
 /* ---------- ⑤-a ⚠️ 특이사항만 모아 보기 ---------- */
 function studentMemoStudents() {
-  return (appState.students || []).filter(function (s) { return String(s.memo || '').trim(); });
+  return normalStudents().filter(function (s) { return String(s.memo || '').trim(); });
 }
 function toggleStudentMemoFilter() {
   stuMemoOnly = !stuMemoOnly;
@@ -23949,7 +24210,7 @@ function qpValueOf(stu, field) {
 function qpRowedValue(stu) { return QP_FIELDS.every(function (f) { return String(qpValueOf(stu, f)).trim(); }); }
 
 function quickProfileStudents() {
-  let list = appState.students.slice();
+  let list = normalStudents().slice();
   const clsId = qpClassFilter === 'MY' ? qpMyClassId() : qpClassFilter;
   if (clsId && clsId !== 'ALL') list = list.filter(function (s) { return classIdOf(s) === clsId; });
   const blank = document.getElementById('qp-blank');
@@ -24201,6 +24462,7 @@ function applyAdminMode(on) {
   if (back) back.classList.add('hidden');
   if (!admin && FULL_ONLY_TABS.indexOf(currentTab) !== -1) switchTab('attendance');
   if (!admin && SIMPLE_TABS.indexOf(currentTab) === -1) switchTab('attendance');
+  try { syncCanaanRoomForAdminMode(); } catch (e) { /* 무시 */ }
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
@@ -24208,6 +24470,28 @@ function applyAdminMode(on) {
   try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
   try { if (admin) startDeviceAdminPolling(); } catch (e) { /* 무시 */ }
   try { if (admin) refreshDeviceApprovals(); } catch (e) { /* 무시 */ }
+}
+
+/* 🕊️ 가나안 방은 관리자모드에서만 — 모드를 바꾸면 칩·반 목록·보고 있는 화면을 바로 맞춘다.
+   교사모드로 내릴 때는 가나안 방을 보고 있었으면 전체 반으로 돌려 놓는다. */
+function syncCanaanRoomForAdminMode() {
+  if (!adminModeOn()) {
+    ['att', 'stu'].forEach(function (p) {
+      const sel = document.getElementById(p + '-filter-team');
+      if (sel && sel.value === CANAAN_CLASS_ID) {
+        sel.value = 'ALL';
+        const g = document.getElementById(p + '-filter-grade');
+        if (g) g.value = 'ALL';
+      }
+    });
+    if (visClassChip === CANAAN_CLASS_ID) visClassChip = 'ALL';
+  }
+  try { populateTeamFilterSelect('att'); } catch (e) { /* 무시 */ }
+  try { populateTeamFilterSelect('stu'); } catch (e) { /* 무시 */ }
+  try {
+    if (currentTab === 'students') renderStudentsView();
+    else if (currentTab === 'visitation') renderVisitationView();
+  } catch (e) { /* 무시 */ }
 }
 
 /* 옛 이름 — [간편 모드]를 쓰던 곳이 있어도 그대로 동작하게 */
@@ -24466,8 +24750,45 @@ function saveQuickVis() {
 /* ==========================================================================
    🧰 총무·부장 일괄 처리 — 한 창에서 반 배정·교사 반 지정·연간 행사·보고
    ========================================================================== */
-function openBulkHub() { openModal('bulk-hub-modal'); }
+function openBulkHub() {
+  try { renderBulkHubCanaanBox(); } catch (e) { /* 무시 */ }
+  openModal('bulk-hub-modal');
+}
 function closeBulkHub() { closeModal('bulk-hub-modal'); }
+
+/* 🕊️ 출석 C → 가나안 일괄 이동 — 일괄 처리 창에서 C 등급 학생 수·명단을 바로 보고 한 번에 옮긴다 */
+function canaanLevelCStudents() {
+  return normalStudents().filter(function (s) { return String(s.level == null ? '' : s.level).trim() === 'C'; });
+}
+function renderBulkHubCanaanBox() {
+  const box = document.getElementById('bulk-hub-canaan');
+  if (!box) return;
+  const list = canaanLevelCStudents();
+  const names = list.map(function (s) {
+    return '<span class="hc-chip">' + escapeHtml(s.name) +
+      '<small>' + escapeHtml(studentClassLabel(s)) + '</small></span>';
+  }).join('');
+  box.innerHTML = '<div class="hc-head"><b>🕊️ 출석 C → 가나안 일괄 이동</b>' +
+      '<span class="hc-count">출석 C ' + list.length + '명</span></div>' +
+    (list.length
+      ? '<div class="hc-list">' + names + '</div>' +
+        '<button type="button" class="btn btn-primary btn-sm hc-btn" id="bulk-hub-canaan-btn" onclick="bulkMoveLevelCToCanaan()">🕊️ 출석 C ' + list.length + '명 → 가나안으로 옮기기</button>' +
+        '<p class="hc-hint">옮긴 학생은 교사모드의 전체 목록·출석부·출석률·통계에서 빠지고, 관리자모드의 🕊️ 가나안 칩에서만 보입니다. 지난 출석·심방·헌금 기록은 그대로 남습니다.</p>'
+      : '<p class="hc-empty">출석 C 등급 학생이 없습니다. (이미 가나안에 있는 학생은 빼고 셉니다)</p>');
+}
+function bulkMoveLevelCToCanaan() {
+  const list = canaanLevelCStudents();
+  if (!list.length) { showToast('옮길 출석 C 학생이 없습니다.', 'warning'); return; }
+  let moved = 0;
+  list.forEach(function (s) { if (moveStudentToCanaan(s)) moved++; });
+  saveState();
+  renderBulkHubCanaanBox();
+  renderAttendanceView();
+  renderStudentsView();
+  if (currentTab === 'visitation') renderVisitationView();
+  if (currentTab === 'officers') renderOfficersView();
+  showToast('출석 C 학생 ' + moved + '명을 🕊️ 가나안으로 옮겼습니다.');
+}
 function bulkHubGo(action) {
   closeBulkHub();
   setTimeout(function () {
@@ -24649,10 +24970,11 @@ function renderBulkSmsClassOptions() {
   if (!sel) return;
   const grades = [];
   const order = (typeof GRADE_ORDER !== 'undefined' && GRADE_ORDER.length) ? GRADE_ORDER : [];
+  const normal = normalStudents();
   order.forEach(function (g) {
-    if ((appState.students || []).some(function (s) { return s.grade === g; })) grades.push(g);
+    if (normal.some(function (s) { return s.grade === g; })) grades.push(g);
   });
-  (appState.students || []).forEach(function (s) {
+  normal.forEach(function (s) {
     if (s.grade && grades.indexOf(s.grade) === -1) grades.push(s.grade);
   });
   let html = '<option value="all">전체 학생</option>';
@@ -24660,6 +24982,8 @@ function renderBulkSmsClassOptions() {
   (appState.classes || []).forEach(function (c) {
     html += '<option value="class:' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayName(c)) + '</option>';
   });
+  /* 🕊️ 가나안 — 관리자모드에서만 이 반 학생·학부모에게 따로 문자를 보낼 수 있다 */
+  if (adminModeOn()) html += '<option value="class:' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + '</option>';
   sel.innerHTML = html;
   sel.value = 'all';
 }
@@ -24688,7 +25012,8 @@ function bulkSmsPool() {
     return out;
   }
   const wants = bulkSmsWants();
-  (appState.students || []).forEach(function (s) {
+  const smsBase = (bulkSmsScope === 'class' && bulkSmsClassPick === 'class:' + CANAAN_CLASS_ID) ? canaanStudents() : normalStudents();
+  smsBase.forEach(function (s) {
     if (!s) return;
     if (bulkSmsScope === 'class' && !bulkSmsInClassPick(s)) return;
     const cls = studentClassLabel(s);
@@ -24859,7 +25184,7 @@ function updateBulkSmsOpenHref() {
     return;
   }
   a.classList.remove('is-off');
-  a.setAttribute('href', 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(body));
+  a.setAttribute('href', 'sms:' + nums.join(',') + smsBodySep() + encodeURIComponent(body));
 }
 
 function onBulkSmsOpenClick(event) {
@@ -24904,7 +25229,7 @@ function openBulkClassModal() {
   if (sel) {
     sel.innerHTML = (appState.classes || []).map(function (c) {
       return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayLabel(c.grade, classShortLabel(c))) + '</option>';
-    }).join('');
+    }).join('') + '<option value="' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + ' (관리자 전용 방)</option>';
   }
   const kw = document.getElementById('bulk-class-search');
   if (kw) kw.value = '';
@@ -24918,7 +25243,7 @@ function bulkClassPool() {
   const scope = scopeEl ? scopeEl.value : 'UNASSIGNED';
   const kwEl = document.getElementById('bulk-class-search');
   const kw = kwEl ? String(kwEl.value || '').trim().toLowerCase() : '';
-  return (appState.students || []).filter(function (s) {
+  return (scope === 'CANAAN' ? canaanStudents() : normalStudents()).filter(function (s) {
     if (scope === 'UNASSIGNED' && classIdOf(s)) return false;
     if (scope === 'NEWFAMILY' && !isNewFamilyStudent(s)) return false;
     if (kw && String(s.name).toLowerCase().indexOf(kw) === -1) return false;
@@ -24962,15 +25287,22 @@ function applyBulkClassAssign() {
   ids.forEach(function (id) {
     const s = (appState.students || []).find(function (x) { return x.id === id; });
     if (!s) return;
-    s.grade = target.grade;
-    s.team = target.code;
+    if (isCanaanClass(target)) {
+      if (!moveStudentToCanaan(s)) return;
+    } else if (isCanaanStudent(s)) {
+      if (!moveStudentOutOfCanaan(s, { grade: target.grade, team: target.code })) return;
+    } else {
+      s.grade = target.grade;
+      s.team = target.code;
+    }
     moved++;
   });
   saveState();
   renderBulkClassList();
   renderAttendanceView();
   renderStudentsView();
-  showToast(moved + '명을 ' + classDisplayLabel(target.grade, classShortLabel(target)) + '으로 옮겼습니다.');
+  if (currentTab === 'visitation') renderVisitationView();
+  showToast(moved + '명을 ' + (isCanaanClass(target) ? CANAAN_CHIP_LABEL : classDisplayLabel(target.grade, classShortLabel(target))) + '으로 옮겼습니다.');
 }
 
 /* ----- 교사 담당 반 일괄 지정 ----- */
