@@ -199,6 +199,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
 }
 .pick:active{transform:scale(.98)}
 .pick[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass);color:var(--brass);box-shadow:inset 0 0 0 1px currentColor}
+.picks.rel-picks .pick{font-size:14px}
+#s-parent-rel-custom{margin-top:8px}
 
 .submit{
   width:100%;min-height:56px;margin-top:20px;
@@ -322,7 +324,17 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         <input type="tel" id="s-phone" inputmode="numeric" maxlength="13" placeholder="010-1234-5678" aria-label="학생 전화번호" />
 
         <label class="fld" for="s-parent">보호자 연락처 <span class="opt">(선택)</span></label>
-        <input type="tel" id="s-parent" inputmode="numeric" maxlength="13" placeholder="010-1234-5678 (어머니·아버지)" aria-label="보호자 연락처" />
+        <input type="tel" id="s-parent" inputmode="numeric" maxlength="13" placeholder="010-1234-5678" aria-label="보호자 연락처" />
+
+        <label class="fld">보호자 관계 <span class="opt">(선택)</span></label>
+        <div class="picks rel-picks" id="s-parent-rel" role="group" aria-label="보호자 관계">
+          <button type="button" class="pick" data-parent-rel="" aria-pressed="true">선택 안 함</button>
+          <button type="button" class="pick" data-parent-rel="어머니" aria-pressed="false">어머니</button>
+          <button type="button" class="pick" data-parent-rel="아버지" aria-pressed="false">아버지</button>
+          <button type="button" class="pick" data-parent-rel="조부모" aria-pressed="false">조부모</button>
+          <button type="button" class="pick" data-parent-rel="__custom" aria-pressed="false">기타(직접입력)</button>
+        </div>
+        <input type="text" id="s-parent-rel-custom" maxlength="16" placeholder="예: 할머니 · 이모" aria-label="보호자 관계 직접 입력" class="hide" />
 
         <label class="fld" for="s-school">학교 <span class="opt">(선택)</span></label>
         <input type="text" id="s-school" maxlength="30" placeholder="예: ○○고등학교" aria-label="학교" />
@@ -407,6 +419,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   var type = TYPE_STUDENT;
   var gender = '';
   var roles = [];
+  var parentRel = '';
 
   function $(id) { return document.getElementById(id); }
   function text(s) { return String(s == null ? '' : s).trim(); }
@@ -472,6 +485,20 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       history.replaceState(null, '', url);
     } catch (e) { /* 주소를 못 바꿔도 화면은 그대로 */ }
     warn('');
+  }
+
+  /* ---------- 보호자 관계 (한 번 누르는 칩 + 기타 직접입력) ---------- */
+  function setParentRel(v) {
+    parentRel = v === '__custom' ? '__custom' : text(v);
+    var btns = document.querySelectorAll('[data-parent-rel]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-parent-rel') === parentRel ? 'true' : 'false');
+    }
+    var custom = $('s-parent-rel-custom');
+    if (custom) {
+      if (parentRel === '__custom') custom.classList.remove('hide');
+      else { custom.classList.add('hide'); custom.value = ''; }
+    }
   }
 
   function warn(msg) {
@@ -545,6 +572,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (!sName) { $('s-name').classList.add('err'); warn('이름을 적어 주세요.'); focusEl('s-name'); return; }
       if (!sGrade) { $('s-grade').classList.add('err'); warn('학년을 골라 주세요. (1·2·3학년 · 새가족)'); return; }
       if (!birthOk(sBirth)) { $('s-birth').classList.add('err'); warn('생년월일을 2010-05-03 처럼 다시 확인해 주세요.'); return; }
+      var sParentRel = parentRel === '__custom' ? text($('s-parent-rel-custom').value) : parentRel;
       rec = {
         type: TYPE_STUDENT,
         name: sName,
@@ -554,6 +582,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         birth: sBirth,
         phone: formatPhone($('s-phone').value),
         parentPhone: formatPhone($('s-parent').value),
+        parentRelation: sParentRel,
         school: text($('s-school').value),
         address: text($('s-address').value),
         memo: text($('s-memo').value),
@@ -571,6 +600,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (sBirth) summary.push(['생년월일', sBirth]);
       if (rec.phone) summary.push(['학생 전화번호', rec.phone]);
       if (rec.parentPhone) summary.push(['보호자 연락처', rec.parentPhone]);
+      if (rec.parentRelation) summary.push(['보호자 관계', rec.parentRelation]);
       if (rec.school) summary.push(['학교', rec.school]);
       if (rec.address) summary.push(['주소', rec.address]);
       if (rec.memo) summary.push(['비고·기도제목', rec.memo]);
@@ -673,6 +703,13 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         if (idx === -1) roles.push(r);
         else roles.splice(idx, 1);
         this.setAttribute('aria-pressed', roles.indexOf(r) !== -1 ? 'true' : 'false');
+        warn('');
+      });
+    }
+    var relBtns = document.querySelectorAll('[data-parent-rel]');
+    for (var m = 0; m < relBtns.length; m++) {
+      relBtns[m].addEventListener('click', function () {
+        setParentRel(this.getAttribute('data-parent-rel'));
         warn('');
       });
     }

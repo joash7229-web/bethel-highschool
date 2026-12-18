@@ -493,6 +493,16 @@ button{font-family:inherit}
 .cbtn-brass{background:var(--brass-2);color:#231a08;border-color:rgba(0,0,0,.08)}
 .cbtn-mini{padding:2px 6px;font-size:10.5px;border-radius:7px}
 .contact-inline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
+/* 👨‍👩‍👧 보호자 관계 — 한 번 누르는 칩 */
+.rel-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;min-width:0}
+.rel-chips .chip{min-height:38px;padding:7px 13px;font-size:12.5px;font-weight:800;border-radius:10px}
+#edit-stu-parent-rel-custom{margin-top:6px}
+.qp-grid select{width:100%;min-width:0;font-family:inherit;font-size:12.5px;padding:8px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);color:var(--text)}
+.qp-grid select:focus{outline:2px solid var(--brass-2);outline-offset:-1px}
+.qp-grid .qp-rel-custom{margin-top:4px}
+body.large-font .rel-chips .chip{min-height:44px;font-size:13.5px}
+body.large-font .qp-grid select{font-size:14px}
+body.simple-mode .rel-chips .chip{min-height:44px;font-size:13.5px}
 .contact-line{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:1px 0}
 .stu-contact-val{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .stu-contact-val b{font-weight:700;color:var(--strong)}
@@ -4497,7 +4507,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 21:00</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 21:57</p>
       </div>
 
     </div>
@@ -4992,9 +5002,22 @@ body.simple-mode .att-memo{display:none}
           </div>
           <div class="field">
             <label class="label" for="edit-stu-parent">보호자 연락처</label>
-            <input type="text" id="edit-stu-parent" class="input" placeholder="예: 010-0000-0000 (어머니)" oninput="onStudentPhoneInput()" onblur="this.value = formatPhoneInput(this.value); onStudentPhoneInput()" />
+            <input type="text" id="edit-stu-parent" class="input" placeholder="010-0000-0000" oninput="onStudentPhoneInput()" onblur="onParentPhoneBlur(this)" />
             <div class="contact-inline" id="edit-stu-parent-acts"></div>
           </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="edit-stu-parent-rel-label">보호자 관계 <span class="label-note">한 번 눌러 고릅니다</span></span>
+          <div class="rel-chips" id="edit-stu-parent-rel-chips" role="group" aria-labelledby="edit-stu-parent-rel-label">
+            <button type="button" class="chip rel-chip chip-on" data-rel="" onclick="pickParentRelation(this)">선택 안 함</button>
+            <button type="button" class="chip rel-chip" data-rel="어머니" onclick="pickParentRelation(this)">어머니</button>
+            <button type="button" class="chip rel-chip" data-rel="아버지" onclick="pickParentRelation(this)">아버지</button>
+            <button type="button" class="chip rel-chip" data-rel="조부모" onclick="pickParentRelation(this)">조부모</button>
+            <button type="button" class="chip rel-chip" data-rel="__custom" onclick="pickParentRelation(this)">기타(직접입력)</button>
+          </div>
+          <input type="text" id="edit-stu-parent-rel-custom" class="input input-sm hidden" maxlength="16" placeholder="예: 할머니 · 이모" oninput="onParentRelationCustomInput()" aria-label="보호자 관계 직접 입력" />
+          <input type="hidden" id="edit-stu-parent-relation" value="" />
         </div>
 
         <div class="form-grid g2">
@@ -5037,7 +5060,7 @@ body.simple-mode .att-memo{display:none}
     <div class="modal-head">
       <div>
         <h3>✏️ 신상 빠른 입력</h3>
-        <p>학생 카드를 하나씩 열지 않아도 됩니다. 생일·연락처·보호자 연락처·학교를 바로 적고 <b>[💾 한 번에 저장]</b>을 누르세요. <b>숫자만</b> 쳐도 자동으로 정리됩니다.</p>
+        <p>학생 카드를 하나씩 열지 않아도 됩니다. 생일·연락처·보호자 연락처·보호자 관계·학교를 바로 적고 <b>[💾 한 번에 저장]</b>을 누르세요. <b>숫자만</b> 쳐도 자동으로 정리됩니다.</p>
       </div>
       <button class="modal-close" onclick="closeQuickProfileModal()" aria-label="닫기">✕</button>
     </div>
@@ -6995,7 +7018,7 @@ function createInitialStudents() {
       students.push({
         id: 'stu_' + ('000' + idx++).slice(-3),
         name: row[0], grade: group.grade, team: group.team, gender: group.gender, level: row[1],
-        birth: '', phone: '', parentPhone: '', school: '', address: '', memo: ''
+        birth: '', phone: '', parentPhone: '', parentRelation: '', school: '', address: '', memo: ''
       });
     });
   });
@@ -7086,6 +7109,8 @@ function normalizeStudents(list) {
     /* 새가족 4주 정착 체크 — 저장값이 있으면 [true/false × 4] 로 맞춰 둔다 */
     if (s && Array.isArray(s.newcomerSteps)) s.newcomerSteps = normalizeNewcomerSteps(s.newcomerSteps);
     /* 임원 직책도 모두 같은 모양으로 맞춰 둔다 (기존 학생은 빈 직책으로 그대로 둔다) */
+    /* 👨‍👩‍👧 보호자 관계 — 없던 학생은 빈 칸('')으로 둔다 (예전 parentPhone 메모는 화면에서 읽어 채운다) */
+    if (s && typeof s === 'object') s.parentRelation = normalizeParentRelation(s.parentRelation);
     return normalizeStudentOfficerFields(s);
   });
 }
@@ -8123,8 +8148,8 @@ function absenceAlertHtml(items, opts) {
       '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(stu.grade) + '</span>' +
       '<span class="meta">' + escapeHtml(classDisplayLabel(stu.grade, classShortLabel(cls))) + '</span>' +
       '<span class="streak-badge">⚠️ ' + it.weeks + '주 연속 결석</span>' +
-      personPhoneHtml(stu.phone || stu.parentPhone, stu.phone ? '' : '보호자', visStudentSmsBody(stu, stu.phone ? '결석' : '보호자'),
-        { kind: stu.phone ? '결석' : '보호자', name: stu.phone ? stu.name : stu.name + ' 보호자', vars: smsStudentVars(stu) }) +
+      personPhoneHtml(stu.phone || studentParentPhone(stu), stu.phone ? '' : studentParentLabel(stu), visStudentSmsBody(stu, stu.phone ? '결석' : '보호자'),
+        { kind: stu.phone ? '결석' : '보호자', name: stu.phone ? stu.name : stu.name + ' ' + studentParentLabel(stu), vars: smsStudentVars(stu) }) +
       '<span class="act">' +
         '<button type="button" class="btn btn-sm btn-soft-red" onclick="startAbsenceVisitation(\'' + stu.id + '\')">+ 심방 기록</button>' +
       '</span>' +
@@ -9148,6 +9173,7 @@ function cardFindTeacher(card) {
 const CARD_STUDENT_FILL = [
   { key: 'phone', format: formatPhoneInput },
   { key: 'parentPhone', format: formatPhoneInput },
+  { key: 'parentRelation', format: normalizeParentRelation },
   { key: 'birth', format: formatBirthInput },
   { key: 'school' },
   { key: 'address' },
@@ -9177,10 +9203,14 @@ function cardFillEmpty(target, src, fields) {
 function applyStudentCard(card) {
   const name = cardText(card.name);
   if (!name) return null;
+  /* 보호자 연락처에 예전처럼 관계 문구가 붙어 와도 번호와 관계를 나누어 담는다 */
+  const parent = splitParentPhone(card.parentPhone || '');
+  const parentRel = normalizeParentRelation(card.parentRelation) || parent.relation;
+  const srcCard = Object.assign({}, card, { parentPhone: parent.phone, parentRelation: parentRel });
   const found = cardFindStudent(card);
   if (found) {
     /* 학년·반·출석구분은 손대지 않고, 비어 있는 연락처·생일·학교·주소·메모만 채운다 */
-    const filled = cardFillEmpty(found, card, CARD_STUDENT_FILL);
+    const filled = cardFillEmpty(found, srcCard, CARD_STUDENT_FILL);
     return { kind: 'student', action: 'updated', name: name, changed: filled, id: found.id };
   }
   const grade = cardStudentGrade(card) || NEW_FAMILY_GRADE;   /* 학년을 안 적었으면 새가족반으로 */
@@ -9195,7 +9225,8 @@ function applyStudentCard(card) {
     level: '',
     birth: cardText(card.birth) ? cardText(formatBirthInput(card.birth)) : '',
     phone: cardText(card.phone) ? cardText(formatPhoneInput(card.phone)) : '',
-    parentPhone: cardText(card.parentPhone) ? cardText(formatPhoneInput(card.parentPhone)) : '',
+    parentPhone: parent.phone,
+    parentRelation: parentRel,
     school: cardText(card.school),
     address: cardText(card.address),
     memo: cardText(card.memo),
@@ -9516,7 +9547,7 @@ function studentContactLineHtml(label, rawPhone, studentId, target, stu) {
     : fillSmsTemplate(target === 'parent' ? '보호자' : '안부', { 학생: '', 부서: deptNameText(), 반: '', 선생님: '담당 선생님' });
   const smsOpts139 = {
     kind: target === 'parent' ? '보호자' : '학생',
-    name: stu ? (target === 'parent' ? stu.name + ' 보호자' : stu.name) : '',
+    name: stu ? (target === 'parent' ? stu.name + ' ' + studentParentLabel(stu) : stu.name) : '',
     vars: stu ? smsStudentVars(stu) : { 부서: deptNameText() }
   };
   return '<div class="r stu-contact-r">' + labelHtml +
@@ -9534,9 +9565,9 @@ function studentTableContactHtml(stu) {
     }
     return '<div class="contact-line"><b>' + escapeHtml(info.display) + '</b>' +
       contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부'),
-        { kind: target === 'parent' ? '보호자' : '학생', name: target === 'parent' ? stu.name + ' 보호자' : stu.name, vars: smsStudentVars(stu) }) + '</div>';
+        { kind: target === 'parent' ? '보호자' : '학생', name: target === 'parent' ? stu.name + ' ' + studentParentLabel(stu) : stu.name, vars: smsStudentVars(stu) }) + '</div>';
   }
-  return line('본인', stu.phone, 'student') + line('보호자', stu.parentPhone, 'parent');
+  return line('본인', stu.phone, 'student') + line(studentParentLabel(stu), studentParentPhone(stu), 'parent');
 }
 
 /* 목록에서 [번호 입력] → 그 학생 신상카드 탭의 연락처 칸으로 */
@@ -9570,7 +9601,7 @@ function studentCardHtml(stu) {
       : '') +
     '<div class="stu-meta">' +
       studentContactLineHtml('본인', stu.phone, stu.id, 'student', stu) +
-      studentContactLineHtml('보호자', stu.parentPhone, stu.id, 'parent', stu) +
+      studentContactLineHtml(studentParentLabel(stu), studentParentPhone(stu), stu.id, 'parent', stu) +
       (stu.memo ? '<p>' + escapeHtml(stu.memo) + '</p>' : '') +
     '</div>' +
     '<div class="stu-foot">' +
@@ -10230,7 +10261,8 @@ function renderVisContactStrip() {
   const stu = visSelectedStudent();
   if (!stu) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   const digits = visPhoneDigits(stu);
-  const who = stu.name + ' 학생';
+  const parentOnly = !String(stu.phone || '').replace(/[^0-9]/g, '') && !!studentParentPhone(stu);
+  const who = stu.name + ' 학생' + (parentOnly ? ' · ' + studentParentLabel(stu) : '');
   const body = visStudentSmsBody(stu, '안부');
   box.innerHTML =
     '<div class="vqc-top">' +
@@ -16019,6 +16051,7 @@ function openNewStudentModal() {
   document.getElementById('edit-stu-birth').value = '';
   document.getElementById('edit-stu-phone').value = '';
   document.getElementById('edit-stu-parent').value = '';
+  setEditParentRelation('');
   document.getElementById('edit-stu-school').value = '';
   document.getElementById('edit-stu-address').value = '';
   document.getElementById('edit-stu-memo').value = '';
@@ -16066,7 +16099,10 @@ function openStudentDetailModal(studentId, initialSubtab) {
   document.getElementById('edit-stu-level').value = stu.level;
   document.getElementById('edit-stu-birth').value = stu.birth || '';
   document.getElementById('edit-stu-phone').value = stu.phone || '';
-  document.getElementById('edit-stu-parent').value = stu.parentPhone || '';
+  /* 보호자 연락처에 예전에 붙어 있던 ' . 어머니' 같은 관계 문구는 관계 칸에 채우고 번호 칸은 번호만 보여 준다 */
+  const parentInfo = splitParentPhone(stu.parentPhone || '');
+  document.getElementById('edit-stu-parent').value = parentInfo.phone || '';
+  setEditParentRelation(studentParentRelation(stu));
   document.getElementById('edit-stu-school').value = stu.school || '';
   document.getElementById('edit-stu-address').value = stu.address || '';
   document.getElementById('edit-stu-memo').value = stu.memo || '';
@@ -16275,6 +16311,10 @@ function switchModalSubtab(subtab) {
 function saveStudentProfile(e) {
   if (e && e.preventDefault) e.preventDefault();
   const id = document.getElementById('edit-stu-id').value;
+  /* 보호자 연락처는 번호만 저장하고, 번호 칸에 붙어 온 관계 문구는 관계 칸에 함께 담는다 */
+  const parentParsed = splitParentPhone(document.getElementById('edit-stu-parent').value);
+  const parentRelationEl = document.getElementById('edit-stu-parent-relation');
+  const parentRelation = normalizeParentRelation(parentRelationEl ? parentRelationEl.value : '') || parentParsed.relation;
   const payload = {
     name: document.getElementById('edit-stu-name').value.trim(),
     grade: document.getElementById('edit-stu-grade').value,
@@ -16283,7 +16323,8 @@ function saveStudentProfile(e) {
     level: document.getElementById('edit-stu-level').value,
     birth: formatBirthInput(document.getElementById('edit-stu-birth').value),
     phone: formatPhoneInput(document.getElementById('edit-stu-phone').value),
-    parentPhone: formatPhoneInput(document.getElementById('edit-stu-parent').value),
+    parentPhone: parentParsed.phone,
+    parentRelation: parentRelation,
     school: document.getElementById('edit-stu-school').value.trim(),
     address: document.getElementById('edit-stu-address').value.trim(),
     memo: document.getElementById('edit-stu-memo').value.trim()
@@ -16639,8 +16680,75 @@ function splitPhoneText(raw) {
   else if (/^0\d{9}$/.test(display)) display = display.slice(0, 3) + '-' + display.slice(3, 6) + '-' + display.slice(6);
   else if (/^0\d{8}$/.test(display)) display = display.slice(0, 2) + '-' + display.slice(2, 5) + '-' + display.slice(5);
   else display = digits;
+  let note = '';
   const noteMatch = text.match(/[([\[]([^)\]]+)[)\]]/);
-  return { raw: text, digits: digits, display: display || text, note: noteMatch ? noteMatch[1].trim() : '' };
+  if (noteMatch) note = noteMatch[1].trim();
+  else {
+    /* '010-4331-6536 . 어머니'처럼 번호 뒤(또는 앞)에 붙은 한글 메모도 읽는다 */
+    const rest = text.replace(/\+?[0-9][0-9\s().\-]{6,}/, ' ')
+      .replace(/[()\[\]]/g, ' ').replace(/[\s.,·:;\/|\-]+/g, ' ').trim();
+    if (rest && !/[0-9]/.test(rest)) note = rest;
+  }
+  return { raw: text, digits: digits, display: display || text, note: note };
+}
+
+/* ==========================================================================
+   👨‍👩‍👧 보호자 관계(parentRelation) — 어머니 · 아버지 · 조부모 · 직접 입력
+   예전에 parentPhone 안에 적어 둔 '010-4331-6536 . 어머니' 같은 메모도
+   번호와 관계로 나누어 읽고, 저장할 때는 parentPhone 에 번호만 남긴다.
+   (실제 Firebase 저장값은 건드리지 않고, 화면에서 읽을 때만 나누어 본다)
+   ========================================================================== */
+const PARENT_RELATION_PRESETS = ['어머니', '아버지', '조부모'];
+
+/* 보호자 관계 글자를 다듬는다 — 빈칸·'기타'·'선택 안 함'은 '' 로 */
+function normalizeParentRelation(raw) {
+  let s = String(raw == null ? '' : raw).trim();
+  s = s.replace(/^[\s(\[.\-·:]+/, '').replace(/[\s)\].,·:\-]+$/, '').trim();
+  if (!s || s === '__custom' || s === '기타' || s === '선택 안 함' || s === '보호자' || s === '부모님') return '';
+  s = s.replace(/\s+/g, ' ');
+  if (s === '엄마' || s === '모친') return '어머니';
+  if (s === '아빠' || s === '부친') return '아버지';
+  return s.slice(0, 16);
+}
+
+/* 보호자 번호에 붙은 메모에서 관계(한글)만 골라낸다 */
+function relationFromParentNote(note) {
+  const v = normalizeParentRelation(note);
+  if (!v) return '';
+  return /^[가-힣][가-힣\s]{0,15}$/.test(v) ? v : '';
+}
+
+/* 보호자 번호 문자열('010-4331-6536 . 어머니') → 번호와 관계 */
+function splitParentPhone(raw) {
+  const info = splitPhoneText(raw);
+  return {
+    digits: info.digits,
+    display: info.display,
+    phone: info.digits ? formatPhoneInput(info.display) : '',
+    note: info.note,
+    relation: relationFromParentNote(info.note)
+  };
+}
+
+/* 학생의 보호자 관계 — 저장된 parentRelation 이 먼저, 없으면 예전 parentPhone 메모에서 */
+function studentParentRelation(stu) {
+  if (!stu) return '';
+  const explicit = normalizeParentRelation(stu.parentRelation);
+  if (explicit) return explicit;
+  return relationFromParentNote(splitPhoneText(stu.parentPhone || '').note);
+}
+
+/* 학생의 보호자 번호 — 예전 값에 붙은 관계 문구를 뺀 번호만 */
+function studentParentPhone(stu) {
+  if (!stu) return '';
+  const info = splitPhoneText(stu.parentPhone || '');
+  return info.digits ? info.display : '';
+}
+
+/* '보호자' 또는 '보호자(어머니)' */
+function studentParentLabel(stu) {
+  const rel = studentParentRelation(stu);
+  return rel ? '보호자(' + rel + ')' : '보호자';
 }
 
 /* 📞 전화걸기 · 💬 문자 버튼 한 벌 (compact = 목록·카드용 짧은 이름,
@@ -16694,7 +16802,7 @@ function contactRowHtml(roleLabel, rawPhone, ownerKind, ownerId, target, body) {
     const stu = (appState.students || []).find(function (x) { return String(x.id) === String(ownerId); }) || null;
     smsOpts = {
       kind: target === 'parent' ? '보호자' : '학생',
-      name: stu ? (target === 'parent' ? stu.name + ' 보호자' : stu.name) : '',
+      name: stu ? (target === 'parent' ? stu.name + ' ' + liveStudentParentLabel(stu) : stu.name) : '',
       vars: smsStudentVars(stu || {})
     };
   }
@@ -16717,12 +16825,84 @@ function liveStudentName(stu) {
   return stu.name;
 }
 
+function liveStudentParentRelation(stu) {
+  if (!stu) return '';
+  if (currentEditingStudentId !== stu.id) return studentParentRelation(stu);
+  const hidden = document.getElementById('edit-stu-parent-relation');
+  return normalizeParentRelation(hidden ? hidden.value : '');
+}
+
+function liveStudentParentLabel(stu) {
+  const rel = liveStudentParentRelation(stu);
+  return rel ? '보호자(' + rel + ')' : '보호자';
+}
+
 function liveStudentPhone(kind, stu) {
   if (!stu) return '';
-  const saved = kind === 'parent' ? (stu.parentPhone || '') : (stu.phone || '');
+  const saved = kind === 'parent' ? studentParentPhone(stu) : (stu.phone || '');
   if (currentEditingStudentId !== stu.id) return saved;
   const el = document.getElementById(kind === 'parent' ? 'edit-stu-parent' : 'edit-stu-phone');
-  return el ? String(el.value || '').trim() : saved;
+  const raw = el ? String(el.value || '').trim() : saved;
+  if (kind === 'parent') {
+    const info = splitPhoneText(raw);
+    return info.digits ? info.display : '';
+  }
+  return raw;
+}
+
+/* 보호자 관계 칸(모달) — 고른 값에 맞춰 칩과 직접입력칸을 바꾼다 */
+function setEditParentRelation(rel) {
+  const v = normalizeParentRelation(rel);
+  const hidden = document.getElementById('edit-stu-parent-relation');
+  const custom = document.getElementById('edit-stu-parent-rel-custom');
+  const chips = document.querySelectorAll('#edit-stu-parent-rel-chips .rel-chip');
+  const isPreset = PARENT_RELATION_PRESETS.indexOf(v) !== -1;
+  const isCustom = !!v && !isPreset;
+  Array.prototype.forEach.call(chips, function (c) {
+    const val = c.getAttribute('data-rel');
+    c.classList.toggle('chip-on', v ? (isPreset ? val === v : val === '__custom') : val === '');
+  });
+  if (custom) {
+    custom.classList.toggle('hidden', !isCustom);
+    custom.value = isCustom ? v : '';
+  }
+  if (hidden) hidden.value = v;
+}
+
+function pickParentRelation(btn) {
+  if (!btn) return;
+  const val = btn.getAttribute('data-rel');
+  const custom = document.getElementById('edit-stu-parent-rel-custom');
+  if (val === '__custom') {
+    const hidden = document.getElementById('edit-stu-parent-relation');
+    Array.prototype.forEach.call(document.querySelectorAll('#edit-stu-parent-rel-chips .rel-chip'), function (c) {
+      c.classList.toggle('chip-on', c === btn);
+    });
+    if (custom) {
+      custom.classList.remove('hidden');
+      try { custom.focus(); } catch (e) { /* 무시 */ }
+    }
+    if (hidden) hidden.value = normalizeParentRelation(custom ? custom.value : '');
+  } else {
+    setEditParentRelation(val);
+  }
+  onStudentPhoneInput();
+}
+
+function onParentRelationCustomInput() {
+  const custom = document.getElementById('edit-stu-parent-rel-custom');
+  const hidden = document.getElementById('edit-stu-parent-relation');
+  if (hidden) hidden.value = normalizeParentRelation(custom ? custom.value : '');
+  onStudentPhoneInput();
+}
+
+/* 보호자 연락처 칸에서 포커스가 빠질 때 — 번호만 남기고 관계가 있으면 관계 칸에 채운다 */
+function onParentPhoneBlur(el) {
+  if (!el) return;
+  const info = splitParentPhone(el.value);
+  el.value = info.phone;
+  if (info.relation) setEditParentRelation(info.relation);
+  onStudentPhoneInput();
 }
 
 /* 학생 상세 창 머리 아래 — 학생·보호자 연락 줄 (문자에는 반 담당 선생님 이름의 예시가 붙는다) */
@@ -16732,7 +16912,7 @@ function renderStudentContactStrip(stu) {
   if (!stu) { box.innerHTML = ''; box.classList.add('hidden'); return; }
   box.innerHTML =
     contactRowHtml('학생', liveStudentPhone('self', stu), 'student', stu.id, 'student', visStudentSmsBody(stu, '안부')) +
-    contactRowHtml('보호자', liveStudentPhone('parent', stu), 'student', stu.id, 'parent', visStudentSmsBody(stu, '보호자'));
+    contactRowHtml(liveStudentParentLabel(stu), liveStudentPhone('parent', stu), 'student', stu.id, 'parent', visStudentSmsBody(stu, '보호자'));
   box.classList.remove('hidden');
 }
 
@@ -16743,7 +16923,7 @@ function contactInlineHtml(rawPhone, ownerKind, ownerId, target, body) {
   let smsOpts = null;
   if (ownerKind === 'student') {
     const stu = (appState.students || []).find(function (x) { return String(x.id) === String(ownerId); }) || null;
-    smsOpts = { kind: target === 'parent' ? '보호자' : '학생', name: stu ? (target === 'parent' ? stu.name + ' 보호자' : stu.name) : '', vars: smsStudentVars(stu || {}) };
+    smsOpts = { kind: target === 'parent' ? '보호자' : '학생', name: stu ? (target === 'parent' ? stu.name + ' ' + liveStudentParentLabel(stu) : stu.name) : '', vars: smsStudentVars(stu || {}) };
   }
   return contactButtonsHtml(info.digits, false, body, smsOpts);
 }
@@ -18858,7 +19038,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 21:00';
+const APP_BUILD = '2026-12-18 21:57';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -25443,8 +25623,23 @@ function populateQuickProfileClassSelect() {
   sel.value = qpClassFilter;
 }
 
+/* 보호자 관계(빠른 입력용) — 초안 > 저장값(parentRelation) > 예전 번호 메모 순서로 읽는다 */
+function qpRelationOf(stu) {
+  const draft = qpDraft[stu.id];
+  if (draft && draft.parentRelation !== undefined) return normalizeParentRelation(draft.parentRelation);
+  return studentParentRelation(stu);
+}
+
 function qpValueOf(stu, field) {
   const draft = qpDraft[stu.id];
+  if (field === 'parentRelation') return qpRelationOf(stu);
+  if (field === 'parentPhone') {
+    if (draft && draft.parentPhone !== undefined) {
+      const info = splitPhoneText(draft.parentPhone);
+      return info.digits ? info.display : String(draft.parentPhone || '');
+    }
+    return studentParentPhone(stu);   /* 저장값에 붙은 관계 문구는 빼고 번호만 보여 준다 */
+  }
   if (draft && draft[field] !== undefined) return draft[field];
   return String(stu[field] == null ? '' : stu[field]);
 }
@@ -25468,12 +25663,90 @@ function quickProfileStudents() {
 }
 
 function qpInputHtml(stu, field, label, placeholder, mode) {
-  const fmt = field === 'birth' ? 'formatBirthInput' : ((field === 'phone' || field === 'parentPhone') ? 'formatPhoneInput' : '');
+  const fmt = field === 'birth' ? 'formatBirthInput' : (field === 'phone' ? 'formatPhoneInput' : '');
+  const blur = field === 'parentPhone' ? 'qpParentPhoneBlur(this)' : (fmt ? 'this.value = ' + fmt + '(this.value)' : '');
   return '<label>' + escapeHtml(label) +
     '<input type="text" inputmode="' + mode + '" autocomplete="off" data-field="' + field + '"' +
     ' value="' + escapeHtml(qpValueOf(stu, field)) + '" placeholder="' + escapeHtml(placeholder) + '"' +
-    (fmt ? ' onblur="this.value = ' + fmt + '(this.value)"' : '') +
+    (blur ? ' onblur="' + blur + '"' : '') +
     ' oninput="qpRemember(this)" /></label>';
+}
+
+function qpRelationFieldHtml(stu) {
+  const rel = qpRelationOf(stu);
+  const isPreset = PARENT_RELATION_PRESETS.indexOf(rel) !== -1;
+  const isCustom = !!rel && !isPreset;
+  return '<label>보호자 관계' +
+    '<select data-field="parentRelation" onchange="qpRelationChanged(this)">' +
+      '<option value=""' + (!rel ? ' selected' : '') + '>선택 안 함</option>' +
+      '<option value="어머니"' + (rel === '어머니' ? ' selected' : '') + '>어머니</option>' +
+      '<option value="아버지"' + (rel === '아버지' ? ' selected' : '') + '>아버지</option>' +
+      '<option value="조부모"' + (rel === '조부모' ? ' selected' : '') + '>조부모</option>' +
+      '<option value="__custom"' + (isCustom ? ' selected' : '') + '>기타(직접입력)</option>' +
+    '</select>' +
+    '<input type="text" class="qp-rel-custom' + (isCustom ? '' : ' hidden') + '" data-qp-rel-custom="1" maxlength="16" placeholder="예: 할머니 · 이모" value="' + escapeHtml(isCustom ? rel : '') + '" oninput="qpRelationCustomInput(this)" aria-label="보호자 관계 직접 입력" />' +
+  '</label>';
+}
+
+/* 빠른 입력 칸에서 고른 보호자 관계를 초안에 기억한다 */
+function qpRelationChanged(sel) {
+  if (!sel) return;
+  const row = sel.closest ? sel.closest('.qp-row') : null;
+  if (!row) return;
+  const id = row.getAttribute('data-student-id');
+  const custom = row.querySelector('input[data-qp-rel-custom="1"]');
+  let v = sel.value;
+  if (v === '__custom') {
+    if (custom) {
+      custom.classList.remove('hidden');
+      custom.value = '';
+      try { custom.focus(); } catch (e) { /* 무시 */ }
+    }
+    v = '';
+  } else if (custom) {
+    custom.classList.add('hidden');
+    custom.value = '';
+  }
+  if (!qpDraft[id]) qpDraft[id] = {};
+  qpDraft[id].parentRelation = normalizeParentRelation(v);
+}
+
+function qpRelationCustomInput(el) {
+  if (!el) return;
+  const row = el.closest ? el.closest('.qp-row') : null;
+  if (!row) return;
+  const id = row.getAttribute('data-student-id');
+  if (!id) return;
+  if (!qpDraft[id]) qpDraft[id] = {};
+  qpDraft[id].parentRelation = normalizeParentRelation(el.value);
+}
+
+/* '010-1234-5678 (어머니)' 처럼 적으면 번호만 남기고 관계 칸에 채운다 */
+function qpParentPhoneBlur(el) {
+  if (!el) return;
+  const info = splitParentPhone(el.value);
+  el.value = info.phone;
+  if (info.relation) {
+    const row = el.closest ? el.closest('.qp-row') : null;
+    if (row) {
+      const sel = row.querySelector('select[data-field="parentRelation"]');
+      const custom = row.querySelector('input[data-qp-rel-custom="1"]');
+      if (sel) {
+        const isPreset = PARENT_RELATION_PRESETS.indexOf(info.relation) !== -1;
+        sel.value = isPreset ? info.relation : '__custom';
+        if (custom) {
+          custom.classList.toggle('hidden', isPreset);
+          custom.value = isPreset ? '' : info.relation;
+        }
+        const id = row.getAttribute('data-student-id');
+        if (id) {
+          if (!qpDraft[id]) qpDraft[id] = {};
+          qpDraft[id].parentRelation = info.relation;
+        }
+      }
+    }
+  }
+  qpRemember(el);
 }
 
 function renderQuickProfile() {
@@ -25498,8 +25771,9 @@ function renderQuickProfile() {
       '<div class="qp-grid">' +
         qpInputHtml(s, 'birth', '생일', '080512', 'numeric') +
         qpInputHtml(s, 'phone', '학생 연락처', '010-1234-5678', 'tel') +
-        qpInputHtml(s, 'parentPhone', '보호자 연락처', '010-1234-5678 (어머니)', 'tel') +
+        qpInputHtml(s, 'parentPhone', '보호자 연락처', '010-1234-5678', 'tel') +
         qpInputHtml(s, 'school', '학교', 'OO고 3학년 2반', 'text') +
+        qpRelationFieldHtml(s) +
       '</div>' +
     '</div>';
   }).join('');
@@ -25541,8 +25815,14 @@ function saveQuickProfile() {
   document.querySelectorAll('#qp-list .qp-row').forEach(function (row) {
     const id = row.getAttribute('data-student-id');
     const sets = qpDraft[id] || {};
-    row.querySelectorAll('input[data-field]').forEach(function (inp) {
-      sets[inp.getAttribute('data-field')] = inp.value;
+    row.querySelectorAll('input[data-field], select[data-field]').forEach(function (el) {
+      const f = el.getAttribute('data-field');
+      if (f === 'parentRelation') {
+        const custom = row.querySelector('input[data-qp-rel-custom="1"]');
+        sets.parentRelation = (el.value === '__custom') ? (custom ? custom.value : '') : el.value;
+      } else {
+        sets[f] = el.value;
+      }
     });
     qpDraft[id] = sets;
   });
@@ -25552,13 +25832,26 @@ function saveQuickProfile() {
     if (!stu) return;
     const sets = qpDraft[id] || {};
     let touched = false;
-    Object.keys(sets).forEach(function (f) {
-      if (QP_FIELDS.indexOf(f) === -1) return;
+    const apply = function (f, v) {
+      if (String(stu[f] == null ? '' : stu[f]) !== v) { stu[f] = v; touched = true; changedFields += 1; }
+    };
+    ['birth', 'phone', 'school'].forEach(function (f) {
+      if (sets[f] === undefined) return;
       let v = String(sets[f] == null ? '' : sets[f]).trim();
       if (f === 'birth') v = formatBirthInput(v);
-      if (f === 'phone' || f === 'parentPhone') v = formatPhoneInput(v);
-      if (String(stu[f] == null ? '' : stu[f]) !== v) { stu[f] = v; touched = true; changedFields += 1; }
+      if (f === 'phone') v = formatPhoneInput(v);
+      apply(f, v);
     });
+    if (sets.parentPhone !== undefined) {
+      /* 보호자 연락처는 번호만 저장하고, 번호 칸에 붙어 온 관계 문구는 관계 칸에 담는다 */
+      const parsed = splitParentPhone(sets.parentPhone);
+      apply('parentPhone', parsed.phone);
+      let rel = sets.parentRelation !== undefined ? normalizeParentRelation(sets.parentRelation) : '';
+      if (!rel && parsed.relation) rel = parsed.relation;
+      apply('parentRelation', rel);
+    } else if (sets.parentRelation !== undefined) {
+      apply('parentRelation', normalizeParentRelation(sets.parentRelation));
+    }
     if (touched) changedStudents += 1;
   });
   if (!changedStudents) { showToast('바뀐 칸이 없습니다. 칸을 고친 뒤 다시 눌러 주세요.'); return; }
@@ -25584,14 +25877,27 @@ function parseProfilePaste(text) {
     let birth = '';
     const bm = work.match(/(\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2}|\d{8}|\d{6})/);
     if (bm) { birth = formatBirthInput(bm[1]); work = work.replace(bm[1], ' '); }
-    const noteMatch = raw.match(/\((어머니|아버지|보호자|부모님|할머니|할아버지)\)/);
+    let relation = '';
+    const noteMatch = raw.match(/\(([^)]+)\)/);
+    if (noteMatch) relation = relationFromParentNote(noteMatch[1]);
+    if (!relation) {
+      const words = raw.replace(/0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/g, ' ')
+        .replace(/(\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2}|\d{8}|\d{6})/g, ' ')
+        .split(/[\s,|/·\t()]+/).filter(Boolean);
+      for (let i = 0; i < words.length; i++) {
+        if (['어머니', '아버지', '엄마', '아빠', '조부모', '할머니', '할아버지', '외할머니', '외할아버지', '이모', '고모', '삼촌'].indexOf(words[i]) !== -1) {
+          relation = normalizeParentRelation(words[i]);
+          break;
+        }
+      }
+    }
     const tokens = work.split(/[\s,|/·\t]+/).filter(Boolean);
     let name = '';
     for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i].replace(/[()]/g, '');
       if (/^[가-힣]{2,5}$/.test(t) && ['학년', '반', '어머니', '아버지', '보호자', '부모님', '할머니', '할아버지'].indexOf(t) === -1) { name = t; break; }
     }
-    out.push({ raw: raw, name: name, phones: phones, birth: birth, note: noteMatch ? noteMatch[0] : '' });
+    out.push({ raw: raw, name: name, phones: phones, birth: birth, relation: relation });
   });
   return out;
 }
@@ -25620,11 +25926,12 @@ function applyQuickProfilePaste() {
     const sets = {};
     if (r.birth) sets.birth = r.birth;
     if (r.phones.length === 1) {
-      if (r.note) sets.parentPhone = r.phones[0] + ' ' + r.note;
+      if (r.relation) { sets.parentPhone = r.phones[0]; sets.parentRelation = r.relation; }
       else sets.phone = r.phones[0];
     } else if (r.phones.length >= 2) {
       sets.phone = r.phones[0];
-      sets.parentPhone = r.phones[1] + (r.note ? ' ' + r.note : '');
+      sets.parentPhone = r.phones[1];
+      if (r.relation) sets.parentRelation = r.relation;
     }
     if (!Object.keys(sets).length) { unclear.push(r.name); return; }
     qpDraft[stu.id] = Object.assign(qpDraft[stu.id] || {}, sets);
@@ -25919,12 +26226,15 @@ function renderQuickVisContact(stu) {
   const box = document.getElementById('qv-contact');
   if (!box) return;
   const digits = visPhoneDigits(stu);
+  const parentOnly = !String(stu.phone || '').replace(/[^0-9]/g, '') && !!studentParentPhone(stu);
+  const relLabel = studentParentLabel(stu);
+  const who = stu.name + (parentOnly ? ' · ' + relLabel : '');
   const body = visStudentSmsBody(stu, '안부');
-  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(stu.name) + '</b>' +
+  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(who) + '</b>' +
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a></div>' : '') +
+      '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: parentOnly ? '보호자' : '학생', name: parentOnly ? stu.name + ' ' + relLabel : stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a></div>' : '') +
     (digits ? visSmsPreviewHtml(body, { id: 'qv-sms-text' }) : '');
 }
 
@@ -26303,13 +26613,13 @@ function bulkSmsPool() {
       out.push({ key: 's:' + stId, name: stName, phone: String(s.phone || ''), sub: cls, kind: 'student' });
     }
     if (wants.parent) {
-      /* 보호자 번호에 적어 둔 (어머니)·(아버지) 같은 메모는 반 이름 뒤에 붙여 둔다 */
-      const note = splitPhoneText(s.parentPhone).note;
+      /* 보호자 관계(어머니·아버지 등)는 반 이름 뒤에 붙여 둔다 */
+      const rel = studentParentRelation(s);
       out.push({
         key: 'p:' + stId,
         name: stName ? stName + ' 학부모' : '학부모',
         phone: String(s.parentPhone || ''),
-        sub: [cls, note].filter(Boolean).join(' · '),
+        sub: [cls, rel].filter(Boolean).join(' · '),
         kind: 'parent'
       });
     }
