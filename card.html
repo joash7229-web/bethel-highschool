@@ -213,6 +213,22 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   margin:12px 0 0;font-size:11.5px;font-weight:600;color:var(--muted);
   line-height:1.65;text-align:center;word-break:keep-all;
 }
+/* ---------- ☑️ 개인정보 수집·이용 동의 (필수) ---------- */
+.consent{
+  display:flex;align-items:flex-start;gap:9px;margin:18px 0 0;padding:11px 12px;
+  border:1px solid var(--line-2);border-radius:13px;background:var(--paper);
+  cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent;
+}
+.consent.err{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(177,58,48,.14)!important}
+.consent-box{
+  flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--brass);
+  cursor:pointer;
+}
+.consent-txt{
+  flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink-2);
+  line-height:1.55;word-break:keep-all;
+}
+.consent-txt b{font-weight:900;color:var(--brass)}
 .warn{
   margin:12px 0 0;padding:10px 12px;border-radius:11px;
   border:1px solid rgba(177,58,48,.4);background:var(--red-soft);color:var(--red);
@@ -362,6 +378,10 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       </div>
 
       <div class="warn hide" id="form-warn"></div>
+      <label class="consent" id="consent-row" for="consent-box">
+        <input type="checkbox" class="consent-box" id="consent-box" aria-required="true" />
+        <span class="consent-txt"><b>[필수]</b> 입력한 연락처·신상 정보는 벧엘교회 해당 부서 출석·심방·연락 안내 목적으로만 사용되며, 부서 사역 종료 시 파기됨에 동의합니다.</span>
+      </label>
       <button type="submit" class="submit" id="submit-btn">신상카드 보내기</button>
       <p class="privacy">적어 주신 내용은 고등부 신상카드에만 씁니다.<br />이 화면은 명단을 보여 주지 않고, 새로 적은 내용만 받습니다.</p>
     </form>
@@ -461,9 +481,19 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     el.classList.remove('hide');
   }
   function clearErr() {
-    ['s-name', 's-grade', 't-name', 't-phone', 's-birth', 't-birth'].forEach(function (id) {
+    ['s-name', 's-grade', 't-name', 't-phone', 's-birth', 't-birth', 'consent-row'].forEach(function (id) {
       var el = $(id); if (el) el.classList.remove('err');
     });
+  }
+  /* ☑️ 개인정보 수집·이용 동의 — 체크하지 않으면 보내지 않는다 */
+  function consentOk() {
+    var box = $('consent-box');
+    var row = $('consent-row');
+    if (box && box.checked) return true;
+    if (row) row.classList.add('err');
+    warn('[필수] 개인정보 수집·이용 동의에 체크해 주세요.');
+    try { if (row) row.scrollIntoView({ block: 'center' }); } catch (e) {}
+    return false;
   }
 
   /* ---------- 보내기 ---------- */
@@ -546,6 +576,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (rec.memo) summary.push(['비고·기도제목', rec.memo]);
     }
     warn('');
+    if (!consentOk()) return;
 
     var btn = $('submit-btn');
     btn.disabled = true;
@@ -603,6 +634,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   function showForm() {
     $('done-panel').classList.add('hide');
     $('card-form').classList.remove('hide');
+    var box = $('consent-box');
+    if (box) box.checked = true;   /* 한 번 동의한 분이 내용만 고쳐 다시 보낼 때 또 체크하지 않게 */
     var btn = $('submit-btn');
     btn.disabled = false;
     btn.textContent = type === TYPE_TEACHER ? '교사 신상카드 보내기' : '신상카드 보내기';
@@ -656,6 +689,10 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
 
     $('card-form').addEventListener('submit', submit);
     $('btn-again').addEventListener('click', showForm);
+    var consentBox = $('consent-box');
+    if (consentBox) consentBox.addEventListener('change', function () {
+      if (consentBox.checked && $('consent-row')) $('consent-row').classList.remove('err');
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

@@ -1581,6 +1581,43 @@ body.lock-on .masthead,body.lock-on .mast-tools,body.lock-on .main,body.lock-on 
 .lock-foot{margin-top:9px;text-align:center;font-size:10.5px;color:#7f8a9c}
 .lock-shake{animation:lockshake .3s}
 @keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* ---------- 🔐 새 기기 승인제 ---------- */
+.dg-block{margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:7px;min-width:0}
+/* 잠금 화면 위에서는 흰 바탕 단추의 글씨가 보이지 않으므로 어두운 바탕용으로 바꾼다 */
+.lock-block .btn-outline{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#e6ecf7}
+.dg-block.hidden{display:none!important}
+.dg-checking{margin:0;font-size:13px;font-weight:800;color:#e8d3a6;line-height:1.5}
+.dg-who{margin:2px 0 0;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:12px;font-weight:700;color:#e6ecf7;line-height:1.55;word-break:keep-all}
+.dg-who b{color:#ffe08a;font-weight:900}
+.dg-share-box{width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.09);color:#fff;font-family:inherit;font-size:12.5px;line-height:1.5;resize:vertical}
+.dg-share-box.hidden{display:none!important}
+.dg-owner-link{margin-top:10px;width:100%;min-height:36px;border:0;background:none;color:#9fb0c9;font-family:inherit;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;word-break:keep-all;line-height:1.45}
+.dg-owner-link.hidden{display:none!important}
+.dg-owner-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.dg-owner-btns .btn{min-width:0;justify-content:center}
+.dev-banner{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid rgba(194,64,90,.42);border-left:4px solid #c2405a;border-radius:var(--r);background:linear-gradient(100deg,rgba(214,109,144,.16),rgba(230,180,100,.14));color:var(--text);font-family:inherit;text-align:left;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
+.dev-banner.hidden{display:none!important}
+.dev-banner:active{transform:scale(.995)}
+.dev-b-seal{flex:0 0 auto;font-size:17px;line-height:1}
+.dev-b-main{flex:1 1 auto;min-width:0;display:block}
+.dev-b-main b{display:block;font-size:13.5px;font-weight:900;color:var(--strong);letter-spacing:-.2px}
+.dev-b-main small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--muted);line-height:1.42;word-break:keep-all}
+.dev-b-go{flex:0 0 auto;font-size:12px;font-weight:900;color:#c2405a;white-space:nowrap}
+.dev-list{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.dev-group{display:flex;flex-direction:column;gap:6px}
+.dev-group-h{font-size:11.5px;font-weight:900;color:var(--muted);letter-spacing:-.1px}
+.dev-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);min-width:0}
+.dev-row.pending{border-color:rgba(194,64,90,.45);background:rgba(214,109,144,.09)}
+.dev-row-main{flex:1 1 150px;min-width:0}
+.dev-row-main b{display:block;font-size:13px;font-weight:900;color:var(--strong);word-break:keep-all}
+.dev-row-main small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all}
+.dev-row-btns{display:flex;gap:5px;flex-wrap:wrap;flex:0 0 auto}
+.dev-empty{padding:14px 12px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);border:1px dashed var(--line-2);border-radius:11px;background:var(--surface-2);line-height:1.5}
+body.large-font .dev-row-main b{font-size:14.5px}
+body.large-font .dev-row-main small{font-size:12px}
+body.large-font .dev-b-main b{font-size:15px}
+body.large-font .dev-b-main small{font-size:12px}
+@media (max-width:359px){.dg-owner-btns{grid-template-columns:1fr}.dev-b-go{display:none}}
 
 /* ---------- 가+ 큰 글씨 단추 ---------- */
 .mast-actions{flex-wrap:wrap;justify-content:flex-end}
@@ -2843,6 +2880,16 @@ body.simple-mode .att-memo{display:none}
     <button type="button" class="btn btn-outline btn-sm" onclick="dismissSimpleHint()">전체 메뉴 그대로 쓰기</button>
   </div>
 
+  <!-- 🔐 새 기기 승인 대기 알림 — 관리자모드일 때만 보인다 (누르면 교사 관리의 승인 칸으로) -->
+  <button type="button" id="device-approval-banner" class="dev-banner hidden" onclick="openDeviceApprovalPanel()" aria-live="polite">
+    <span class="dev-b-seal" aria-hidden="true">🔔</span>
+    <span class="dev-b-main">
+      <b>새 기기 승인 대기 <span id="device-approval-count">0</span>건</b>
+      <small id="device-approval-who">누가 기다리는지 확인하고 [✅ 승인]만 눌러 주세요</small>
+    </span>
+    <span class="dev-b-go" aria-hidden="true">승인하기 →</span>
+  </button>
+
   <!-- 공통 브리핑 -->
   <div class="briefs">
     <div class="brief brief-notice">
@@ -3362,6 +3409,28 @@ body.simple-mode .att-memo{display:none}
           <p class="sec-hint" id="sec-device-hint">이 기기는 아직 기억되어 있지 않습니다.</p>
         </div>
       </div>
+    </div>
+
+    <!-- 🔐 새 기기 승인제 -->
+    <div id="device-approval-panel" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">🔐 새 기기 승인제</h2>
+          <p class="panel-sub">처음 쓰는 폰이 이 앱을 열면 부장님·목사님 확인을 거쳐 들어옵니다. 이미 쓰던 폰(기존 교사·부장님 폰)은 아무 화면도 없이 그대로 열립니다.</p>
+        </div>
+        <span id="device-approval-badge" class="badge b-count">대기 없음</span>
+      </div>
+      <div class="sec-grid">
+        <label class="sec-toggle" for="device-approval-toggle">
+          <input type="checkbox" id="device-approval-toggle" class="check" onchange="onDeviceApprovalToggleChanged(this.checked)" />
+          <span><b>🔒 새 기기 승인제</b><small>켜면 처음 온 폰에 [승인 요청] 화면이 뜹니다. 아직 아무 자료가 없는 새 부서는 이 스위치를 꺼 두세요.</small></span>
+        </label>
+        <div class="field">
+          <span class="label">이 기기</span>
+          <p class="sec-hint" id="device-own-hint">이 기기는 이미 쓰던 기기입니다.</p>
+        </div>
+      </div>
+      <div class="dev-list" id="device-approval-list"></div>
     </div>
 
   </section>
@@ -4337,6 +4406,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
         <button type="button" class="hub-btn" onclick="closeBulkHub(); openNoticePublishModal();"><b>📢 공지 팝업 올리기</b><span>앱을 열 때 화면 가운데에 크게 뜸 · 확인하면 다시 안 뜸</span></button>
         <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
+        <button type="button" class="hub-btn" onclick="closeBulkHub(); openDeviceApprovalPanel();"><b>🔐 새 기기 승인 관리</b><span>처음 온 폰 승인·차단 · 승인제 켜고 끄기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>💬 단체문자 보내기</b><span>교사·학생·학부모에게 같은 안내를 한 번에</span></button>
       </div>
     </div>
@@ -5737,6 +5807,71 @@ body.simple-mode .att-memo{display:none}
 
     <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
     <p class="lock-foot"><span data-dept-name>벧엘교회 고등부</span> · 주일 출석·심방 수첩</p>
+  </div>
+</div>
+
+<!-- ===== 🔐 처음 사용 승인 요청 (처음 쓰는 기기) ===== -->
+<div id="device-gate" class="lockscreen hidden" role="dialog" aria-modal="true" aria-labelledby="dg-title">
+  <div class="lock-card">
+    <div class="lock-brand">
+      <span class="lock-seal" aria-hidden="true">승인</span>
+      <div>
+        <h2 id="dg-title" data-dept-name>벧엘교회 고등부</h2>
+        <p id="dg-sub">처음 쓰는 기기입니다 · 부장님·목사님 확인을 거쳐 들어갑니다</p>
+      </div>
+    </div>
+
+    <div id="dg-checking" class="dg-block">
+      <p class="dg-checking">확인 중…</p>
+      <p class="lock-hint">이 기기를 처음 쓰는지 서버에 확인하고 있습니다.</p>
+    </div>
+
+    <div id="dg-ask" class="lock-block hidden">
+      <h3>🔐 처음 사용 승인 요청</h3>
+      <p class="lock-hint">이 앱에는 학생 이름·전화번호가 들어 있습니다. <b>처음 쓰는 기기</b>는 <b>부장님·목사님 확인</b>을 거쳐 들어옵니다. 아래에 이름을 적고 요청을 보내 주세요.</p>
+      <label class="label" for="dg-name">이름</label>
+      <input type="text" id="dg-name" class="input" maxlength="20" placeholder="예: 홍길동" autocomplete="name" />
+      <label class="label" for="dg-memo">한 줄 메모 (선택)</label>
+      <input type="text" id="dg-memo" class="input" maxlength="60" placeholder="예: 새로 온 교사 · 휴대폰 바꿈" />
+      <button type="button" class="btn btn-brass btn-block" id="dg-send-btn" onclick="submitDeviceApprovalRequest()" style="justify-content:center">📩 승인 요청 보내기</button>
+    </div>
+
+    <div id="dg-wait" class="lock-block hidden">
+      <h3>⏳ 부장님·목사님 승인을 기다리는 중이에요</h3>
+      <div class="dg-who" id="dg-wait-who"></div>
+      <p class="lock-hint">부장님·목사님이 관리자모드에서 <b>[✅ 승인]</b>을 누르면 이 화면이 <b>저절로 열립니다.</b> (몇 초마다 스스로 확인합니다)</p>
+      <button type="button" class="btn btn-kakao btn-block" onclick="shareDeviceApprovalRequest()" style="justify-content:center">💬 부장님께 승인 요청 보내기</button>
+      <textarea id="dg-share-box" class="dg-share-box hidden" rows="3" readonly aria-label="부장님께 보낼 글"></textarea>
+      <button type="button" class="btn btn-outline btn-block" onclick="deviceGateAskAgain()" style="justify-content:center">이름·메모 고쳐서 다시 요청</button>
+    </div>
+
+    <div id="dg-blocked" class="lock-block hidden">
+      <h3>🚫 이 기기는 들어올 수 없습니다</h3>
+      <p class="lock-hint">부장님이 이 기기의 접속을 막았습니다. 필요하시면 부장님께 직접 말씀해 주세요.</p>
+    </div>
+
+    <p class="lock-msg" id="dg-msg" role="status" aria-live="polite"></p>
+
+    <div class="lock-divider" id="dg-owner-divider"><span>부장님·목사님이신가요?</span></div>
+    <button type="button" id="dg-owner-open" class="dg-owner-link" onclick="openDeviceOwnerStep()">부장·목사님 본인 기기 바로 열기</button>
+
+    <div id="dg-owner" class="lock-block hidden">
+      <h3>🔑 부장·목사님 본인 기기 확인</h3>
+      <p class="lock-hint">명부에 있는 <b>부장님·목사님(또는 이미 등록된 선생님) 본인</b>의 이름과 <b>휴대폰 번호 뒤 4자리</b>를 넣으면 바로 열립니다. 비밀번호를 아시면 공통 비밀번호로도 열 수 있습니다.<br /><b>새로 오신 선생님은 이 칸을 쓰지 말고 [📩 승인 요청 보내기]를 눌러 주세요.</b></p>
+      <label class="label" for="dg-owner-name">이름</label>
+      <input type="text" id="dg-owner-name" class="input" list="dg-owner-names" placeholder="예: 김흥국" autocomplete="off" />
+      <datalist id="dg-owner-names"></datalist>
+      <label class="label" for="dg-owner-tail">휴대폰 번호 뒤 4자리</label>
+      <input type="tel" id="dg-owner-tail" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="lockDigitsOnly(this)" />
+      <label class="label" for="dg-owner-pin">또는 공통 4자리 비밀번호</label>
+      <input type="password" id="dg-owner-pin" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off" oninput="lockDigitsOnly(this)" />
+      <div class="dg-owner-btns">
+        <button type="button" class="btn btn-brass" onclick="confirmDeviceOwner()">본인 기기로 열기</button>
+        <button type="button" class="btn btn-outline" onclick="closeDeviceOwnerStep()">닫기</button>
+      </div>
+    </div>
+
+    <p class="lock-foot"><span data-dept-name>벧엘교회 고등부</span> · 새 기기 승인</p>
   </div>
 </div>
 
@@ -7280,6 +7415,9 @@ function updateGlobalBadges() {
     if (pinnedCount > 0) { nBadge.textContent = pinnedCount; nBadge.classList.remove('hidden'); }
     else nBadge.classList.add('hidden');
   }
+
+  /* 🔐 새 기기 승인 대기 알림 */
+  try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
 }
 
 function updateGlobalBriefingBar() {
@@ -13564,6 +13702,7 @@ function teacherEmptyHtml(hasAnyTeacher) {
 
 function renderTeachersView() {
   renderSecurityPanel();
+  try { renderDeviceApprovalPanel(); } catch (e) { /* 무시 */ }
   renderBirthdayPanels();
   const dateStr = currentTeacherSunday();
   updateTeacherDateUI(dateStr);
@@ -17272,7 +17411,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 10:57';
+const APP_BUILD = '2026-12-18 11:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -18561,6 +18700,7 @@ function attemptPinUnlock() {
 function showLockScreenDone(message) {
   setLockMessage(message || '', true);
   hideLockScreen();
+  if (deviceGateShouldShow()) { showDeviceGate(); return; }
   startApp();
   if (message) showToast(message);
   try { if (window.BethelSync) BethelSync.start(); } catch (e) { /* 무시 */ }
@@ -18576,6 +18716,611 @@ function onLockFieldKey(e) {
 function lockNow() {
   document.querySelectorAll('.modal.open').forEach(function (m) { m.classList.remove('open'); });
   showLockScreen('다시 잠갔습니다. 비밀번호로 열어 주세요.');
+}
+
+/* ------------------------------ 🔐 새 기기 승인제 ------------------------------ */
+/* 흥국 님 지시(2026-12-18) : "처음 사용자는 부장님, 또는 목사님 승인을 거치면" · "기존 교사는 상관없고
+   새롭게 들어 오는 사람만" · "승인요청하면 어떻게 알아" · "아무 자료가 없는 부서는".
+   · 저장값이 하나도 없는 폰(처음 온 폰)이 웹 주소로 들어오면 잠금을 푼 뒤 [처음 사용 승인 요청] 화면을 본다.
+   · 이미 이 앱을 쓰던 폰(기존 교사·흥국 님 폰)은 아무 화면도 없이 그대로 열린다.
+   · 교사가 한 명도 없는 새 부서는 막지 않는다 — 첫 관리자가 절대 잠기지 않게.
+   · 관리자모드 → 교사 관리 에 [🔒 새 기기 승인제] 스위치가 있어 1초 만에 끄고 켤 수 있다.
+   · 승인 요청은 Firebase bethel_state/deviceApprovals 에, 켜고 끄는 값은 bethel_state/settings 에 둔다.
+     이 두 칸은 자료 동기화(BethelSync)가 건드리지 않고 이 기능이 직접 읽고 쓴다(서로 덮어쓰지 않게).
+   · 부장님이 [✅ 승인]을 누르면 기다리던 폰이 3초 안에 저절로 열린다(새로고침 없음).
+   · 부장·목사 본인 기기(새 폰·캐시 삭제)는 이름 + 번호 뒤 4자리(또는 공통 비밀번호)로 바로 열 수 있다. */
+const DEVICE_ID_KEY = 'bethel_device_id_v1';                    /* 이 폰을 가리키는 고유 이름 */
+const DEVICE_OK_KEY = 'bethel_device_ok_v1';                    /* 이 폰이 승인을 받았다는 기억 */
+const DEVICE_APPROVAL_REQUIRED_DEFAULT = true;                  /* 체험판은 false 로 바뀐다 */
+const DEVICE_DB_STATE = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
+const DEVICE_POLL_MS = 3000;                                    /* 기다리는 화면 — 승인되었는지 확인하는 간격 */
+const DEVICE_ADMIN_POLL_MS = 12000;                             /* 관리자모드 — 새 요청이 왔는지 확인하는 간격 */
+
+let deviceSeenBefore = null;      /* loadState 전에 재어 둔 '이 폰을 전에 썼는지' (null = 알 수 없음) */
+let devicePassed = false;         /* 이번 화면에서 승인을 통과했는지 */
+let deviceGateState = 'idle';     /* idle · checking · ask · waiting · blocked · owner · passed */
+let devicePollTimer = null;
+let deviceAdminPollTimer = null;
+let deviceRequestRecord = null;   /* 이 폰이 보낸 요청(이름·메모·보낸 때) */
+
+/* ---------- 저장값 모양 ---------- */
+function normalizeSettings(raw) {
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  const flag = src.requireDeviceApproval;
+  return { requireDeviceApproval: typeof flag === 'boolean' ? flag : DEVICE_APPROVAL_REQUIRED_DEFAULT };
+}
+function normalizeDeviceApprovalRecord(id, rec) {
+  if (!rec || typeof rec !== 'object') return null;
+  const status = String(rec.status || '');
+  if (['pending', 'approved', 'rejected', 'blocked'].indexOf(status) === -1) return null;
+  return {
+    id: String(rec.id || id || '').slice(0, 60),
+    name: String(rec.name || '').replace(/\s+/g, ' ').trim().slice(0, 24),
+    memo: String(rec.memo || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    status: status,
+    requestedAt: Number(rec.requestedAt) || 0,
+    decidedAt: Number(rec.decidedAt) || 0,
+    decidedBy: String(rec.decidedBy || '').replace(/\s+/g, ' ').trim().slice(0, 30)
+  };
+}
+function normalizeDeviceApprovals(raw) {
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  const out = {};
+  Object.keys(src).forEach(function (id) {
+    const one = normalizeDeviceApprovalRecord(id, src[id]);
+    if (one) out[id] = one;
+  });
+  return out;
+}
+/* 예전 저장값(settings·deviceApprovals 칸이 없던 값)도 그대로 열리게 — loadState 뒤에 한 번 맞춘다 */
+function ensureStateExtras() {
+  if (!appState || typeof appState !== 'object') return;
+  appState.settings = normalizeSettings(appState.settings);
+  appState.deviceApprovals = normalizeDeviceApprovals(appState.deviceApprovals);
+}
+function settingsOf() { ensureStateExtras(); return appState.settings; }
+function deviceApprovalsOf() { ensureStateExtras(); return appState.deviceApprovals; }
+function deviceApprovalRequired() { return settingsOf().requireDeviceApproval !== false; }
+
+/* ---------- 이 폰 ---------- */
+function readDeviceId() {
+  let id = '';
+  try { id = String(localStorage.getItem(DEVICE_ID_KEY) || ''); } catch (e) { id = ''; }
+  return id;
+}
+function ensureDeviceId() {
+  let id = readDeviceId();
+  if (id) return id;
+  id = 'dv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) { /* 저장을 못 해도 이번 화면은 쓴다 */ }
+  return id;
+}
+/* 앱을 열자마자(loadState 전에) 이 폰의 흔적을 재어 둔다.
+   loadState 는 저장값이 없으면 기본 화면을 곧바로 저장하기 때문에, 그 전에 재어야 '처음 온 폰'을 가릴 수 있다. */
+function rememberDeviceHistory() {
+  const keys = [STORAGE_KEY, DELETED_EVENTS_KEY, LOCK_PASS_KEY, LARGE_FONT_KEY, ATT_SORT_KEY,
+    CARD_APPLIED_KEY, RSVP_LOCAL_KEY, MY_TEACHER_KEY, MY_TEACHER_DEVICE_KEY, UNDO_KEY,
+    DISMISSED_NOTICE_KEY, DEVICE_ID_KEY, DEVICE_OK_KEY, ADMIN_MODE_KEY];
+  let seen = false;
+  try {
+    for (let i = 0; i < keys.length; i++) {
+      if (localStorage.getItem(keys[i]) !== null) { seen = true; break; }
+    }
+  } catch (e) { deviceSeenBefore = null; return; }   /* 저장 공간을 못 읽으면 막지 않는다 */
+  deviceSeenBefore = seen;
+  if (!seen) ensureDeviceId();                        /* 처음 온 폰에만 이 폰의 이름을 새로 만든다 */
+}
+function readDeviceOk() {
+  let raw = '';
+  try { raw = localStorage.getItem(DEVICE_OK_KEY) || ''; } catch (e) { return null; }
+  if (!raw) return null;
+  let obj = null;
+  try { obj = JSON.parse(raw); } catch (e) { return null; }
+  if (!obj || typeof obj !== 'object') return null;
+  if (String(obj.id || '') !== readDeviceId()) return null;   /* 다른 폰에서 받은 기억은 쓰지 않는다 */
+  return obj;
+}
+function deviceApprovedLocally() { return !!readDeviceOk(); }
+function writeDeviceOk(by, name) {
+  const obj = { id: ensureDeviceId(), at: Date.now(), by: String(by || '').slice(0, 30), name: String(name || '').slice(0, 30) };
+  try { localStorage.setItem(DEVICE_OK_KEY, JSON.stringify(obj)); } catch (e) { /* 무시 */ }
+  return obj;
+}
+function deviceGateEnv() {
+  let q = '';
+  try { q = String(location.search || '') + '&' + String(location.hash || ''); } catch (e) { q = ''; }
+  if (/device=(0|off|no|false)|nodevice/i.test(q)) return 'off';
+  return 'web';
+}
+function deviceGateForced() {
+  let q = '';
+  try { q = String(location.search || '') + '&' + String(location.hash || ''); } catch (e) { q = ''; }
+  return /device=(1|on|yes|true)/i.test(q);
+}
+/* 승인 화면을 보여야 하는가 — 처음 온 폰만 */
+function deviceGateShouldShow() {
+  if (devicePassed) return false;
+  if (deviceGateEnv() === 'off') return false;
+  if (lockEnvKind() === 'mini') return false;               /* 피클 미니앱은 흥국 님 본인 화면 — 잠금도 두지 않는다 */
+  if (deviceGateForced()) return true;                      /* ?device=on : 이 폰에서 화면 미리 보기 */
+  if (deviceApprovedLocally()) return false;                /* 이 폰은 이미 승인을 받았다 */
+  if (deviceSeenBefore !== false) return false;             /* 쓰던 폰·모르는 상태는 그대로 통과 */
+  if (!deviceApprovalRequired()) return false;              /* 승인제를 꺼 두었다 */
+  if (!(appState && Array.isArray(appState.teachers) && appState.teachers.length)) return false;  /* 교사 0명 새 부서는 막지 않는다 */
+  return true;
+}
+
+/* ---------- 서버 ---------- */
+function deviceDb(path, opt) {
+  const o = opt || {};
+  return fetch(DEVICE_DB_STATE + path, {
+    method: o.method || 'GET',
+    headers: o.headers || undefined,
+    body: o.body,
+    cache: 'no-store',
+    credentials: 'omit',
+    mode: 'cors'
+  }).then(function (res) {
+    if (!res.ok) { const err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
+    return res.text();
+  }).then(function (t) {
+    if (!t) return null;
+    try { return JSON.parse(t); } catch (e) { return null; }
+  });
+}
+function deviceDbWrite(path, patch) {
+  return deviceDb(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
+}
+function deviceTimeLabel(ts) {
+  const n = Number(ts) || 0;
+  if (!n) return '';
+  try {
+    const d = new Date(n);
+    const p = function (v) { return String(v).length < 2 ? '0' + v : String(v); };
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  } catch (e) { return ''; }
+}
+
+/* ---------- 승인 화면 ---------- */
+function deviceGateMessage(text, ok) {
+  const el = document.getElementById('dg-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'lock-msg' + (ok ? ' ok' : '');
+}
+function shakeDeviceGate() {
+  const card = document.querySelector('#device-gate .lock-card');
+  if (!card) return;
+  card.classList.remove('lock-shake');
+  void card.offsetWidth;
+  card.classList.add('lock-shake');
+}
+function setDeviceGateStatus(kind, rec) {
+  deviceGateState = kind;
+  const map = { checking: 'dg-checking', ask: 'dg-ask', waiting: 'dg-wait', blocked: 'dg-blocked' };
+  Object.keys(map).forEach(function (k) {
+    const el = document.getElementById(map[k]);
+    if (!el) return;
+    el.classList.toggle('hidden', k !== kind);
+  });
+  const ownerBox = document.getElementById('dg-owner');
+  if (ownerBox) ownerBox.classList.add('hidden');
+  const canOwner = (kind === 'ask' || kind === 'waiting');
+  const ownerLink = document.getElementById('dg-owner-open');
+  if (ownerLink) ownerLink.classList.toggle('hidden', !canOwner);
+  const divider = document.getElementById('dg-owner-divider');
+  if (divider) divider.classList.toggle('hidden', !canOwner);
+  const who = document.getElementById('dg-wait-who');
+  if (who) {
+    if (kind === 'waiting' && rec) {
+      who.innerHTML = '<b>' + escapeHtml(rec.name || '이름 없음') + '</b>' + (rec.memo ? ' · ' + escapeHtml(rec.memo) : '') +
+        '<br />보낸 때 ' + escapeHtml(deviceTimeLabel(rec.requestedAt) || '방금');
+    } else {
+      who.innerHTML = '';
+    }
+  }
+  const sub = document.getElementById('dg-sub');
+  if (sub) {
+    sub.textContent = kind === 'waiting' ? '부장님·목사님 승인을 기다리는 중입니다'
+      : (kind === 'blocked' ? '이 기기는 들어올 수 없습니다' : '처음 쓰는 기기입니다 · 부장님·목사님 확인을 거쳐 들어갑니다');
+  }
+  const box = document.getElementById('dg-share-box');
+  if (box) { box.classList.add('hidden'); box.value = ''; }
+  deviceGateMessage('');
+}
+function showDeviceGate() {
+  const el = document.getElementById('device-gate');
+  if (!el) return;
+  document.body.classList.add('lock-on');
+  el.classList.remove('hidden');
+  setDeviceGateStatus('checking');
+  const names = document.getElementById('dg-owner-names');
+  if (names) {
+    names.innerHTML = (appState.teachers || [])
+      .filter(function (t) { return String(t.name || '').trim(); })
+      .map(function (t) { return '<option value="' + escapeHtml(String(t.name).trim()) + '"></option>'; }).join('');
+  }
+  refreshDeviceGate(true);
+  startDevicePolling();
+}
+function hideDeviceGate() {
+  const el = document.getElementById('device-gate');
+  if (el) el.classList.add('hidden');
+  document.body.classList.remove('lock-on');
+  stopDevicePolling();
+}
+function startDevicePolling() {
+  if (devicePollTimer) return;
+  devicePollTimer = setInterval(function () {
+    if (devicePassed) { stopDevicePolling(); return; }
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    if (deviceGateState !== 'ask' && deviceGateState !== 'waiting' && deviceGateState !== 'checking' && deviceGateState !== 'blocked') return;
+    refreshDeviceGate(false);
+  }, DEVICE_POLL_MS);
+}
+function stopDevicePolling() {
+  if (devicePollTimer) { clearInterval(devicePollTimer); devicePollTimer = null; }
+}
+/* 서버에 물어 이 폰의 승인 상태를 맞춘다 — 승인되면 화면이 저절로 열린다 */
+function refreshDeviceGate(initial) {
+  const id = ensureDeviceId();
+  return Promise.all([
+    deviceDb('/settings.json').catch(function () { return undefined; }),
+    deviceDb('/deviceApprovals/' + encodeURIComponent(id) + '.json').catch(function () { return undefined; })
+  ]).then(function (res) {
+    if (devicePassed) return;
+    const remoteSettings = res[0];
+    const remoteMine = res[1];
+    const offline = (remoteSettings === undefined && remoteMine === undefined);
+    if (remoteSettings && typeof remoteSettings === 'object' && typeof remoteSettings.requireDeviceApproval === 'boolean') {
+      settingsOf().requireDeviceApproval = remoteSettings.requireDeviceApproval;
+    }
+    const mine = normalizeDeviceApprovalRecord(id, remoteMine);
+    if (mine) deviceApprovalsOf()[id] = mine;
+    else delete deviceApprovalsOf()[id];
+    if (!deviceApprovalRequired()) { passDeviceGate('새 기기 승인제가 꺼져 있어 바로 들어갑니다.'); return; }
+    if (mine && mine.status === 'approved') { acceptDeviceApproval(mine); return; }
+    if (mine && mine.status === 'blocked') { setDeviceGateStatus('blocked', mine); return; }
+    if (mine && mine.status === 'pending') { deviceRequestRecord = mine; setDeviceGateStatus('waiting', mine); return; }
+    if (initial || deviceGateState === 'checking' || deviceGateState === 'blocked') {
+      setDeviceGateStatus('ask');
+      if (offline) deviceGateMessage('서버에 연결하지 못했습니다. 요청을 보내면 연결될 때 부장님께 전달됩니다.');
+      else if (mine && mine.status === 'rejected') deviceGateMessage('부장님이 이 기기의 요청을 거절했습니다. 이름과 메모를 확인해 다시 보내 주세요.');
+    }
+  }).catch(function () { /* 확인이 실패해도 화면은 그대로 둔다 */ });
+}
+function acceptDeviceApproval(rec) {
+  writeDeviceOk(rec.decidedBy || '부장·목사님', rec.name);
+  deviceRequestRecord = null;
+  passDeviceGate((rec.name ? rec.name + ' ' : '이 기기 ') + '승인되었습니다.' + (rec.decidedBy ? ' (' + rec.decidedBy + ')' : ''));
+}
+function passDeviceGate(message) {
+  if (devicePassed) return;
+  devicePassed = true;
+  deviceGateState = 'passed';
+  stopDevicePolling();
+  hideDeviceGate();
+  startApp();
+  if (message) { try { showToast(message); } catch (e) { /* 무시 */ } }
+  try { if (window.BethelSync) BethelSync.start(); } catch (e) { /* 무시 */ }
+}
+/* 이 폰이 승인 화면에 머무는 동안에는 서버 자료를 올리지도 받지도 않는다 */
+function deviceBlockingEntry() {
+  if (devicePassed) return false;
+  if (!deviceGateShouldShow()) return false;
+  return true;
+}
+function submitDeviceApprovalRequest() {
+  const nameEl = document.getElementById('dg-name');
+  const memoEl = document.getElementById('dg-memo');
+  const name = String(nameEl ? nameEl.value : '').replace(/\s+/g, ' ').trim();
+  const memo = String(memoEl ? memoEl.value : '').replace(/\s+/g, ' ').trim();
+  if (name.length < 2) {
+    deviceGateMessage('이름을 두 글자 이상 적어 주세요.');
+    shakeDeviceGate();
+    if (nameEl) { try { nameEl.focus(); } catch (e) { /* 무시 */ } }
+    return;
+  }
+  const id = ensureDeviceId();
+  const rec = { id: id, name: name.slice(0, 20), memo: memo.slice(0, 60), status: 'pending',
+    requestedAt: Date.now(), decidedAt: 0, decidedBy: '' };
+  const btn = document.getElementById('dg-send-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+  deviceDb('/deviceApprovals/' + encodeURIComponent(id) + '.json', {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec)
+  }).then(function () {
+    deviceRequestRecord = rec;
+    deviceApprovalsOf()[id] = rec;
+    setDeviceGateStatus('waiting', rec);
+    try { showToast('승인 요청을 보냈습니다. 부장님·목사님이 승인하면 바로 열립니다.'); } catch (e) { /* 무시 */ }
+  }, function () {
+    deviceGateMessage('요청을 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    shakeDeviceGate();
+  }).then(function () {
+    if (btn) { btn.disabled = false; btn.textContent = '📩 승인 요청 보내기'; }
+  });
+}
+function deviceGateAskAgain() {
+  const rec = deviceRequestRecord || deviceApprovalsOf()[readDeviceId()] || {};
+  setDeviceGateStatus('ask');
+  const nameEl = document.getElementById('dg-name');
+  const memoEl = document.getElementById('dg-memo');
+  if (nameEl) { nameEl.value = String(rec.name || ''); }
+  if (memoEl) { memoEl.value = String(rec.memo || ''); }
+  if (nameEl) { try { nameEl.focus(); } catch (e) { /* 무시 */ } }
+}
+/* 부장님·목사님 번호 — 명부에서 부장·목사 직분(또는 이름에 목사)인 분 */
+function deviceLeaderPhone() {
+  const list = (appState.teachers || []).filter(function (t) {
+    const roles = Array.isArray(t.roles) ? t.roles.join(' ') : String(t.role || '');
+    return /부장|목사/.test(roles) || /목사|부장/.test(String(t.name || ''));
+  });
+  for (let i = 0; i < list.length; i++) {
+    const d = String(list[i].phone || '').replace(/[^0-9]/g, '');
+    if (d.length >= 10) return d;
+  }
+  return '';
+}
+function shareDeviceApprovalRequest() {
+  const rec = deviceRequestRecord || deviceApprovalsOf()[readDeviceId()] || {};
+  const name = String(rec.name || '').trim();
+  const text = (name ? name + '입니다. ' : '') + deptNameText() + ' 앱 처음 접속 승인 부탁드려요!';
+  let shared = false;
+  try {
+    if (typeof navigator.share === 'function') {
+      shared = true;
+      navigator.share({ text: text }).then(function () {}, function () { openDeviceShareBox(text); });
+    }
+  } catch (e) { shared = false; }
+  if (shared) return;
+  openDeviceShareBox(text);
+}
+function openDeviceShareBox(text) {
+  const box = document.getElementById('dg-share-box');
+  if (box) {
+    box.value = text;
+    box.classList.remove('hidden');
+  }
+  let copied = false;
+  try { copied = copyShareText(text); } catch (e) { copied = false; }
+  const phone = deviceLeaderPhone();
+  if (box && phone) {
+    box.value = text + '\n\n(부장님 번호 ' + phone + ' — 위 글을 복사해 문자·카톡으로 보내 주세요)';
+  }
+  try { if (box) { box.focus(); box.select(); } } catch (e) { /* 무시 */ }
+  deviceGateMessage(copied ? '아래 글을 복사했습니다. 카톡·문자에 붙여넣어 보내 주세요.'
+    : '아래 글을 길게 눌러 [모두 선택] → [복사] 한 뒤 보내 주세요.', copied);
+}
+/* 부장·목사 본인 기기(새 폰·캐시 삭제) 바로 열기 */
+function openDeviceOwnerStep() {
+  const box = document.getElementById('dg-owner');
+  if (!box) return;
+  box.classList.remove('hidden');
+  const tailEl = document.getElementById('dg-owner-tail');
+  const pinEl = document.getElementById('dg-owner-pin');
+  if (tailEl) tailEl.value = '';
+  if (pinEl) pinEl.value = '';
+  deviceGateState = 'owner';
+  deviceGateMessage('');
+  const nameEl = document.getElementById('dg-owner-name');
+  if (nameEl) setTimeout(function () { try { nameEl.focus(); } catch (e) { /* 무시 */ } }, 80);
+}
+function closeDeviceOwnerStep() {
+  const box = document.getElementById('dg-owner');
+  if (box) box.classList.add('hidden');
+  const rec = deviceApprovalsOf()[readDeviceId()];
+  if (rec && rec.status === 'pending') setDeviceGateStatus('waiting', rec);
+  else if (rec && rec.status === 'blocked') setDeviceGateStatus('blocked', rec);
+  else setDeviceGateStatus('ask');
+}
+function confirmDeviceOwner() {
+  const nameEl = document.getElementById('dg-owner-name');
+  const tailEl = document.getElementById('dg-owner-tail');
+  const pinEl = document.getElementById('dg-owner-pin');
+  const name = String(nameEl ? nameEl.value : '').replace(/\s+/g, ' ').trim();
+  const tail = String(tailEl ? tailEl.value : '').replace(/[^0-9]/g, '');
+  const pin = String(pinEl ? pinEl.value : '').replace(/[^0-9]/g, '');
+  if (name.length < 2) {
+    deviceGateMessage('명부에 있는 부장님·목사님(또는 선생님) 이름을 적어 주세요.');
+    shakeDeviceGate();
+    if (nameEl) { try { nameEl.focus(); } catch (e) { /* 무시 */ } }
+    return;
+  }
+  const t = teacherByPhoneTail(name, tail);
+  const pinOk = pin.length === 4 && pin === String(securitySettings().pin);
+  if (!t && !pinOk) {
+    deviceGateMessage('이름과 휴대폰 번호 뒤 4자리(또는 공통 비밀번호)가 맞지 않습니다. 새로 오신 선생님은 [📩 승인 요청 보내기]를 눌러 주세요.');
+    shakeDeviceGate();
+    return;
+  }
+  const id = ensureDeviceId();
+  const who = t ? (teacherHonorName(t.name) + ' 본인 기기') : '공통 비밀번호 확인';
+  const label = (t ? teacherHonorName(t.name) : name) + ' (본인 기기)';
+  const rec = { id: id, name: label.slice(0, 24), memo: '부장·목사 본인 기기로 바로 열기', status: 'approved',
+    requestedAt: Date.now(), decidedAt: Date.now(), decidedBy: who.slice(0, 30) };
+  writeDeviceOk(who, rec.name);
+  deviceApprovalsOf()[id] = rec;
+  deviceDbWrite('/deviceApprovals/' + encodeURIComponent(id) + '.json', rec).catch(function () { /* 서버에 못 적어도 이 폰은 열린다 */ });
+  try { localStorage.setItem(ADMIN_MODE_KEY, '1'); } catch (e) { /* 무시 */ }
+  passDeviceGate(rec.name + '로 이 기기를 열었습니다. 관리자모드로 열립니다.');
+  try { applyAdminMode(true); } catch (e) { /* 무시 */ }
+}
+
+/* ---------- 관리자모드 : 승인 대기 알림 · 기기 승인 관리 ---------- */
+function deviceApprovalCounts() {
+  const all = deviceApprovalsOf();
+  const out = { pending: [], approved: [], blocked: [], rejected: [] };
+  Object.keys(all).forEach(function (id) {
+    const rec = all[id];
+    if (!rec) return;
+    if (out[rec.status]) out[rec.status].push(rec);
+  });
+  out.pending.sort(function (a, b) { return (a.requestedAt || 0) - (b.requestedAt || 0); });
+  out.approved.sort(function (a, b) { return (b.decidedAt || 0) - (a.decidedAt || 0); });
+  out.blocked.sort(function (a, b) { return (b.decidedAt || 0) - (a.decidedAt || 0); });
+  return out;
+}
+function updateDeviceApprovalBadge() {
+  if (!appState || typeof appState !== 'object') return;
+  const counts = deviceApprovalCounts();
+  const n = counts.pending.length;
+  const cnt = document.getElementById('device-approval-count');
+  if (cnt) cnt.textContent = String(n);
+  const banner = document.getElementById('device-approval-banner');
+  if (banner) {
+    let admin = false;
+    try { admin = readAdminMode(); } catch (e) { admin = false; }
+    const show = n > 0 && admin;
+    banner.classList.toggle('hidden', !show);
+    const who = document.getElementById('device-approval-who');
+    if (show && who) {
+      const names = counts.pending.map(function (r) { return r.name || '이름 없음'; });
+      who.textContent = names.slice(0, 2).join(' · ') + (names.length > 2 ? ' 외 ' + (names.length - 2) + '명' : '') +
+        ' — [✅ 승인]만 누르면 그 폰이 열립니다';
+    }
+  }
+  const badge = document.getElementById('device-approval-badge');
+  if (badge) {
+    badge.textContent = n > 0 ? '대기 ' + n + '건' : '대기 없음';
+    badge.className = 'badge ' + (n > 0 ? 'b-warn' : 'b-count');
+  }
+}
+function deviceRowHtml(rec, kind) {
+  const id = escapeHtml(rec.id || '');
+  const nm = escapeHtml(rec.name || '이름 없음');
+  const bits = [];
+  if (rec.memo) bits.push(escapeHtml(rec.memo));
+  if (rec.requestedAt) bits.push((kind === 'pending' ? '요청 ' : '') + escapeHtml(deviceTimeLabel(rec.requestedAt)));
+  if (rec.decidedBy) bits.push('확인 ' + escapeHtml(rec.decidedBy));
+  let btns = '';
+  if (kind === 'pending') {
+    btns = '<button type="button" class="btn btn-sm btn-green" onclick="decideDeviceApproval(\'' + id + '\', \'approved\')">✅ 승인</button>' +
+      '<button type="button" class="btn btn-sm btn-outline" onclick="decideDeviceApproval(\'' + id + '\', \'rejected\')">❌ 거절</button>';
+  } else if (kind === 'approved') {
+    btns = '<button type="button" class="btn btn-sm btn-soft-red" onclick="decideDeviceApproval(\'' + id + '\', \'blocked\')">🚫 차단</button>';
+  } else if (kind === 'blocked') {
+    btns = '<button type="button" class="btn btn-sm btn-outline" onclick="decideDeviceApproval(\'' + id + '\', \'approved\')">♻️ 차단 해제</button>';
+  }
+  return '<div class="dev-row' + (kind === 'pending' ? ' pending' : '') + '">' +
+    '<div class="dev-row-main"><b>' + nm + '</b>' + (bits.length ? '<small>' + bits.join(' · ') + '</small>' : '') + '</div>' +
+    '<div class="dev-row-btns">' + btns + '</div></div>';
+}
+function renderDeviceApprovalPanel() {
+  if (!appState || typeof appState !== 'object') return;
+  ensureStateExtras();
+  const toggle = document.getElementById('device-approval-toggle');
+  if (toggle) toggle.checked = deviceApprovalRequired();
+  const hint = document.getElementById('device-own-hint');
+  if (hint) {
+    const ok = readDeviceOk();
+    if (ok) {
+      hint.innerHTML = '이 기기는 <b>' + escapeHtml(ok.by || '승인') + '</b>' +
+        (ok.at ? ' (' + escapeHtml(deviceTimeLabel(ok.at)) + ')' : '') + ' 으로 승인되어 있습니다.';
+    } else if (deviceSeenBefore === false) {
+      hint.innerHTML = '이 기기는 <b>처음 쓰는 기기</b>입니다. 승인제를 켜면 이 기기도 승인을 받아야 들어옵니다.';
+    } else {
+      hint.innerHTML = '이 기기는 <b>이미 쓰던 기기</b>라 승인 없이 그대로 열립니다. (기존 교사·부장님 폰)';
+    }
+  }
+  updateDeviceApprovalBadge();
+  const list = document.getElementById('device-approval-list');
+  if (!list) return;
+  const c = deviceApprovalCounts();
+  let html = '';
+  if (c.pending.length) {
+    html += '<div class="dev-group"><div class="dev-group-h">🔔 승인을 기다리는 기기 ' + c.pending.length + '건</div>' +
+      c.pending.map(function (r) { return deviceRowHtml(r, 'pending'); }).join('') + '</div>';
+  } else {
+    html += '<div class="dev-empty">지금 승인을 기다리는 기기가 없습니다. 처음 온 폰이 이 앱을 열면 여기에 뜹니다.</div>';
+  }
+  if (c.approved.length) {
+    html += '<div class="dev-group"><div class="dev-group-h">✅ 승인된 기기 ' + c.approved.length + '대</div>' +
+      c.approved.map(function (r) { return deviceRowHtml(r, 'approved'); }).join('') + '</div>';
+  }
+  if (c.blocked.length) {
+    html += '<div class="dev-group"><div class="dev-group-h">🚫 차단한 기기 ' + c.blocked.length + '대</div>' +
+      c.blocked.map(function (r) { return deviceRowHtml(r, 'blocked'); }).join('') + '</div>';
+  }
+  list.innerHTML = html;
+}
+function deviceDeciderName() {
+  try {
+    const t = myTeacher();
+    if (t) return teacherHonorName(t.name);
+  } catch (e) { /* 무시 */ }
+  return '부장님';
+}
+function decideDeviceApproval(id, status) {
+  const rec = deviceApprovalsOf()[id];
+  if (!rec) { showToast('요청을 찾지 못했습니다. 화면을 새로 열어 다시 확인해 주세요.', 'warning'); return; }
+  const by = deviceDeciderName();
+  const patch = { status: status, decidedAt: Date.now(), decidedBy: by };
+  deviceDbWrite('/deviceApprovals/' + encodeURIComponent(id) + '.json', patch).then(function () {
+    rec.status = status;
+    rec.decidedAt = patch.decidedAt;
+    rec.decidedBy = by;
+    renderDeviceApprovalPanel();
+    if (status === 'approved') showToast((rec.name || '그 기기') + ' 승인했습니다. 그 폰이 몇 초 안에 저절로 열립니다.');
+    else if (status === 'blocked') showToast((rec.name || '그 기기') + '를 차단했습니다. 그 폰에서는 들어올 수 없습니다.', 'warning');
+    else showToast((rec.name || '그 기기') + '의 승인 요청을 거절했습니다.');
+  }, function () {
+    showToast('서버에 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'warning');
+  });
+}
+function onDeviceApprovalToggleChanged(checked) {
+  const next = !!checked;
+  const before = deviceApprovalRequired();
+  settingsOf().requireDeviceApproval = next;
+  renderDeviceApprovalPanel();
+  deviceDbWrite('/settings.json', { requireDeviceApproval: next }).then(function () {
+    showToast(next ? '🔒 새 기기 승인제를 켰습니다. 처음 온 폰만 부장님·목사님 승인을 거쳐 들어옵니다.'
+      : '새 기기 승인제를 껐습니다. 링크를 아는 사람은 처음 온 폰에서도 그대로 들어옵니다.', next ? undefined : 'warning');
+  }, function () {
+    settingsOf().requireDeviceApproval = before;
+    renderDeviceApprovalPanel();
+    showToast('설정을 서버에 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.', 'warning');
+  });
+}
+function refreshDeviceApprovals() {
+  if (!appState || typeof appState !== 'object') return;
+  deviceDb('/deviceApprovals.json').then(function (list) {
+    appState.deviceApprovals = normalizeDeviceApprovals(list || {});
+    renderDeviceApprovalPanel();
+  }, function () { /* 서버에 못 닿아도 지금 목록 그대로 */ });
+}
+function refreshDeviceSettings() {
+  deviceDb('/settings.json').then(function (s) {
+    if (s && typeof s === 'object' && typeof s.requireDeviceApproval === 'boolean') {
+      settingsOf().requireDeviceApproval = s.requireDeviceApproval;
+    }
+    renderDeviceApprovalPanel();
+  }, function () { /* 서버에 못 닿아도 지금 값 그대로 */ });
+}
+function refreshDeviceApprovalData() {
+  refreshDeviceApprovals();
+  refreshDeviceSettings();
+}
+function startDeviceAdminPolling() {
+  if (deviceAdminPollTimer) return;
+  deviceAdminPollTimer = setInterval(function () {
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    let admin = false;
+    try { admin = readAdminMode(); } catch (e) { admin = false; }
+    if (!admin) return;
+    refreshDeviceApprovals();
+  }, DEVICE_ADMIN_POLL_MS);
+}
+/* 위쪽 알림·일괄 처리에서 부르는 곳 — 교사 관리의 승인 칸으로 데려간다 */
+function openDeviceApprovalPanel() {
+  try { if (!readAdminMode()) setAdminMode(true); } catch (e) { /* 무시 */ }
+  try { switchTab('teachers'); } catch (e) { /* 무시 */ }
+  setTimeout(function () {
+    const el = document.getElementById('device-approval-panel');
+    if (el && el.scrollIntoView) {
+      try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
+    }
+    refreshDeviceApprovalData();
+  }, 150);
 }
 
 /* ------------------------------ 🔒 설정 화면(교사 관리) ------------------------------ */
@@ -23459,6 +24204,10 @@ function applyAdminMode(on) {
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+  /* 🔐 새 기기 승인 — 관리자모드일 때만 위쪽 알림이 보이고, 서버에서 새 요청을 받아 온다 */
+  try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
+  try { if (admin) startDeviceAdminPolling(); } catch (e) { /* 무시 */ }
+  try { if (admin) refreshDeviceApprovals(); } catch (e) { /* 무시 */ }
 }
 
 /* 옛 이름 — [간편 모드]를 쓰던 곳이 있어도 그대로 동작하게 */
@@ -24382,7 +25131,9 @@ let appStarted = false;
 
 function boot() {
   updateWideLayout();
+  rememberDeviceHistory();   /* 🔐 loadState 전에 — 이 폰을 처음 쓰는지 미리 재어 둔다 */
   loadState();
+  ensureStateExtras();
   applyLargeFont();
   const buildEl = document.getElementById('app-build-line');
   if (buildEl) buildEl.textContent = '이 앱 판 · ' + APP_BUILD;
@@ -24394,6 +25145,8 @@ function boot() {
     return;
   }
   hideLockScreen();
+  /* 🔐 처음 쓰는 폰이면 부장님·목사님 승인을 먼저 받는다 (이미 쓰던 폰은 바로 통과) */
+  if (deviceGateShouldShow()) { showDeviceGate(); return; }
   startApp();
 }
 
@@ -24620,7 +25373,14 @@ var BethelSync = (function () {
       carryovers: normalizeCarryovers(remote.carryovers),
       reportNotes: normalizeReportNotes(remote.reportNotes),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
-      security: normalizeSecurity(remote.security)
+      security: normalizeSecurity(remote.security),
+      /* 🔐 새 기기 승인 — 이 두 칸은 **읽기만** 한다(아래 pickState 에 넣지 않아 위로 올리지 않는다).
+         켜고 끄는 값과 승인 기록은 index.html 의 승인 기능이 직접 PATCH 로 쓴다.
+         서버에 아직 그 칸이 없으면 이 폰이 알고 있던 값을 그대로 둔다(화면이 깜빡이지 않게). */
+      settings: isObj(remote.settings) ? normalizeSettings(remote.settings)
+        : (appState && appState.settings ? clone(appState.settings) : normalizeSettings(null)),
+      deviceApprovals: isObj(remote.deviceApprovals) ? normalizeDeviceApprovals(remote.deviceApprovals)
+        : (appState && appState.deviceApprovals ? clone(appState.deviceApprovals) : {})
     };
   }
 
@@ -25094,6 +25854,11 @@ var BethelSync = (function () {
        잠금을 풀면 앱이 다시 BethelSync.start() 를 부른다. */
     try {
       if (typeof lockShouldShow === 'function' && lockShouldShow()) return;
+    } catch (e) { /* 무시 */ }
+    /* 🔐 처음 쓰는 폰이 부장님·목사님 승인을 기다리는 동안에는 서버 자료를 받거나 올리지 않는다.
+       승인되면 passDeviceGate 가 다시 BethelSync.start() 를 부른다. */
+    try {
+      if (typeof deviceBlockingEntry === 'function' && deviceBlockingEntry()) return;
     } catch (e) { /* 무시 */ }
     started = true;
     clientId = getClientId();

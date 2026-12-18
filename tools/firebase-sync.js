@@ -150,7 +150,14 @@ var BethelSync = (function () {
       carryovers: normalizeCarryovers(remote.carryovers),
       reportNotes: normalizeReportNotes(remote.reportNotes),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
-      security: normalizeSecurity(remote.security)
+      security: normalizeSecurity(remote.security),
+      /* 🔐 새 기기 승인 — 이 두 칸은 **읽기만** 한다(아래 pickState 에 넣지 않아 위로 올리지 않는다).
+         켜고 끄는 값과 승인 기록은 index.html 의 승인 기능이 직접 PATCH 로 쓴다.
+         서버에 아직 그 칸이 없으면 이 폰이 알고 있던 값을 그대로 둔다(화면이 깜빡이지 않게). */
+      settings: isObj(remote.settings) ? normalizeSettings(remote.settings)
+        : (appState && appState.settings ? clone(appState.settings) : normalizeSettings(null)),
+      deviceApprovals: isObj(remote.deviceApprovals) ? normalizeDeviceApprovals(remote.deviceApprovals)
+        : (appState && appState.deviceApprovals ? clone(appState.deviceApprovals) : {})
     };
   }
 
@@ -624,6 +631,11 @@ var BethelSync = (function () {
        잠금을 풀면 앱이 다시 BethelSync.start() 를 부른다. */
     try {
       if (typeof lockShouldShow === 'function' && lockShouldShow()) return;
+    } catch (e) { /* 무시 */ }
+    /* 🔐 처음 쓰는 폰이 부장님·목사님 승인을 기다리는 동안에는 서버 자료를 받거나 올리지 않는다.
+       승인되면 passDeviceGate 가 다시 BethelSync.start() 를 부른다. */
+    try {
+      if (typeof deviceBlockingEntry === 'function' && deviceBlockingEntry()) return;
     } catch (e) { /* 무시 */ }
     started = true;
     clientId = getClientId();
