@@ -2664,11 +2664,14 @@ body.simple-mode .admin-move{display:none!important}
 .vqc-acts{display:flex;gap:7px;flex-wrap:wrap}
 .vqc-acts .btn{flex:1 1 44%;justify-content:center;min-height:46px;font-size:14px;font-weight:800}
 .vqc-tpl{display:flex;gap:6px;flex-wrap:wrap}
-/* 💬 보낼 문자 예시 — [문자 보내기]에 자동으로 붙는 문구를 미리 보여 준다 */
-.vqc-sms{display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:3px;border-top:1px dashed var(--line)}
+/* 💬 보낼 문자 예시 — 이 자리에서 바로 눌러 고치고 [문자 보내기]에 그대로 붙인다 */
+.vqc-sms{display:flex;flex-direction:column;gap:5px;min-width:0;padding-top:4px;border-top:1px dashed var(--line)}
 .vqc-sms-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .vqc-sms-head b{font-size:11px;font-weight:800;color:var(--muted)}
-.vqc-sms-copy{flex:0 0 auto;font-size:11px;min-height:30px;padding:3px 10px}
+.vqc-sms-tools{display:flex;align-items:center;gap:5px;flex:0 0 auto;flex-wrap:wrap}
+.vqc-sms-copy,.vqc-sms-reset{flex:0 0 auto;font-size:11px;min-height:30px;padding:3px 9px}
+.vqc-sms-ta{width:100%;min-width:0;min-height:68px;font-family:inherit;font-size:13px;line-height:1.5;color:var(--text);padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);resize:vertical}
+.vqc-sms-ta:focus{border-color:var(--brass-2);outline:none;box-shadow:0 0 0 3px rgba(185,138,53,.18)}
 .vqc-sms-txt{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 .qv-types{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
 .qv-types .chip{min-height:40px;font-size:13px;font-weight:800}
@@ -4494,7 +4497,7 @@ body.simple-mode .att-memo{display:none}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 15:50</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 21:00</p>
       </div>
 
     </div>
@@ -10058,13 +10061,13 @@ function openSmsComposeFromEl(ev, el) {
   });
 }
 /* 모든 [💬 문자] 링크를 가로채 문자 앱 대신 편집 창을 먼저 연다.
-   (생일 인사 창 · 단체문자 창 · 이 편집 창 안의 링크는 각자 화면이 있어 건드리지 않는다) */
+   (생일 인사 창 · 단체문자 창 · 이 편집 창 · 심방 바로편집 칸 안의 링크는 각자 화면이 있어 건드리지 않는다) */
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', function (ev) {
     const t = ev && ev.target;
     const a = (t && t.closest) ? t.closest('a[href^="sms:"]') : null;
     if (!a) return;
-    if (a.closest('#sms-compose-modal, #bd-greet-modal, #bulk-sms-modal')) return;
+    if (a.closest('#sms-compose-modal, #bd-greet-modal, #bulk-sms-modal, #quick-vis-modal, #vis-quick-contact')) return;
     if (ev.preventDefault) ev.preventDefault();
     if (ev.stopPropagation) ev.stopPropagation();
     openSmsComposeFromAnchor(a);
@@ -10124,24 +10127,84 @@ function visTeacherSmsBody(t) {
   return fillSmsTemplate(sender ? '교사' : '교사_부서', smsTeacherVars(t));
 }
 
-/* 💬 보낼 문자 예시 미리보기 — [문자 보내기]에 이 문구가 그대로 붙는다 */
-function visSmsPreviewHtml(body) {
+/* 💬 보낼 문자 예시 — 이 자리에서 바로 눌러 고치는 입력칸.
+   oninput 으로 고친 글이 같은 칸의 [💬 문자 보내기](sms:...?body=) 와 [문구 복사]에 바로 반영된다. */
+function visSmsPreviewHtml(body, opts) {
   const text = String(body == null ? '' : body).trim();
   if (!text) return '';
+  const o = opts || {};
+  const idAttr = o.id ? ' id="' + escapeHtml(o.id) + '"' : '';
   return '<div class="vqc-sms">' +
     '<div class="vqc-sms-head"><b>💬 보낼 문자 예시</b>' +
-      '<button type="button" class="chip vqc-sms-copy" data-sms="' + escapeHtml(text) + '" onclick="copySmsExampleFrom(this)">문구 복사</button>' +
+      '<span class="vqc-sms-tools">' +
+        '<button type="button" class="chip vqc-sms-copy" data-sms="' + escapeHtml(text) + '" onclick="copySmsExampleFrom(this)">문구 복사</button>' +
+        '<button type="button" class="chip vqc-sms-reset" onclick="resetSmsExampleFrom(this)">↺ 기본 예시</button>' +
+      '</span>' +
     '</div>' +
-    '<p class="vqc-sms-txt">' + escapeHtml(text) + '</p>' +
+    '<textarea' + idAttr + ' class="textarea vqc-sms-ta" rows="3" aria-label="보낼 문자 예시 (눌러서 고치세요)" data-sms-default="' + escapeHtml(text) + '" oninput="syncSmsExampleFrom(this)">' + escapeHtml(text) + '</textarea>' +
   '</div>';
 }
 
+function smsExampleTextareaOf(el) {
+  if (!el) return null;
+  if (String(el.tagName || '').toUpperCase() === 'TEXTAREA') return el;
+  const box = (el.closest) ? el.closest('.vqc-sms') : null;
+  return box ? box.querySelector('.vqc-sms-ta') : null;
+}
+
+function smsExampleText(el) {
+  const ta = smsExampleTextareaOf(el);
+  return String(ta ? ta.value : '').trim();
+}
+
+/* 예시 글을 고치면 같은 칸 안 [💬 문자 보내기]의 sms: 주소와 [문구 복사]의 글이 바로 따라 바뀐다 */
+function syncSmsExampleFrom(el) {
+  const ta = smsExampleTextareaOf(el);
+  if (!ta) return;
+  const box = (ta.closest) ? ta.closest('.vqc-sms') : null;
+  const contact = (ta.closest) ? ta.closest('.vis-qc') : null;
+  const text = String(ta.value || '').trim();
+  if (box) {
+    const copyBtn = box.querySelector('.vqc-sms-copy');
+    if (copyBtn) copyBtn.setAttribute('data-sms', text);
+  }
+  if (!contact) return;
+  const a = contact.querySelector('a[href^="sms:"]');
+  if (!a) return;
+  const cur = String(a.getAttribute('href') || '');
+  const digits = cur.replace(/^sms:/, '').split(/[?&]body=/)[0].replace(/[^0-9+]/g, '');
+  if (!digits) return;
+  a.setAttribute('href', smsHrefRaw(digits, text));   /* buildSmsHref 와 같은 규칙(HTML 이스케이프 없이 DOM 속성에 넣는다) */
+}
+
+/* ↺ 기본 예시 — 처음 예시 글로 되돌린다 */
+function resetSmsExampleFrom(el) {
+  const ta = smsExampleTextareaOf(el);
+  if (!ta) return;
+  ta.value = String(ta.getAttribute('data-sms-default') || '');
+  syncSmsExampleFrom(ta);
+  showToast('↺ 기본 예시 문구로 되돌렸습니다.');
+}
+
 function copySmsExampleFrom(el) {
-  const text = (el && el.getAttribute) ? String(el.getAttribute('data-sms') || '') : '';
-  if (!text) return;
+  const text = smsExampleText(el) || ((el && el.getAttribute) ? String(el.getAttribute('data-sms') || '') : '');
+  if (!text) { showToast('복사할 문구가 없습니다.', 'warning'); return; }
   const ok = copyShareText(text);
   showToast(ok ? '문자 문구를 복사했어요. 문자 앱 내용 칸에 붙여넣으세요.'
     : '문구를 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
+}
+
+/* 심방 창 안 [💬 문자 보내기] — 이미 편집칸이 있으니 문자 편집 창을 또 띄우지 않고
+   고친 글로 문자 앱(sms:)을 바로 열면서 클립보드에도 백업해 둔다. */
+function onSmsExampleSend(ev, el) {
+  const contact = (el && el.closest) ? el.closest('.vis-qc') : null;
+  const ta = contact ? contact.querySelector('.vqc-sms-ta') : null;
+  if (ta) syncSmsExampleFrom(ta);
+  const text = ta ? String(ta.value || '').trim() : smsExampleText(el);
+  const ok = text ? copyShareText(text) : false;
+  showToast(ok ? '문자 앱으로 넘어갑니다. 문구도 함께 복사해 두었어요.'
+    : '문자 앱으로 넘어갑니다.', ok ? undefined : 'warning');
+  return true;
 }
 
 function visSelectedStudent() {
@@ -10177,9 +10240,9 @@ function renderVisContactStrip() {
     '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + '>💬 문자 보내기</a>' +
+      '<a class="btn btn-outline" id="vis-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a>' +
     '</div>' : '') +
-    (digits ? visSmsPreviewHtml(body) : '') +
+    (digits ? visSmsPreviewHtml(body, { id: 'vis-sms-text' }) : '') +
     '<div class="vqc-tpl">' +
       '<button type="button" class="chip" onclick="fillVisTemplate(\'안부\')">✍️ 안부 문자 예시</button>' +
       '<button type="button" class="chip" onclick="fillVisTemplate(\'결석\')">✍️ 결석 안내 문자 예시</button>' +
@@ -18795,7 +18858,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 17:10';
+const APP_BUILD = '2026-12-18 21:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -25848,8 +25911,8 @@ function renderQuickVisTeacherContact(t) {
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="copyNumberForSms(\'' + escapeHtml(digits) + '\')">💬 문자 보내기</a></div>' : '') +
-    (digits ? visSmsPreviewHtml(body) : '');
+      '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a></div>' : '') +
+    (digits ? visSmsPreviewHtml(body, { id: 'qv-sms-text' }) : '');
 }
 
 function renderQuickVisContact(stu) {
@@ -25861,8 +25924,8 @@ function renderQuickVisContact(stu) {
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
     (digits ? '<div class="vqc-acts">' +
       '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + '>💬 문자 보내기</a></div>' : '') +
-    (digits ? visSmsPreviewHtml(body) : '');
+      '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a></div>' : '') +
+    (digits ? visSmsPreviewHtml(body, { id: 'qv-sms-text' }) : '');
 }
 
 function setQuickVisType(type, silent) {
