@@ -24,6 +24,8 @@ var BethelSync = (function () {
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
+  /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
+  var NULLABLE_OBJECT_FIELDS = ['notice'];
   var STRING_FIELDS = ['lastTeacherName', 'deptName'];
 
   var clientId = '';
@@ -59,6 +61,9 @@ var BethelSync = (function () {
     }
     for (i = 0; i < OBJECT_FIELDS.length; i++) {
       out[OBJECT_FIELDS[i]] = isObj(src[OBJECT_FIELDS[i]]) ? clone(src[OBJECT_FIELDS[i]]) : {};
+    }
+    for (i = 0; i < NULLABLE_OBJECT_FIELDS.length; i++) {
+      out[NULLABLE_OBJECT_FIELDS[i]] = isObj(src[NULLABLE_OBJECT_FIELDS[i]]) ? clone(src[NULLABLE_OBJECT_FIELDS[i]]) : null;
     }
     for (i = 0; i < STRING_FIELDS.length; i++) {
       out[STRING_FIELDS[i]] = typeof src[STRING_FIELDS[i]] === 'string' ? src[STRING_FIELDS[i]] : '';
@@ -130,6 +135,7 @@ var BethelSync = (function () {
       teacherVisitations: Array.isArray(remote.teacherVisitations) ? remote.teacherVisitations : [],
       events: filterByTombstones(Array.isArray(remote.events) ? remote.events : [], deleted),
       announcements: Array.isArray(remote.announcements) ? remote.announcements : [],
+      notice: normalizeNotice(remote.notice),
       teachers: normalizeTeachers(remote.teachers),
       teacherAttendance: normalizeTeacherAttendance(remote.teacherAttendance),
       meetings: normalizeMeetings(remote.meetings),
@@ -186,6 +192,8 @@ var BethelSync = (function () {
       else if (t === 'ledger') renderLedgerView();
       else if (t === 'duty') renderDutyView();
     } catch (e) { /* 한 화면이 실패해도 나머지는 그대로 */ }
+    /* 📢 다른 선생님이 새 공지를 올렸으면 이 화면에도 바로 띄운다(확인한 기기는 건너뛴다) */
+    try { if (typeof maybeShowNoticePopup === 'function') maybeShowNoticePopup(); } catch (e) { /* 무시 */ }
   }
 
   function flushTick() {

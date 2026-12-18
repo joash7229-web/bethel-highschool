@@ -1746,6 +1746,30 @@ body.simple-mode .week-events-strip.hidden{display:none}
 .week-events-strip .we-list{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .week-events-strip .we-go{flex:0 0 auto;margin-left:auto;opacity:.8}
 body.large-font .week-events-strip{font-size:13.5px;padding:7px 12px}
+/* 📢 공지사항 한 줄 알림 — 떠 있는 공지가 있으면 이번 주 행사 위에 얇게 보인다(닫아도 눌러서 다시 본다) */
+.notice-strip{display:flex;align-items:center;gap:6px;width:100%;border:1px solid rgba(177,58,48,.34);background:var(--t-red);color:var(--red);border-radius:999px;padding:6px 11px;margin:0 0 8px;font-family:inherit;font-size:12px;font-weight:800;line-height:1.3;text-align:left;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.notice-strip.hidden{display:none}
+.notice-strip:active{transform:scale(.995)}
+.notice-strip .ns-label{flex:0 0 auto}
+.notice-strip .ns-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.notice-strip .ns-go{flex:0 0 auto;margin-left:auto;opacity:.85}
+body.large-font .notice-strip{font-size:13.5px;padding:7px 12px}
+/* 📢 공지사항 팝업 — 화면 가운데에 탁 뜨고, 체크하면 다시 안 뜬다 */
+#notice-popup-modal{align-items:center;padding:16px}
+#notice-popup-modal .modal-box{border-radius:18px;animation:pop .18s ease-out;max-height:calc(100dvh - 48px)}
+.notice-popup-box .modal-head h3{font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all}
+body.large-font .notice-popup-box .modal-head h3{font-size:22px}
+.notice-popup-meta{font-size:11px;font-weight:700;color:var(--head-muted)}
+.notice-popup-body{font-size:13.5px;line-height:1.68;color:var(--text);white-space:pre-line;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:12px 13px;max-height:52vh;overflow:auto;word-break:keep-all;overflow-wrap:anywhere}
+.notice-popup-body:empty{display:none}
+.notice-popup-check{align-items:flex-start;gap:9px;padding:11px 12px;font-size:13px;line-height:1.45}
+.notice-popup-check input{flex:0 0 auto;width:20px;height:20px;margin-top:1px}
+.notice-popup-foot .btn{min-height:46px;font-size:14px;font-weight:800}
+body.large-font .notice-popup-body{font-size:15px}
+body.large-font .notice-popup-check{font-size:14.5px}
+/* 📢 공지 팝업 올리기 창 */
+.notice-publish-from{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.notice-publish-from .hint{flex:1 1 160px;min-width:0;margin:0}
 body.large-font .wkb-title{font-size:14px}
 body.large-font .wkb-row{font-size:13px;padding:9px 10px}
 body.large-font .wkb-row .sub{font-size:12px}
@@ -2749,6 +2773,13 @@ body.simple-mode .att-memo{display:none}
 
 <main class="main">
 
+  <!-- 📢 공지사항 한 줄 알림 — 떠 있는 공지가 있으면 이번 주 행사 위에 얇게 보인다(눌러서 다시 보기) -->
+  <button type="button" id="notice-strip" class="notice-strip hidden" onclick="openNoticePopup()" aria-live="polite">
+    <span class="ns-label">📢 공지:</span>
+    <span class="ns-title" id="notice-strip-text"></span>
+    <span class="ns-go" aria-hidden="true">보기 →</span>
+  </button>
+
   <!-- 📅 이번 주 행사 한 줄 알림 — 오늘부터 7일 안에 미완료 행사가 있을 때만 보인다 (일반 교사 화면에도) -->
   <button type="button" id="week-events-strip" class="week-events-strip hidden" onclick="openWeekEventsStrip()" aria-live="polite">
     <span class="we-label">📅 이번 주 행사:</span>
@@ -3473,6 +3504,7 @@ body.simple-mode .att-memo{display:none}
     <div class="ev-actionbar">
       <button type="button" class="btn btn-primary ev-add-main" id="ev-add-main-btn" onclick="openEventModal()">➕ 행사 등록</button>
       <button type="button" class="btn btn-soft-brass admin-only hidden" id="ev-year-plan-btn" onclick="openYearPlanModal()" title="1~12월 행사를 한 번에 입력·수정·삭제합니다">📅 1년 행사 계획</button>
+      <button type="button" class="btn btn-soft-red admin-only hidden" id="ev-notice-btn" onclick="openNoticePublishModal()" title="앱을 열 때 화면 가운데에 크게 뜨는 공지사항을 올립니다">📢 공지 띄우기</button>
       <p class="ev-actionbar-hint">행사 카드마다 <b>✏️ 수정</b> · <b>🗑️ 삭제</b> 단추가 있어요. 달력에서 행사 이름을 눌러도 바로 고치거나 지울 수 있습니다.</p>
     </div>
     <div id="ev-rsvp-shortcut" class="ev-rsvp-shortcut hidden"></div>
@@ -3548,7 +3580,10 @@ body.simple-mode .att-memo{display:none}
           <h2 class="panel-title">부서 · 반별 공지사항</h2>
           <p class="panel-sub">중요(상단고정)로 표시한 공지는 모든 화면 위쪽 브리핑 바에 나옵니다.</p>
         </div>
-        <button class="btn btn-sm btn-red" onclick="openAnnouncementModal()">+ 새 공지</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn btn-sm btn-soft-red" onclick="openNoticePublishModal()" title="앱을 열 때 크게 뜨는 공지 팝업을 올립니다">📢 팝업으로 띄우기</button>
+          <button class="btn btn-sm btn-red" onclick="openAnnouncementModal()">+ 새 공지</button>
+        </div>
       </div>
       <div class="filters filters-3" style="margin-top:12px">
         <div class="field">
@@ -4254,6 +4289,7 @@ body.simple-mode .att-memo{display:none}
         <button type="button" class="hub-btn" onclick="bulkHubGo('offering')"><b>💰 헌금 여러 명 한 번에</b><span>이름을 띄어쓰기로 넣기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('year')"><b>📅 1년 행사 계획</b><span>1~12월 행사를 한 번에 입력·수정</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
+        <button type="button" class="hub-btn" onclick="closeBulkHub(); openNoticePublishModal();"><b>📢 공지 팝업 올리기</b><span>앱을 열 때 화면 가운데에 크게 뜸 · 확인하면 다시 안 뜸</span></button>
         <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>💬 단체문자 보내기</b><span>교사·학생·학부모에게 같은 안내를 한 번에</span></button>
       </div>
@@ -5070,6 +5106,64 @@ body.simple-mode .att-memo{display:none}
         <button type="submit" class="btn btn-red">공지 저장</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ===== 📢 공지사항 팝업 (체크하면 다시 안 뜨다) ===== -->
+<div id="notice-popup-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="notice-popup-title">
+  <div class="modal-box narrow notice-popup-box">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="notice-popup-title">공지사항</h3>
+        <p id="notice-popup-meta" class="notice-popup-meta"></p>
+      </div>
+      <button class="modal-close" onclick="closeNoticePopup()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice-popup-body" id="notice-popup-body"></div>
+      <label class="switch-row notice-popup-check" for="notice-popup-dismiss">
+        <span>☑️ 확인했습니다 (이 공지 더 이상 보지 않기)</span>
+        <input type="checkbox" id="notice-popup-dismiss" class="check" onchange="onNoticeDismissToggle(this.checked)" />
+      </label>
+      <p class="hint" id="notice-popup-hint">체크하고 닫으면 다음에 앱을 열어도 이 공지는 다시 뜨지 않습니다. 위의 📢 한 줄을 누르면 언제든 다시 볼 수 있어요.</p>
+    </div>
+    <div class="modal-foot notice-popup-foot">
+      <button type="button" class="btn btn-primary btn-block" onclick="closeNoticePopup()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 📢 공지 팝업 올리기 · 내리기 (부장·총무) ===== -->
+<div id="notice-publish-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3>📢 공지 팝업 올리기</h3>
+        <p>올리면 선생님들이 앱을 열 때 공지가 화면 가운데에 한 번 크게 뜨립니다.</p>
+      </div>
+      <button class="modal-close" onclick="closeNoticePublishModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="notice-publish-state" class="hint-box"></div>
+      <div class="field">
+        <label class="label" for="notice-publish-title">제목 <span class="req">*</span></label>
+        <input type="text" id="notice-publish-title" class="input" maxlength="60" autocomplete="off" placeholder="예: 이번 주 성탄전야 예배 안내" />
+      </div>
+      <div class="field">
+        <label class="label" for="notice-publish-body">내용</label>
+        <textarea id="notice-publish-body" class="textarea" rows="6" placeholder="예배 시간·장소, 준비물, 모이는 곳 등을 적어 주세요."></textarea>
+      </div>
+      <div class="notice-publish-from">
+        <button type="button" class="btn btn-sm btn-outline" onclick="fillNoticeFromLatestAnnouncement()">📋 공지 탭 최근 공지 가져오기</button>
+        <span class="hint">공지 탭에 써 둔 글을 그대로 팝업으로 올릴 수 있습니다.</span>
+      </div>
+      <p class="hint">새로 올리거나 내용을 고쳐 올리면 <b>모든 선생님 화면에 다시 한 번</b> 뜹니다. 이미 확인한 분도 다시 봅니다.</p>
+    </div>
+    <div class="modal-foot" style="flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" onclick="closeNoticePublishModal()">취소</button>
+      <button type="button" class="btn btn-soft-red" id="notice-unpublish-btn" onclick="unpublishNotice()">공지 내리기</button>
+      <button type="button" class="btn btn-red" id="notice-publish-btn" onclick="publishNoticeFromForm()">📢 공지 띄우기</button>
+    </div>
   </div>
 </div>
 
@@ -6478,7 +6572,7 @@ function createInitialAnnouncements() {
 }
 
 /* ------------------------------ 상태 ------------------------------ */
-let appState = { deptName: DEFAULT_DEPT_NAME, hiddenTabs: [], classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
+let appState = { deptName: DEFAULT_DEPT_NAME, hiddenTabs: [], classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], notice: null, teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], lastTeacherName: '', security: normalizeSecurity(null) };
 let currentTab = 'attendance';
 let studentViewMode = 'grid';
 let currentEditingStudentId = null;
@@ -6689,6 +6783,7 @@ function buildSeedState(deletedEvents) {
     events: filterByTombstones(Array.isArray(src.events) ? src.events
       : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
     announcements: Array.isArray(src.announcements) ? src.announcements : createInitialAnnouncements(),
+    notice: normalizeNotice(src.notice),
     teachers: normalizeTeachers(src.teachers),
     teacherAttendance: normalizeTeacherAttendance(src.teacherAttendance),
     meetings: normalizeMeetings(src.meetings),
@@ -6719,6 +6814,7 @@ function buildFactoryState(deletedEvents) {
     teacherVisitations: [],
     events: filterByTombstones(createInitialEvents(), deletedEvents),
     announcements: createInitialAnnouncements(),
+    notice: null,
     teachers: [],
     teacherAttendance: {},
     meetings: [],
@@ -6881,6 +6977,7 @@ function loadState() {
           events: filterByTombstones(Array.isArray(parsed.events) ? parsed.events
             : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
           announcements: Array.isArray(parsed.announcements) ? parsed.announcements : createInitialAnnouncements(),
+          notice: normalizeNotice(parsed.notice),
           teachers: normalizeTeachers(parsed.teachers),
           teacherAttendance: normalizeTeacherAttendance(parsed.teacherAttendance),
           meetings: normalizeMeetings(parsed.meetings),
@@ -7173,6 +7270,7 @@ function updateGlobalBriefingBar() {
   }
 
   /* 🔔 이번 주 알림 배너(다가오는 행사 D-day · 3주+ 결석)도 함께 맞춘다 */
+  try { updateNoticeStrip(); } catch (e) { /* 무시 */ }
   try { renderWeeklyAlertBanner(); } catch (e) { /* 무시 */ }
 }
 
@@ -17128,7 +17226,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-18 08:45';
+const APP_BUILD = '2026-12-18 09:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -19463,6 +19561,210 @@ function weeklyAlertAbsenceHtml(items) {
     '<span class="sub">' + escapeHtml(names.join(', ') + more) + '</span>' +
     '<span class="go">심방 →</span>' +
   '</button>';
+}
+
+/* ==========================================================================
+   📢 공지사항 팝업
+   부장이 올린 공지를 모든 선생님이 앱을 열 때 화면 가운데에서 한 번 크게 본다.
+   [☑️ 확인했습니다]를 체크한 기기에서는 그 공지를 다시 띄우지 않고,
+   새 공지(id 가 바뀜)를 올리면 다시 한 번 뜬다. 이번 주 행사 위 한 줄로 언제든 다시 본다.
+   ========================================================================== */
+const DISMISSED_NOTICE_KEY = 'bethel_dismissed_notice_v1';
+/* 이번에 앱을 연 동안 닫아 둔 공지 — 같은 공지를 닫을 때마다 다시 띄우지 않는다 */
+const NOTICE_POPUP_SEEN = {};
+
+/* 서버·저장값에서 온 공지를 한 모양으로 맞춘다 — 없거나 비었으면 null */
+function normalizeNotice(src) {
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return null;
+  const id = String(src.id == null ? '' : src.id).trim();
+  const title = String(src.title == null ? '' : src.title).trim();
+  const body = String(src.body == null ? '' : src.body);
+  if (!id || !title) return null;
+  return {
+    id: id,
+    title: title,
+    body: body,
+    active: src.active === true,
+    updatedAt: Number(src.updatedAt) || 0
+  };
+}
+
+/* 지금 떠 있는 공지 (내려 둔 공지는 null) */
+function activeNotice() {
+  const n = normalizeNotice(appState.notice);
+  return (n && n.active) ? n : null;
+}
+
+function readDismissedNoticeId() {
+  try { return localStorage.getItem(DISMISSED_NOTICE_KEY) || ''; } catch (e) { return ''; }
+}
+function writeDismissedNoticeId(id) {
+  try {
+    if (id) localStorage.setItem(DISMISSED_NOTICE_KEY, id);
+    else localStorage.removeItem(DISMISSED_NOTICE_KEY);
+  } catch (e) { /* 저장하지 못해도 팝업은 그대로 쓴다 */ }
+}
+function isNoticeDismissed(id) { return !!id && readDismissedNoticeId() === id; }
+
+function noticePopupIsOpen() {
+  const el = document.getElementById('notice-popup-modal');
+  return !!el && el.classList.contains('open');
+}
+
+function noticeUpdatedLabel(ts) {
+  if (!ts) return '';
+  try {
+    const d = new Date(Number(ts));
+    const p2 = function (n) { return String(n).padStart(2, '0'); };
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' 올린 공지';
+  } catch (e) { return ''; }
+}
+
+/* 📢 이번 주 행사 위 한 줄 — 떠 있는 공지가 있으면 닫았어도 계속 보인다(눌러서 다시 보기) */
+function updateNoticeStrip() {
+  const el = document.getElementById('notice-strip');
+  if (!el) return;
+  const n = activeNotice();
+  if (!n) {
+    el.classList.add('hidden');
+    el.removeAttribute('title');
+    return;
+  }
+  const textEl = document.getElementById('notice-strip-text');
+  if (textEl) textEl.textContent = n.title;
+  el.setAttribute('aria-label', '공지사항: ' + n.title + '. 눌러서 공지 창 다시 열기');
+  el.setAttribute('title', n.title + ' — 눌러서 다시 보기');
+  el.classList.remove('hidden');
+}
+
+/* 앱을 열었을 때 · 다른 선생님이 공지를 올렸을 때 — 아직 확인하지 않은 공지면 크게 띄운다 */
+function maybeShowNoticePopup() {
+  const n = activeNotice();
+  if (!n) return false;
+  if (noticePopupIsOpen()) return false;
+  if (isNoticeDismissed(n.id)) return false;
+  if (NOTICE_POPUP_SEEN[n.id]) return false;
+  /* 다른 창을 보고 있거나 글을 쓰는 중이면 방해하지 않고 다음 기회로 미룬다 */
+  if (document.querySelector('.modal.open')) return false;
+  const ae = document.activeElement;
+  if (ae && ae !== document.body) {
+    const tag = String(ae.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable) return false;
+  }
+  openNoticePopup();
+  return true;
+}
+
+function openNoticePopup() {
+  const n = activeNotice();
+  if (!n) { showToast('지금 떠 있는 공지가 없습니다.'); return; }
+  const titleEl = document.getElementById('notice-popup-title');
+  if (titleEl) titleEl.textContent = n.title;
+  const bodyEl = document.getElementById('notice-popup-body');
+  if (bodyEl) { bodyEl.textContent = n.body || ''; bodyEl.scrollTop = 0; }
+  const metaEl = document.getElementById('notice-popup-meta');
+  if (metaEl) metaEl.textContent = noticeUpdatedLabel(n.updatedAt);
+  const cb = document.getElementById('notice-popup-dismiss');
+  if (cb) cb.checked = isNoticeDismissed(n.id);
+  openModal('notice-popup-modal');
+}
+
+function closeNoticePopup() {
+  const n = activeNotice();
+  const cb = document.getElementById('notice-popup-dismiss');
+  if (n && cb && cb.checked) writeDismissedNoticeId(n.id);
+  /* 체크하지 않고 닫아도 이번에 연 화면에서는 다시 띄우지 않는다(다음에 앱을 열면 다시 뜬다) */
+  if (n) NOTICE_POPUP_SEEN[n.id] = true;
+  closeModal('notice-popup-modal');
+  updateNoticeStrip();
+}
+
+/* ☑️ 확인했습니다 — 체크하는 순간 이 기기에서 이 공지를 기억한다(체크를 풀면 기억도 지운다) */
+function onNoticeDismissToggle(checked) {
+  const n = activeNotice();
+  if (!n) return;
+  writeDismissedNoticeId(checked ? n.id : '');
+}
+
+/* ---------------------- 📢 공지 팝업 올리기 · 내리기 (부장·총무) ---------------------- */
+function openNoticePublishModal() {
+  const n = normalizeNotice(appState.notice);
+  const titleEl = document.getElementById('notice-publish-title');
+  const bodyEl = document.getElementById('notice-publish-body');
+  if (titleEl) titleEl.value = n ? n.title : '';
+  if (bodyEl) bodyEl.value = n ? n.body : '';
+  renderNoticePublishState();
+  openModal('notice-publish-modal');
+}
+
+function closeNoticePublishModal() { closeModal('notice-publish-modal'); }
+
+function renderNoticePublishState() {
+  const box = document.getElementById('notice-publish-state');
+  const offBtn = document.getElementById('notice-unpublish-btn');
+  const n = normalizeNotice(appState.notice);
+  if (box) {
+    if (n && n.active) {
+      box.innerHTML = '<b class="k">지금 떠 있는 공지</b><span>' + escapeHtml(n.title) + '</span>' +
+        '<span class="dim">' + escapeHtml(noticeUpdatedLabel(n.updatedAt)) + '</span>';
+    } else if (n) {
+      box.innerHTML = '<b class="k">지금은 내려 둔 공지</b><span>' + escapeHtml(n.title) + '</span>' +
+        '<span class="dim">다시 올리면 모든 선생님 화면에 새로 뜹니다.</span>';
+    } else {
+      box.innerHTML = '<b class="k">아직 올린 팝업 공지가 없습니다</b>' +
+        '<span>제목과 내용을 적고 [📢 공지 띄우기]를 누르면 선생님 화면에 뜹니다.</span>';
+    }
+  }
+  if (offBtn) {
+    const has = !!(n && n.active);
+    offBtn.disabled = !has;
+    offBtn.classList.toggle('hidden', !has);
+  }
+}
+
+function publishNoticeFromForm() {
+  const titleEl = document.getElementById('notice-publish-title');
+  const bodyEl = document.getElementById('notice-publish-body');
+  const title = String(titleEl ? titleEl.value : '').trim();
+  const body = String(bodyEl ? bodyEl.value : '').trim();
+  if (!title) {
+    showToast('공지 제목을 적어 주세요.', 'error');
+    if (titleEl) titleEl.focus();
+    return;
+  }
+  const prev = normalizeNotice(appState.notice);
+  const id = 'ntc_' + Date.now();   /* 새 id — 이미 확인한 선생님에게도 다시 한 번 뜬다 */
+  appState.notice = { id: id, title: title, body: body, active: true, updatedAt: Date.now() };
+  saveState();
+  /* 올린 사람 화면에는 바로 다시 띄우지 않는다 — 위 한 줄로 어떻게 보이는지 확인할 수 있다 */
+  writeDismissedNoticeId(id);
+  NOTICE_POPUP_SEEN[id] = true;
+  closeNoticePublishModal();
+  updateNoticeStrip();
+  showToast('📢 공지를 올렸습니다. 선생님이 앱을 열 때 화면 가운데에 뜹니다.' +
+    (prev && prev.active ? ' (새로 올렸으니 다시 한 번 뜹니다)' : ''));
+}
+
+function unpublishNotice() {
+  const n = normalizeNotice(appState.notice);
+  if (!n || !n.active) { showToast('지금 떠 있는 공지가 없습니다.'); return; }
+  appState.notice = Object.assign({}, n, { active: false, updatedAt: Date.now() });
+  saveState();
+  renderNoticePublishState();
+  updateNoticeStrip();
+  showToast('공지를 내렸습니다. 이제 앱을 열어도 뜨지 않습니다.');
+}
+
+/* 공지 탭에 써 둔 최근 공지의 제목·내용을 팝업에 그대로 채운다 */
+function fillNoticeFromLatestAnnouncement() {
+  const list = Array.isArray(appState.announcements) ? appState.announcements : [];
+  if (!list.length) { showToast('공지 탭에 등록된 공지가 없습니다.', 'error'); return; }
+  const latest = list[0];
+  const titleEl = document.getElementById('notice-publish-title');
+  const bodyEl = document.getElementById('notice-publish-body');
+  if (titleEl) titleEl.value = String(latest.title || '');
+  if (bodyEl) bodyEl.value = String(latest.content || '');
+  showToast('공지 탭의 최근 공지를 불러왔습니다. 내용을 확인하고 [📢 공지 띄우기]를 눌러 주세요.');
 }
 
 /* 📅 이번 주 행사 한 줄 알림 — 관리모드 OFF(일반 교사용)에서도 다가오는 행사를 미리 알린다 */
@@ -24043,6 +24345,9 @@ function startApp() {
   renderSecurityPanel();
   renderUndoUI();
   renderWeeklyAlertBanner();
+  /* 📢 떠 있는 공지가 있으면 위 한 줄로 보이고, 아직 확인하지 않은 공지면 화면 가운데에 팝업을 띄운다 */
+  try { updateNoticeStrip(); } catch (e) { /* 무시 */ }
+  try { setTimeout(function () { maybeShowNoticePopup(); }, 350); } catch (e) { /* 무시 */ }
   applyAdminMode(readAdminMode());
   /* ⚙️ 부서 설정(부서 이름·꺼 둔 메뉴)을 화면에 반영한다 */
   applyDeptConfig();
@@ -24105,6 +24410,8 @@ var BethelSync = (function () {
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
+  /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
+  var NULLABLE_OBJECT_FIELDS = ['notice'];
   var STRING_FIELDS = ['lastTeacherName', 'deptName'];
 
   var clientId = '';
@@ -24140,6 +24447,9 @@ var BethelSync = (function () {
     }
     for (i = 0; i < OBJECT_FIELDS.length; i++) {
       out[OBJECT_FIELDS[i]] = isObj(src[OBJECT_FIELDS[i]]) ? clone(src[OBJECT_FIELDS[i]]) : {};
+    }
+    for (i = 0; i < NULLABLE_OBJECT_FIELDS.length; i++) {
+      out[NULLABLE_OBJECT_FIELDS[i]] = isObj(src[NULLABLE_OBJECT_FIELDS[i]]) ? clone(src[NULLABLE_OBJECT_FIELDS[i]]) : null;
     }
     for (i = 0; i < STRING_FIELDS.length; i++) {
       out[STRING_FIELDS[i]] = typeof src[STRING_FIELDS[i]] === 'string' ? src[STRING_FIELDS[i]] : '';
@@ -24211,6 +24521,7 @@ var BethelSync = (function () {
       teacherVisitations: Array.isArray(remote.teacherVisitations) ? remote.teacherVisitations : [],
       events: filterByTombstones(Array.isArray(remote.events) ? remote.events : [], deleted),
       announcements: Array.isArray(remote.announcements) ? remote.announcements : [],
+      notice: normalizeNotice(remote.notice),
       teachers: normalizeTeachers(remote.teachers),
       teacherAttendance: normalizeTeacherAttendance(remote.teacherAttendance),
       meetings: normalizeMeetings(remote.meetings),
@@ -24267,6 +24578,8 @@ var BethelSync = (function () {
       else if (t === 'ledger') renderLedgerView();
       else if (t === 'duty') renderDutyView();
     } catch (e) { /* 한 화면이 실패해도 나머지는 그대로 */ }
+    /* 📢 다른 선생님이 새 공지를 올렸으면 이 화면에도 바로 띄운다(확인한 기기는 건너뛴다) */
+    try { if (typeof maybeShowNoticePopup === 'function') maybeShowNoticePopup(); } catch (e) { /* 무시 */ }
   }
 
   function flushTick() {

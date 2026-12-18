@@ -36,6 +36,7 @@ function buildSeedState(deletedEvents) {
     events: filterByTombstones(Array.isArray(src.events) ? src.events
       : (deletedEvents.length ? [] : createInitialEvents()), deletedEvents),
     announcements: Array.isArray(src.announcements) ? src.announcements : createInitialAnnouncements(),
+    notice: normalizeNotice(src.notice),
     teachers: normalizeTeachers(src.teachers),
     teacherAttendance: normalizeTeacherAttendance(src.teacherAttendance),
     meetings: normalizeMeetings(src.meetings),
@@ -66,6 +67,7 @@ function buildFactoryState(deletedEvents) {
     teacherVisitations: [],
     events: filterByTombstones(createInitialEvents(), deletedEvents),
     announcements: createInitialAnnouncements(),
+    notice: null,
     teachers: [],
     teacherAttendance: {},
     meetings: [],
