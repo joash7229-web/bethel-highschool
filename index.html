@@ -1658,9 +1658,13 @@ body.large-font .dev-b-main b{font-size:15px}
 body.large-font .dev-b-main small{font-size:12px}
 @media (max-width:359px){.dg-owner-btns{grid-template-columns:1fr}.dev-b-go{display:none}}
 
-/* ---------- 가+ 큰 글씨 단추 ---------- */
-.mast-actions{flex-wrap:wrap;justify-content:flex-end}
-.btn-font{font-family:'Jua',sans-serif;font-weight:400;font-size:12.5px;letter-spacing:-.2px;min-height:30px;padding:4px 9px}
+/* ---------- 가+ 큰 글씨 단추 — 머리말 [교사모드|관리자모드] 바로 앞에 나란히 ---------- */
+/* 평소: 산뜻한 하늘색 바탕 + 진한 남색 글씨 / 큰 글씨 켜짐: 진한 주황 바탕 + 흰 글씨 */
+.mast-actions{flex-wrap:nowrap;justify-content:flex-end}
+.mast-actions .btn.btn-font{background:#0ea5e9;color:#0b1f3a;border:1px solid rgba(255,255,255,.45);font-family:'Jua',sans-serif;font-weight:900;font-size:13px;letter-spacing:-.2px;min-height:34px;padding:5px 10px;border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,.25);white-space:nowrap;flex:0 0 auto}
+.mast-actions .btn.btn-font:hover{filter:brightness(1.04)}
+.mast-actions .btn.btn-font:active{transform:scale(.97)}
+body.large-font .mast-actions .btn.btn-font{background:#c2410c;border-color:#fb923c;color:#ffffff}
 
 /* ---------- 🎂 이번 주 생일 배너 ---------- */
 .bdbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(100deg,rgba(214,109,144,.14),rgba(230,180,100,.12));border:1px solid rgba(214,109,144,.34);border-left:3px solid #d66d90;border-radius:var(--r);padding:10px 12px;box-shadow:var(--shadow);min-width:0}
@@ -2616,12 +2620,17 @@ html{scroll-padding-top:calc(var(--mast-h, 120px) + 8px)}
    -webkit-appearance:none 으로 그 기본 모양을 끄고 색·크기를 우리가 정한 그대로 쓴다. */
 .mode-switch{display:inline-flex;align-items:stretch;flex:0 0 auto;flex-shrink:0;min-width:0;max-width:100%;position:relative;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08)}
 .mode-btn{flex:0 0 auto;flex-shrink:0;-webkit-appearance:none;appearance:none;border:0;border-radius:0;background-color:transparent;color:#efece3;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.15;letter-spacing:-.2px;padding:6px 10px;min-height:32px;min-width:0;cursor:pointer;white-space:nowrap;-webkit-text-size-adjust:100%;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
-.mode-btn + .mode-btn{border-left:1px solid rgba(255,255,255,.24)}
+.mode-btn + .mode-btn{border-left:1px solid rgba(11,31,58,.25)}
 .mode-btn:active{opacity:.85}
-body.simple-mode #btn-mode-teacher{background-color:#fff;color:#1b2742}
-body.admin-mode #btn-mode-admin{background-color:rgba(185,138,53,.95);color:#fff}
-/* 어느 쪽도 아닌 첫 화면에서도 두 단추는 늘 보이게(투명 배경 + 밝은 글씨) */
-body:not(.simple-mode):not(.admin-mode) .mode-btn{color:#efece3}
+/* 🎛️ 모드 단추 — 교사모드(민트) · 관리자모드(금빛)가 서로 다른 색으로 늘 또렷하게 보인다.
+   지금 모드: 진한 채움 + 굵은 글씨 / 다른 모드: 밝은 파스텔 채움 + 진한 글씨 — 어느 쪽이든 어두운 헤더에 묻히지 않는다.
+   (바로 왼쪽의 [가+ 큰 글씨] 하늘색·주황과도 겹치지 않는 색이다) */
+#btn-mode-teacher{background-color:#bdf5dd;color:#065f46}
+#btn-mode-admin{background-color:#f7e0a8;color:#5a3f0b}
+body.simple-mode #btn-mode-teacher{background:linear-gradient(180deg,#5eead4,#14b8a6);color:#04332c;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+body.admin-mode #btn-mode-admin{background:linear-gradient(180deg,#f0cf84,#d9a744);color:#1b2742;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+body.admin-mode #btn-mode-teacher{background-color:#bdf5dd;color:#065f46}
+body.simple-mode #btn-mode-admin{background-color:#f7e0a8;color:#5a3f0b}
 @media (max-width:430px){
   .mode-btn{font-size:11.5px;padding:6px 7px;min-height:34px}
 }
@@ -2969,21 +2978,34 @@ body.simple-mode .att-memo{display:none}
   body.large-font .contact-num{font-size:15px}
 }
 
-/* ---------- 좁은 화면(아이폰 SE·미니) 머리말 — [교사모드|관리자모드]는 언제나 보이게 ----------
-   부서 이름이 길거나 아이폰 글씨가 커져도 모드 단추가 오른쪽 밖으로 밀리지 않게:
+/* ---------- 좁은 화면(아이폰 SE·미니) 머리말 — [가+ 큰 글씨][교사모드|관리자모드]는 언제나 한 줄에 보이게 ----------
+   부서 이름이 길거나 아이폰 글씨가 커져도 버튼들이 오른쪽 밖으로 밀리거나 아랫줄로 내려가지 않게:
    · 이름 감기는 .brand 안에서만 일어나고(overflow:hidden)
-   · 모드 단추는 줄어들지 않는다(flex:0 0 auto)
-   · 그래도 한 줄에 안 들어가면 모드 단추가 아랫줄로 내려온다(줄바꿈) — 화면 밖으로 나가는 일은 없다 */
-.mast-row{min-width:0}
+   · 큰 글씨·모드 단추는 줄어들지 않는다(flex:0 0 auto)
+   · 한 줄에서 자리를 지키도록 여백·글자 크기를 좁은 화면에 맞춰 조인다 */
+.mast-row{min-width:0;flex-wrap:nowrap}
 .brand-txt h1{max-width:100%}
 @media (max-width:430px){
-  .mast-row{flex-wrap:wrap;row-gap:6px}
-  .mast-actions{flex:0 0 auto;justify-content:flex-end;min-width:0;margin-left:auto}
+  .mast-row{flex-wrap:nowrap;row-gap:0;gap:6px;padding:6px 8px}
+  .brand{gap:5px}
+  .masthead .brand-txt h1{font-size:14px}
+  .seal{width:27px;height:27px;flex-basis:27px;font-size:11px;border-radius:8px}
+  .mast-actions{flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end;gap:4px;min-width:0;margin-left:auto}
+  .mast-actions .btn.btn-font{font-size:12.5px;padding:5px 6px;min-height:32px;border-radius:9px}
   .mode-switch{max-width:100%}
+  .mode-btn{font-size:11px;padding:5px 5px;min-height:32px}
 }
-@media (max-width:340px){
-  .mode-btn{font-size:11px;padding:6px 6px;letter-spacing:-.3px}
-  .seal{width:30px;height:30px;flex-basis:30px}
+@media (min-width:401px) and (max-width:430px){
+  .masthead .brand-txt h1{font-size:15px}
+}
+@media (max-width:350px){
+  .mast-row{gap:4px;padding:6px 6px}
+  .brand{gap:4px}
+  .masthead .brand-txt h1{font-size:13px}
+  .seal{width:24px;height:24px;flex-basis:24px;font-size:10px;border-radius:7px}
+  .mast-actions{gap:2px}
+  .mast-actions .btn.btn-font{font-size:10.5px;padding:4px 4px;min-height:30px}
+  .mode-btn{font-size:10px;padding:5px 4px;letter-spacing:-.4px;min-height:30px}
   .mode-switch{flex:0 0 auto}
 }
 
@@ -3439,9 +3461,11 @@ body.simple-mode .tabs-inner{display:grid;grid-template-columns:repeat(4,minmax(
 body.simple-mode .tab{flex:none;flex-direction:row;gap:4px;min-width:0;justify-content:center;min-height:44px;padding:0 2px;font-size:13px;line-height:1.15;white-space:nowrap}
 @media (max-width:401px){body.simple-mode .tab{font-size:12.5px;padding:0 2px}}
 @media (min-width:721px){body.simple-mode .tabs-inner{grid-template-columns:repeat(8,minmax(0,1fr))}}
-/* 교사모드 8번째 탭 [⛪ 한번에 보기] — 360px 4칸에서도 아이콘·글씨가 잘리지 않게 살짝 조인다 */
-body.simple-mode #nav-tab-pastor{gap:2px;font-size:12px;letter-spacing:-.03em}
+/* 교사모드 8탭 중 [⛪ 한번에 보기] — [🧑 신상·심방] 바로 옆에서 밝은 금빛 포인트로 한눈에 찾게 한다.
+   360px 4칸에서도 아이콘·글씨가 잘리지 않게 살짝 조인다 (배경·글자색은 헤더 남색과 어울리는 금빛 계열). */
+body.simple-mode #nav-tab-pastor{gap:2px;font-size:12px;letter-spacing:-.03em;color:#ffe1a3;background:linear-gradient(180deg,rgba(226,183,102,.26),rgba(185,138,53,.16));box-shadow:inset 0 0 0 1.5px rgba(226,183,102,.55);border-radius:10px 10px 0 0}
 body.simple-mode #nav-tab-pastor .ic{font-size:14px}
+body.simple-mode #nav-tab-pastor.tab-active{color:#1b2742;background:linear-gradient(180deg,#f3d489,#d9a744);box-shadow:inset 0 0 0 1.5px rgba(255,244,212,.9);border-bottom-color:#fff4d4}
 /* ⚡ 교사 빠른 실행 — 한번에 보기 맨 위에서 선생님들이 할 일을 바로 시작한다 */
 .pastor-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
 .pq-btn{font-family:inherit;display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;padding:8px 10px;border-radius:11px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:13px;font-weight:800;line-height:1.25;text-align:left;cursor:pointer;box-shadow:var(--shadow);word-break:keep-all;-webkit-tap-highlight-color:transparent}
@@ -3449,6 +3473,8 @@ body.simple-mode #nav-tab-pastor .ic{font-size:14px}
 .pq-btn b{font-weight:800;min-width:0}
 .pq-btn:active{transform:scale(.985)}
 .pq-btn.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+/* 🧑 학생 신상·심방 — [✅ 출석 체크] 바로 밑에서 한눈에 찾도록 진한 청록 바탕 + 흰색 굵은 글씨 */
+.pq-btn.teal{background:#0f766e;border-color:#0f766e;color:#ffffff;box-shadow:0 2px 6px rgba(15,118,110,.28)}
 @media (max-width:401px){.pq-btn{font-size:12.5px;padding:8px 8px;gap:5px}.pq-btn .ic{font-size:16px}}
 @media (min-width:520px){.pastor-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:760px){.pastor-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -3466,6 +3492,79 @@ body.simple-mode .att-chat-confirm{min-height:44px;font-size:14px;padding:0 12px
 body.simple-mode .chat-msg-foot .btn{min-height:34px;font-size:12.5px;padding:0 10px}
 /* 교사모드에서도 채팅 말풍선의 [🗑️ 삭제]는 보여 준다 — 안심 설계의 [onclick^="delete"] 숨김에서 빠지게 */
 body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;justify-content:center}
+
+/* ===== 가+ 큰 글씨 — 60·70대 선생님이 누르자마자 체감하도록 본문·단추·이름·출석/신상 카드·입력칸을 한 단계 더 키운다 (2026-12-20) ===== */
+body.large-font{font-size:19px;line-height:1.55}
+body.large-font .panel-title{font-size:21px}
+body.large-font .panel-sub{font-size:15px;line-height:1.5}
+body.large-font .panel-note{font-size:14.5px}
+body.large-font .label{font-size:14px}
+body.large-font .btn{font-size:17px;padding:11px 14px}
+body.large-font .btn-sm{font-size:15px;padding:8px 11px}
+body.large-font .btn-lg{font-size:18px;padding:14px 18px}
+body.large-font .btn-icon{width:42px;height:42px;font-size:22px}
+body.large-font .input,body.large-font .select,body.large-font .textarea,body.large-font input,body.large-font select,body.large-font textarea{font-size:18.5px;min-height:48px}
+body.large-font .date-input{font-size:18px;min-height:46px}
+body.large-font .select-slim{font-size:15px;min-height:40px}
+body.large-font .chip{font-size:15px;padding:7px 12px}
+body.large-font .classchip{font-size:15.5px;padding:9px 14px}
+body.large-font .classchip .cnt{font-size:13px}
+body.large-font .badge{font-size:13px}
+body.large-font .brief-text{font-size:15px}
+body.large-font .brief-tag,body.large-font .brief-more{font-size:13px}
+body.large-font .stat b{font-size:30px}
+body.large-font .stat-label{font-size:14px}
+body.large-font .stat small{font-size:12.5px}
+body.large-font .att-group-head{font-size:15px}
+body.large-font .att-group-head .n{font-size:13px}
+body.large-font .name-btn,body.large-font .tch-name .name-btn{font-size:20.5px;line-height:1.3}
+body.large-font .att-cls b{font-size:15px}
+body.large-font .att-teacher{font-size:13.5px}
+body.large-font .sex,body.large-font .att-sub{font-size:13.5px}
+body.large-font .st-btn{font-size:16px;padding:11px 3px;border-radius:10px;min-height:46px}
+body.large-font .st-row{gap:6px}
+body.large-font .st-act-btn{font-size:14px;padding:8px 10px}
+body.large-font .contact-role,body.large-font .contact-num{font-size:15px}
+body.large-font .cbtn{font-size:14px;padding:8px 11px}
+body.large-font .cbtn-mini{font-size:13px;padding:5px 8px}
+body.large-font .mybar-line strong,body.large-font .classbar-line strong{font-size:18px}
+body.large-font .mybar-txt p,body.large-font .classbar-txt p{font-size:15px}
+body.large-font .stu-name h3{font-size:21px}
+body.large-font .stu-name span{font-size:14px}
+body.large-font .stu-meta{font-size:14.5px}
+body.large-font .stu-meta p{font-size:14px}
+body.large-font .stu-foot .nums,body.large-font .stu-contact-val{font-size:14px}
+body.large-font .modal-head h3{font-size:21px}
+body.large-font .modal-head p{font-size:14.5px}
+body.large-font .empty p{font-size:17px}
+body.large-font .empty span{font-size:14.5px}
+/* ⛪ 한번에 보기 · ⚡ 교사 빠른 실행 */
+body.large-font .pastor-sec-title{font-size:20px}
+body.large-font .pastor-sec-sub{font-size:14px}
+body.large-font .pq-btn{font-size:15.5px;min-height:54px;padding:10px 11px;gap:7px}
+body.large-font .pq-btn .ic{font-size:20px}
+body.large-font .pastor-card{padding:12px 13px}
+body.large-font .pastor-card .pc-label{font-size:14px}
+body.large-font .pastor-card .pc-val{font-size:25px}
+body.large-font .pastor-card .pc-val.money,body.large-font .pastor-card.info .pc-val{font-size:23px}
+body.large-font .pastor-card .pc-val small{font-size:13.5px}
+body.large-font .pastor-card .pc-sub{font-size:13.5px}
+body.large-font .pastor-card .pc-go{font-size:13px}
+body.large-font .pastor-chip{font-size:14.5px;min-height:46px;padding:9px 13px}
+body.large-font .pastor-chip b{font-size:13.5px}
+body.large-font .pastor-info-row{font-size:14.5px}
+body.large-font .pastor-info-note{font-size:13.5px}
+/* 교사모드의 13~14px 규칙보다 큰 글씨 모드가 이기게 */
+body.large-font.simple-mode .btn{font-size:17px}
+body.large-font.simple-mode .btn-sm{font-size:15px}
+body.large-font.simple-mode .att-name .name-btn,body.large-font.simple-mode .att-name b{font-size:21px}
+body.large-font.simple-mode .att-bulk .btn{font-size:15px}
+body.large-font.simple-mode .att-actions .btn{font-size:14.5px;padding:8px 12px}
+body.large-font.simple-mode .rsvp-box-acts .btn{font-size:15.5px}
+body.large-font.simple-mode .att-chat-input,body.large-font.simple-mode .chat-edit-area,body.large-font.simple-mode .pcom-input{font-size:18px}
+body.large-font.simple-mode .att-chat-send{font-size:17px}
+body.large-font.simple-mode .att-chat-confirm{font-size:16px}
+body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
 </style>
 </head>
 <body>
@@ -3479,6 +3578,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
       </div>
     </div>
     <div class="mast-actions">
+      <button type="button" class="btn btn-sm btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
         <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·행사·주보">교사모드</button>
         <button type="button" class="mode-btn" id="btn-mode-admin" onclick="setAdminMode(true)" aria-pressed="false" title="관리자모드 — 헌금·회계·교사 관리·일괄 처리 도구">관리자모드</button>
@@ -3531,7 +3631,6 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
      스크롤하면 자연스럽게 위로 올라가서, 관리모드에서도 본문 첫 줄이 고정 머리말에 가려지지 않는다. -->
 <div class="mast-tools" id="mast-tools">
   <div class="mast-tool-row" id="mast-tool-row">
-    <button class="btn btn-sm btn-ghost btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
     <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
@@ -3865,9 +3964,9 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
       <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
         <button type="button" class="pq-btn primary" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
         <button type="button" class="pq-btn" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
+        <button type="button" class="pq-btn teal" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
         <button type="button" class="pq-btn" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 모아보기</b></button>
         <button type="button" class="pq-btn" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
-        <button type="button" class="pq-btn" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
         <button type="button" class="pq-btn" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
         <button type="button" class="pq-btn" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
         <button type="button" class="pq-btn" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
@@ -7503,6 +7602,9 @@ function normalizeTabOrder(value) {
   });
   return out;
 }
+/* 교사모드 탭 순서 — ✅ 출석 · 🧑 신상·심방 · ⛪ 한번에 보기 · 📅 행사 / 📰 주보 · 👑 임원 · 💬 교사방 · 📨 단체문자
+   (부서 설정으로 바꾼 나머지 탭 순서는 살리고, [⛪ 한번에 보기]는 신상·심방 바로 뒤, [📨 단체문자]는 맨 끝에 둔다) */
+const SIMPLE_BAR_ORDER = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'pastor', 'sms'];
 function applyTabOrder() {
   const inner = document.querySelector('.tabs-inner');
   if (!inner) return;
@@ -7511,9 +7613,19 @@ function applyTabOrder() {
     const btn = document.getElementById('nav-tab-' + id);
     if (btn && btn.parentNode === inner) inner.appendChild(btn);
   });
-  /* 교사모드에서는 [⛪ 한번에 보기]가 항상 맨 마지막 8번째 칸 (출석·신상·단체문자·행사 / 주보·임원·교사방·한번에 보기) */
-  const pb = document.getElementById('nav-tab-pastor');
-  if (pb && pb.parentNode === inner && !adminModeOn() && inner.lastElementChild !== pb) inner.appendChild(pb);
+  if (!adminModeOn()) {
+    const simpleOrder = [];
+    order.forEach(function (id) {
+      if (SIMPLE_BAR_ORDER.indexOf(id) === -1 || id === 'sms' || id === 'pastor') return;
+      simpleOrder.push(id);
+      if (id === 'students') simpleOrder.push('pastor');
+    });
+    simpleOrder.push('sms');
+    simpleOrder.forEach(function (id) {
+      const btn = document.getElementById('nav-tab-' + id);
+      if (btn && btn.parentNode === inner) inner.appendChild(btn);
+    });
+  }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
 
@@ -21134,7 +21246,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 23:50';
+const APP_BUILD = '2026-12-20 06:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -29007,7 +29119,7 @@ function applyAdminMode(on) {
   const sw = document.getElementById('mode-switch');
   if (sw) sw.title = admin ? '지금 관리자모드입니다' : '지금 교사모드입니다';
   applySimpleTabLabels(!admin);
-  /* 교사모드는 [⛪ 한번에 보기]를 맨 뒤 8번째 칸으로 — 4×2 두 줄에 가지런히 */
+  /* 교사모드는 [⛪ 한번에 보기]를 [🧑 신상·심방] 바로 옆(첫째 줄 3번째)으로 — 4×2 두 줄에 가지런히 */
   try { applyTabOrder(); } catch (e) { /* 무시 */ }
   const hint = document.getElementById('simple-hint');
   if (hint) hint.classList.add('hidden');
