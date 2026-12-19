@@ -3432,13 +3432,33 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .chat-msgs.chat-wide{max-height:min(58vh,520px);min-height:220px}
 .chat-tab-foot{margin-top:4px}
 .chat-tab-foot .att-chat-send{flex:1 1 0}
-/* 교사모드 7탭(출석·신상·단체문자·행사·주보·임원·교사방) — 360px에서도 가로 스크롤 없이 두 줄로 가지런히 */
+/* 교사모드 8탭(출석·신상·단체문자·행사 / 주보·임원·교사방·한번에 보기) — 360px에서도 가로 스크롤 없이 4×2 두 줄로 가지런히 */
 body.simple-mode .tabs{overflow-x:visible}
 body.simple-mode .mast-row{padding-top:5px;padding-bottom:5px}
 body.simple-mode .tabs-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 2px;min-width:0;padding:0 4px}
 body.simple-mode .tab{flex:none;flex-direction:row;gap:4px;min-width:0;justify-content:center;min-height:44px;padding:0 2px;font-size:13px;line-height:1.15;white-space:nowrap}
 @media (max-width:401px){body.simple-mode .tab{font-size:12.5px;padding:0 2px}}
-@media (min-width:721px){body.simple-mode .tabs-inner{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media (min-width:721px){body.simple-mode .tabs-inner{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* 교사모드 8번째 탭 [⛪ 한번에 보기] — 360px 4칸에서도 아이콘·글씨가 잘리지 않게 살짝 조인다 */
+body.simple-mode #nav-tab-pastor{gap:2px;font-size:12px;letter-spacing:-.03em}
+body.simple-mode #nav-tab-pastor .ic{font-size:14px}
+/* ⚡ 교사 빠른 실행 — 한번에 보기 맨 위에서 선생님들이 할 일을 바로 시작한다 */
+.pastor-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.pq-btn{font-family:inherit;display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;padding:8px 10px;border-radius:11px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:13px;font-weight:800;line-height:1.25;text-align:left;cursor:pointer;box-shadow:var(--shadow);word-break:keep-all;-webkit-tap-highlight-color:transparent}
+.pq-btn .ic{flex:0 0 auto;font-size:17px;line-height:1}
+.pq-btn b{font-weight:800;min-width:0}
+.pq-btn:active{transform:scale(.985)}
+.pq-btn.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+@media (max-width:401px){.pq-btn{font-size:12.5px;padding:8px 8px;gap:5px}.pq-btn .ic{font-size:16px}}
+@media (min-width:520px){.pastor-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:760px){.pastor-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 교사모드에서는 관리자 전용 바로가기 단추를 감춘다 */
+body.simple-mode #pastor-go-visitation,body.simple-mode #pastor-go-teachers{display:none!important}
+.pastor-info-list{display:flex;flex-direction:column;gap:7px;min-width:0}
+.pastor-info-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.45;min-width:0}
+.pastor-info-row b{flex:0 0 auto;font-weight:800;color:var(--strong)}
+.pastor-info-row .v{min-width:0;overflow-wrap:anywhere;text-align:right}
+.pastor-info-note{margin:8px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5}
 /* 교사모드의 'textarea·btn 글씨 14px' 규칙보다 노트 칸·채팅 단추 글씨를 크고 또렷하게 유지 */
 body.simple-mode .att-chat-input,body.simple-mode .chat-edit-area,body.simple-mode .pcom-input{font-size:15px;line-height:1.55}
 body.simple-mode .att-chat-send{min-height:44px;font-size:15px;padding:0 14px}
@@ -3469,7 +3489,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
   <nav class="tabs">
     <div class="tabs-inner">
       <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active"><span class="ic">✅</span> <span class="tab-long">주일 </span>출석</button>
-      <button id="nav-tab-pastor" data-simple="0" onclick="switchTab('pastor')" class="tab tab-admin" title="한번에 보기 — 고등부 전체·학생 심방·교사 관리 종합 현황"><span class="ic">⛪</span> 한번에 보기</button>
+      <button id="nav-tab-pastor" data-simple="1" onclick="switchTab('pastor')" class="tab tab-core" title="한번에 보기 — 고등부 전체·학생 심방·교사 관리 종합 현황과 교사 빠른 실행"><span class="ic">⛪</span> 한번에 보기</button>
       <button id="nav-tab-visitation" data-simple="0" onclick="switchTab('visitation')" class="tab tab-admin"><span class="ic">🙏</span> 심방
         <span id="badge-followup-count" class="tab-badge hidden">0</span>
       </button>
@@ -3828,7 +3848,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
     <div class="panel pastor-hero">
       <div class="pastor-hero-txt">
         <h2 class="panel-title">⛪ 한번에 보기</h2>
-        <p class="panel-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 봅니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
+        <p class="panel-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 보고, 위 [⚡ 교사 빠른 실행]으로 선생님들이 할 일을 바로 시작합니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
       </div>
       <div class="pastor-hero-meta">
         <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
@@ -3836,11 +3856,32 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
       </div>
     </div>
 
+    <!-- ⓪ ⚡ 교사 빠른 실행 — 교사모드에서도 이 화면 하나로 선생님들이 할 일을 바로 시작한다 -->
+    <div class="pastor-sec" id="pastor-quick-sec">
+      <div class="pastor-sec-head">
+        <h3 class="pastor-sec-title">⚡ 교사 빠른 실행</h3>
+        <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
+      </div>
+      <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
+        <button type="button" class="pq-btn primary" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
+        <button type="button" class="pq-btn" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
+        <button type="button" class="pq-btn" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 모아보기</b></button>
+        <button type="button" class="pq-btn" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
+        <button type="button" class="pq-btn" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
+        <button type="button" class="pq-btn" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
+        <button type="button" class="pq-btn" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
+        <button type="button" class="pq-btn" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
+        <button type="button" class="pq-btn" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
+        <button type="button" class="pq-btn" id="pq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
+        <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
+      </div>
+    </div>
+
     <!-- ① 고등부 전체 한눈에 -->
     <div class="pastor-sec" id="pastor-overview-sec">
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">🏫 고등부 전체 한눈에</h3>
-        <span class="pastor-sec-sub">카드를 누르면 해당 탭으로 이동합니다.</span>
+        <span class="pastor-sec-sub">카드를 누르면 해당 화면·창이 열립니다.</span>
       </div>
       <div id="pastor-overview" class="pastor-cards"></div>
     </div>
@@ -3851,6 +3892,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
         <h3 class="pastor-sec-title">🎓 학생 심방 한눈에</h3>
         <span class="pastor-head-acts">
           <button type="button" class="btn btn-sm btn-outline" id="pastor-student-toggle" onclick="togglePastorDetail('student')" aria-expanded="false" aria-controls="pastor-student-detail">목록 펼치기 ▾</button>
+          <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-prayer-list" onclick="openPrayerListModal()" title="기도제목만 한 화면에 모아 읽고 카톡으로 복사합니다">🙏 기도제목 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation-records" onclick="openVisitationRecordBoard()" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 심방 기록 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
         </span>
@@ -5660,6 +5702,51 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
   </div>
 </div>
 
+<!-- ===== ⛪ 한번에 보기 — 교사모드 정보 창 (이번 주 헌금 · 남은 예산 · 공지) ===== -->
+<div id="pastor-info-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pastor-info-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="pastor-info-title">한번에 보기</h3>
+        <p id="pastor-info-sub" class="mh-sub"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal('pastor-info-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="pastor-info-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" onclick="closeModal('pastor-info-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 📜 심방 기록 모아보기 창 (교사모드) ===== -->
+<div id="visitation-record-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="visitation-record-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="visitation-record-title">📜 심방 기록 모아보기</h3>
+        <p id="visitation-record-sub" class="mh-sub"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal('visitation-record-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="visitation-record-modal-body"></div>
+  </div>
+</div>
+
+<!-- ===== 🙏 기도제목 모아보기 창 ===== -->
+<div id="prayer-list-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="prayer-list-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="prayer-list-title">🙏 기도제목 모아보기</h3>
+        <p id="prayer-list-sub" class="mh-sub"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal('prayer-list-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="prayer-list-modal-body"></div>
+  </div>
+</div>
+
 <!-- ===== 학생 개인신상 · 심방 모달 ===== -->
 <div id="student-detail-modal" class="modal">
   <div class="modal-box">
@@ -7424,6 +7511,9 @@ function applyTabOrder() {
     const btn = document.getElementById('nav-tab-' + id);
     if (btn && btn.parentNode === inner) inner.appendChild(btn);
   });
+  /* 교사모드에서는 [⛪ 한번에 보기]가 항상 맨 마지막 8번째 칸 (출석·신상·단체문자·행사 / 주보·임원·교사방·한번에 보기) */
+  const pb = document.getElementById('nav-tab-pastor');
+  if (pb && pb.parentNode === inner && !adminModeOn() && inner.lastElementChild !== pb) inner.appendChild(pb);
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
 
@@ -18220,6 +18310,13 @@ function renderModalAttendanceSection(studentId) {
 function closeStudentDetailModal() {
   closeModal('student-detail-modal');
   currentEditingStudentId = null;
+  /* 이 창 위에 띄운 [📜 심방 기록 모아보기]·[🙏 기도제목 모아보기] 창이 뒤에 열려 있으면 새 기록을 바로 반영한다 */
+  try {
+    const vr = document.getElementById('visitation-record-modal');
+    if (vr && vr.classList.contains('open')) renderVisitationRecordModal();
+    const pl = document.getElementById('prayer-list-modal');
+    if (pl && pl.classList.contains('open')) openPrayerListModal();
+  } catch (e) { /* 무시 */ }
 }
 
 function switchModalSubtab(subtab) {
@@ -21037,7 +21134,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 23:05';
+const APP_BUILD = '2026-12-19 23:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -23950,8 +24047,26 @@ function buildVisitationRecordBoardText() {
   return lines.join('\n');
 }
 
-/* ⛪ 목사님 한눈에(학생 심방 요약)에서 📜 심방 기록 모아보기로 바로 가기 */
+/* ⛪ 한번에 보기(학생 심방 요약)에서 📜 심방 기록 모아보기로 바로 가기
+   · 관리자모드: 심방 탭의 [기록 모아보기]로 간다
+   · 교사모드: 숨겨진 심방 탭 대신 같은 기록을 창(모달)으로 띄운다 */
+function renderVisitationRecordModal() {
+  const body = document.getElementById('visitation-record-modal-body');
+  if (!body) return;
+  const recs = visitationRecordBoardRows();
+  const sub = document.getElementById('visitation-record-sub');
+  if (sub) sub.textContent = '실제 적어 둔 심방 기록 ' + recs.length + '건 · 최신 날짜순 · 기록을 누르면 그 학생의 심방 기록 창이 열립니다.';
+  body.innerHTML = recs.length
+    ? recs.map(visitationRecordBoardCardHtml).join('')
+    : '<div class="care-empty">아직 적어 둔 심방 기록이 없습니다.<br>학생 줄의 <b>[🙏 심방 기록]</b>을 눌러 바로 남겨 보세요.</div>';
+}
+function openVisitationRecordModal() {
+  visClassChip = 'ALL';
+  renderVisitationRecordModal();
+  openModal('visitation-record-modal');
+}
 function openVisitationRecordBoard() {
+  if (!adminModeOn()) { openVisitationRecordModal(); return; }
   visClassChip = 'ALL';
   careFilter = 'records';
   if (currentTab !== 'visitation') switchTab('visitation');
@@ -28836,15 +28951,15 @@ function applyQuickProfilePaste() {
 }
 
 /* ==========================================================================
-   🛠️ 관리모드 — 기본은 일반 교사용(핵심 6탭) · 켜면 총무·부장용 전체 메뉴
+   🛠️ 관리모드 — 기본은 일반 교사용(핵심 8탭) · 켜면 총무·부장용 전체 메뉴
    필요한 선생님은 누구든 머리말의 [🛠️ 관리모드]만 누르면 켜고 끌 수 있다(비밀번호 없음).
    ========================================================================== */
 const ADMIN_MODE_KEY = 'bethel_admin_mode';      /* '1' = 관리모드 켜짐 */
 const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
-const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat'];
+const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'pastor'];
 const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '🧑 신상·심방',
   events: '📅 행사', bulletins: '📰 주보' };
-const FULL_ONLY_TABS = ['pastor', 'visitation', 'teachers', 'meetings', 'announcements', 'offerings',
+const FULL_ONLY_TABS = ['visitation', 'teachers', 'meetings', 'announcements', 'offerings',
   'ledger', 'duty', 'report', 'export'];
 
 function readAdminMode() {
@@ -28892,6 +29007,8 @@ function applyAdminMode(on) {
   const sw = document.getElementById('mode-switch');
   if (sw) sw.title = admin ? '지금 관리자모드입니다' : '지금 교사모드입니다';
   applySimpleTabLabels(!admin);
+  /* 교사모드는 [⛪ 한번에 보기]를 맨 뒤 8번째 칸으로 — 4×2 두 줄에 가지런히 */
+  try { applyTabOrder(); } catch (e) { /* 무시 */ }
   const hint = document.getElementById('simple-hint');
   if (hint) hint.classList.add('hidden');
   const sc = document.getElementById('ev-bulletin-shortcut');
@@ -28949,7 +29066,7 @@ function setAdminMode(on) {
   applyAdminMode(on);
   showToast(on
     ? '🛠️ 관리자모드로 바꿨습니다. 헌금·회계·교사 관리·반 이동과 일괄 처리 도구가 모두 열립니다.'
-    : '👩‍🏫 교사모드로 바꿨습니다. 주일 출석 · 개인신상 · 행사 · 주보 · 학생 임원만 보입니다. (심방은 출석 화면 🙏 버튼에서)');
+    : '👩‍🏫 교사모드로 바꿨습니다. 주일 출석 · 신상·심방 · 단체문자 · 행사 · 주보 · 임원 · 교사방 · 한번에 보기가 보입니다.');
 }
 function setSimpleMode(on) { setAdminMode(!on); }
 function toggleSimpleMode() { setAdminMode(!adminModeOn()); }
@@ -29558,6 +29675,103 @@ function pastorOpenPolls() {
   setEventSubTab('polls');
 }
 
+/* ⛪ 한번에 보기 카드 — 교사모드에서도 숨겨진 관리자 탭으로 가지 않고 교사가 쓸 수 있는 화면·창으로 연결한다.
+   관리자모드에서는 예전처럼 각 탭으로 그대로 이동한다. */
+function pastorCardTap(dest) {
+  const d = String(dest || '');
+  if (d === 'events') { pastorOpenEvents(); return; }
+  if (d === 'polls') { pastorOpenPolls(); return; }
+  if (adminModeOn()) { switchTab(d); return; }
+  if (d === 'students' || d === 'attendance') { switchTab(d); return; }
+  if (d === 'offerings' || d === 'ledger' || d === 'announcements') { openPastorInfoModal(d); return; }
+  switchTab('attendance');
+}
+
+/* 교사모드 ⛪ 한번에 보기 — 헌금·예산·공지 카드를 눌렀을 때 보여 주는 읽기 전용 창 */
+function openPastorInfoModal(kind) {
+  const titleEl = document.getElementById('pastor-info-title');
+  const subEl = document.getElementById('pastor-info-sub');
+  const bodyEl = document.getElementById('pastor-info-body');
+  if (!bodyEl) return;
+  const d = pastorOverviewData();
+  let title = '한번에 보기';
+  let sub = '';
+  let html = '';
+  if (kind === 'offerings') {
+    title = '💰 이번 주 헌금';
+    sub = d.sunday + ' 주일 기준';
+    html = '<div class="pastor-info-list">' +
+      '<div class="pastor-info-row"><b>합계</b><span class="v">' + escapeHtml(wonText(d.offerAmount)) + ' · ' + d.offerPeople + '명 · 기록 ' + d.offers.length + '건</span></div>' +
+      (d.offerTypeLine ? '<div class="pastor-info-row"><b>종류별</b><span class="v">' + escapeHtml(d.offerTypeLine) + '</span></div>' : '');
+    const sorted = d.offers.slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    sorted.forEach(function (o) {
+      const stu = (appState.students || []).find(function (s) { return s.id === o.studentId; });
+      const who = stu ? stu.name : (o.studentName || o.name || '이름 없음');
+      html += '<div class="pastor-info-row"><b>' + escapeHtml(who) + '</b><span class="v">' + escapeHtml(String(o.type || '기타')) +
+        (Number(o.amount) ? ' · ' + escapeHtml(wonText(Number(o.amount))) : '') + '</span></div>';
+    });
+    if (!d.offers.length) html += '<div class="pastor-info-row"><span class="v">이번 주에 등록된 헌금이 없습니다.</span></div>';
+    html += '</div><p class="pastor-info-note">헌금 입력·수정은 [관리자모드 → 💛 헌금]에서 할 수 있습니다.</p>';
+  } else if (kind === 'ledger') {
+    title = '💵 ' + d.year + '년 예산 현황';
+    sub = '남은 예산은 [관리자모드 → 📒 회계]에서 관리합니다.';
+    html = '<div class="pastor-info-list">' +
+      '<div class="pastor-info-row"><b>남은 예산</b><span class="v">' + (d.bud.budget > 0 ? escapeHtml(wonText(d.bud.remain)) : '미설정') + '</span></div>' +
+      '<div class="pastor-info-row"><b>총예산</b><span class="v">' + escapeHtml(wonText(d.bud.budget)) + '</span></div>' +
+      '<div class="pastor-info-row"><b>청구 누계</b><span class="v">' + escapeHtml(wonText(d.bud.claim)) + '</span></div>' +
+      '<div class="pastor-info-row"><b>집행률</b><span class="v">' + d.bud.rate + '%</span></div>' +
+      '</div><p class="pastor-info-note">회계 입력·수정은 [관리자모드 → 📒 회계]에서 할 수 있습니다.</p>';
+  } else {
+    title = '📢 진행 중 공지';
+    sub = '진행 중인 공지 ' + d.noticeCount + '건';
+    const anns = (Array.isArray(appState.announcements) ? appState.announcements.slice() : [])
+      .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    html = '<div class="pastor-info-list">';
+    if (d.notice && d.notice.title) {
+      html += '<div class="pastor-info-row"><b>📢 배너</b><span class="v"><b>' + escapeHtml(d.notice.title) + '</b>' +
+        (d.notice.body ? '<br>' + escapeHtml(String(d.notice.body)) : '') + '</span></div>';
+    }
+    anns.forEach(function (a) {
+      if (!a || !a.title) return;
+      html += '<div class="pastor-info-row"><b>' + escapeHtml(String(a.date || '')) + '</b><span class="v"><b>' + escapeHtml(a.title) + '</b>' +
+        (a.content ? '<br>' + escapeHtml(String(a.content)) : '') + '</span></div>';
+    });
+    if (!d.notice && !anns.length) html += '<div class="pastor-info-row"><span class="v">진행 중인 공지가 없습니다.</span></div>';
+    html += '</div><p class="pastor-info-note">공지 작성·수정은 [관리자모드 → 📢 공지]에서 할 수 있습니다.</p>';
+  }
+  if (titleEl) titleEl.textContent = title;
+  if (subEl) subEl.textContent = sub;
+  bodyEl.innerHTML = html;
+  openModal('pastor-info-modal');
+}
+
+/* 교사모드 [📌 반 미배정] 카드 — 숨겨진 교사 관리 탭 대신 선생님 명단을 펼쳐 보여 준다 */
+function pastorOpenTeacherManage() {
+  if (adminModeOn()) { switchTab('teachers'); return; }
+  togglePastorDetail('teacher', true);
+  showToast('선생님 명단을 펼쳤습니다. 담당 반 배정·교사 수정은 관리자모드에서 할 수 있습니다.');
+}
+function pastorGoTeachersTab() {
+  if (adminModeOn()) { switchTab('teachers'); return; }
+  showToast('선생님 등록·관리는 관리자모드에서 할 수 있습니다.', 'warning');
+}
+
+/* ⚡ 교사 빠른 실행 — 🙏 기도제목 적기 (기도제목 적기 창) */
+function openTeacherPrayerModal() {
+  openPrayerWriteModal();
+}
+/* ⚡ 교사 빠른 실행 — 🙏 기도제목 모아보기 (읽기 전용 창 · 카톡 복사) */
+function openPrayerListModal() {
+  const body = document.getElementById('prayer-list-modal-body');
+  if (!body) return;
+  const students = appState.students || [];
+  const items = prayerBoardItems(students);
+  const sub = document.getElementById('prayer-list-sub');
+  if (sub) sub.textContent = '학생·선생님 기도제목 ' + items.length + '건 · 최신 날짜순';
+  body.innerHTML = prayerBoardHtml(students).replace(/id="prayer-board/g, 'data-pb-id="prayer-board');
+  openModal('prayer-list-modal');
+}
+
 /* ---------------------- ① 고등부 전체 한눈에 ---------------------- */
 function pastorOverviewData() {
   const sunday = pastorSunday();
@@ -29654,14 +29868,14 @@ function renderPastorOverview() {
   let html = '';
 
   /* 재적 현황 */
-  html += '<button type="button" class="pastor-card info" id="psn-card-roll" onclick="switchTab(\'students\')" title="개인신상 탭 열기">' +
+  html += '<button type="button" class="pastor-card info" id="psn-card-roll" onclick="pastorCardTap(\'students\')" title="학생 신상·심방 열기">' +
     '<span class="pc-label">🏫 재적 현황</span>' +
     '<b class="pc-val" id="psn-val-total">' + d.total + '명</b>' +
     '<span class="pc-sub" id="psn-val-roll-sub">일반 반 ' + d.regularCount + ' · 광야 ' + d.canaanCount + ' · 새가족반 ' + d.newFamilyCount + (d.occasionalCount ? ' · 🏡 가끔 출석 ' + d.occasionalCount + '(통계 제외)' : '') + '</span>' +
     '<span class="pc-go">개인신상 탭 →</span></button>';
 
   /* 이번 주일 출석 */
-  html += '<button type="button" class="pastor-card info att" id="psn-card-att" onclick="switchTab(\'attendance\')" title="주일 출석 탭 열기">' +
+  html += '<button type="button" class="pastor-card info att" id="psn-card-att" onclick="pastorCardTap(\'attendance\')" title="주일 출석 탭 열기">' +
     '<span class="pc-label">✅ 이번 주일 출석</span>' +
     '<b class="pc-val" id="psn-val-att">' + d.attended + '명 <small>/ ' + d.normalCount + '명</small></b>' +
     '<span class="pc-sub" id="psn-val-att-sub">출석률 ' + escapeHtml(d.rateText) + ' · 출석 ' + d.present + ' · 본당예배 ' + d.worship + ' · 결석 ' + d.absent + ' · 미체크 ' + d.unchecked + '</span>' +
@@ -29670,7 +29884,7 @@ function renderPastorOverview() {
 
   /* 이번 주 헌금 */
   const offerSub = '합계 ' + d.offerPeople + '명 · 기록 ' + d.offers.length + '건' + (d.offerAmount ? ' · ' + wonText(d.offerAmount) : '');
-  html += '<button type="button" class="pastor-card info money" id="psn-card-offer" onclick="switchTab(\'offerings\')" title="헌금 관리 탭 열기">' +
+  html += '<button type="button" class="pastor-card info money" id="psn-card-offer" onclick="pastorCardTap(\'offerings\')" title="이번 주 헌금 보기">' +
     '<span class="pc-label">💰 이번 주 헌금</span>' +
     '<b class="pc-val money" id="psn-val-offer">' + (d.offerAmount ? escapeHtml(wonText(d.offerAmount)) : (d.offerPeople + '명')) + '</b>' +
     '<span class="pc-sub" id="psn-val-offer-sub">' + escapeHtml(offerSub) + '</span>' +
@@ -29679,7 +29893,7 @@ function renderPastorOverview() {
     '<span class="pc-go">헌금 관리 탭 →</span></button>';
 
   /* 남은 예산 */
-  html += '<button type="button" class="pastor-card info money" id="psn-card-budget" onclick="switchTab(\'ledger\')" title="회계 탭 열기">' +
+  html += '<button type="button" class="pastor-card info money" id="psn-card-budget" onclick="pastorCardTap(\'ledger\')" title="예산 현황 보기">' +
     '<span class="pc-label">💵 남은 예산 (' + d.year + '년)</span>' +
     '<b class="pc-val money' + (over ? ' over' : '') + '" id="psn-val-budget">' + escapeHtml(budBig) + '</b>' +
     '<span class="pc-sub" id="psn-val-budget-sub">' + escapeHtml(budSub) + '</span>' +
@@ -29695,7 +29909,7 @@ function renderPastorOverview() {
   } else {
     noticeHtml = '<span class="pc-line muted"><span class="v">진행 중인 공지가 없습니다.</span></span>';
   }
-  html += '<button type="button" class="pastor-card wide info" id="psn-card-notice" onclick="switchTab(\'announcements\')" title="공지 탭 열기">' +
+  html += '<button type="button" class="pastor-card wide info" id="psn-card-notice" onclick="pastorCardTap(\'announcements\')" title="공지 보기">' +
     '<span class="pc-label">📢 진행 중 공지 <span class="pc-count" id="psn-val-notice">' + d.noticeCount + '건</span></span>' +
     '<span class="pc-lines" id="psn-notice-lines">' + noticeHtml + '</span>' +
     '<span class="pc-go">공지 탭 →</span></button>';
@@ -29712,7 +29926,7 @@ function renderPastorOverview() {
   } else {
     evHtml = '<span class="pc-line muted"><span class="v">다가오는 행사가 없습니다.</span></span>';
   }
-  html += '<button type="button" class="pastor-card wide info" id="psn-card-events" onclick="pastorOpenEvents()" title="행사 탭 열기">' +
+  html += '<button type="button" class="pastor-card wide info" id="psn-card-events" onclick="pastorCardTap(\'events\')" title="행사 탭 열기">' +
     '<span class="pc-label">📅 다가오는 행사 <span class="pc-count" id="psn-val-events">' + d.upcoming.length + '건</span></span>' +
     '<span class="pc-lines" id="psn-events-lines">' + evHtml + '</span>' +
     '<span class="pc-go">행사 달력 →</span></button>';
@@ -29729,7 +29943,7 @@ function renderPastorOverview() {
   } else {
     pollHtml = '<span class="pc-line muted"><span class="v">진행 중인 교사 투표가 없습니다.</span></span>';
   }
-  html += '<button type="button" class="pastor-card wide info" id="psn-card-polls" onclick="pastorOpenPolls()" title="교사 투표 화면 열기">' +
+  html += '<button type="button" class="pastor-card wide info" id="psn-card-polls" onclick="pastorCardTap(\'polls\')" title="교사 투표 화면 열기">' +
     '<span class="pc-label">🗳️ 진행 중 교사 투표 <span class="pc-count" id="psn-val-polls">' + d.openPolls.length + '건</span></span>' +
     '<span class="pc-lines" id="psn-polls-lines">' + pollHtml + '</span>' +
     '<span class="pc-go">투표 화면 →</span></button>';
@@ -29780,7 +29994,7 @@ function pastorStudentRowHtml(r) {
     notes += '<div class="pastor-note"><span class="k">💬 최근 심방</span>' + escapeHtml(String(r.last.content).trim()) + '</div>';
   }
 
-  let acts = '<button type="button" class="btn btn-primary psn-btn" data-act="visit" onclick="openQuickVis(\'' + escapeHtml(stu.id) + '\')">📝 심방 기록</button>';
+  let acts = '<button type="button" class="btn btn-primary psn-btn" data-act="visit" onclick="openQuickVis(\'' + escapeHtml(stu.id) + '\')">🙏 심방 기록</button>';
   if (phone) {
     acts += '<a class="btn btn-outline psn-btn" data-act="call" href="tel:' + escapeHtml(phone) + '">📞 전화</a>' +
       '<a class="btn btn-outline psn-btn" data-act="sms" href="' + buildSmsHref(phone, smsBody) + '"' + smsOpts + '>💬 문자</a>';
@@ -29790,6 +30004,7 @@ function pastorStudentRowHtml(r) {
       '" data-sms-name="' + escapeHtml(smsName) + '" data-sms-body="' + escapeHtml(smsBody) + '" data-sms-vars="' + escapeHtml(JSON.stringify(smsVars)) +
       '" onclick="openSmsComposeFromEl(event, this)">💬 문자</button>';
   }
+  acts += '<button type="button" class="btn btn-soft-brass psn-btn" data-act="profile" onclick="openStudentDetailModal(\'' + escapeHtml(stu.id) + '\',\'profile\')">🧑 신상 보기</button>';
 
   const rowCls = 'pastor-row' + (r.need ? ' need' : (r.prayer || r.prayerNeed ? ' prayer' : (r.canaan ? ' canaan' : (r.weekDone ? ' week' : ''))));
   return '<div class="' + rowCls + '" data-student-id="' + escapeHtml(stu.id) + '">' +
@@ -30002,15 +30217,17 @@ function renderPastorTeachers() {
     '<button type="button" class="pastor-stat absent' + openCls + '" id="psn-tch-absent" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">❌ 결석</span><b class="ps-val" id="psn-val-tch-absent">' + ts.absent + '명</b><span class="ps-sub">이번 주일 결석 체크</span><span class="ps-go">' + goText + '</span></button>' +
     '<button type="button" class="pastor-stat vacation' + openCls + '" id="psn-tch-vacation" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">🌴 휴가</span><b class="ps-val" id="psn-val-tch-vacation">' + ts.vac + '명</b><span class="ps-sub">휴가 체크 ' + ts.vacChecked + ' · 등록 휴가 ' + ts.vacReg + '</span><span class="ps-go">' + goText + '</span></button>' +
     '<button type="button" class="pastor-stat worship' + openCls + '" id="psn-tch-worship" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">⛪ 본당예배</span><b class="ps-val" id="psn-val-tch-worship">' + ts.worship + '명</b><span class="ps-sub">이번 주일 본당예배 체크</span><span class="ps-go">' + goText + '</span></button>' +
-    '<button type="button" class="pastor-stat warn" id="psn-tch-unassigned" onclick="switchTab(\'teachers\')" title="교사 관리 탭에서 담당 반을 정합니다">' +
-      '<span class="ps-label">📌 반 미배정</span><b class="ps-val" id="psn-val-tch-unassigned">' + ts.unassigned + '명</b><span class="ps-sub">눌러서 담당 반 정하기 →</span></button>';
+    '<button type="button" class="pastor-stat warn" id="psn-tch-unassigned" onclick="pastorOpenTeacherManage()" title="교사 관리 탭에서 담당 반을 정합니다">' +
+      '<span class="ps-label">📌 반 미배정</span><b class="ps-val" id="psn-val-tch-unassigned">' + ts.unassigned + '명</b><span class="ps-sub">' +
+      (adminModeOn() ? '눌러서 담당 반 정하기 →' : '눌러서 선생님 명단 보기 →') + '</span></button>';
   if (hintEl) {
     hintEl.textContent = ts.sunday + ' (' + getKoreanDayLabel(ts.sunday) + ') 주일 기준 · 전체 ' + ts.total + '명 · 출석 인정 ' +
       ts.attended + '명 · 이름을 누르면 선생님 상세·심방 기록이 열립니다.';
   }
   if (!ts.list.length) {
     listEl.innerHTML = '<div class="pastor-empty" id="pastor-teacher-empty"><b>아직 등록된 선생님이 없습니다.</b>' +
-      '<span class="pastor-empty-acts"><button type="button" class="btn btn-primary" onclick="switchTab(\'teachers\')">교사 관리 열기 →</button></span></div>';
+      '<span class="pastor-empty-acts"><button type="button" class="btn btn-primary" onclick="pastorGoTeachersTab()">' +
+      (adminModeOn() ? '교사 관리 열기 →' : '교사 등록은 관리자모드에서') + '</button></span></div>';
     return;
   }
   listEl.innerHTML = ts.list.map(function (t) { return pastorTeacherRowHtml(t, ts.day[t.id], ts.sunday); }).join('');
