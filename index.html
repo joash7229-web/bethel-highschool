@@ -2920,6 +2920,9 @@ body.simple-mode .att-memo{display:none}
 .pcom-targets{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
 .pcom-target{font-family:inherit;border:1.5px solid var(--line-2);background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
 .pcom-target.on{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+.pcom-target{position:relative}
+.pcom-new-badge{display:inline-block;margin-left:4px;min-width:15px;padding:0 4px;border-radius:999px;background:#c0392b;color:#fff;font-size:9.5px;font-weight:900;line-height:15px;text-align:center;vertical-align:middle}
+.pcom-target.on .pcom-new-badge{background:#fff;color:#c0392b}
 .pcom-inputrow{display:flex;gap:6px;align-items:flex-end;min-width:0}
 /* 노트 칸 — 여러 줄 textarea, 크림색 종이에 옅은 줄선 */
 .pcom-input{flex:1 1 auto;min-width:0;min-height:68px;font-size:14px;line-height:1.7;padding:6px 9px;border-radius:9px;border:1px solid #dccdaa;color:#3d3222;font-family:inherit;resize:vertical;white-space:pre-wrap;box-sizing:border-box;
@@ -3097,6 +3100,8 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .ledger-sum3 .lc-tag{font-style:normal;font-size:9.5px;font-weight:800;color:#8a7850;white-space:nowrap}
 .ledger-sum3 .ledger-cell b{font-size:clamp(12px,3.5vw,16.5px);color:#3d3222;line-height:1.25;white-space:nowrap;letter-spacing:-.3px}
 .ledger-sum3 .ledger-cell small{display:block;margin-top:1px;font-size:9.5px;font-weight:700;color:#8a7850;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 보유 잔액이 0보다 작을 때 — 마이너스 대신 0원으로 보여 주고 이 한 줄로 알린다 */
+.ledger-sum3 .lb-balance-warn{grid-column:1 / -1;background:#fff3d6;border:1px solid #e6c67a;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;color:#7a4e08;line-height:1.4;overflow-wrap:anywhere}
 .ledger-sum3 .ledger-cell.balance{background:#f6edd6;border-color:#c9ad6e}
 .ledger-sum3 .ledger-cell.balance b{color:#7a5a19}
 .ledger-sum3 .ledger-cell.over b{color:var(--red)}
@@ -3166,14 +3171,14 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .lb-entry-row{display:flex;align-items:flex-end;gap:5px;min-width:0}
 .lb-cell{display:flex;flex-direction:column;gap:1px;min-width:0}
 .lb-mlabel{font-size:10px;font-weight:800;color:#7a6640;line-height:1.25}
-.lb-row1 .lb-c-date{flex:0 0 122px;min-width:0}
+.lb-row1 .lb-c-date{flex:0 0 104px;min-width:0}
 .lb-row1 .lb-c-desc{flex:1 1 auto;min-width:0}
 .lb-row2 .lb-c-amount{flex:1 1 auto;min-width:0}
 .lb-input-date,.lb-input-title,.lb-input-amount{background:#fffdf6;border:1.5px solid #c9b17a;color:#3d3222;font-weight:700;min-height:36px;min-width:0;padding:4px 8px}
-.lb-input-date{font-size:12.5px;padding:4px 4px}
-.lb-input-title{font-size:14px}
-.lb-input-amount{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.lb-submit{flex:0 0 auto;min-width:88px;min-height:38px;padding:0 12px;font-size:14px;font-weight:900;border-radius:9px;background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
+.lb-input-date{font-size:11px;font-weight:700;padding:4px 2px;min-height:36px;color:#6b5a36}
+.lb-input-title{font-size:15.5px;font-weight:800;min-height:42px}
+.lb-input-amount{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;min-height:42px}
+.lb-submit{flex:0 0 auto;min-width:96px;min-height:42px;padding:0 12px;font-size:14.5px;font-weight:900;border-radius:9px;background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
 .lb-submit:active{transform:scale(.99)}
 .lb-cancel-edit{flex:0 0 auto;min-height:38px;padding:0 9px;font-size:12px}
 .lb-chips{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -3184,8 +3189,10 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .ltchip.amt{background:#eef3e6;border-color:#b7c8a4;color:#2f5a35}
 .ltchip.amt:active{transform:scale(.97)}
 .lb-chips-hint{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a7850}
-.lb-optrow{display:flex;gap:4px;min-width:0}
+.lb-optrow{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 .lb-optrow > .lb-extra{flex:1 1 0;min-width:0}
+.lb-extra[open] > .lb-chips{flex-wrap:wrap;overflow-x:visible;padding:3px 0 6px}
+.lb-titlechips .ltchip{min-height:30px}
 .lb-extra{border:1px solid #d3bd8c;background:#f8efd7;border-radius:8px;padding:2px 7px;min-width:0}
 .lb-extra > summary{font-size:11px;font-weight:800;color:#6b5a36;min-height:28px;display:flex;align-items:center;gap:3px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden}
 .lb-extra > summary small{font-size:9.5px;font-weight:700;color:#8a7850;overflow:hidden;text-overflow:ellipsis}
@@ -3198,7 +3205,8 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 @media (min-width:700px){
   .ledger-bigkinds{gap:5px}
   .lbk{min-height:40px;font-size:13.5px}
-  .lb-row1 .lb-c-date{flex:0 0 150px}
+  .lb-row1 .lb-c-date{flex:0 0 136px}
+  .lb-input-date{font-size:12.5px}
 }
 .ledger-list.lb-rows{display:flex;flex-direction:column;background:transparent}
 .lb-rows .ledger-empty{background:#fdf8e8;color:#8a7850}
@@ -3222,6 +3230,90 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
   .lb-rows .ledger-row .lr-desc .t{font-size:13.5px}
   .lb-rows .ledger-row .lr-num{font-size:13.5px}
 }
+/* ===== 💬 카톡 스타일 말풍선 채팅방 (목사님 ↔ 반별 교사) — 2026-12-19 흥국 님 "카톡 스타일" ===== */
+.chat-msgs{display:flex;flex-direction:column;gap:6px;padding:8px 7px;max-height:340px;overflow-y:auto;background:#f6efdc;border:1px solid #e2d3ab;border-radius:10px;min-width:0;-webkit-overflow-scrolling:touch}
+.chat-msgs.chat-teacher{max-height:230px}
+.chat-msg{display:flex;flex-direction:column;max-width:92%;min-width:0}
+.chat-msg.you{align-self:flex-start;align-items:flex-start}
+.chat-msg.me{align-self:flex-end;align-items:flex-end}
+.chat-who{font-size:10.5px;font-weight:800;color:#7a6640;margin:0 3px 2px;display:flex;flex-wrap:wrap;gap:3px;align-items:baseline;line-height:1.3}
+.chat-who b{font-weight:900;color:#5a4620}
+.chat-who span{font-weight:700;color:#8a7850;background:#efe3c4;border-radius:5px;padding:0 4px}
+.chat-who em{font-style:normal;font-weight:700;color:#a08f66}
+.chat-bubble{display:inline-block;max-width:100%;background:#fffdf6;border:1.5px solid #dfd0a8;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:13px;font-weight:700;color:#3d3222;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(160,130,70,.14);text-align:left}
+.chat-msg.me .chat-bubble{background:#ffe25c;border-color:#e2b93b;border-radius:14px 14px 4px 14px;font-weight:800;box-shadow:0 1px 0 rgba(150,110,20,.22)}
+.chat-msg-foot{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 2px 0;font-size:10.5px;font-weight:800;color:#6b5a36}
+.chat-msg-foot .btn{min-height:28px;font-size:10.5px;padding:0 7px;border-radius:7px}
+.chat-empty{margin:0;padding:14px 8px;text-align:center;font-size:12px;font-weight:700;color:#8a7850}
+.att-chat-rooms{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.att-chat-room{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:32px;padding:3px 10px;border-radius:99px;border:1.5px solid #d3bd8c;background:#fffdf4;color:#5a4a2a;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.att-chat-room.on{background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
+.att-chat-room .n{display:inline-block;margin-left:3px;min-width:14px;padding:0 4px;border-radius:99px;background:#c0392b;color:#fff;font-size:9.5px;font-weight:900;line-height:14px;text-align:center}
+.att-chat-foot{display:flex;align-items:flex-end;gap:4px;margin-top:6px;min-width:0}
+.att-chat-input{flex:1 1 auto;min-width:0;min-height:36px;max-height:88px;font-size:13px;line-height:1.45;padding:6px 8px;border-radius:10px;border:1.5px solid #c9b17a;background:#fffdf6;color:#3d3222;resize:vertical;font-family:inherit;box-sizing:border-box}
+.att-chat-send{flex:0 0 auto;min-height:36px;padding:0 11px;font-size:12.5px;font-weight:900;border-radius:9px}
+.att-chat-confirm{flex:0 0 auto;min-height:36px;padding:0 9px;font-size:11.5px;font-weight:900;border-radius:9px}
+.att-chat-confirm.on{background:#e7f1e2;border-color:#9fc48f;color:#256b45}
+.att-chat-toggle{min-height:28px;padding:0 8px;font-size:10.5px;font-weight:800;border-radius:7px;margin-left:auto}
+/* ===== 📑 회계장부 시트 — 🏠 요약(홈) · 💛 수입내역 · 💸 지출내역 · 🧾 영수증 (2026-12-19 흥국 님 참고 사진) ===== */
+.lsheets{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0 2px}
+.lsheets::-webkit-scrollbar{display:none}
+.lsheet{flex:1 1 0;min-width:72px;min-height:38px;border:0;border-radius:999px;font-family:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;padding:4px 7px;color:#fff;box-shadow:0 1px 2px rgba(60,40,10,.18);opacity:.74}
+.lsheet.on{opacity:1;box-shadow:0 0 0 2px #fff8e4,0 0 0 4px rgba(122,90,25,.5),0 2px 5px rgba(60,40,10,.25)}
+.lsheet.s-home{background:#3f86c4}
+.lsheet.s-in{background:#e3ac1c}
+.lsheet.s-out{background:#4f9a52}
+.lsheet.s-rcpt{background:#e07a2e}
+.lsheet-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lsheet-body.hidden{display:none!important}
+.lb-sheet-title{background:#f5c842;border:1px solid #d9a419;border-radius:8px;padding:5px 10px;text-align:center;font-size:14.5px;font-weight:900;color:#3d2c05;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+.lb-totalbar{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;background:#fdf0c8;border:1px solid #e0c171;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;color:#5a4213;min-width:0}
+.lb-totalbar .lb-total-lbl{font-weight:800;color:#6b5a36}
+.lb-totalbar .lb-total-val,.lb-totalbar .lb-total-bal{font-size:14px;font-weight:900;color:#3d2c05;font-variant-numeric:tabular-nums}
+.lb-totalbar .lb-total-bal{color:#256b45}
+.lb-total-dot{color:#b09a63}
+.lb-newrow-btn{margin-left:auto;min-height:30px;font-size:11.5px;font-weight:900;padding:2px 9px}
+.lb-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fdf8e8;border-top:1.5px solid #c9a95c}
+.lb-table-head,.lb-rows .ledger-row.lb-trow{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 34px 68px minmax(0,.85fr);min-width:0;align-items:stretch;font-size:10.5px}
+.lb-table-head{background:#c9921a;color:#fff8e4;font-weight:900}
+.lb-table-head > span{padding:5px 2px;text-align:center;border-right:1px solid #b6841a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;letter-spacing:-.04em}
+.lb-table-head > span:last-child{border-right:0}
+.lb-table-head > span:nth-child(2),.lb-table-head > span:nth-child(3){text-align:left}
+.lb-rows .ledger-row.lb-trow{grid-template-areas:"no desc details date in memo" "acts acts acts acts acts acts";background:#fffdf4;border-bottom:1px solid #d9c79c;color:#3d3222;padding:0;min-height:34px}
+.lb-rows .ledger-row.lb-trow.is-out{grid-template-areas:"no desc details date out memo" "acts acts acts acts acts acts"}
+.lb-rows .ledger-row.lb-trow:nth-child(even){background:#fbf4de}
+.lb-rows .ledger-row.lb-trow .lr-no,.lb-empty-row .lr-no{grid-area:no;display:flex;align-items:center;justify-content:center;background:#f8e6a8;border-right:1px solid #d9c79c;font-weight:900;color:#6b4f12;font-variant-numeric:tabular-nums;font-size:11px}
+.lb-rows .ledger-row.lb-trow .lr-desc{grid-area:desc;display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;padding:4px 3px;min-width:0;border-right:1px solid #e9dcb8}
+.lb-rows .ledger-row.lb-trow .lr-desc .t{font-weight:800;font-size:11px;color:#3d3222;line-height:1.25;overflow-wrap:anywhere}
+.lb-rows .ledger-row.lb-trow .lr-desc .badge{font-size:9.5px;padding:0 4px;height:16px;line-height:16px;border-radius:5px}
+.lb-rows .ledger-row.lb-trow .lr-details{grid-area:details;padding:4px 3px;min-width:0;border-right:1px solid #e9dcb8;font-size:10px;font-weight:700;color:#5a4a2a;line-height:1.3;overflow-wrap:anywhere}
+.lb-rows .ledger-row.lb-trow .lr-date{grid-area:date;display:flex;align-items:center;justify-content:center;padding:4px 1px;border-right:1px solid #e9dcb8;font-size:10px;font-weight:800;color:#5a4a2a;white-space:nowrap;letter-spacing:-.03em}
+.lb-rows .ledger-row.lb-trow .lr-num{display:flex;align-items:center;justify-content:flex-end;padding:4px 3px;border-right:1px solid #e9dcb8;font-size:11px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.lb-rows .ledger-row.lb-trow .lr-in{grid-area:in;color:#256b45}
+.lb-rows .ledger-row.lb-trow .lr-out{grid-area:out;color:#a63b2c}
+.lb-rows .ledger-row.lb-trow .lr-memo{grid-area:memo;display:flex;align-items:center;padding:4px 3px;min-width:0;font-size:10px;font-weight:700;color:#6b5a36;line-height:1.3;overflow-wrap:anywhere}
+.lb-rows .ledger-row.lb-trow .ledger-row-acts{grid-area:acts;display:flex;justify-content:flex-end;gap:4px;padding:3px 5px 5px;border-top:1px dashed #e2d3ab}
+.lb-rows .ledger-row.lb-trow .ledger-row-acts .btn{min-height:34px;padding:0 9px;font-size:11.5px;border-radius:8px}
+.lb-empty-row{display:grid;grid-template-columns:24px minmax(0,1fr);min-width:0;min-height:32px;background:#fffdf4;border-bottom:1px solid #e6d9b8;cursor:pointer;color:#b09a63}
+.lb-empty-row:hover{background:#fdf4d6}
+.lb-empty-row .lr-empty-hint{display:flex;align-items:center;padding:4px 8px;font-size:11px;font-weight:800;color:#b19a63}
+/* 🧾 영수증 시트 */
+#ledger-receipt-list{display:flex;flex-direction:column;gap:7px;padding:7px;min-width:0}
+.lb-rcpt-sec-title{margin:0 2px;font-size:12px;font-weight:900;color:#6b4d13}
+.lb-rcpt-item{background:#fffdf4;border:1px solid #e2d3ab;border-radius:10px;padding:7px 8px;display:flex;gap:8px;align-items:flex-start;min-width:0}
+.lb-rcpt-img{width:86px;height:86px;object-fit:cover;border-radius:8px;border:1px solid #d9c79c;background:#fff;flex:0 0 86px}
+.lb-rcpt-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lb-rcpt-title{font-size:12.5px;font-weight:900;color:#3d3222;line-height:1.3;overflow-wrap:anywhere}
+.lb-rcpt-meta{font-size:11px;font-weight:700;color:#6b5a36;line-height:1.35;overflow-wrap:anywhere}
+.lb-rcpt-amt{font-size:12.5px;font-weight:900;color:#3d3222}
+.lb-rcpt-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.lb-rcpt-acts .btn{min-height:34px;font-size:11.5px;padding:0 9px}
+.lb-rcpt-none{padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+.lb-rcpt-none-row{display:flex;align-items:center;gap:6px;background:#fffdf4;border:1px solid #e6d9b8;border-radius:9px;padding:5px 8px;min-width:0}
+.lb-rcpt-none-row .t{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;color:#3d3222;overflow-wrap:anywhere}
+.lb-rcpt-none-row .a{font-size:11.5px;font-weight:800;color:#6b5a36;white-space:nowrap}
+.lb-rcpt-none-row .btn{flex:0 0 auto;min-height:32px;font-size:11px;padding:0 8px}
+.lb-rcpt-empty{margin:0;padding:12px 8px;text-align:center;font-size:12px;font-weight:700;color:#8a7850}
 </style>
 </head>
 <body>
@@ -3657,11 +3749,11 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         <div class="pcom-targets" id="pastor-comment-targets" role="group" aria-label="코멘트 받을 반 고르기"></div>
         <div class="pcom-inputrow">
           <textarea id="pastor-comment-input" class="input pcom-input" rows="2" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="500" autocomplete="off" onkeydown="onPastorCommentKey(event)" aria-label="목사님 코멘트 노트 — 여러 줄로 적을 수 있습니다"></textarea>
-          <button type="button" class="btn btn-primary pcom-send" id="pastor-comment-send" onclick="sendPastorComment()">보내기</button>
+          <button type="button" class="btn btn-primary pcom-send" id="pastor-comment-send" onclick="sendPastorComment()">전송</button>
         </div>
         <p class="pcom-tip">여러 줄로 적을 수 있어요 · 줄을 바꾸려면 Enter, 보내기는 Ctrl+Enter</p>
       </div>
-      <div id="pastor-comment-list" class="pcom-list"></div>
+      <div id="pastor-comment-list" class="pcom-list chat-msgs" aria-live="polite" aria-label="반별 선생님과의 대화"></div>
     </div>
   </section>
 
@@ -4550,6 +4642,21 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
           <button type="button" class="btn btn-outline btn-sm" id="ledger-csv-btn" onclick="exportLedgerCSV()">📥 회계 장부 CSV(엑셀)</button>
         </div>
       </div>
+    </div>
+
+    <!-- 📑 장부 시트 전환 알약 버튼 4개 — 🏠 요약(홈) · 💛 수입내역 · 💸 지출내역 · 🧾 영수증 (2026-12-19 흥국 님 참고 사진 그대로) -->
+    <div class="lsheets" id="ledger-sheets" role="tablist" aria-label="회계장부 시트">
+      <button type="button" role="tab" class="lsheet s-home on" id="ledger-sheet-home" aria-selected="true" onclick="setLedgerSheet('home')">🏠 요약(홈)</button>
+      <button type="button" role="tab" class="lsheet s-in" id="ledger-sheet-in" aria-selected="false" onclick="setLedgerSheet('in')">💛 수입내역</button>
+      <button type="button" role="tab" class="lsheet s-out" id="ledger-sheet-out" aria-selected="false" onclick="setLedgerSheet('out')">💸 지출내역</button>
+      <button type="button" role="tab" class="lsheet s-rcpt" id="ledger-sheet-receipt" aria-selected="false" onclick="setLedgerSheet('receipt')">🧾 영수증</button>
+    </div>
+
+    <!-- 한눈에 보는 요약 한 줄 3칸 — 어느 시트에서나 위에 붙어 따라온다 -->
+    <div id="ledger-summary" class="ledger-grid ledger-sum3"></div>
+
+    <!-- 🏠 요약(홈) 시트 — 총예산·이월 입력 + 예산 배분 한눈에 -->
+    <div class="lsheet-body" id="ledger-home-body">
       <div class="budget-set" id="ledger-budget-box">
         <div class="bs-main">
           <label class="label" for="ledger-budget-amount" id="ledger-budget-label">올해 총예산</label>
@@ -4574,8 +4681,10 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         <button type="button" class="btn btn-soft-brass bp-open-btn" id="budget-plan-open-btn" onclick="openBudgetPlanModal()">📋 2027년 예산 배분 창 열기</button>
         <p class="bp-entry-sum" id="budget-plan-entry-sum">총예산 0원 · 배정 합계 0원 · 남은 금액 0원</p>
       </div>
-      <!-- 찾아보기 — 구분 칩 + 월별·연도 필터 -->
-      <div class="ledger-find" id="ledger-find">
+    </div>
+
+    <!-- 찾아보기 — 구분 칩 + 월별·연도·구분 필터 (어느 시트에서나) -->
+    <div class="ledger-find" id="ledger-find">
         <div class="ledger-kindchips" id="ledger-kind-chips" role="group" aria-label="내역 구분 필터">
           <button type="button" class="lkchip" id="ledger-chip-all" data-kind="ALL" onclick="setLedgerKindFilterChip('ALL')">전체</button>
           <button type="button" class="lkchip" id="ledger-chip-expense" data-kind="지출" onclick="setLedgerKindFilterChip('지출')">💸 지출만</button>
@@ -4602,17 +4711,23 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- 한눈에 보는 요약 한 줄 3칸 — 남은 예산(청구 가능) · 현재 잔액(보유) · 올해 지출. 장부 바로 위에 붙어 따라온다 -->
-    <div id="ledger-summary" class="ledger-grid ledger-sum3"></div>
-
-    <!-- 📒 금전출납부 노트 — 2줄 입력칸 바로 아래에 종이 장부 줄이 이어진다 -->
-    <div class="ledger-book" id="ledger-form-card">
+    <!-- 💛 수입내역 · 💸 지출내역 시트 — 제목 띠 · 총액 바 · 금전출납부 노트(입력칸 + 번호 표) -->
+    <div class="lsheet-body hidden" id="ledger-book-body">
+      <div class="lb-sheet-title" id="ledger-sheet-title">2027년 수입 내역</div>
+      <div class="lb-totalbar" id="ledger-totalbar">
+        <span class="lb-total-lbl" id="ledger-total-label">수입 총액</span>
+        <b class="lb-total-val" id="ledger-total-val">0원</b>
+        <span class="lb-total-dot">·</span>
+        <span class="lb-total-lbl">현재 잔액</span>
+        <b class="lb-total-bal" id="ledger-total-bal">0원</b>
+        <button type="button" class="btn btn-sm btn-soft-brass lb-newrow-btn" id="ledger-new-row-btn" onclick="startLedgerEntryFromRow()">＋ 새 줄 입력</button>
+      </div>
+      <div class="ledger-book" id="ledger-form-card">
       <div class="lb-titlebar">
         <h3 class="lb-title" id="ledger-form-title">📒 금전출납부</h3>
         <span class="lb-tools">
-          <span class="lb-count" id="ledger-list-summary">기록 0건</span>
+          <span class="lb-count" id="ledger-list-summary">내역 0건</span>
           <button type="button" class="btn btn-sm btn-soft" id="ledger-undo-last-btn" onclick="undoLastLedgerEntry()" title="방금 적은 입출금 기록을 되돌립니다">↩️ 되돌리기</button>
           <button type="button" class="btn btn-sm btn-outline" id="ledger-form-reset" onclick="resetLedgerForm(true)" title="적던 내용을 비웁니다">비우기</button>
         </span>
@@ -4634,13 +4749,13 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
           <option value="기타수입">기타 수입 (찬조·이월)</option>
         </select>
         <div class="lb-entry-row lb-row1">
-          <label class="lb-cell lb-c-date" for="ledger-date">
-            <span class="lb-mlabel">날짜</span>
-            <input type="date" id="ledger-date" class="input lb-input-date" required />
-          </label>
           <label class="lb-cell lb-c-desc" for="ledger-title">
             <span class="lb-mlabel">내용(적요) <span class="req">*</span></span>
             <input type="text" id="ledger-title" class="input lb-input-title" required placeholder="예: 성탄절 간식 구매" oninput="syncLedgerTitleChips()" />
+          </label>
+          <label class="lb-cell lb-c-date" for="ledger-date">
+            <span class="lb-mlabel">날짜</span>
+            <input type="date" id="ledger-date" class="input lb-input-date" required />
           </label>
         </div>
         <div class="lb-entry-row lb-row2">
@@ -4649,18 +4764,20 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
             <input type="number" id="ledger-amount" class="input lb-input-amount" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
           </label>
           <button type="button" class="btn btn-outline hidden lb-cancel-edit" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
-          <button type="submit" class="btn btn-primary lb-submit" id="ledger-submit-btn">✅ 기록</button>
-        </div>
-        <div class="lb-chips" id="ledger-title-chips">
-          <span class="lb-chips-lbl">자주 쓰는 내용</span>
-          <button type="button" class="ltchip" data-title="간식·다과" onclick="pickLedgerTitleChip(this)">간식·다과</button>
-          <button type="button" class="ltchip" data-title="심방·선물" onclick="pickLedgerTitleChip(this)">심방·선물</button>
-          <button type="button" class="ltchip" data-title="수련회" onclick="pickLedgerTitleChip(this)">수련회</button>
-          <button type="button" class="ltchip" data-title="임원 활동비" onclick="pickLedgerTitleChip(this)">임원 활동비</button>
-          <button type="button" class="ltchip" data-title="교재·문구" onclick="pickLedgerTitleChip(this)">교재·문구</button>
-          <button type="button" class="ltchip" data-title="기타" onclick="pickLedgerTitleChip(this)">기타</button>
+          <button type="submit" class="btn btn-primary lb-submit" id="ledger-submit-btn">💾 저장</button>
         </div>
         <div class="lb-optrow">
+        <details class="lb-extra" id="ledger-title-more">
+          <summary>＋ 자주 쓰는 내용 <small>골라 넣기</small></summary>
+          <div class="lb-chips lb-titlechips" id="ledger-title-chips">
+            <button type="button" class="ltchip" data-title="간식·다과" onclick="pickLedgerTitleChip(this)">간식·다과</button>
+            <button type="button" class="ltchip" data-title="심방·선물" onclick="pickLedgerTitleChip(this)">심방·선물</button>
+            <button type="button" class="ltchip" data-title="수련회" onclick="pickLedgerTitleChip(this)">수련회</button>
+            <button type="button" class="ltchip" data-title="임원 활동비" onclick="pickLedgerTitleChip(this)">임원 활동비</button>
+            <button type="button" class="ltchip" data-title="교재·문구" onclick="pickLedgerTitleChip(this)">교재·문구</button>
+            <button type="button" class="ltchip" data-title="기타" onclick="pickLedgerTitleChip(this)">기타</button>
+          </div>
+        </details>
         <details class="lb-extra" id="ledger-more">
           <summary>＋ 옵션·분류 <small>분류·금액 더하기</small></summary>
           <div class="lb-more-body">
@@ -4704,7 +4821,26 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         </details>
         </div>
       </form>
-      <div id="ledger-list" class="ledger-list lb-rows"></div>
+      <div class="lb-table-wrap">
+        <div id="ledger-list" class="ledger-list lb-rows"></div>
+      </div>
+    </div>
+    </div>
+
+    <!-- 🧾 영수증 시트 — 영수증 사진이 붙은 내역 모아보기 · 첨부 -->
+    <div class="lsheet-body hidden" id="ledger-receipt-body">
+      <div class="lb-sheet-title">🧾 <span id="ledger-receipt-title">2027년 영수증</span></div>
+      <div class="lb-totalbar">
+        <span class="lb-total-lbl">영수증 붙인 내역</span>
+        <b class="lb-total-val" id="ledger-receipt-count">0건</b>
+        <span class="lb-total-dot">·</span>
+        <span class="lb-total-lbl">현재 잔액</span>
+        <b class="lb-total-bal" id="ledger-receipt-bal">0원</b>
+      </div>
+      <div class="ledger-book" id="ledger-receipt-card">
+        <div id="ledger-receipt-list"></div>
+      </div>
+      <input type="file" id="ledger-receipt-input" accept="image/*" class="hidden" onchange="onLedgerReceiptPicked(event)" />
     </div>
   </section>
 
@@ -19693,7 +19829,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 08:08';
+const APP_BUILD = '2026-12-19 09:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -23276,7 +23412,7 @@ function normalizeLedger(list) {
     /* 예전 저장값의 '수입' — 부서지원금이면 예산 청구로, 그 밖이면 기타 수입으로 옮긴다 */
     let kind = String(raw.kind == null ? '' : raw.kind).trim();
     if (kind === '수입') kind = (String(raw.category || '') === '부서지원금') ? '예산청구' : '기타수입';
-    out.push({
+    const recOut = {
       id: String(raw.id || ('led_' + i + '_' + Math.random().toString(36).slice(2, 6))),
       date: date,
       kind: LEDGER_KINDS.indexOf(kind) !== -1 ? kind : '지출',
@@ -23286,7 +23422,10 @@ function normalizeLedger(list) {
       owner: String(raw.owner == null ? '' : raw.owner).trim(),
       memo: String(raw.memo == null ? '' : raw.memo).trim(),
       createdAt: Number(raw.createdAt) || 0
-    });
+    };
+    /* 🧾 영수증 사진 — data:image 주소만 붙여 둔다 */
+    if (raw.receipt && /^data:image\//.test(String(raw.receipt))) recOut.receipt = String(raw.receipt);
+    out.push(recOut);
   });
   return out;
 }
@@ -23502,6 +23641,33 @@ function ledgerCellHtml(label, value, extra, note, pickKind, tag) {
     inner + '<small class="pick-hint">＋ 눌러서 입력</small></button>';
 }
 /* 요약 카드(청구 누계·실제 지출)를 누르면 그 구분으로 바로 적게 해 준다 */
+/* 📑 회계장부 시트 — 🏠 요약(홈) · 💛 수입내역 · 💸 지출내역 · 🧾 영수증 (2026-12-19 흥국 님 참고 사진 그대로) */
+let ledgerSheet = 'home';
+let ledgerReceiptTargetId = '';
+function setLedgerSheet(sheet) {
+  const s = (sheet === 'in' || sheet === 'out' || sheet === 'receipt') ? sheet : 'home';
+  const prev = ledgerSheet;
+  ledgerSheet = s;
+  const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
+  const kindEl = document.getElementById('ledger-kind');
+  if (prev !== s && kindEl && !editId) {
+    /* 수입내역 시트에서는 수입 구분(예산청구)으로, 지출내역 시트에서는 지출로 맞춰 둔다 */
+    if (s === 'out') kindEl.value = '지출';
+    else if (s === 'in' && !ledgerIsIncome({ kind: kindEl.value })) kindEl.value = '예산청구';
+  }
+  renderLedgerView();
+  try { const el = document.getElementById('ledger-sheets'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* 무시 */ }
+}
+/* 빈 번호 줄·[＋ 새 줄 입력]을 누르면 — 지금 시트에 맞는 구분으로 입력칸에 커서를 둔다 */
+function startLedgerEntryFromRow() {
+  const cur = (document.getElementById('ledger-kind') || {}).value || '';
+  let kind = cur;
+  if (ledgerSheet === 'out') kind = '지출';
+  else if (ledgerSheet === 'in' && kind !== '예산청구' && kind !== '기타수입') kind = '예산청구';
+  if (kind !== '지출' && kind !== '예산청구' && kind !== '기타수입') kind = (ledgerSheet === 'out') ? '지출' : '예산청구';
+  startLedgerEntry(kind);
+}
+
 function startLedgerEntry(kind) {
   /* 💰 기타수입 도 그대로 받는다 — 예전에 둘(지출·예산청구)만 받아 기타수입을 누르면 지출로 바뀌던 버그 수정 (2026-12-19) */
   const k = (kind === '예산청구' || kind === '기타수입') ? kind : '지출';
@@ -23551,6 +23717,8 @@ function syncLedgerKindButtons() {
 }
 function pickLedgerKind(kind) {
   const k = (kind === '예산청구' || kind === '기타수입') ? kind : '지출';
+  const wantSheet = (k === '지출') ? 'out' : 'in';
+  if (ledgerSheet !== wantSheet) { ledgerSheet = wantSheet; try { renderLedgerView(); } catch (e) { /* 무시 */ } }
   if (typeof startLedgerEntry === 'function') {
     /* 구분을 맞추고 입력칸으로 부드럽게 내려가 내용 칸에 커서를 둔다 */
     startLedgerEntry(k);
@@ -23584,7 +23752,7 @@ function addLedgerAmount(add) {
   const next = Math.max(0, cur + (Number(add) || 0));
   el.value = String(next);
   try { el.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
-  showToast('금액 ' + wonText(next) + ' — 더 넣거나 [✅ 기록]을 누르세요.');
+  showToast('금액 ' + wonText(next) + ' — 더 넣거나 [💾 저장]을 누르세요.');
 }
 function setLedgerKindFilterChip(kind) {
   const k = (kind === '예산청구' || kind === '지출' || kind === '기타수입') ? kind : 'ALL';
@@ -23625,41 +23793,191 @@ function renderLedgerView() {
   try { renderBudgetPlan(); } catch (e) { /* 예산계획서 상자가 없으면 건너뛴다 */ }
   const st = renderLedgerSummaryBox();
 
+  /* ── 📑 시트 전환: 알약 버튼 · 시트 본문 보이기/숨기기 ── */
+  const sheetBodyId = (ledgerSheet === 'home') ? 'ledger-home-body'
+    : (ledgerSheet === 'receipt') ? 'ledger-receipt-body' : 'ledger-book-body';
+  ['ledger-home-body', 'ledger-book-body', 'ledger-receipt-body'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', sheetBodyId !== id);
+  });
+  const sheetBtnId = { home: 'ledger-sheet-home', in: 'ledger-sheet-in', out: 'ledger-sheet-out', receipt: 'ledger-sheet-receipt' };
+  Object.keys(sheetBtnId).forEach(function (k) {
+    const b = document.getElementById(sheetBtnId[k]);
+    if (!b) return;
+    const on = ledgerSheet === k;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+
   const listEl = document.getElementById('ledger-list');
+  if (!listEl) return;
+  if (ledgerSheet === 'receipt') { try { renderLedgerReceipts(st); } catch (e) { /* 무시 */ } return; }
+  if (ledgerSheet === 'home') return;      /* 홈은 요약 카드·예산 배분만 보여 준다 */
+
+  /* ── 💛 수입내역 · 💸 지출내역: 제목 띠 + 총액 바 + 번호 표 ── */
+  const isIn = ledgerSheet === 'in';
+  const yNow = ledgerSelectedYear();
+  const mTxt = (ledgerMonth !== 'ALL' && ledgerMonth) ? (parseInt(ledgerMonth, 10) + '월 ') : '';
+  const titleEl = document.getElementById('ledger-sheet-title');
+  if (titleEl) titleEl.textContent = yNow + '년 ' + mTxt + (isIn ? '수입' : '지출') + ' 내역';
+  const scope = st.period.filter(function (r) {
+    const inc = ledgerIsIncome(r);
+    if (isIn ? !inc : inc) return false;
+    if (ledgerKindFilter !== 'ALL' && ledgerKindFilter !== '' &&
+        ((isIn && ledgerIsIncome({ kind: ledgerKindFilter })) || (!isIn && ledgerKindFilter === '지출')) &&
+        r.kind !== ledgerKindFilter) return false;
+    return true;
+  });
+  let sheetTotal = 0;
+  scope.forEach(function (r) { sheetTotal += Number(r.amount) || 0; });
+  const budNow = budgetStats(yNow);
+  const hasBudNow = budNow.budget > 0;
+  const incomeNow = hasBudNow ? (budNow.carry + budNow.income) : (st.carry + st.income);
+  const expNow2 = hasBudNow ? budNow.expense : st.expense;
+  const bankNow2 = incomeNow - expNow2;
+  const bankShow = bankNow2 < 0 ? '0원' : wonText(bankNow2);
+  const totalLblEl = document.getElementById('ledger-total-label');
+  const totalValEl = document.getElementById('ledger-total-val');
+  const totalBalEl = document.getElementById('ledger-total-bal');
+  if (totalLblEl) totalLblEl.textContent = isIn ? '수입 총액' : '지출 총액';
+  if (totalValEl) totalValEl.textContent = wonText(sheetTotal);
+  if (totalBalEl) totalBalEl.textContent = bankShow;
   const sumEl = document.getElementById('ledger-list-summary');
-  const scope = st.list;
-  /* 장부 줄이 있으면 맨 위 머리글(날짜·내용·수입·지출·잔액)은 장부 목록 머리글 하나만 둔다 — 화면을 아낀다 */
+  if (sumEl) sumEl.textContent = '내역 ' + scope.length + '건';
   const cardEl = document.getElementById('ledger-form-card');
   if (cardEl) cardEl.classList.toggle('has-rows', scope.length > 0);
-  if (sumEl) sumEl.textContent = '기록 ' + scope.length + '건';
-  if (!listEl) return;
-  if (!scope.length) {
-    listEl.innerHTML = '<p class="ledger-empty">' + escapeHtml(ledgerMonthLabel()) + '에 적힌 입출금이 없습니다.<br>위 금전출납부 첫 줄에서 바로 적어 주세요.</p>';
-    return;
-  }
-  let running = st.carry;
-  const balanceBy = {};
-  st.period.forEach(function (r) { running += ledgerSigned(r); balanceBy[r.id] = running; });
-  const headHtml = '<div class="lb-rows-head" aria-hidden="true"><span>날짜</span><span>내용(적요)</span><span>수입</span><span>지출</span><span>잔액</span></div>';
-  listEl.innerHTML = headHtml + scope.slice().reverse().map(function (r) {
-    const income = ledgerIsIncome(r);
-    const extra = [];
-    if (r.owner) extra.push('<span class="lr-own">담당 ' + escapeHtml(r.owner) + '</span>');
-    if (r.memo) extra.push('<span class="memo">' + escapeHtml(r.memo) + '</span>');
-    return '<div class="ledger-row' + (income ? ' is-in' : ' is-out') + '" data-ledger-id="' + escapeHtml(r.id) + '">' +
-      '<span class="d lr-date">' + escapeHtml(String(r.date).slice(5).replace('-', '/')) + '</span>' +
-      '<span class="ledger-row-sub lr-desc"><span class="t">' + escapeHtml(r.title) + '</span>' +
-        '<span class="badge ' + (income ? 'b-in' : 'b-out') + ' lr-kind">' + escapeHtml(ledgerKindLabel(r.kind)) + '</span>' +
-        '<span class="badge b-count">' + escapeHtml(r.category || '기타') + '</span>' + extra.join('') + '</span>' +
-      '<span class="lr-num lr-in ledger-amt in">' + (income ? '+' + escapeHtml(wonText(r.amount)) : '') + '</span>' +
-      '<span class="lr-num lr-out ledger-amt out">' + (!income ? '−' + escapeHtml(wonText(r.amount)) : '') + '</span>' +
-      '<span class="lr-num lr-bal bal">' + (balanceBy[r.id] !== undefined ? escapeHtml(wonText(balanceBy[r.id])) : '') + '</span>' +
+  const headHtml = '<div class="lb-table-head lb-rows-head" aria-hidden="true"><span>번호</span><span>내역</span><span>상세내역</span><span>날짜</span><span>' + (isIn ? '수입액' : '지출액') + '</span><span>비고</span></div>';
+  let rowsHtml = '';
+  scope.forEach(function (r, idx) {
+    const inc = ledgerIsIncome(r);
+    const no = String(idx + 1).padStart(2, '0');
+    const det = [r.category || '기타'];
+    if (r.owner) det.push('담당 ' + r.owner);
+    const memo = (r.memo || '') + (r.receipt ? ' 🧾' : '');
+    rowsHtml += '<div class="ledger-row lb-trow ' + (inc ? 'is-in' : 'is-out') + '" data-ledger-id="' + escapeHtml(r.id) + '">' +
+      '<span class="lr-no">' + no + '</span>' +
+      '<span class="lr-desc ledger-row-sub"><span class="t">' + escapeHtml(r.title) + '</span>' +
+        '<span class="badge ' + (inc ? 'b-in' : 'b-out') + ' lr-kind">' + escapeHtml(ledgerKindLabel(r.kind)) + '</span></span>' +
+      '<span class="lr-details">' + escapeHtml(det.join(' · ')) + '</span>' +
+      '<span class="lr-date">' + escapeHtml(String(r.date).slice(5).replace('-', '/')) + '</span>' +
+      '<span class="lr-num ledger-amt ' + (inc ? 'lr-in in' : 'lr-out out') + '">' + (inc ? '+' : '−') + escapeHtml(wonText(r.amount)) + '</span>' +
+      '<span class="lr-memo">' + escapeHtml(memo) + '</span>' +
       '<div class="ledger-row-acts">' +
         '<button type="button" class="btn btn-sm btn-soft ledger-edit-btn" aria-label="' + escapeHtml(r.title + ' 수정') + '" onclick="editLedgerRecord(\'' + escapeHtml(r.id) + '\')">✏️ 수정</button>' +
+        '<button type="button" class="btn btn-sm btn-outline ledger-rcpt-btn" aria-label="' + escapeHtml(r.title + ' 영수증') + '" onclick="pickLedgerReceipt(\'' + escapeHtml(r.id) + '\')">' + (r.receipt ? '🧾 사진 바꾸기' : '📷 영수증') + '</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red ledger-del-btn" aria-label="' + escapeHtml(r.title + ' 삭제') + '" onclick="deleteLedgerRecord(\'' + escapeHtml(r.id) + '\')">🗑️ 삭제</button>' +
       '</div>' +
     '</div>';
-  }).join('');
+  });
+  /* 종이·엑셀 장부 느낌 — 최소 10줄까지 빈 번호 줄. 빈 줄을 누르면 입력칸으로 바로 간다 */
+  const minRows = Math.max(10, scope.length + 1);
+  for (let kk = scope.length + 1; kk <= minRows; kk++) {
+    rowsHtml += '<div class="lb-empty-row" onclick="startLedgerEntryFromRow()" title="눌러서 바로 적기">' +
+      '<span class="lr-no">' + String(kk).padStart(2, '0') + '</span>' +
+      '<span class="lr-empty-hint">' + (kk === scope.length + 1 ? '＋ 눌러서 바로 적기' : '') + '</span></div>';
+  }
+  listEl.innerHTML = headHtml + rowsHtml;
+}
+
+/* 🧾 영수증 시트 — 영수증 사진이 붙은 내역 모아보기 · 영수증 없는 내역에 바로 첨부 */
+function renderLedgerReceipts(st) {
+  const listEl = document.getElementById('ledger-receipt-list');
+  if (!listEl) return;
+  const stt = st || ledgerStats();
+  const yNow = ledgerSelectedYear();
+  const bud = budgetStats(yNow);
+  const hasBud = bud.budget > 0;
+  const incomeNow = hasBud ? (bud.carry + bud.income) : (stt.carry + stt.income);
+  const expNow = hasBud ? bud.expense : stt.expense;
+  const bankNow = incomeNow - expNow;
+  const ttlEl = document.getElementById('ledger-receipt-title');
+  if (ttlEl) ttlEl.textContent = yNow + '년 영수증';
+  const withR = stt.period.filter(function (r) { return !!r.receipt; });
+  const withoutR = stt.period.filter(function (r) { return !r.receipt; });
+  const cntEl = document.getElementById('ledger-receipt-count');
+  const balEl = document.getElementById('ledger-receipt-bal');
+  if (cntEl) cntEl.textContent = withR.length + '건';
+  if (balEl) balEl.textContent = bankNow < 0 ? '0원' : wonText(bankNow);
+  let html = '';
+  if (!withR.length) {
+    html += '<p class="lb-rcpt-empty">아직 영수증 사진을 붙인 내역이 없습니다.<br>아래 내역에서 [📷 영수증]을 눌러 사진을 붙여 보세요.</p>';
+  } else {
+    html += '<div class="lb-rcpt-sec-title">🧾 영수증을 붙인 내역 ' + withR.length + '건</div>';
+    html += withR.slice().reverse().map(function (r) {
+      const inc = ledgerIsIncome(r);
+      return '<div class="lb-rcpt-item" data-ledger-id="' + escapeHtml(r.id) + '">' +
+        '<img class="lb-rcpt-img" src="' + escapeHtml(r.receipt) + '" alt="' + escapeHtml(r.title) + ' 영수증 사진" />' +
+        '<div class="lb-rcpt-info">' +
+          '<span class="lb-rcpt-title">' + escapeHtml(r.title) + '</span>' +
+          '<span class="lb-rcpt-meta">' + escapeHtml(String(r.date)) + ' · ' + escapeHtml(ledgerKindLabel(r.kind)) + (r.category ? ' · ' + escapeHtml(r.category) : '') +
+            (r.memo ? ' · ' + escapeHtml(r.memo) : '') + '</span>' +
+          '<span class="lb-rcpt-amt">' + (inc ? '+' : '−') + escapeHtml(wonText(r.amount)) + '</span>' +
+          '<span class="lb-rcpt-acts">' +
+            '<button type="button" class="btn btn-sm btn-soft ledger-rcpt-btn" onclick="pickLedgerReceipt(\'' + escapeHtml(r.id) + '\')">🧾 사진 바꾸기</button>' +
+            '<button type="button" class="btn btn-sm btn-soft-red ledger-rcpt-del-btn" onclick="removeLedgerReceipt(\'' + escapeHtml(r.id) + '\')">🗑️ 사진 지우기</button>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  if (withoutR.length) {
+    html += '<div class="lb-rcpt-sec-title">📷 영수증을 아직 안 붙인 내역 ' + withoutR.length + '건</div>';
+    html += '<div class="lb-rcpt-none">' + withoutR.slice().reverse().map(function (r) {
+      const inc = ledgerIsIncome(r);
+      return '<div class="lb-rcpt-none-row">' +
+        '<span class="t">' + escapeHtml(r.title) + ' <span class="a">' + escapeHtml(String(r.date).slice(5).replace('-', '/')) + ' · ' + (inc ? '+' : '−') + escapeHtml(wonText(r.amount)) + '</span></span>' +
+        '<button type="button" class="btn btn-sm btn-outline ledger-rcpt-btn" onclick="pickLedgerReceipt(\'' + escapeHtml(r.id) + '\')">📷 영수증</button>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  listEl.innerHTML = html;
+}
+function pickLedgerReceipt(id) {
+  ledgerReceiptTargetId = String(id || '');
+  const inp = document.getElementById('ledger-receipt-input');
+  if (!inp) return;
+  inp.value = '';
+  try { inp.click(); } catch (e) { showToast('이 화면에서는 사진을 고를 수 없어요.', 'warning'); }
+}
+function onLedgerReceiptPicked(ev) {
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  const id = ledgerReceiptTargetId;
+  if (!file || !id) return;
+  if (!/^image\//.test(String(file.type || ''))) { showToast('사진 파일만 붙일 수 있습니다.', 'warning'); return; }
+  const fr = new FileReader();
+  fr.onload = function () {
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const maxW = 720;
+        const scale = Math.min(1, maxW / (img.width || maxW));
+        const w = Math.max(1, Math.round((img.width || maxW) * scale));
+        const h = Math.max(1, Math.round((img.height || maxW) * scale));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+        const url = cv.toDataURL('image/jpeg', 0.7);
+        const rec = (appState.ledger || []).find(function (r) { return String(r.id) === String(id); });
+        if (!rec) return;
+        rec.receipt = url;
+        if (!saveState()) return;
+        renderLedgerView();
+        showToast('🧾 영수증 사진을 붙였습니다. — ' + rec.title);
+      } catch (e) { showToast('사진을 붙이지 못했습니다.', 'error'); }
+    };
+    img.onerror = function () { showToast('사진을 읽지 못했습니다.', 'error'); };
+    img.src = String(fr.result || '');
+  };
+  try { fr.readAsDataURL(file); } catch (e) { showToast('사진을 읽지 못했습니다.', 'error'); }
+}
+function removeLedgerReceipt(id) {
+  const rec = (appState.ledger || []).find(function (r) { return String(r.id) === String(id); });
+  if (!rec) return;
+  openConfirmModal('영수증 사진 지우기', '「' + rec.title + '」의 영수증 사진을 지울까요?', function () {
+    delete rec.receipt;
+    saveState();
+    renderLedgerView();
+    showToast('영수증 사진을 지웠습니다.');
+  });
 }
 /* 회계 탭 위쪽의 총예산·이월 칸과 요약 카드만 다시 칠한다.
    예산 배분 창에서 총예산을 고칠 때 창을 다시 그리지 않고 이 부분만 갱신하려고 나눠 두었다. */
@@ -23695,24 +24013,34 @@ function renderLedgerSummaryBox() {  const sumBox = document.getElementById('led
       : '한 해 청구할 수 있는 총예산을 적어 두면 남은 예산과 집행률을 보여 줍니다.';
   }
 
-  /* 한눈에 보는 상단 요약 한 줄 3칸 — 남은 예산(청구 가능) · 현재 잔액(보유) · 올해 지출
-     · 남은 예산 (청구 가능) = 총예산 − 청구 누계
-     · 현재 잔액 (보유)     = 이월 + 청구(수입) + 기타 수입 − 지출
-     · 올해 지출            = 그 해 지출 합계 */
+  /* 한눈에 보는 상단 요약 한 줄 3칸 — 현재 수입(입금) · 청구 후 남은 예산 · 현재 잔액
+     · 현재 수입 (입금)   = 예산청구 + 기타 수입 + 전년도 이월
+     · 청구 후 남은 예산  = 총예산 − 청구 누계
+     · 현재 잔액 (보유)   = 현재 수입 − 지출  → 0보다 작아도 마이너스로 띄우지 않고 0원 + 아래 한 줄 안내
+     (2026-12-19 흥국 님 "기록 대신 저장 · 현재 수입금액 · 청구 후 남은 잔액 · 마이너스 대신 0원") */
   const hasBud = bud.budget > 0;
   const over = hasBud && bud.remain < 0;
   const remainVal = hasBud ? ((over ? '−' : '') + wonText(Math.abs(bud.remain))) : '예산 미입력';
-  const yearExp = hasBud ? bud.expense : ledgerYearExpense(bud.year);
-  const bankVal = wonText(hasBud ? bud.bank : st.balance);
   const carryShow = hasBud ? bud.carry : (st.carryExplicit || 0);
-  const mLabel = bud.month ? parseInt(bud.month, 10) + '월' : '이번 달';
+  const yearExp = hasBud ? bud.expense : ledgerYearExpense(bud.year);
+  const incomeNow = hasBud ? (bud.carry + bud.income) : (st.carry + st.income);
+  const expNow = hasBud ? bud.expense : st.expense;
+  const bankNow = incomeNow - expNow;      /* 수입 − 지출 (통장에 남은 돈) */
+  const shortNow = bankNow < 0 ? -bankNow : 0;
+  const bankVal = shortNow ? '0원' : wonText(bankNow);
+  const incomeNote = '예산청구 + 기타 + 이월' + (carryShow ? ' ' + wonText(carryShow) : '');
   const remainNote = '총예산 − 청구 누계' + (hasBud ? ' · 청구 ' + wonText(bud.claim) + ' · 집행률 ' + bud.rate + '%' : ' · 총예산을 위 칸에 먼저 적어 주세요');
-  const bankNote = '청구·수입 − 지출' + (carryShow ? ' · 이월 ' + wonText(carryShow) + ' 포함' : '');
-  const expNote = '지출 합계' + (hasBud ? ' · ' + mLabel + ' ' + wonText(bud.monthExpense) : ' · ' + ledgerMonthLabel() + ' ' + wonText(st.expense));
+  const bankNote = shortNow
+    ? '미청구 지출 ' + wonText(shortNow) + ' · 청구 입금 후 차감'
+    : '수입 − 지출 · 올해 지출 ' + wonText(yearExp);
+  const warnLine = shortNow
+    ? '<div class="lb-balance-warn" id="ledger-balance-warn">💡 보유 잔액 0원 (예산 청구 필요 ' + escapeHtml(wonText(shortNow)) + ') — 아직 청구·입금 전이라 지출이 먼저 잡혔어요</div>'
+    : '';
   sumBox.innerHTML =
-    ledgerCellHtml('남은 예산', remainVal, over ? 'balance over' : 'balance', remainNote, '', '청구 가능') +
-    ledgerCellHtml('현재 잔액', bankVal, 'in', bankNote, '', '보유') +
-    ledgerCellHtml('올해 지출', wonText(yearExp), 'out', expNote) +
+    ledgerCellHtml('현재 수입', wonText(incomeNow), 'in', incomeNote, '', '입금') +
+    ledgerCellHtml('청구 후 남은 예산', remainVal, over ? 'balance over' : 'balance', remainNote, '', '청구 가능') +
+    ledgerCellHtml('현재 잔액', bankVal, shortNow ? 'balance' : 'in', bankNote, '', '보유') +
+    warnLine +
     (hasBud
       ? '<div class="budget-bar' + (over ? ' over' : '') + '">' +
           '<div class="bb-head"><span>' + escapeHtml(bud.year + '년 예산 집행률 ' + bud.rate + '%') + '</span>' +
@@ -23753,7 +24081,7 @@ function resetLedgerForm(keepDate) {
   const formTitle = document.getElementById('ledger-form-title');
   if (idEl) idEl.value = '';
   if (dateEl && !keepDate) dateEl.value = ledgerDefaultDate();
-  if (kindEl) kindEl.value = '지출';
+  if (kindEl) kindEl.value = (ledgerSheet === 'in') ? '예산청구' : '지출';
   if (catEl) catEl.value = ledgerCatOptions()[0];
   if (titleEl) titleEl.value = '';
   if (amountEl) amountEl.value = '';
@@ -23762,7 +24090,7 @@ function resetLedgerForm(keepDate) {
   /* 선택 입력(담당자·메모)은 다시 접어 둔다 — 화면이 짧아 [등록]까지 한 번에 보인다 */
   const extra = document.getElementById('ledger-extra');
   if (extra) extra.open = false;
-  if (btn) btn.textContent = '✅ 기록';
+  if (btn) btn.textContent = '💾 저장';
   if (cancel) cancel.classList.add('hidden');
   if (formTitle) formTitle.textContent = '📒 금전출납부';
   try { syncLedgerKindButtons(); } catch (e) { /* 무시 */ }
@@ -23819,11 +24147,20 @@ function saveLedgerForm(e) {
   if (!saved) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
   showToast(editing
     ? '입출금 기록을 고쳤습니다. — ' + title + ' · ' + ledgerKindLabel(kind) + ' ' + wonText(amount) + ' (↩️ 되돌리기 가능)'
-    : kind + ' ' + wonText(amount) + '을 장부에 적었습니다.');
+    : kind + ' ' + wonText(amount) + '을 장부에 저장했습니다.');
+  /* 💡 아직 청구·입금된 돈보다 지출이 크면 — 저장은 그대로 두고 교회 회계 순서(청구 → 입금 → 지출)만 안내한다 */
+  if (kind === '지출') {
+    try {
+      const after = budgetStats(String(date).slice(0, 4), 'ALL');
+      if (after.bank < 0) showToast('💡 아직 청구·입금된 금액보다 지출이 커요. 예산 청구를 먼저 입력해 주세요.', 'warning');
+    } catch (e) { /* 무시 */ }
+  }
 }
 function editLedgerRecord(id) {
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
+  const wantSheet = (rec.kind === '지출') ? 'out' : 'in';
+  if (ledgerSheet !== wantSheet) { ledgerSheet = wantSheet; try { renderLedgerView(); } catch (e) { /* 무시 */ } }
   try { setLedgerFormOpen(true); } catch (e) { /* 무시 */ }
   const set = function (elId, value) { const el = document.getElementById(elId); if (el) el.value = value; };
   set('edit-ledger-id', rec.id);
@@ -26875,6 +27212,7 @@ function setLedgerFormOpen(on) {
 }
 /* 회계 탭 제목줄의 [＋ 입출금 입력] — 금전출납부 첫 줄 입력칸으로 내려가 내용 칸에 커서를 둔다 */
 function openLedgerFormFromHead() {
+  if (ledgerSheet === 'home' || ledgerSheet === 'receipt') { ledgerSheet = 'out'; try { renderLedgerView(); } catch (e) { /* 무시 */ } }
   setLedgerFormOpen(true);
   const card = document.getElementById('ledger-form-card');
   if (card && card.scrollIntoView) {
@@ -27899,7 +28237,8 @@ function normalizePastorComments(list) {
         const rt = String(r.text || '').trim();
         if (!rt) return;
         replies.push({ id: String(r.id || ('pcr_' + Math.random().toString(36).slice(2, 8))), author: String(r.author || '선생님'),
-          authorId: String(r.authorId || ''), text: rt, at: Number(r.at) || 0 });
+          authorId: String(r.authorId || ''), text: rt, at: Number(r.at) || 0,
+          key: String(r.key || ''), fromTeacher: r.fromTeacher ? true : false });
       });
     }
     out.push({
@@ -27911,7 +28250,10 @@ function normalizePastorComments(list) {
       date: String(c.date || getTodayString()),
       createdAt: Number(c.createdAt) || 0,
       readBy: readBy,
-      replies: replies
+      replies: replies,
+      fromTeacher: c.fromTeacher ? true : false,
+      key: String(c.key || ''),
+      adminSeenAt: Number(c.adminSeenAt) || 0
     });
   });
   return out;
@@ -27967,7 +28309,7 @@ function pickPastorCommentTarget(target) {
   const key = String(target == null ? '' : target);
   const ok = pastorCommentTargetList().some(function (x) { return x.id === key; });
   pastorCommentTarget = ok ? key : 'all';
-  renderPastorCommentTargets();
+  renderPastorComments();
   const inp = document.getElementById('pastor-comment-input');
   if (inp) {
     inp.placeholder = pastorCommentTarget === 'all'
@@ -27975,38 +28317,121 @@ function pickPastorCommentTarget(target) {
       : pastorCommentTargetLabel(pastorCommentTarget) + ' 선생님께 한마디 (예: 이번 주 반 아이들 잘 부탁드려요!)';
   }
 }
+function pastorRoomLabel(room) {
+  const t = String(room || 'all');
+  if (t === 'all') return '전체 교사 방';
+  if (isCanaanClassId(t)) return '광야 방';
+  const cls = getClassById(t);
+  return cls ? classDisplayName(cls) + ' 방' : '알 수 없는 방';
+}
+/* 이 방의 선생님 메시지 중 목사님이 아직 안 본 건수 (방 칩의 새 메시지 배지) */
+function pastorChatUnseenCount(room) {
+  let n = 0;
+  pastorCommentsList().forEach(function (c) {
+    if (String(c.target || 'all') !== String(room)) return;
+    const seenAt = Number(c.adminSeenAt) || 0;
+    if (c.fromTeacher && (Number(c.createdAt) || 0) > seenAt) n++;
+    (c.replies || []).forEach(function (r) { if ((Number(r.at) || 0) > seenAt) n++; });
+  });
+  return n;
+}
+function markPastorRoomSeen(room) {
+  let changed = false;
+  const now = Date.now();
+  pastorCommentsList().forEach(function (c) {
+    if (String(c.target || 'all') !== String(room)) return;
+    const seenAt = Number(c.adminSeenAt) || 0;
+    let hasNew = (c.fromTeacher && (Number(c.createdAt) || 0) > seenAt);
+    (c.replies || []).forEach(function (r) { if ((Number(r.at) || 0) > seenAt) hasNew = true; });
+    if (hasNew) { c.adminSeenAt = now; changed = true; }
+  });
+  if (changed) { try { saveState(); } catch (e) { /* 무시 */ } }
+}
+/* 방 하나의 대화 전체 — 목사님 코멘트 + 답글 + 선생님이 먼저 건 메시지를 시간순으로 합친다 */
+function pastorChatMsgList(room) {
+  const out = [];
+  pastorCommentsList().forEach(function (c) {
+    if (String(c.target || 'all') !== String(room)) return;
+    out.push({ key: 'c:' + c.id, msgId: c.id, commentId: c.id, author: c.author || '목사님', authorId: c.authorId || '',
+      text: c.text, at: Number(c.createdAt) || 0, isPastor: !c.fromTeacher, isTop: true,
+      readBy: c.readBy || {}, checkCount: Object.keys(c.readBy || {}).length });
+    (c.replies || []).forEach(function (r) {
+      out.push({ key: 'r:' + r.id, msgId: r.id, commentId: c.id, author: r.author || '선생님', authorId: r.authorId || '',
+        text: r.text, at: Number(r.at) || 0, isPastor: false, isTop: false, replyKey: r.key || '' });
+    });
+  });
+  out.sort(function (a, b) { return (a.at - b.at) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); });
+  return out;
+}
+function teacherRoleOf(authorId) {
+  const id = String(authorId || '');
+  const t = (appState.teachers || []).find(function (x) { return String(x.id) === id; });
+  if (t) {
+    const roles = Array.isArray(t.roles) ? t.roles.filter(Boolean) : [];
+    if (roles.length) return roles.join(' · ');
+    return '교사';
+  }
+  return '교사';
+}
+function chatBubbleHtml(m, mine, extraFoot) {
+  const when = pastorCommentTimeLabel(m.at);
+  const who = m.isPastor ? '목사님' : teacherRoleOf(m.authorId);
+  return '<div class="chat-msg ' + (mine ? 'me' : 'you') + '" data-msg-id="' + escapeHtml(m.msgId) + '" data-comment-id="' + escapeHtml(m.commentId) + '">' +
+    '<div class="chat-who">' + (mine ? '' : '<b>' + escapeHtml(m.author) + '</b><span>' + escapeHtml(who) + '</span>') +
+      (when ? '<em>' + escapeHtml(when) + '</em>' : '') + '</div>' +
+    '<div class="chat-bubble">' + escapeHtml(m.text) + '</div>' +
+    (extraFoot ? '<div class="chat-msg-foot">' + extraFoot + '</div>' : '') +
+  '</div>';
+}
 function renderPastorCommentTargets() {
   const box = document.getElementById('pastor-comment-targets');
   if (!box) return;
   box.innerHTML = pastorCommentTargetList().map(function (x) {
     const on = pastorCommentTarget === x.id;
-    return '<button type="button" class="pcom-target' + (on ? ' on' : '') + '" data-target="' + escapeHtml(x.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickPastorCommentTarget(\'' + escapeHtml(x.id) + '\')">' + escapeHtml(x.label) + '</button>';
+    const n = pastorChatUnseenCount(x.id);
+    return '<button type="button" class="pcom-target' + (on ? ' on' : '') + '" data-target="' + escapeHtml(x.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickPastorCommentTarget(\'' + escapeHtml(x.id) + '\')">' + escapeHtml(x.label) +
+      (n > 0 ? '<span class="pcom-new-badge" data-role="new-badge">' + n + '</span>' : '') + '</button>';
   }).join('');
 }
 function renderPastorComments() {
   const listEl = document.getElementById('pastor-comment-list');
   if (!listEl) return;
+  const room = pastorCommentTarget || 'all';
+  markPastorRoomSeen(room);
   renderPastorCommentTargets();
-  const list = pastorCommentsSorted();
-  if (!list.length) {
-    listEl.innerHTML = '<p class="pcom-empty">아직 보낸 코멘트가 없습니다. 위에서 반을 골라 첫 코멘트를 보내 보세요.</p>';
+  const msgs = pastorChatMsgList(room);
+  if (!msgs.length) {
+    listEl.innerHTML = '<p class="chat-empty">아직 ‘' + escapeHtml(pastorRoomLabel(room)) + '’에 대화가 없습니다.<br>아래에 한마디 적어 보내 보세요.</p>';
     return;
   }
-  listEl.innerHTML = list.map(function (c) {
-    const checks = Object.keys(c.readBy || {}).length;
-    const replies = (c.replies || []).map(function (r) {
-      return '<div class="pcom-reply"><b>' + escapeHtml(r.author || '선생님') + '</b>' + escapeHtml(r.text) + '</div>';
-    }).join('');
-    return '<div class="pcom-item" data-comment-id="' + escapeHtml(c.id) + '">' +
-      '<div class="pcom-item-top"><span class="pcom-tbadge">' + escapeHtml(pastorCommentTargetLabel(c.target)) + '</span>' +
-      '<span class="pcom-who">' + escapeHtml(c.author || '목사님') + '</span>' +
-      '<span class="pcom-when">' + escapeHtml(pastorCommentTimeLabel(c.createdAt)) + '</span></div>' +
-      '<div class="pcom-text">' + escapeHtml(c.text) + '</div>' +
-      '<div class="pcom-foot"><span class="pcom-check" data-role="check-count">✓ ' + checks + '명 확인</span>' +
-      '<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn" onclick="deletePastorComment(\'' + escapeHtml(c.id) + '\')">🗑️ 삭제</button></div>' +
-      (replies ? '<div class="pcom-replies" data-role="replies">' + replies + '</div>' : '') +
-    '</div>';
+  listEl.innerHTML = msgs.map(function (m) {
+    let foot = '';
+    if (m.isTop && m.isPastor) {
+      foot = '<span class="pcom-check" data-role="check-count">✓ ' + m.checkCount + '명 확인</span>' +
+        '<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn" onclick="deletePastorComment(\'' + escapeHtml(m.commentId) + '\')">🗑️ 삭제</button>';
+    } else {
+      foot = '<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn" onclick="deletePastorReplyMsg(\'' + escapeHtml(m.commentId) + '\', \'' + escapeHtml(m.msgId) + '\')">🗑️ 삭제</button>';
+    }
+    return chatBubbleHtml(m, m.isPastor, foot);
   }).join('');
+  try { listEl.scrollTop = listEl.scrollHeight; } catch (e) { /* 무시 */ }
+}
+function deletePastorReplyMsg(commentId, replyId) {
+  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(commentId); });
+  if (!c) return;
+  let target = null, text = '', isTopTeacher = false;
+  if (String(c.id) === String(replyId) && c.fromTeacher) { target = 'top'; text = c.text; }
+  else { target = (c.replies || []).find(function (r) { return String(r.id) === String(replyId); }); if (target) text = target.text; }
+  if (!target) return;
+  const cut = String(text || '').slice(0, 50) + (String(text || '').length > 50 ? '…' : '');
+  openConfirmModal('메시지 삭제', '이 메시지를 지울까요?\n\n「' + cut + '」', function () {
+    if (target === 'top') appState.pastorComments = pastorCommentsList().filter(function (x) { return String(x.id) !== String(commentId); });
+    else c.replies = (c.replies || []).filter(function (r) { return String(r.id) !== String(replyId); });
+    saveState();
+    renderPastorComments();
+    try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+    showToast('메시지를 지웠습니다.');
+  });
 }
 function sendPastorComment() {
   const el = document.getElementById('pastor-comment-input');
@@ -28026,7 +28451,7 @@ function sendPastorComment() {
   el.value = '';
   renderPastorComments();
   try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
-  showToast(pastorCommentTargetLabel(target) + '에게 코멘트를 보냈습니다.');
+  showToast('💬 ' + pastorRoomLabel(target) + '에 보냈습니다.');
 }
 function onPastorCommentKey(e) {
   /* 노트 칸(textarea)이라 Enter 는 줄바꿈 — 보내기는 Ctrl(⌘)+Enter */
@@ -28045,46 +28470,138 @@ function deletePastorComment(id) {
   });
 }
 
-/* 교사가 볼 코멘트 — 전체 교사 대상 + 내 담당 반(또는 지금 출석 화면에서 보고 있는 반) 대상 */
-function pastorCommentsForTeacher() {
-  const mine = { all: 1 };
+/* 교사가 볼 채팅방 — [💬 전체 교사 방] + [내 반 방](담임 반 · 지금 보고 있는 반) */
+let attChatRoom = 'all';
+let attChatOpen = true;
+let attChatPicked = false;      /* 빈 채팅방을 사용자가 직접 펼쳤는지 */
+function attChatRooms() {
+  const out = [{ id: 'all', label: '💬 전체 교사 방' }];
   const mt = myTeacher();
   const myCls = myTeacherClassOf(mt);
-  if (myCls && myCls.id) mine[myCls.id] = 1;
+  if (myCls && myCls.id) out.push({ id: myCls.id, label: '💬 ' + classDisplayName(myCls) + ' 방' });
   if (!myCls && mt && mt.name) {
-    (appState.classes || []).forEach(function (c) { if (c.teacher && String(c.teacher).trim() === String(mt.name).trim()) mine[c.id] = 1; });
+    (appState.classes || []).forEach(function (c) {
+      if (c && c.teacher && String(c.teacher).trim() === String(mt.name).trim() && !out.some(function (x) { return x.id === c.id; })) {
+        out.push({ id: c.id, label: '💬 ' + classDisplayName(c) + ' 방' });
+      }
+    });
   }
   const teamSel = document.getElementById('att-filter-team');
   const cur = teamSel ? String(teamSel.value || 'ALL') : 'ALL';
-  if (cur && cur !== 'ALL') mine[cur] = 1;
-  return pastorCommentsList().filter(function (c) { return !!mine[String(c.target || 'all')]; })
-    .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+  if (cur && cur !== 'ALL' && !out.some(function (x) { return x.id === cur; })) {
+    out.push({ id: cur, label: '💬 ' + pastorRoomLabel(cur) });
+  }
+  return out;
+}
+function pickAttChatRoom(id) {
+  attChatRoom = String(id || 'all');
+  renderAttPastorComments();
+}
+function toggleAttChat() {
+  attChatOpen = !attChatOpen;
+  if (attChatOpen) attChatPicked = true;
+  renderAttPastorComments();
+}
+function attChatUnreadCount(room) {
+  const meKey = pastorCommentMeKey();
+  let n = 0;
+  pastorCommentsList().forEach(function (c) {
+    if (String(c.target || 'all') !== String(room)) return;
+    if (c.fromTeacher) return;      /* 선생님이 쓴 메시지는 확인 대상이 아니다 */
+    if (!(c.readBy && c.readBy[meKey])) n++;
+  });
+  return n;
 }
 function renderAttPastorComments() {
   const box = document.getElementById('att-pastor-comments');
   if (!box) return;
-  const list = pastorCommentsForTeacher();
-  if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-  const meKey = pastorCommentMeKey();
   box.classList.remove('hidden');
-  box.innerHTML = '<div class="pcom-box-head"><span>💬 목사님 코멘트</span><span class="pcom-box-count">' + list.length + '건</span></div>' +
-    list.map(function (c) {
-      const checks = Object.keys(c.readBy || {}).length;
-      const mine = !!(c.readBy && c.readBy[meKey]);
-      const replies = (c.replies || []).map(function (r) {
-        return '<div class="pcom-reply"><b>' + escapeHtml(r.author || '선생님') + '</b>' + escapeHtml(r.text) + '</div>';
-      }).join('');
-      return '<div class="pcom-item' + (mine ? ' mine' : '') + '" data-comment-id="' + escapeHtml(c.id) + '">' +
-        '<div class="pcom-item-top"><span class="pcom-tbadge">' + escapeHtml(pastorCommentTargetLabel(c.target)) + '</span>' +
-        '<span class="pcom-who">' + escapeHtml(c.author || '목사님') + '</span>' +
-        '<span class="pcom-when">' + escapeHtml(pastorCommentTimeLabel(c.createdAt)) + '</span></div>' +
-        '<div class="pcom-text">' + escapeHtml(c.text) + '</div>' +
-        '<div class="pcom-foot"><span class="pcom-check" data-role="check-count">✓ ' + checks + '명 확인</span>' +
-        '<button type="button" class="btn btn-sm btn-outline pcom-confirm-btn' + (mine ? ' on' : '') + '" data-comment-id="' + escapeHtml(c.id) + '" aria-pressed="' + (mine ? 'true' : 'false') + '" onclick="confirmPastorComment(\'' + escapeHtml(c.id) + '\')">' + (mine ? '✓ 확인함' : '✓ 확인') + '</button></div>' +
-        (replies ? '<div class="pcom-replies" data-role="replies">' + replies + '</div>' : '') +
-        '<div class="pcom-reply-form"><input type="text" class="input pcom-reply-input" id="pcom-reply-' + escapeHtml(c.id) + '" placeholder="짧은 답글 (예: 네, 확인했습니다!)" maxlength="200" autocomplete="off" onkeydown="onPastorReplyKey(event, \'' + escapeHtml(c.id) + '\')" /><button type="button" class="btn btn-sm btn-primary pcom-reply-send" onclick="sendPastorReply(\'' + escapeHtml(c.id) + '\')">답글</button></div>' +
-      '</div>';
-    }).join('');
+  const rooms = attChatRooms();
+  if (!rooms.some(function (r) { return r.id === attChatRoom; })) attChatRoom = rooms[0].id;
+  const room = attChatRoom;
+  const meKey = pastorCommentMeKey();
+  const myTid = String(myTeacherId || '');
+  const myName = pastorCommentMeName();
+  const msgs = pastorChatMsgList(room);
+  const unread = attChatUnreadCount(room);
+  const roomTxt = pastorRoomLabel(room);
+  /* 대화가 하나도 없을 때는 얇은 한 줄 막대만 — 출석 화면을 가리지 않는다 */
+  const anyCnt = rooms.reduce(function (n, r) { return n + pastorChatMsgList(r.id).length; }, 0);
+  const openNow = attChatOpen && (anyCnt > 0 || attChatPicked);
+  const isMine = function (m) {
+    if (m.isPastor) return false;
+    if (m.authorId && myTid && String(m.authorId) === myTid) return true;
+    if (m.replyKey && m.replyKey === meKey) return true;
+    return String(m.author || '') === myName;
+  };
+  const chats = msgs.length
+    ? msgs.map(function (m) { return chatBubbleHtml(m, isMine(m), ''); }).join('')
+    : '<p class="chat-empty">아직 ‘' + escapeHtml(roomTxt) + '’에 대화가 없습니다.<br>목사님께 먼저 한마디 건네 보세요.</p>';
+  box.innerHTML =
+    '<div class="pcom-box-head"><span>💬 ' + escapeHtml(roomTxt) + '</span><span class="pcom-box-count">' + msgs.length + '건</span>' +
+      '<button type="button" class="btn btn-outline att-chat-toggle" id="att-chat-toggle" onclick="toggleAttChat()">' + (openNow ? '접기 ▴' : (anyCnt > 0 ? '펼치기 ▾' : '대화 열기 ▾')) + '</button></div>' +
+    (openNow ? '<div class="att-chat-rooms" role="group" aria-label="채팅방 고르기">' +
+      rooms.map(function (r) {
+        const un = attChatUnreadCount(r.id);
+        return '<button type="button" class="att-chat-room' + (r.id === room ? ' on' : '') + '" data-room="' + escapeHtml(r.id) + '" aria-pressed="' + (r.id === room ? 'true' : 'false') + '" onclick="pickAttChatRoom(\'' + escapeHtml(r.id) + '\')">' + escapeHtml(r.label) + (un > 0 ? '<span class="n">' + un + '</span>' : '') + '</button>';
+      }).join('') +
+    '</div>' : '') +
+    (openNow
+      ? '<div class="chat-msgs chat-teacher" id="att-chat-msgs" role="log" aria-label="' + escapeHtml(roomTxt) + ' 대화">' + chats + '</div>' +
+        '<div class="att-chat-foot">' +
+          '<button type="button" class="btn btn-outline att-chat-confirm' + (unread ? '' : ' on') + '" id="att-chat-confirm" data-room="' + escapeHtml(room) + '" onclick="confirmAttChatRoom()">' + (unread ? '✓ 확인 (' + unread + ')' : '✓ 확인함') + '</button>' +
+          '<textarea class="att-chat-input" id="att-chat-input" rows="1" placeholder="‘' + escapeHtml(roomTxt) + '’에 한마디…" maxlength="500" onkeydown="onAttChatKey(event)"></textarea>' +
+          '<button type="button" class="btn btn-primary att-chat-send" id="att-chat-send" onclick="sendAttChat()">전송</button>' +
+        '</div>'
+      : '');
+  const msgsEl = document.getElementById('att-chat-msgs');
+  if (msgsEl) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
+}
+/* ✓ 확인 — 지금 방의 목사님 코멘트를 모두 확인으로 표시한다 */
+function confirmAttChatRoom() {
+  const room = attChatRoom || 'all';
+  const meKey = pastorCommentMeKey();
+  let n = 0;
+  const now = Date.now();
+  pastorCommentsList().forEach(function (c) {
+    if (String(c.target || 'all') !== String(room)) return;
+    if (c.fromTeacher) return;
+    if (!c.readBy || typeof c.readBy !== 'object') c.readBy = {};
+    if (!c.readBy[meKey]) { c.readBy[meKey] = now; n++; }
+  });
+  if (!n) { showToast('이미 모두 ✓ 확인했습니다.'); return; }
+  if (!saveState()) return;
+  renderAttPastorComments();
+  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  showToast('✓ ' + pastorRoomLabel(room) + ' 코멘트 ' + n + '건을 확인했습니다.');
+}
+/* 바로 답장 보내기 — 교사가 방에 메시지를 건넨다 (말풍선에 함께 쌓인다) */
+function sendAttChat() {
+  const el = document.getElementById('att-chat-input');
+  if (!el) return;
+  const text = String(el.value || '').trim();
+  if (!text) { showToast('보낼 메시지를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
+  if (text.length > 500) { showToast('메시지는 500자까지 적을 수 있습니다.', 'warning'); return; }
+  const room = attChatRoom || 'all';
+  pastorCommentsList().push({
+    id: 'pcm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    target: room, text: text, author: pastorCommentMeName(), authorId: String(myTeacherId || ''),
+    date: getTodayString(), createdAt: Date.now(), readBy: {}, replies: [],
+    fromTeacher: true, key: pastorCommentMeKey()
+  });
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  renderAttPastorComments();
+  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  showToast('💬 ' + pastorRoomLabel(room) + '에 보냈습니다.');
+}
+function onAttChatKey(e) {
+  /* 카톡처럼 Enter 로 보내기, 줄 바꿈은 Shift+Enter */
+  if (e && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendAttChat(); }
+}
+function pastorCommentsForTeacher() {
+  const rooms = attChatRooms().map(function (r) { return r.id; });
+  return pastorCommentsList().filter(function (c) { return rooms.indexOf(String(c.target || 'all')) !== -1; })
+    .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
 }
 function confirmPastorComment(id) {
   const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
