@@ -511,6 +511,10 @@ button{font-family:inherit}
 .qp-grid select{width:100%;min-width:0;font-family:inherit;font-size:12.5px;padding:8px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);color:var(--text)}
 .qp-grid select:focus{outline:2px solid var(--brass-2);outline-offset:-1px}
 .qp-grid .qp-rel-custom{margin-top:4px}
+.qp-grid .qp-occ{flex-direction:row;align-items:center;gap:6px;grid-column:1 / -1;padding:7px 8px;border:1px dashed rgba(44,115,85,.4);border-radius:9px;background:var(--surface-2);cursor:pointer}
+.qp-grid .qp-occ input{width:auto;min-width:0;flex:0 0 auto;margin:0;padding:0}
+.qp-grid .qp-occ span{font-size:11.5px;font-weight:800;color:var(--green)}
+.contact-line .contact-who{font-size:10.5px;font-weight:800;color:var(--muted);margin-right:2px;white-space:nowrap}
 body.large-font .rel-chips .chip{min-height:44px;font-size:13.5px}
 body.large-font .qp-grid select{font-size:14px}
 body.simple-mode .rel-chips .chip{min-height:44px;font-size:13.5px}
@@ -1063,6 +1067,9 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
 /* ---------- 새가족반 · 4주 등반 ---------- */
 .b-nf{background:rgba(196,138,62,.13);color:var(--brass);border-color:rgba(163,120,46,.28)}
 .b-canaan{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.25)}
+/* 🏡 가끔 출석 배지 — 지방 학교 등으로 주일 출석이 뜸한 학생(자기 반에 그대로, 통계에서만 제외) */
+.b-occasional{background:var(--t-green);color:var(--green);border-color:rgba(44,115,85,.28);font-size:10.5px;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.edit-stu-occasional-row{border-color:rgba(44,115,85,.32);background:var(--t-green)}
 .b-sync{background:var(--t-sky);color:var(--sky);border-color:rgba(42,100,130,.22)}
 .nf-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;font-size:10.5px;font-weight:800;background:rgba(196,138,62,.13);color:var(--brass);border:1px dashed rgba(163,120,46,.4);white-space:nowrap}
 .nf-badge.done{background:var(--brass-2);color:#1b2742;border-style:solid;border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(185,138,53,.18)}
@@ -5746,6 +5753,11 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
           </div>
         </div>
 
+        <label class="switch-row edit-stu-occasional-row" for="edit-stu-occasional" id="edit-stu-occasional-row">
+          <span><b>🏡 가끔 출석</b> <span class="label-note">(지방 학교 등 · 주일 출석률 통계 제외)</span></span>
+          <input type="checkbox" id="edit-stu-occasional" class="check" />
+        </label>
+
         <div class="form-grid g2">
           <div class="field">
             <label class="label" for="edit-stu-phone">본인 연락처</label>
@@ -5757,6 +5769,11 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
             <input type="text" id="edit-stu-parent" class="input" placeholder="010-0000-0000" oninput="onStudentPhoneInput()" onblur="onParentPhoneBlur(this)" />
             <div class="contact-inline" id="edit-stu-parent-acts"></div>
           </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="edit-stu-parent-name">보호자 성함 <span class="label-note">선택 — 보호자(어머니 · 성함)처럼 함께 보입니다</span></label>
+          <input type="text" id="edit-stu-parent-name" class="input" maxlength="24" autocomplete="off" placeholder="예: 이영은 / 김철수 집사" oninput="onStudentParentNameInput()" />
         </div>
 
         <div class="field">
@@ -7383,6 +7400,27 @@ function isCanaanStudent(stu) {
 /* 일반 학생 — 전체 목록·통계·보고서는 언제나 이 목록(광야 제외)을 쓴다 */
 function normalStudents() { return (appState.students || []).filter(function (s) { return !isCanaanStudent(s); }); }
 function canaanStudents() { return (appState.students || []).filter(isCanaanStudent); }
+
+/* 🏡 가끔 출석 — 지방 학교 등으로 주일 출석이 뜸한 학생. 자기 반에는 그대로 두고
+   통계(재적·주일 출석률·반별 출석 현황·총무 보고서·목사님 한눈에·출석 통계)와
+   🚨 3주 연속 결석 자동 심방 알림에서만 뺀다. 실제로 교회에 온 주일에는 그대로
+   출석/본당예배 체크할 수 있고 기록도 저장된다(헌금·심방 기록도 그대로). */
+function isOccasionalStudent(stu) {
+  return Boolean(stu && (stu.occasional === true || stu.excludeFromStats === true));
+}
+/* 출석률 통계에서 빼는 학생 = 🏜️ 광야 방 학생 + 🏡 가끔 출석 학생 (모든 출석률 집계 공통) */
+function isStatsExcludedStudent(stu) {
+  return Boolean(stu && (isCanaanStudent(stu) || isOccasionalStudent(stu)));
+}
+/* 출석률 통계에 넣는 학생 — 광야 방·가끔 출석 학생은 뺀다 */
+function statsStudents() {
+  return (appState.students || []).filter(function (s) { return !isStatsExcludedStudent(s); });
+}
+/* 🏡 가끔 출석 배지 — 출석 카드·심방·신상 명단에 작게 붙는다 */
+function occasionalBadgeHtml(stu) {
+  if (!isOccasionalStudent(stu)) return '';
+  return '<span class="badge b-occasional" title="가끔 출석 (지방 학교 등) · 주일 출석률 통계 제외">🏡 가끔 출석</span>';
+}
 /* 반 칸(team id) 기준으로 그 방에 보여 줄 학생 — 광야 방을 골랐을 때만 광야 학생이 나온다 */
 function studentsInRoom(teamId) {
   return isCanaanClassId(teamId) ? canaanStudents() : normalStudents();
@@ -8066,11 +8104,15 @@ function normalizeStudents(list) {
     if (s && s.grade === NEW_FAMILY_GRADE && !s.team) s.team = NEW_FAMILY_TEAM_CODE;
     /* 🏜️ 광야 — 예전 학년 이름 '가나안'으로 남은 저장값·백업도 새 이름 '광야'로 맞춰 읽는다 (team 'canaan' 은 그대로) */
     if (s && typeof s === 'object' && isCanaanGrade(s.grade)) s.grade = CANAAN_GRADE;
+    /* 🏡 가끔 출석 — excludeFromStats 로 저장된 값도 occasional 로 맞춰 읽는다 */
+    if (s && typeof s === 'object' && s.excludeFromStats === true) s.occasional = true;
     /* 새가족 4주 정착 체크 — 저장값이 있으면 [true/false × 4] 로 맞춰 둔다 */
     if (s && Array.isArray(s.newcomerSteps)) s.newcomerSteps = normalizeNewcomerSteps(s.newcomerSteps);
     /* 임원 직책도 모두 같은 모양으로 맞춰 둔다 (기존 학생은 빈 직책으로 그대로 둔다) */
     /* 👨‍👩‍👧 보호자 관계 — 없던 학생은 빈 칸('')으로 둔다 (예전 parentPhone 메모는 화면에서 읽어 채운다) */
     if (s && typeof s === 'object') s.parentRelation = normalizeParentRelation(s.parentRelation);
+    /* 👨‍👩‍👧 보호자 성함 — 없던 학생은 빈 칸('')으로 둔다 */
+    if (s && typeof s === 'object') s.parentName = normalizeParentName(s.parentName);
     return normalizeStudentOfficerFields(s);
   });
 }
@@ -9050,6 +9092,9 @@ function countAbsenceStreak(recordMap, personId, endDateStr) {
 }
 
 function studentAbsenceStreak(studentId, dateStr) {
+  /* 🏡 가끔 출석 학생은 매주 결석해도 🚨 심방 필요(3주 연속 결석) 자동 경고에서 뺀다 */
+  const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
+  if (stu && isOccasionalStudent(stu)) return 0;
   return countAbsenceStreak(appState.attendance || {}, studentId, dateStr || currentAttendanceSunday());
 }
 
@@ -9060,7 +9105,7 @@ function teacherAbsenceStreak(teacherId, dateStr) {
 /* 3주 이상 연속 결석한 학생 목록(주 많은 순) */
 function absenceStudents(list, dateStr) {
   const end = sundayRefOf(dateStr || currentAttendanceSunday());
-  const pool = Array.isArray(list) ? list : normalStudents();
+  const pool = (Array.isArray(list) ? list : normalStudents()).filter(function (stu) { return !isOccasionalStudent(stu); });
   return pool.map(function (stu) {
     return { student: stu, weeks: studentAbsenceStreak(stu.id, end) };
   }).filter(function (it) { return it.weeks >= ABSENCE_ALERT_WEEKS; })
@@ -9743,8 +9788,9 @@ function renderAttendanceView() {
   }
 
   let present = 0, worship = 0, absent = 0, unchecked = 0;
-  /* 3주+ 결석만 보기 중이면 통계도 그 학생들 기준 */
-  const statPool = attAbsenceOnly ? absenceFlagged.map(function (it) { return it.student; }) : basePool;
+  /* 3주+ 결석만 보기 중이면 통계도 그 학생들 기준 — 🏡 가끔 출석 학생은 통계에서 뺀다 */
+  const statBasePool = basePool.filter(function (s) { return !isOccasionalStudent(s); });
+  const statPool = attAbsenceOnly ? absenceFlagged.map(function (it) { return it.student; }) : statBasePool;
   statPool.forEach(function (s) {
     const rec = dayRecords[s.id];
     const st = rec && normStatus(rec.status);
@@ -9831,6 +9877,8 @@ function attendanceClassCounts(cls, dateStr) {
   const c = { total: 0, present: 0, absent: 0, online: 0, worship: 0, unchecked: 0, risk: 0 };
   (appState.students || []).forEach(function (stu) {
     if (classIdOf(stu) !== cls.id) return;
+    /* 🏡 가끔 출석 학생은 반별 출석 현황(총원·출석률·3주 결석) 통계에서 뺀다 */
+    if (isOccasionalStudent(stu)) return;
     c.total++;
     const st = normStatus((day[stu.id] && day[stu.id].status) || '');
     if (st === '출석') c.present++;
@@ -9907,6 +9955,7 @@ function renderAttendanceClassSummary(dateStr) {
   if (attClassSummaryOpen) {
     html += '<div class="acs-grid">' + cards + canaanCard + '</div>' +
       '<p class="acs-hint">출석 인정: 출석·본당예배 포함(결석·미체크 제외) · 출석률 = 출석 인정 ÷ 총원. 카드를 누르면 그 반 학생만 모아 바로 출석을 체크할 수 있습니다.' +
+      ((appState.students || []).some(isOccasionalStudent) ? ' · 🏡 가끔 출석 학생은 반별 총원·출석률에서 빠집니다.' : '') +
       (adminModeOn() ? ' · 🏜️ 광야은 현황만 보여 주고 통계(전체 %·보고서·출석 통계)에는 넣지 않습니다.' : '') + '</p>';
   }
   box.innerHTML = html;
@@ -9989,6 +10038,7 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
         offeringBadgeHtml(stu.id, day) +
         evangelismBadgeHtml(stu.id) +
         newFamilyBadgeHtml(stu) +
+        occasionalBadgeHtml(stu) +
         absenceBadgeHtml(studentAbsenceStreak(stu.id)) +
         birthdayBadgeHtml(stu.birth) +
       '</div>' +
@@ -10179,6 +10229,7 @@ const CARD_STUDENT_FILL = [
   { key: 'phone', format: formatPhoneInput },
   { key: 'parentPhone', format: formatPhoneInput },
   { key: 'parentRelation', format: normalizeParentRelation },
+  { key: 'parentName', format: normalizeParentName },
   { key: 'birth', format: formatBirthInput },
   { key: 'school' },
   { key: 'address' },
@@ -10232,6 +10283,7 @@ function applyStudentCard(card) {
     phone: cardText(card.phone) ? cardText(formatPhoneInput(card.phone)) : '',
     parentPhone: parent.phone,
     parentRelation: parentRel,
+    parentName: normalizeParentName(card.parentName),
     school: cardText(card.school),
     address: cardText(card.address),
     memo: cardText(card.memo),
@@ -10447,7 +10499,7 @@ function renderStudentsView() {
     if (!matchesFilters(stu, f)) return false;
     if (f.keyword) {
       const cls = getClassInfo(stu.grade, stu.team);
-      const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.school || '') + ' ' +
+      const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.parentName || '') + ' ' + (stu.school || '') + ' ' +
         (stu.address || '') + ' ' + (stu.memo || '') + ' ' + cls.name + ' ' + cls.teacher).toLowerCase();
       if (hay.indexOf(f.keyword) === -1) return false;
     }
@@ -10522,7 +10574,7 @@ function renderStudentsView() {
     return '<tr>' +
       '<td><span class="badge ' + gradeBadge(stu.grade) + '">' + stu.grade + '</span>' + (classShortLabel(cls) !== stu.grade ? ' <b style="font-size:12px">' + escapeHtml(classShortLabel(cls)) + '</b>' : '') + '</td>' +
       '<td style="color:var(--brass);font-weight:700">' + escapeHtml(cls.teacher || '-') + '</td>' +
-      '<td style="font-weight:800;color:var(--strong)">' + studentAvatarHtml(stu, 'xs', 'av-gap') + '<button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' + officerBadgeHtml(stu) + newFamilyBadgeHtml(stu) + absenceBadgeHtml(studentAbsenceStreak(stu.id)) + '</td>' +
+      '<td style="font-weight:800;color:var(--strong)">' + studentAvatarHtml(stu, 'xs', 'av-gap') + '<button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' + officerBadgeHtml(stu) + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + absenceBadgeHtml(studentAbsenceStreak(stu.id)) + '</td>' +
       '<td><span class="' + (stu.gender === '여' ? 't-red' : '') + '" style="font-weight:700;font-size:11.5px">' + stu.gender + '</span> ' +
         '<span class="badge ' + levelBadge(stu.level) + '">' + escapeHtml(levelLabel(stu.level)) + '</span></td>' +
       '<td style="font-size:11.5px">' + studentTableContactHtml(stu) + '</td>' +
@@ -10568,7 +10620,9 @@ function studentTableContactHtml(stu) {
       return '<div class="contact-line"><span class="contact-missing">' + escapeHtml(label) + ' 미등록</span>' +
         '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="event.stopPropagation();jumpToStudentPhoneFromList(\'' + stu.id + '\',\'' + target + '\')">✏️ 입력</button></div>';
     }
-    return '<div class="contact-line"><b>' + escapeHtml(info.display) + '</b>' +
+    /* 보호자 관계·성함이 있으면 번호 앞에 함께 보여 준다 — 보호자(어머니 · 이영은) 010-… */
+    const whoTag = (target === 'parent' && label && label !== '보호자') ? '<span class="contact-who">' + escapeHtml(label) + '</span> ' : '';
+    return '<div class="contact-line">' + whoTag + '<b>' + escapeHtml(info.display) + '</b>' +
       contactButtonsHtml(info.digits, 'mini-all', visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부'),
         { kind: target === 'parent' ? '보호자' : '학생', name: target === 'parent' ? stu.name + ' ' + studentParentLabel(stu) : stu.name, vars: smsStudentVars(stu) }) + '</div>';
   }
@@ -10601,8 +10655,8 @@ function studentCardHtml(stu) {
       '</div>' +
       '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
     '</div>' +
-    (isNewFamilyStudent(stu) || birthdayBadgeHtml(stu.birth) || absenceWeeks >= ABSENCE_ALERT_WEEKS || !!evangelismBadgeText(stu.id)
-      ? '<div class="stu-flags">' + absenceBadgeHtml(absenceWeeks) + newFamilyBadgeHtml(stu) + birthdayBadgeHtml(stu.birth) + evangelismBadgeHtml(stu.id) + '</div>'
+    (isNewFamilyStudent(stu) || isOccasionalStudent(stu) || birthdayBadgeHtml(stu.birth) || absenceWeeks >= ABSENCE_ALERT_WEEKS || !!evangelismBadgeText(stu.id)
+      ? '<div class="stu-flags">' + absenceBadgeHtml(absenceWeeks) + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + birthdayBadgeHtml(stu.birth) + evangelismBadgeHtml(stu.id) + '</div>'
       : '') +
     '<div class="stu-meta">' +
       studentContactLineHtml('본인', stu.phone, stu.id, 'student', stu) +
@@ -11267,7 +11321,8 @@ function renderVisContactStrip() {
   if (!stu) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   const digits = visPhoneDigits(stu);
   const parentOnly = !String(stu.phone || '').replace(/[^0-9]/g, '') && !!studentParentPhone(stu);
-  const who = stu.name + ' 학생' + (parentOnly ? ' · ' + studentParentLabel(stu) : '');
+  const hasParentInfo = !!(studentParentRelation(stu) || studentParentName(stu));
+  const who = stu.name + ' 학생' + ((parentOnly || hasParentInfo) ? ' · ' + studentParentLabel(stu) : '');
   const body = visStudentSmsBody(stu, '안부');
   box.innerHTML =
     '<div class="vqc-top">' +
@@ -17779,6 +17834,8 @@ function openNewStudentModal() {
   document.getElementById('edit-stu-school').value = '';
   document.getElementById('edit-stu-address').value = '';
   document.getElementById('edit-stu-memo').value = '';
+  document.getElementById('edit-stu-occasional').checked = false;
+  document.getElementById('edit-stu-parent-name').value = '';
   pendingStudentPhoto = null;
   refreshStudentPhotoField();
   const headAvNew = document.getElementById('modal-stu-avatar');
@@ -17830,6 +17887,8 @@ function openStudentDetailModal(studentId, initialSubtab) {
   document.getElementById('edit-stu-school').value = stu.school || '';
   document.getElementById('edit-stu-address').value = stu.address || '';
   document.getElementById('edit-stu-memo').value = stu.memo || '';
+  document.getElementById('edit-stu-occasional').checked = isOccasionalStudent(stu);
+  document.getElementById('edit-stu-parent-name').value = studentParentName(stu);
   pendingStudentPhoto = null;
   refreshStudentPhotoField();
   const headAv = document.getElementById('modal-stu-avatar');
@@ -18049,9 +18108,11 @@ function saveStudentProfile(e) {
     phone: formatPhoneInput(document.getElementById('edit-stu-phone').value),
     parentPhone: parentParsed.phone,
     parentRelation: parentRelation,
+    parentName: normalizeParentName(document.getElementById('edit-stu-parent-name').value),
     school: document.getElementById('edit-stu-school').value.trim(),
     address: document.getElementById('edit-stu-address').value.trim(),
-    memo: document.getElementById('edit-stu-memo').value.trim()
+    memo: document.getElementById('edit-stu-memo').value.trim(),
+    occasional: !!document.getElementById('edit-stu-occasional').checked
   };
   /* 👑 임원 직책·임기·메모는 📛 학생 임원 탭에서만 고친다 — 이 카드에는 칸이 없고,
      저장해도 그 학생의 임원 기록은 그대로 둔다 */
@@ -18208,9 +18269,9 @@ function buildAttendanceShareText(dateStr) {
   const scopeClass = f.team !== 'ALL' ? getClassById(f.team) : null;
   const gradeScope = (!scopeClass && f.grade && f.grade !== 'ALL') ? f.grade : '';
   const pool = (appState.students || []).filter(function (stu) {
-    if (scopeClass) return classIdOf(stu) === scopeClass.id;
-    if (gradeScope) return stu.grade === gradeScope;
-    return !isCanaanStudent(stu);   /* 전체 보기에서는 광야 제외 */
+    if (scopeClass) return classIdOf(stu) === scopeClass.id && (isCanaanClass(scopeClass) || !isOccasionalStudent(stu));
+    if (gradeScope) return stu.grade === gradeScope && !isOccasionalStudent(stu);
+    return !isStatsExcludedStudent(stu);   /* 전체 보기에서는 광야·가끔 출석 제외 */
   });
 
   let present = 0, worship = 0, absent = 0, unchecked = 0;
@@ -18461,6 +18522,11 @@ function splitPhoneText(raw) {
    ========================================================================== */
 const PARENT_RELATION_PRESETS = ['어머니', '아버지', '조부모'];
 
+/* 보호자 성함(parentName) — 빈칸·앞뒤 공백 정리, 너무 길면 24자까지 (예: 이영은 / 김철수 집사) */
+function normalizeParentName(raw) {
+  return String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 24);
+}
+
 /* 보호자 관계 글자를 다듬는다 — 빈칸·'기타'·'선택 안 함'은 '' 로 */
 function normalizeParentRelation(raw) {
   let s = String(raw == null ? '' : raw).trim();
@@ -18506,10 +18572,23 @@ function studentParentPhone(stu) {
   return info.digits ? info.display : '';
 }
 
-/* '보호자' 또는 '보호자(어머니)' */
+/* 학생의 보호자 성함 — 저장된 parentName */
+function studentParentName(stu) {
+  if (!stu) return '';
+  return normalizeParentName(stu.parentName);
+}
+
+/* '보호자' · '보호자(어머니)' · '보호자(이영은)' · '보호자(어머니 · 이영은)' */
+function parentLabelOf(rel, name) {
+  const parts = [];
+  if (rel) parts.push(rel);
+  if (name) parts.push(name);
+  return parts.length ? '보호자(' + parts.join(' · ') + ')' : '보호자';
+}
+
+/* '보호자' 또는 '보호자(어머니 · 이영은)' — 관계·성함이 있는 것만 보여 준다 */
 function studentParentLabel(stu) {
-  const rel = studentParentRelation(stu);
-  return rel ? '보호자(' + rel + ')' : '보호자';
+  return parentLabelOf(studentParentRelation(stu), studentParentName(stu));
 }
 
 /* 📞 전화걸기 · 💬 문자 버튼 한 벌 (compact = 목록·카드용 짧은 이름,
@@ -18593,9 +18672,15 @@ function liveStudentParentRelation(stu) {
   return normalizeParentRelation(hidden ? hidden.value : '');
 }
 
+function liveStudentParentName(stu) {
+  if (!stu) return '';
+  if (currentEditingStudentId !== stu.id) return studentParentName(stu);
+  const el = document.getElementById('edit-stu-parent-name');
+  return normalizeParentName(el ? el.value : '');
+}
+
 function liveStudentParentLabel(stu) {
-  const rel = liveStudentParentRelation(stu);
-  return rel ? '보호자(' + rel + ')' : '보호자';
+  return parentLabelOf(liveStudentParentRelation(stu), liveStudentParentName(stu));
 }
 
 function liveStudentPhone(kind, stu) {
@@ -18706,6 +18791,13 @@ function onStudentPhoneInput() {
   if (!stu) return;
   renderStudentContactStrip(stu);
   renderProfileContactActions(stu);
+}
+
+/* 보호자 성함을 치는 동안에도 위 보호자(어머니 · 성함) 라벨이 바로 따라 바뀐다 */
+function onStudentParentNameInput() {
+  const stu = appState.students.find(function (s) { return s.id === currentEditingStudentId; });
+  if (!stu) return;
+  renderStudentContactStrip(stu);
 }
 
 function jumpToStudentPhoneField(target) {
@@ -19397,8 +19489,8 @@ function sundayReportClassLine(cls, day) {
 
 function buildSundayReportText(dateStr) {
   const day = sundayRefOf(dateStr || currentAttendanceSunday());
-  /* 🏜️ 광야 학생은 주일 보고(재적·출석·출석률)에서 제외 — 헌금 명단은 그대로 적는다 */
-  const students = normalStudents();
+  /* 🏜️ 광야·🏡 가끔 출석 학생은 주일 보고(재적·출석·출석률)에서 제외 — 헌금 명단은 그대로 적는다 */
+  const students = statsStudents();
   const records = (appState.attendance && appState.attendance[day]) || {};
   let present = 0, worship = 0, absent = 0, unchecked = 0;
   students.forEach(function (stu) {
@@ -20800,7 +20892,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 16:35';
+const APP_BUILD = '2026-12-19 17:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -23111,15 +23203,15 @@ function populateStatsMonthSelect() {
 function statsRecordedSundays(from, to) {
   const out = [];
   const att = appState.attendance || {};
-  const canaanIds = {};
-  canaanStudents().forEach(function (s) { canaanIds[s.id] = true; });   /* 광야 학생은 통계에서 뺀다 */
+  const excludedIds = {};
+  (appState.students || []).forEach(function (s) { if (isStatsExcludedStudent(s)) excludedIds[s.id] = true; });   /* 광야·가끔 출석 학생은 통계에서 뺀다 */
   Object.keys(att).forEach(function (d) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
     if (d < from || d > to) return;
     if (parseDateStr(d).getDay() !== 0) return;      /* 주일만 센다 */
     const day = att[d] || {};
     const has = Object.keys(day).some(function (id) {
-      if (canaanIds[id]) return false;
+      if (excludedIds[id]) return false;
       const rec = day[id] || {};
       return isPresentStatus(rec.status) || normStatus(rec.status) === '결석';
     });
@@ -23135,8 +23227,8 @@ function statsPersonStatus(dateStr, studentId) {
 function statsRows() {
   const period = statsPeriod();
   const sundays = statsRecordedSundays(period.from, period.to);
-  /* 주일 출석 통계에서는 광야 학생을 늘 뺀다 */
-  const pool = normalStudents().filter(function (s) {
+  /* 주일 출석 통계에서는 광야·가끔 출석 학생을 늘 뺀다 */
+  const pool = statsStudents().filter(function (s) {
     return statsClass === 'ALL' || classIdOf(s) === statsClass;
   });
   const all = pool.map(function (s) {
@@ -23535,6 +23627,7 @@ function careCardHtml(r) {
     '<div class="care-top">' +
       '<button type="button" class="care-nm" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' +
       '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(classDisplayLabel(stu.grade, classShortLabel(cls))) + '</span>' +
+      occasionalBadgeHtml(stu) +
       (r.need ? '<span class="badge b-warn" title="' + escapeHtml((r.reasons || []).join(' · ')) + '">심방 필요</span>' : '') +
       (r.prayerNeed ? '<span class="badge b-prayer" title="교사가 🙏 기도 필요로 표시한 학생">🙏 기도 필요</span>' : '') +
     '</div>' +
@@ -27282,7 +27375,7 @@ function reportStatusCounts(list, day) {
 
 function weeklyReportData() {
   const date = reportWeekSunday();
-  const students = normalStudents();   /* 🏜️ 광야 학생은 주간 보고에서 제외 */
+  const students = statsStudents();   /* 🏜️ 광야·🏡 가끔 출석 학생은 주간 보고에서 제외 */
   const day = (appState.attendance || {})[date] || {};
   const all = reportStatusCounts(students, day);
   const rate = all.enrolled ? Math.round((all.present / all.enrolled) * 1000) / 10 : 0;
@@ -27517,14 +27610,14 @@ function monthlyReportData() {
   const to = formatDateObj(new Date(Number(year), month, 0));
   const sundays = getSundaysInMonth(Number(year), month - 1);
   const att = appState.attendance || {};
-  /* 🏜️ 광야 학생은 월간·연간 통계·보고서에서 제외한다 */
-  const normalStu = normalStudents();
+  /* 🏜️ 광야·🏡 가끔 출석 학생은 월간·연간 통계·보고서에서 제외한다 */
+  const normalStu = statsStudents();
   const normalIds = {};
   normalStu.forEach(function (s) { normalIds[s.id] = true; });
   const recorded = sundays.filter(function (d) {
     const day = att[d] || {};
     return Object.keys(day).some(function (id) {
-      if (!normalIds[id] && (appState.students || []).some(function (x) { return x.id === id && isCanaanStudent(x); })) return false;
+      if (!normalIds[id] && (appState.students || []).some(function (x) { return x.id === id && isStatsExcludedStudent(x); })) return false;
       const st = String((day[id] || {}).status || '');
       return st !== '';
     });
@@ -28253,6 +28346,10 @@ function qpRelationOf(stu) {
 function qpValueOf(stu, field) {
   const draft = qpDraft[stu.id];
   if (field === 'parentRelation') return qpRelationOf(stu);
+  if (field === 'occasional') {
+    if (draft && draft.occasional !== undefined) return !!draft.occasional;
+    return isOccasionalStudent(stu);
+  }
   if (field === 'parentPhone') {
     if (draft && draft.parentPhone !== undefined) {
       const info = splitPhoneText(draft.parentPhone);
@@ -28306,6 +28403,23 @@ function qpRelationFieldHtml(stu) {
     '</select>' +
     '<input type="text" class="qp-rel-custom' + (isCustom ? '' : ' hidden') + '" data-qp-rel-custom="1" maxlength="16" placeholder="예: 할머니 · 이모" value="' + escapeHtml(isCustom ? rel : '') + '" oninput="qpRelationCustomInput(this)" aria-label="보호자 관계 직접 입력" />' +
   '</label>';
+}
+
+/* 🏡 가끔 출석 — 빠른 입력 줄의 체크 상자 */
+function qpOccasionalFieldHtml(stu) {
+  const on = qpValueOf(stu, 'occasional');
+  return '<label class="qp-occ">' +
+    '<input type="checkbox" class="check" data-qp-occasional="1"' + (on ? ' checked' : '') + ' onchange="qpOccasionalChanged(this)" />' +
+    '<span>🏡 가끔 출석 (지방 학교 등 · 주일 출석률 통계 제외)</span></label>';
+}
+function qpOccasionalChanged(el) {
+  if (!el) return;
+  const row = el.closest ? el.closest('.qp-row') : null;
+  if (!row) return;
+  const id = row.getAttribute('data-student-id');
+  if (!id) return;
+  if (!qpDraft[id]) qpDraft[id] = {};
+  qpDraft[id].occasional = !!el.checked;
 }
 
 /* 빠른 입력 칸에서 고른 보호자 관계를 초안에 기억한다 */
@@ -28386,14 +28500,17 @@ function renderQuickProfile() {
     return '<div class="qp-row' + (done ? ' filled' : '') + '" data-student-id="' + escapeHtml(s.id) + '">' +
       '<div class="qp-who"><b>' + escapeHtml(s.name) + '</b>' +
         '<span class="badge ' + gradeBadge(s.grade) + '">' + escapeHtml(classDisplayLabel(s.grade, classShortLabel(cls))) + '</span>' +
+        (qpValueOf(s, 'occasional') ? '<span class="badge b-occasional">🏡 가끔 출석</span>' : '') +
         (done ? '<span class="badge b-count">다 채움</span>' : '<span class="badge b-warn">채울 칸 있음</span>') +
       '</div>' +
       '<div class="qp-grid">' +
         qpInputHtml(s, 'birth', '생일', '080512', 'numeric') +
         qpInputHtml(s, 'phone', '학생 연락처', '010-1234-5678', 'tel') +
+        qpInputHtml(s, 'parentName', '보호자 성함', '예: 이영은 / 김철수 집사', 'text') +
         qpInputHtml(s, 'parentPhone', '보호자 연락처', '010-1234-5678', 'tel') +
         qpInputHtml(s, 'school', '학교', 'OO고 3학년 2반', 'text') +
         qpRelationFieldHtml(s) +
+        qpOccasionalFieldHtml(s) +
       '</div>' +
     '</div>';
   }).join('');
@@ -28444,6 +28561,8 @@ function saveQuickProfile() {
         sets[f] = el.value;
       }
     });
+    const occEl = row.querySelector('input[data-qp-occasional="1"]');
+    if (occEl) sets.occasional = occEl.checked === true;
     qpDraft[id] = sets;
   });
   let changedStudents = 0, changedFields = 0;
@@ -28455,13 +28574,18 @@ function saveQuickProfile() {
     const apply = function (f, v) {
       if (String(stu[f] == null ? '' : stu[f]) !== v) { stu[f] = v; touched = true; changedFields += 1; }
     };
-    ['birth', 'phone', 'school'].forEach(function (f) {
+    ['birth', 'phone', 'school', 'parentName'].forEach(function (f) {
       if (sets[f] === undefined) return;
       let v = String(sets[f] == null ? '' : sets[f]).trim();
       if (f === 'birth') v = formatBirthInput(v);
       if (f === 'phone') v = formatPhoneInput(v);
+      if (f === 'parentName') v = normalizeParentName(v);
       apply(f, v);
     });
+    if (sets.occasional !== undefined) {
+      const want = sets.occasional === true;
+      if ((stu.occasional === true) !== want) { stu.occasional = want; touched = true; changedFields += 1; }
+    }
     if (sets.parentPhone !== undefined) {
       /* 보호자 연락처는 번호만 저장하고, 번호 칸에 붙어 온 관계 문구는 관계 칸에 담는다 */
       const parsed = splitParentPhone(sets.parentPhone);
@@ -28852,7 +28976,8 @@ function renderQuickVisContact(stu) {
   const digits = visPhoneDigits(stu);
   const parentOnly = !String(stu.phone || '').replace(/[^0-9]/g, '') && !!studentParentPhone(stu);
   const relLabel = studentParentLabel(stu);
-  const who = stu.name + (parentOnly ? ' · ' + relLabel : '');
+  const hasParentInfo = !!(studentParentRelation(stu) || studentParentName(stu));
+  const who = stu.name + ((parentOnly || hasParentInfo) ? ' · ' + relLabel : '');
   const body = visStudentSmsBody(stu, '안부');
   box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(who) + '</b>' +
     (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
@@ -29195,7 +29320,7 @@ function pastorStudentRows() {
     if (weeks >= ABSENCE_ALERT_WEEKS) reasons.push(weeks + '주 연속 결석');
     if (followup) reasons.push('후속 연락');
     return {
-      student: stu, canaan: canaan, count: recs.length, last: last, days: days,
+      student: stu, canaan: canaan, occasional: isOccasionalStudent(stu), count: recs.length, last: last, days: days,
       weeks: weeks, followup: followup, reasons: reasons,
       prayer: prayer, prayerNeed: prayerNeed, need: reasons.length > 0,
       weekCount: weekCount, weekDone: weekCount > 0
@@ -29294,11 +29419,14 @@ function pastorOverviewData() {
   const students = Array.isArray(appState.students) ? appState.students : [];
   const normal = students.filter(function (s) { return !isCanaanStudent(s); });
   const canaan = students.filter(isCanaanStudent);
-  const newFamily = normal.filter(isNewFamilyStudent);
+  const occasional = students.filter(isOccasionalStudent);
+  /* 🏡 가끔 출석 학생은 재적·주일 출석률 통계에서 뺀다(반 목록·출석 체크는 그대로) */
+  const statsPool = normal.filter(function (s) { return !isOccasionalStudent(s); });
+  const newFamily = statsPool.filter(isNewFamilyStudent);
 
   const day = (appState.attendance || {})[sunday] || {};
   let present = 0, worship = 0, absent = 0, unchecked = 0;
-  normal.forEach(function (s) {
+  statsPool.forEach(function (s) {
     const st = normStatus(day[s.id] && day[s.id].status);
     if (st === '출석') present += 1;
     else if (st === '본당예배') worship += 1;
@@ -29354,10 +29482,10 @@ function pastorOverviewData() {
 
   return {
     sunday: sunday, wk: wk,
-    total: students.length, normalCount: normal.length, canaanCount: canaan.length,
-    newFamilyCount: newFamily.length, regularCount: normal.length - newFamily.length,
+    total: students.length - occasional.length, normalCount: statsPool.length, canaanCount: canaan.length,
+    occasionalCount: occasional.length, newFamilyCount: newFamily.length, regularCount: statsPool.length - newFamily.length,
     present: present, worship: worship, absent: absent, unchecked: unchecked,
-    recorded: recorded, attended: attended, rateText: attendanceRateText(attended, normal.length),
+    recorded: recorded, attended: attended, rateText: attendanceRateText(attended, statsPool.length),
     offers: offers, offerPeople: offerPeople, offerAmount: offerAmount, offerTypeLine: offerTypeLine,
     year: year, bud: bud,
     notice: notice, noticeLines: noticeLines, noticeCount: noticeCount, annCount: anns.length,
@@ -29383,7 +29511,7 @@ function renderPastorOverview() {
   html += '<button type="button" class="pastor-card info" id="psn-card-roll" onclick="switchTab(\'students\')" title="개인신상 탭 열기">' +
     '<span class="pc-label">🏫 재적 현황</span>' +
     '<b class="pc-val" id="psn-val-total">' + d.total + '명</b>' +
-    '<span class="pc-sub" id="psn-val-roll-sub">일반 반 ' + d.regularCount + ' · 광야 ' + d.canaanCount + ' · 새가족반 ' + d.newFamilyCount + '</span>' +
+    '<span class="pc-sub" id="psn-val-roll-sub">일반 반 ' + d.regularCount + ' · 광야 ' + d.canaanCount + ' · 새가족반 ' + d.newFamilyCount + (d.occasionalCount ? ' · 🏡 가끔 출석 ' + d.occasionalCount + '(통계 제외)' : '') + '</span>' +
     '<span class="pc-go">개인신상 탭 →</span></button>';
 
   /* 이번 주일 출석 */
@@ -29488,6 +29616,7 @@ function pastorStudentRowHtml(r) {
 
   let badges = '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(classLabel) + '</span>';
   if (r.canaan) badges += '<span class="badge b-canaan">🏜️ 광야 방</span>';
+  if (r.occasional) badges += '<span class="badge b-occasional">🏡 가끔 출석</span>';
   if (r.weeks >= ABSENCE_ALERT_WEEKS) badges += '<span class="badge b-warn">⚠️ ' + r.weeks + '주 연속 결석</span>';
   if (r.followup) badges += '<span class="badge b-warn">후속 연락</span>';
   if (r.prayerNeed) badges += '<span class="badge b-prayer">🙏 기도 필요</span>';
@@ -30273,7 +30402,7 @@ function bulkSmsPool() {
         key: 'p:' + stId,
         name: stName ? stName + ' 학부모' : '학부모',
         phone: String(s.parentPhone || ''),
-        sub: [cls, rel].filter(Boolean).join(' · '),
+        sub: [cls, rel, studentParentName(s)].filter(Boolean).join(' · '),
         kind: 'parent'
       });
     }

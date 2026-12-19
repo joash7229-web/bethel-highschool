@@ -323,6 +323,9 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         <label class="fld" for="s-phone">학생 전화번호 <span class="opt">(선택)</span></label>
         <input type="tel" id="s-phone" inputmode="numeric" maxlength="13" placeholder="010-1234-5678" aria-label="학생 전화번호" />
 
+        <label class="fld" for="s-parent-name">보호자 성함 <span class="opt">(선택)</span></label>
+        <input type="text" id="s-parent-name" maxlength="24" placeholder="예: 이영은 / 김철수 집사" aria-label="보호자 성함" />
+
         <label class="fld" for="s-parent">보호자 연락처 <span class="opt">(선택)</span></label>
         <input type="tel" id="s-parent" inputmode="numeric" maxlength="13" placeholder="010-1234-5678" aria-label="보호자 연락처" />
 
@@ -583,6 +586,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         phone: formatPhone($('s-phone').value),
         parentPhone: formatPhone($('s-parent').value),
         parentRelation: sParentRel,
+        parentName: text($('s-parent-name').value).slice(0, 24),
         school: text($('s-school').value),
         address: text($('s-address').value),
         memo: text($('s-memo').value),
@@ -601,6 +605,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (rec.phone) summary.push(['학생 전화번호', rec.phone]);
       if (rec.parentPhone) summary.push(['보호자 연락처', rec.parentPhone]);
       if (rec.parentRelation) summary.push(['보호자 관계', rec.parentRelation]);
+      if (rec.parentName) summary.push(['보호자 성함', rec.parentName]);
       if (rec.school) summary.push(['학교', rec.school]);
       if (rec.address) summary.push(['주소', rec.address]);
       if (rec.memo) summary.push(['비고·기도제목', rec.memo]);
