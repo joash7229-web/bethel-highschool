@@ -4735,7 +4735,7 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
       <div class="lb-legend" aria-hidden="true">
         <span>날짜</span><span>내용(적요)</span><span>수입</span><span>지출</span><span>잔액</span>
       </div>
-      <form id="ledger-form" class="lb-entry" onsubmit="saveLedgerForm(event)">
+      <form id="ledger-form" class="lb-entry" onsubmit="saveLedgerForm(event)" novalidate autocomplete="off">
         <input type="hidden" id="edit-ledger-id" />
         <div class="ledger-bigkinds" id="ledger-bigkinds" role="group" aria-label="구분 (지출·예산청구·기타 수입)">
           <button type="button" class="lbk lbk-out" id="ledger-big-out" data-kind="지출" onclick="pickLedgerKind('지출')" title="지출 — 돈 썼어요">💸 지출</button>
@@ -4751,17 +4751,17 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         <div class="lb-entry-row lb-row1">
           <label class="lb-cell lb-c-desc" for="ledger-title">
             <span class="lb-mlabel">내용(적요) <span class="req">*</span></span>
-            <input type="text" id="ledger-title" class="input lb-input-title" required placeholder="예: 성탄절 간식 구매" oninput="syncLedgerTitleChips()" />
+            <input type="text" id="ledger-title" class="input lb-input-title" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 성탄절 간식 구매" oninput="syncLedgerTitleChips()" />
           </label>
           <label class="lb-cell lb-c-date" for="ledger-date">
             <span class="lb-mlabel">날짜</span>
-            <input type="date" id="ledger-date" class="input lb-input-date" required />
+            <input type="date" id="ledger-date" class="input lb-input-date" required autocomplete="off" />
           </label>
         </div>
         <div class="lb-entry-row lb-row2">
           <label class="lb-cell lb-c-amount" for="ledger-amount">
             <span class="lb-mlabel">금액(원) <span class="req">*</span></span>
-            <input type="number" id="ledger-amount" class="input lb-input-amount" min="0" step="1" inputmode="numeric" placeholder="예: 25000" />
+            <input type="number" id="ledger-amount" class="input lb-input-amount" min="0" step="1" inputmode="numeric" autocomplete="off" placeholder="예: 25000" />
           </label>
           <button type="button" class="btn btn-outline hidden lb-cancel-edit" id="ledger-cancel-edit" onclick="cancelLedgerEdit()">수정 취소</button>
           <button type="submit" class="btn btn-primary lb-submit" id="ledger-submit-btn">💾 저장</button>
@@ -4811,11 +4811,11 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
           <div class="form-grid g2">
             <div class="field">
               <label class="label" for="ledger-owner">담당자</label>
-              <input type="text" id="ledger-owner" class="input" placeholder="예: 총무 김흥국" />
+              <input type="text" id="ledger-owner" class="input" autocomplete="off" placeholder="예: 총무 김흥국" />
             </div>
             <div class="field">
               <label class="label" for="ledger-memo">메모</label>
-              <input type="text" id="ledger-memo" class="input" placeholder="예: 12/25 성탄절" />
+              <input type="text" id="ledger-memo" class="input" autocomplete="off" placeholder="예: 12/25 성탄절" />
             </div>
           </div>
         </details>
@@ -19829,7 +19829,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 09:20';
+const APP_BUILD = '2026-12-19 09:36';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
