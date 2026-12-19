@@ -23,7 +23,7 @@ STATE_KEY = "attendance_pastoral_app_v5_sunday"
 FIELDS = ["deptName", "hiddenTabs", "classes", "students", "attendance", "visitations", "teacherVisitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
           "bulletins", "ledger", "duty", "budgets", "budgetPlans", "carryovers", "reportNotes",
-          "polls", "tabOrder", "lastTeacherName", "security"]
+          "polls", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "lastTeacherName", "security"]
 
 
 def refresh_from_mini_app():

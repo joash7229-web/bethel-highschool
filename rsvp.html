@@ -315,6 +315,13 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   letter-spacing:.04em;
 }
 .loading{padding:22px 18px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+/* ---------- 행사 포스터 이미지 (선생님이 행사에 붙인 사진) ---------- */
+.poster{margin:12px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b1020;box-shadow:0 10px 24px -18px rgba(27,39,66,.8)}
+.poster img{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;background:#0b1020;cursor:zoom-in}
+.poster.hide{display:none}
+.poster-zoom{position:fixed;inset:0;z-index:60;background:rgba(9,12,20,.93);display:flex;align-items:center;justify-content:center;padding:12px}
+.poster-zoom.hide{display:none}
+.poster-zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#fff}
 @media (max-width:340px){
   .pick{min-height:80px;font-size:14px}
   .head h1{font-size:21px}
@@ -332,6 +339,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       <p class="where" id="ev-target"></p>
       <p class="notice" id="ev-notice"></p>
     </div>
+    <div id="ev-poster" class="poster hide"><img id="ev-poster-img" alt="행사 포스터" /></div>
     <div class="perf" aria-hidden="true"></div>
 
     <form id="rsvp-form" novalidate autocomplete="off">
@@ -389,6 +397,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   </div>
   <p class="foot">벧엘교회 고등부 · 참석 확인 전용 화면</p>
 </div>
+<div id="poster-zoom" class="poster-zoom hide" aria-label="행사 포스터 크게 보기"><img id="poster-zoom-img" alt="행사 포스터 크게 보기" /></div>
 
 <script>
 (function () {
@@ -417,6 +426,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     time: String(q.tm || '').trim(),
     place: String(q.p || '').trim(),
     note: '',
+    image: '',
     target: String(q.rt || '').trim()
   };
   /* 링크에 담긴 값이 이상하면 ?t= 에 담긴 값이 교사만/학생만일 때만 대상으로 읽는다 */
@@ -506,6 +516,11 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     $('ev-when').textContent = when;
     $('ev-where').textContent = meta.place ? '📍 ' + meta.place : '';
     $('ev-notice').textContent = meta.note || '';
+    var poster = $('ev-poster'), pimg = $('ev-poster-img');
+    if (poster && pimg) {
+      if (meta.image) { pimg.src = meta.image; poster.classList.remove('hide'); }
+      else { pimg.removeAttribute('src'); poster.classList.add('hide'); }
+    }
     $('done-event').textContent = title;
   }
 
@@ -559,6 +574,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (text(m.time)) meta.time = text(m.time);
       if (text(m.place)) meta.place = text(m.place);
       if (text(m.note)) meta.note = text(m.note);
+      /* 🖼️ 선생님이 행사에 붙인 이미지 — 주소가 아니라 사진 글자(data:image)일 때만 보여 준다 */
+      if (typeof m.image === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(m.image)) meta.image = m.image;
       if (text(m.target)) applyTarget(text(m.target));
       paint();
     }, function () { /* 서버에 닿지 않으면 링크에 담긴 안내만 보여 준다 */ });
@@ -709,6 +726,14 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       warn('');
     });
     $('rsvp-form').addEventListener('submit', submit);
+    var posterEl = $('ev-poster');
+    if (posterEl) posterEl.addEventListener('click', function () {
+      if (!meta.image) return;
+      var z = $('poster-zoom'), zi = $('poster-zoom-img');
+      if (!z || !zi) return;
+      zi.src = meta.image;
+      z.classList.remove('hide');
+    });
     $('btn-again').addEventListener('click', function () {
       showForm();
       setStatus(state.status);

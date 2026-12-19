@@ -52,6 +52,10 @@ function buildSeedState(deletedEvents) {
     polls: normalizePolls(src.polls),
     pastorComments: normalizePastorComments(src.pastorComments),
     tabOrder: normalizeTabOrder(src.tabOrder),
+    mediaGallery: normalizeMediaGallery(src.mediaGallery),
+    instaProfile: normalizeInstaProfile(src.instaProfile),
+    cafeUrl: normalizeCafeUrl(src.cafeUrl),
+    prayerRequests: normalizePrayerRequests(src.prayerRequests),
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
     security: normalizeSecurity(src.security)
@@ -86,6 +90,10 @@ function buildFactoryState(deletedEvents) {
     polls: [],
     pastorComments: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
+    mediaGallery: [],
+    instaProfile: '',
+    cafeUrl: '',
+    prayerRequests: [],
     deletedEvents: deletedEvents,
     lastTeacherName: '',
     security: normalizeSecurity(null)
@@ -131,6 +139,10 @@ function mergeSeedInto(state, seed) {
   if (seed.teacherAttendance && !has(Object.keys(state.teacherAttendance || {}))) {
     state.teacherAttendance = normalizeTeacherAttendance(cloneJson(seed.teacherAttendance));
   }
+  if (has(seed.mediaGallery) && !has(state.mediaGallery)) state.mediaGallery = normalizeMediaGallery(cloneJson(seed.mediaGallery));
+  if (!String(state.instaProfile || '').trim() && String(seed.instaProfile || '').trim()) state.instaProfile = normalizeInstaProfile(seed.instaProfile);
+  if (!String(state.cafeUrl || '').trim() && String(seed.cafeUrl || '').trim()) state.cafeUrl = normalizeCafeUrl(seed.cafeUrl);
+  if (has(seed.prayerRequests) && !has(state.prayerRequests)) state.prayerRequests = normalizePrayerRequests(cloneJson(seed.prayerRequests));
   /* 주일 출결 : 비어 있는 칸만 채운다( 누군가 체크한 것은 그대로 ) */
   Object.keys(seed.attendance || {}).forEach(function (date) {
     const day = seed.attendance[date] || {};

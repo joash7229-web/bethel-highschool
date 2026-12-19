@@ -43,7 +43,7 @@ STATE_KEY = "attendance_pastoral_app_v5_sunday"
 FIELDS = ["deptName", "hiddenTabs", "classes", "students", "attendance", "visitations", "teacherVisitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
           "bulletins", "ledger", "duty", "budgets", "budgetPlans", "carryovers", "reportNotes",
-          "polls", "tabOrder", "lastTeacherName", "security"]
+          "polls", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "lastTeacherName", "security"]
 
 NOINDEX = ('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />\n'
            '<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />\n')
@@ -57,7 +57,14 @@ MARK_CONST_ADD = ("\n/* 웹 주소판 : 이 폰에서 흥국 님 저장값을 �
                   "const SEED_MARK_KEY = 'bethel_web_seed_applied_v2';\n"
                   "/* v2 : 학생 임원 5명(회장·부회장·총무·서기·부장)을 이미 쓰던 폰에도 한 번 채우려고 표식을 올렸다 */")
 
-LOAD_SAVED_OLD = """          deletedEvents: deletedEvents,
+LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
+          pastorComments: normalizePastorComments(parsed.pastorComments),
+          tabOrder: normalizeTabOrder(parsed.tabOrder),
+          mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
+          instaProfile: normalizeInstaProfile(parsed.instaProfile),
+          cafeUrl: normalizeCafeUrl(parsed.cafeUrl),
+          prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
+          deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
           security: normalizeSecurity(parsed.security)
         };
@@ -65,7 +72,14 @@ LOAD_SAVED_OLD = """          deletedEvents: deletedEvents,
         return;
       }
     TenPlaceholder"""
-LOAD_SAVED_NEW = """          deletedEvents: deletedEvents,
+LOAD_SAVED_NEW = """          polls: normalizePolls(parsed.polls),
+          pastorComments: normalizePastorComments(parsed.pastorComments),
+          tabOrder: normalizeTabOrder(parsed.tabOrder),
+          mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
+          instaProfile: normalizeInstaProfile(parsed.instaProfile),
+          cafeUrl: normalizeCafeUrl(parsed.cafeUrl),
+          prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
+          deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
           security: normalizeSecurity(parsed.security)
         };
@@ -102,6 +116,10 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     polls: [],
     pastorComments: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
+    mediaGallery: [],
+    instaProfile: '',
+    cafeUrl: '',
+    prayerRequests: [],
     deletedEvents: freshDeleted,
     lastTeacherName: '',
     security: normalizeSecurity(null)
