@@ -17,6 +17,9 @@
   5) 저장값 읽기(loadState)에서 기본값을 쓰고, 비어 있던 폰에만 한 번 합치기 + 전체 초기화는 빈 상태로
   6) Firebase 실시간 공유 코드(tools/firebase-sync.js) — 링크로 들어온 모든 사람이 같은 자료를 함께 쓴다
   7) 새 판 자동 반영 코드(tools/auto-refresh.js) + 같은 판 표시 version.json — 새로고침 없이 새 판을 불러온다
+  8) 홈 화면 아이콘 : 미니앱 원본의 data URI 아이콘 묶음을 같은 폴더의 아이콘 파일(icon-192.png ·
+     icon-512.png · apple-touch-icon.png · favicon-32.png · manifest.json)을 가리키는 링크로 바꾼다
+     (아이폰 사파리·안드로이드 크롬은 data URI 아이콘보다 파일 주소를 더 확실하게 알아본다)
 """
 import json
 import os
@@ -210,6 +213,40 @@ def apply_auto_refresh(html):
     return html
 
 
+ICONS_START = "<!-- ICONS:BEGIN -->"
+ICONS_END = "<!-- ICONS:END -->"
+SITE_ICON_FILES = ["favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "manifest.json"]
+
+
+def apply_site_icons(html):
+    """미니앱 원본의 아이콘 묶음(data URI)을 웹 주소판에서는 같은 폴더의 아이콘 파일 링크로 바꾼다."""
+    i = html.find(ICONS_START)
+    j = html.find(ICONS_END)
+    if i < 0 or j < 0 or j < i:
+        raise SystemExit("웹 주소판 만들기 실패 — 아이콘 묶음(ICONS:BEGIN/END) 자리를 찾지 못했습니다.")
+    j += len(ICONS_END)
+    block = html[i:j]
+    svg_line = ""
+    for line in block.split("\n"):
+        if 'rel="icon" type="image/svg+xml"' in line:
+            svg_line = line
+            break
+    missing = [f for f in SITE_ICON_FILES if not os.path.exists(os.path.join(SITE, f))]
+    if missing:
+        raise SystemExit("웹 주소판 만들기 실패 — work/bethel-site 에 아이콘 파일이 없습니다: " + ", ".join(missing))
+    new_block = "\n".join([
+        '<!-- ICONS:BEGIN (웹 주소판 : 홈 화면 아이콘은 같은 폴더의 아이콘 파일을 가리킨다) -->',
+        svg_line,
+        '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />',
+        '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />',
+        '<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />',
+        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />',
+        '<link rel="manifest" href="manifest.json" />',
+        ICONS_END,
+    ])
+    return html[:i] + new_block + html[j:]
+
+
 def main():
     if "--from-state" in sys.argv:
         refresh_from_mini_app()
@@ -254,6 +291,9 @@ def main():
 
     # 7) 새 판 자동 반영 + version.json
     html = apply_auto_refresh(html)
+
+    # 8) 홈 화면 아이콘 — 웹 주소판은 같은 폴더의 아이콘 파일을 가리킨다
+    html = apply_site_icons(html)
 
     with open(HTML, "w", encoding="utf-8") as f:
         f.write(html)
