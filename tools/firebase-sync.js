@@ -195,6 +195,7 @@ var BethelSync = (function () {
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
+      else if (t === 'chat') { if (typeof renderChatTab === 'function') renderChatTab(); }
       else if (t === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
       else if (t === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
       else if (t === 'bulletins') renderBulletinsView();

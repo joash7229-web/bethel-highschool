@@ -3016,13 +3016,14 @@ body.simple-mode .att-memo{display:none}
 .pcom-target{position:relative}
 .pcom-new-badge{display:inline-block;margin-left:4px;min-width:15px;padding:0 4px;border-radius:999px;background:#c0392b;color:#fff;font-size:9.5px;font-weight:900;line-height:15px;text-align:center;vertical-align:middle}
 .pcom-target.on .pcom-new-badge{background:#fff;color:#c0392b}
-.pcom-inputrow{display:flex;gap:6px;align-items:flex-end;min-width:0}
-/* 노트 칸 — 여러 줄 textarea, 크림색 종이에 옅은 줄선 */
-.pcom-input{flex:1 1 auto;min-width:0;min-height:68px;font-size:14px;line-height:1.7;padding:6px 9px;border-radius:9px;border:1px solid #dccdaa;color:#3d3222;font-family:inherit;resize:vertical;white-space:pre-wrap;box-sizing:border-box;
+.pcom-inputrow{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0}
+/* 노트 칸 — 여러 줄 textarea, 가로 100% · 크림색 종이에 옅은 줄선 */
+.pcom-input{display:block;width:100%;flex:0 0 auto;min-width:0;min-height:76px;font-size:15px;line-height:1.7;padding:8px 11px;border-radius:10px;border:1.5px solid #b89a55;color:#33291a;font-family:inherit;resize:vertical;white-space:pre-wrap;box-sizing:border-box;
   background-color:#fffdf6;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), #efe3c6 calc(1.7em - 1px), #efe3c6 1.7em)}
+.pcom-input:focus{outline:none;border-color:#7a5a19;background:#fff;box-shadow:0 0 0 3px rgba(122,90,25,.16)}
 .pcom-input::placeholder{color:#a3946f}
-.pcom-tip{margin:0 2px;font-size:10.5px;font-weight:700;color:#8a7850;line-height:1.4}
-.pcom-send{flex:0 0 auto;min-height:42px;padding:0 14px;font-weight:900;font-size:13.5px}
+.pcom-tip{margin:0 2px;font-size:11.5px;font-weight:700;color:#7a6640;line-height:1.4}
+.pcom-send{align-self:flex-end;min-width:130px;min-height:46px;padding:0 18px;font-weight:900;font-size:15px;border-radius:10px}
 .pcom-list{display:flex;flex-direction:column;gap:7px;min-width:0}
 .pcom-item{background:#fffcf3;border:1px solid #e8dcc0;border-left:4px solid var(--brass-2);border-radius:12px;padding:9px 11px 8px;display:flex;flex-direction:column;gap:5px;min-width:0;box-shadow:0 1px 0 rgba(160,130,70,.12)}
 .pcom-item.mine{border-left-color:var(--green)}
@@ -3034,7 +3035,9 @@ body.simple-mode .att-memo{display:none}
   background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.85em - 1px), rgba(190,160,100,.30) calc(1.85em - 1px), rgba(190,160,100,.30) 1.85em)}
 .pcom-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0}
 .pcom-check{font-size:11.5px;font-weight:800;color:var(--brass);white-space:nowrap}
-.pcom-foot .btn{min-height:34px;font-size:11.5px;padding:0 10px;border-radius:8px}
+.pcom-foot .btn{min-height:34px;font-size:12.5px;font-weight:900;padding:0 10px;border-radius:8px}
+.pcom-foot .chat-edit-btn{background:#fffdf4;border:1.5px solid #b89a55;color:#5a4213}
+.pcom-foot .chat-del-btn{background:#fdeeea;border:1.5px solid #e0a79a;color:#a6301c}
 .pcom-confirm-btn.on{background:var(--green);border-color:var(--green);color:#fff}
 .pcom-replies{display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:5px;min-width:0}
 .pcom-reply{background:#faf3e1;border:1px solid #ecdfc2;border-radius:9px;padding:5px 8px;font-size:12.5px;color:#3d3222;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -3324,30 +3327,42 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
   .lb-rows .ledger-row .lr-num{font-size:13.5px}
 }
 /* ===== 💬 카톡 스타일 말풍선 채팅방 (목사님 ↔ 반별 교사) — 2026-12-19 흥국 님 "카톡 스타일" ===== */
-.chat-msgs{display:flex;flex-direction:column;gap:6px;padding:8px 7px;max-height:340px;overflow-y:auto;background:#f6efdc;border:1px solid #e2d3ab;border-radius:10px;min-width:0;-webkit-overflow-scrolling:touch}
-.chat-msgs.chat-teacher{max-height:230px}
-.chat-msg{display:flex;flex-direction:column;max-width:92%;min-width:0}
+.chat-msgs{display:flex;flex-direction:column;gap:8px;padding:10px 8px;max-height:380px;overflow-y:auto;background:#f6efdc;border:1px solid #e2d3ab;border-radius:10px;min-width:0;-webkit-overflow-scrolling:touch}
+.chat-msgs.chat-teacher{max-height:320px}
+.chat-msg{display:flex;flex-direction:column;max-width:96%;min-width:0}
 .chat-msg.you{align-self:flex-start;align-items:flex-start}
 .chat-msg.me{align-self:flex-end;align-items:flex-end}
-.chat-who{font-size:10.5px;font-weight:800;color:#7a6640;margin:0 3px 2px;display:flex;flex-wrap:wrap;gap:3px;align-items:baseline;line-height:1.3}
+.chat-who{font-size:12px;font-weight:800;color:#7a6640;margin:0 3px 3px;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;line-height:1.3}
 .chat-who b{font-weight:900;color:#5a4620}
-.chat-who span{font-weight:700;color:#8a7850;background:#efe3c4;border-radius:5px;padding:0 4px}
-.chat-who em{font-style:normal;font-weight:700;color:#a08f66}
-.chat-bubble{display:inline-block;max-width:100%;background:#fffdf6;border:1.5px solid #dfd0a8;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:13px;font-weight:700;color:#3d3222;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(160,130,70,.14);text-align:left}
+.chat-who span{font-weight:800;color:#6f5c30;background:#efe3c4;border-radius:5px;padding:1px 5px}
+.chat-who em{font-style:normal;font-weight:700;color:#8a7850}
+.chat-bubble{display:inline-block;max-width:100%;background:#fffdf6;border:1.5px solid #dfd0a8;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:15px;font-weight:700;color:#33291a;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(160,130,70,.14);text-align:left}
 .chat-msg.me .chat-bubble{background:#ffe25c;border-color:#e2b93b;border-radius:14px 14px 4px 14px;font-weight:800;box-shadow:0 1px 0 rgba(150,110,20,.22)}
-.chat-msg-foot{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 2px 0;font-size:10.5px;font-weight:800;color:#6b5a36}
-.chat-msg-foot .btn{min-height:28px;font-size:10.5px;padding:0 7px;border-radius:7px}
-.chat-empty{margin:0;padding:14px 8px;text-align:center;font-size:12px;font-weight:700;color:#8a7850}
-.att-chat-rooms{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
-.att-chat-room{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:32px;padding:3px 10px;border-radius:99px;border:1.5px solid #d3bd8c;background:#fffdf4;color:#5a4a2a;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.chat-msg-foot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 2px 0;font-size:12px;font-weight:800;color:#6b5a36}
+.chat-msg-foot .btn{min-height:34px;font-size:12.5px;font-weight:900;padding:0 10px;border-radius:8px}
+.chat-msg-foot .chat-edit-btn{background:#fffdf4;border:1.5px solid #b89a55;color:#5a4213}
+.chat-msg-foot .chat-edit-btn:active{background:#f3e3ba}
+.chat-msg-foot .chat-del-btn{background:#fdeeea;border:1.5px solid #e0a79a;color:#a6301c}
+.chat-edit-box{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;background:#fff8e1;border:1.5px solid #b89a55;border-radius:12px;padding:7px}
+.chat-edit-area{width:100%;min-height:72px;max-height:200px;font-size:15px;line-height:1.55;padding:8px 10px;border-radius:9px;border:1.5px solid #7a5a19;background:#fff;color:#33291a;font-family:inherit;box-sizing:border-box;resize:vertical;white-space:pre-wrap}
+.chat-edit-area:focus{outline:none;box-shadow:0 0 0 3px rgba(122,90,25,.16)}
+.chat-edit-btns{display:flex;gap:6px;min-width:0}
+.chat-edit-btns .btn{flex:1 1 0;min-height:40px;font-size:13.5px;font-weight:900;border-radius:9px}
+.chat-empty{margin:0;padding:14px 8px;text-align:center;font-size:13px;font-weight:700;color:#8a7850}
+.att-chat-rooms{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
+.att-chat-room{font-family:inherit;appearance:none;-webkit-appearance:none;min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid #c9ae77;background:#fffdf4;color:#5a4a2a;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
 .att-chat-room.on{background:#7a5a19;border-color:#7a5a19;color:#fff8e4}
-.att-chat-room .n{display:inline-block;margin-left:3px;min-width:14px;padding:0 4px;border-radius:99px;background:#c0392b;color:#fff;font-size:9.5px;font-weight:900;line-height:14px;text-align:center}
-.att-chat-foot{display:flex;align-items:flex-end;gap:4px;margin-top:6px;min-width:0}
-.att-chat-input{flex:1 1 auto;min-width:0;min-height:36px;max-height:88px;font-size:13px;line-height:1.45;padding:6px 8px;border-radius:10px;border:1.5px solid #c9b17a;background:#fffdf6;color:#3d3222;resize:vertical;font-family:inherit;box-sizing:border-box}
-.att-chat-send{flex:0 0 auto;min-height:36px;padding:0 11px;font-size:12.5px;font-weight:900;border-radius:9px}
-.att-chat-confirm{flex:0 0 auto;min-height:36px;padding:0 9px;font-size:11.5px;font-weight:900;border-radius:9px}
+.att-chat-room .n{display:inline-block;margin-left:3px;min-width:15px;padding:0 4px;border-radius:99px;background:#c0392b;color:#fff;font-size:10px;font-weight:900;line-height:15px;text-align:center}
+/* 입력 칸은 위 줄에 가로 100%, [✓ 확인]·[전송]은 아래 줄에 여유 있게 — 2026-12-19 흥국 님 "잘 보이게끔" */
+.att-chat-foot{display:flex;flex-direction:column;gap:6px;margin-top:8px;min-width:0}
+.att-chat-input{display:block;width:100%;flex:0 0 auto;min-width:0;min-height:78px;max-height:200px;font-size:15px;line-height:1.55;padding:9px 11px;border-radius:11px;border:1.5px solid #b89a55;background:#fffdf6;color:#33291a;resize:vertical;font-family:inherit;box-sizing:border-box;white-space:pre-wrap}
+.att-chat-input::placeholder{color:#90805a}
+.att-chat-input:focus{outline:none;border-color:#7a5a19;background:#fff;box-shadow:0 0 0 3px rgba(122,90,25,.16)}
+.att-chat-btns{display:flex;gap:6px;align-items:stretch;min-width:0}
+.att-chat-send{flex:1 1 0;min-height:44px;padding:0 14px;font-size:15px;font-weight:900;border-radius:10px}
+.att-chat-confirm{flex:1 1 0;min-height:44px;padding:0 12px;font-size:14px;font-weight:900;border-radius:10px;background:#fff3c4;border:1.5px solid #d9a419;color:#6b4a00}
 .att-chat-confirm.on{background:#e7f1e2;border-color:#9fc48f;color:#256b45}
-.att-chat-toggle{min-height:28px;padding:0 8px;font-size:10.5px;font-weight:800;border-radius:7px;margin-left:auto}
+.att-chat-toggle{min-height:32px;padding:0 10px;font-size:12px;font-weight:800;border-radius:8px;margin-left:auto}
 /* ===== 📑 회계장부 시트 — 🏠 요약(홈) · 💛 수입내역 · 💸 지출내역 · 🧾 영수증 (2026-12-19 흥국 님 참고 사진) ===== */
 .lsheets{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0 2px}
 .lsheets::-webkit-scrollbar{display:none}
@@ -3407,6 +3422,27 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .lb-rcpt-none-row .a{font-size:11.5px;font-weight:800;color:#6b5a36;white-space:nowrap}
 .lb-rcpt-none-row .btn{flex:0 0 auto;min-height:32px;font-size:11px;padding:0 8px}
 .lb-rcpt-empty{margin:0;padding:12px 8px;text-align:center;font-size:12px;font-weight:700;color:#8a7850}
+/* ===== 💬 교사방 탭 (2026-12-19 흥국 님 "탭에 보이게" · 교사모드·관리자모드 모두) ===== */
+.chat-tab-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.chat-tab-head{display:flex;flex-direction:column;gap:3px;min-width:0}
+.chat-tab-title{margin:0;font-family:'Jua',sans-serif;font-size:20px;color:var(--strong);letter-spacing:-.01em}
+.chat-tab-sub{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5}
+.chat-tab-rooms{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.chat-msgs.chat-wide{max-height:min(58vh,520px);min-height:220px}
+.chat-tab-foot{margin-top:4px}
+.chat-tab-foot .att-chat-send{flex:1 1 0}
+/* 교사모드 7탭(출석·신상·단체문자·행사·주보·임원·교사방) — 360px에서도 가로 스크롤 없이 두 줄로 가지런히 */
+body.simple-mode .tabs{overflow-x:visible}
+body.simple-mode .mast-row{padding-top:5px;padding-bottom:5px}
+body.simple-mode .tabs-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 2px;min-width:0;padding:0 4px}
+body.simple-mode .tab{flex:none;flex-direction:row;gap:4px;min-width:0;justify-content:center;min-height:44px;padding:0 2px;font-size:13px;line-height:1.15;white-space:nowrap}
+@media (max-width:401px){body.simple-mode .tab{font-size:12.5px;padding:0 2px}}
+@media (min-width:721px){body.simple-mode .tabs-inner{grid-template-columns:repeat(7,minmax(0,1fr))}}
+/* 교사모드의 'textarea·btn 글씨 14px' 규칙보다 노트 칸·채팅 단추 글씨를 크고 또렷하게 유지 */
+body.simple-mode .att-chat-input,body.simple-mode .chat-edit-area,body.simple-mode .pcom-input{font-size:15px;line-height:1.55}
+body.simple-mode .att-chat-send{min-height:44px;font-size:15px;padding:0 14px}
+body.simple-mode .att-chat-confirm{min-height:44px;font-size:14px;padding:0 12px}
+body.simple-mode .chat-msg-foot .btn{min-height:34px;font-size:12.5px;padding:0 10px}
 </style>
 </head>
 <body>
@@ -3446,6 +3482,9 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
       </button>
       <button id="nav-tab-officers" data-simple="1" onclick="switchTab('officers')" class="tab tab-core"><span class="ic">👑</span> <span class="tab-lbl"><span class="tab-long">학생 </span>임원</span>
         <span id="badge-total-officers" class="tab-badge hidden">0</span>
+      </button>
+      <button id="nav-tab-chat" data-simple="1" onclick="switchTab('chat')" class="tab tab-core" title="💬 교사방 — 전체 교사 방·반별 방에서 나누는 대화"><span class="ic">💬</span> 교사방
+        <span id="badge-chat-unread" class="tab-badge hidden">0</span>
       </button>
       <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin"><span class="ic">🧑‍🏫</span> 교사 관리
         <span id="badge-total-teachers" class="tab-badge">0</span>
@@ -3770,6 +3809,17 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 
   </section>
 
+  <!-- ===== TAB : 💬 교사방 — 전체 교사 방·반별 방 (교사모드·관리자모드 모두 · 출석 화면 상단·한눈에 채팅과 같은 pastorComments) ===== -->
+  <section id="section-chat" class="tab-section hidden">
+    <div class="panel chat-tab-panel">
+      <div class="chat-tab-head">
+        <h2 class="chat-tab-title">💬 교사방</h2>
+        <p class="chat-tab-sub">전체 교사 방과 반별 방에서 선생님들과 나누는 대화입니다. 여러 줄 노트로 적고, 말풍선의 ✏️ 수정 · 🗑️ 삭제로 고치거나 지울 수 있어요.</p>
+      </div>
+      <div id="chat-tab-body"></div>
+    </div>
+  </section>
+
   <!-- ===== TAB : ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ===== -->
   <section id="section-pastor" class="tab-section hidden">
     <div class="panel pastor-hero">
@@ -3843,10 +3893,10 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
       <div class="pcom-compose">
         <div class="pcom-targets" id="pastor-comment-targets" role="group" aria-label="코멘트 받을 반 고르기"></div>
         <div class="pcom-inputrow">
-          <textarea id="pastor-comment-input" class="input pcom-input" rows="2" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="500" autocomplete="off" onkeydown="onPastorCommentKey(event)" aria-label="목사님 코멘트 노트 — 여러 줄로 적을 수 있습니다"></textarea>
+          <textarea id="pastor-comment-input" class="input pcom-input" rows="2" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="500" autocomplete="off" oninput="autoGrowChatField(this, 220)" onkeydown="onPastorCommentKey(event)" aria-label="목사님 코멘트 노트 — 여러 줄로 적을 수 있습니다"></textarea>
           <button type="button" class="btn btn-primary pcom-send" id="pastor-comment-send" onclick="sendPastorComment()">전송</button>
         </div>
-        <p class="pcom-tip">여러 줄로 적을 수 있어요 · 줄을 바꾸려면 Enter, 보내기는 Ctrl+Enter</p>
+        <p class="pcom-tip">여러 줄로 적을 수 있어요 · 줄을 바꾸려면 Enter, 보내기는 Ctrl+Enter (휴대폰은 [전송] 버튼)</p>
       </div>
       <div id="pastor-comment-list" class="pcom-list chat-msgs" aria-live="polite" aria-label="반별 선생님과의 대화"></div>
     </div>
@@ -7200,6 +7250,7 @@ const TAB_MENUS = [
   { id: 'bulletins', label: '주보', ic: '📰' },
   { id: 'teachers', label: '교사 관리', ic: '🧑‍🏫' },
   { id: 'officers', label: '학생 임원', ic: '👑' },
+  { id: 'chat', label: '교사방', ic: '💬' },
   { id: 'meetings', label: '교사회의록', ic: '📝' },
   { id: 'announcements', label: '부서 공지', ic: '📢' },
   { id: 'offerings', label: '헌금 관리', ic: '💰' },
@@ -7211,7 +7262,7 @@ const TAB_MENUS = [
 const TAB_MENU_IDS = TAB_MENUS.map(function (t) { return t.id; });
 /* 🎛️ 탭 순서 — 위 탭 줄에 놓이는 순서. 💬 단체문자(sms)는 화면을 바꾸지 않는 바로가기 탭이라
    TAB_MENUS 와 따로 두지만, 순서 목록에는 함께 넣어 👤 신상 바로 뒤에 놓는다(기본 순서). */
-const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sms', 'events', 'bulletins', 'officers',
+const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sms', 'events', 'bulletins', 'officers', 'chat',
   'teachers', 'meetings', 'announcements', 'offerings', 'ledger', 'duty', 'report', 'export'];
 
 /* ==========================================================================
@@ -7222,7 +7273,7 @@ const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sm
    · 기존 tabOrder 에 없던 [부서 공지]·[백업·엑셀]은 [📅 사역·설정] 묶음에 이어 둔다.
    ========================================================================== */
 const ADMIN_GROUPS = [
-  { id: 'overview', label: '한눈에', ic: '⛪', tabs: ['pastor'], acts: [] },
+  { id: 'overview', label: '한눈에', ic: '⛪', tabs: ['pastor', 'chat'], acts: [] },
   { id: 'attend', label: '출석·명단', ic: '📋', tabs: ['attendance', 'visitation', 'students', 'sms', 'officers'], acts: [] },
   { id: 'finance', label: '재정·보고', ic: '💛', tabs: ['offerings', 'ledger', 'report'],
     acts: [{ id: 'stats', label: '📊 출석 통계', onclick: 'openStatsModal()', title: '출석 통계 — 이번 달·최근 3개월·연간 출석률과 개근자' }] },
@@ -8758,6 +8809,21 @@ function updateGlobalBadges() {
     else nBadge.classList.add('hidden');
   }
 
+  /* 💬 교사방 탭 — 아직 확인하지 않은 새 메시지 건수 */
+  try {
+    const cBadge = document.getElementById('badge-chat-unread');
+    if (cBadge) {
+      let un = 0;
+      if (adminModeOn()) {
+        pastorCommentTargetList().forEach(function (r) { un += pastorChatUnseenCount(r.id); });
+      } else {
+        attChatRooms().forEach(function (r) { un += attChatUnreadCount(r.id); });
+      }
+      if (un > 0) { cBadge.textContent = un > 99 ? '99+' : String(un); cBadge.classList.remove('hidden'); }
+      else cBadge.classList.add('hidden');
+    }
+  } catch (e) { /* 무시 */ }
+
   /* 🔐 새 기기 승인 대기 알림 */
   try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
 }
@@ -8832,6 +8898,7 @@ function switchTab(tabName) {
   if (tabName === 'ledger') renderLedgerView();
   if (tabName === 'duty') renderDutyView();
   if (tabName === 'report') renderReportTab();
+  if (tabName === 'chat') renderChatTab();
   if (tabName === 'export') {
     const d = document.getElementById('attendance-date');
     const label = document.getElementById('export-date-label');
@@ -20967,7 +21034,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 19:30';
+const APP_BUILD = '2026-12-19 22:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -28771,7 +28838,7 @@ function applyQuickProfilePaste() {
    ========================================================================== */
 const ADMIN_MODE_KEY = 'bethel_admin_mode';      /* '1' = 관리모드 켜짐 */
 const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
-const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers'];
+const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat'];
 const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '👤 신상',
   events: '📅 행사', bulletins: '📰 주보' };
 const FULL_ONLY_TABS = ['pastor', 'visitation', 'teachers', 'meetings', 'announcements', 'offerings',
@@ -28834,6 +28901,7 @@ function applyAdminMode(on) {
     const grpNow = adminGroupOfTab(currentTab);
     if (grpNow) adminGroup = grpNow;
   }
+  try { if (currentTab === 'chat') renderChatTab(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncCanaanRoomForAdminMode(); } catch (e) { /* 무시 */ }
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
@@ -29951,6 +30019,9 @@ function renderPastorTeachers() {
    · 목사님(관리자모드 → ⛪ 한눈에 맨 아래)이 반을 골라 보낸다.
    · 교사(교사모드 출석 화면 맨 위)는 전체 교사 대상 · 내 반(또는 지금 보는 반) 대상 코멘트를 보고 ✓ 확인 · 답글을 단다. */
 let pastorCommentTarget = 'all';
+/* ✏️ 말풍선 고치기 — 지금 열어 둔 편집 칸의 메시지('c:<id>' 원글 · 'r:<id>' 답글)와 적는 중인 글 */
+let chatEditKey = '';
+let chatEditDraft = '';
 
 function normalizePastorComments(list) {
   if (!Array.isArray(list)) return [];
@@ -29971,7 +30042,7 @@ function normalizePastorComments(list) {
         if (!rt) return;
         replies.push({ id: String(r.id || ('pcr_' + Math.random().toString(36).slice(2, 8))), author: String(r.author || '선생님'),
           authorId: String(r.authorId || ''), text: rt, at: Number(r.at) || 0,
-          key: String(r.key || ''), fromTeacher: r.fromTeacher ? true : false });
+          key: String(r.key || ''), fromTeacher: r.fromTeacher ? true : false, editedAt: Number(r.editedAt) || 0 });
       });
     }
     out.push({
@@ -29986,7 +30057,8 @@ function normalizePastorComments(list) {
       replies: replies,
       fromTeacher: c.fromTeacher ? true : false,
       key: String(c.key || ''),
-      adminSeenAt: Number(c.adminSeenAt) || 0
+      adminSeenAt: Number(c.adminSeenAt) || 0,
+      editedAt: Number(c.editedAt) || 0
     });
   });
   return out;
@@ -30086,11 +30158,11 @@ function pastorChatMsgList(room) {
   pastorCommentsList().forEach(function (c) {
     if (String(c.target || 'all') !== String(room)) return;
     out.push({ key: 'c:' + c.id, msgId: c.id, commentId: c.id, author: c.author || '목사님', authorId: c.authorId || '',
-      text: c.text, at: Number(c.createdAt) || 0, isPastor: !c.fromTeacher, isTop: true,
+      text: c.text, at: Number(c.createdAt) || 0, isPastor: !c.fromTeacher, isTop: true, editedAt: Number(c.editedAt) || 0,
       readBy: c.readBy || {}, checkCount: Object.keys(c.readBy || {}).length });
     (c.replies || []).forEach(function (r) {
       out.push({ key: 'r:' + r.id, msgId: r.id, commentId: c.id, author: r.author || '선생님', authorId: r.authorId || '',
-        text: r.text, at: Number(r.at) || 0, isPastor: false, isTop: false, replyKey: r.key || '' });
+        text: r.text, at: Number(r.at) || 0, isPastor: false, isTop: false, replyKey: r.key || '', editedAt: Number(r.editedAt) || 0 });
     });
   });
   out.sort(function (a, b) { return (a.at - b.at) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); });
@@ -30106,15 +30178,136 @@ function teacherRoleOf(authorId) {
   }
   return '교사';
 }
+function autoGrowChatField(el, maxH) {
+  /* 노트형 textarea — 적은 만큼 높아지고, maxH 에서 멈춰 그 안에서 굴러간다 */
+  if (!el || !el.style) return;
+  try {
+    const max = Number(maxH) || 200;
+    const border = Math.max(0, (el.offsetHeight || 0) - (el.clientHeight || 0));
+    el.style.height = 'auto';
+    const need = (el.scrollHeight || 0) + border;
+    el.style.height = Math.max(0, Math.min(need, max)) + 'px';
+    el.style.overflowY = need > max ? 'auto' : 'hidden';
+  } catch (e) { /* 무시 */ }
+}
+function chatMsgEditKey(m) {
+  return (m && m.isTop) ? ('c:' + m.commentId) : ('r:' + (m ? m.msgId : ''));
+}
 function chatBubbleHtml(m, mine, extraFoot) {
   const when = pastorCommentTimeLabel(m.at);
   const who = m.isPastor ? '목사님' : teacherRoleOf(m.authorId);
+  const key = chatMsgEditKey(m);
+  const editing = !!chatEditKey && chatEditKey === key;
+  const head = '<div class="chat-who">' + (mine ? '' : '<b>' + escapeHtml(m.author) + '</b><span>' + escapeHtml(who) + '</span>') +
+      (when ? '<em>' + escapeHtml(when) + '</em>' : '') +
+      (m.editedAt ? '<em>✏️ 수정됨</em>' : '') + '</div>';
+  if (editing) {
+    return '<div class="chat-msg ' + (mine ? 'me' : 'you') + ' chat-msg-editing" data-msg-id="' + escapeHtml(m.msgId) + '" data-comment-id="' + escapeHtml(m.commentId) + '">' +
+      head +
+      '<div class="chat-edit-box">' +
+        '<textarea class="chat-edit-area" rows="3" maxlength="500" aria-label="메시지 고치기" oninput="onChatEditInput(this)" onkeydown="onChatEditKey(event)">' + escapeHtml(chatEditDraft) + '</textarea>' +
+        '<div class="chat-edit-btns">' +
+          '<button type="button" class="btn btn-primary chat-edit-save" onclick="saveChatEdit()">저장</button>' +
+          '<button type="button" class="btn chat-edit-cancel" onclick="cancelChatEdit()">취소</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
   return '<div class="chat-msg ' + (mine ? 'me' : 'you') + '" data-msg-id="' + escapeHtml(m.msgId) + '" data-comment-id="' + escapeHtml(m.commentId) + '">' +
-    '<div class="chat-who">' + (mine ? '' : '<b>' + escapeHtml(m.author) + '</b><span>' + escapeHtml(who) + '</span>') +
-      (when ? '<em>' + escapeHtml(when) + '</em>' : '') + '</div>' +
+    head +
     '<div class="chat-bubble">' + escapeHtml(m.text) + '</div>' +
     (extraFoot ? '<div class="chat-msg-foot">' + extraFoot + '</div>' : '') +
   '</div>';
+}
+/* 말풍선 아래 [✏️ 수정] · [🗑️ 삭제] — 관리자모드·교사모드 둘 다 같은 단추를 쓴다 */
+function chatFootHtml(m, adminView) {
+  const parts = [];
+  if (adminView && m.isTop && m.isPastor) {
+    parts.push('<span class="pcom-check" data-role="check-count">✓ ' + m.checkCount + '명 확인</span>');
+  }
+  parts.push('<button type="button" class="btn btn-sm chat-edit-btn pcom-edit-btn" data-role="edit-btn" onclick="startChatEdit(\'' + escapeHtml(m.commentId) + '\', \'' + escapeHtml(m.msgId) + '\', ' + (m.isTop ? 'true' : 'false') + ')">✏️ 수정</button>');
+  if (m.isTop && m.isPastor) {
+    parts.push('<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn chat-del-btn" data-role="del-btn" onclick="deletePastorComment(\'' + escapeHtml(m.commentId) + '\')">🗑️ 삭제</button>');
+  } else {
+    parts.push('<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn chat-del-btn" data-role="del-btn" onclick="deletePastorReplyMsg(\'' + escapeHtml(m.commentId) + '\', \'' + escapeHtml(m.msgId) + '\')">🗑️ 삭제</button>');
+  }
+  return parts.join('');
+}
+function autoGrowChatEditAreas(root) {
+  try {
+    const areas = (root || document).querySelectorAll('.chat-edit-area');
+    for (let i = 0; i < areas.length; i++) autoGrowChatField(areas[i], 200);
+  } catch (e) { /* 무시 */ }
+}
+function renderChatViews() {
+  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+  try { renderChatTab(); } catch (e) { /* 무시 */ }
+}
+function focusChatEditArea() {
+  if (!chatEditKey) return;
+  setTimeout(function () {
+    try {
+      const areas = document.querySelectorAll('.chat-edit-area');
+      for (let i = 0; i < areas.length; i++) {
+        const a = areas[i];
+        if (a.offsetParent === null) continue;
+        try { a.focus(); const n = a.value.length; a.setSelectionRange(n, n); } catch (e) { /* 무시 */ }
+        autoGrowChatField(a, 200);
+        break;
+      }
+    } catch (e) { /* 무시 */ }
+  }, 0);
+}
+function startChatEdit(commentId, msgId, isTop) {
+  const key = isTop ? ('c:' + commentId) : ('r:' + msgId);
+  let text = null;
+  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(commentId); });
+  if (c) {
+    if (isTop) text = c.text;
+    else { const r = (c.replies || []).find(function (x) { return String(x.id) === String(msgId); }); if (r) text = r.text; }
+  }
+  if (text == null) return;
+  chatEditKey = key;
+  chatEditDraft = String(text);
+  renderChatViews();
+  focusChatEditArea();
+}
+function onChatEditInput(el) {
+  chatEditDraft = String(el && el.value != null ? el.value : '');
+  autoGrowChatField(el, 200);
+}
+function onChatEditKey(e) {
+  if (!e) return;
+  if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); cancelChatEdit(); return; }
+  /* 노트 칸 — Enter 는 줄바꿈, 저장은 Ctrl(⌘)+Enter */
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); saveChatEdit(); }
+}
+function cancelChatEdit() {
+  if (!chatEditKey) return;
+  chatEditKey = '';
+  chatEditDraft = '';
+  renderChatViews();
+}
+function saveChatEdit() {
+  if (!chatEditKey) return;
+  const wantKey = chatEditKey;
+  const text = String(chatEditDraft == null ? '' : chatEditDraft).trim();
+  if (!text) { showToast('고칠 내용을 적어 주세요.', 'warning'); return; }
+  if (text.length > 500) { showToast('메시지는 500자까지 적을 수 있습니다.', 'warning'); return; }
+  let found = false;
+  pastorCommentsList().forEach(function (c) {
+    if (wantKey === ('c:' + c.id)) { c.text = text; c.editedAt = Date.now(); found = true; }
+    (c.replies || []).forEach(function (r) {
+      if (wantKey === ('r:' + r.id)) { r.text = text; r.editedAt = Date.now(); found = true; }
+    });
+  });
+  if (!found) { chatEditKey = ''; chatEditDraft = ''; renderChatViews(); return; }
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  chatEditKey = '';
+  chatEditDraft = '';
+  renderChatViews();
+  showToast('✏️ 메시지를 고쳤습니다.');
 }
 function renderPastorCommentTargets() {
   const box = document.getElementById('pastor-comment-targets');
@@ -30138,16 +30331,10 @@ function renderPastorComments() {
     return;
   }
   listEl.innerHTML = msgs.map(function (m) {
-    let foot = '';
-    if (m.isTop && m.isPastor) {
-      foot = '<span class="pcom-check" data-role="check-count">✓ ' + m.checkCount + '명 확인</span>' +
-        '<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn" onclick="deletePastorComment(\'' + escapeHtml(m.commentId) + '\')">🗑️ 삭제</button>';
-    } else {
-      foot = '<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn" onclick="deletePastorReplyMsg(\'' + escapeHtml(m.commentId) + '\', \'' + escapeHtml(m.msgId) + '\')">🗑️ 삭제</button>';
-    }
-    return chatBubbleHtml(m, m.isPastor, foot);
+    return chatBubbleHtml(m, m.isPastor, chatFootHtml(m, true));
   }).join('');
-  try { listEl.scrollTop = listEl.scrollHeight; } catch (e) { /* 무시 */ }
+  autoGrowChatEditAreas(listEl);
+  if (!chatEditKey) { try { listEl.scrollTop = listEl.scrollHeight; } catch (e) { /* 무시 */ } }
 }
 function deletePastorReplyMsg(commentId, replyId) {
   const c = pastorCommentsList().find(function (x) { return String(x.id) === String(commentId); });
@@ -30160,9 +30347,9 @@ function deletePastorReplyMsg(commentId, replyId) {
   openConfirmModal('메시지 삭제', '이 메시지를 지울까요?\n\n「' + cut + '」', function () {
     if (target === 'top') appState.pastorComments = pastorCommentsList().filter(function (x) { return String(x.id) !== String(commentId); });
     else c.replies = (c.replies || []).filter(function (r) { return String(r.id) !== String(replyId); });
+    if (chatEditKey === ('c:' + commentId) || chatEditKey === ('r:' + replyId)) { chatEditKey = ''; chatEditDraft = ''; }
     saveState();
-    renderPastorComments();
-    try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+    renderChatViews();
     showToast('메시지를 지웠습니다.');
   });
 }
@@ -30182,13 +30369,13 @@ function sendPastorComment() {
   });
   if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
   el.value = '';
-  renderPastorComments();
-  try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+  autoGrowChatField(el, 220);
+  renderChatViews();
   showToast('💬 ' + pastorRoomLabel(target) + '에 보냈습니다.');
 }
 function onPastorCommentKey(e) {
   /* 노트 칸(textarea)이라 Enter 는 줄바꿈 — 보내기는 Ctrl(⌘)+Enter */
-  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { if (e.preventDefault) e.preventDefault(); sendPastorComment(); }
+  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendPastorComment(); }
 }
 function deletePastorComment(id) {
   const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
@@ -30196,9 +30383,9 @@ function deletePastorComment(id) {
   const cut = String(c.text).slice(0, 60) + (String(c.text).length > 60 ? '…' : '');
   openConfirmModal('코멘트 삭제', '이 코멘트를 지울까요?\n\n「' + cut + '」\n지우면 선생님 화면에서도 사라집니다.', function () {
     appState.pastorComments = pastorCommentsList().filter(function (x) { return String(x.id) !== String(id); });
+    if (chatEditKey === ('c:' + id) || chatEditKey.indexOf('r:') === 0) { chatEditKey = ''; chatEditDraft = ''; }
     saveState();
-    renderPastorComments();
-    try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
+    renderChatViews();
     showToast('코멘트를 지웠습니다.');
   });
 }
@@ -30268,7 +30455,7 @@ function renderAttPastorComments() {
     return String(m.author || '') === myName;
   };
   const chats = msgs.length
-    ? msgs.map(function (m) { return chatBubbleHtml(m, isMine(m), ''); }).join('')
+    ? msgs.map(function (m) { return chatBubbleHtml(m, isMine(m), chatFootHtml(m, false)); }).join('')
     : '<p class="chat-empty">아직 ‘' + escapeHtml(roomTxt) + '’에 대화가 없습니다.<br>목사님께 먼저 한마디 건네 보세요.</p>';
   box.innerHTML =
     '<div class="pcom-box-head"><span>💬 ' + escapeHtml(roomTxt) + '</span><span class="pcom-box-count">' + msgs.length + '건</span>' +
@@ -30282,13 +30469,17 @@ function renderAttPastorComments() {
     (openNow
       ? '<div class="chat-msgs chat-teacher" id="att-chat-msgs" role="log" aria-label="' + escapeHtml(roomTxt) + ' 대화">' + chats + '</div>' +
         '<div class="att-chat-foot">' +
-          '<button type="button" class="btn btn-outline att-chat-confirm' + (unread ? '' : ' on') + '" id="att-chat-confirm" data-room="' + escapeHtml(room) + '" onclick="confirmAttChatRoom()">' + (unread ? '✓ 확인 (' + unread + ')' : '✓ 확인함') + '</button>' +
-          '<textarea class="att-chat-input" id="att-chat-input" rows="1" placeholder="‘' + escapeHtml(roomTxt) + '’에 한마디…" maxlength="500" onkeydown="onAttChatKey(event)"></textarea>' +
-          '<button type="button" class="btn btn-primary att-chat-send" id="att-chat-send" onclick="sendAttChat()">전송</button>' +
+          '<textarea class="att-chat-input" id="att-chat-input" rows="3" placeholder="‘' + escapeHtml(roomTxt) + '’에 한마디… (여러 줄로 적을 수 있어요)" maxlength="500" oninput="autoGrowChatField(this, 200)" onkeydown="onAttChatKey(event)" aria-label="' + escapeHtml(roomTxt) + '에 보낼 메시지 — 여러 줄로 적을 수 있습니다"></textarea>' +
+          '<div class="att-chat-btns">' +
+            '<button type="button" class="btn btn-outline att-chat-confirm' + (unread ? '' : ' on') + '" id="att-chat-confirm" data-room="' + escapeHtml(room) + '" onclick="confirmAttChatRoom()">' + (unread ? '✓ 확인 (' + unread + ')' : '✓ 확인함') + '</button>' +
+            '<button type="button" class="btn btn-primary att-chat-send" id="att-chat-send" onclick="sendAttChat()">전송</button>' +
+          '</div>' +
         '</div>'
       : '');
   const msgsEl = document.getElementById('att-chat-msgs');
-  if (msgsEl) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
+  if (msgsEl && !chatEditKey) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
+  autoGrowChatField(document.getElementById('att-chat-input'), 200);
+  autoGrowChatEditAreas(box);
 }
 /* ✓ 확인 — 지금 방의 목사님 코멘트를 모두 확인으로 표시한다 */
 function confirmAttChatRoom() {
@@ -30304,8 +30495,7 @@ function confirmAttChatRoom() {
   });
   if (!n) { showToast('이미 모두 ✓ 확인했습니다.'); return; }
   if (!saveState()) return;
-  renderAttPastorComments();
-  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  renderChatViews();
   showToast('✓ ' + pastorRoomLabel(room) + ' 코멘트 ' + n + '건을 확인했습니다.');
 }
 /* 바로 답장 보내기 — 교사가 방에 메시지를 건넨다 (말풍선에 함께 쌓인다) */
@@ -30323,13 +30513,12 @@ function sendAttChat() {
     fromTeacher: true, key: pastorCommentMeKey()
   });
   if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
-  renderAttPastorComments();
-  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  renderChatViews();
   showToast('💬 ' + pastorRoomLabel(room) + '에 보냈습니다.');
 }
 function onAttChatKey(e) {
-  /* 카톡처럼 Enter 로 보내기, 줄 바꿈은 Shift+Enter */
-  if (e && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendAttChat(); }
+  /* 노트 칸(textarea)이라 Enter 는 줄바꿈 — 보내기는 Ctrl(⌘)+Enter, 휴대폰은 [전송] 버튼 */
+  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendAttChat(); }
 }
 function pastorCommentsForTeacher() {
   const rooms = attChatRooms().map(function (r) { return r.id; });
@@ -30344,8 +30533,7 @@ function confirmPastorComment(id) {
   if (c.readBy[key]) { showToast('이미 ✓ 확인한 코멘트입니다.'); return; }
   c.readBy[key] = Date.now();
   if (!saveState()) return;
-  renderAttPastorComments();
-  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  renderChatViews();
   showToast('✓ 확인했습니다. 목사님 화면에 ' + Object.keys(c.readBy).length + '명 확인으로 보입니다.');
 }
 function sendPastorReply(id) {
@@ -30359,12 +30547,116 @@ function sendPastorReply(id) {
   c.replies.push({ id: 'pcr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
     author: pastorCommentMeName(), authorId: myTeacherId || '', text: text, at: Date.now() });
   if (!saveState()) return;
-  renderAttPastorComments();
-  try { renderPastorComments(); } catch (e) { /* 무시 */ }
+  renderChatViews();
   showToast('답글을 보냈습니다.');
 }
 function onPastorReplyKey(e, id) {
-  if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); sendPastorReply(id); }
+  /* 노트 칸(textarea) — Enter 는 줄바꿈, 보내기는 Ctrl(⌘)+Enter */
+  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendPastorReply(id); }
+}
+
+/* ---------------------- 💬 교사방 탭 — 전체 교사 방·반별 방 (넓은 화면) ----------------------
+   교사모드·관리자모드 모두 같은 pastorComments 를 쓰므로 출석 화면 상단·한눈에 채팅·여기 세군데가 실시간으로 함께 바뀐다. */
+let chatTabRoom = 'all';
+function chatTabRooms() {
+  if (adminModeOn()) {
+    const out = [{ id: 'all', label: '💬 전체 교사 방' }];
+    (appState.classes || []).forEach(function (c) { if (c && c.id) out.push({ id: c.id, label: '💬 ' + classDisplayName(c) + ' 방' }); });
+    out.push({ id: CANAAN_CLASS_ID, label: '💬 광야 방' });
+    return out;
+  }
+  return attChatRooms();
+}
+function pickChatTabRoom(id) {
+  chatTabRoom = String(id || 'all');
+  renderChatTab();
+}
+function chatMsgIsMine(m) {
+  if (!m || m.isPastor) return false;
+  const myTid = String(myTeacherId || '');
+  const meKey = pastorCommentMeKey();
+  const myName = pastorCommentMeName();
+  if (m.authorId && myTid && String(m.authorId) === myTid) return true;
+  if (m.replyKey && m.replyKey === meKey) return true;
+  return String(m.author || '') === myName;
+}
+function renderChatTab() {
+  const body = document.getElementById('chat-tab-body');
+  if (!body) return;
+  const rooms = chatTabRooms();
+  if (!rooms.some(function (r) { return r.id === chatTabRoom; })) chatTabRoom = rooms[0].id;
+  const room = chatTabRoom;
+  const admin = adminModeOn();
+  const msgs = pastorChatMsgList(room);
+  const unread = admin ? 0 : attChatUnreadCount(room);
+  const roomTxt = pastorRoomLabel(room);
+  const mineOf = function (m) { return admin ? !!m.isPastor : chatMsgIsMine(m); };
+  const chats = msgs.length
+    ? msgs.map(function (m) { return chatBubbleHtml(m, mineOf(m), chatFootHtml(m, admin)); }).join('')
+    : '<p class="chat-empty">아직 ‘' + escapeHtml(roomTxt) + '’에 대화가 없습니다.<br>아래 노트에 첫 인사를 적어 보내 보세요.</p>';
+  body.innerHTML =
+    '<div class="chat-tab-rooms" role="group" aria-label="채팅방 고르기">' +
+      rooms.map(function (r) {
+        const un = admin ? pastorChatUnseenCount(r.id) : attChatUnreadCount(r.id);
+        return '<button type="button" class="att-chat-room' + (r.id === room ? ' on' : '') + '" data-room="' + escapeHtml(r.id) + '" aria-pressed="' + (r.id === room ? 'true' : 'false') + '" onclick="pickChatTabRoom(\'' + escapeHtml(r.id) + '\')">' + escapeHtml(r.label) + (un > 0 ? '<span class="n">' + un + '</span>' : '') + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="chat-msgs chat-teacher chat-wide" id="chat-tab-msgs" role="log" aria-label="' + escapeHtml(roomTxt) + ' 대화">' + chats + '</div>' +
+    '<div class="att-chat-foot chat-tab-foot">' +
+      '<textarea class="att-chat-input" id="chat-tab-input" rows="3" placeholder="‘' + escapeHtml(roomTxt) + '’에 한마디… (여러 줄로 적을 수 있어요)" maxlength="500" oninput="autoGrowChatField(this, 220)" onkeydown="onChatTabKey(event)" aria-label="' + escapeHtml(roomTxt) + '에 보낼 메시지 — 여러 줄로 적을 수 있습니다"></textarea>' +
+      '<div class="att-chat-btns">' +
+        (!admin ? '<button type="button" class="btn btn-outline att-chat-confirm' + (unread ? '' : ' on') + '" id="chat-tab-confirm" data-room="' + escapeHtml(room) + '" onclick="confirmChatTabRoom()">' + (unread ? '✓ 확인 (' + unread + ')' : '✓ 확인함') + '</button>' : '') +
+        '<button type="button" class="btn btn-primary att-chat-send" id="chat-tab-send" onclick="sendChatTab()">전송</button>' +
+      '</div>' +
+    '</div>';
+  const msgsEl = document.getElementById('chat-tab-msgs');
+  if (msgsEl && !chatEditKey) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
+  autoGrowChatField(document.getElementById('chat-tab-input'), 220);
+  autoGrowChatEditAreas(body);
+}
+function onChatTabKey(e) {
+  /* 노트 칸(textarea) — Enter 는 줄바꿈, 보내기는 Ctrl(⌘)+Enter, 휴대폰은 [전송] 버튼 */
+  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendChatTab(); }
+}
+function sendChatTab() {
+  const el = document.getElementById('chat-tab-input');
+  if (!el) return;
+  const text = String(el.value || '').trim();
+  if (!text) { showToast('보낼 메시지를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
+  if (text.length > 500) { showToast('메시지는 500자까지 적을 수 있습니다.', 'warning'); return; }
+  const room = chatTabRoom || 'all';
+  const base = { id: 'pcm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    target: room, text: text, date: getTodayString(), createdAt: Date.now(), readBy: {}, replies: [] };
+  if (adminModeOn()) {
+    const t = myTeacher();
+    base.author = pastorCommentAuthorName();
+    base.authorId = t ? t.id : '';
+  } else {
+    base.author = pastorCommentMeName();
+    base.authorId = String(myTeacherId || '');
+    base.fromTeacher = true;
+    base.key = pastorCommentMeKey();
+  }
+  pastorCommentsList().push(base);
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  renderChatViews();
+  showToast('💬 ' + pastorRoomLabel(room) + '에 보냈습니다.');
+}
+function confirmChatTabRoom() {
+  const room = chatTabRoom || 'all';
+  const meKey = pastorCommentMeKey();
+  let n = 0;
+  const now = Date.now();
+  pastorCommentsList().forEach(function (c) {
+    if (String(c.target || 'all') !== String(room)) return;
+    if (c.fromTeacher) return;
+    if (!c.readBy || typeof c.readBy !== 'object') c.readBy = {};
+    if (!c.readBy[meKey]) { c.readBy[meKey] = now; n++; }
+  });
+  if (!n) { showToast('이미 모두 ✓ 확인했습니다.'); return; }
+  if (!saveState()) return;
+  renderChatViews();
+  showToast('✓ ' + pastorRoomLabel(room) + ' 코멘트 ' + n + '건을 확인했습니다.');
 }
 
 function renderPastorView() {
@@ -31416,6 +31708,7 @@ var BethelSync = (function () {
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
+      else if (t === 'chat') { if (typeof renderChatTab === 'function') renderChatTab(); }
       else if (t === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
       else if (t === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
       else if (t === 'bulletins') renderBulletinsView();
