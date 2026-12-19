@@ -153,9 +153,6 @@ button{font-family:inherit}
 .tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:11px 11px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--head-muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}
 .tab:active{opacity:.75}
 .tab.tab-active{color:var(--head-fg);border-bottom-color:var(--brass-2);font-weight:800}
-/* 💬 단체문자 바로가기 탭 —화면을 바꾸는 탭이 아니라 문자 창을 바로 열린다(관리자모드) */
-.tabs-inner .tab-sms{color:#ffe6a8;background:rgba(185,138,53,.3);border-radius:9px 9px 0 0}
-.tabs-inner .tab-sms:active{opacity:.8}
 .tab .ico{font-size:14px;line-height:1}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 5px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(255,255,255,.16);color:var(--head-fg)}
 
@@ -2038,6 +2035,10 @@ body.large-font .qp-who b{font-size:15px}
 
 /* 간편 모드 — 탭은 네 개만, 복잡한 보조 버튼·배너는 숨긴다 */
 body.simple-mode .tab-long{display:none}
+.tab-simple-label{display:none}
+body.simple-mode .tab-simple-label{display:inline;font-size:.92em;letter-spacing:-.02em}
+body.simple-mode .tab-admin-label{display:none}
+body.simple-mode #nav-tab-students{gap:2px}
 body.simple-mode .tab[data-simple="0"]{display:none!important}
 body.simple-mode .briefs{display:none!important}
 body.simple-mode #weekly-alert-banner{display:none!important}
@@ -3468,14 +3469,14 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
   <nav class="tabs">
     <div class="tabs-inner">
       <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active"><span class="ic">✅</span> <span class="tab-long">주일 </span>출석</button>
-      <button id="nav-tab-pastor" data-simple="0" onclick="switchTab('pastor')" class="tab tab-admin" title="목사님 한눈에 — 고등부 전체·학생 심방·교사 관리 종합 현황"><span class="ic">⛪</span> 목사님 한눈에</button>
+      <button id="nav-tab-pastor" data-simple="0" onclick="switchTab('pastor')" class="tab tab-admin" title="한번에 보기 — 고등부 전체·학생 심방·교사 관리 종합 현황"><span class="ic">⛪</span> 한번에 보기</button>
       <button id="nav-tab-visitation" data-simple="0" onclick="switchTab('visitation')" class="tab tab-admin"><span class="ic">🙏</span> 심방
         <span id="badge-followup-count" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core"><span class="ic">👤</span> <span class="tab-long">개인</span>신상
+      <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core"><span class="ic">🧑</span> <span class="tab-long">개인</span><span class="tab-admin-label">신상</span><span class="tab-simple-label">신상·심방</span>
         <span id="badge-total-students" class="tab-badge">88</span>
       </button>
-      <button type="button" id="nav-tab-sms" data-simple="1" onclick="openBulkSmsModal()" class="tab tab-core tab-sms" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (화면을 바꾸지 않고 문자 창만 열립니다)"><span class="ic">💬</span> 단체문자</button>
+      <button type="button" id="nav-tab-sms" data-simple="1" onclick="openBulkSmsModal()" class="tab tab-core" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (화면을 바꾸지 않고 문자 창만 열립니다)"><span class="ic">📨</span> 단체문자</button>
       <button id="nav-tab-events" data-simple="1" onclick="switchTab('events')" class="tab tab-core"><span class="ic">📅</span> 행사
         <span id="badge-events-count" class="tab-badge">0</span>
       </button>
@@ -3516,7 +3517,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
     <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
-    <button class="btn btn-sm btn-kakao btn-quiet-hide" id="btn-mast-sms" onclick="openBulkSmsModal()" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (관리자모드 · 교사 관리·개인신상 탭에서도 열 수 있습니다)"><span class="lbl"><span class="ic">💬</span> 단체문자</span></button>
+    <button class="btn btn-sm btn-kakao btn-quiet-hide" id="btn-mast-sms" onclick="openBulkSmsModal()" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (관리자모드 · 교사 관리·개인신상 탭에서도 열 수 있습니다)"><span class="lbl"><span class="ic">📨</span> 단체문자</span></button>
     <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
   </div>
   <div class="qsearch-wrap" id="qsearch-wrap">
@@ -3826,7 +3827,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
   <section id="section-pastor" class="tab-section hidden">
     <div class="panel pastor-hero">
       <div class="pastor-hero-txt">
-        <h2 class="panel-title">⛪ 목사님 한눈에</h2>
+        <h2 class="panel-title">⛪ 한번에 보기</h2>
         <p class="panel-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 봅니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
       </div>
       <div class="pastor-hero-meta">
@@ -3918,7 +3919,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
             <button id="btn-view-grid" class="active" onclick="setStudentViewMode('grid')">카드</button>
             <button id="btn-view-list" onclick="setStudentViewMode('list')">목록</button>
           </div>
-          <button class="btn btn-kakao btn-sm" id="stu-sms-btn" onclick="openBulkSmsModal('students')" title="학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [🎓 학생 전체]로 열립니다)">💬 단체문자</button>
+          <button class="btn btn-kakao btn-sm" id="stu-sms-btn" onclick="openBulkSmsModal('students')" title="학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [🎓 학생 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
           <button class="btn btn-brass btn-sm" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
           <button class="btn btn-primary btn-sm" onclick="openNewStudentModal()">+ 학생 등록</button>
@@ -4053,7 +4054,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
           <p class="panel-sub">선생님을 등록해 두면 주일마다 교사 출석을 체크하고 엑셀로 받을 수 있습니다. 반 이름을 바꾸면 여기에도 그대로 따라옵니다.</p>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-          <button class="btn btn-kakao btn-sm" id="tch-sms-btn" onclick="openBulkSmsModal('teachers')" title="교사들에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [👩‍🏫 교사 전체]로 열립니다)">💬 단체문자</button>
+          <button class="btn btn-kakao btn-sm" id="tch-sms-btn" onclick="openBulkSmsModal('teachers')" title="교사들에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [👩‍🏫 교사 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
           <button id="btn-add-teacher" class="btn btn-sm btn-primary" onclick="openNewTeacherModal()">+ 교사 등록</button>
@@ -5352,7 +5353,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
         <button type="button" class="hub-btn" onclick="closeBulkHub(); openNoticePublishModal();"><b>📢 공지 팝업 올리기</b><span>앱을 열 때 화면 가운데에 크게 뜸 · 확인하면 다시 안 뜸</span></button>
         <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
         <button type="button" class="hub-btn" onclick="closeBulkHub(); openDeviceApprovalPanel();"><b>🔐 새 기기 승인 관리</b><span>처음 온 폰 승인·차단 · 승인제 켜고 끄기</span></button>
-        <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>💬 단체문자 보내기</b><span>교사·학생·학부모에게 같은 안내를 한 번에</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>📨 단체문자 보내기</b><span>교사·학생·학부모에게 같은 안내를 한 번에</span></button>
       </div>
     </div>
   </div>
@@ -5400,7 +5401,7 @@ body.simple-mode .chat-del-btn{display:inline-flex!important;align-items:center;
   <div class="modal-box">
     <div class="modal-head">
       <div>
-        <h3>💬 단체문자 보내기</h3>
+        <h3>📨 단체문자 보내기</h3>
         <p>교사·학생·학부모(보호자)에게 같은 안내를 한 번에 보냅니다. 문자 앱이 열리면 [보내기]만 누르면 됩니다.</p>
       </div>
       <button class="modal-close" onclick="closeBulkSmsModal()" aria-label="닫기">✕</button>
@@ -7245,9 +7246,9 @@ const DEPT_NAME_MAX = 24;
 /* 탭 줄에 보이는 메뉴 — required: true 인 주일 출석은 끌 수 없다(앱의 중심 화면) */
 const TAB_MENUS = [
   { id: 'attendance', label: '주일 출석', ic: '✅', required: true },
-  { id: 'pastor', label: '목사님 한눈에', ic: '⛪' },
+  { id: 'pastor', label: '한번에 보기', ic: '⛪' },
   { id: 'visitation', label: '심방', ic: '🙏' },
-  { id: 'students', label: '개인신상', ic: '👤' },
+  { id: 'students', label: '개인신상', ic: '🧑' },
   { id: 'events', label: '행사', ic: '📅' },
   { id: 'bulletins', label: '주보', ic: '📰' },
   { id: 'teachers', label: '교사 관리', ic: '🧑‍🏫' },
@@ -21036,7 +21037,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 22:05';
+const APP_BUILD = '2026-12-19 23:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -28841,7 +28842,7 @@ function applyQuickProfilePaste() {
 const ADMIN_MODE_KEY = 'bethel_admin_mode';      /* '1' = 관리모드 켜짐 */
 const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
 const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat'];
-const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '👤 신상',
+const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '🧑 신상·심방',
   events: '📅 행사', bulletins: '📰 주보' };
 const FULL_ONLY_TABS = ['pastor', 'visitation', 'teachers', 'meetings', 'announcements', 'offerings',
   'ledger', 'duty', 'report', 'export'];
@@ -29273,7 +29274,7 @@ function renderDeptSettings() {
 
 /* 메뉴 체크 목록 + 순서 — 주일 출석은 [필수]로 잠겨 있고, ▲ ▼ 로 탭 순서를 바꾼다 */
 function deptMenuItem(id) {
-  if (id === 'sms') return { id: 'sms', label: '단체문자', ic: '💬', sms: true };
+  if (id === 'sms') return { id: 'sms', label: '단체문자', ic: '📨', sms: true };
   return TAB_MENUS.filter(function (t) { return t.id === id; })[0] || null;
 }
 function renderDeptTabGrid() {
