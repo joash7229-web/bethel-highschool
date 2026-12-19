@@ -1888,6 +1888,15 @@ body.large-font .wkb-row .sub{font-size:12px}
 .care-chip.need.on{background:var(--red);border-color:var(--red);color:#fff}
 .care-chip.teacher.on{background:var(--sky);border-color:var(--sky);color:#fff}
 .care-chip.teacher.on b{color:#fff}
+.care-chip.records{border-color:rgba(163,119,28,.5);color:var(--brass)}
+.care-chip.records b{color:var(--brass)}
+.care-chip.records.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.care-chip.records.on b{color:#fff}
+/* 📜 심방 기록 모아보기 — 누르면 그 학생의 심방 기록 창이 열린다 */
+.care-rec{cursor:pointer}
+.care-rec:active{transform:scale(.995)}
+.care-rec .vis-who .date{white-space:nowrap}
+.care-rec-open{margin-left:auto;font-size:11px;font-weight:800;color:var(--brass);white-space:nowrap}
 .care-hint{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
 .care-list{display:grid;gap:7px;min-width:0}
 /* 학생 카드 — 이름 줄 · 한 줄 요약 · (있을 때만) 기도제목/메모 · 버튼 한 줄 */
@@ -3274,7 +3283,7 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .lb-total-dot{color:#b09a63}
 .lb-newrow-btn{margin-left:auto;min-height:30px;font-size:11.5px;font-weight:900;padding:2px 9px}
 .lb-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fdf8e8;border-top:1.5px solid #c9a95c}
-.lb-table-head,.lb-rows .ledger-row.lb-trow{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 34px 68px minmax(0,.85fr);min-width:0;align-items:stretch;font-size:10.5px}
+.lb-table-head,.lb-rows .ledger-row.lb-trow{display:grid;grid-template-columns:32px minmax(0,1.3fr) minmax(0,1fr) 34px 68px minmax(0,.85fr);min-width:0;align-items:stretch;font-size:10.5px}
 .lb-table-head{background:#c9921a;color:#fff8e4;font-weight:900}
 .lb-table-head > span{padding:5px 2px;text-align:center;border-right:1px solid #b6841a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;letter-spacing:-.04em}
 .lb-table-head > span:last-child{border-right:0}
@@ -3294,9 +3303,9 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .lb-rows .ledger-row.lb-trow .lr-memo{grid-area:memo;display:flex;align-items:center;padding:4px 3px;min-width:0;font-size:10px;font-weight:700;color:#6b5a36;line-height:1.3;overflow-wrap:anywhere}
 .lb-rows .ledger-row.lb-trow .ledger-row-acts{grid-area:acts;display:flex;justify-content:flex-end;gap:4px;padding:3px 5px 5px;border-top:1px dashed #e2d3ab}
 .lb-rows .ledger-row.lb-trow .ledger-row-acts .btn{min-height:34px;padding:0 9px;font-size:11.5px;border-radius:8px}
-.lb-empty-row{display:grid;grid-template-columns:24px minmax(0,1fr);min-width:0;min-height:32px;background:#fffdf4;border-bottom:1px solid #e6d9b8;cursor:pointer;color:#b09a63}
+.lb-empty-row{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-areas:"no hint";align-items:stretch;min-width:0;min-height:32px;background:#fffdf4;border-bottom:1px solid #e6d9b8;cursor:pointer;color:#b09a63}
 .lb-empty-row:hover{background:#fdf4d6}
-.lb-empty-row .lr-empty-hint{display:flex;align-items:center;padding:4px 8px;font-size:11px;font-weight:800;color:#b19a63}
+.lb-empty-row .lr-empty-hint{grid-area:hint;display:flex;align-items:center;padding:4px 8px;font-size:11px;font-weight:800;color:#b19a63;white-space:nowrap}
 /* 🧾 영수증 시트 */
 #ledger-receipt-list{display:flex;flex-direction:column;gap:7px;padding:7px;min-width:0}
 .lb-rcpt-sec-title{margin:0 2px;font-size:12px;font-weight:900;color:#6b4d13}
@@ -3704,6 +3713,7 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         <h3 class="pastor-sec-title">🎓 학생 심방 한눈에</h3>
         <span class="pastor-head-acts">
           <button type="button" class="btn btn-sm btn-outline" id="pastor-student-toggle" onclick="togglePastorDetail('student')" aria-expanded="false" aria-controls="pastor-student-detail">목록 펼치기 ▾</button>
+          <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation-records" onclick="openVisitationRecordBoard()" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 심방 기록 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
         </span>
       </div>
@@ -4128,6 +4138,7 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         <button type="button" class="care-chip on" data-care="all" onclick="setCareFilter('all')">전체 <b id="care-count-all">0</b></button>
         <button type="button" class="care-chip need" data-care="need" onclick="setCareFilter('need')">심방 필요 <b id="care-count-need">0</b></button>
         <button type="button" class="care-chip" data-care="prayer" onclick="setCareFilter('prayer')">기도제목 있음 <b id="care-count-prayer">0</b></button>
+        <button type="button" class="care-chip records" data-care="records" onclick="setCareFilter('records')" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 기록만 모아보기 <b id="care-count-records">0</b></button>
         <button type="button" class="care-chip teacher" data-care="teacher" onclick="setCareFilter('teacher')">👩‍🏫 교사 <b id="care-count-teacher">0</b></button>
       </div>
       <p id="care-hint" class="care-hint">학생 이름을 누르면 출석·심방 기록이 열리고, [➕ 심방]으로 바로 적습니다 · <b>심방 필요</b>를 누르면 심방이 필요한 학생만 모아 봅니다.</p>
@@ -4135,7 +4146,7 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
       <div id="vis-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
       <div id="care-list" class="care-list"></div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+    <div id="vis-timeline-wrap" style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <div class="panel">
         <div class="panel-head">
           <h3 class="panel-title">전체 심방 기록</h3>
@@ -17184,12 +17195,28 @@ function renderModalVisitations(studentId) {
         (v.followup ? '<span class="badge b-warn">후속조치 필요</span>' : '') +
       '</div><div class="vis-acts">' +
         '<button type="button" class="btn btn-sm btn-soft" onclick="toggleVisitationFollowup(\'' + v.id + '\')">' + (v.followup ? '조치완료' : '후속표시') + '</button>' +
+        '<button type="button" class="btn btn-sm btn-soft" onclick="editVisitationFromDetail(\'' + v.id + '\')">수정</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteVisitationRecord(\'' + v.id + '\')">삭제</button>' +
       '</div></div>' +
       '<div class="vis-body">' + escapeHtml(v.content) +
         (v.prayer ? '<div class="vis-prayer">🙏 기도제목 · ' + escapeHtml(v.prayer) + '</div>' : '') + '</div>' +
     '</div>';
   }).join('');
+}
+
+/* 학생 상세 창의 심방 기록 [수정] — 창을 닫고 심방 탭 작성란에 그 기록을 불러온다 */
+function editVisitationFromDetail(visId) {
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  closeModal('student-detail-modal');
+  if (currentTab !== 'visitation') switchTab('visitation');
+  else renderVisitationView();
+  startEditVisitation(v.id);
+  const form = document.getElementById('quick-visitation-form');
+  if (form && form.scrollIntoView) { try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ } }
+  const content = document.getElementById('vis-content');
+  if (content && content.focus) content.focus();
+  showToast('심방 기록을 고쳐 저장할 수 있습니다.');
 }
 
 function handleModalVisitationSubmit(e) {
@@ -17215,6 +17242,7 @@ function handleModalVisitationSubmit(e) {
   document.getElementById('modal-vis-followup').checked = false;
   renderModalVisitations(currentEditingStudentId);
   renderAttendanceView();
+  if (currentTab === 'visitation') renderVisitationView();
   showToast('심방 기록을 추가했습니다.');
 }
 
@@ -19829,7 +19857,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 09:36';
+const APP_BUILD = '2026-12-19 12:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -22509,7 +22537,8 @@ function careCountsOf(rows) {
   return {
     all: rows.length,
     need: rows.filter(function (r) { return r.need; }).length,
-    prayer: rows.filter(function (r) { return !!r.prayer || !!r.prayerNeed; }).length
+    prayer: rows.filter(function (r) { return !!r.prayer || !!r.prayerNeed; }).length,
+    records: rows.reduce(function (n, r) { return n + (Number(r.count) || 0); }, 0)
   };
 }
 
@@ -22640,14 +22669,106 @@ function teacherCareCardHtml(r) {
   '</div>';
 }
 
+/* 📜 심방 기록 모아보기 — 심방 방법을 한눈에 보이게 (전화 · 문자 · 만남)
+   2026-12-19 흥국 님 : "심방기록을 한번에 볼수 있을까요" */
+function visTypeBadgeText(type) {
+  const t = String(type || '').trim();
+  if (t === '전화심방') return '📞 전화심방';
+  if (t === '카톡/문자') return '💬 카톡/문자';
+  if (t === '대면심방') return '🤝 대면심방';
+  if (t === '가정방문') return '🏠 가정방문';
+  if (t === '보호자연락') return '👨‍👩‍👧 보호자연락';
+  return t || '기타';
+}
+
+/* 지금 고른 반(전체 반 포함) 학생들의 실제 심방 기록을 최신 날짜순으로 모은다.
+   심방 기록이 없는 학생은 아예 넣지 않는다. */
+function visitationRecordBoardRows() {
+  const inScope = {};
+  visitationScopeStudents().forEach(function (s) { inScope[String(s.id)] = s; });
+  const out = [];
+  (appState.visitations || []).forEach(function (v) {
+    const stu = inScope[String(v.studentId)];
+    if (!stu) return;
+    out.push({ v: v, student: stu });
+  });
+  return out.sort(function (a, b) {
+    return String(b.v.date || '').localeCompare(String(a.v.date || '')) ||
+      (Number(b.v.createdAt) || 0) - (Number(a.v.createdAt) || 0) ||
+      String(a.student.name).localeCompare(String(b.student.name), 'ko');
+  });
+}
+
+/* 기록 한 줄 — 날짜 · 학생(반) · 심방 방법 · 심방 내용 · 기도제목 · 작성 교사.
+   누르면 그 학생의 심방 기록 창(학생 상세 창의 출석·심방)이 열려 수정·추가할 수 있다. */
+function visitationRecordBoardCardHtml(item) {
+  const v = item.v;
+  const stu = item.student;
+  const cls = getClassInfo(stu.grade, stu.team);
+  const classLabel = classDisplayLabel(stu.grade, classShortLabel(cls));
+  const dstr = String(v.date || '');
+  const dateLabel = escapeHtml(dstr) + (/^\d{4}-\d{2}-\d{2}$/.test(dstr) ? '(' + getKoreanDayLabel(dstr) + ')' : '');
+  const content = String(v.content || '').trim();
+  const prayer = String(v.prayer || '').trim();
+  const openCall = "openStudentDetailModal('" + escapeHtml(stu.id) + "','visitation')";
+  return '<div class="vis-card care-rec' + (v.followup ? ' followup' : '') + '" data-vis-id="' + escapeHtml(v.id) + '" data-student-id="' + escapeHtml(stu.id) + '"' +
+    ' role="button" tabindex="0" title="눌러서 ' + escapeHtml(stu.name) + ' 학생 심방 기록 창 열기"' +
+    ' onclick="' + openCall + '"' +
+    ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();' + openCall + ';}">' +
+    '<div class="vis-top">' +
+      '<div class="vis-who">' +
+        '<span class="date">' + dateLabel + '</span>' +
+        '<span class="badge b-count">' + escapeHtml(visTypeBadgeText(v.type)) + '</span>' +
+        '<button type="button" class="name" title="심방 기록 창 열기" onclick="event.stopPropagation();' + openCall + '">' + escapeHtml(stu.name) + '</button>' +
+        '<span>(' + escapeHtml(classLabel) + ')</span>' +
+        (v.followup ? '<span class="badge b-warn">후속조치 필요</span>' : '') +
+        '<span>· 작성 ' + escapeHtml(v.teacher || '-') + '</span>' +
+      '</div>' +
+      '<span class="care-rec-open">심방 기록 창 →</span>' +
+    '</div>' +
+    '<div class="vis-body">' + escapeHtml(content || '내용 없음') +
+      (prayer ? '<div class="vis-prayer">🙏 기도제목 · ' + escapeHtml(prayer) + '</div>' : '') +
+    '</div>' +
+  '</div>';
+}
+
+function buildVisitationRecordBoardText() {
+  const recs = visitationRecordBoardRows();
+  const lines = [];
+  lines.push('📜 벧엘교회 고등부 · ' + careScopeLabel() + ' 심방 기록 모아보기');
+  lines.push('(' + recs.length + '건 · 최신 날짜순)');
+  lines.push('');
+  if (!recs.length) { lines.push('아직 적어 둔 심방 기록이 없습니다.'); return lines.join('\n'); }
+  recs.forEach(function (item) {
+    const v = item.v;
+    const stu = item.student;
+    const cls = getClassInfo(stu.grade, stu.team);
+    lines.push('· ' + v.date + ' · ' + stu.name + ' (' + classDisplayLabel(stu.grade, classShortLabel(cls)) + ') · ' + visTypeBadgeText(v.type) + ' · 작성 ' + (v.teacher || '-'));
+    if (String(v.content || '').trim()) lines.push('   ' + String(v.content).trim().replace(/\n/g, '\n   '));
+    if (String(v.prayer || '').trim()) lines.push('   🙏 ' + String(v.prayer).trim());
+  });
+  return lines.join('\n');
+}
+
+/* ⛪ 목사님 한눈에(학생 심방 요약)에서 📜 심방 기록 모아보기로 바로 가기 */
+function openVisitationRecordBoard() {
+  visClassChip = 'ALL';
+  careFilter = 'records';
+  if (currentTab !== 'visitation') switchTab('visitation');
+  else renderVisitationView();
+}
+
 function renderVisitationCare() {
   const box = document.getElementById('care-list');
   if (!box) return;
   const scope = document.getElementById('care-scope');
+  /* 📜 기록만 모아보기에서는 아래 [전체 심방 기록] 판을 겹쳐 보여 주지 않는다 */
+  const timelineWrap = document.getElementById('vis-timeline-wrap');
+  if (timelineWrap) timelineWrap.classList.toggle('hidden', careFilter === 'records');
 
   const rows = careRows();
   const counts = careCountsOf(rows);
-  ['all', 'need', 'prayer'].forEach(function (k) {
+  ['all', 'need', 'prayer', 'records'].forEach(function (k) {
     const el = document.getElementById('care-count-' + k);
     if (el) el.textContent = counts[k];
   });
@@ -22674,6 +22795,20 @@ function renderVisitationCare() {
     return;
   }
 
+  /* 📜 심방 기록 모아보기 — 심방 기록이 없는 학생은 숨기고 실제 기록만 최신 날짜순으로 보여 준다 */
+  if (careFilter === 'records') {
+    const recs = visitationRecordBoardRows();
+    if (scope) scope.textContent = careScopeLabel() + ' · 기록 ' + recs.length + '건';
+    const rHint = document.getElementById('care-hint');
+    if (rHint) rHint.textContent = '실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봤습니다 · 기록을 누르면 그 학생의 심방 기록 창이 열립니다.';
+    if (!recs.length) {
+      box.innerHTML = '<div class="care-empty">아직 적어 둔 심방 기록이 없습니다.<br><b>[전체]</b>에서 학생 카드의 <b>[➕ 심방]</b>을 누르거나, 학생 이름을 눌러 심방 기록을 남겨 보세요.</div>';
+      return;
+    }
+    box.innerHTML = recs.map(visitationRecordBoardCardHtml).join('');
+    return;
+  }
+
   if (scope) scope.textContent = careScopeLabel();
   const hint = document.getElementById('care-hint');
   if (hint) {
@@ -22693,11 +22828,12 @@ function renderVisitationCare() {
 }
 
 function setCareFilter(filter) {
-  careFilter = ['all', 'need', 'prayer', 'teacher'].indexOf(filter) !== -1 ? filter : 'all';
+  careFilter = ['all', 'need', 'prayer', 'teacher', 'records'].indexOf(filter) !== -1 ? filter : 'all';
   renderVisitationCare();
 }
 
 function buildVisitationCareText() {
+  if (careFilter === 'records') return buildVisitationRecordBoardText();
   const rows = filteredCareRows(careRows());
   const counts = careCountsOf(careRows());
   const lines = [];
@@ -23385,6 +23521,7 @@ const DUTY_FIXED_DEFAULTS = {
 };
 let ledgerYear = defaultViewYear();
 let ledgerMonth = String(new Date().getMonth() + 1);
+let ledgerMonthInit = false;    /* 회계 화면을 처음 열 때 한 번만 기본 달을 정한다 (2026-12-19 흥국 님) */
 let ledgerKindFilter = 'ALL';
 let dutyDate = '';
 let reportYear = defaultViewYear();
@@ -23505,6 +23642,17 @@ function budgetStats(year, month) {
 }
 
 function ledgerMonthOf(dateStr) { return String(dateStr || '').slice(0, 7); }
+/* 고른 해(2027년 등)의 이번 달에 기록이 없으면 [그 해 전체](ALL)로 시작한다.
+   이번 달 기록이 있거나 지금 연도의 이번 달이면 지금 달을 그대로 둔다. */
+function ledgerDefaultMonthFor(year) {
+  const y = String(year || '');
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  if (y === String(now.getFullYear())) return String(m);
+  const ym = y + '-' + pad2(m);
+  const has = ledgerAll().some(function (r) { return ledgerMonthOf(r.date) === ym; });
+  return has ? String(m) : 'ALL';
+}
 function ledgerSigned(rec) { const amt = Number(rec && rec.amount) || 0; return ledgerIsIncome(rec) ? amt : -amt; }
 function ledgerSorted(list) {
   return (list || ledgerAll()).slice().sort(function (a, b) {
@@ -23782,6 +23930,12 @@ function undoLastLedgerEntry() {
 function renderLedgerView() {
   const sumBox = document.getElementById('ledger-summary');
   if (!sumBox) return;
+  /* 회계 화면을 처음 그릴 때 한 번만 — 고른 해의 이번 달에 기록이 없으면 [그 해 전체]로 시작한다.
+     (기록이 있는 달로 이미 골라 둔 경우에는 건드리지 않는다) */
+  if (!ledgerMonthInit) {
+    ledgerMonthInit = true;
+    if (ledgerMonth === String(new Date().getMonth() + 1)) ledgerMonth = ledgerDefaultMonthFor(ledgerSelectedYear());
+  }
   try { syncLedgerFormCollapse(); } catch (e) { /* 무시 */ }
   populateLedgerSelects();
   try { syncLedgerKindFilterChips(); } catch (e) { /* 무시 */ }
@@ -24257,6 +24411,9 @@ function deleteLedgerRecord(id) {
 }
 function onLedgerYearChange(value) {
   ledgerYear = String(value || '').replace(/[^0-9]/g, '');
+  ledgerMonthInit = true;
+  /* 고른 해의 이번 달에 기록이 없으면 [그 해 전체]로 보여 준다 */
+  ledgerMonth = ledgerDefaultMonthFor(ledgerSelectedYear());
   /* 고른 해에 맞춰 입력칸 날짜도 그 해로 옮긴다 (수정 중인 기록의 날짜는 건드리지 않는다) */
   const dateEl = document.getElementById('ledger-date');
   const editId = (document.getElementById('edit-ledger-id') || {}).value || '';
@@ -24271,6 +24428,7 @@ function onLedgerKindFilterChange(value) {
   renderLedgerView();
 }
 function onLedgerMonthChange(value) {
+  ledgerMonthInit = true;
   ledgerMonth = String(value || 'ALL') === 'ALL' ? 'ALL' : String(parseInt(String(value).replace(/[^0-9]/g, ''), 10));
   renderLedgerView();
 }
