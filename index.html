@@ -1186,6 +1186,8 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
 .role-chip.on span::before{content:"✓ ";font-weight:900}
 .role-chip:focus-within{outline:2px solid rgba(163,120,46,.45);outline-offset:1px}
 .role-hint{display:block;margin-top:5px;font-size:10.5px;font-weight:600;color:var(--faint)}
+.role-custom-row{margin-top:7px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.role-custom-row .input{font-size:13.5px}
 @media (prefers-color-scheme: dark){.role-chip.on{background:rgba(163,120,46,.2);color:#e2c484;border-color:rgba(190,150,70,.5)}}
 .ms-row{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:7px}
 .ms-row .row-top{display:flex;align-items:center;gap:6px}
@@ -4043,6 +4045,7 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
             <option value="새가족">새가족</option>
             <option value="담임교사">담임교사</option>
             <option value="부담임">부담임</option>
+            <option value="기획">기획</option>
             <option value="기타">기타</option>
           </select>
         </div>
@@ -6336,6 +6339,11 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
         <div class="field">
           <span class="label" id="edit-teacher-role-label">역할 <span class="req">*</span> <span class="label-note">여러 개 선택 가능</span></span>
           <div id="edit-teacher-roles" class="role-chip-grid" role="group" aria-labelledby="edit-teacher-role-label"></div>
+          <div id="edit-teacher-role-custom-row" class="role-custom-row hidden">
+            <label class="label" for="edit-teacher-role-custom" style="font-size:12px">기타 직분 이름</label>
+            <input type="text" id="edit-teacher-role-custom" class="input" maxlength="20" autocomplete="off" placeholder="기타 직분 직접 입력 (예: 미디어, 방송)" aria-label="기타 직분 직접 입력" oninput="syncTeacherRoleChips()" />
+            <span class="role-hint">비워 두면 ‘기타’로 저장되고, 적으면 적은 이름(예: 미디어)으로 저장됩니다.</span>
+          </div>
           <span class="role-hint">한 선생님이 두 가지 이상을 맡을 때 함께 눌러 주세요. (예: 총무 + 회계, 담임교사 + 서기 + 찬양단)</span>
         </div>
         <div class="form-grid g2">
@@ -16409,7 +16417,7 @@ function exportOfficersCSV() {
 
 /* --------------------------- 교사 관리 (명부 · 주일 출석) --------------------------- */
 /* 역할은 한 선생님께 여러 개를 붙일 수 있다 (예: 총무 · 회계). 이 순서가 곧 우선순위다. */
-const TEACHER_ROLES = ['목사', '전도사', '부장', '총무', '서기', '회계', '찬양단', '새가족', '담임교사', '부담임', '기타'];
+const TEACHER_ROLES = ['목사', '전도사', '부장', '총무', '서기', '회계', '찬양단', '새가족', '담임교사', '부담임', '기획', '기타'];
 const TEACHER_ROLE_SEP = ' · ';
 const TEACHER_DEFAULT_ROLE = '담임교사';
 const TEACHER_STATUSES = ['출석', '본당예배', '결석', '휴가'];
@@ -16807,6 +16815,30 @@ function populateTeacherClassFilter() {
   sel.value = keep ? prev : 'ALL';
 }
 
+/* 역할 필터 목록 — 기본 역할 + 교사들이 실제로 쓰는 직접 입력 직분(예: 미디어)까지 함께 보여 준다 */
+function teacherFilterRoleOptions() {
+  const list = TEACHER_ROLES.slice();
+  (appState.teachers || []).forEach(function (t) {
+    teacherRolesOf(t).forEach(function (r) {
+      if (r && list.indexOf(r) === -1) list.push(r);
+    });
+  });
+  return list;
+}
+
+function populateTeacherRoleFilter() {
+  const sel = document.getElementById('tch-filter-role');
+  if (!sel) return;
+  const prev = sel.value || 'ALL';
+  const opts = teacherFilterRoleOptions();
+  let html = '<option value="ALL">전체 역할</option>';
+  opts.forEach(function (r) {
+    html += '<option value="' + escapeHtml(r) + '">' + escapeHtml(r) + '</option>';
+  });
+  if (sel.innerHTML !== html) sel.innerHTML = html;
+  sel.value = (prev === 'ALL' || opts.indexOf(prev) !== -1) ? prev : 'ALL';
+}
+
 function resetTeacherFilters() {
   const roleEl = document.getElementById('tch-filter-role');
   const classEl = document.getElementById('tch-filter-class');
@@ -16913,6 +16945,7 @@ function renderTeachersView() {
   const dateStr = currentTeacherSunday();
   updateTeacherDateUI(dateStr);
   const day = teacherSundayRecords(dateStr);
+  populateTeacherRoleFilter();
   const f = readTeacherFilters();
   const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
 
@@ -17054,6 +17087,35 @@ function renderTeacherRoleChips(selected) {
   }).join('');
 }
 
+/* '기타'를 고르면 직접 적는 직분 칸을 연다 — 비워 두면 '기타', 적으면 적은 이름(예: 미디어)으로 저장한다 */
+function cleanTeacherCustomRole(raw) {
+  return String(raw == null ? '' : raw)
+    .replace(/[·⋅,/|;]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 20);
+}
+
+function teacherRoleIsGitChecked() {
+  const box = document.getElementById('edit-teacher-roles');
+  if (!box) return false;
+  return Array.prototype.some.call(box.querySelectorAll('input[type=checkbox]'), function (i) {
+    return i.value === '기타' && !!i.checked;
+  });
+}
+
+function syncTeacherRoleCustomRow() {
+  const row = document.getElementById('edit-teacher-role-custom-row');
+  if (!row) return;
+  row.classList.toggle('hidden', !teacherRoleIsGitChecked());
+}
+
+function resetTeacherRoleCustomInput(keepValue) {
+  const el = document.getElementById('edit-teacher-role-custom');
+  if (el && !keepValue) el.value = '';
+  syncTeacherRoleCustomRow();
+}
+
 function syncTeacherRoleChips() {
   const box = document.getElementById('edit-teacher-roles');
   if (!box) return;
@@ -17061,13 +17123,24 @@ function syncTeacherRoleChips() {
     const input = chip.querySelector('input');
     if (input) chip.classList.toggle('on', !!input.checked);
   });
+  syncTeacherRoleCustomRow();
 }
 
 function readTeacherRoleSelection() {
   const box = document.getElementById('edit-teacher-roles');
   if (!box) return [];
   const picked = Array.prototype.map.call(box.querySelectorAll('input[type=checkbox]:checked'), function (i) { return i.value; });
-  const roles = normalizeTeacherRoles(picked);
+  let list = picked.slice();
+  /* 기타를 골랐고 이름을 적었으면 '기타' 대신 그 이름으로 저장한다 (비워 두면 '기타' 그대로) */
+  if (list.indexOf('기타') !== -1) {
+    const customEl = document.getElementById('edit-teacher-role-custom');
+    const custom = cleanTeacherCustomRole(customEl ? customEl.value : '');
+    if (custom) {
+      list = list.filter(function (r) { return r !== '기타'; });
+      if (list.indexOf(custom) === -1) list.push(custom);
+    }
+  }
+  const roles = normalizeTeacherRoles(list);
   /* 모르는 표기는 칩 목록 뒤에 붙어 있다. 고른 순서와 상관없이 정해진 순서로 돌려준다. */
   return roles.length ? roles : [];
 }
@@ -17117,6 +17190,7 @@ function openNewTeacherModal() {
   document.getElementById('edit-teacher-id').value = '';
   document.getElementById('edit-teacher-name').value = '';
   renderTeacherRoleChips([TEACHER_DEFAULT_ROLE]);
+  resetTeacherRoleCustomInput();
   document.getElementById('edit-teacher-phone').value = '';
   document.getElementById('edit-teacher-birth').value = '';
   document.getElementById('edit-teacher-memo').value = '';
@@ -17139,6 +17213,7 @@ function openTeacherEditModal(teacherId) {
   document.getElementById('edit-teacher-id').value = t.id;
   document.getElementById('edit-teacher-name').value = t.name;
   renderTeacherRoleChips(teacherRolesOf(t));
+  resetTeacherRoleCustomInput();
   document.getElementById('edit-teacher-phone').value = t.phone || '';
   document.getElementById('edit-teacher-birth').value = t.birth || '';
   document.getElementById('edit-teacher-memo').value = t.memo || '';
@@ -20892,7 +20967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-19 17:35';
+const APP_BUILD = '2026-12-19 19:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 

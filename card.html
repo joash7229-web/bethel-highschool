@@ -201,6 +201,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
 .pick[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass);color:var(--brass);box-shadow:inset 0 0 0 1px currentColor}
 .picks.rel-picks .pick{font-size:14px}
 #s-parent-rel-custom{margin-top:8px}
+#t-role-custom-row{margin-top:2px}
 
 .submit{
   width:100%;min-height:56px;margin-top:20px;
@@ -366,6 +367,13 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
           <button type="button" class="pick" data-role="새가족" aria-pressed="false">새가족</button>
           <button type="button" class="pick" data-role="목사" aria-pressed="false">목사</button>
           <button type="button" class="pick" data-role="전도사" aria-pressed="false">전도사</button>
+          <button type="button" class="pick" data-role="기획" aria-pressed="false">기획</button>
+          <button type="button" class="pick" data-role="기타" aria-pressed="false">기타</button>
+        </div>
+        <div id="t-role-custom-row" class="hide">
+          <label class="fld" for="t-role-custom">기타 직분 직접 입력 <span class="opt">(비워 두면 ‘기타’로 저장)</span></label>
+          <input type="text" id="t-role-custom" maxlength="20" placeholder="예: 미디어, 방송" aria-label="기타 직분 직접 입력" />
+          <p class="hintline">적으면 적은 이름(예: 미디어)이 직분·역할로 저장돼요.</p>
         </div>
 
         <label class="fld" for="t-class">담당 반 <span class="opt">(선택)</span></label>
@@ -504,6 +512,23 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     }
   }
 
+  /* ---------- 직분·역할 '기타' — 직접 적는 칸 열기/닫기 ---------- */
+  function syncRoleCustom() {
+    var row = $('t-role-custom-row');
+    var box = $('t-role-custom');
+    if (!row) return;
+    if (roles.indexOf('기타') !== -1) {
+      row.classList.remove('hide');
+    } else {
+      row.classList.add('hide');
+      if (box) box.value = '';
+    }
+  }
+
+  function cleanCustomRole(raw) {
+    return text(raw).replace(/[·⋅,/|;]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
+  }
+
   function warn(msg) {
     var el = $('form-warn');
     if (!msg) { el.classList.add('hide'); el.textContent = ''; return; }
@@ -542,6 +567,15 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (!digitsOf(tPhone)) { $('t-phone').classList.add('err'); warn('전화번호를 적어 주세요.'); focusEl('t-phone'); return; }
       if (!birthOk(tBirth)) { $('t-birth').classList.add('err'); warn('생년월일을 2010-05-03 처럼 다시 확인해 주세요.'); return; }
       var tClassLabel = text($('t-class').value);
+      /* '기타'를 골랐고 이름을 적었으면 '기타' 대신 적은 이름(예: 미디어)으로 보낸다 */
+      var finalRoles = roles.slice();
+      if (finalRoles.indexOf('기타') !== -1) {
+        var customRole = cleanCustomRole($('t-role-custom') ? $('t-role-custom').value : '');
+        if (customRole) {
+          finalRoles = finalRoles.filter(function (r) { return r !== '기타'; });
+          if (finalRoles.indexOf(customRole) === -1) finalRoles.push(customRole);
+        }
+      }
       rec = {
         type: TYPE_TEACHER,
         name: tName,
@@ -554,7 +588,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         school: '',
         address: '',
         memo: text($('t-memo').value),
-        roles: roles.slice(),
+        roles: finalRoles,
         classLabel: tClassLabel,
         classId: '',
         submittedAt: Date.now(),
@@ -563,7 +597,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         app: 'bethel-highschool'
       };
       summary.push(['이름', tName]);
-      summary.push(['직분·역할', roles.length ? roles.join(' · ') : '—']);
+      summary.push(['직분·역할', finalRoles.length ? finalRoles.join(' · ') : '—']);
       summary.push(['담당 반', tClassLabel || '나중에 정함']);
       if (tBirth) summary.push(['생년월일', tBirth]);
       summary.push(['전화번호', tPhone]);
@@ -708,6 +742,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         if (idx === -1) roles.push(r);
         else roles.splice(idx, 1);
         this.setAttribute('aria-pressed', roles.indexOf(r) !== -1 ? 'true' : 'false');
+        syncRoleCustom();
         warn('');
       });
     }
