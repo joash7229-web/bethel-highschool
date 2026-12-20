@@ -2011,10 +2011,8 @@ body.large-font .care-chip{font-size:12.5px}
 .care-check:active{transform:scale(.98)}
 .care-check.on{background:#e7f6ee;border-color:var(--green);color:#17623f}
 .care-check.on::after{content:" ✓";font-weight:900}
-.care-check.care-report{grid-column:1 / -1;background:var(--surface);color:var(--brass);border-color:rgba(152,120,42,.42);font-size:12.5px}
 body.large-font .care-check{font-size:13px;min-height:46px}
 body.large-font .care-card.care-stu .stu-name h3 .care-nm{font-size:19px}
-body.large-font .care-check.care-report{font-size:14px}
 
 /* ===== 💰 헌금 월별·절기별 결산표 ===== */
 .settle-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:11px 12px;margin-top:12px;min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -22991,7 +22989,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 21:52';
+const APP_BUILD = '2026-12-20 22:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -25789,7 +25787,7 @@ function quickVisitCheck(studentId, type) {
   try { if (currentEditingStudentId) renderModalVisitations(currentEditingStudentId); } catch (e) { /* 무시 */ }
   showToast(stu.name + ' 학생 · 오늘(' + day + ') ' + t + ' 체크 — 심방 기록 1건을 남겼습니다.');
 }
-/* 카드 아래에 붙는 [📞 전화심방 체크] · [💬 문자심방 체크] · [🏠 대면심방 체크] · [📋 심방 보고] */
+/* 카드 아래에 붙는 [📞 전화심방 체크] · [💬 문자심방 체크] · [🏠 대면심방 체크] — 2026-12-20 흥국 님 "심방보고 체크 필요해?" → 카드에서 [📋 심방 보고]는 뺀다 */
 function quickVisCheckButtonsHtml(studentId) {
   const on = quickVisTypesToday(studentId);
   const defs = [
@@ -25802,8 +25800,6 @@ function quickVisCheckButtonsHtml(studentId) {
       ' aria-pressed="' + (on[d[0]] ? 'true' : 'false') + '" title="누르면 오늘 날짜로 ' + escapeHtml(d[0]) + ' 기록 1건이 바로 남습니다"' +
       ' onclick="quickVisitCheck(\'' + escapeHtml(studentId) + '\',\'' + escapeHtml(d[0]) + '\')">' + d[1] + '</button>';
   }).join('') +
-    '<button type="button" class="care-check care-report" data-vis-report="1" title="최근 심방 기록을 보고용 글로 복사합니다"' +
-    ' onclick="copyStudentVisitationReport(\'' + escapeHtml(studentId) + '\')">📋 심방 보고 (요약 복사)</button>' +
   '</div>';
 }
 function buildStudentVisitationReport(studentId) {
