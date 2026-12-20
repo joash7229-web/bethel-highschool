@@ -539,38 +539,44 @@ body.simple-mode .rel-chips .chip{min-height:44px;font-size:13.5px}
 .offer-stats{margin-top:11px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:600px){.offer-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .offer-stats .stat b{font-variant-numeric:tabular-nums;font-size:20px}
-.offer-type-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;margin-top:11px}
-.offer-type-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;color:var(--strong)}
-.offer-type-head span{font-size:10.5px;font-weight:700;color:var(--faint)}
-.offer-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-@media (min-width:560px){.offer-type-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.offer-type-cell{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left;font-family:inherit;cursor:pointer}
+/* 💰 헌금 — 구분별 명단 한 곳에 (구분별 묶음 머리 + 날짜·이름·메모 행 + 수정/삭제·일괄처리) */
+.offer-type-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:8px;margin-top:11px;min-width:0}
+.offer-type-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--strong)}
+.offer-type-head .offer-type-meta{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:10.5px;font-weight:700;color:var(--faint)}
+.offer-type-grid{display:grid;grid-template-columns:1fr;gap:8px;min-width:0}
+.offer-type-cell{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0;text-align:left}
 .offer-type-cell:hover{border-color:rgba(22,65,148,.5)}
-.offer-type-cell.on{background:var(--brass-bg);border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(22,65,148,.16)}
-.offer-type-cell > span{font-size:11.5px;font-weight:800;color:var(--strong);white-space:nowrap;display:flex;align-items:baseline;gap:4px}
-.offer-type-cell > span b{font-size:11px;font-weight:800;color:var(--brass);font-variant-numeric:tabular-nums}
-.offer-type-cell .names{font-size:11px;font-weight:700;color:var(--text);line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.offer-type-cell.on{border-color:var(--brass-2);box-shadow:0 0 0 2px rgba(22,65,148,.16)}
+.offer-type-cell.filtered-out{display:none}
+.offer-type-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:0;background:var(--surface-2);font-family:inherit;color:var(--strong);text-align:left;cursor:pointer}
+.offer-type-cell.on .offer-type-toggle{background:var(--brass-bg)}
+.offer-type-toggle > span:first-child{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0;font-size:16.5px;font-weight:800}
+.offer-type-toggle > span:first-child b{font-size:15.5px;font-weight:800;color:var(--brass);font-variant-numeric:tabular-nums}
+.offer-type-toggle .offer-type-cnt{font-size:13px;font-weight:700;color:var(--faint);white-space:nowrap;flex:0 0 auto}
+.offer-type-rows{display:flex;flex-direction:column;border-top:1px solid var(--line);min-width:0}
+.offer-type-empty{padding:14px 12px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:700;line-height:1.5}
 .offer-chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .offer-chip{padding:9px 8px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--strong);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;text-align:center;transition:background .15s,border-color .15s,color .15s}
 .offer-chip:active{transform:scale(.97)}
 .offer-chip.on{background:var(--brass-bg);border-color:var(--brass-2);color:var(--brass);box-shadow:0 0 0 2px rgba(22,65,148,.16)}
-.giver-name{font-size:12px;font-weight:800;color:var(--strong);overflow-wrap:anywhere}
+.giver-name{font-size:12px;font-weight:800;color:var(--strong);overflow-wrap:anywhere;line-height:1.35}
 .offer-layout{display:grid;grid-template-columns:1fr;gap:12px}
-@media (min-width:960px){.offer-layout{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}}
+@media (min-width:960px){.offer-layout{grid-template-columns:minmax(0,420px);gap:16px;align-items:start}}
 .offer-form-title{font-family:inherit;font-size:14.5px;font-weight:800;color:var(--strong)}
 #offering-form{display:flex;flex-direction:column;gap:9px;margin-top:9px}
 #offering-form .input,#offering-form .select{min-width:0}
 .offer-form-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;padding-top:2px}
-.offer-list{display:flex;flex-direction:column}
-.offer-row{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
+/* 통합 헌금 명단 행 — 체크박스 · 이름/날짜/메모 · 수정/삭제 단추 */
+.offer-row{display:flex;align-items:flex-start;gap:8px;padding:10px 10px 10px 12px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
 .offer-row:last-child{border-bottom:0}
-.offer-row-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.offer-row-top .d{font-size:11.5px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums}
-.offer-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:600;min-width:0}
-.offer-sub .giver{font-weight:800;color:var(--strong)}
-.offer-sub .memo{overflow-wrap:anywhere}
-.offer-row-acts{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.offer-empty{padding:26px 14px;text-align:center;color:var(--faint);font-size:12px;font-weight:700;line-height:1.65}
+.offer-row.checked{background:var(--brass-bg)}
+.offer-row .offer-bulk-check{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brass-2);flex:0 0 auto;cursor:pointer}
+.offer-row-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.offer-row-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:700;min-width:0;line-height:1.4}
+.offer-row-sub .d{font-variant-numeric:tabular-nums;white-space:nowrap}
+.offer-row-sub .memo{overflow-wrap:anywhere;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px;line-height:1.4}
+.offer-row-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;align-items:stretch;margin-left:auto}
+body.large-font .offer-row-acts .btn{min-height:44px;font-size:15px}
 .b-off1{background:var(--t-green);color:var(--green);border-color:rgba(21,128,61,.18)}
 .b-off2{background:var(--t-amber);color:var(--amber);border-color:rgba(163,119,28,.22)}
 .b-off3{background:var(--t-sky);color:var(--sky);border-color:rgba(29,111,165,.18)}
@@ -3858,14 +3864,14 @@ body.large-font .ev-title{font-size:18px}
 body.large-font .month-item .t{font-size:16.5px}
 body.large-font .month-item .d{font-size:15px}
 body.large-font .ev-detail-rows .r{font-size:16.5px}
-.giver-name{font-size:15px}
-.offer-row-top .d{font-size:14.5px}
-.offer-sub{font-size:13.5px}
-.offer-empty{font-size:14.5px}
-body.large-font .giver-name{font-size:17px}
-body.large-font .offer-row-top .d{font-size:16.5px}
-body.large-font .offer-sub{font-size:15.5px}
-body.large-font .offer-empty{font-size:16.5px}
+.giver-name{font-size:16.5px}
+.offer-row-sub{font-size:13.5px}
+.offer-row-sub .memo{font-size:13px}
+.offer-type-empty{font-size:14.5px}
+body.large-font .giver-name{font-size:18.5px}
+body.large-font .offer-row-sub{font-size:15px}
+body.large-font .offer-row-sub .memo{font-size:14.5px}
+body.large-font .offer-type-empty{font-size:16.5px}
 .settle-head h3{font-size:16px}
 .settle-sub{font-size:14px}
 table.settle-table{font-size:14px}
@@ -3895,35 +3901,35 @@ body.large-font .offer-stats .stat b{font-size:23px}
 body.large-font .offer-stats .stat small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .offer-type-box{padding:10px 11px;gap:9px}
 .offer-type-head{font-size:16px}
-.offer-type-head span{font-size:13.5px}
+.offer-type-head .offer-type-meta{font-size:13px}
 .offer-type-grid{grid-template-columns:1fr!important;gap:8px}
-.offer-type-cell{padding:11px 13px;border-radius:12px;gap:5px;width:100%}
-.offer-type-cell > span{font-size:16.5px;white-space:normal;flex-wrap:wrap;gap:6px}
-.offer-type-cell > span b{font-size:15.5px}
-.offer-type-cell .names{font-size:15.5px;font-weight:700;line-height:1.6;display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.offer-type-toggle{padding:11px 13px}
+.offer-type-toggle > span:first-child{font-size:16.5px}
+.offer-type-toggle > span:first-child b{font-size:15.5px}
+.offer-type-toggle .offer-type-cnt{font-size:13px}
 body.large-font .offer-type-head{font-size:19px}
-body.large-font .offer-type-head span{font-size:16px}
-body.large-font .offer-type-cell{padding:13px 14px}
-body.large-font .offer-type-cell > span{font-size:19px}
-body.large-font .offer-type-cell > span b{font-size:18px}
-body.large-font .offer-type-cell .names{font-size:18px;line-height:1.65}
-/* 💰 교사모드는 조회·입력 위주 — 수정·삭제·일괄처리 단추는 숨기고, 관리자모드에서만 보인다 (2026-12-20 정정) */
-body.simple-mode #section-offerings .offer-row-acts,
-body.simple-mode #section-offerings #offer-bulk-actions,
-body.simple-mode #section-offerings .offer-bulk-check{display:none!important}
-#section-offerings .offer-row-acts .btn{min-height:40px;font-size:14px}
-body.large-font #section-offerings .offer-row-acts .btn{min-height:44px;font-size:16px}
-/* 💰 헌금 일괄처리 바 (관리자모드) */
-.offer-bulk-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 11px;background:var(--brass-bg);border-bottom:1px solid var(--line);font-size:14px}
-.offer-bulk-actions .offer-bulk-all{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--strong);white-space:nowrap;cursor:pointer}
-.offer-bulk-actions .offer-bulk-all input,.offer-bulk-check{width:18px;height:18px;accent-color:var(--brass-2);flex:0 0 auto;cursor:pointer}
+body.large-font .offer-type-head .offer-type-meta{font-size:15.5px}
+body.large-font .offer-type-toggle{padding:12px 14px}
+body.large-font .offer-type-toggle > span:first-child{font-size:19px}
+body.large-font .offer-type-toggle > span:first-child b{font-size:18px}
+body.large-font .offer-type-toggle .offer-type-cnt{font-size:15px}
+/* 💰 수정·삭제·일괄처리는 교사모드·관리자모드 모두에서 보인다 (2026-12-20 흥국 님 요청) */
+body.simple-mode #section-offerings .offer-row-acts .btn{display:inline-flex!important;align-items:center;justify-content:center}
+#section-offerings .offer-row-acts .btn{min-height:38px;font-size:13.5px;padding:5px 9px;white-space:nowrap;line-height:1.2}
+body.simple-mode #section-offerings .offer-row-acts .btn{min-height:42px;font-size:13.5px}
+body.large-font #section-offerings .offer-row-acts .btn{min-height:44px;font-size:15px}
+/* 💰 헌금 명단 일괄처리 바 (한 곳 통합 상자 안 · 두 모드 모두) */
+.offer-bulk-actions{display:flex;flex-direction:column;gap:7px;padding:9px 10px;background:var(--brass-bg);border:1px solid var(--brass-2);border-radius:10px;font-size:14px;min-width:0}
+.offer-bulk-actions.hidden{display:none}
+.offer-bulk-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.offer-bulk-actions .offer-bulk-all{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--strong);white-space:nowrap;cursor:pointer;min-height:32px}
+.offer-bulk-actions .offer-bulk-all input,.offer-bulk-check{width:20px;height:20px;accent-color:var(--brass-2);flex:0 0 auto;cursor:pointer}
 .offer-bulk-actions .offer-bulk-count{font-size:13.5px;font-weight:800;color:var(--brass);white-space:nowrap}
-.offer-bulk-actions .select{min-height:38px;font-size:14px;padding:5px 9px;width:auto;flex:0 1 130px;min-width:0}
-.offer-bulk-actions .btn{min-height:38px;font-size:14px;padding:7px 11px}
-.offer-row-top .offer-bulk-check{margin:0 2px 0 0;vertical-align:middle}
-.offer-row.checked{background:var(--brass-bg)}
+.offer-bulk-actions .select{min-height:40px;font-size:14px;padding:6px 9px;width:100%;min-width:0}
+.offer-bulk-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.offer-bulk-btns .btn{min-height:40px;font-size:13.5px;padding:6px 8px;width:100%;min-width:0;white-space:nowrap}
 body.large-font .offer-bulk-actions{font-size:16px}
-body.large-font .offer-bulk-actions .offer-bulk-count,body.large-font .offer-bulk-actions .btn,body.large-font .offer-bulk-actions .select{font-size:16px;min-height:44px}
+body.large-font .offer-bulk-actions .offer-bulk-count,body.large-font .offer-bulk-actions .btn,body.large-font .offer-bulk-actions .select,body.large-font .offer-bulk-actions .offer-bulk-all{font-size:15.5px;min-height:44px}
 body.large-font .offer-bulk-actions .offer-bulk-all input,body.large-font .offer-bulk-check{width:22px;height:22px}
 /* 📌 💬 교사방 상단 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 */
 .chat-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
@@ -3955,6 +3961,23 @@ body.large-font .media-prev-head{font-size:16.5px}
 body.large-font .media-prev-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
 body.large-font .media-prev-item img{height:100px}
 body.large-font .media-prev-item .no,body.large-font .media-prev-item .tag{font-size:13px}
+/* 💬 교사방 — 다른 탭(금색 한번에 보기·진파랑 출석)과 겹치지 않는 보라 강조 + 큰 글씨·큰 아이콘 (2026-12-20 흥국 님 "교사의방도 크고 다른색으로") */
+body.simple-mode #nav-tab-chat,body.admin-mode #nav-tab-chat{color:#ffffff;background:linear-gradient(180deg,#8b5cf6 0%,#6d28d9 100%);border:1.5px solid #5b21b6;border-bottom:2.5px solid #4c1d95;border-radius:12px;box-shadow:0 2px 6px rgba(91,33,182,.32)}
+body.simple-mode #nav-tab-chat{font-size:13.5px;font-weight:900;gap:1px;min-height:48px;letter-spacing:-.02em}
+body.simple-mode #nav-tab-chat .ic{font-size:18px;line-height:1.05}
+body.simple-mode #nav-tab-chat.tab-active,body.admin-mode #nav-tab-chat.tab-active{color:#ffffff;background:linear-gradient(180deg,#7c3aed 0%,#5b21b6 100%);border-bottom-color:#3b0f85;box-shadow:0 0 0 2px rgba(124,58,237,.28),0 2px 8px rgba(91,33,182,.42)}
+body.admin-mode #nav-tab-chat{font-size:14px;font-weight:900;padding:9px 12px}
+body.admin-mode #nav-tab-chat .ic{font-size:17px}
+@media (max-width:401px){body.simple-mode #nav-tab-chat{font-size:13px}body.simple-mode #nav-tab-chat .ic{font-size:17px}}
+body.large-font #nav-tab-chat{font-size:16px}
+body.large-font #nav-tab-chat .ic{font-size:20px}
+/* ⚡ 교사 빠른 실행의 [💬 교사방] — 같은 보라 강조로 꽉 채워 다른 흰 단추들과 한눈에 구분 */
+#pq-chat{background:linear-gradient(180deg,#8b5cf6 0%,#6d28d9 100%);border-color:#5b21b6;color:#ffffff;box-shadow:0 2px 6px rgba(91,33,182,.32);font-size:15.5px;font-weight:900;min-height:54px}
+#pq-chat .ic{font-size:21px}
+@media (max-width:401px){#pq-chat{font-size:14.5px;padding:9px 9px}#pq-chat .ic{font-size:20px}}
+body.large-font #pq-chat{font-size:18.5px;min-height:62px}
+body.large-font #pq-chat .ic{font-size:24px}
+@media (max-width:401px){body.large-font #pq-chat{font-size:17px;min-height:58px}body.large-font #pq-chat .ic{font-size:22px}}
 </style>
 </head>
 <body>
@@ -5261,11 +5284,6 @@ body.large-font .media-prev-item .no,body.large-font .media-prev-item .tag{font-
         </div>
       </div>
 
-      <div class="offer-type-box">
-        <div class="offer-type-head"><b>구분별 명단</b><span id="offer-type-scope">전체 기간</span></div>
-        <div id="offer-type-breakdown" class="offer-type-grid"></div>
-      </div>
-
       <div class="filters filters-3" style="margin-top:12px">
         <div class="field">
           <label class="label" for="offer-sum-date">주일 기준</label>
@@ -5285,6 +5303,66 @@ body.large-font .media-prev-item .no,body.large-font .media-prev-item .tag{font-
             <option value="절기헌금">절기헌금</option>
           </select>
         </div>
+      </div>
+
+      <!-- 💰 구분별 명단 한 곳에 통합 — 구분별 묶음 머리 + 날짜·이름·메모 행 + 수정/삭제·일괄처리 -->
+      <div class="offer-type-box" id="offer-unified-box">
+        <div class="offer-type-head"><b>구분별 명단</b><span class="offer-type-meta"><span id="offer-type-scope">전체 기간</span> · <span id="offer-list-summary" class="note-strong">기록 0건</span></span></div>
+        <!-- 🧰 헌금 명단 일괄처리 — 교사모드·관리자모드 모두, 여러 건을 골라 구분 바꾸기·한꺼번에 삭제 -->
+        <div id="offer-bulk-actions" class="offer-bulk-actions hidden" role="group" aria-label="헌금 명단 일괄처리">
+          <div class="offer-bulk-row1">
+            <label class="offer-bulk-all"><input type="checkbox" id="offer-bulk-select-all" onchange="toggleOfferingBulkAll(this.checked)" /> 전체 선택</label>
+            <span id="offer-bulk-count" class="offer-bulk-count">0건 선택</span>
+          </div>
+          <select id="offer-bulk-type" class="select" aria-label="바꿀 헌금 구분">
+            <option value="주정헌금">주정헌금</option>
+            <option value="감사헌금">감사헌금</option>
+            <option value="십일조">십일조</option>
+            <option value="절기헌금">절기헌금</option>
+          </select>
+          <div class="offer-bulk-btns">
+            <button type="button" class="btn btn-sm btn-soft-brass" id="offer-bulk-type-btn" onclick="bulkChangeOfferingType()">✏️ 구분 바꾸기</button>
+            <button type="button" class="btn btn-sm btn-soft-red" id="offer-bulk-delete-btn" onclick="bulkDeleteOfferings()">🗑️ 선택 삭제</button>
+          </div>
+        </div>
+        <div id="offer-type-breakdown" class="offer-type-grid"></div>
+      </div>
+    </div>
+
+    <div class="offer-layout">
+      <div class="panel offer-form-card">
+        <h3 class="offer-form-title" id="offer-form-title">헌금자 추가</h3>
+        <form id="offering-form" onsubmit="saveOfferingForm(event)">
+          <input type="hidden" id="edit-offer-id" />
+          <div class="form-grid g2">
+            <div class="field">
+              <label class="label" for="offer-date">날짜 <span class="req">*</span></label>
+              <input type="date" id="offer-date" class="input" required />
+            </div>
+            <div class="field">
+              <label class="label" for="offer-type">헌금 구분</label>
+              <select id="offer-type" class="select">
+                <option value="주정헌금">주정헌금</option>
+                <option value="감사헌금">감사헌금</option>
+                <option value="십일조">십일조</option>
+                <option value="절기헌금">절기헌금</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="offer-giver">이름 <span class="req">*</span> <span class="label-note">여러 명은 띄어쓰기로</span></label>
+            <input type="text" id="offer-giver" class="input" list="offer-giver-list" placeholder="학생·교사 이름 · 여러 명은 띄어쓰기로 (예: 김민수 이서준 · 모르면 무기명)" />
+            <datalist id="offer-giver-list"></datalist>
+          </div>
+          <div class="field">
+            <label class="label" for="offer-memo">메모</label>
+            <input type="text" id="offer-memo" class="input" placeholder="예: 주일 2부, 계수 김OO" />
+          </div>
+          <div class="offer-form-acts">
+            <button type="button" class="btn btn-outline hidden" id="offer-cancel-edit" onclick="resetOfferingForm()">수정 취소</button>
+            <button type="submit" class="btn btn-primary" id="offer-submit-btn">헌금자 추가</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -5326,64 +5404,6 @@ body.large-font .media-prev-item .no,body.large-font .media-prev-item .tag{font-
       <div>
         <p class="settle-sub">주일별 명단 요약</p>
         <div id="settle-sundays" class="settle-table-wrap"></div>
-      </div>
-    </div>
-
-    <div class="offer-layout">
-      <div class="panel offer-form-card">
-        <h3 class="offer-form-title" id="offer-form-title">헌금자 추가</h3>
-        <form id="offering-form" onsubmit="saveOfferingForm(event)">
-          <input type="hidden" id="edit-offer-id" />
-          <div class="form-grid g2">
-            <div class="field">
-              <label class="label" for="offer-date">날짜 <span class="req">*</span></label>
-              <input type="date" id="offer-date" class="input" required />
-            </div>
-            <div class="field">
-              <label class="label" for="offer-type">헌금 구분</label>
-              <select id="offer-type" class="select">
-                <option value="주정헌금">주정헌금</option>
-                <option value="감사헌금">감사헌금</option>
-                <option value="십일조">십일조</option>
-                <option value="절기헌금">절기헌금</option>
-              </select>
-            </div>
-          </div>
-          <div class="field">
-            <label class="label" for="offer-giver">이름 <span class="req">*</span> <span class="label-note">여러 명은 띄어쓰기로</span></label>
-            <input type="text" id="offer-giver" class="input" list="offer-giver-list" placeholder="학생·교사 이름 · 여러 명은 띄어쓰기로 (예: 김민수 이서준 · 모르면 무기명)" />
-            <datalist id="offer-giver-list"></datalist>
-          </div>
-          <div class="field">
-            <label class="label" for="offer-memo">메모</label>
-            <input type="text" id="offer-memo" class="input" placeholder="예: 주일 2부, 계수 김OO" />
-          </div>
-          <div class="offer-form-acts">
-            <button type="button" class="btn btn-outline hidden" id="offer-cancel-edit" onclick="resetOfferingForm()">수정 취소</button>
-            <button type="submit" class="btn btn-primary" id="offer-submit-btn">헌금자 추가</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel panel-flush">
-        <div class="panel-note">
-          <span>헌금은 이 기기에만 저장됩니다. [백업·엑셀]에서 JSON 백업을 함께 받아 두세요.</span>
-          <span id="offer-list-summary" class="note-strong">기록 0건</span>
-        </div>
-        <!-- 🧰 관리자모드 일괄처리 — 여러 기록을 골라 구분 바꾸기·한꺼번에 삭제 -->
-        <div id="offer-bulk-actions" class="offer-bulk-actions hidden" role="group" aria-label="헌금 기록 일괄처리">
-          <label class="offer-bulk-all"><input type="checkbox" id="offer-bulk-select-all" onchange="toggleOfferingBulkAll(this.checked)" /> 전체 선택</label>
-          <span id="offer-bulk-count" class="offer-bulk-count">0건 선택</span>
-          <select id="offer-bulk-type" class="select" aria-label="바꿀 헌금 구분">
-            <option value="주정헌금">주정헌금</option>
-            <option value="감사헌금">감사헌금</option>
-            <option value="십일조">십일조</option>
-            <option value="절기헌금">절기헌금</option>
-          </select>
-          <button type="button" class="btn btn-sm btn-soft-brass" id="offer-bulk-type-btn" onclick="bulkChangeOfferingType()">✏️ 구분 바꾸기</button>
-          <button type="button" class="btn btn-sm btn-soft-red" id="offer-bulk-delete-btn" onclick="bulkDeleteOfferings()">🗑️ 선택 삭제</button>
-        </div>
-        <div id="offer-list" class="offer-list"></div>
       </div>
     </div>
   </section>
@@ -21096,6 +21116,8 @@ function toCSVRow(arr) {
    금액은 적지 않고 '누가 어떤 헌금을 드렸는지' 이름 명단만 남긴다.
    ========================================================================== */
 const OFFERING_TYPES = ['주정헌금', '감사헌금', '십일조', '절기헌금'];
+/* 보고 글의 헌금 명단 — 한 줄에 5명씩 묶어 보기 쉽게 (2026-12-20 흥국 님 "한칸씩 말고 보기 쉽게 4~5명") */
+const OFFERING_REPORT_PER_LINE = 5;
 const OFFERING_TYPE_TONE = { '주정헌금': 'b-off1', '감사헌금': 'b-off2', '십일조': 'b-off3', '절기헌금': 'b-off4' };
 
 function offeringTypeBadge(type) {
@@ -21168,8 +21190,9 @@ function offeringPersonCount(list) {
   });
   return Object.keys(seen).length;
 }
-/* 헌금 명단을 보고 글로 — 종류명 아래에 이름만 한 줄씩, 기록이 있는 종류만, 종류 사이는 빈 줄
-   (2026-12-20 흥국 님 "보고에는 헌금 종류와 명단만 보이게 — 주정헌금 / 이보라 / (빈 줄) / 감사헌금 / 이보라 …") */
+/* 헌금 명단을 보고 글로 — 종류명 아래에 이름만, 한 줄에 5명씩 쉼표로 묶어서, 기록이 있는 종류만, 종류 사이는 빈 줄
+   (2026-12-20 흥국 님 "보고에는 헌금 종류와 명단만 보이게 — 주정헌금 / 이보라 / (빈 줄) / 감사헌금 / 이보라 …"
+    → "한칸씩 말고 보기 쉽게 4~5명": 주정헌금 / 고영인, 길미현, 김나경, 김민규, 김민우 / 김성준, …) */
 function offeringReportBlocks(list) {
   const out = [];
   OFFERING_TYPES.forEach(function (type) {
@@ -21178,11 +21201,20 @@ function offeringReportBlocks(list) {
   });
   return out;
 }
+function offeringReportNameLines(names) {
+  const out = [];
+  const step = OFFERING_REPORT_PER_LINE || 5;
+  for (let i = 0; i < (names || []).length; i += step) {
+    out.push(names.slice(i, i + step).join(', '));
+  }
+  return out;
+}
 function offeringReportLines(list) {
   const lines = [];
   offeringReportBlocks(list).forEach(function (b, i) {
     if (i) lines.push('');
-    b.forEach(function (l) { lines.push(l); });
+    lines.push(b[0]);
+    offeringReportNameLines(b.slice(1)).forEach(function (l) { lines.push(l); });
   });
   return lines;
 }
@@ -21276,7 +21308,6 @@ function renderOfferingSummary() {
   const all = offeringsAll();
   const sunday = offeringSundayRef();
   const month = getTodayString().slice(0, 7);
-  const f = offeringFilterValues();
 
   const sundayList = all.filter(function (o) { return o.date === sunday; });
   const monthList = all.filter(function (o) { return offeringMonthOf(o.date) === month; });
@@ -21287,27 +21318,9 @@ function renderOfferingSummary() {
   setOfferText('offer-sum-month-label', month.slice(0, 4) + '년 ' + offeringMonthLabel(month) + ' · 기록 ' + monthList.length + '건');
   setOfferText('offer-sum-total', offeringPersonCount(all) + '명');
   setOfferText('offer-sum-count', '기록 ' + all.length + '건');
-
-  const scopeMonth = (f.month && f.month !== 'ALL') ? f.month : '';
-  const scopeList = all.filter(function (o) { return !scopeMonth || offeringMonthOf(o.date) === scopeMonth; });
-  setOfferText('offer-type-scope', scopeMonth ? (scopeMonth.slice(0, 4) + '년 ' + offeringMonthLabel(scopeMonth)) : '전체 기간');
-
-  const box = document.getElementById('offer-type-breakdown');
-  if (box) {
-    box.innerHTML = OFFERING_TYPES.map(function (type) {
-      const list = scopeList.filter(function (o) { return o.type === type; });
-      const names = offeringNamesOf(list);
-      const on = f.type === type;
-      return '<button type="button" class="offer-type-cell' + (on ? ' on' : '') + '" data-type="' + type + '"' +
-        ' aria-pressed="' + (on ? 'x' : 'false') + '" onclick="setOfferingTypeFilter(\'' + type + '\')">' +
-        '<span>' + escapeHtml(type) + ' <b>' + names.length + '명</b></span>' +
-        '<div class="names">' + (names.length ? escapeHtml(namesJoin(names)) : '명단 없음') + '</div>' +
-        '</button>';
-    }).join('');
-  }
 }
 
-/* 🧰 헌금 기록 일괄처리 (관리자모드) — 체크한 기록의 구분 바꾸기·한꺼번에 삭제 */
+/* 🧰 헌금 명단 일괄처리 (교사모드·관리자모드 둘 다) — 체크한 기록의 구분 바꾸기·한꺼번에 삭제 */
 let offerBulkSelected = {};
 
 function offeringBulkVisibleIds() {
@@ -21321,7 +21334,7 @@ function updateOfferingBulkUI() {
   const bar = document.getElementById('offer-bulk-actions');
   if (!bar) return;
   const ids = offeringBulkVisibleIds();
-  const show = adminModeOn() && ids.length > 0;
+  const show = ids.length > 0;
   bar.classList.toggle('hidden', !show);
   const sel = offeringBulkSelectedIds().filter(function (id) { return ids.indexOf(id) !== -1; });
   const countEl = document.getElementById('offer-bulk-count');
@@ -21331,7 +21344,7 @@ function updateOfferingBulkUI() {
     all.checked = ids.length > 0 && sel.length === ids.length;
     all.indeterminate = sel.length > 0 && sel.length < ids.length;
   }
-  [].slice.call(document.querySelectorAll('#offer-list .offer-bulk-check')).forEach(function (cb) {
+  [].slice.call(document.querySelectorAll('#offer-type-breakdown .offer-bulk-check')).forEach(function (cb) {
     const id = cb.getAttribute('data-offer-id');
     cb.checked = !!offerBulkSelected[id];
     const row = cb.closest ? cb.closest('.offer-row') : null;
@@ -21352,7 +21365,6 @@ function toggleOfferingBulkAll(checked) {
   updateOfferingBulkUI();
 }
 function bulkChangeOfferingType() {
-  if (!adminModeOn()) { showToast('헌금 수정은 관리자모드에서만 할 수 있습니다.', 'warning'); return; }
   const sel = offeringBulkSelectedIds();
   if (!sel.length) { showToast('먼저 바꿀 헌금 기록을 골라 주세요.', 'warning'); return; }
   const typeEl = document.getElementById('offer-bulk-type');
@@ -21372,7 +21384,6 @@ function bulkChangeOfferingType() {
   showToast(n ? ('선택한 ' + sel.length + '건 중 ' + n + '건을 ' + type + '으로 바꿨습니다.') : '이미 모두 ' + type + '입니다.');
 }
 function bulkDeleteOfferings() {
-  if (!adminModeOn()) { showToast('헌금 삭제는 관리자모드에서만 할 수 있습니다.', 'warning'); return; }
   const sel = offeringBulkSelectedIds();
   if (!sel.length) { showToast('먼저 지울 헌금 기록을 골라 주세요.', 'warning'); return; }
   const targets = offeringsAll().filter(function (o) { return sel.indexOf(String(o.id)) !== -1; });
@@ -21394,41 +21405,60 @@ function bulkDeleteOfferings() {
     });
 }
 
+/* 💰 구분별 명단 한 곳 — 구분별 묶음 머리 아래에 날짜·이름(학년 반)·메모 행을 두고
+   교사모드·관리자모드 모두에서 체크박스·수정·삭제·일괄처리를 쓴다 (2026-12-20 흥국 님 "한곳에서만 보이게 수정,삭제 기능도 추가") */
+function offeringRowHtml(o) {
+  const oid = escapeHtml(o.id);
+  const checked = !!offerBulkSelected[String(o.id)];
+  return '<div class="offer-row' + (checked ? ' checked' : '') + '" data-offer-id="' + oid + '">' +
+    '<input type="checkbox" class="offer-bulk-check" data-offer-id="' + oid + '" ' + (checked ? 'checked' : '') +
+      ' onchange="onOfferingBulkCheckChange(\'' + oid + '\', this.checked)" aria-label="' + escapeHtml(o.name || '무기명') + ' 헌금 기록 선택" />' +
+    '<div class="offer-row-main">' +
+      '<span class="giver-name">' + escapeHtml(offeringGiverLabel(o)) + '</span>' +
+      '<div class="offer-row-sub">' +
+        '<span class="d">' + escapeHtml(o.date) + '(' + getKoreanDayLabel(o.date) + ')</span>' +
+        (o.memo ? '<span class="memo">' + escapeHtml(o.memo) + '</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="offer-row-acts">' +
+      '<button type="button" class="btn btn-sm btn-soft" onclick="editOffering(\'' + oid + '\')">✏️ 수정</button>' +
+      '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteOffering(\'' + oid + '\')">🗑️ 삭제</button>' +
+    '</div>' +
+  '</div>';
+}
+
 function renderOfferingList() {
-  const box = document.getElementById('offer-list');
+  const box = document.getElementById('offer-type-breakdown');
   if (!box) return;
+  const all = offeringsAll();
   const f = offeringFilterValues();
+  const scopeMonth = (f.month && f.month !== 'ALL') ? f.month : '';
+  const scopeList = all.filter(function (o) { return !scopeMonth || offeringMonthOf(o.date) === scopeMonth; });
   const list = offeringsFor(f.month, f.type);
   const sumEl = document.getElementById('offer-list-summary');
   if (sumEl) sumEl.textContent = '표시 ' + list.length + '건 · ' + offeringPersonCount(list) + '명';
-  if (!list.length) {
-    offerBulkSelected = {};
-    box.innerHTML = '<p class="offer-empty">아직 적힌 헌금 명단이 없습니다.<br>주일 출석부의 [💰 헌금]을 누르거나, 왼쪽 입력칸에서 이름을 적어 주세요.</p>';
-    updateOfferingBulkUI();
-    return;
-  }
+  setOfferText('offer-type-scope', scopeMonth ? (scopeMonth.slice(0, 4) + '년 ' + offeringMonthLabel(scopeMonth)) : '전체 기간');
   /* 화면에 없는 기록은 선택에서 빠진다 */
   const visible = {};
   list.forEach(function (o) { visible[String(o.id)] = true; });
   Object.keys(offerBulkSelected).forEach(function (id) { if (!visible[id]) delete offerBulkSelected[id]; });
-  const isAdmin = adminModeOn();
-  box.innerHTML = list.map(function (o) {
-    const oid = escapeHtml(o.id);
-    const checked = !!(isAdmin && offerBulkSelected[String(o.id)]);
-    return '<div class="offer-row' + (checked ? ' checked' : '') + '" data-offer-id="' + oid + '">' +
-      '<div class="offer-row-top">' +
-        (isAdmin ? '<input type="checkbox" class="offer-bulk-check" data-offer-id="' + oid + '" ' + (checked ? 'checked' : '') +
-          ' onchange="onOfferingBulkCheckChange(\'' + oid + '\', this.checked)" aria-label="이 헌금 기록 선택" />' : '') +
-        '<span class="d">' + escapeHtml(o.date) + '(' + getKoreanDayLabel(o.date) + ')</span>' +
-        offeringTypeBadge(o.type) +
-        '<span class="giver-name">' + escapeHtml(offeringGiverLabel(o)) + '</span>' +
-        (isAdmin ? '<span class="offer-row-acts">' +
-          '<button type="button" class="btn btn-sm btn-soft" onclick="editOffering(\'' + oid + '\')">✏️ 수정</button>' +
-          '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteOffering(\'' + oid + '\')">🗑️ 삭제</button>' +
-        '</span>' : '') +
-      '</div>' +
-      (o.memo ? '<div class="offer-sub"><span class="memo">' + escapeHtml(o.memo) + '</span></div>' : '') +
-    '</div>';
+
+  box.innerHTML = OFFERING_TYPES.map(function (type) {
+    const typeAll = scopeList.filter(function (o) { return o.type === type; });
+    const rows = list.filter(function (o) { return o.type === type; });
+    const names = offeringNamesOf(typeAll);
+    const on = f.type === type;
+    const filteredOut = f.type !== 'ALL' && !on;
+    const rowsHtml = rows.length
+      ? rows.map(offeringRowHtml).join('')
+      : '<p class="offer-type-empty">' + (on ? '이 구분에 적힌 헌금 명단이 없습니다.' : '명단 없음') + '</p>';
+    return '<section class="offer-type-cell' + (on ? ' on' : '') + (filteredOut ? ' filtered-out' : '') + '" data-type="' + type + '">' +
+      '<button type="button" class="offer-type-toggle" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + escapeHtml(type) + '만 보기 (다시 누르면 전체)" onclick="setOfferingTypeFilter(\'' + type + '\')">' +
+        '<span>' + escapeHtml(type) + ' <b>' + names.length + '명</b></span>' +
+        '<span class="offer-type-cnt">' + (typeAll.length ? (typeAll.length + '건 ▾') : '명단 없음') + '</span>' +
+      '</button>' +
+      '<div class="offer-type-rows">' + rowsHtml + '</div>' +
+    '</section>';
   }).join('');
   updateOfferingBulkUI();
 }
@@ -22293,7 +22323,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 14:25';
+const APP_BUILD = '2026-12-20 15:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -28892,7 +28922,7 @@ function renderWeeklyReport() {
   const giverRows = d.givers.length
     ? '<div class="rp-people rp-offer-groups">' + offeringReportBlocks(d.offers).map(function (b) {
         return '<div class="rp-offer-group"><div class="rp-offer-type">' + escapeHtml(b[0]) + '</div>' +
-          b.slice(1).map(function (n) { return '<div class="rp-person"><span class="nm">' + escapeHtml(n) + '</span></div>'; }).join('') +
+          offeringReportNameLines(b.slice(1)).map(function (ln) { return '<div class="rp-person"><span class="nm">' + escapeHtml(ln) + '</span></div>'; }).join('') +
           '</div>';
       }).join('') + '</div>'
     : '<p class="rp-line rp-muted">이 주일 헌금 기록이 없습니다. [💰 헌금]에서 적으면 여기에 바로 나옵니다.</p>';
