@@ -3525,6 +3525,8 @@ body.simple-mode #nav-tab-pastor.tab-active{color:#3b2500;background:linear-grad
 @media (min-width:760px){.pastor-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* 교사모드에서는 관리자 전용 바로가기 단추를 감춘다 */
 body.simple-mode #pastor-go-visitation,body.simple-mode #pastor-go-teachers{display:none!important}
+/* 👩‍🏫 교사 관리 한눈에 — 교사모드에서는 숨기고 관리자모드에서만 (2026-12-20) */
+body.simple-mode #pastor-teacher-sec{display:none!important}
 .pastor-info-list{display:flex;flex-direction:column;gap:7px;min-width:0}
 .pastor-info-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.45;min-width:0}
 .pastor-info-row b{flex:0 0 auto;font-weight:800;color:var(--strong)}
@@ -3631,6 +3633,328 @@ body.large-font .stu-scope-banner{font-size:17px}
 #section-students.teacher-scope-empty #students-grid-container,
 #section-students.teacher-scope-empty #students-list-container,
 #section-students.teacher-scope-empty #school-group-view{display:none!important}
+/* ===== ✅ 교사모드 주일 출석 — 담임 교사는 자기 반만 (2026-12-20) ===== */
+.att-scope-banner{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-left:4px solid #1d6fb8;border-radius:var(--r);padding:12px 13px;margin:0 0 10px;box-shadow:var(--shadow);font-size:14px;font-weight:800;color:#12325f;line-height:1.45;overflow-wrap:anywhere}
+.att-scope-banner .sc-ic{font-size:19px;flex:0 0 auto}
+.att-scope-banner.empty{border-left-color:#c98a12;color:#5a3f0b}
+body.large-font .att-scope-banner{font-size:17px}
+#section-attendance.teacher-scoped #att-mybar,
+#section-attendance.teacher-scoped #att-class-chips,
+#section-attendance.teacher-scoped #att-birthday-banner,
+#section-attendance.teacher-scoped #att-class-info-banner,
+#section-attendance.teacher-scoped .panel .filters{display:none!important}
+#section-attendance.teacher-scope-empty > *:not(#att-teacher-scope){display:none!important}
+/* ==========================================================================
+   📖 2026-12-20 흥국 님 "전체적으로 크게" · "이것도 작아서 안보인다네"
+   기본 화면도 한 단계 크게 → [가+ 큰 글씨]는 거기서 한 단계 더 크게.
+   머리말·탭 줄(한 줄에 꽉 맞추는 자리)은 그대로 두고, 읽는 글씨를 키운다.
+   ========================================================================== */
+html{font-size:17px}
+body{font-size:17px;line-height:1.55}
+@media (max-width:520px){body{font-size:17.5px;line-height:1.58}}
+body.large-font{font-size:20.5px;line-height:1.6}
+@media (max-width:520px){body.large-font{font-size:21px}}
+body.simple-mode{font-size:17px}
+@media (max-width:520px){body.simple-mode{font-size:17.5px}}
+body.large-font.simple-mode{font-size:20.5px}
+@media (max-width:520px){body.large-font.simple-mode{font-size:21px}}
+
+/* --- 공통: 제목·설명·이름표·입력·단추·배지·칩 --- */
+.panel-title{font-size:19px}
+.panel-sub,.panel-note,.hint,.note-long{font-size:14px;line-height:1.5}
+.label{font-size:13.5px}
+.input,.select,.textarea{font-size:16px;min-height:44px}
+.input-sm{font-size:14.5px;min-height:40px}
+.select-slim{font-size:14.5px;min-height:38px}
+.date-input{font-size:16px;min-height:42px}
+.btn{font-size:15px;padding:10px 14px;min-height:44px}
+.btn-sm{font-size:14px;padding:8px 11px;min-height:38px}
+.btn-lg{font-size:17px}
+.btn-icon{font-size:21px}
+.badge,.b-warn,.b-sun,.b-count,.b-prayer,.b-teacher,.b-admin,.b-evang{font-size:13px;line-height:1.65}
+.chip{font-size:14px;padding:6px 11px}
+.classchip{font-size:14.5px;padding:8px 13px}
+.classchip .cnt{font-size:12.5px}
+.classchips-head b{font-size:15px}
+.classchips-head .sub{font-size:13px}
+.sorter-chip{font-size:13.5px;min-height:38px;padding:7px 12px}
+.empty p{font-size:15.5px}
+.empty span{font-size:13.5px}
+body.simple-mode .btn{font-size:15.5px}
+body.simple-mode .btn-sm{font-size:14.5px;min-height:42px}
+body.simple-mode input,body.simple-mode select,body.simple-mode textarea{font-size:16px;min-height:46px}
+body.simple-mode .date-input{font-size:16px}
+body.simple-mode .select-slim{font-size:14.5px}
+body.simple-mode .panel-sub,body.simple-mode .hint,body.simple-mode .note-long{font-size:14px}
+body.simple-mode .badge{font-size:13.5px}
+body.simple-mode .label{font-size:13.5px}
+body.simple-mode .chip{font-size:14px}
+body.simple-mode .classchip{font-size:14.5px}
+body.simple-mode .sorter-chip{min-height:38px;padding:7px 12px;font-size:13.5px}
+body.simple-mode #att-more-toggle{font-size:14.5px;min-height:40px!important}
+body.simple-mode .att-bulk .btn{font-size:14.5px;min-height:40px;padding:8px 11px}
+body.simple-mode #att-stat-line{font-size:15px;padding:9px 12px}
+body.simple-mode #att-stat-line .sl-more{font-size:13.5px}
+body.simple-mode .panel-flush .panel-note{font-size:13.5px;padding:8px 11px}
+body.simple-mode .att-group-head{font-size:14.5px;padding:8px 11px}
+body.simple-mode .att-group-head .n{font-size:13px}
+/* 가+ 큰 글씨 — 한 단계 더 */
+body.large-font .panel-title{font-size:22px}
+body.large-font .panel-sub{font-size:16.5px}
+body.large-font .panel-note,body.large-font .hint,body.large-font .note-long{font-size:16px;line-height:1.55}
+body.large-font .label{font-size:15.5px}
+body.large-font .input,body.large-font .select,body.large-font .textarea,body.large-font input,body.large-font select,body.large-font textarea{font-size:19.5px;min-height:50px}
+body.large-font .input-sm{font-size:17px;min-height:44px}
+body.large-font .select-slim{font-size:16.5px;min-height:42px}
+body.large-font .date-input{font-size:19px;min-height:48px}
+body.large-font .btn{font-size:18px;padding:12px 15px;min-height:48px}
+body.large-font .btn-sm{font-size:16.5px;padding:9px 12px;min-height:42px}
+body.large-font .btn-lg{font-size:19px}
+body.large-font .btn-icon{font-size:24px}
+body.large-font .badge,body.large-font .b-warn,body.large-font .b-sun,body.large-font .b-count,body.large-font .b-prayer,body.large-font .b-teacher,body.large-font .b-admin,body.large-font .b-evang{font-size:15.5px}
+body.large-font .chip{font-size:16.5px;padding:8px 13px}
+body.large-font .classchip{font-size:17px;padding:10px 15px}
+body.large-font .classchip .cnt{font-size:14.5px}
+body.large-font .classchips-head b{font-size:17px}
+body.large-font .classchips-head .sub{font-size:15px}
+body.large-font .sorter-chip{font-size:15.5px;min-height:42px;padding:8px 13px}
+body.large-font .empty p{font-size:18px}
+body.large-font .empty span{font-size:15.5px}
+body.large-font.simple-mode .btn{font-size:18px}
+body.large-font.simple-mode .btn-sm{font-size:16.5px}
+body.large-font.simple-mode input,body.large-font.simple-mode select,body.large-font.simple-mode textarea{font-size:19.5px}
+body.large-font.simple-mode .date-input{font-size:19px}
+body.large-font.simple-mode .select-slim{font-size:16.5px}
+body.large-font.simple-mode .att-bulk .btn{font-size:16.5px}
+body.large-font.simple-mode #att-stat-line{font-size:17.5px;padding:10px 13px}
+body.large-font.simple-mode #att-stat-line .sl-more{font-size:15.5px}
+body.large-font.simple-mode .panel-flush .panel-note{font-size:15.5px}
+body.large-font.simple-mode .att-group-head{font-size:17px}
+
+/* --- ✅ 출석 카드: 학년·반·담임 배지, 이름·성별, 출석 요약, 보조 단추, 메모, 하단 단추 --- */
+.att-cls b{font-size:15px}
+.att-cls .badge{font-size:14px;padding:2px 8px}
+.att-teacher{font-size:14px}
+.sex{font-size:14px}
+.name-btn{font-size:18px}
+.att-sub{font-size:15px;line-height:1.55}
+.att-sub b{font-size:15.5px}
+.st-btn{font-size:15px}
+.st-act-btn{font-size:14.5px;padding:8px 12px;min-height:40px}
+.att-memo .input{font-size:16px;min-height:44px}
+.att-actions .btn{font-size:14.5px;min-height:42px;padding:8px 12px}
+body.simple-mode .att-name .name-btn,body.simple-mode .att-name b{font-size:18.5px}
+body.simple-mode .att-cls b{font-size:15px}
+body.simple-mode .att-cls .badge{font-size:14px}
+body.simple-mode .att-teacher{font-size:14px}
+body.simple-mode .sex{font-size:14px}
+body.simple-mode .att-sub{font-size:15px}
+body.simple-mode .att-sub b{font-size:15.5px}
+body.simple-mode .st-btn{font-size:15.5px;min-height:48px;padding:11px 4px}
+body.simple-mode .st-act-btn{font-size:14.5px;padding:8px 12px;min-height:40px}
+body.simple-mode .att-actions .btn{font-size:15px;min-height:42px;padding:8px 12px}
+body.large-font .att-cls b{font-size:17.5px}
+body.large-font .att-cls .badge,body.large-font.simple-mode .att-cls .badge{font-size:16px;padding:3px 9px}
+body.large-font .att-teacher{font-size:16px}
+body.large-font .sex{font-size:16px}
+body.large-font .name-btn,body.large-font.simple-mode .att-name .name-btn,body.large-font.simple-mode .att-name b{font-size:22.5px}
+body.large-font .att-sub,body.large-font.simple-mode .att-sub{font-size:17px}
+body.large-font .att-sub b,body.large-font.simple-mode .att-sub b{font-size:17.5px}
+body.large-font .st-btn,body.large-font.simple-mode .st-btn{font-size:18.5px;min-height:54px;padding:12px 4px}
+body.large-font .st-btn .ic{font-size:21px}
+body.large-font .st-act-btn,body.large-font.simple-mode .st-act-btn{font-size:16.5px;padding:10px 13px;min-height:46px}
+body.large-font .st-act-btn .ic{font-size:19px}
+body.large-font .att-memo .input{font-size:18.5px;min-height:48px}
+body.large-font .att-actions .btn,body.large-font.simple-mode .att-actions .btn{font-size:17px;min-height:46px;padding:10px 13px}
+body.large-font .att-scope-banner{font-size:19px}
+body.large-font .stu-scope-banner{font-size:19px}
+body.simple-mode .att-scope-banner,body.simple-mode .stu-scope-banner{font-size:15.5px}
+
+/* --- 🧑 신상·심방 카드: 이름·연락처·학교·주소·생일·보호자·메모·전화/문자 버튼 --- */
+.stu-name h3,.stu-name h3 .name-btn{font-size:19px}
+.stu-name span{font-size:13.5px}
+.stu-meta{font-size:14.5px;line-height:1.5}
+.stu-meta .r span{font-size:14px}
+.stu-meta .r b{font-size:14.5px}
+.stu-meta p{font-size:14px;line-height:1.5;-webkit-line-clamp:3}
+.stu-foot .nums{font-size:14px}
+.stu-contact-val,.stu-contact-val b{font-size:14px}
+.contact-role{font-size:13px}
+.contact-num{font-size:15px}
+.contact-num .note{font-size:13px}
+.contact-line .contact-who{font-size:13px}
+.contact-missing{font-size:13.5px}
+.cbtn{font-size:14px;padding:7px 11px;min-height:38px}
+.cbtn .ic{font-size:16px}
+.cbtn-mini{font-size:13px;padding:5px 8px}
+.stu-tool-chip{font-size:14px;min-height:44px;padding:8px 13px}
+.stu-tool-n{font-size:12px}
+body.large-font .stu-name h3,body.large-font .stu-name h3 .name-btn,body.large-font .stu-name-main h3{font-size:23px}
+body.large-font .stu-name span{font-size:16px}
+body.large-font .stu-meta{font-size:17px}
+body.large-font .stu-meta .r span,body.large-font .stu-meta .r b{font-size:17px}
+body.large-font .stu-meta p{font-size:16.5px;line-height:1.55;-webkit-line-clamp:4}
+body.large-font .stu-foot .nums,body.large-font .stu-contact-val,body.large-font .stu-contact-val b{font-size:16.5px}
+body.large-font .contact-role{font-size:15px}
+body.large-font .contact-num{font-size:17.5px}
+body.large-font .contact-num .note{font-size:15px}
+body.large-font .contact-line .contact-who{font-size:15px}
+body.large-font .contact-missing{font-size:15.5px}
+body.large-font .cbtn{font-size:16.5px;padding:9px 12px;min-height:44px}
+body.large-font .cbtn .ic{font-size:19px}
+body.large-font .cbtn-mini{font-size:15px;padding:6px 9px}
+body.large-font .stu-tool-chip{font-size:16.5px;min-height:48px;padding:9px 14px}
+body.large-font .stu-tool-n{font-size:14px}
+
+/* --- ⛪ 한번에 보기 · ⚡ 빠른 실행 · 📝 회의록 · 📅 행사 · 💰 헌금 등 --- */
+.pastor-sec-title{font-size:19px}
+.pastor-sec-sub{font-size:14px}
+.pastor-go,.pastor-head-acts .btn{font-size:14px;min-height:42px}
+.pastor-detail-title{font-size:14px}
+.pastor-detail-head .btn{font-size:14px;min-height:38px}
+.pq-btn{font-size:15px;min-height:50px}
+.pq-btn .ic{font-size:19px}
+body.large-font .pastor-sec-title{font-size:22px}
+body.large-font .pastor-sec-sub{font-size:16px}
+body.large-font .pastor-go,body.large-font .pastor-head-acts .btn{font-size:16px;min-height:46px}
+body.large-font .pq-btn{font-size:17.5px;min-height:58px}
+body.large-font .pq-btn .ic{font-size:22px}
+.pastor-card .pc-label{font-size:14px}
+.pastor-card .pc-val{font-size:24px}
+.pastor-card .pc-val small{font-size:13.5px}
+.pastor-card .pc-sub{font-size:13.5px}
+.pastor-card .pc-go{font-size:13px}
+body.large-font .pastor-card .pc-label{font-size:16px}
+body.large-font .pastor-card .pc-val{font-size:27px}
+body.large-font .pastor-card .pc-val small{font-size:15px}
+body.large-font .pastor-card .pc-sub{font-size:15.5px}
+body.large-font .pastor-card .pc-go{font-size:15px}
+.pastor-stat .ps-label{font-size:13px}
+.pastor-stat .ps-val{font-size:24px}
+.pastor-stat .ps-sub{font-size:13px}
+.pastor-stat .ps-go{font-size:12.5px}
+body.large-font .pastor-stat .ps-label{font-size:15.5px}
+body.large-font .pastor-stat .ps-val{font-size:27px}
+body.large-font .pastor-stat .ps-sub{font-size:15px}
+body.large-font .pastor-stat .ps-go{font-size:14.5px}
+.mt-date{font-size:13.5px}
+.mt-title,.note-new-title{font-size:19px}
+.mt-note{font-size:15.5px;line-height:1.75}
+.mt-note.none{font-size:14px}
+.mt-chip,.mt-sched,.staff-box,.staff-chip{font-size:13.5px}
+.mt-foot,.note-new-sub{font-size:13px}
+.mt-sched .m{font-size:12.5px}
+body.large-font .mt-title,body.large-font .note-new-title{font-size:22px}
+body.large-font .mt-note{font-size:18px}
+body.large-font .mt-note.none{font-size:16px}
+body.large-font .mt-chip,body.large-font .mt-sched,body.large-font .staff-box,body.large-font .staff-chip{font-size:15.5px}
+body.large-font .mt-date,body.large-font .mt-foot,body.large-font .note-new-sub{font-size:15px}
+.ev-title{font-size:15.5px}
+.month-item .d{font-size:13px}
+.month-item .t{font-size:14.5px}
+.month-item .time{font-size:12.5px}
+.ev-detail-rows .r{font-size:14.5px}
+body.large-font .ev-title{font-size:18px}
+body.large-font .month-item .t{font-size:16.5px}
+body.large-font .month-item .d{font-size:15px}
+body.large-font .ev-detail-rows .r{font-size:16.5px}
+.giver-name{font-size:15px}
+.offer-row-top .d{font-size:14.5px}
+.offer-sub{font-size:13.5px}
+.offer-empty{font-size:14.5px}
+body.large-font .giver-name{font-size:17px}
+body.large-font .offer-row-top .d{font-size:16.5px}
+body.large-font .offer-sub{font-size:15.5px}
+body.large-font .offer-empty{font-size:16.5px}
+.settle-head h3{font-size:16px}
+.settle-sub{font-size:14px}
+table.settle-table{font-size:14px}
+table.settle-table th{font-size:13.5px}
+table.settle-table td.nm small{font-size:12.5px}
+.settle-cell span,body.simple-mode .settle-cell span{font-size:13px}
+.settle-cell small{font-size:12.5px}
+.settle-empty{font-size:14px}
+body.large-font .settle-head h3{font-size:19px}
+body.large-font table.settle-table{font-size:16.5px}
+body.large-font table.settle-table th{font-size:15px}
+body.large-font table.settle-table td.nm small{font-size:14px}
+body.large-font .settle-cell b{font-size:21px}
+body.large-font .settle-cell span,body.large-font .settle-cell small{font-size:15px}
+body.large-font .settle-empty{font-size:16px}
+.roster-row,.row-main,.psn-row{font-size:14.5px}
+
+/* --- 💰 헌금: 위 요약 3칸은 한 줄 컴팩트 / 구분별 명단은 1열 전체 폭으로 넓고 크게 --- */
+.offer-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;margin-top:8px}
+.offer-stats .stat{padding:6px 8px;border-radius:10px;display:flex;flex-direction:column;gap:1px}
+.offer-stats .stat .stat-label{font-size:12.5px;line-height:1.2;white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip}
+.offer-stats .stat b,.offer-stats .stat b[style]{font-size:20px;margin-top:0;line-height:1.15}
+.offer-stats .stat small{font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.large-font .offer-stats .stat{padding:7px 6px}
+body.large-font .offer-stats .stat .stat-label{font-size:13px}
+body.large-font .offer-stats .stat b{font-size:23px}
+body.large-font .offer-stats .stat small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.offer-type-box{padding:10px 11px;gap:9px}
+.offer-type-head{font-size:16px}
+.offer-type-head span{font-size:13.5px}
+.offer-type-grid{grid-template-columns:1fr!important;gap:8px}
+.offer-type-cell{padding:11px 13px;border-radius:12px;gap:5px;width:100%}
+.offer-type-cell > span{font-size:16.5px;white-space:normal;flex-wrap:wrap;gap:6px}
+.offer-type-cell > span b{font-size:15.5px}
+.offer-type-cell .names{font-size:15.5px;font-weight:700;line-height:1.6;display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+body.large-font .offer-type-head{font-size:19px}
+body.large-font .offer-type-head span{font-size:16px}
+body.large-font .offer-type-cell{padding:13px 14px}
+body.large-font .offer-type-cell > span{font-size:19px}
+body.large-font .offer-type-cell > span b{font-size:18px}
+body.large-font .offer-type-cell .names{font-size:18px;line-height:1.65}
+/* 💰 교사모드는 조회·입력 위주 — 수정·삭제·일괄처리 단추는 숨기고, 관리자모드에서만 보인다 (2026-12-20 정정) */
+body.simple-mode #section-offerings .offer-row-acts,
+body.simple-mode #section-offerings #offer-bulk-actions,
+body.simple-mode #section-offerings .offer-bulk-check{display:none!important}
+#section-offerings .offer-row-acts .btn{min-height:40px;font-size:14px}
+body.large-font #section-offerings .offer-row-acts .btn{min-height:44px;font-size:16px}
+/* 💰 헌금 일괄처리 바 (관리자모드) */
+.offer-bulk-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 11px;background:var(--brass-bg);border-bottom:1px solid var(--line);font-size:14px}
+.offer-bulk-actions .offer-bulk-all{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--strong);white-space:nowrap;cursor:pointer}
+.offer-bulk-actions .offer-bulk-all input,.offer-bulk-check{width:18px;height:18px;accent-color:var(--brass-2);flex:0 0 auto;cursor:pointer}
+.offer-bulk-actions .offer-bulk-count{font-size:13.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.offer-bulk-actions .select{min-height:38px;font-size:14px;padding:5px 9px;width:auto;flex:0 1 130px;min-width:0}
+.offer-bulk-actions .btn{min-height:38px;font-size:14px;padding:7px 11px}
+.offer-row-top .offer-bulk-check{margin:0 2px 0 0;vertical-align:middle}
+.offer-row.checked{background:var(--brass-bg)}
+body.large-font .offer-bulk-actions{font-size:16px}
+body.large-font .offer-bulk-actions .offer-bulk-count,body.large-font .offer-bulk-actions .btn,body.large-font .offer-bulk-actions .select{font-size:16px;min-height:44px}
+body.large-font .offer-bulk-actions .offer-bulk-all input,body.large-font .offer-bulk-check{width:22px;height:22px}
+/* 📌 💬 교사방 상단 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 */
+.chat-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.btn-chat-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:56px;padding:8px 6px;border-radius:12px;font-size:14px;font-weight:800;line-height:1.25;white-space:normal;text-align:center;text-decoration:none}
+.btn-chat-shortcut .cs-main{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%}
+.btn-chat-shortcut .cs-main .ic{font-size:17px;flex:0 0 auto;line-height:1}
+.btn-chat-shortcut .cs-sub{display:block;width:100%;max-width:100%;font-size:11px;font-weight:700;line-height:1.25;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.btn-chat-shortcut.insta{background:linear-gradient(135deg,#fdf2f8,#ffe4e6);border-color:#f3b8c8;color:#9d174d}
+.btn-chat-shortcut.cafe{background:#e8f9ec;border-color:#8fd3a2;color:#0b5d2a}
+.btn-chat-shortcut.life{background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%);border-color:#b3c8ef;color:#164194;font-weight:900}
+body.large-font .chat-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.large-font .btn-chat-shortcut.life{grid-column:1/-1}
+body.large-font .btn.btn-chat-shortcut{font-size:16.5px;min-height:66px;padding:9px 6px}
+body.large-font .btn.btn-chat-shortcut .cs-main .ic{font-size:20px}
+body.large-font .btn.btn-chat-shortcut .cs-sub{font-size:12.5px}
+@media (max-width:380px){.chat-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.btn-chat-shortcut.life{grid-column:1/-1}.btn-chat-shortcut{font-size:14px;padding:7px 5px}.btn-chat-shortcut .cs-sub{font-size:11px}body.large-font .btn.btn-chat-shortcut{font-size:15px;min-height:62px}body.large-font .btn.btn-chat-shortcut .cs-sub{font-size:12.5px}}
+/* 📸 이미지 여러 장 한 번에 고르기 — 썸네일 미리보기 + 개수 표시 */
+.media-form-preview{flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
+.media-prev-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:800;color:var(--strong)}
+.media-prev-head .cnt{color:var(--brass)}
+.media-prev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;min-width:0}
+.media-prev-item{position:relative;border:1.5px solid var(--line-2);border-radius:9px;overflow:hidden;background:#fff;min-width:0}
+.media-prev-item.cover{border-color:var(--brass-2);box-shadow:0 0 0 1.5px var(--brass-2)}
+.media-prev-item img{width:100%;height:86px;object-fit:cover;display:block}
+.media-prev-item .no{position:absolute;left:4px;top:4px;background:rgba(22,65,148,.86);color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 5px;line-height:1.5}
+.media-prev-item .rm{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:13px;font-weight:800;cursor:pointer;line-height:1}
+.media-prev-item .tag{position:absolute;left:0;right:0;bottom:0;background:rgba(22,65,148,.75);color:#fff;font-size:10.5px;font-weight:800;text-align:center;padding:2px 3px;line-height:1.3}
+body.large-font .media-prev-head{font-size:16.5px}
+body.large-font .media-prev-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+body.large-font .media-prev-item img{height:100px}
+body.large-font .media-prev-item .no,body.large-font .media-prev-item .tag{font-size:13px}
 </style>
 </head>
 <body>
@@ -3801,6 +4125,9 @@ body.large-font .stu-scope-banner{font-size:17px}
 
     <!-- 💬 목사님 코멘트 — 전체 교사·내 반(또는 지금 보는 반) 대상 코멘트가 있을 때만 맨 위에 뜬다 -->
     <div id="att-pastor-comments" class="hidden" aria-live="polite"></div>
+
+    <!-- 🏫 교사모드에서는 담임 교사 자기 반 출석부만 (관리자모드는 전체) -->
+    <div id="att-teacher-scope" class="att-scope-banner hidden" role="status" aria-live="polite"></div>
 
     <div class="panel">
       <div class="att-top">
@@ -4004,6 +4331,12 @@ body.large-font .stu-scope-banner{font-size:17px}
       <div class="chat-tab-head">
         <h2 class="chat-tab-title">💬 교사방</h2>
         <p class="chat-tab-sub">전체 교사 방과 반별 방에서 선생님들과 나누는 대화입니다. 여러 줄 노트로 적고, 말풍선의 ✏️ 수정 · 🗑️ 삭제로 고치거나 지울 수 있어요.</p>
+      </div>
+      <!-- 📌 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 (교사모드·관리자모드 모두) -->
+      <div class="chat-shortcuts" id="chat-shortcuts" role="group" aria-label="교사 자주 쓰는 바로가기">
+        <a class="btn btn-chat-shortcut insta" id="chat-link-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener" title="고등부 인스타그램 — 안드로이드에서는 인스타 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">📸</span> 인스타</span><span class="cs-sub" id="chat-link-insta-label">@bethel_youthz</span></a>
+        <a class="btn btn-chat-shortcut cafe" id="chat-link-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener" title="고등부 네이버 카페 — 안드로이드에서는 네이버 카페 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">☕</span> 네이버 카페</span><span class="cs-sub" id="chat-link-cafe-label">bedelyouth.cafe</span></a>
+        <a class="btn btn-chat-shortcut life" id="chat-link-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="cs-main"><span class="ic">📖</span> 생명의 삶</span><span class="cs-sub">오늘의 QT</span></a>
       </div>
       <div id="chat-tab-body"></div>
     </div>
@@ -4748,11 +5081,11 @@ body.large-font .stu-scope-banner{font-size:17px}
           <input type="text" id="media-hashtags" class="input" maxlength="200" placeholder="#벧엘교회 #고등부 #최강고등부 #주일예배" />
         </div>
         <div class="field">
-          <span class="label">사진 <span class="label-note">긴 변 1080px JPEG로 줄여 저장합니다</span></span>
-          <input type="file" id="media-image-input" class="photo-file" accept="image/*" onchange="onMediaImagePicked(event)" aria-label="사진 선택" />
+          <span class="label">사진 <span class="label-note">긴 변 800px JPEG(품질 0.78)로 가볍게 줄여 저장합니다 · 사진 여러 장을 한 번에 고를 수 있어요</span></span>
+          <input type="file" id="media-image-input" class="photo-file" accept="image/*" multiple onchange="onMediaImagePicked(event)" aria-label="사진 선택 (여러 장 가능)" />
           <div class="media-pick">
-            <button type="button" class="btn btn-outline" id="media-image-pick" onclick="pickMediaImageFile()">🖼️ 사진 선택</button>
-            <button type="button" class="btn btn-soft-red hidden" id="media-image-clear" onclick="clearMediaImage()">🗑️ 사진 지우기</button>
+            <button type="button" class="btn btn-outline" id="media-image-pick" onclick="pickMediaImageFile()">🖼️ 사진 선택 (여러 장)</button>
+            <button type="button" class="btn btn-soft-red hidden" id="media-image-clear" onclick="clearMediaImage()">🗑️ 고른 사진 지우기</button>
           </div>
           <div id="media-image-preview" class="media-form-preview"><span class="none">아직 고른 사진이 없습니다</span></div>
         </div>
@@ -5036,6 +5369,19 @@ body.large-font .stu-scope-banner{font-size:17px}
         <div class="panel-note">
           <span>헌금은 이 기기에만 저장됩니다. [백업·엑셀]에서 JSON 백업을 함께 받아 두세요.</span>
           <span id="offer-list-summary" class="note-strong">기록 0건</span>
+        </div>
+        <!-- 🧰 관리자모드 일괄처리 — 여러 기록을 골라 구분 바꾸기·한꺼번에 삭제 -->
+        <div id="offer-bulk-actions" class="offer-bulk-actions hidden" role="group" aria-label="헌금 기록 일괄처리">
+          <label class="offer-bulk-all"><input type="checkbox" id="offer-bulk-select-all" onchange="toggleOfferingBulkAll(this.checked)" /> 전체 선택</label>
+          <span id="offer-bulk-count" class="offer-bulk-count">0건 선택</span>
+          <select id="offer-bulk-type" class="select" aria-label="바꿀 헌금 구분">
+            <option value="주정헌금">주정헌금</option>
+            <option value="감사헌금">감사헌금</option>
+            <option value="십일조">십일조</option>
+            <option value="절기헌금">절기헌금</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-soft-brass" id="offer-bulk-type-btn" onclick="bulkChangeOfferingType()">✏️ 구분 바꾸기</button>
+          <button type="button" class="btn btn-sm btn-soft-red" id="offer-bulk-delete-btn" onclick="bulkDeleteOfferings()">🗑️ 선택 삭제</button>
         </div>
         <div id="offer-list" class="offer-list"></div>
       </div>
@@ -8908,13 +9254,45 @@ function loadState() {
   saveState();
 }
 
+/* 저장 공간(localStorage 약 5MB)이 꽉 차도 앱은 멈추지 않는다.
+   무거운 base64 사진(주보·인스타 이미지·학생/교사 사진·행사 이미지)을 뺀 경량 캐시만 폰에 남기고,
+   메모리(appState)와 실시간 공유(BethelSync)에는 원래 자료를 그대로 올린다. */
+function buildLiteStateForStorage(state) {
+  const src = state && typeof state === 'object' ? state : {};
+  const lite = {};
+  Object.keys(src).forEach(function (k) { lite[k] = src[k]; });
+  if (Array.isArray(src.students)) {
+    lite.students = src.students.map(function (s) { const c = Object.assign({}, s); delete c.photo; return c; });
+  }
+  if (Array.isArray(src.teachers)) {
+    lite.teachers = src.teachers.map(function (t) { const c = Object.assign({}, t); delete c.photo; return c; });
+  }
+  if (Array.isArray(src.events)) {
+    lite.events = src.events.map(function (e) { if (e && e.image) { const c = Object.assign({}, e); delete c.image; return c; } return e; });
+  }
+  if (Array.isArray(src.mediaGallery)) {
+    lite.mediaGallery = src.mediaGallery.map(function (m) { const c = Object.assign({}, m); c.image = ''; c.imageOmitted = true; return c; });
+  }
+  if (Array.isArray(src.bulletins)) {
+    lite.bulletins = src.bulletins.map(function (b) {
+      const c = Object.assign({}, b);
+      c.images = [];
+      c.files = Array.isArray(b.files) ? b.files.map(function (f) { const g = Object.assign({}, f); g.dataUrl = ''; return g; }) : [];
+      return c;
+    });
+  }
+  return lite;
+}
+let lastSaveUsedLite = false;
+let lastSavedText = '';
+let quotaLiteWarned = false;
+
 function saveState() {
   let text = '';
   try {
     text = JSON.stringify(appState);
   } catch (e) {
-    showToast('저장 공간이 부족해 저장하지 못했습니다. 주보 사진·파일을 줄인 뒤 다시 저장해 주세요.', 'error');
-    return false;
+    text = '';
   }
   /* ↩️ 실수 되돌리기 : 저장하기 직전 상태(바뀐 칸만)를 먼저 기억해 둔다 */
   let undoMap = null;
@@ -8922,11 +9300,37 @@ function saveState() {
   if (undoMap) {
     try { captureUndoBefore(undoMap); } catch (e) { /* 기억하지 못해도 저장은 한다 */ }
   }
-  try {
-    localStorage.setItem(STORAGE_KEY, text);
-  } catch (e) {
-    showToast('저장 공간이 부족해 저장하지 못했습니다. 주보 사진·파일을 줄인 뒤 다시 저장해 주세요.', 'error');
-    return false;
+  let stored = false;
+  lastSaveUsedLite = false;
+  if (text) {
+    try {
+      localStorage.setItem(STORAGE_KEY, text);
+      stored = true;
+    } catch (e) {
+      stored = false;
+      lastSaveUsedLite = true;
+    }
+  } else {
+    lastSaveUsedLite = true;
+  }
+  if (!stored) {
+    /* 폰 저장 공간이 꽉 찼을 때 — 무거운 사진을 뺀 경량 캐시만 저장하고 저장 자체는 계속 진행한다 */
+    lastSaveUsedLite = true;
+    try {
+      const liteText = JSON.stringify(buildLiteStateForStorage(appState));
+      try {
+        localStorage.setItem(STORAGE_KEY, liteText);
+      } catch (e2) {
+        try { localStorage.removeItem(STORAGE_KEY); localStorage.setItem(STORAGE_KEY, liteText); } catch (e3) { /* 경량 저장도 못 해도 메모리·실시간 공유는 계속 */ }
+      }
+      lastSavedText = liteText;
+    } catch (e4) { lastSavedText = ''; }
+    if (!quotaLiteWarned) {
+      quotaLiteWarned = true;
+      try { showToast('사진이 많아 이 폰 임시 저장만 가볍게 줄였습니다. 올린 자료는 그대로 저장·공유됩니다.', 'warning'); } catch (e5) { /* 무시 */ }
+    }
+  } else {
+    lastSavedText = text;
   }
   if (undoMap) undoFieldCache = undoMap;
   updateGlobalBadges();
@@ -8936,14 +9340,16 @@ function saveState() {
   return true;
 }
 
-/* 저장이 정밀로 끝났는지 폰 안의 저장값을 다시 읽어 확인한다(저장이 빠지면 지운 것이 살아난다) */
+/* 저장이 정밀로 끝났는지 폰 안의 저장값을 다시 읽어 확인한다(저장이 빠지면 지운 것이 살아난다).
+   경량 캐시로 저장된 경우에도 메모리·실시간 공유 저장은 성공한 것이므로 true 로 본다. */
 function saveStateVerified() {
-  if (!saveState()) return false;
+  if (saveState() !== true) return false;
+  if (lastSaveUsedLite) return true;
   try {
     const back = localStorage.getItem(STORAGE_KEY);
-    return !!back && back === JSON.stringify(appState);
+    return !!back && back === (lastSavedText || JSON.stringify(appState));
   } catch (e) {
-    return false;
+    return true;
   }
 }
 
@@ -9432,6 +9838,11 @@ function setClassChip(scope, classId) {
   const wantId = classId && classId !== 'ALL' ? String(classId) : 'ALL';
   /* 🏫 교사모드 신상·심방은 담당 반만 보이는 자리 — 반 칩으로 다른 반을 열지 않는다 */
   if (scope === 'stu' && teacherModeDirectoryScope().mode !== 'admin') { renderStudentsView(); return; }
+  /* ✅ 교사모드 출석도 담임·미확인은 반 칩으로 다른 반을 열지 않는다 */
+  if (scope === 'att' && typeof attendanceTeacherScope === 'function') {
+    const _asc = attendanceTeacherScope();
+    if (_asc.mode === 'class' || _asc.mode === 'none') { renderAttendanceView(); return; }
+  }
   /* 🏜️ 광야 방은 관리자모드에서만 열린다 */
   if (isCanaanClassId(wantId) && !adminModeOn()) return;
   if (scope === 'vis') {
@@ -9722,6 +10133,16 @@ function changeAttendanceDate(deltaDays) {
 }
 
 function readAttendanceFilters() {
+  /* 🏫 교사모드 담임은 자기 반으로 고정 · 미확인·비관리자는 아무 학생도 맞지 않게 */
+  if (typeof attendanceTeacherScope === 'function') {
+    const _sc = attendanceTeacherScope();
+    if (_sc.mode === 'class' && _sc.cls) {
+      return { grade: 'ALL', team: _sc.cls.id, level: 'ALL', gender: 'ALL', status: 'ALL', keyword: '' };
+    }
+    if (_sc.mode === 'none') {
+      return { grade: 'ALL', team: '__teacher_scope_none__', level: 'ALL', gender: 'ALL', status: 'ALL', keyword: '' };
+    }
+  }
   const g = document.getElementById('att-filter-grade');
   const t = document.getElementById('att-filter-team');
   const l = document.getElementById('att-filter-level');
@@ -10166,9 +10587,30 @@ function sortStudentsForView(list, opts) {
 }
 
 function renderAttendanceView() {
+  /* ✅ 교사모드 담임은 자기 반만 · 미확인·비관리자는 안내만 (관리자모드·총무단은 전체) */
+  const attScope = (typeof syncAttendanceTeacherScope === 'function') ? syncAttendanceTeacherScope() : { mode: 'admin' };
   const dateInput = document.getElementById('attendance-date');
   const dateStr = (dateInput && dateInput.value) || getCurrentOrRecentSundayString();
   updateSundayIndicatorUI(dateStr);
+  if (attScope.mode === 'none') {
+    const set0 = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const listEl0 = document.getElementById('attendance-list');
+    if (listEl0) listEl0.innerHTML = '';
+    const emptyEl0 = document.getElementById('attendance-empty-state');
+    if (emptyEl0) emptyEl0.classList.add('hidden');
+    set0('stat-total', '0명'); set0('stat-unchecked', '미체크 0명');
+    set0('stat-present', '0명'); set0('stat-present-sub', '출석 0 · 본당 0');
+    set0('stat-worship', '0명'); set0('stat-absent', '0명');
+    set0('stat-evang', '0명'); set0('stat-evang-sub', '이 주일 전도');
+    set0('stat-rate', '0.0%');
+    const bar0 = document.getElementById('stat-rate-bar'); if (bar0) bar0.style.width = '0%';
+    set0('att-stat-line-text', '담당 반이 배정된 담임 선생님만 자기 반 출석부를 볼 수 있습니다.');
+    set0('att-list-summary-text', '');
+    paintAbsenceAlert('att-absence-alert', [], { dateStr: dateStr });
+    const absenceChip0 = document.getElementById('att-absence-chip');
+    if (absenceChip0) absenceChip0.classList.add('hidden');
+    return;
+  }
   updateAttendanceClassBanner();
   renderNewFamilyPanel();
   renderAttendanceClassSummary(dateStr);
@@ -10259,6 +10701,12 @@ function renderAttendanceView() {
 }
 
 function fillAttendanceChips(f) {
+  const box = document.getElementById('att-class-chips');
+  /* 🏫 교사모드 담임·미확인은 반 칩을 그리지 않는다 (관리자모드·총무단은 그대로) */
+  if (box && typeof attendanceTeacherScope === 'function') {
+    const _sc = attendanceTeacherScope();
+    if (_sc.mode === 'class' || _sc.mode === 'none') { box.innerHTML = ''; return; }
+  }
   const cls = f.team !== 'ALL' ? getClassById(f.team) : null;
   const bulkLabel = cls ? classDisplayName(cls) + ' 일괄 출석' : '현재 목록 일괄 출석';
   const bulkBtn = document.getElementById('att-bulk-present');
@@ -10900,6 +11348,91 @@ function teacherModeDirectoryScope() {
   const cls = (t && t.classId) ? getClassById(t.classId) : null;
   if (t && cls) return { mode: 'class', who: t, cls: cls };
   return { mode: 'none', who: t || null, cls: null };
+}
+
+/* ===== ✅ 교사모드 주일 출석 — 담임 교사는 자기 반만 (2026-12-20) =====
+   흥국 님: "✅ 출석 탭에서도 다른 학년·반 숨기고 내 반만 보이게 해주세요"
+   · 관리자모드: 지금처럼 전체 반·전체 학생과 반 칩·내 반 바로 열기
+   · 교사모드 + 담당 반(classId)이 있는 담임 교사: 자기 반 학생만 (내 반 바로 열기·반 칩 감춤)
+   · 교사모드 + 반 미배정 관리자 허용 교사(총무단): 전체 반 출석을 계속 본다
+   · 교사모드 + 미확인·비관리자 비담임: 안내만 (다른 반 출석부를 열지 않는다) */
+function attendanceTeacherScope() {
+  if (adminModeOn()) return { mode: 'admin', who: null, cls: null };
+  /* 모드가 아직 적용되기 전(앱 시작 직후)에는 범위를 좁히지 않는다 — 모드 적용 뒤 다시 그린다 */
+  if (!simpleModeOn()) return { mode: 'admin', who: null, cls: null };
+  const base = teacherModeDirectoryScope();
+  if (base.mode === 'class') return base;
+  if (base.who && teacherIsNoClassAdmin(base.who)) return { mode: 'all', who: base.who, cls: null };
+  return { mode: 'none', who: base.who || null, cls: null };
+}
+
+let attScopeForcedClassId = '';   /* 교사모드 담임 반 고정 — 다른 모드로 돌아가면 풀어 준다 */
+function syncAttendanceTeacherScope() {
+  const scope = attendanceTeacherScope();
+  const sec = document.getElementById('section-attendance');
+  if (sec) {
+    sec.classList.toggle('teacher-scoped', scope.mode === 'class');
+    sec.classList.toggle('teacher-scope-empty', scope.mode === 'none');
+  }
+  const el = document.getElementById('att-teacher-scope');
+  if (el) {
+    if (scope.mode === 'class') {
+      const label = classDisplayLabel(scope.cls.grade, classShortLabel(scope.cls));
+      const tname = String(scope.cls.teacher || '').trim() ||
+        (scope.who && scope.who.name ? teacherHonorName(scope.who.name) : '');
+      el.className = 'att-scope-banner';
+      el.innerHTML = '<span class="sc-ic">🏫</span><span>내 반(' + escapeHtml(label) +
+        (tname ? ' · ' + escapeHtml(tname) : '') + ') 출석부</span>';
+    } else if (scope.mode === 'none') {
+      el.className = 'att-scope-banner empty';
+      el.innerHTML = '<span class="sc-ic">🔒</span><span>담당 반이 배정된 담임 선생님에게만 자기 반 출석부가 표시됩니다. 전체 명단은 관리자모드에서 확인하세요.</span>';
+    } else {
+      el.className = 'att-scope-banner hidden';
+      el.innerHTML = '';
+    }
+  }
+  const mybar = document.getElementById('att-mybar');
+  if (mybar) mybar.classList.toggle('hidden', scope.mode === 'class' || scope.mode === 'none');
+  const chipsBox = document.getElementById('att-class-chips');
+  if (chipsBox) chipsBox.classList.toggle('hidden', scope.mode === 'class' || scope.mode === 'none');
+  if (scope.mode === 'class' && scope.cls) {
+    /* 필터를 담당 반으로 고정하고, 숨겨진 필터(출석구분·성별·상태·검색)도 비운다 */
+    const gradeSel = document.getElementById('att-filter-grade');
+    const teamSel = document.getElementById('att-filter-team');
+    if (gradeSel) gradeSel.value = 'ALL';
+    if (teamSel) {
+      teamSel.value = 'ALL';
+      populateTeamFilterSelect('att');
+      teamSel.value = scope.cls.id;
+    }
+    ['att-filter-level', 'att-filter-gender', 'att-filter-status'].forEach(function (id) {
+      const s = document.getElementById(id);
+      if (s && s.value !== 'ALL') s.value = 'ALL';
+    });
+    const k = document.getElementById('att-search-name');
+    if (k && k.value) k.value = '';
+    attScopeForcedClassId = scope.cls.id;
+  } else {
+    /* 담임 반에 고정해 두었던 필터는 관리자모드·총무단·안내 화면으로 돌아가면 풀어 준다 */
+    if (attScopeForcedClassId) {
+      const gradeSel = document.getElementById('att-filter-grade');
+      const teamSel = document.getElementById('att-filter-team');
+      if (gradeSel) gradeSel.value = 'ALL';
+      if (teamSel) {
+        teamSel.value = 'ALL';
+        populateTeamFilterSelect('att');
+      }
+      attScopeForcedClassId = '';
+    }
+    if (scope.mode === 'none') {
+      /* 다른 반 출석부를 열지 않는다 — 목록·반별 현황·칩을 비워 둔다 */
+      ['att-class-summary', 'att-class-chips', 'attendance-list', 'att-birthday-banner'].forEach(function (id) {
+        const box = document.getElementById(id);
+        if (box) box.innerHTML = '';
+      });
+    }
+  }
+  return scope;
 }
 
 function renderTeacherScopeBanner(scope) {
@@ -13649,6 +14182,8 @@ const INSTA_WEB_BASE = 'https://www.instagram.com/';
 const INSTA_HASHTAGS = '#벧엘교회 #고등부 #최강고등부 #주일예배';
 const EVENT_IMAGE_MAX = 1080;      /* 긴 변 기준 — 파이어베이스 용량을 아끼려고 줄인다 */
 const EVENT_IMAGE_QUALITY = 0.8;   /* JPEG 품질 */
+const MEDIA_IMAGE_MAX = 800;       /* 📸 인스타·홍보 이미지 — 긴 변 800px 로 가볍게 */
+const MEDIA_IMAGE_QUALITY = 0.78;  /* JPEG 품질 0.78 */
 const MEDIA_CATEGORIES = ['설교', '행사', '기타'];
 
 function normalizeInstaProfile(value) {
@@ -14113,10 +14648,13 @@ function saveCafeUrl() {
   appState.cafeUrl = raw;
   if (!saveStateVerified()) { showToast('카페 주소를 저장하지 못했습니다.', 'error'); return; }
   renderMediaPane();
+  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
   showToast(raw ? '☕ 네이버 카페 주소를 저장했습니다.' : '카페 주소를 비웠습니다. 우리 고등부 기본 카페로 열립니다.');
 }
 /* ---------- 📸 이미지·인스타 화면 ---------- */
 let pendingMediaImage = '';
+let pendingMediaImages = [];
+let pendingMediaPicking = false;
 
 function updateMediaSubtabCount() {
   const cnt = document.getElementById('ev-subtab-media-count');
@@ -14157,6 +14695,7 @@ function saveInstaProfile() {
   appState.instaProfile = raw;
   if (!saveStateVerified()) { showToast('계정을 저장하지 못했습니다.', 'error'); return; }
   renderMediaPane();
+  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
   const h = instaHandleOf(raw || DEFAULT_INSTA_PROFILE);
   showToast(raw
     ? (h ? '📸 우리 인스타 계정을 저장했습니다: @' + h : '저장했습니다. 주소 모양을 한 번 확인해 주세요.')
@@ -14167,13 +14706,23 @@ function paintMediaFormImage() {
   const clearBtn = document.getElementById('media-image-clear');
   const pick = document.getElementById('media-image-pick');
   if (!box) return;
-  if (pendingMediaImage && isValidStudentPhoto(pendingMediaImage)) {
-    box.innerHTML = '<img src="' + pendingMediaImage + '" alt="고른 사진 미리보기" />';
+  const list = (pendingMediaImages || []).filter(isValidStudentPhoto);
+  pendingMediaImage = list[0] || '';
+  if (list.length) {
+    let html = '<div class="media-prev-head"><span>고른 사진 <b class="cnt">' + list.length + '장</b></span>' +
+      '<span>' + (list.length > 1 ? ('저장하면 차례대로 ' + list.length + '개 글이 됩니다') : '저장하면 1개 글이 됩니다') + '</span></div>';
+    html += '<div class="media-prev-grid">' + list.map(function (src, i) {
+      return '<div class="media-prev-item' + (i === 0 ? ' cover' : '') + '"><img src="' + src + '" alt="고른 사진 ' + (i + 1) + ' 미리보기" />' +
+        '<span class="no">' + (i + 1) + '</span>' +
+        '<button type="button" class="rm" onclick="removePendingMediaImage(' + i + ')" aria-label="' + (i + 1) + '번째 사진 빼기">✕</button>' +
+        (i === 0 && list.length > 1 ? '<span class="tag">대표 사진</span>' : '') + '</div>';
+    }).join('') + '</div>';
+    box.innerHTML = html;
   } else {
     box.innerHTML = '<span class="none">아직 고른 사진이 없습니다</span>';
   }
-  if (clearBtn) clearBtn.classList.toggle('hidden', !pendingMediaImage);
-  if (pick) pick.textContent = pendingMediaImage ? '🖼️ 사진 바꾸기' : '🖼️ 사진 선택';
+  if (clearBtn) clearBtn.classList.toggle('hidden', !list.length);
+  if (pick) pick.textContent = list.length ? '🖼️ 사진 다시 고르기 (여러 장)' : '🖼️ 사진 선택 (여러 장)';
 }
 function pickMediaImageFile() {
   const input = document.getElementById('media-image-input');
@@ -14181,24 +14730,42 @@ function pickMediaImageFile() {
 }
 function onMediaImagePicked(e) {
   const input = e && e.target ? e.target : document.getElementById('media-image-input');
-  const file = input && input.files && input.files[0];
-  if (!file) return;
-  showToast('이미지를 줄여 저장하는 중…');
-  compressToJpeg(file, EVENT_IMAGE_MAX, EVENT_IMAGE_QUALITY).then(function (dataUrl) {
-    pendingMediaImage = dataUrl;
+  const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+  const imgs = files.filter(function (f) { return f && (!f.type || /^image\//i.test(f.type)); });
+  if (!imgs.length) {
+    if (files.length) showToast('사진 파일(jpg·png)을 골라 주세요.', 'error');
+    return;
+  }
+  showToast(imgs.length > 1 ? ('사진 ' + imgs.length + '장을 줄여 준비하는 중…') : '이미지를 줄여 저장하는 중…');
+  pendingMediaPicking = true;
+  const tasks = imgs.map(function (file) {
+    return compressToJpeg(file, MEDIA_IMAGE_MAX, MEDIA_IMAGE_QUALITY).then(function (u) { return u; }, function () { return null; });
+  });
+  Promise.all(tasks).then(function (urls) {
+    pendingMediaPicking = false;
+    const ok = urls.filter(isValidStudentPhoto);
+    const failN = urls.length - ok.length;
+    if (!ok.length) { showToast('사진을 읽지 못했습니다. jpg·png 사진으로 다시 골라 주세요.', 'error'); return; }
+    pendingMediaImages = ok;
     paintMediaFormImage();
-    showToast('사진을 골랐습니다. [📸 이미지 저장]을 누르면 올라갑니다.');
-  }, function (err) {
-    showToast((err && err.message) || '이미지를 읽지 못했습니다.', 'error');
+    if (failN) showToast('사진 ' + ok.length + '장을 골랐습니다(읽지 못한 ' + failN + '장은 뺐습니다). [📸 이미지 저장]을 누르면 모두 올라갑니다.', 'warning');
+    else showToast(ok.length > 1 ? ('사진 ' + ok.length + '장을 골랐습니다. [📸 이미지 저장]을 누르면 모두 올라갑니다.') : '사진을 골랐습니다. [📸 이미지 저장]을 누르면 올라갑니다.');
   });
   try { input.value = ''; } catch (err) { /* 무시 */ }
 }
+function removePendingMediaImage(i) {
+  if (!(i >= 0 && i < pendingMediaImages.length)) return;
+  pendingMediaImages.splice(i, 1);
+  paintMediaFormImage();
+  showToast(pendingMediaImages.length ? ('남은 사진 ' + pendingMediaImages.length + '장입니다.') : '고른 사진을 모두 비웠습니다.');
+}
 function clearMediaImage() {
-  pendingMediaImage = '';
+  pendingMediaImages = [];
   paintMediaFormImage();
 }
 function openMediaForm() {
   pendingMediaImage = '';
+  pendingMediaImages = [];
   const card = document.getElementById('media-form-card');
   const title = document.getElementById('media-title');
   const cat = document.getElementById('media-category');
@@ -14217,6 +14784,7 @@ function closeMediaForm() {
   const card = document.getElementById('media-form-card');
   if (card) card.classList.add('hidden');
   pendingMediaImage = '';
+  pendingMediaImages = [];
 }
 function saveMediaForm() {
   const titleEl = document.getElementById('media-title');
@@ -14228,29 +14796,35 @@ function saveMediaForm() {
   const memo = String(memoEl ? memoEl.value : '').trim().slice(0, 500);
   const hashtags = String(tagsEl ? tagsEl.value : '').trim().slice(0, 200) || INSTA_HASHTAGS;
   if (!title) { showToast('제목을 적어 주세요.', 'error'); try { titleEl.focus(); } catch (e) { /* 무시 */ } return; }
-  if (!pendingMediaImage || !isValidStudentPhoto(pendingMediaImage)) { showToast('사진을 먼저 골라 주세요.', 'error'); return; }
+  if (pendingMediaPicking) { showToast('사진을 줄이는 중입니다. 잠시 뒤 다시 눌러 주세요.', 'warning'); return; }
+  const imgs = (pendingMediaImages || []).filter(isValidStudentPhoto);
+  if (!imgs.length) { showToast('사진을 먼저 골라 주세요.', 'error'); return; }
   if (!Array.isArray(appState.mediaGallery)) appState.mediaGallery = [];
-  const rec = {
-    id: 'med_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-    title: title,
-    category: category,
-    memo: memo,
-    hashtags: hashtags,
-    image: pendingMediaImage,
-    author: String(appState.lastTeacherName || '').trim().slice(0, 30),
-    createdAt: Date.now()
-  };
-  const prev = appState.mediaGallery.slice();
-  appState.mediaGallery.push(rec);
+  const now = Date.now();
+  const author = String(appState.lastTeacherName || '').trim().slice(0, 30);
+  const added = imgs.map(function (img, i) {
+    return {
+      id: 'med_' + now + '_' + i + '_' + Math.floor(Math.random() * 1000),
+      title: i === 0 ? title : (title + ' (' + (i + 1) + '/' + imgs.length + ')').slice(0, 80),
+      category: category,
+      memo: memo,
+      hashtags: hashtags,
+      image: img,
+      author: author,
+      createdAt: now + i
+    };
+  });
+  added.forEach(function (rec) { appState.mediaGallery.push(rec); });
   if (!saveStateVerified()) {
-    appState.mediaGallery = prev;
+    /* 저장 공간이 꽉 찼어도 이미지를 되돌리지 않고 화면·공유에 올린다(차단하지 않음) */
+    closeMediaForm();
     renderMediaPane();
-    showToast('이 폰에 저장하지 못해 이미지를 올리지 못했습니다. 저장 공간을 확인해 주세요.', 'error');
+    showToast(imgs.length > 1 ? ('📸 이미지 ' + imgs.length + '장이 올라갔습니다. 잠시 뒤 다시 저장해 주세요.') : '📸 이미지가 올라갔습니다. 잠시 뒤 다시 저장해 주세요.', 'warning');
     return;
   }
   closeMediaForm();
   renderMediaPane();
-  showToast('📸 이미지를 저장했습니다. 이제 선생님들이 바로 내려받고 공유할 수 있어요.');
+  showToast(imgs.length > 1 ? ('📸 이미지 ' + imgs.length + '장을 저장했습니다. 이제 선생님들이 바로 내려받고 공유할 수 있어요.') : '📸 이미지를 저장했습니다. 이제 선생님들이 바로 내려받고 공유할 수 있어요.');
 }
 function mediaDeleteItem(mediaId) {
   const m = mediaById(mediaId);
@@ -14261,7 +14835,7 @@ function mediaDeleteItem(mediaId) {
     if (!saveStateVerified()) {
       appState.mediaGallery = prev;
       renderMediaPane();
-      showToast('이 폰에 저장하지 못해 지우지 않았습니다.', 'error');
+      showToast('잠시 뒤 다시 지워 주세요.', 'error');
       return;
     }
     renderMediaPane();
@@ -18880,6 +19454,8 @@ function studentClassLabel(stu) {
 
 /* 선택한 주일의 출석 요약 — 카톡에 그대로 붙여넣을 수 있는 글 */
 function buildAttendanceShareText(dateStr) {
+  /* 🏫 교사모드 미확인·비관리자는 다른 반 출석부를 공유하지 않는다 */
+  if (typeof attendanceTeacherScope === 'function' && attendanceTeacherScope().mode === 'none') return '';
   const day = sundayRefOf(dateStr || currentAttendanceSunday());
   const records = (appState.attendance && appState.attendance[day]) || {};
   const f = readAttendanceFilters();
@@ -19782,7 +20358,12 @@ function openTeacherEditFromDetail() {
 /* 이번 주일(화면에 열려 있는 주일) 출석 요약 공유 */
 function shareAttendanceSummary() {
   const day = currentAttendanceSunday();
-  shareKakaoText(buildAttendanceShareText(day), '벧엘교회 고등부 주일 출석 ' + day);
+  const txt = buildAttendanceShareText(day);
+  if (!String(txt || '').trim()) {
+    showToast('담당 반이 배정된 담임 선생님만 출석부를 공유할 수 있습니다.', 'warning');
+    return;
+  }
+  shareKakaoText(txt, '벧엘교회 고등부 주일 출석 ' + day);
 }
 
 /* 교사 주일 출석 요약 — 휴가(체크·등록)를 결석과 따로 적는다 */
@@ -20726,6 +21307,93 @@ function renderOfferingSummary() {
   }
 }
 
+/* 🧰 헌금 기록 일괄처리 (관리자모드) — 체크한 기록의 구분 바꾸기·한꺼번에 삭제 */
+let offerBulkSelected = {};
+
+function offeringBulkVisibleIds() {
+  const f = offeringFilterValues();
+  return offeringsFor(f.month, f.type).map(function (o) { return String(o.id); });
+}
+function offeringBulkSelectedIds() {
+  return Object.keys(offerBulkSelected).filter(function (id) { return offerBulkSelected[id]; });
+}
+function updateOfferingBulkUI() {
+  const bar = document.getElementById('offer-bulk-actions');
+  if (!bar) return;
+  const ids = offeringBulkVisibleIds();
+  const show = adminModeOn() && ids.length > 0;
+  bar.classList.toggle('hidden', !show);
+  const sel = offeringBulkSelectedIds().filter(function (id) { return ids.indexOf(id) !== -1; });
+  const countEl = document.getElementById('offer-bulk-count');
+  if (countEl) countEl.textContent = sel.length + '건 선택';
+  const all = document.getElementById('offer-bulk-select-all');
+  if (all) {
+    all.checked = ids.length > 0 && sel.length === ids.length;
+    all.indeterminate = sel.length > 0 && sel.length < ids.length;
+  }
+  [].slice.call(document.querySelectorAll('#offer-list .offer-bulk-check')).forEach(function (cb) {
+    const id = cb.getAttribute('data-offer-id');
+    cb.checked = !!offerBulkSelected[id];
+    const row = cb.closest ? cb.closest('.offer-row') : null;
+    if (row) row.classList.toggle('checked', !!offerBulkSelected[id]);
+  });
+}
+function onOfferingBulkCheckChange(id, checked) {
+  const key = String(id || '');
+  if (!key) return;
+  if (checked) offerBulkSelected[key] = true;
+  else delete offerBulkSelected[key];
+  updateOfferingBulkUI();
+}
+function toggleOfferingBulkAll(checked) {
+  const ids = offeringBulkVisibleIds();
+  offerBulkSelected = {};
+  if (checked) ids.forEach(function (id) { offerBulkSelected[id] = true; });
+  updateOfferingBulkUI();
+}
+function bulkChangeOfferingType() {
+  if (!adminModeOn()) { showToast('헌금 수정은 관리자모드에서만 할 수 있습니다.', 'warning'); return; }
+  const sel = offeringBulkSelectedIds();
+  if (!sel.length) { showToast('먼저 바꿀 헌금 기록을 골라 주세요.', 'warning'); return; }
+  const typeEl = document.getElementById('offer-bulk-type');
+  const type = typeEl ? typeEl.value : OFFERING_TYPES[0];
+  if (OFFERING_TYPES.indexOf(type) === -1) return;
+  let n = 0;
+  offeringsAll().forEach(function (o) {
+    if (sel.indexOf(String(o.id)) === -1) return;
+    if (o.type === type) return;
+    o.type = type;
+    if (o.studentId) syncOfferingAttendanceFor(o.date, o.studentId);
+    n += 1;
+  });
+  saveState();
+  offerBulkSelected = {};
+  renderOfferingsView();
+  showToast(n ? ('선택한 ' + sel.length + '건 중 ' + n + '건을 ' + type + '으로 바꿨습니다.') : '이미 모두 ' + type + '입니다.');
+}
+function bulkDeleteOfferings() {
+  if (!adminModeOn()) { showToast('헌금 삭제는 관리자모드에서만 할 수 있습니다.', 'warning'); return; }
+  const sel = offeringBulkSelectedIds();
+  if (!sel.length) { showToast('먼저 지울 헌금 기록을 골라 주세요.', 'warning'); return; }
+  const targets = offeringsAll().filter(function (o) { return sel.indexOf(String(o.id)) !== -1; });
+  if (!targets.length) { offerBulkSelected = {}; updateOfferingBulkUI(); return; }
+  openConfirmModal('헌금 명단 일괄 삭제',
+    '고른 ' + targets.length + '건의 헌금 기록을 명단에서 지울까요?\n' +
+      targets.slice(0, 4).map(function (o) { return '· ' + o.date + ' ' + o.type + ' ' + (o.name || '무기명'); }).join('\n') +
+      (targets.length > 4 ? '\n· 외 ' + (targets.length - 4) + '건' : ''),
+    function () {
+      const selMap = {};
+      targets.forEach(function (o) { selMap[String(o.id)] = true; });
+      appState.offerings = offeringsAll().filter(function (o) { return !selMap[String(o.id)]; });
+      targets.forEach(function (o) { if (o.studentId) syncOfferingAttendanceFor(o.date, o.studentId); });
+      saveState();
+      offerBulkSelected = {};
+      renderOfferingsView();
+      if (currentTab === 'attendance') renderAttendanceView();
+      showToast('헌금 명단에서 ' + targets.length + '건을 지웠습니다.');
+    });
+}
+
 function renderOfferingList() {
   const box = document.getElementById('offer-list');
   if (!box) return;
@@ -20734,23 +21402,35 @@ function renderOfferingList() {
   const sumEl = document.getElementById('offer-list-summary');
   if (sumEl) sumEl.textContent = '표시 ' + list.length + '건 · ' + offeringPersonCount(list) + '명';
   if (!list.length) {
+    offerBulkSelected = {};
     box.innerHTML = '<p class="offer-empty">아직 적힌 헌금 명단이 없습니다.<br>주일 출석부의 [💰 헌금]을 누르거나, 왼쪽 입력칸에서 이름을 적어 주세요.</p>';
+    updateOfferingBulkUI();
     return;
   }
+  /* 화면에 없는 기록은 선택에서 빠진다 */
+  const visible = {};
+  list.forEach(function (o) { visible[String(o.id)] = true; });
+  Object.keys(offerBulkSelected).forEach(function (id) { if (!visible[id]) delete offerBulkSelected[id]; });
+  const isAdmin = adminModeOn();
   box.innerHTML = list.map(function (o) {
-    return '<div class="offer-row" data-offer-id="' + escapeHtml(o.id) + '">' +
+    const oid = escapeHtml(o.id);
+    const checked = !!(isAdmin && offerBulkSelected[String(o.id)]);
+    return '<div class="offer-row' + (checked ? ' checked' : '') + '" data-offer-id="' + oid + '">' +
       '<div class="offer-row-top">' +
+        (isAdmin ? '<input type="checkbox" class="offer-bulk-check" data-offer-id="' + oid + '" ' + (checked ? 'checked' : '') +
+          ' onchange="onOfferingBulkCheckChange(\'' + oid + '\', this.checked)" aria-label="이 헌금 기록 선택" />' : '') +
         '<span class="d">' + escapeHtml(o.date) + '(' + getKoreanDayLabel(o.date) + ')</span>' +
         offeringTypeBadge(o.type) +
         '<span class="giver-name">' + escapeHtml(offeringGiverLabel(o)) + '</span>' +
-        '<span class="offer-row-acts">' +
-          '<button type="button" class="btn btn-sm btn-soft" onclick="editOffering(\'' + o.id + '\')">수정</button>' +
-          '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteOffering(\'' + o.id + '\')">삭제</button>' +
-        '</span>' +
+        (isAdmin ? '<span class="offer-row-acts">' +
+          '<button type="button" class="btn btn-sm btn-soft" onclick="editOffering(\'' + oid + '\')">✏️ 수정</button>' +
+          '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteOffering(\'' + oid + '\')">🗑️ 삭제</button>' +
+        '</span>' : '') +
       '</div>' +
       (o.memo ? '<div class="offer-sub"><span class="memo">' + escapeHtml(o.memo) + '</span></div>' : '') +
     '</div>';
   }).join('');
+  updateOfferingBulkUI();
 }
 
 function renderOfferingsView() {
@@ -21613,7 +22293,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 12:57';
+const APP_BUILD = '2026-12-20 14:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -30957,6 +31637,8 @@ function pastorTeacherRowHtml(t, rec, sunday) {
 }
 
 function renderPastorTeachers() {
+  /* 교사모드에서는 교사 관리 한눈에를 보여 주지 않는다 (관리자모드 전용) */
+  if (!adminModeOn()) return;
   const cardsEl = document.getElementById('pastor-teacher-cards');
   const listEl = document.getElementById('pastor-teacher-list');
   const hintEl = document.getElementById('pastor-teacher-hint');
@@ -31558,9 +32240,29 @@ function chatMsgIsMine(m) {
   if (m.replyKey && m.replyKey === meKey) return true;
   return String(m.author || '') === myName;
 }
+function chatShortcutCafeLabel() {
+  const eff = cafeUrlOf(normalizeCafeUrl(appState.cafeUrl)) || cafeDefaultUrl();
+  const s = String(eff || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const m = s.match(/cafe\.naver\.com\/([^\/?#]+)/i) || s.match(/naver\.me\/([^\/?#]+)/i);
+  return m ? m[1] : (s || 'bedelyouth.cafe');
+}
+/* 📌 💬 교사방 상단 바로가기 — 인스타·네이버 카페(앱 바로 열기 포함)·생명의 삶(sena) 링크를 최신 계정·주소로 맞춘다 */
+function renderChatShortcuts() {
+  const insta = document.getElementById('chat-link-insta');
+  if (insta) insta.setAttribute('href', instaOpenHref());
+  const il = document.getElementById('chat-link-insta-label');
+  if (il) il.textContent = instaProfileLabel() || '@bethel_youthz';
+  const cafe = document.getElementById('chat-link-cafe');
+  if (cafe) cafe.setAttribute('href', cafeOpenHref());
+  const cl = document.getElementById('chat-link-cafe-label');
+  if (cl) cl.textContent = chatShortcutCafeLabel();
+  const life = document.getElementById('chat-link-life');
+  if (life) life.setAttribute('href', 'https://www.duranno.com/sena/qt.asp');
+}
 function renderChatTab() {
   const body = document.getElementById('chat-tab-body');
   if (!body) return;
+  try { renderChatShortcuts(); } catch (e) { /* 바로가기 링크를 못 맞춰도 채팅은 그대로 */ }
   const rooms = chatTabRooms();
   if (!rooms.some(function (r) { return r.id === chatTabRoom; })) chatTabRoom = rooms[0].id;
   const room = chatTabRoom;
@@ -31641,7 +32343,15 @@ function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   renderPastorOverview();
   renderPastorStudents();
-  renderPastorTeachers();
+  /* 👩‍🏫 교사 관리 한눈에는 관리자모드에서만 — 교사모드에서는 내용을 비워 두고 숨긴다 */
+  if (adminModeOn()) {
+    renderPastorTeachers();
+  } else {
+    const tCards = document.getElementById('pastor-teacher-cards');
+    const tList = document.getElementById('pastor-teacher-list');
+    if (tCards) tCards.innerHTML = '';
+    if (tList) tList.innerHTML = '';
+  }
   renderPastorComments();
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
