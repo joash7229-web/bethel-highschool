@@ -1282,6 +1282,17 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
   .mast-tool-row .btn.btn-prayer-write{font-size:14px;padding:8px 13px;min-height:42px;border-radius:11px}
 }
 body.large-font .mast-tool-row .btn.btn-prayer-write{font-size:16.5px;padding:10px 17px;min-height:48px}
+/* 📖 생명의 삶(sena) — 교사모드 위쪽 툴줄에서 오늘의 청소년 QT로 바로 가는 바로가기 (2026-12-20 흥국 님 요청) */
+.mast-tool-row .btn.btn-life-link{background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%);color:#164194;border:1.5px solid #b3c8ef;font-weight:900;font-size:14.5px;padding:9px 14px;min-height:44px;border-radius:12px;box-shadow:0 2px 0 rgba(22,65,148,.16);letter-spacing:-.2px;white-space:nowrap}
+.mast-tool-row .btn.btn-life-link .ic{font-size:17px;line-height:1}
+.mast-tool-row .btn.btn-life-link:hover{filter:brightness(.98)}
+.mast-tool-row .btn.btn-life-link:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(22,65,148,.16)}
+@media (max-width:520px){
+  .mast-tool-row .btn.btn-life-link{font-size:14px;padding:8px 12px;min-height:42px;border-radius:11px}
+}
+body.large-font .mast-tool-row .btn.btn-life-link{font-size:16.5px;padding:10px 14px;min-height:48px}
+/* 관리자모드 툴줄은 관리 도구만 두어 두 줄로 유지한다 — 관리자모드에서는 [⛪ 한번에 보기 → ⚡ 교사 빠른 실행]의 [📖 생명의 삶(sena)] 단추로 연다 */
+body:not(.simple-mode) #btn-life-link{display:none!important}
 .btn-kakao{background:#FEE500;color:#3C1E1E;border-color:rgba(0,0,0,.14);font-weight:800}
 .btn-kakao:hover{filter:brightness(.965)}
 .btn-kakao:active{transform:scale(.985)}
@@ -3499,17 +3510,17 @@ body.simple-mode #nav-tab-pastor .ic{font-size:14px}
 body.simple-mode #nav-tab-pastor.tab-active{color:#3b2500;background:linear-gradient(180deg,#fcd34d,#f0a51a);box-shadow:inset 0 0 0 1.5px #c98200;border-bottom-color:#c98200}
 /* ⚡ 교사 빠른 실행 — 한번에 보기 맨 위에서 선생님들이 할 일을 바로 시작한다 */
 .pastor-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
-.pq-btn{font-family:inherit;display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;padding:8px 10px;border-radius:11px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:13px;font-weight:800;line-height:1.25;text-align:left;cursor:pointer;box-shadow:var(--shadow);word-break:keep-all;-webkit-tap-highlight-color:transparent}
+.pq-btn{font-family:inherit;display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;padding:8px 10px;border-radius:11px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:13px;font-weight:800;line-height:1.25;text-align:left;cursor:pointer;box-shadow:var(--shadow);word-break:keep-all;-webkit-tap-highlight-color:transparent;text-decoration:none}
 .pq-btn .ic{flex:0 0 auto;font-size:17px;line-height:1}
 .pq-btn b{font-weight:800;min-width:0}
 .pq-btn:active{transform:scale(.985)}
 .pq-btn.primary{background:#163a70;border-color:#163a70;color:#ffffff;box-shadow:0 2px 6px rgba(22,58,112,.24)}
 /* 🧑 학생 신상·심방 — [✅ 출석 체크] 바로 밑에서 한눈에 찾도록 진한 청록 바탕 + 흰색 굵은 글씨 */
 .pq-btn.teal{background:#0f766e;border-color:#0f766e;color:#ffffff;box-shadow:0 2px 6px rgba(15,118,110,.26)}
-/* 💰 헌금 — 13번째 단추가 마지막 줄에 혼자 남지 않게 한 줄 전체를 차지한다 */
-#pq-offerings{grid-column:1 / -1;justify-content:center}
 /* 🙏 기도제목 적기 — 따뜻한 노랑·금빛 포인트 */
 #pq-prayer-write{background:linear-gradient(180deg,#fde68a,#fbbf24);border-color:#f59e0b;color:#3b2300;box-shadow:0 2px 6px rgba(180,83,9,.18)}
+/* 📖 생명의 삶(sena) — 14번째 단추. 2열 7줄(14개)로 딱 떨어지게 [💰 헌금]을 포함해 두 칸씩 채운다 (2026-12-20 흥국 님 요청) */
+.pq-btn.life{background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%);border-color:#b3c8ef;color:#164194;box-shadow:0 2px 6px rgba(22,65,148,.12)}
 @media (max-width:401px){.pq-btn{font-size:12.5px;padding:8px 8px;gap:5px}.pq-btn .ic{font-size:16px}}
 @media (min-width:520px){.pastor-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:760px){.pastor-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -3667,6 +3678,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
 <div class="mast-tools" id="mast-tools">
   <div class="mast-tool-row" id="mast-tool-row">
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
+    <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
     <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
@@ -4010,6 +4022,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
         <button type="button" class="pq-btn" id="pq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
+        <a class="pq-btn life" id="pq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b></a>
       </div>
     </div>
 
@@ -21454,7 +21467,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 10:40';
+const APP_BUILD = '2026-12-20 11:03';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
