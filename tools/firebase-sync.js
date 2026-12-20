@@ -120,6 +120,22 @@ var BethelSync = (function () {
     return target;
   }
 
+  /* 🔐 settings — 서버에 아직 없는 칸(restrictAdminMode 등)은 이 폰이 알고 있던 값을 그대로 둔다.
+     (새로 들어온 칸 때문에 화면이 깜빡이거나 기기별 설정이 덮이지 않게) */
+  function mergeRemoteSettings(remoteSettings) {
+    var local = (typeof appState !== 'undefined' && appState && isObj(appState.settings))
+      ? appState.settings : normalizeSettings(null);
+    var src = isObj(remoteSettings) ? remoteSettings : {};
+    var out = normalizeSettings(src);
+    if (typeof src.requireDeviceApproval !== 'boolean' && typeof local.requireDeviceApproval === 'boolean') {
+      out.requireDeviceApproval = local.requireDeviceApproval;
+    }
+    if (typeof src.restrictAdminMode !== 'boolean' && typeof local.restrictAdminMode === 'boolean') {
+      out.restrictAdminMode = local.restrictAdminMode;
+    }
+    return out;
+  }
+
   /* ------------------------------ 서버 ↔ 화면 ------------------------------ */
   function remoteToState(remote) {
     if (!isObj(remote)) return null;
@@ -162,8 +178,7 @@ var BethelSync = (function () {
       /* 🔐 새 기기 승인 — 이 두 칸은 **읽기만** 한다(아래 pickState 에 넣지 않아 위로 올리지 않는다).
          켜고 끄는 값과 승인 기록은 index.html 의 승인 기능이 직접 PATCH 로 쓴다.
          서버에 아직 그 칸이 없으면 이 폰이 알고 있던 값을 그대로 둔다(화면이 깜빡이지 않게). */
-      settings: isObj(remote.settings) ? normalizeSettings(remote.settings)
-        : (appState && appState.settings ? clone(appState.settings) : normalizeSettings(null)),
+      settings: mergeRemoteSettings(remote.settings),
       deviceApprovals: isObj(remote.deviceApprovals) ? normalizeDeviceApprovals(remote.deviceApprovals)
         : (appState && appState.deviceApprovals ? clone(appState.deviceApprovals) : {})
     };
@@ -192,6 +207,8 @@ var BethelSync = (function () {
     try { updateGlobalBriefingBar(); } catch (e) { /* 무시 */ }
     try { renderBirthdayPanels(); } catch (e) { /* 무시 */ }
     try { if (typeof renderSecurityPanel === 'function') renderSecurityPanel(); } catch (e) { /* 무시 */ }
+    /* 🔐 지정 관리자만 관리자모드 허용 — 다른 기기에서 관리자 지정/해제가 바뀌면 이 화면에도 바로 반영 */
+    try { if (typeof syncAdminAccessUI === 'function') syncAdminAccessUI(); } catch (e) { /* 무시 */ }
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }

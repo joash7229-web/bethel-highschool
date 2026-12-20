@@ -230,6 +230,7 @@ button{font-family:inherit}
 .b-warn{background:var(--t-amber);color:var(--amber);border-color:rgba(163,119,28,.3);font-size:10.5px;padding:2px 7px;border-radius:8px}
 .b-ink{background:var(--t-violet);color:var(--violet)}
 .b-teacher{background:var(--brass-bg);color:var(--brass);border-color:rgba(22,65,148,.25);border-radius:99px;padding:2px 9px}
+.b-admin{background:#fdf3d0;color:#6b4b05;border-color:#e2c26b;border-radius:99px;padding:2px 9px}
 .b-prayer{background:var(--t-violet);color:var(--violet);border-color:rgba(91,74,134,.2);font-size:10.5px;padding:2px 7px;border-radius:8px}
 /* 🌱 전도 배지 — 이 학생이 전도한 대상자 이름 */
 .b-evang{background:var(--t-green);color:var(--green);border-color:rgba(21,128,61,.22);font-size:10.5px;padding:2px 7px;border-radius:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -2629,6 +2630,9 @@ html{scroll-padding-top:calc(var(--mast-h, 120px) + 8px)}
 .mode-btn{flex:0 0 auto;flex-shrink:0;-webkit-appearance:none;appearance:none;border:0;border-radius:0;background-color:transparent;color:#efece3;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.15;letter-spacing:-.2px;padding:6px 10px;min-height:32px;min-width:0;cursor:pointer;white-space:nowrap;-webkit-text-size-adjust:100%;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
 .mode-btn + .mode-btn{border-left:1px solid rgba(11,31,58,.25)}
 .mode-btn:active{opacity:.85}
+/* 🔐 지정 관리자만 관리자모드 허용 — 비관리자 교사 기기에서는 [관리자모드] 단추를 숨긴다 */
+#btn-mode-admin.admin-mode-hidden{display:none!important}
+.mode-switch.admin-hidden .mode-btn + .mode-btn{border-left:0}
 /* 🎛️ 모드 단추 — 교사모드(민트) · 관리자모드(금빛)가 서로 다른 색으로 늘 또렷하게 보인다.
    지금 모드: 진한 채움 + 굵은 글씨 / 다른 모드: 밝은 파스텔 채움 + 진한 글씨 — 어느 쪽이든 어두운 헤더에 묻히지 않는다.
    (바로 왼쪽의 [가+ 큰 글씨] 하늘색·주황과도 겹치지 않는 색이다) */
@@ -2710,6 +2714,15 @@ body.simple-mode .admin-move{display:none!important}
 .dept-tab-item .dt-mv-box{display:inline-flex;gap:4px;flex:0 0 auto}
 .dept-tab-item .dt-mv{min-width:34px;min-height:34px;padding:4px 6px;font-size:13px;font-weight:800;justify-content:center;line-height:1}
 .dept-tab-item .dt-mv:disabled{opacity:.3}
+/* 🔐 지정 관리자 목록/체크 — 부서 설정 안에서 한눈에 관리 */
+.dept-admin-list{display:grid;grid-template-columns:1fr;gap:6px}
+.dept-admin-item{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--strong);min-width:0;cursor:pointer}
+.dept-admin-item.on{border-color:rgba(22,65,148,.35);background:var(--brass-bg)}
+.dept-admin-item .check{width:19px;height:19px;flex:0 0 auto}
+.dept-admin-item .da-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-admin-item .da-role{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dept-admin-item .da-auto{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--brass);white-space:nowrap}
+.tch-admin-toggle{margin-top:2px}
 
 /* 🧰 일괄 처리 창 */
 /* 🧰 일괄 처리 창 안 🏜️ 출석 C → 광야 일괄 이동 상자 */
@@ -3590,7 +3603,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
       <button type="button" class="btn btn-sm btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
         <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·행사·주보">교사모드</button>
-        <button type="button" class="mode-btn" id="btn-mode-admin" onclick="setAdminMode(true)" aria-pressed="false" title="관리자모드 — 헌금·회계·교사 관리·일괄 처리 도구">관리자모드</button>
+        <button type="button" class="mode-btn" id="btn-mode-admin" onclick="requestAdminModeEntry()" aria-pressed="false" title="관리자모드 — 지정된 관리자만 열 수 있습니다 (헌금·회계·교사 관리·일괄 처리 도구)">관리자모드</button>
       </div>
     </div>
   </div>
@@ -5529,6 +5542,21 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
         </div>
         <p class="hint" id="dept-name-hint">머리말 제목과 카톡 공유 머리말에 함께 쓰입니다. (예: [벧엘교회 초등부])</p>
       </div>
+      <div class="dept-card" id="dept-admin-card">
+        <div class="dept-menu-head">
+          <b>🔐 지정 관리자만 관리자모드 허용</b>
+          <span>켜 두면 지정된 관리자로 확인된 기기에서만 [관리자모드] 단추가 보이고 열립니다. 일반 교사 화면에서는 [관리자모드]가 숨겨지고 교사모드만 보입니다.</span>
+        </div>
+        <label class="sec-toggle" for="dept-restrict-admin-toggle">
+          <input type="checkbox" class="check" id="dept-restrict-admin-toggle" onchange="onRestrictAdminModeToggleChanged(this.checked)" />
+          <span><b>🔐 지정 관리자만 관리자모드 허용</b><small id="dept-restrict-admin-hint">지금 켜져 있습니다. 지정된 관리자만 관리자모드를 볼 수 있습니다.</small></span>
+        </label>
+        <div class="field">
+          <span class="label">지금 지정된 관리자 <span id="dept-admin-count" class="badge b-teacher">0명</span></span>
+          <div id="dept-admin-list" class="dept-admin-list"></div>
+          <p class="hint" id="dept-admin-hint">체크 한 번으로 관리자모드를 허용하거나 해제합니다. 부장·목사 직분은 지정이 없으면 기본으로 허용됩니다.</p>
+        </div>
+      </div>
       <div class="dept-card">
         <div class="dept-menu-head">
           <b>🎛️ 메뉴 켜고 끄기 · 순서</b>
@@ -5824,6 +5852,37 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
     <div class="modal-foot">
       <button type="button" class="btn btn-primary" onclick="closeModal('pastor-info-modal')">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== 🔐 관리자 본인 확인 (관리자모드 진입) ===== -->
+<div id="admin-auth-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="admin-auth-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="admin-auth-title">🔐 관리자 본인 확인</h3>
+        <p class="mh-sub">지정된 관리자만 관리자모드를 열 수 있습니다. 명부에 있는 이름과 휴대폰 번호 뒤 4자리를 넣어 주세요.</p>
+      </div>
+      <button class="modal-close" onclick="closeAdminAuthModal()" aria-label="닫기">✕</button>
+    </div>
+    <form id="admin-auth-form" onsubmit="confirmAdminAuth(); return false;" novalidate>
+      <div class="modal-body">
+        <div class="field">
+          <label class="label" for="admin-auth-name">이름</label>
+          <input type="text" id="admin-auth-name" class="input" autocomplete="off" placeholder="예: 김흥국" onkeydown="onAdminAuthKey(event)" />
+        </div>
+        <div class="field" style="margin-top:9px">
+          <label class="label" for="admin-auth-tail">휴대폰 번호 뒤 4자리</label>
+          <input type="tel" id="admin-auth-tail" class="input" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" oninput="lockDigitsOnly(this)" onkeydown="onAdminAuthKey(event)" />
+        </div>
+        <p class="lock-msg" id="admin-auth-msg" style="margin-top:9px"></p>
+        <p class="hint" style="margin-top:6px">지정된 관리자가 아니면 [지정된 관리자만 관리자모드를 이용할 수 있습니다.]라고 안내하고 교사모드에 머뭅니다.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeAdminAuthModal()">취소</button>
+        <button type="submit" class="btn btn-brass" id="admin-auth-ok">확인하고 관리자모드 열기</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -6593,6 +6652,12 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
             <span class="role-hint">비워 두면 ‘기타’로 저장되고, 적으면 적은 이름(예: 미디어)으로 저장됩니다.</span>
           </div>
           <span class="role-hint">한 선생님이 두 가지 이상을 맡을 때 함께 눌러 주세요. (예: 총무 + 회계, 담임교사 + 서기 + 찬양단)</span>
+        </div>
+        <div class="field">
+          <label class="sec-toggle tch-admin-toggle" for="edit-teacher-is-admin">
+            <input type="checkbox" class="check" id="edit-teacher-is-admin" onchange="onTeacherAdminCheckTouched()" />
+            <span><b>🔐 관리자모드 허용</b><small>체크하면 이 선생님은 관리자모드를 보고 쓸 수 있습니다. 부장·목사 직분은 지정이 없으면 기본으로 허용됩니다.</small></span>
+          </label>
         </div>
         <div class="form-grid g2">
           <div class="field">
@@ -8776,7 +8841,9 @@ function loadState() {
           prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
-          security: normalizeSecurity(parsed.security)
+          security: normalizeSecurity(parsed.security),
+          settings: normalizeSettings(parsed.settings),
+          deviceApprovals: normalizeDeviceApprovals(parsed.deviceApprovals)
         };
         mergeSeedOnce(appState);
         saveState();
@@ -16787,6 +16854,8 @@ function normalizeTeachers(list) {
       birth: src.birth ? String(src.birth) : '',
       memo: src.memo ? String(src.memo) : ''
     };
+    /* 🔐 관리자모드 허용 — 명시된 경우에만 보존한다(없으면 부장·목사 직분으로 자동 인정) */
+    if (typeof src.isAdmin === 'boolean') out.isAdmin = src.isAdmin;
     /* 사진이 있으면 그대로 살리고, 없으면 키를 만들지 않는다(이니셜 아바타로 보인다) */
     if (isValidStudentPhoto(src.photo)) out.photo = String(src.photo);
     /* 🏖️ 휴가 기간 — 옛 저장값에는 없으니 빈 배열로 둔다 */
@@ -17184,7 +17253,8 @@ function teacherRowHtml(t, idx, rec, dateStr) {
         contactHtml +
       '</div>' +
     '</div>' +
-    '<div class="tch-role">' + teacherRoleBadgesHtml(t) + '</div>' +
+    '<div class="tch-role">' + teacherRoleBadgesHtml(t) +
+      (teacherIsAdmin(t) ? '<span class="badge b-admin" title="관리자모드 허용">🔐 관리자모드</span>' : '') + '</div>' +
     '<div class="tch-cls">' + clsHtml + '</div>' +
     '<div class="tch-status"><div class="st-row st-row-main">' +
       tchStBtn(t.id, st, '출석', '출석', 'present') +
@@ -17222,6 +17292,7 @@ function teacherEmptyHtml(hasAnyTeacher) {
 function renderTeachersView() {
   renderSecurityPanel();
   try { renderDeviceApprovalPanel(); } catch (e) { /* 무시 */ }
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
   renderBirthdayPanels();
   const dateStr = currentTeacherSunday();
   updateTeacherDateUI(dateStr);
@@ -17405,6 +17476,23 @@ function syncTeacherRoleChips() {
     if (input) chip.classList.toggle('on', !!input.checked);
   });
   syncTeacherRoleCustomRow();
+  syncTeacherAdminDefaultFromRoles();
+}
+
+/* 🔐 관리자모드 허용 체크 — 새 선생님 등록 때는 부장·목사 직분을 고르면 자동으로 체크한다.
+   선생님이 체크를 직접 만지면(onTeacherAdminCheckTouched) 그 뒤로는 자동으로 바꾸지 않는다. */
+let teacherAdminAuto = false;
+function rolesIncludeAdminRole(roles) {
+  return (roles || []).some(function (r) { return /부장|목사/.test(String(r || '')); });
+}
+function setTeacherAdminCheckbox(checked) {
+  const el = document.getElementById('edit-teacher-is-admin');
+  if (el) el.checked = !!checked;
+}
+function onTeacherAdminCheckTouched() { teacherAdminAuto = false; }
+function syncTeacherAdminDefaultFromRoles() {
+  if (!teacherAdminAuto) return;
+  setTeacherAdminCheckbox(rolesIncludeAdminRole(readTeacherRoleSelection()));
 }
 
 function readTeacherRoleSelection() {
@@ -17470,7 +17558,9 @@ function openNewTeacherModal() {
   if (title) title.textContent = '선생님 등록';
   document.getElementById('edit-teacher-id').value = '';
   document.getElementById('edit-teacher-name').value = '';
+  teacherAdminAuto = true;
   renderTeacherRoleChips([TEACHER_DEFAULT_ROLE]);
+  setTeacherAdminCheckbox(rolesIncludeAdminRole([TEACHER_DEFAULT_ROLE]));
   resetTeacherRoleCustomInput();
   document.getElementById('edit-teacher-phone').value = '';
   document.getElementById('edit-teacher-birth').value = '';
@@ -17493,7 +17583,9 @@ function openTeacherEditModal(teacherId) {
   if (title) title.textContent = '선생님 정보 수정';
   document.getElementById('edit-teacher-id').value = t.id;
   document.getElementById('edit-teacher-name').value = t.name;
+  teacherAdminAuto = false;
   renderTeacherRoleChips(teacherRolesOf(t));
+  setTeacherAdminCheckbox(teacherIsAdmin(t));
   resetTeacherRoleCustomInput();
   document.getElementById('edit-teacher-phone').value = t.phone || '';
   document.getElementById('edit-teacher-birth').value = t.birth || '';
@@ -17528,6 +17620,7 @@ function saveTeacherForm(e) {
     return;
   }
 
+  const adminEl = document.getElementById('edit-teacher-is-admin');
   const payload = {
     name: name,
     roles: roles,
@@ -17535,7 +17628,8 @@ function saveTeacherForm(e) {
     classId: (classEl && classEl.value) || '',
     phone: String(phoneEl ? phoneEl.value : '').trim(),
     birth: String(birthEl ? birthEl.value : '').trim(),
-    memo: String(memoEl ? memoEl.value : '').trim()
+    memo: String(memoEl ? memoEl.value : '').trim(),
+    isAdmin: adminEl ? !!adminEl.checked : false
   };
 
   const editId = idEl ? idEl.value : '';
@@ -17564,6 +17658,8 @@ function saveTeacherForm(e) {
   closeTeacherModal();
   renderTeachersView();
   refreshMyClassUI();
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+  try { renderDeptAdminSection(); } catch (e) { /* 무시 */ }
   if (returnDetailId && getTeacherById(returnDetailId)) openTeacherDetailModal(returnDetailId);
 }
 
@@ -17591,6 +17687,8 @@ function deleteTeacherRecord(teacherId) {
       closeTeacherModal();
       renderTeachersView();
       refreshMyClassUI();
+      try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+      try { renderDeptAdminSection(); } catch (e) { /* 무시 */ }
       const honor86 = teacherHonorName(t.name);
       showToast(honor86 + koreanParticle(honor86, '을', '를') + ' 명부에서 지웠습니다.');
     });
@@ -19332,7 +19430,7 @@ function openTeacherDetailModal(teacherId) {
   const titleEl = document.getElementById('tch-detail-title');
   if (titleEl) titleEl.textContent = teacherHonorName(t.name);
   const badgeEl = document.getElementById('tch-detail-badge');
-  if (badgeEl) badgeEl.textContent = roles + ' · ' + teacherClassLabel(t);
+  if (badgeEl) badgeEl.textContent = roles + ' · ' + teacherClassLabel(t) + (teacherIsAdmin(t) ? ' · 🔐 관리자모드 허용' : '');
   paintStudentAvatar(document.getElementById('tch-detail-avatar'), t.name, teacherPhotoOf(t), 'lg', teacherPhotoZoomInfo(t));
   renderTeacherContactStrip(t);
   resetTeacherVacationForm();
@@ -19684,6 +19782,74 @@ function writeMyTeacherId(id) {
 }
 
 function myTeacher() { return myTeacherId ? getTeacherById(myTeacherId) : null; }
+
+/* ==========================================================================
+   🔐 지정 관리자만 관리자모드 보기·사용 — 이 기기에 확인된 교사(currentDeviceTeacher)
+   · 잠금을 교사 이름+번호 뒤 4자리로 푼 기기(잠금 기억의 teacherId)
+   · 관리자 본인 확인 창에서 확인한 교사(현재 교사 기억)
+   · [내 이름 고르기]로 담당 반을 고른 교사(내 반 기억)
+   ========================================================================== */
+const CURRENT_TEACHER_KEY = 'bethel_current_teacher_v1';
+let currentTeacherId = '';
+
+function readCurrentTeacherId() {
+  let raw = '';
+  try { raw = localStorage.getItem(CURRENT_TEACHER_KEY) || ''; } catch (e) { return ''; }
+  if (!raw) return '';
+  let obj = null;
+  try { obj = JSON.parse(raw); } catch (e) { return ''; }
+  if (!obj || typeof obj !== 'object') return '';
+  const id = String(obj.id || '');
+  if (!id) return '';
+  const dev = String(obj.dev == null ? '' : obj.dev);
+  if (dev && dev !== myDeviceTag()) return '';
+  if (!getTeacherById(id)) return '';
+  return id;
+}
+
+function writeCurrentTeacherId(id) {
+  currentTeacherId = id ? String(id) : '';
+  try {
+    if (currentTeacherId) localStorage.setItem(CURRENT_TEACHER_KEY, JSON.stringify({ id: currentTeacherId, dev: myDeviceTag(), at: Date.now() }));
+    else localStorage.removeItem(CURRENT_TEACHER_KEY);
+  } catch (e) { /* 기억을 못 적어도 이번 화면은 그대로 쓴다 */ }
+}
+
+/* 교사가 관리자인가 — isAdmin 이 boolean 이면 그 값을 따르고,
+   명시되지 않은 기존 데이터는 직분에 '부장' 또는 '목사'가 있으면 기본 관리자로 인정한다 */
+function teacherIsAdmin(t) {
+  if (!t || typeof t !== 'object') return false;
+  if (typeof t.isAdmin === 'boolean') return t.isAdmin;
+  return teacherRolesOf(t).some(function (r) { return /부장|목사/.test(String(r || '')); });
+}
+
+function currentDeviceTeacher() {
+  const cid = readCurrentTeacherId();
+  if (cid) { const t = getTeacherById(cid); if (t) return t; }
+  const lp = readLockPass();
+  if (lp && lp.kind === 'teacher' && lp.teacherId) {
+    const t = getTeacherById(lp.teacherId);
+    if (t) return t;
+  }
+  const myId = readMyTeacherId();
+  if (myId) { const t = getTeacherById(myId); if (t) return t; }
+  return null;
+}
+
+function adminRestrictOn() { return settingsOf().restrictAdminMode !== false; }
+
+/* 'open' = 제한 꺼짐 · 'admin' = 지정 관리자 · 'deny' = 지정되지 않은 일반 교사 · 'unknown' = 아직 본인 미확인 */
+function adminAccessState() {
+  if (!adminRestrictOn()) return 'open';
+  const t = currentDeviceTeacher();
+  if (!t) return 'unknown';
+  return teacherIsAdmin(t) ? 'admin' : 'deny';
+}
+
+function adminModeAllowedNow() {
+  const st = adminAccessState();
+  return st === 'open' || st === 'admin';
+}
 
 function myTeacherClassOf(t) {
   const who = t || myTeacher();
@@ -21255,7 +21421,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 08:10';
+const APP_BUILD = '2026-12-20 09:24';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -22521,6 +22687,7 @@ function attemptTeacherUnlock() {
     return false;
   }
   writeLockPass('teacher', t.id);
+  writeCurrentTeacherId(t.id);   /* 🔐 이 기기의 교사 신원을 기억한다 */
   showLockScreenDone(teacherHonorName(t.name) + koreanParticle(teacherHonorName(t.name), '으로', '로') + ' 확인했습니다.');
   return true;
 }
@@ -22540,6 +22707,7 @@ function attemptPinUnlock() {
     return false;
   }
   writeLockPass('pin', '');
+  writeCurrentTeacherId('');   /* 공통 비밀번호로 연 기기는 본인 미확인 상태 */
   showLockScreenDone('비밀번호로 열었습니다.');
   return true;
 }
@@ -22578,6 +22746,7 @@ function lockNow() {
 const DEVICE_ID_KEY = 'bethel_device_id_v1';                    /* 이 폰을 가리키는 고유 이름 */
 const DEVICE_OK_KEY = 'bethel_device_ok_v1';                    /* 이 폰이 승인을 받았다는 기억 */
 const DEVICE_APPROVAL_REQUIRED_DEFAULT = true;                  /* 체험판은 false 로 바뀐다 */
+const RESTRICT_ADMIN_MODE_DEFAULT = true;                       /* 🔐 기본: 지정된 관리자만 관리자모드 보기·사용 */
 const DEVICE_DB_STATE = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
 const DEVICE_POLL_MS = 3000;                                    /* 기다리는 화면 — 승인되었는지 확인하는 간격 */
 const DEVICE_ADMIN_POLL_MS = 12000;                             /* 관리자모드 — 새 요청이 왔는지 확인하는 간격 */
@@ -22593,7 +22762,11 @@ let deviceRequestRecord = null;   /* 이 폰이 보낸 요청(이름·메모·�
 function normalizeSettings(raw) {
   const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
   const flag = src.requireDeviceApproval;
-  return { requireDeviceApproval: typeof flag === 'boolean' ? flag : DEVICE_APPROVAL_REQUIRED_DEFAULT };
+  const restrict = src.restrictAdminMode;
+  return {
+    requireDeviceApproval: typeof flag === 'boolean' ? flag : DEVICE_APPROVAL_REQUIRED_DEFAULT,
+    restrictAdminMode: typeof restrict === 'boolean' ? restrict : RESTRICT_ADMIN_MODE_DEFAULT
+  };
 }
 function normalizeDeviceApprovalRecord(id, rec) {
   if (!rec || typeof rec !== 'object') return null;
@@ -22828,6 +23001,9 @@ function refreshDeviceGate(initial) {
     if (remoteSettings && typeof remoteSettings === 'object' && typeof remoteSettings.requireDeviceApproval === 'boolean') {
       settingsOf().requireDeviceApproval = remoteSettings.requireDeviceApproval;
     }
+    if (remoteSettings && typeof remoteSettings === 'object' && typeof remoteSettings.restrictAdminMode === 'boolean') {
+      settingsOf().restrictAdminMode = remoteSettings.restrictAdminMode;
+    }
     const mine = normalizeDeviceApprovalRecord(id, remoteMine);
     if (mine) deviceApprovalsOf()[id] = mine;
     else delete deviceApprovalsOf()[id];
@@ -22994,9 +23170,13 @@ function confirmDeviceOwner() {
   writeDeviceOk(who, rec.name);
   deviceApprovalsOf()[id] = rec;
   deviceDbWrite('/deviceApprovals/' + encodeURIComponent(id) + '.json', rec).catch(function () { /* 서버에 못 적어도 이 폰은 열린다 */ });
-  try { localStorage.setItem(ADMIN_MODE_KEY, '1'); } catch (e) { /* 무시 */ }
-  passDeviceGate(rec.name + '로 이 기기를 열었습니다. 관리자모드로 열립니다.');
-  try { applyAdminMode(true); } catch (e) { /* 무시 */ }
+  /* 🔐 이름+번호 뒤 4자리로 확인된 교사라면 이 기기의 교사로 기억하고, 지정 관리자일 때만 관리자모드로 연다 */
+  if (t) writeCurrentTeacherId(t.id); else writeCurrentTeacherId('');
+  const ownerAdmin = !!(t && teacherIsAdmin(t)) || !adminRestrictOn();
+  try { localStorage.setItem(ADMIN_MODE_KEY, ownerAdmin ? '1' : '0'); } catch (e) { /* 무시 */ }
+  passDeviceGate(rec.name + '로 이 기기를 열었습니다.' + (ownerAdmin ? ' 관리자모드로 열립니다.' : ' 교사모드로 열립니다.'));
+  try { applyAdminMode(ownerAdmin); } catch (e) { /* 무시 */ }
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
 }
 
 /* ---------- 관리자모드 : 승인 대기 알림 · 기기 승인 관리 ---------- */
@@ -23143,8 +23323,11 @@ function refreshDeviceApprovals() {
 }
 function refreshDeviceSettings() {
   deviceDb('/settings.json').then(function (s) {
-    if (s && typeof s === 'object' && typeof s.requireDeviceApproval === 'boolean') {
-      settingsOf().requireDeviceApproval = s.requireDeviceApproval;
+    if (s && typeof s === 'object') {
+      if (typeof s.requireDeviceApproval === 'boolean') settingsOf().requireDeviceApproval = s.requireDeviceApproval;
+      if (typeof s.restrictAdminMode === 'boolean') settingsOf().restrictAdminMode = s.restrictAdminMode;
+      try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+      try { renderDeptAdminSection(); } catch (e) { /* 무시 */ }
     }
     renderDeviceApprovalPanel();
   }, function () { /* 서버에 못 닿아도 지금 값 그대로 */ });
@@ -23301,6 +23484,8 @@ function revealSecurityPin() {
 function forgetLockPassConfirm() {
   openConfirmModal('이 기기 잠금 기억 지우기', '이 기기에서 잠금을 푼 기억을 지웁니다. 앱을 다시 열면 잠금 화면이 뜨고, 공통 비밀번호나 교사 이름·번호 뒷 4자리를 다시 넣어야 합니다.', function () {
     forgetLockPass();
+    writeCurrentTeacherId('');
+    try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
     renderSecurityPanel();
     showToast('이 기기의 잠금 기억을 지웠습니다.');
   });
@@ -29148,11 +29333,115 @@ function applyAdminMode(on) {
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
   try { if (typeof currentTab !== 'undefined' && currentTab === 'events') renderEventsView(); } catch (e) { /* 무시 */ }
+  /* ⛪ 한번에 보기 — 교사모드에서는 재정 카드를 숨기고 관리자모드에서는 보여 주므로 모드를 바꾸면 바로 다시 그린다 */
+  try { if (typeof currentTab !== 'undefined' && currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
   /* 🔐 새 기기 승인 — 관리자모드일 때만 위쪽 알림이 보이고, 서버에서 새 요청을 받아 온다 */
   try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
   try { if (admin) startDeviceAdminPolling(); } catch (e) { /* 무시 */ }
   try { if (admin) refreshDeviceApprovals(); } catch (e) { /* 무시 */ }
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+}
+
+/* 🔐 지정 관리자만 관리자모드 보기·사용 — 화면 모드와 관리자모드 단추 노출을 지금 신원에 맞춘다.
+   · 일반 교사로 확인된 기기: [관리자모드] 단추를 숨기고 관리자모드가 켜져 있으면 교사모드로 내린다.
+   · 아직 본인 미확인: 단추는 두되(누르면 본인 확인 창), 저장된 관리자모드는 교사모드로 내린다.
+   · 지정 관리자: 단추를 보여 주고 관리자모드를 그대로 둔다. · 제한 꺼짐: 예전처럼 모두 허용. */
+let adminAccessSyncing = false;
+function syncAdminAccessUI() {
+  if (!document.body) return;
+  const st = adminAccessState();
+  const deny = st === 'deny';
+  const aBtn = document.getElementById('btn-mode-admin');
+  if (aBtn) {
+    aBtn.classList.toggle('admin-mode-hidden', deny);
+    if (deny) aBtn.setAttribute('aria-hidden', 'true');
+    else aBtn.removeAttribute('aria-hidden');
+  }
+  const sw = document.getElementById('mode-switch');
+  if (sw) sw.classList.toggle('admin-hidden', deny);
+  if (document.body.classList.contains('admin-mode') && !adminModeAllowedNow()) {
+    if (adminAccessSyncing) return;
+    adminAccessSyncing = true;
+    try {
+      try { localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+      try { closeModal('dept-settings-modal'); } catch (e) { /* 무시 */ }
+      applyAdminMode(false);
+    } finally { adminAccessSyncing = false; }
+  }
+}
+
+/* 🔐 관리자 본인 확인 창 — 아직 교사가 특정되지 않은 기기에서 [관리자모드]를 누를 때 */
+function adminAuthMessage(text) {
+  const el = document.getElementById('admin-auth-msg');
+  if (el) { el.textContent = text || ''; el.className = 'lock-msg'; }
+}
+function openAdminAuthModal() {
+  const m = document.getElementById('admin-auth-modal');
+  if (!m) return;
+  const nameEl = document.getElementById('admin-auth-name');
+  const tailEl = document.getElementById('admin-auth-tail');
+  if (nameEl) nameEl.value = '';
+  if (tailEl) tailEl.value = '';
+  adminAuthMessage('');
+  m.classList.add('open');
+  if (nameEl) setTimeout(function () { try { nameEl.focus(); } catch (e) { /* 무시 */ } }, 90);
+}
+function closeAdminAuthModal() {
+  const m = document.getElementById('admin-auth-modal');
+  if (m) m.classList.remove('open');
+}
+function onAdminAuthKey(e) {
+  if (e && e.key === 'Enter') { e.preventDefault(); confirmAdminAuth(); }
+}
+function confirmAdminAuth() {
+  const nameEl = document.getElementById('admin-auth-name');
+  const tailEl = document.getElementById('admin-auth-tail');
+  const name = String(nameEl ? nameEl.value : '').replace(/\s+/g, ' ').trim();
+  const tail = String(tailEl ? tailEl.value : '').replace(/[^0-9]/g, '');
+  if (name.length < 2) {
+    adminAuthMessage('명부에 있는 선생님 이름을 적어 주세요.');
+    if (nameEl) try { nameEl.focus(); } catch (e) { /* 무시 */ }
+    return false;
+  }
+  if (tail.length !== 4) {
+    adminAuthMessage('휴대폰 번호 뒤 4자리를 적어 주세요.');
+    if (tailEl) try { tailEl.focus(); } catch (e) { /* 무시 */ }
+    return false;
+  }
+  const t = teacherByPhoneTail(name, tail);
+  if (!t) {
+    adminAuthMessage('이름과 휴대폰 번호 뒤 4자리가 맞지 않습니다.');
+    return false;
+  }
+  /* 입력한 교사를 이 기기에 기억한다 */
+  writeCurrentTeacherId(t.id);
+  if (!teacherIsAdmin(t)) {
+    closeAdminAuthModal();
+    try { localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+    applyAdminMode(false);
+    try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+    showToast('지정된 관리자만 관리자모드를 이용할 수 있습니다.', 'warning');
+    return false;
+  }
+  closeAdminAuthModal();
+  try { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+  applyAdminMode(true);
+  showToast(teacherHonorName(t.name) + ' 확인 · 관리자모드로 전환했습니다.');
+  return true;
+}
+
+/* 상단 [관리자모드] 단추가 부르는 곳 — 제한이 켜져 있고 본인 미확인이면 본인 확인 창을 띄운다 */
+function requestAdminModeEntry() {
+  if (!adminRestrictOn()) { setAdminMode(true); return; }
+  const st = adminAccessState();
+  if (st === 'admin' || st === 'open') { setAdminMode(true); return; }
+  if (st === 'deny') {
+    showToast('지정된 관리자만 관리자모드를 이용할 수 있습니다.', 'warning');
+    syncAdminAccessUI();
+    return;
+  }
+  openAdminAuthModal();
 }
 
 /* 🏜️ 광야 방은 관리자모드에서만 — 모드를 바꾸면 칩·반 목록·보고 있는 화면을 바로 맞춘다.
@@ -29180,6 +29469,15 @@ function syncCanaanRoomForAdminMode() {
 /* 옛 이름 — [간편 모드]를 쓰던 곳이 있어도 그대로 동작하게 */
 function applySimpleMode(on) { applyAdminMode(!on); }
 function setAdminMode(on) {
+  if (on) {
+    const st = adminAccessState();
+    if (st === 'unknown') { openAdminAuthModal(); return; }
+    if (st === 'deny') {
+      showToast('지정된 관리자만 관리자모드를 이용할 수 있습니다.', 'warning');
+      try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+      return;
+    }
+  }
   try {
     localStorage.setItem(ADMIN_MODE_KEY, on ? '1' : '0');
     localStorage.removeItem(SIMPLE_MODE_KEY);
@@ -29507,7 +29805,87 @@ function closeDeptSettings() { closeModal('dept-settings-modal'); }
 function renderDeptSettings() {
   const input = document.getElementById('dept-name-input');
   if (input) input.value = deptNameText();
+  renderDeptAdminSection();
   renderDeptTabGrid();
+}
+
+/* 🔐 지정 관리자만 관리자모드 허용 — 스위치 + 지금 지정된 관리자 목록(체크로 바로 지정·해제) */
+function renderDeptAdminSection() {
+  const toggle = document.getElementById('dept-restrict-admin-toggle');
+  const on = adminRestrictOn();
+  if (toggle) toggle.checked = on;
+  const hint = document.getElementById('dept-restrict-admin-hint');
+  if (hint) {
+    hint.textContent = on
+      ? '지금 켜져 있습니다. 지정된 관리자만 관리자모드를 볼 수 있습니다.'
+      : '지금 꺼져 있습니다. 모든 선생님이 [관리자모드]를 볼 수 있습니다.';
+  }
+  const list = document.getElementById('dept-admin-list');
+  const cnt = document.getElementById('dept-admin-count');
+  const teachers = sortedTeachers();
+  const admins = teachers.filter(teacherIsAdmin);
+  if (cnt) cnt.textContent = admins.length + '명';
+  if (!list) return;
+  if (!teachers.length) {
+    list.innerHTML = '<div class="hint">등록된 선생님이 없습니다. [교사 관리]에서 먼저 선생님을 등록해 주세요.</div>';
+    return;
+  }
+  list.innerHTML = teachers.map(function (t) {
+    const isOn = teacherIsAdmin(t);
+    const auto = typeof t.isAdmin !== 'boolean' && isOn;
+    const rid = 'dept-admin-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+    return '<label class="dept-admin-item' + (isOn ? ' on' : '') + '" for="' + escapeHtml(rid) + '">' +
+      '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
+      (isOn ? ' checked' : '') + ' onchange="onDeptAdminCheckChanged(this)" />' +
+      '<span class="da-name">' + escapeHtml(t.name) + '</span>' +
+      '<span class="da-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
+      (isOn ? '<span class="da-auto">' + (auto ? '직분 자동' : '지정됨') + '</span>' : '') +
+      '</label>';
+  }).join('');
+}
+
+function setTeacherAdminFlag(teacherId, on) {
+  const t = getTeacherById(teacherId);
+  if (!t) return null;
+  t.isAdmin = !!on;
+  saveState();
+  return t;
+}
+
+function onDeptAdminCheckChanged(checkbox) {
+  if (!checkbox) return;
+  const id = String(checkbox.getAttribute('data-teacher-id') || '');
+  const t = setTeacherAdminFlag(id, checkbox.checked);
+  if (!t) return;
+  try { renderTeachersView(); } catch (e) { /* 무시 */ }
+  renderDeptAdminSection();
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+  const h = teacherHonorName(t.name);
+  showToast(checkbox.checked
+    ? '🔐 ' + h + koreanParticle(h, '을', '를') + ' 관리자모드 허용으로 지정했습니다.'
+    : h + koreanParticle(h, '은', '는') + ' 관리자모드 허용을 해제했습니다.', checkbox.checked ? undefined : 'warning');
+}
+
+function onRestrictAdminModeToggleChanged(checked) {
+  const next = !!checked;
+  const before = adminRestrictOn();
+  if (next === before) { renderDeptSettings(); return; }
+  settingsOf().restrictAdminMode = next;
+  saveState();
+  renderDeptSettings();
+  try { renderTeachersView(); } catch (e) { /* 무시 */ }
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+  deviceDbWrite('/settings.json', { restrictAdminMode: next }).then(function () {
+    showToast(next
+      ? '🔐 지정 관리자만 관리자모드를 볼 수 있게 켰습니다.'
+      : '🔓 이제 모든 선생님이 [관리자모드]를 볼 수 있습니다.', next ? undefined : 'warning');
+  }, function () {
+    settingsOf().restrictAdminMode = before;
+    try { saveState(); } catch (e) { /* 무시 */ }
+    renderDeptSettings();
+    try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+    showToast('설정을 서버에 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.', 'warning');
+  });
 }
 
 /* 메뉴 체크 목록 + 순서 — 주일 출석은 [필수]로 잠겨 있고, ▲ ▼ 로 탭 순서를 바꾼다 */
@@ -29802,14 +30180,21 @@ function pastorCardTap(dest) {
   const d = String(dest || '');
   if (d === 'events') { pastorOpenEvents(); return; }
   if (d === 'polls') { pastorOpenPolls(); return; }
+  /* 💰 헌금 · 💵 예산 — 관리자모드에서만 연다. 교사모드 한번에 보기에는 재정 카드를 두지 않는다 */
+  if (d === 'offerings' || d === 'ledger') {
+    if (adminModeOn()) switchTab(d);
+    return;
+  }
   if (adminModeOn()) { switchTab(d); return; }
   if (d === 'students' || d === 'attendance') { switchTab(d); return; }
-  if (d === 'offerings' || d === 'ledger' || d === 'announcements') { openPastorInfoModal(d); return; }
+  if (d === 'announcements') { openPastorInfoModal(d); return; }
   switchTab('attendance');
 }
 
 /* 교사모드 ⛪ 한번에 보기 — 헌금·예산·공지 카드를 눌렀을 때 보여 주는 읽기 전용 창 */
 function openPastorInfoModal(kind) {
+  /* 교사모드에서는 재정(헌금·예산) 정보 창을 열지 않는다 */
+  if (!adminModeOn() && (kind === 'offerings' || kind === 'ledger')) return;
   const titleEl = document.getElementById('pastor-info-title');
   const subEl = document.getElementById('pastor-info-sub');
   const bodyEl = document.getElementById('pastor-info-body');
@@ -30003,22 +30388,25 @@ function renderPastorOverview() {
     (d.recorded ? '' : '<span class="pc-sub dim">아직 이번 주일 출석 체크가 없습니다.</span>') +
     '<span class="pc-go">주일 출석 탭 →</span></button>';
 
-  /* 이번 주 헌금 */
-  const offerSub = '합계 ' + d.offerPeople + '명 · 기록 ' + d.offers.length + '건' + (d.offerAmount ? ' · ' + wonText(d.offerAmount) : '');
-  html += '<button type="button" class="pastor-card info money" id="psn-card-offer" onclick="pastorCardTap(\'offerings\')" title="이번 주 헌금 보기">' +
-    '<span class="pc-label">💰 이번 주 헌금</span>' +
-    '<b class="pc-val money" id="psn-val-offer">' + (d.offerAmount ? escapeHtml(wonText(d.offerAmount)) : (d.offerPeople + '명')) + '</b>' +
-    '<span class="pc-sub" id="psn-val-offer-sub">' + escapeHtml(offerSub) + '</span>' +
-    (d.offerTypeLine ? '<span class="pc-sub">' + escapeHtml(d.offerTypeLine) + '</span>' : '') +
-    (d.offers.length ? '' : '<span class="pc-sub dim">이번 주 등록된 헌금이 없습니다.</span>') +
-    '<span class="pc-go">헌금 관리 탭 →</span></button>';
+  /* 💰 이번 주 헌금 · 💵 남은 예산 — 관리자모드에서만 보인다 (교사모드 한번에 보기에는 재정 카드를 두지 않는다) */
+  if (adminModeOn()) {
+    /* 이번 주 헌금 */
+    const offerSub = '합계 ' + d.offerPeople + '명 · 기록 ' + d.offers.length + '건' + (d.offerAmount ? ' · ' + wonText(d.offerAmount) : '');
+    html += '<button type="button" class="pastor-card info money" id="psn-card-offer" onclick="pastorCardTap(\'offerings\')" title="이번 주 헌금 보기">' +
+      '<span class="pc-label">💰 이번 주 헌금</span>' +
+      '<b class="pc-val money" id="psn-val-offer">' + (d.offerAmount ? escapeHtml(wonText(d.offerAmount)) : (d.offerPeople + '명')) + '</b>' +
+      '<span class="pc-sub" id="psn-val-offer-sub">' + escapeHtml(offerSub) + '</span>' +
+      (d.offerTypeLine ? '<span class="pc-sub">' + escapeHtml(d.offerTypeLine) + '</span>' : '') +
+      (d.offers.length ? '' : '<span class="pc-sub dim">이번 주 등록된 헌금이 없습니다.</span>') +
+      '<span class="pc-go">헌금 관리 탭 →</span></button>';
 
-  /* 남은 예산 */
-  html += '<button type="button" class="pastor-card info money" id="psn-card-budget" onclick="pastorCardTap(\'ledger\')" title="예산 현황 보기">' +
-    '<span class="pc-label">💵 남은 예산 (' + d.year + '년)</span>' +
-    '<b class="pc-val money' + (over ? ' over' : '') + '" id="psn-val-budget">' + escapeHtml(budBig) + '</b>' +
-    '<span class="pc-sub" id="psn-val-budget-sub">' + escapeHtml(budSub) + '</span>' +
-    '<span class="pc-go">회계 탭 →</span></button>';
+    /* 남은 예산 */
+    html += '<button type="button" class="pastor-card info money" id="psn-card-budget" onclick="pastorCardTap(\'ledger\')" title="예산 현황 보기">' +
+      '<span class="pc-label">💵 남은 예산 (' + d.year + '년)</span>' +
+      '<b class="pc-val money' + (over ? ' over' : '') + '" id="psn-val-budget">' + escapeHtml(budBig) + '</b>' +
+      '<span class="pc-sub" id="psn-val-budget-sub">' + escapeHtml(budSub) + '</span>' +
+      '<span class="pc-go">회계 탭 →</span></button>';
+  }
 
   /* 진행 중 공지 */
   let noticeHtml = '';
@@ -31814,7 +32202,13 @@ function startApp() {
   /* 📢 떠 있는 공지가 있으면 위 한 줄로 보이고, 아직 확인하지 않은 공지면 화면 가운데에 팝업을 띄운다 */
   try { updateNoticeStrip(); } catch (e) { /* 무시 */ }
   try { setTimeout(function () { maybeShowNoticePopup(); }, 350); } catch (e) { /* 무시 */ }
-  applyAdminMode(readAdminMode());
+  /* 🔐 지정 관리자만 관리자모드 허용 — 저장값에 admin 모드가 남아 있어도 권한이 없으면 교사모드로 연다 */
+  const savedAdminMode = readAdminMode();
+  const startAdminMode = savedAdminMode && adminModeAllowedNow();
+  if (savedAdminMode && !startAdminMode) {
+    try { localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+  }
+  applyAdminMode(startAdminMode);
   /* ⚙️ 부서 설정(부서 이름·꺼 둔 메뉴)을 화면에 반영한다 */
   applyDeptConfig();
   initMeetingNoteEditor();
@@ -31974,6 +32368,22 @@ var BethelSync = (function () {
     return target;
   }
 
+  /* 🔐 settings — 서버에 아직 없는 칸(restrictAdminMode 등)은 이 폰이 알고 있던 값을 그대로 둔다.
+     (새로 들어온 칸 때문에 화면이 깜빡이거나 기기별 설정이 덮이지 않게) */
+  function mergeRemoteSettings(remoteSettings) {
+    var local = (typeof appState !== 'undefined' && appState && isObj(appState.settings))
+      ? appState.settings : normalizeSettings(null);
+    var src = isObj(remoteSettings) ? remoteSettings : {};
+    var out = normalizeSettings(src);
+    if (typeof src.requireDeviceApproval !== 'boolean' && typeof local.requireDeviceApproval === 'boolean') {
+      out.requireDeviceApproval = local.requireDeviceApproval;
+    }
+    if (typeof src.restrictAdminMode !== 'boolean' && typeof local.restrictAdminMode === 'boolean') {
+      out.restrictAdminMode = local.restrictAdminMode;
+    }
+    return out;
+  }
+
   /* ------------------------------ 서버 ↔ 화면 ------------------------------ */
   function remoteToState(remote) {
     if (!isObj(remote)) return null;
@@ -32016,8 +32426,7 @@ var BethelSync = (function () {
       /* 🔐 새 기기 승인 — 이 두 칸은 **읽기만** 한다(아래 pickState 에 넣지 않아 위로 올리지 않는다).
          켜고 끄는 값과 승인 기록은 index.html 의 승인 기능이 직접 PATCH 로 쓴다.
          서버에 아직 그 칸이 없으면 이 폰이 알고 있던 값을 그대로 둔다(화면이 깜빡이지 않게). */
-      settings: isObj(remote.settings) ? normalizeSettings(remote.settings)
-        : (appState && appState.settings ? clone(appState.settings) : normalizeSettings(null)),
+      settings: mergeRemoteSettings(remote.settings),
       deviceApprovals: isObj(remote.deviceApprovals) ? normalizeDeviceApprovals(remote.deviceApprovals)
         : (appState && appState.deviceApprovals ? clone(appState.deviceApprovals) : {})
     };
@@ -32046,6 +32455,8 @@ var BethelSync = (function () {
     try { updateGlobalBriefingBar(); } catch (e) { /* 무시 */ }
     try { renderBirthdayPanels(); } catch (e) { /* 무시 */ }
     try { if (typeof renderSecurityPanel === 'function') renderSecurityPanel(); } catch (e) { /* 무시 */ }
+    /* 🔐 지정 관리자만 관리자모드 허용 — 다른 기기에서 관리자 지정/해제가 바뀌면 이 화면에도 바로 반영 */
+    try { if (typeof syncAdminAccessUI === 'function') syncAdminAccessUI(); } catch (e) { /* 무시 */ }
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }

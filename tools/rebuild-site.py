@@ -69,7 +69,9 @@ LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
           prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
-          security: normalizeSecurity(parsed.security)
+          security: normalizeSecurity(parsed.security),
+          settings: normalizeSettings(parsed.settings),
+          deviceApprovals: normalizeDeviceApprovals(parsed.deviceApprovals)
         };
         saveState();
         return;
@@ -84,7 +86,9 @@ LOAD_SAVED_NEW = """          polls: normalizePolls(parsed.polls),
           prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
-          security: normalizeSecurity(parsed.security)
+          security: normalizeSecurity(parsed.security),
+          settings: normalizeSettings(parsed.settings),
+          deviceApprovals: normalizeDeviceApprovals(parsed.deviceApprovals)
         };
         mergeSeedOnce(appState);
         saveState();
