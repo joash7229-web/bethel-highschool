@@ -3972,6 +3972,29 @@ body.large-font #offer-manage-modal .offer-row-acts .btn,body.large-font #offer-
 .offer-record-box .modal-foot{justify-content:space-between}
 .offer-record-box .modal-foot .btn{min-height:42px;font-size:14px}
 body.simple-mode .settle-sun-manage{display:inline-flex!important;align-items:center;justify-content:center}
+/* 📝 주일별 명단 요약 — 명단 영역을 노트(textarea)로 바로 고쳐 저장·삭제 (2026-12-20 흥국 님 "여기 노트로 수정,삭제") */
+.settle-sun-acts{display:flex;align-items:center;gap:5px;flex:0 0 auto;flex-wrap:nowrap;min-width:0;max-width:100%;margin-left:auto}
+.settle-sun-acts .btn{min-height:40px;font-size:13px;padding:5px 8px;white-space:nowrap;flex:0 0 auto;line-height:1.2}
+.settle-sun-note{display:inline-flex;align-items:center;justify-content:center}
+body.simple-mode .settle-sun-note{display:inline-flex!important;align-items:center;justify-content:center}
+body.simple-mode .settle-sun-acts .btn{min-height:42px;font-size:13px;padding:5px 8px}
+body.large-font .settle-sun-acts .btn{font-size:15px;min-height:44px;padding:6px 9px}
+.settle-sun-row.note-editing .settle-sun-head{border-bottom-color:var(--brass-2)}
+.settle-sun-note-edit{display:flex;flex-direction:column;gap:8px;padding:9px 10px 10px;min-width:0;background:var(--brass-bg)}
+.offer-note-hint{margin:0;font-size:13px;font-weight:700;line-height:1.45;color:var(--muted)}
+.offer-note-hint b{color:var(--strong)}
+.offer-note-text{width:100%;min-height:190px;line-height:1.65;padding:10px 12px;border-radius:10px;resize:vertical;font-family:inherit;box-sizing:border-box;background:var(--surface);color:var(--strong);font-weight:700}
+.offer-note-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0}
+.offer-note-acts .btn{min-height:44px;font-size:14.5px;padding:8px 10px;white-space:nowrap;min-width:0;width:100%}
+.offer-note-save{grid-column:1;grid-row:1}
+.offer-note-cancel{grid-column:2;grid-row:1}
+.offer-note-del{grid-column:1 / -1;grid-row:2}
+body.simple-mode .offer-note-acts .btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;font-size:14px}
+body.simple-mode #offer-note-del-btn{display:inline-flex!important;align-items:center;justify-content:center}
+body.large-font .offer-note-hint{font-size:15px}
+body.large-font .offer-note-text{min-height:220px}
+body.large-font .offer-note-acts .btn{min-height:48px;font-size:16px}
+body.large-font.simple-mode .offer-note-acts .btn{font-size:16px}
 /* 📌 💬 교사방 상단 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 */
 .chat-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
 .btn-chat-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:56px;padding:8px 6px;border-radius:12px;font-size:14px;font-weight:800;line-height:1.25;white-space:normal;text-align:center;text-decoration:none}
@@ -5378,7 +5401,7 @@ body.large-font #pq-chat .ic{font-size:24px}
           <button type="button" class="btn btn-sm btn-outline" id="settle-csv-btn" onclick="exportSettlementCSV()">📥 결산 CSV(엑셀)</button>
         </div>
       </div>
-      <p class="care-hint" style="margin:0">금액은 적지 않습니다. 누가 어떤 헌금을 드렸는지만 모아 <b>참여 건수 · 참여 학생 수</b>를 계산합니다. <b>주일별 명단 요약에서 이름을 누르면 그 기록을 바로 수정·삭제</b>하고, 주일 옆 <b>[✏️ 수정·삭제]</b>로 그 주일을 한꺼번에 정리할 수 있습니다.</p>
+      <p class="care-hint" style="margin:0">금액은 적지 않습니다. 누가 어떤 헌금을 드렸는지만 모아 <b>참여 건수 · 참여 학생 수</b>를 계산합니다. <b>주일별 명단 요약에서 이름을 누르면 그 기록을 바로 수정·삭제</b>하고, 주일 옆 <b>[📝 노트로 수정]</b>을 누르면 명단이 노트 입력창으로 바뀌어 이름을 적어 고치거나 지울 수 있습니다. <b>[✏️ 수정·삭제]</b>로 그 주일을 체크해서 한꺼번에 정리할 수도 있습니다.</p>
       <div class="settle-filters">
         <div class="field">
           <label class="label" for="settle-year">연도</label>
@@ -5401,7 +5424,7 @@ body.large-font #pq-chat .ic{font-size:24px}
       </div>
       <div id="settle-summary" class="settle-grid"></div>
       <div>
-        <p class="settle-sub">주일별 명단 요약 <span class="settle-sub-hint">이름을 누르면 ✏️ 수정 · 🗑️ 삭제</span></p>
+        <p class="settle-sub">주일별 명단 요약 <span class="settle-sub-hint">이름을 누르면 ✏️ 수정 · 🗑️ 삭제 · 📝 노트로 고치기</span></p>
         <div id="settle-sundays" class="settle-sun-list"></div>
       </div>
       <div>
@@ -21402,6 +21425,9 @@ function renderOfferingSummary() {
    · 교사모드·관리자모드 모두 같다 */
 let offerManageDate = '';
 let offerManageSelected = {};
+/* 📝 노트로 수정 중인 주일과 노트 글 (renderSettlement 가 다시 그려도 적던 글이 남는다) */
+let offerNoteEditDate = '';
+let offerNoteDraft = '';
 
 function offeringById(id) {
   return offeringsAll().find(function (o) { return String(o.id) === String(id); }) || null;
@@ -21478,6 +21504,7 @@ function renderOfferingManage() {
 
 function openOfferingManage(date) {
   if (!date) return;
+  if (offerNoteEditDate) { offerNoteEditDate = ''; offerNoteDraft = ''; renderSettlement(); }
   offerManageDate = date;
   offerManageSelected = {};
   renderOfferingManage();
@@ -21585,6 +21612,245 @@ function deleteOfferingFromModal() {
   const id = (document.getElementById('offer-record-id') || {}).value || '';
   if (!id) return;
   deleteOffering(id);
+}
+
+/* 📝 주일별 명단 요약 — 명단 영역을 노트(textarea)로 바로 고쳐 저장·삭제 (2026-12-20 흥국 님 "여기 노트로 수정,삭제")
+   · [📝 노트로 수정]을 누르면 그 주일 명단 영역이 노트 입력칸으로 바뀐다
+   · 노트는 ‘주정헌금’ 같은 구분 줄과 이름을 쉼표·공백·줄바꿈으로 적는다
+   · 저장할 때 같은 이름·구분은 기존 기록(id·studentId·memo)을 살리고, 지운 이름은 지우고, 다른 구분으로 옮긴 이름은 구분을 바꾼다
+   · 교사모드·관리자모드 모두 같고, 저장하면 출석의 💰 헌금 체크까지 함께 맞춘다 */
+function offeringNoteTextForDate(date) {
+  return offeringReportLines(offeringsOnDateSorted(date)).join('\n');
+}
+
+/* 한 줄에 "고영인, 길미현 감사헌금: 유소연"처럼 구분이 이어 나와도 구분 앞에서 나눈다 */
+function splitOfferingNoteLine(line) {
+  const src = String(line || '');
+  const re = /(주정헌금|감사헌금|십일조|절기헌금|주정|감사|절기)(?=\s|$|[:：\-–—=(（\[])/g;
+  const toType = function (w) {
+    if (OFFERING_TYPES.indexOf(w) !== -1) return w;
+    if (w === '주정') return '주정헌금';
+    if (w === '감사') return '감사헌금';
+    if (w === '절기') return '절기헌금';
+    return '';
+  };
+  const matches = [];
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    const at = m.index;
+    const before = at > 0 ? src.charAt(at - 1) : '';
+    if (before && !/[\s,，、;；·•\-–—\[\]【】(){}#>]/.test(before)) continue;
+    matches.push({ index: at, length: m[0].length, type: toType(m[0]) });
+  }
+  const out = [];
+  if (!matches.length) { out.push({ type: '', text: src }); return out; }
+  if (matches[0].index > 0) out.push({ type: '', text: src.slice(0, matches[0].index) });
+  matches.forEach(function (mm, i) {
+    let text = src.slice(mm.index + mm.length, i + 1 < matches.length ? matches[i + 1].index : src.length);
+    text = text.replace(/^[\s:：\-–—=(（\[]+/, '');
+    /* "주정헌금(21명)"처럼 괄호 안에 인원·건수만 적었으면 이름으로 치지 않는다 */
+    text = text.replace(/^[^\)）\]]*[\)）\]]/, function (p) { return /^\s*[\d\s명건인개]*[\)）\]]$/.test(p) ? '' : p; });
+    out.push({ type: mm.type, text: text });
+  });
+  return out;
+}
+
+/* 노트 글 → [{type, name}] — 구분이 먼저 나오기 전의 이름은 주정헌금으로 둔다 */
+function parseOfferingNote(text) {
+  const out = [];
+  const seen = {};
+  let curType = OFFERING_TYPES[0];
+  String(text || '').split(/\r?\n/).forEach(function (rawLine) {
+    const line = String(rawLine || '').trim();
+    if (!line) return;
+    splitOfferingNoteLine(line).forEach(function (seg) {
+      if (seg.type) curType = seg.type;
+      parseOfferingNameList(seg.text).forEach(function (rawName) {
+        const name = String(rawName || '').replace(/^[\s·•*\-–—]+|[\s·•*\-–—]+$/g, '').trim();
+        if (!name) return;
+        if (/^\d+$/.test(name)) return;
+        if (/^\d+\s*(명|건|개|인)$/.test(name)) return;
+        const k = curType + '\u0001' + name;
+        if (seen[k]) return;
+        seen[k] = true;
+        out.push({ type: curType, name: name });
+      });
+    });
+  });
+  return out;
+}
+
+function offeringNoteEditorHtml(date) {
+  return '<div class="settle-sun-note-edit" data-date="' + escapeHtml(date) + '">' +
+    '<p class="offer-note-hint"><b>노트처럼 적어 고치세요.</b> ‘주정헌금’ 같은 구분 아래에 이름을 쉼표·줄바꿈으로 적으면 됩니다. 지운 이름은 저장할 때 명단에서 빠집니다.</p>' +
+    '<textarea id="offer-note-text" class="textarea offer-note-text" rows="10" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="onOfferingNoteInput(this.value)" aria-label="' + escapeHtml(shortDateLabel(date)) + ' 헌금 명단 노트">' + escapeHtml(offerNoteDraft) + '</textarea>' +
+    '<div class="offer-note-acts">' +
+      '<button type="button" class="btn btn-primary offer-note-save" id="offer-note-save-btn" onclick="saveOfferingNote()">💾 저장</button>' +
+      '<button type="button" class="btn btn-soft-red offer-note-del" id="offer-note-del-btn" onclick="deleteOfferingDate()">🗑️ 이 주일 전체 삭제</button>' +
+      '<button type="button" class="btn btn-outline offer-note-cancel" id="offer-note-cancel-btn" onclick="closeOfferingNoteEdit()">취소</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function openOfferingNoteEdit(date) {
+  if (!date) return;
+  const same = offerNoteEditDate === date;
+  if (!same) {
+    offerNoteEditDate = date;
+    offerNoteDraft = offeringNoteTextForDate(date);
+  }
+  renderSettlement();
+  try {
+    const ta = document.getElementById('offer-note-text');
+    if (ta) {
+      if (ta.scrollIntoView) ta.scrollIntoView({ block: 'center' });
+      ta.focus();
+    }
+  } catch (e) { /* 무시 */ }
+  if (!same) showToast(shortDateLabel(date) + ' 명단을 노트로 열었습니다. 고친 뒤 [💾 저장]을 누르세요.');
+}
+
+function onOfferingNoteInput(val) {
+  offerNoteDraft = String(val == null ? '' : val);
+}
+
+function closeOfferingNoteEdit() {
+  offerNoteEditDate = '';
+  offerNoteDraft = '';
+  renderSettlement();
+}
+
+/* 노트 내용을 그 주일 offerings 에 반영한다. 같은 구분·이름은 그대로 두고, 다른 구분에 있던 이름은 기록째로 옮긴다 */
+function applyOfferingNoteForDate(date, entries) {
+  const all = offeringsAll();
+  const existing = all.filter(function (o) { return o.date === date; });
+  const usedIds = {};
+  const used = {};
+  const byTypeName = {};
+  const byName = {};
+  existing.forEach(function (o) {
+    const nm = String(o.name || '').trim();
+    const k = o.type + '\u0001' + nm;
+    if (!byTypeName[k]) byTypeName[k] = o;
+    if (nm) { if (!byName[nm]) byName[nm] = []; byName[nm].push(o); }
+  });
+  const stats = { added: 0, removed: 0, moved: 0, kept: 0, records: 0 };
+  /* 1) 같은 구분·같은 이름은 그 기록을 그대로 쓴다 (id·studentId·memo 보존) */
+  entries.forEach(function (en, i) {
+    const exact = byTypeName[en.type + '\u0001' + en.name];
+    if (exact && !usedIds[String(exact.id)]) { used[i] = exact; usedIds[String(exact.id)] = true; }
+  });
+  /* 2) 다른 구분에 있던 같은 이름은 그 기록을 옮긴다 (id·studentId·memo 보존) */
+  entries.forEach(function (en, i) {
+    if (used[i]) return;
+    const pool = byName[en.name] || [];
+    const cand = pool.find(function (o) { return !usedIds[String(o.id)]; });
+    if (!cand) return;
+    if (cand.type !== en.type) stats.moved += 1;
+    cand.type = en.type;
+    used[i] = cand;
+    usedIds[String(cand.id)] = true;
+  });
+  /* 3) 새 이름은 새 기록으로 더한다 — 학생 명단(appState.students)에서 이름으로 studentId 를 찾아 연결 */
+  const now = Date.now();
+  const finalRecords = [];
+  entries.forEach(function (en, i) {
+    let rec = used[i];
+    if (rec) {
+      rec.date = date;
+      rec.name = en.name;
+      if (!rec.studentId) { const stu = findStudentByName(en.name); if (stu) rec.studentId = stu.id; }
+      stats.kept += 1;
+    } else {
+      const stu = findStudentByName(en.name);
+      rec = {
+        id: 'off_' + now.toString(36) + '_' + i.toString(36) + Math.random().toString(36).slice(2, 6),
+        date: date, type: en.type, name: en.name,
+        studentId: stu ? stu.id : '', memo: '', createdAt: now + i
+      };
+      stats.added += 1;
+    }
+    stats.records += 1;
+    finalRecords.push(rec);
+  });
+  stats.removed = existing.filter(function (o) { return !usedIds[String(o.id)]; }).length;
+  /* 그 날짜 기록을 노트 차례로 바꿔 끼우고, 다른 날짜 기록 순서는 그대로 둔다 */
+  const out = [];
+  let inserted = false;
+  all.forEach(function (o) {
+    if (o.date === date) {
+      if (!inserted) { finalRecords.forEach(function (r) { out.push(r); }); inserted = true; }
+      return;
+    }
+    out.push(o);
+  });
+  if (!inserted) finalRecords.forEach(function (r) { out.push(r); });
+  appState.offerings = out;
+  /* 💰 주일 출석의 헌금 체크 — 그 날짜·학생마다 남은 기록이 있는지로 다시 맞춘다 */
+  const touched = {};
+  existing.forEach(function (o) { if (o.studentId) touched[String(o.studentId)] = true; });
+  finalRecords.forEach(function (o) { if (o.studentId) touched[String(o.studentId)] = true; });
+  Object.keys(touched).forEach(function (sid) { syncOfferingAttendanceFor(date, sid); });
+  return stats;
+}
+
+function clearOfferingDateRecords(date, toastMsg) {
+  const targets = offeringsAll().filter(function (o) { return o.date === date; });
+  appState.offerings = offeringsAll().filter(function (o) { return o.date !== date; });
+  targets.forEach(function (o) { if (o.studentId) syncOfferingAttendanceFor(date, o.studentId); });
+  if (offerNoteEditDate === date) { offerNoteEditDate = ''; offerNoteDraft = ''; }
+  offerManageSelected = {};
+  saveState();
+  renderOfferingsView();
+  if (currentTab === 'attendance') renderAttendanceView();
+  if (toastMsg) showToast(toastMsg);
+  return targets.length;
+}
+
+function saveOfferingNote() {
+  const date = offerNoteEditDate;
+  if (!date) return;
+  const ta = document.getElementById('offer-note-text');
+  const raw = ta ? ta.value : offerNoteDraft;
+  offerNoteDraft = raw;
+  const entries = parseOfferingNote(raw);
+  const existing = offeringsOnDateSorted(date);
+  if (!entries.length) {
+    if (!existing.length) {
+      showToast('노트에 적은 이름이 없습니다. 이름을 적어 주세요.', 'warning');
+      if (ta) { try { ta.focus(); } catch (e) { /* 무시 */ } }
+      return;
+    }
+    openConfirmModal('빈 노트로 저장',
+      shortDateLabel(date) + ' 노트가 비어 있습니다.\n이 주일의 헌금 기록 ' + existing.length + '건을 모두 지울까요?',
+      function () {
+        clearOfferingDateRecords(date, '빈 노트로 저장해 ' + shortDateLabel(date) + ' 헌금 기록 ' + existing.length + '건을 모두 지웠습니다.');
+      });
+    return;
+  }
+  const stats = applyOfferingNoteForDate(date, entries);
+  offerNoteEditDate = '';
+  offerNoteDraft = '';
+  saveState();
+  renderOfferingsView();
+  if (currentTab === 'attendance') renderAttendanceView();
+  const parts = [];
+  if (stats.added) parts.push('추가 ' + stats.added + '명');
+  if (stats.removed) parts.push('삭제 ' + stats.removed + '건');
+  if (stats.moved) parts.push('구분 변경 ' + stats.moved + '건');
+  showToast('노트대로 저장했습니다 · ' + stats.records + '건' + (parts.length ? ' (' + parts.join(', ') + ')' : ' (바뀐 이름 없음)'));
+}
+
+function deleteOfferingDate() {
+  const date = offerNoteEditDate;
+  if (!date) return;
+  const targets = offeringsOnDateSorted(date);
+  if (!targets.length) { showToast('이 주일에 지울 헌금 기록이 없습니다.', 'warning'); return; }
+  openConfirmModal('이 주일 헌금 전체 삭제',
+    shortDateLabel(date) + ' 헌금 기록 ' + targets.length + '건(' + offeringPersonCount(targets) + '명)을 모두 지울까요?\n이 주일의 헌금 명단이 통째로 비워집니다.',
+    function () {
+      clearOfferingDateRecords(date, shortDateLabel(date) + ' 헌금 기록 ' + targets.length + '건을 모두 지웠습니다.');
+    });
 }
 
 function renderOfferingsView() {
@@ -22447,7 +22713,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 15:45';
+const APP_BUILD = '2026-12-20 16:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -26472,12 +26738,17 @@ function renderSettlement() {
           }).join('');
           return '<div class="sun-type-line"><b class="sun-type">' + escapeHtml(t.type) + '</b>' + links + '</div>';
         }).join('');
-        return '<div class="settle-sun-row" data-date="' + d + '">' +
+        const editing = offerNoteEditDate === r.date;
+        const bodyHtml = editing ? offeringNoteEditorHtml(r.date) : '<div class="settle-sun-types">' + nameBlocks + '</div>';
+        return '<div class="settle-sun-row' + (editing ? ' note-editing' : '') + '" data-date="' + d + '">' +
           '<div class="settle-sun-head">' +
             '<div class="settle-sun-date"><b>' + escapeHtml(shortDateLabel(r.date)) + '</b><small>' + r.people + '명 · ' + r.count + '건</small></div>' +
-            '<button type="button" class="btn btn-sm btn-soft-brass settle-sun-manage" data-date="' + d + '" onclick="openOfferingManage(\'' + d + '\')">✏️ 수정·삭제</button>' +
+            '<div class="settle-sun-acts">' +
+              '<button type="button" class="btn btn-sm btn-soft-brass settle-sun-note" data-date="' + d + '" onclick="openOfferingNoteEdit(\'' + d + '\')" aria-expanded="' + (editing ? 'true' : 'false') + '">📝 노트로 수정</button>' +
+              '<button type="button" class="btn btn-sm btn-soft-brass settle-sun-manage" data-date="' + d + '" onclick="openOfferingManage(\'' + d + '\')">✏️ 수정·삭제</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="settle-sun-types">' + nameBlocks + '</div>' +
+          bodyHtml +
         '</div>';
       }).join('');
       sundayBox.innerHTML = rows;
