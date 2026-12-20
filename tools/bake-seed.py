@@ -26,6 +26,47 @@ FIELDS = ["deptName", "hiddenTabs", "classes", "students", "attendance", "visita
           "polls", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "lastTeacherName", "security"]
 
 
+def refresh_from_json(path):
+    """저장된 상태 JSON 파일(백업 등)에서 기본값을 만든다 — 사진·PDF 원본(base64)은 뺀다.
+    (2026-12-21 긴급 보강 : 라이브 DB가 옛 93명으로 덮인 사고 뒤, 웹 배포본 기본값을
+     work/bethel-data-backup/state_after_sec_off_fixed_20261220.json 의 최신 96명·담임 8명으로 맞춘다)"""
+    state = json.load(open(path, encoding="utf-8"))
+    if isinstance(state, dict) and isinstance(state.get("bethel_state"), dict):
+        state = state["bethel_state"]
+    seed = {}
+    for k in FIELDS:
+        if k not in state:
+            continue
+        # 🔒 security(잠금 설정)는 기본값에 굽지 않는다 — 기본은 잠금 켜짐이고, 웹 주소판은 접속 때
+        #    서버의 security.lock 을 확인해 꺼져 있으면 잠금 없이 연다(나중에 잠금을 켜면 그대로 막힌다).
+        if k == "security":
+            continue
+        v = state.get(k)
+        if k in ("students", "teachers") and isinstance(v, list):
+            v = [{kk: vv for kk, vv in (x or {}).items() if kk != "photo"} for x in v]
+        elif k == "bulletins" and isinstance(v, list):
+            v = [{kk: vv for kk, vv in (b or {}).items() if kk not in ("files", "images")} for b in v]
+        seed[k] = v
+    # 빈 칸은 배열/객체 기본값으로 채워 둔다 — buildSeedState 가 그대로 읽는다
+    for k in FIELDS:
+        if k in seed:
+            continue
+        if k == "security":
+            continue
+        if k in ("deptName", "instaProfile", "cafeUrl", "lastTeacherName"):
+            seed[k] = ""
+        elif k in ("attendance", "teacherAttendance", "budgets", "budgetPlans", "carryovers", "reportNotes"):
+            seed[k] = {}
+        else:
+            seed[k] = []
+    with open(SEED_JSON, "w", encoding="utf-8") as f:
+        json.dump(seed, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print("seed-state.json 갱신(%s): 학생 %d명 · 교사 %d명 · 헌금 %d건 · 반 %d개" % (
+        os.path.basename(path), len(seed.get("students") or []), len(seed.get("teachers") or []),
+        len(seed.get("offerings") or []), len(seed.get("classes") or [])))
+
+
 def refresh_from_mini_app():
     raw = subprocess.run(["mini-app", "state", "get", MINI_APP_ID],
                          capture_output=True, text=True, check=True).stdout
@@ -61,6 +102,8 @@ def refresh_from_mini_app():
 def main():
     if "--from-state" in sys.argv:
         refresh_from_mini_app()
+    if "--from-json" in sys.argv:
+        refresh_from_json(sys.argv[sys.argv.index("--from-json") + 1])
 
     with open(SEED_JSON, encoding="utf-8") as f:
         seed = json.load(f)

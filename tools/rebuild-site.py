@@ -267,7 +267,7 @@ def main():
 
     # 1) noindex
     if "noindex" not in html:
-        anchor = '<meta name="color-scheme" content="light dark" />\n'
+        anchor = '<meta name="color-scheme" content="light only" />\n'
         html = replace_once(html, anchor, anchor + NOINDEX + "\n", "noindex 메타 자리")
 
     # 2) 기본값 블록 (본문 스크립트 바로 앞)

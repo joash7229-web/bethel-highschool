@@ -880,6 +880,29 @@ var BethelSync = (function () {
     });
   }
 
+  /* 🔄 서버의 최신 스냅샷을 간격 제한 없이 곧바로 다시 받아 화면에 반영한다.
+     아이폰 BFCache(뒤로 가기·앱 다시 열기)로 되살아난 화면이나 탭 전환 직후 옛 화면이 남지 않게 한다 (2026-12-21). */
+  function pullNow() {
+    if (!started) return;
+    if (pushInFlight) { setTimeout(pullNow, 350); return; }
+    fetchRemote().then(function (remote) {
+      if (!isObj(remote) || !hasStudents(remote)) {
+        initialPullDone = true;
+        serverEmptyConfirmed = true;
+        if (hasStudents(pickState(appState))) pushNow(false);
+        else setStatus('live');
+        return;
+      }
+      initialPullDone = true;
+      onRemoteState(remote);
+      setStatus('live');
+      if (!sseOk) connectSSE();
+    }, function (err) {
+      setStatus('offline', err);
+      scheduleRetry(RETRY_MS * 1.5);
+    });
+  }
+
   function manualRetry() {
     setStatus('connecting');
     lastError = '';
@@ -950,9 +973,17 @@ var BethelSync = (function () {
 
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
-        refresh();
+        pullNow();
         if (!sseOk) connectSSE();
       }
+    });
+    /* 📱 아이폰 사파리·카톡 안쪽 창에서 뒤로 가기·앱 다시 열기로 BFCache 복원(pageshow.persisted)돼도
+       곧바로 최신 서버 스냅샷을 다시 받아 그린다 (2026-12-21) */
+    window.addEventListener('pageshow', function (e) {
+      if (!(e && e.persisted)) return;   /* 처음 열 때는 start() 의 fetchRemote 가 이미 최신 스냅샷을 받는다 */
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      closeSSE();
+      pullNow();
     });
     window.addEventListener('online', function () { manualRetry(); });
     window.addEventListener('resize', function () { if (statusKind) setStatus(statusKind); });
@@ -967,6 +998,7 @@ var BethelSync = (function () {
     remoteSecurity: remoteSecurity,
     flushRender: function () { if (pendingRender) setTimeout(flushTick, 60); },
     refresh: refresh,
+    pullNow: pullNow,
     status: function () { return statusKind; },
     debug: function () {
       return {
