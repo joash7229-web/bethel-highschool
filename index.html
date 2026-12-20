@@ -9330,6 +9330,7 @@ function loadState() {
   if (saved) {
     try {
       const parsed = migrateLegacyNaming(JSON.parse(saved));
+      localStateLite = !!(parsed && parsed.__liteStorage === true);
       if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
         const deletedEvents = mergeDeletedEvents(normalizeDeletedEvents(parsed.deletedEvents), readDeletedEventsKey());
         appState = {
@@ -9376,18 +9377,23 @@ function loadState() {
     } catch (e) { /* 저장값이 깨졌으면 기본값으로 시작 */ }
   }
   const freshDeleted = readDeletedEventsKey();
+  localStateLite = false;
   appState = buildSeedState(freshDeleted);
   markSeedApplied();
   saveState();
 }
 
 /* 저장 공간(localStorage 약 5MB)이 꽉 차도 앱은 멈추지 않는다.
-   무거운 base64 사진(주보·인스타 이미지·학생/교사 사진·행사 이미지)을 뺀 경량 캐시만 폰에 남기고,
+   무거운 base64 사진(주보·인스타 이미지·학생/교사 사진·행사 이미지·영수증)을 뺀 경량 캐시만 폰에 남기고,
    메모리(appState)와 실시간 공유(BethelSync)에는 원래 자료를 그대로 올린다. */
 function buildLiteStateForStorage(state) {
   const src = state && typeof state === 'object' ? state : {};
   const lite = {};
   Object.keys(src).forEach(function (k) { lite[k] = src[k]; });
+  /* 🛡️ 이 저장값은 사진·첨부를 뺀 '경량 캐시'라고 표시한다 (2026-12-20)
+     — 실시간 공유(BethelSync)가 비어 있는 사진 칸을 서버 사진 삭제로 오해하지 않게 한다. */
+  lite.__liteStorage = true;
+  lite.__liteAt = Date.now();
   if (Array.isArray(src.students)) {
     lite.students = src.students.map(function (s) { const c = Object.assign({}, s); delete c.photo; return c; });
   }
@@ -9408,8 +9414,26 @@ function buildLiteStateForStorage(state) {
       return c;
     });
   }
+  if (Array.isArray(src.ledger)) {
+    lite.ledger = src.ledger.map(function (r) { if (r && r.receipt) { const c = Object.assign({}, r); delete c.receipt; return c; } return r; });
+  }
   return lite;
 }
+
+/* 🛡️ 사진·주보·영수증을 '사용자가 직접 지웠을 때'만 빈 값으로 서버 자료를 덮어쓸 수 있게 표시해 둔다 (2026-12-20)
+   — 경량 저장(lite) 때문에 빠진 사진과 진짜 삭제를 구별하기 위한 표시다. */
+const explicitMediaDeletes = { student: {}, teacher: {}, event: {}, bulletin: {}, bulletinImages: {}, bulletinFile: {}, media: {}, ledger: {} };
+function markExplicitMediaDelete(kind, id) {
+  if (!explicitMediaDeletes[kind]) explicitMediaDeletes[kind] = {};
+  explicitMediaDeletes[kind][String(id)] = Date.now();
+}
+function isExplicitMediaDelete(kind, id) {
+  return !!(explicitMediaDeletes[kind] && explicitMediaDeletes[kind][String(id)]);
+}
+function clearExplicitMediaDeletes() {
+  Object.keys(explicitMediaDeletes).forEach(function (k) { explicitMediaDeletes[k] = {}; });
+}
+let localStateLite = false;
 let lastSaveUsedLite = false;
 let lastSavedText = '';
 let quotaLiteWarned = false;
@@ -9459,6 +9483,7 @@ function saveState() {
   } else {
     lastSavedText = text;
   }
+  localStateLite = lastSaveUsedLite;
   if (undoMap) undoFieldCache = undoMap;
   updateGlobalBadges();
   updateGlobalBriefingBar();
@@ -13070,7 +13095,7 @@ function saveEventForm(e) {
     if (idx !== -1) {
       appState.events[idx] = Object.assign({}, appState.events[idx], payload);
       if (imageVal && isValidStudentPhoto(imageVal)) appState.events[idx].image = imageVal;
-      else delete appState.events[idx].image;
+      else { delete appState.events[idx].image; if (hadImage) markExplicitMediaDelete('event', id); }
       /* 회의록에서 만든 행사라면 회의록의 그 일정에도 같은 세부 담당을 적어 둔다(양쪽에서 같이 관리) */
       syncEventStaffToMeeting(appState.events[idx]);
       savedEv = appState.events[idx];
@@ -14957,6 +14982,7 @@ function mediaDeleteItem(mediaId) {
   const m = mediaById(mediaId);
   if (!m) { showToast('지울 이미지를 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('이미지 삭제', '이 이미지를 지울까요?\n‘' + (m.title || '이미지') + '’\n되돌릴 수 없습니다.', function () {
+    markExplicitMediaDelete('media', mediaId);
     const prev = (appState.mediaGallery || []).slice();
     appState.mediaGallery = prev.filter(function (x) { return String(x.id) !== String(mediaId); });
     if (!saveStateVerified()) {
@@ -18497,7 +18523,7 @@ function saveTeacherForm(e) {
     /* 사진을 뺐으면 저장값에서도 지운다 (photo 키가 없으면 이니셜 아바타) */
     if (pendingTeacherPhoto !== null) {
       if (pendingTeacherPhoto) t.photo = pendingTeacherPhoto;
-      else delete t.photo;
+      else { delete t.photo; markExplicitMediaDelete('teacher', t.id); }
     }
     showToast(teacherHonorName(payload.name) + ' 정보를 저장했습니다.');
   } else {
@@ -19105,6 +19131,7 @@ function deletePhotoFromZoom() {
     if (id && !t) { showToast('선생님 정보를 찾지 못했습니다. 창을 다시 열어 주세요.', 'error'); return; }
     if (t) {
       delete t.photo;
+      markExplicitMediaDelete('teacher', t.id);
       saveState();
       refreshTeacherPhotoSurfaces(t);
       showToast(teacherHonorName(t.name) + ' 사진을 지웠습니다.');
@@ -19119,6 +19146,7 @@ function deletePhotoFromZoom() {
   if (id && !stu) { showToast('학생 정보를 찾지 못했습니다. 창을 다시 열어 주세요.', 'error'); return; }
   if (stu) {
     delete stu.photo;
+    markExplicitMediaDelete('student', stu.id);
     saveState();
     refreshStudentPhotoSurfaces(stu);
     showToast(stu.name + ' 학생 사진을 지웠습니다.');
@@ -19453,7 +19481,7 @@ function saveStudentProfile(e) {
       /* 광야 밖의 반으로 고쳤으면 광야 복귀 기억은 지운다 */
       if (!isCanaanStudent(appState.students[idx])) delete appState.students[idx].canaanFrom;
       /* 사진을 뺐으면 저장값에서도 지운다 (photo 키가 없으면 이니셜 아바타) */
-      if (pendingStudentPhoto !== null && !pendingStudentPhoto) delete appState.students[idx].photo;
+      if (pendingStudentPhoto !== null && !pendingStudentPhoto) { delete appState.students[idx].photo; markExplicitMediaDelete('student', id); }
     }
     showToast(payload.name + ' 학생 신상카드를 수정했습니다.');
   } else {
@@ -22769,7 +22797,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 17:00';
+const APP_BUILD = '2026-12-20 20:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -23408,6 +23436,17 @@ function saveBulletinForm(event) {
 
   const prevList = (appState.bulletins || []).slice();
   const prevRecord = editId ? bulletinById(editId) : null;
+  /* 🛡️ 주보에서 사진·첨부를 직접 뺀 것은 '명시적 삭제'로 표시해 둔다(실시간 공유가 빈 값을 삭제로 확실히 알게)
+     — 저장이 실제로 성공한 뒤에 표시한다 */
+  const droppedBulImages = !!(prevRecord && (prevRecord.images || []).length > bulletinPendingImages.length);
+  const droppedBulFiles = [];
+  if (prevRecord) {
+    const nextFileIds = {};
+    bulletinPendingFiles.forEach(function (f) { if (f && f.id != null) nextFileIds[String(f.id)] = true; });
+    (prevRecord.files || []).forEach(function (f) {
+      if (f && f.id != null && !nextFileIds[String(f.id)]) droppedBulFiles.push(String(f.id));
+    });
+  }
   /* 📰 주보 PDF 글자로 예배위원을 채우려고 — 저장 뒤에 지워지지 않게 미리 붙잡아 둔다 */
   const pdfFilesForDuty = bulletinPendingFiles.filter(isPdfFile).slice(0, 2);
   const hadImagesForDuty = bulletinPendingImages.length > 0;
@@ -23439,6 +23478,10 @@ function saveBulletinForm(event) {
     renderBulletinsView();
     return false;
   }
+  if (editId) {
+    if (droppedBulImages) markExplicitMediaDelete('bulletinImages', editId);
+    droppedBulFiles.forEach(function (fid) { markExplicitMediaDelete('bulletinFile', editId + ':' + fid); });
+  }
   closeBulletinForm();
   renderBulletinsView();
   showToast(prevRecord ? '주보를 고쳤습니다.' : '주보를 등록했습니다. 이번 주 주보에 바로 보입니다.');
@@ -23461,6 +23504,7 @@ function deleteBulletin(id) {
   const b = bulletinById(id);
   if (!b) { showToast('주보를 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('주보 삭제', '‘' + bulletinTitleText(b) + '’ (' + bulletinDateLabel(b.date) + ') 주보를 지울까요?\n사진·파일도 함께 지워지고 되돌릴 수 없습니다.', function () {
+    markExplicitMediaDelete('bulletin', id);
     const prev = (appState.bulletins || []).slice();
     appState.bulletins = prev.filter(function (x) { return String(x.id) !== String(id); });
     if (!saveState()) {
@@ -27563,6 +27607,7 @@ function removeLedgerReceipt(id) {
   if (!rec) return;
   openConfirmModal('영수증 사진 지우기', '「' + rec.title + '」의 영수증 사진을 지울까요?', function () {
     delete rec.receipt;
+    markExplicitMediaDelete('ledger', rec.id);
     saveState();
     renderLedgerView();
     showToast('영수증 사진을 지웠습니다.');
@@ -33797,6 +33842,17 @@ var BethelSync = (function () {
   var lastError = '';
   var lastSyncedAt = 0;
   var firstSyncDone = false;
+  /* 🛡️ 덮어쓰기 방지 (2026-12-20)
+     - initialPullDone : 서버에서 최초로 자료를 받아 본 뒤에만 이 폰 자료를 올린다
+     - serverEmptyConfirmed : 서버가 정말 비어 있다고 확인된 경우(첫 자료 올리기)
+     - prePullBase : 최초 동기화 전에 이 폰이 들고 있던 상태 — 그 사이에 바꾼 것만 서버 위에 얹는다
+     - syncedSnapshotWasLite : 저장된 스냅샷이 사진·첨부를 뺀 경량본이었는지 */
+  var initialPullDone = false;
+  var serverEmptyConfirmed = false;
+  var prePullBase = null;
+  var pendingPushAfterPull = false;
+  var syncedSnapshotWasLite = false;
+  var lastBlocked = null;
 
   /* ------------------------------ 작은 도구 ------------------------------ */
   function clone(value) { return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value)); }
@@ -33846,6 +33902,184 @@ var BethelSync = (function () {
       diffValues(base ? base[k] : null, cur[k], k, out, 0);
     });
     return out;
+  }
+
+  /* ------------------------------ 🛡️ 덮어쓰기 방지 도구 ------------------------------ */
+  function isPhotoData(v) {
+    return typeof v === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(v);
+  }
+  function explicitDeleted(kind, id) {
+    try { return typeof isExplicitMediaDelete === 'function' && isExplicitMediaDelete(kind, id); }
+    catch (e) { return false; }
+  }
+  function clearMediaMarks() {
+    try { if (typeof clearExplicitMediaDeletes === 'function') clearExplicitMediaDeletes(); } catch (e) { /* 무시 */ }
+  }
+  function itemIdOf(x) { return x && x.id != null ? String(x.id) : ''; }
+  function indexById(list) {
+    var map = {};
+    (Array.isArray(list) ? list : []).forEach(function (x) { var id = itemIdOf(x); if (id) map[id] = x; });
+    return map;
+  }
+
+  /* 서버가 가진 사진·주보 첨부·행사 이미지·인스타 사진·영수증을,
+     이 폰의 경량 저장(lite) 때문에 빠졌거나(값이 빈 칸) 사용자가 직접 지운 표시(explicitDeleted)가 있을 때만 빼고
+     서버 값으로 채워 돌려준다. 비교(diff)는 항상 이 함수를 거친 값으로 해서, 빈 사진 칸이 서버 사진을 지우지 못하게 한다. */
+  function protectMediaInState(serverState, raw) {
+    var cur = clone(raw);
+    if (!isObj(cur)) cur = {};
+    var srv = isObj(serverState) ? serverState : {};
+    var i;
+    /* 학생·교사 사진 */
+    ['students', 'teachers'].forEach(function (key) {
+      if (!Array.isArray(cur[key])) return;
+      var kind = key === 'students' ? 'student' : 'teacher';
+      var srvById = indexById(srv[key]);
+      cur[key] = cur[key].map(function (item) {
+        if (!isObj(item)) return item;
+        var id = itemIdOf(item);
+        var base = id ? srvById[id] : null;
+        if (base && isPhotoData(base.photo) && !isPhotoData(item.photo) && !(id && explicitDeleted(kind, id))) {
+          item = clone(item); item.photo = base.photo;
+        }
+        return item;
+      });
+    });
+    /* 행사·설교 이미지 */
+    if (Array.isArray(cur.events)) {
+      var srvEv = indexById(srv.events);
+      cur.events = cur.events.map(function (ev) {
+        if (!isObj(ev)) return ev;
+        var id = itemIdOf(ev);
+        var base = id ? srvEv[id] : null;
+        if (base && isPhotoData(base.image) && !isPhotoData(ev.image) && !(id && explicitDeleted('event', id))) {
+          ev = clone(ev); ev.image = base.image;
+        }
+        return ev;
+      });
+    }
+    /* 📸 이미지·인스타 사진 — 경량 저장 때 image:'' 로 남고, 다시 읽을 때 normalizeMediaGallery 가 아예 빼 버리기도 한다 */
+    if (Array.isArray(cur.mediaGallery)) {
+      var srvMed = indexById(srv.mediaGallery);
+      var medOut = cur.mediaGallery.map(function (m) {
+        if (!isObj(m)) return m;
+        var id = itemIdOf(m);
+        var base = id ? srvMed[id] : null;
+        if (base && isPhotoData(base.image) && !isPhotoData(m.image) && !(id && explicitDeleted('media', id))) {
+          m = clone(m); m.image = base.image; delete m.imageOmitted;
+        }
+        return m;
+      });
+      var presentMed = indexById(medOut);
+      (Array.isArray(srv.mediaGallery) ? srv.mediaGallery : []).forEach(function (m) {
+        var id = itemIdOf(m);
+        if (id && !presentMed[id] && isPhotoData(m.image) && !explicitDeleted('media', id)) medOut.push(clone(m));
+      });
+      cur.mediaGallery = medOut;
+    }
+    /* 주보 사진·첨부 */
+    if (Array.isArray(cur.bulletins)) {
+      var srvBul = indexById(srv.bulletins);
+      cur.bulletins = cur.bulletins.map(function (b) {
+        if (!isObj(b)) return b;
+        var id = itemIdOf(b);
+        var base = id ? srvBul[id] : null;
+        if (!base) return b;
+        b = clone(b);
+        if (Array.isArray(base.images) && base.images.length &&
+            (!Array.isArray(b.images) || !b.images.length) && !(id && explicitDeleted('bulletinImages', id))) {
+          b.images = clone(base.images);
+        }
+        var files = Array.isArray(b.files) ? b.files : [];
+        var fileById = {};
+        files.forEach(function (f) { if (f && f.id != null) fileById[String(f.id)] = f; });
+        (Array.isArray(base.files) ? base.files : []).forEach(function (f) {
+          if (!f || f.id == null) return;
+          var fid = String(f.id);
+          if (!(typeof f.dataUrl === 'string' && /^data:/i.test(f.dataUrl))) return;
+          if (explicitDeleted('bulletinFile', id + ':' + fid)) return;
+          var mine = fileById[fid];
+          if (mine) {
+            if (!/^data:/i.test(String(mine.dataUrl || ''))) mine.dataUrl = f.dataUrl;
+          } else {
+            files.push(clone(f));
+            fileById[fid] = files[files.length - 1];
+          }
+        });
+        b.files = files;
+        return b;
+      });
+    }
+    /* 회계 영수증 사진 */
+    if (Array.isArray(cur.ledger)) {
+      var srvLed = indexById(srv.ledger);
+      cur.ledger = cur.ledger.map(function (r) {
+        if (!isObj(r)) return r;
+        var id = itemIdOf(r);
+        var base = id ? srvLed[id] : null;
+        if (base && isPhotoData(base.receipt) && !isPhotoData(r.receipt) && !(id && explicitDeleted('ledger', id))) {
+          r = clone(r); r.receipt = base.receipt;
+        }
+        return r;
+      });
+    }
+    return cur;
+  }
+
+  var GUARD_ARRAY_FIELDS = ['students', 'teachers', 'visitations', 'teacherVisitations', 'events', 'bulletins',
+    'announcements', 'meetings', 'offerings', 'evangelism', 'ledger', 'duty', 'mediaGallery', 'polls',
+    'prayerRequests', 'pastorComments', 'classes'];
+
+  function filledStudentInfo(stu) {
+    if (!isObj(stu)) return 0;
+    var n = 0;
+    ['phone', 'parentPhone', 'parentName', 'birth', 'school', 'address', 'memo'].forEach(function (k) {
+      if (String(stu[k] == null ? '' : stu[k]).trim()) n += 1;
+    });
+    if (isPhotoData(stu.photo)) n += 1;
+    return n;
+  }
+
+  /* 핵심 배열이 서버보다 갑자기 크게 줄어드는 비정상 변경은 자동으로 올리지 않는다.
+     (예: 96명→88명, 신상 정보 0건, 심방 0건 — 오래된/기본값 기기가 서버를 덮는 사고 방지)
+     명시적인 개별 삭제(학생 1명·교사 1명·주보 1건 등)는 그대로 올라간다. */
+  function guardDiff(serverState, curState, diff) {
+    var srv = isObj(serverState) ? serverState : {};
+    var cur = isObj(curState) ? curState : {};
+    var blocked = [];
+    function len(v) { return Array.isArray(v) ? v.length : 0; }
+    function block(key, why) { delete diff[key]; blocked.push(key + ' (' + why + ')'); }
+    Object.keys(diff || {}).forEach(function (key) {
+      var top = String(key).split('/')[0];
+      var sLen = len(srv[top]);
+      var cLen = Array.isArray(diff[key]) ? diff[key].length
+        : (Array.isArray(cur[top]) ? cur[top].length : 0);
+      if (key === 'students') {
+        if (sLen >= 10 && cLen < sLen - Math.max(2, Math.floor(sLen * 0.05))) { block(key, sLen + '→' + cLen); return; }
+        var sFilled = (srv.students || []).reduce(function (a, x) { return a + filledStudentInfo(x); }, 0);
+        var cFilled = (cur.students || []).reduce(function (a, x) { return a + filledStudentInfo(x); }, 0);
+        if (sFilled >= 8 && cFilled < sFilled * 0.5 && (sFilled - cFilled) >= 5) { block(key, '신상 ' + sFilled + '→' + cFilled); return; }
+      } else if (key === 'teachers') {
+        if (sLen >= 5 && cLen < sLen - Math.max(1, Math.floor(sLen * 0.1))) block(key, sLen + '→' + cLen);
+      } else if (key === 'visitations' || key === 'teacherVisitations') {
+        if (sLen >= 3 && (cLen === 0 || cLen < sLen * 0.5)) block(key, sLen + '→' + cLen);
+      } else if (key === 'events') {
+        if (sLen >= 4 && cLen < sLen - 2 && cLen < sLen * 0.75) block(key, sLen + '→' + cLen);
+      } else if (key === 'bulletins') {
+        if (sLen >= 2 && cLen === 0) block(key, sLen + '→' + cLen);
+        else if (sLen >= 4 && cLen < sLen * 0.5) block(key, sLen + '→' + cLen);
+      } else if (key === 'classes') {
+        if (sLen >= 3 && cLen < sLen - 1) block(key, sLen + '→' + cLen);
+      } else if (key === top && GUARD_ARRAY_FIELDS.indexOf(top) !== -1) {
+        if (sLen >= 3 && cLen === 0) block(key, sLen + '→' + cLen);
+        else if (sLen >= 6 && cLen < Math.ceil(sLen * 0.4)) block(key, sLen + '→' + cLen);
+      } else if (/^attendance\/[^\/]+$/.test(key) && (diff[key] === null || diff[key] === undefined)) {
+        var day = srv.attendance && srv.attendance[String(key).split('/')[1]];
+        if (isObj(day) && Object.keys(day).length >= 3) block(key, '출석 ' + Object.keys(day).length + '건 삭제');
+      }
+    });
+    if (blocked.length) lastBlocked = blocked;
+    return diff;
   }
 
   function setPath(root, path, value) {
@@ -34149,14 +34383,38 @@ var BethelSync = (function () {
   function readSnapshot() {
     try {
       var text = localStorage.getItem(SNAPSHOT_KEY);
-      return text ? JSON.parse(text) : null;
+      var snap = text ? JSON.parse(text) : null;
+      syncedSnapshotWasLite = false;
+      if (isObj(snap)) {
+        if (snap.__liteStorage === true) syncedSnapshotWasLite = true;
+        delete snap.__liteStorage;
+        delete snap.__liteAt;
+      }
+      return snap;
     } catch (e) { return null; }
+  }
+
+  function liteSnapshotForStorage(state) {
+    var lite = pickState(state);
+    try {
+      if (typeof buildLiteStateForStorage === 'function') lite = buildLiteStateForStorage(lite);
+    } catch (e) { /* 무시 */ }
+    lite.__liteStorage = true;
+    lite.__liteAt = Date.now();
+    return lite;
   }
 
   function saveSnapshot() {
     try {
-      if (syncedSnapshot) localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(syncedSnapshot));
-      else localStorage.removeItem(SNAPSHOT_KEY);
+      if (!syncedSnapshot) { localStorage.removeItem(SNAPSHOT_KEY); return; }
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(syncedSnapshot));
+      } catch (e) {
+        /* 저장 공간이 꽉 찼을 때 — 사진·첨부를 뺀 경량 스냅샷으로 남긴다(lite 표시).
+           예전처럼 사진 있는 옛 스냅샷이 그대로 남아 빈 사진 칸을 삭제로 오해하는 일을 막는다. */
+        syncedSnapshotWasLite = true;
+        try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(liteSnapshotForStorage(syncedSnapshot))); } catch (e2) { /* 다음에 다시 */ }
+      }
     } catch (e) { /* 저장 공간이 부족해도 화면은 그대로 */ }
   }
 
@@ -34172,10 +34430,19 @@ var BethelSync = (function () {
     }
   }
 
-  /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸) */
-  function pendingLocalDiff() {
-    if (!syncedSnapshot) return null;
-    return diffState(syncedSnapshot, pickState(appState));
+  /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸).
+     서버에 실제로 들어 있는 자료(serverState)를 기준으로 사진·첨부를 채워 비교하고,
+     비정상적으로 크게 줄어드는 변경은 빼 버린다. */
+  function pendingLocalDiff(serverState) {
+    var base = syncedSnapshot || prePullBase;
+    if (!base) return null;
+    var basePicked = pickState(base);
+    var rich = isObj(serverState) ? pickState(serverState)
+      : (remoteSnapshot ? pickState(remoteSnapshot) : basePicked);
+    var safeBase = protectMediaInState(rich, basePicked);
+    var safeCur = protectMediaInState(rich, pickState(appState));
+    var pending = diffState(safeBase, safeCur);
+    return guardDiff(rich, safeCur, pending);
   }
 
   function schedulePush() {
@@ -34188,11 +34455,18 @@ var BethelSync = (function () {
 
   function pushNow(keepalive) {
     if (pushInFlight) { schedulePush(); return; }
+    /* 🛡️ 서버 최초 동기화를 끝내기 전에는 이 폰의 기본값·옛 저장값을 절대 올리지 않는다 (2026-12-20) */
+    if (!initialPullDone && !serverEmptyConfirmed) { pendingPushAfterPull = true; return; }
     var current = pickState(appState);
     if (!hasStudents(current) && !syncedSnapshot) return;   /* 빈 화면을 서버에 올리지는 않는다 */
     var base = syncedSnapshot || remoteSnapshot || null;
-    var useBase = base && isObj(base) ? base : null;
-    var diff = diffState(useBase, current);
+    var baseFull = base && isObj(base) ? pickState(base) : null;
+    var serverFull = remoteSnapshot && isObj(remoteSnapshot) ? pickState(remoteSnapshot) : baseFull;
+    if (!serverFull) serverFull = baseFull;
+    var safeBase = baseFull ? protectMediaInState(serverFull, baseFull) : {};
+    var safeCur = protectMediaInState(serverFull || {}, current);
+    var diff = diffState(baseFull ? safeBase : null, safeCur);
+    diff = guardDiff(serverFull || safeCur, safeCur, diff);
     var keys = Object.keys(diff);
     if (!keys.length) { if (statusKind !== 'offline') setStatus('live'); return; }
 
@@ -34202,7 +34476,7 @@ var BethelSync = (function () {
     keys.forEach(function (p) { body[p] = diff[p]; });
     body._meta = meta;
 
-    var pushed = useBase ? clone(useBase) : {};
+    var pushed = baseFull ? clone(safeBase) : {};
     applyDiff(pushed, diff);
 
     pushInFlight = true;
@@ -34213,6 +34487,7 @@ var BethelSync = (function () {
       remoteSnapshot = clone(pushed);
       remoteSnapshot._meta = meta;
       saveSnapshot();
+      clearMediaMarks();
       setStatus('live');
       announceFirstSync();
       /* 보내는 사이에 또 바뀌었으면 한 번 더 */
@@ -34238,7 +34513,9 @@ var BethelSync = (function () {
     if (!isObj(remote)) return;
     var state = remoteToState(remote);
     if (!state) return;
-    var pending = pendingLocalDiff();
+    initialPullDone = true;
+    serverEmptyConfirmed = false;
+    var pending = pendingLocalDiff(state);
     var candidate = clone(state);
     if (pending) applyDiff(candidate, pending);
 
@@ -34247,6 +34524,8 @@ var BethelSync = (function () {
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
+    prePullBase = null;
+    pendingPushAfterPull = false;
     saveSnapshot();
 
     if (candidateJson === currentJson) {
@@ -34359,10 +34638,13 @@ var BethelSync = (function () {
     if (pushInFlight) return;
     fetchRemote().then(function (remote) {
       if (!isObj(remote) || !hasStudents(remote)) {
+        initialPullDone = true;
+        serverEmptyConfirmed = true;
         if (hasStudents(pickState(appState))) pushNow(false);
         else setStatus('live');
         return;
       }
+      if (!initialPullDone) initialPullDone = true;
       if (remoteSnapshot && JSON.stringify(remote) === JSON.stringify(remoteSnapshot)) {
         setStatus('live');
         var pending = pendingLocalDiff();
@@ -34386,6 +34668,8 @@ var BethelSync = (function () {
   /* ------------------------------ 시작 ------------------------------ */
   function onSave() {
     if (!started || applyingRemote) return;
+    /* 🛡️ 서버 최초 동기화 전에는 올리지 않는다 — 기본값(88명)이 서버 자료를 덮지 않게 (2026-12-20) */
+    if (!initialPullDone && !serverEmptyConfirmed) { pendingPushAfterPull = true; return; }
     if (!syncedSnapshot) { pushNow(false); return; }   /* 아직 한 번도 못 맞춘 폰 */
     schedulePush();
   }
@@ -34393,12 +34677,15 @@ var BethelSync = (function () {
   function onFirstFetch(remote) {
     if (!isObj(remote) || !hasStudents(remote)) {
       /* 서버가 비어 있다 — 이 폰의 자료(흥국 님 저장값)를 처음으로 올린다 */
+      serverEmptyConfirmed = true;
+      initialPullDone = true;
       remoteSnapshot = null;
       syncedSnapshot = null;
       if (hasStudents(pickState(appState))) pushNow(false);
       else setStatus('live');
       return;
     }
+    initialPullDone = true;
     onRemoteState(remote);
     setStatus('live');
     connectSSE();
@@ -34422,6 +34709,8 @@ var BethelSync = (function () {
     setStatus('connecting');
     syncedSnapshot = readSnapshot();
     if (syncedSnapshot && !isObj(syncedSnapshot)) syncedSnapshot = null;
+    /* 최초 동기화 전에 이 폰이 들고 있던 상태 — 동기화가 끝나기 전에 고친 칸만 서버 위에 얹으려고 찍어 둔다 */
+    prePullBase = (typeof appState !== 'undefined' && appState) ? pickState(appState) : null;
 
     fetchRemote().then(onFirstFetch, function (err) {
       setStatus('offline', err);
@@ -34459,7 +34748,9 @@ var BethelSync = (function () {
     debug: function () {
       return {
         clientId: clientId, status: statusKind, sse: sseOk, lastError: lastError,
-        synced: !!syncedSnapshot, remote: !!remoteSnapshot, lastSyncedAt: lastSyncedAt
+        synced: !!syncedSnapshot, remote: !!remoteSnapshot, lastSyncedAt: lastSyncedAt,
+        initialPullDone: initialPullDone, serverEmpty: serverEmptyConfirmed,
+        snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked
       };
     }
   };

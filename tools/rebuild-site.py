@@ -97,6 +97,7 @@ LOAD_SAVED_NEW = """          polls: normalizePolls(parsed.polls),
     TenPlaceholder"""
 
 FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
+  localStateLite = false;
   appState = {
     deptName: DEFAULT_DEPT_NAME,
     hiddenTabs: [],
@@ -134,6 +135,7 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
   saveState();
 }"""
 FRESH_NEW = """  const freshDeleted = readDeletedEventsKey();
+  localStateLite = false;
   appState = buildSeedState(freshDeleted);
   markSeedApplied();
   saveState();

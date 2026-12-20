@@ -48,6 +48,17 @@ var BethelSync = (function () {
   var lastError = '';
   var lastSyncedAt = 0;
   var firstSyncDone = false;
+  /* 🛡️ 덮어쓰기 방지 (2026-12-20)
+     - initialPullDone : 서버에서 최초로 자료를 받아 본 뒤에만 이 폰 자료를 올린다
+     - serverEmptyConfirmed : 서버가 정말 비어 있다고 확인된 경우(첫 자료 올리기)
+     - prePullBase : 최초 동기화 전에 이 폰이 들고 있던 상태 — 그 사이에 바꾼 것만 서버 위에 얹는다
+     - syncedSnapshotWasLite : 저장된 스냅샷이 사진·첨부를 뺀 경량본이었는지 */
+  var initialPullDone = false;
+  var serverEmptyConfirmed = false;
+  var prePullBase = null;
+  var pendingPushAfterPull = false;
+  var syncedSnapshotWasLite = false;
+  var lastBlocked = null;
 
   /* ------------------------------ 작은 도구 ------------------------------ */
   function clone(value) { return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value)); }
@@ -97,6 +108,184 @@ var BethelSync = (function () {
       diffValues(base ? base[k] : null, cur[k], k, out, 0);
     });
     return out;
+  }
+
+  /* ------------------------------ 🛡️ 덮어쓰기 방지 도구 ------------------------------ */
+  function isPhotoData(v) {
+    return typeof v === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(v);
+  }
+  function explicitDeleted(kind, id) {
+    try { return typeof isExplicitMediaDelete === 'function' && isExplicitMediaDelete(kind, id); }
+    catch (e) { return false; }
+  }
+  function clearMediaMarks() {
+    try { if (typeof clearExplicitMediaDeletes === 'function') clearExplicitMediaDeletes(); } catch (e) { /* 무시 */ }
+  }
+  function itemIdOf(x) { return x && x.id != null ? String(x.id) : ''; }
+  function indexById(list) {
+    var map = {};
+    (Array.isArray(list) ? list : []).forEach(function (x) { var id = itemIdOf(x); if (id) map[id] = x; });
+    return map;
+  }
+
+  /* 서버가 가진 사진·주보 첨부·행사 이미지·인스타 사진·영수증을,
+     이 폰의 경량 저장(lite) 때문에 빠졌거나(값이 빈 칸) 사용자가 직접 지운 표시(explicitDeleted)가 있을 때만 빼고
+     서버 값으로 채워 돌려준다. 비교(diff)는 항상 이 함수를 거친 값으로 해서, 빈 사진 칸이 서버 사진을 지우지 못하게 한다. */
+  function protectMediaInState(serverState, raw) {
+    var cur = clone(raw);
+    if (!isObj(cur)) cur = {};
+    var srv = isObj(serverState) ? serverState : {};
+    var i;
+    /* 학생·교사 사진 */
+    ['students', 'teachers'].forEach(function (key) {
+      if (!Array.isArray(cur[key])) return;
+      var kind = key === 'students' ? 'student' : 'teacher';
+      var srvById = indexById(srv[key]);
+      cur[key] = cur[key].map(function (item) {
+        if (!isObj(item)) return item;
+        var id = itemIdOf(item);
+        var base = id ? srvById[id] : null;
+        if (base && isPhotoData(base.photo) && !isPhotoData(item.photo) && !(id && explicitDeleted(kind, id))) {
+          item = clone(item); item.photo = base.photo;
+        }
+        return item;
+      });
+    });
+    /* 행사·설교 이미지 */
+    if (Array.isArray(cur.events)) {
+      var srvEv = indexById(srv.events);
+      cur.events = cur.events.map(function (ev) {
+        if (!isObj(ev)) return ev;
+        var id = itemIdOf(ev);
+        var base = id ? srvEv[id] : null;
+        if (base && isPhotoData(base.image) && !isPhotoData(ev.image) && !(id && explicitDeleted('event', id))) {
+          ev = clone(ev); ev.image = base.image;
+        }
+        return ev;
+      });
+    }
+    /* 📸 이미지·인스타 사진 — 경량 저장 때 image:'' 로 남고, 다시 읽을 때 normalizeMediaGallery 가 아예 빼 버리기도 한다 */
+    if (Array.isArray(cur.mediaGallery)) {
+      var srvMed = indexById(srv.mediaGallery);
+      var medOut = cur.mediaGallery.map(function (m) {
+        if (!isObj(m)) return m;
+        var id = itemIdOf(m);
+        var base = id ? srvMed[id] : null;
+        if (base && isPhotoData(base.image) && !isPhotoData(m.image) && !(id && explicitDeleted('media', id))) {
+          m = clone(m); m.image = base.image; delete m.imageOmitted;
+        }
+        return m;
+      });
+      var presentMed = indexById(medOut);
+      (Array.isArray(srv.mediaGallery) ? srv.mediaGallery : []).forEach(function (m) {
+        var id = itemIdOf(m);
+        if (id && !presentMed[id] && isPhotoData(m.image) && !explicitDeleted('media', id)) medOut.push(clone(m));
+      });
+      cur.mediaGallery = medOut;
+    }
+    /* 주보 사진·첨부 */
+    if (Array.isArray(cur.bulletins)) {
+      var srvBul = indexById(srv.bulletins);
+      cur.bulletins = cur.bulletins.map(function (b) {
+        if (!isObj(b)) return b;
+        var id = itemIdOf(b);
+        var base = id ? srvBul[id] : null;
+        if (!base) return b;
+        b = clone(b);
+        if (Array.isArray(base.images) && base.images.length &&
+            (!Array.isArray(b.images) || !b.images.length) && !(id && explicitDeleted('bulletinImages', id))) {
+          b.images = clone(base.images);
+        }
+        var files = Array.isArray(b.files) ? b.files : [];
+        var fileById = {};
+        files.forEach(function (f) { if (f && f.id != null) fileById[String(f.id)] = f; });
+        (Array.isArray(base.files) ? base.files : []).forEach(function (f) {
+          if (!f || f.id == null) return;
+          var fid = String(f.id);
+          if (!(typeof f.dataUrl === 'string' && /^data:/i.test(f.dataUrl))) return;
+          if (explicitDeleted('bulletinFile', id + ':' + fid)) return;
+          var mine = fileById[fid];
+          if (mine) {
+            if (!/^data:/i.test(String(mine.dataUrl || ''))) mine.dataUrl = f.dataUrl;
+          } else {
+            files.push(clone(f));
+            fileById[fid] = files[files.length - 1];
+          }
+        });
+        b.files = files;
+        return b;
+      });
+    }
+    /* 회계 영수증 사진 */
+    if (Array.isArray(cur.ledger)) {
+      var srvLed = indexById(srv.ledger);
+      cur.ledger = cur.ledger.map(function (r) {
+        if (!isObj(r)) return r;
+        var id = itemIdOf(r);
+        var base = id ? srvLed[id] : null;
+        if (base && isPhotoData(base.receipt) && !isPhotoData(r.receipt) && !(id && explicitDeleted('ledger', id))) {
+          r = clone(r); r.receipt = base.receipt;
+        }
+        return r;
+      });
+    }
+    return cur;
+  }
+
+  var GUARD_ARRAY_FIELDS = ['students', 'teachers', 'visitations', 'teacherVisitations', 'events', 'bulletins',
+    'announcements', 'meetings', 'offerings', 'evangelism', 'ledger', 'duty', 'mediaGallery', 'polls',
+    'prayerRequests', 'pastorComments', 'classes'];
+
+  function filledStudentInfo(stu) {
+    if (!isObj(stu)) return 0;
+    var n = 0;
+    ['phone', 'parentPhone', 'parentName', 'birth', 'school', 'address', 'memo'].forEach(function (k) {
+      if (String(stu[k] == null ? '' : stu[k]).trim()) n += 1;
+    });
+    if (isPhotoData(stu.photo)) n += 1;
+    return n;
+  }
+
+  /* 핵심 배열이 서버보다 갑자기 크게 줄어드는 비정상 변경은 자동으로 올리지 않는다.
+     (예: 96명→88명, 신상 정보 0건, 심방 0건 — 오래된/기본값 기기가 서버를 덮는 사고 방지)
+     명시적인 개별 삭제(학생 1명·교사 1명·주보 1건 등)는 그대로 올라간다. */
+  function guardDiff(serverState, curState, diff) {
+    var srv = isObj(serverState) ? serverState : {};
+    var cur = isObj(curState) ? curState : {};
+    var blocked = [];
+    function len(v) { return Array.isArray(v) ? v.length : 0; }
+    function block(key, why) { delete diff[key]; blocked.push(key + ' (' + why + ')'); }
+    Object.keys(diff || {}).forEach(function (key) {
+      var top = String(key).split('/')[0];
+      var sLen = len(srv[top]);
+      var cLen = Array.isArray(diff[key]) ? diff[key].length
+        : (Array.isArray(cur[top]) ? cur[top].length : 0);
+      if (key === 'students') {
+        if (sLen >= 10 && cLen < sLen - Math.max(2, Math.floor(sLen * 0.05))) { block(key, sLen + '→' + cLen); return; }
+        var sFilled = (srv.students || []).reduce(function (a, x) { return a + filledStudentInfo(x); }, 0);
+        var cFilled = (cur.students || []).reduce(function (a, x) { return a + filledStudentInfo(x); }, 0);
+        if (sFilled >= 8 && cFilled < sFilled * 0.5 && (sFilled - cFilled) >= 5) { block(key, '신상 ' + sFilled + '→' + cFilled); return; }
+      } else if (key === 'teachers') {
+        if (sLen >= 5 && cLen < sLen - Math.max(1, Math.floor(sLen * 0.1))) block(key, sLen + '→' + cLen);
+      } else if (key === 'visitations' || key === 'teacherVisitations') {
+        if (sLen >= 3 && (cLen === 0 || cLen < sLen * 0.5)) block(key, sLen + '→' + cLen);
+      } else if (key === 'events') {
+        if (sLen >= 4 && cLen < sLen - 2 && cLen < sLen * 0.75) block(key, sLen + '→' + cLen);
+      } else if (key === 'bulletins') {
+        if (sLen >= 2 && cLen === 0) block(key, sLen + '→' + cLen);
+        else if (sLen >= 4 && cLen < sLen * 0.5) block(key, sLen + '→' + cLen);
+      } else if (key === 'classes') {
+        if (sLen >= 3 && cLen < sLen - 1) block(key, sLen + '→' + cLen);
+      } else if (key === top && GUARD_ARRAY_FIELDS.indexOf(top) !== -1) {
+        if (sLen >= 3 && cLen === 0) block(key, sLen + '→' + cLen);
+        else if (sLen >= 6 && cLen < Math.ceil(sLen * 0.4)) block(key, sLen + '→' + cLen);
+      } else if (/^attendance\/[^\/]+$/.test(key) && (diff[key] === null || diff[key] === undefined)) {
+        var day = srv.attendance && srv.attendance[String(key).split('/')[1]];
+        if (isObj(day) && Object.keys(day).length >= 3) block(key, '출석 ' + Object.keys(day).length + '건 삭제');
+      }
+    });
+    if (blocked.length) lastBlocked = blocked;
+    return diff;
   }
 
   function setPath(root, path, value) {
@@ -400,14 +589,38 @@ var BethelSync = (function () {
   function readSnapshot() {
     try {
       var text = localStorage.getItem(SNAPSHOT_KEY);
-      return text ? JSON.parse(text) : null;
+      var snap = text ? JSON.parse(text) : null;
+      syncedSnapshotWasLite = false;
+      if (isObj(snap)) {
+        if (snap.__liteStorage === true) syncedSnapshotWasLite = true;
+        delete snap.__liteStorage;
+        delete snap.__liteAt;
+      }
+      return snap;
     } catch (e) { return null; }
+  }
+
+  function liteSnapshotForStorage(state) {
+    var lite = pickState(state);
+    try {
+      if (typeof buildLiteStateForStorage === 'function') lite = buildLiteStateForStorage(lite);
+    } catch (e) { /* 무시 */ }
+    lite.__liteStorage = true;
+    lite.__liteAt = Date.now();
+    return lite;
   }
 
   function saveSnapshot() {
     try {
-      if (syncedSnapshot) localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(syncedSnapshot));
-      else localStorage.removeItem(SNAPSHOT_KEY);
+      if (!syncedSnapshot) { localStorage.removeItem(SNAPSHOT_KEY); return; }
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(syncedSnapshot));
+      } catch (e) {
+        /* 저장 공간이 꽉 찼을 때 — 사진·첨부를 뺀 경량 스냅샷으로 남긴다(lite 표시).
+           예전처럼 사진 있는 옛 스냅샷이 그대로 남아 빈 사진 칸을 삭제로 오해하는 일을 막는다. */
+        syncedSnapshotWasLite = true;
+        try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(liteSnapshotForStorage(syncedSnapshot))); } catch (e2) { /* 다음에 다시 */ }
+      }
     } catch (e) { /* 저장 공간이 부족해도 화면은 그대로 */ }
   }
 
@@ -423,10 +636,19 @@ var BethelSync = (function () {
     }
   }
 
-  /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸) */
-  function pendingLocalDiff() {
-    if (!syncedSnapshot) return null;
-    return diffState(syncedSnapshot, pickState(appState));
+  /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸).
+     서버에 실제로 들어 있는 자료(serverState)를 기준으로 사진·첨부를 채워 비교하고,
+     비정상적으로 크게 줄어드는 변경은 빼 버린다. */
+  function pendingLocalDiff(serverState) {
+    var base = syncedSnapshot || prePullBase;
+    if (!base) return null;
+    var basePicked = pickState(base);
+    var rich = isObj(serverState) ? pickState(serverState)
+      : (remoteSnapshot ? pickState(remoteSnapshot) : basePicked);
+    var safeBase = protectMediaInState(rich, basePicked);
+    var safeCur = protectMediaInState(rich, pickState(appState));
+    var pending = diffState(safeBase, safeCur);
+    return guardDiff(rich, safeCur, pending);
   }
 
   function schedulePush() {
@@ -439,11 +661,18 @@ var BethelSync = (function () {
 
   function pushNow(keepalive) {
     if (pushInFlight) { schedulePush(); return; }
+    /* 🛡️ 서버 최초 동기화를 끝내기 전에는 이 폰의 기본값·옛 저장값을 절대 올리지 않는다 (2026-12-20) */
+    if (!initialPullDone && !serverEmptyConfirmed) { pendingPushAfterPull = true; return; }
     var current = pickState(appState);
     if (!hasStudents(current) && !syncedSnapshot) return;   /* 빈 화면을 서버에 올리지는 않는다 */
     var base = syncedSnapshot || remoteSnapshot || null;
-    var useBase = base && isObj(base) ? base : null;
-    var diff = diffState(useBase, current);
+    var baseFull = base && isObj(base) ? pickState(base) : null;
+    var serverFull = remoteSnapshot && isObj(remoteSnapshot) ? pickState(remoteSnapshot) : baseFull;
+    if (!serverFull) serverFull = baseFull;
+    var safeBase = baseFull ? protectMediaInState(serverFull, baseFull) : {};
+    var safeCur = protectMediaInState(serverFull || {}, current);
+    var diff = diffState(baseFull ? safeBase : null, safeCur);
+    diff = guardDiff(serverFull || safeCur, safeCur, diff);
     var keys = Object.keys(diff);
     if (!keys.length) { if (statusKind !== 'offline') setStatus('live'); return; }
 
@@ -453,7 +682,7 @@ var BethelSync = (function () {
     keys.forEach(function (p) { body[p] = diff[p]; });
     body._meta = meta;
 
-    var pushed = useBase ? clone(useBase) : {};
+    var pushed = baseFull ? clone(safeBase) : {};
     applyDiff(pushed, diff);
 
     pushInFlight = true;
@@ -464,6 +693,7 @@ var BethelSync = (function () {
       remoteSnapshot = clone(pushed);
       remoteSnapshot._meta = meta;
       saveSnapshot();
+      clearMediaMarks();
       setStatus('live');
       announceFirstSync();
       /* 보내는 사이에 또 바뀌었으면 한 번 더 */
@@ -489,7 +719,9 @@ var BethelSync = (function () {
     if (!isObj(remote)) return;
     var state = remoteToState(remote);
     if (!state) return;
-    var pending = pendingLocalDiff();
+    initialPullDone = true;
+    serverEmptyConfirmed = false;
+    var pending = pendingLocalDiff(state);
     var candidate = clone(state);
     if (pending) applyDiff(candidate, pending);
 
@@ -498,6 +730,8 @@ var BethelSync = (function () {
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
+    prePullBase = null;
+    pendingPushAfterPull = false;
     saveSnapshot();
 
     if (candidateJson === currentJson) {
@@ -610,10 +844,13 @@ var BethelSync = (function () {
     if (pushInFlight) return;
     fetchRemote().then(function (remote) {
       if (!isObj(remote) || !hasStudents(remote)) {
+        initialPullDone = true;
+        serverEmptyConfirmed = true;
         if (hasStudents(pickState(appState))) pushNow(false);
         else setStatus('live');
         return;
       }
+      if (!initialPullDone) initialPullDone = true;
       if (remoteSnapshot && JSON.stringify(remote) === JSON.stringify(remoteSnapshot)) {
         setStatus('live');
         var pending = pendingLocalDiff();
@@ -637,6 +874,8 @@ var BethelSync = (function () {
   /* ------------------------------ 시작 ------------------------------ */
   function onSave() {
     if (!started || applyingRemote) return;
+    /* 🛡️ 서버 최초 동기화 전에는 올리지 않는다 — 기본값(88명)이 서버 자료를 덮지 않게 (2026-12-20) */
+    if (!initialPullDone && !serverEmptyConfirmed) { pendingPushAfterPull = true; return; }
     if (!syncedSnapshot) { pushNow(false); return; }   /* 아직 한 번도 못 맞춘 폰 */
     schedulePush();
   }
@@ -644,12 +883,15 @@ var BethelSync = (function () {
   function onFirstFetch(remote) {
     if (!isObj(remote) || !hasStudents(remote)) {
       /* 서버가 비어 있다 — 이 폰의 자료(흥국 님 저장값)를 처음으로 올린다 */
+      serverEmptyConfirmed = true;
+      initialPullDone = true;
       remoteSnapshot = null;
       syncedSnapshot = null;
       if (hasStudents(pickState(appState))) pushNow(false);
       else setStatus('live');
       return;
     }
+    initialPullDone = true;
     onRemoteState(remote);
     setStatus('live');
     connectSSE();
@@ -673,6 +915,8 @@ var BethelSync = (function () {
     setStatus('connecting');
     syncedSnapshot = readSnapshot();
     if (syncedSnapshot && !isObj(syncedSnapshot)) syncedSnapshot = null;
+    /* 최초 동기화 전에 이 폰이 들고 있던 상태 — 동기화가 끝나기 전에 고친 칸만 서버 위에 얹으려고 찍어 둔다 */
+    prePullBase = (typeof appState !== 'undefined' && appState) ? pickState(appState) : null;
 
     fetchRemote().then(onFirstFetch, function (err) {
       setStatus('offline', err);
@@ -710,7 +954,9 @@ var BethelSync = (function () {
     debug: function () {
       return {
         clientId: clientId, status: statusKind, sse: sseOk, lastError: lastError,
-        synced: !!syncedSnapshot, remote: !!remoteSnapshot, lastSyncedAt: lastSyncedAt
+        synced: !!syncedSnapshot, remote: !!remoteSnapshot, lastSyncedAt: lastSyncedAt,
+        initialPullDone: initialPullDone, serverEmpty: serverEmptyConfirmed,
+        snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked
       };
     }
   };
