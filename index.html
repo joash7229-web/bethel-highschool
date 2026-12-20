@@ -1291,8 +1291,7 @@ body.large-font .mast-tool-row .btn.btn-prayer-write{font-size:16.5px;padding:10
   .mast-tool-row .btn.btn-life-link{font-size:14px;padding:8px 12px;min-height:42px;border-radius:11px}
 }
 body.large-font .mast-tool-row .btn.btn-life-link{font-size:16.5px;padding:10px 14px;min-height:48px}
-/* 관리자모드 툴줄은 관리 도구만 두어 두 줄로 유지한다 — 관리자모드에서는 [⛪ 한번에 보기 → ⚡ 교사 빠른 실행]의 [📖 생명의 삶(sena)] 단추로 연다 */
-body:not(.simple-mode) #btn-life-link{display:none!important}
+/* 관리자모드에서도 상단 툴줄에 [📖 생명의 삶]을 그대로 둔다 (2026-12-20 흥국 님 "관리모드에도 생명의삶 열리세") */
 .btn-kakao{background:#FEE500;color:#3C1E1E;border-color:rgba(0,0,0,.14);font-weight:800}
 .btn-kakao:hover{filter:brightness(.965)}
 .btn-kakao:active{transform:scale(.985)}
@@ -3611,6 +3610,27 @@ body.large-font.simple-mode .att-chat-input,body.large-font.simple-mode .chat-ed
 body.large-font.simple-mode .att-chat-send{font-size:17px}
 body.large-font.simple-mode .att-chat-confirm{font-size:16px}
 body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
+/* ===== 🏫 교사모드 신상·심방 — 담임 교사는 자기 반만 (2026-12-20) ===== */
+.stu-scope-banner{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-left:4px solid #1d6fb8;border-radius:var(--r);padding:12px 13px;margin:0 0 10px;box-shadow:var(--shadow);font-size:14px;font-weight:800;color:#12325f;line-height:1.45;overflow-wrap:anywhere}
+.stu-scope-banner .sc-ic{font-size:19px;flex:0 0 auto}
+.stu-scope-banner.empty{border-left-color:#c98a12;color:#5a3f0b}
+body.large-font .stu-scope-banner{font-size:17px}
+#section-students.teacher-scoped .panel .filters,
+#section-students.teacher-scoped #stu-leader-bar,
+#section-students.teacher-scoped #student-birthday-panel,
+#section-students.teacher-scoped #newcomer-panel,
+#section-students.teacher-scoped .stu-tools,
+#section-students.teacher-scoped #btn-quick-profile,
+#section-students.teacher-scope-empty .panel .filters,
+#section-students.teacher-scope-empty #stu-leader-bar,
+#section-students.teacher-scope-empty #student-birthday-panel,
+#section-students.teacher-scope-empty #newcomer-panel,
+#section-students.teacher-scope-empty .stu-tools,
+#section-students.teacher-scope-empty #btn-quick-profile,
+#section-students.teacher-scope-empty #stu-sort-bar,
+#section-students.teacher-scope-empty #students-grid-container,
+#section-students.teacher-scope-empty #students-list-container,
+#section-students.teacher-scope-empty #school-group-view{display:none!important}
 </style>
 </head>
 <body>
@@ -4098,6 +4118,9 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
 
   <!-- ===== TAB 2 : 개인신상 카드 ===== -->
   <section id="section-students" class="tab-section hidden">
+
+    <!-- 🏫 교사모드에서는 담임 교사 자기 반 학생만 (관리자모드는 전체) -->
+    <div id="stu-teacher-scope" class="stu-scope-banner hidden" role="status" aria-live="polite"></div>
 
     <div class="panel">
       <div class="panel-head">
@@ -6684,13 +6707,13 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
         <div class="field">
           <label class="sec-toggle tch-admin-toggle" for="edit-teacher-is-admin">
             <input type="checkbox" class="check" id="edit-teacher-is-admin" onchange="onTeacherAdminCheckTouched()" />
-            <span><b>🔐 관리자모드 허용</b><small>체크하면 이 선생님은 관리자모드를 보고 쓸 수 있습니다. 부장·목사 직분은 지정이 없으면 기본으로 허용됩니다.</small></span>
+            <span><b>🔐 관리자모드 허용</b><small>체크하면 이 선생님은 관리자모드를 보고 쓸 수 있습니다. 부장·목사 직분과 담당 반이 없는 교사(총무단)는 지정이 없으면 기본으로 허용됩니다.</small></span>
           </label>
         </div>
         <div class="form-grid g2">
           <div class="field">
             <label class="label" for="edit-teacher-class">담당 반</label>
-            <select id="edit-teacher-class" class="select"></select>
+            <select id="edit-teacher-class" class="select" onchange="onTeacherClassChanged()"></select>
           </div>
           <div class="field">
             <label class="label" for="edit-teacher-phone">연락처</label>
@@ -9407,6 +9430,8 @@ function fillChipBar(boxId, scope, activeId, opts) {
 /* scope 의 칩을 누를 때 : 그 반만 보기 / 같은 칩을 다시 누르면 전체로 */
 function setClassChip(scope, classId) {
   const wantId = classId && classId !== 'ALL' ? String(classId) : 'ALL';
+  /* 🏫 교사모드 신상·심방은 담당 반만 보이는 자리 — 반 칩으로 다른 반을 열지 않는다 */
+  if (scope === 'stu' && teacherModeDirectoryScope().mode !== 'admin') { renderStudentsView(); return; }
   /* 🏜️ 광야 방은 관리자모드에서만 열린다 */
   if (isCanaanClassId(wantId) && !adminModeOn()) return;
   if (scope === 'vis') {
@@ -10863,7 +10888,56 @@ if (typeof window !== 'undefined') {
   window.applyProfileCards = applyProfileCards;
 }
 
+/* ===== 🏫 교사모드 신상·심방 — 담임 교사는 자기 반 학생만 (2026-12-20) =====
+   흥국 님: "신상정보는 교사 확정후 교사모드 에서는 자기 반만 보이게"
+   · 관리자모드: 지금처럼 전체 반·전체 학생 개인신상
+   · 교사모드 + 담당 반(classId)이 있는 교사: 그 담당 반 학생만 (다른 반 칩·광야 학생 감춤)
+   · 교사모드 + 본인 미확인(PIN 1004만)·비담임(classId 없음): 안내만 보여 주고
+     다른 반 학생 개인신상은 보여 주지 않는다. (관리자로 허용된 교사라도 교사모드에서는 같다) */
+function teacherModeDirectoryScope() {
+  if (adminModeOn()) return { mode: 'admin', who: null, cls: null };
+  const t = currentDeviceTeacher();
+  const cls = (t && t.classId) ? getClassById(t.classId) : null;
+  if (t && cls) return { mode: 'class', who: t, cls: cls };
+  return { mode: 'none', who: t || null, cls: null };
+}
+
+function renderTeacherScopeBanner(scope) {
+  const sec = document.getElementById('section-students');
+  if (sec) {
+    sec.classList.toggle('teacher-scoped', scope.mode === 'class');
+    sec.classList.toggle('teacher-scope-empty', scope.mode === 'none');
+  }
+  const el = document.getElementById('stu-teacher-scope');
+  if (el) {
+    if (scope.mode === 'class') {
+      const label = classDisplayLabel(scope.cls.grade, classShortLabel(scope.cls));
+      const tname = String(scope.cls.teacher || '').trim() ||
+        (scope.who && scope.who.name ? teacherHonorName(scope.who.name) : '');
+      el.className = 'stu-scope-banner';
+      el.innerHTML = '<span class="sc-ic">🏫</span><span>내 반(' + escapeHtml(label) +
+        (tname ? ' · ' + escapeHtml(tname) : '') + ') 신상·심방만 표시 중</span>';
+    } else if (scope.mode === 'none') {
+      el.className = 'stu-scope-banner empty';
+      el.innerHTML = '<span class="sc-ic">🔒</span><span>담당 반이 배정된 담임 선생님에게만 자기 반 신상이 표시됩니다. 전체 명단은 관리자모드에서 확인하세요.</span>';
+    } else {
+      el.className = 'stu-scope-banner hidden';
+      el.innerHTML = '';
+    }
+  }
+  const sub = document.querySelector('#section-students > .panel .panel-sub');
+  if (sub) {
+    sub.textContent = scope.mode === 'class'
+      ? '내 반 학생의 신상·심방 기록을 확인합니다.'
+      : (scope.mode === 'none'
+        ? '담당 반이 배정된 담임 선생님만 자기 반 학생 신상을 볼 수 있습니다.'
+        : '학생 등록, 신상 수정·삭제, 새가족반 4주 등반·반 이동을 관리합니다.');
+  }
+}
+
 function renderStudentsView() {
+  const scope = teacherModeDirectoryScope();
+  renderTeacherScopeBanner(scope);
   renderBirthdayPanels();
   const g = document.getElementById('stu-filter-grade');
   const t = document.getElementById('stu-filter-team');
@@ -10878,26 +10952,60 @@ function renderStudentsView() {
     keyword: k ? String(k.value || '').trim().toLowerCase() : ''
   };
 
-  const filteredBase = studentsInRoom(f.team).filter(function (stu) {
-    if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
-    if (!matchesFilters(stu, f)) return false;
-    if (f.keyword) {
-      const cls = getClassInfo(stu.grade, stu.team);
-      const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.parentName || '') + ' ' + (stu.school || '') + ' ' +
-        (stu.address || '') + ' ' + (stu.memo || '') + ' ' + cls.name + ' ' + cls.teacher).toLowerCase();
-      if (hay.indexOf(f.keyword) === -1) return false;
-    }
-    return true;
-  });
+  let filteredBase;
+  if (scope.mode === 'none') {
+    /* 교사모드 + 미확인·비담임 — 다른 반 학생 개인신상은 보여 주지 않는다 */
+    filteredBase = [];
+  } else if (scope.mode === 'class') {
+    /* 교사모드 + 담임 교사 — 그 담당 반 학생만 (광야 학생은 다른 반이라 빠진다) */
+    filteredBase = studentsInClass(scope.cls.id).filter(function (stu) {
+      if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
+      if (f.level !== 'ALL' && stu.level !== f.level) return false;
+      if (f.gender !== 'ALL' && stu.gender !== f.gender) return false;
+      if (f.keyword) {
+        const cls = getClassInfo(stu.grade, stu.team);
+        const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.parentName || '') + ' ' + (stu.school || '') + ' ' +
+          (stu.address || '') + ' ' + (stu.memo || '') + ' ' + cls.name + ' ' + cls.teacher).toLowerCase();
+        if (hay.indexOf(f.keyword) === -1) return false;
+      }
+      return true;
+    });
+  } else {
+    filteredBase = studentsInRoom(f.team).filter(function (stu) {
+      if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
+      if (!matchesFilters(stu, f)) return false;
+      if (f.keyword) {
+        const cls = getClassInfo(stu.grade, stu.team);
+        const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.parentName || '') + ' ' + (stu.school || '') + ' ' +
+          (stu.address || '') + ' ' + (stu.memo || '') + ' ' + cls.name + ' ' + cls.teacher).toLowerCase();
+        if (hay.indexOf(f.keyword) === -1) return false;
+      }
+      return true;
+    });
+  }
   /* 🔀 명단 순서 — ✅ 출석·🙏 심방과 같은 순서를 쓴다 */
   const filtered = sortStudentsForView(filteredBase, { tab: 'students' });
   renderSortBars();
 
-  fillChipBar('stu-class-chips', 'stu', f.team, {
-    title: '개인신상 · 반별 원터치',
-    actsHtml: '<button type="button" class="btn btn-sm btn-outline" onclick="openNewStudentModal()">+ 학생 등록</button>'
-  });
+  /* 다른 반 필터 칩은 관리자모드에서만 — 교사모드에서는 자기 반 칩도 두지 않고 안내 배지로 알린다 */
+  const chipBox = document.getElementById('stu-class-chips');
+  if (scope.mode === 'admin') {
+    if (chipBox) chipBox.classList.remove('hidden');
+    fillChipBar('stu-class-chips', 'stu', f.team, {
+      title: '개인신상 · 반별 원터치',
+      actsHtml: '<button type="button" class="btn btn-sm btn-outline" onclick="openNewStudentModal()">+ 학생 등록</button>'
+    });
+  } else if (chipBox) {
+    chipBox.innerHTML = '';
+    chipBox.classList.add('hidden');
+  }
   updateClassLeaderBars();
+  if (scope.mode !== 'admin') {
+    const stuBar = document.getElementById('stu-leader-bar');
+    if (stuBar) stuBar.classList.add('hidden');
+    const stuNow = document.getElementById('stu-leader-now');
+    if (stuNow) stuNow.textContent = '';
+  }
 
   const memoBtn = document.getElementById('stu-memo-filter');
   if (memoBtn) {
@@ -10905,13 +11013,24 @@ function renderStudentsView() {
     memoBtn.setAttribute('aria-pressed', stuMemoOnly ? 'true' : 'false');
   }
   const memoCountEl = document.getElementById('stu-memo-count');
-  if (memoCountEl) memoCountEl.textContent = studentMemoStudents().length;
+  if (memoCountEl) {
+    memoCountEl.textContent = scope.mode === 'admin'
+      ? studentMemoStudents().length
+      : (scope.mode === 'class'
+        ? studentsInClass(scope.cls.id).filter(function (s) { return String(s.memo || '').trim(); }).length
+        : 0);
+  }
   const schoolBtn = document.getElementById('stu-school-view');
   if (schoolBtn) {
     schoolBtn.classList.toggle('on', stuSchoolView);
     schoolBtn.setAttribute('aria-pressed', stuSchoolView ? 'true' : 'false');
   }
-  renderNewcomerPanel();
+  if (scope.mode === 'admin') {
+    renderNewcomerPanel();
+  } else {
+    const ncBox = document.getElementById('newcomer-panel');
+    if (ncBox) { ncBox.classList.add('hidden'); ncBox.innerHTML = ''; }
+  }
 
   const gridContainer = document.getElementById('students-grid-container');
   const listContainer = document.getElementById('students-list-container');
@@ -17507,11 +17626,16 @@ function syncTeacherRoleChips() {
   syncTeacherAdminDefaultFromRoles();
 }
 
-/* 🔐 관리자모드 허용 체크 — 새 선생님 등록 때는 부장·목사 직분을 고르면 자동으로 체크한다.
+/* 🔐 관리자모드 허용 체크 — 새 선생님 등록 때는 부장·목사 직분·담당 반 없는 교사(총무단)이면 자동으로 체크한다.
    선생님이 체크를 직접 만지면(onTeacherAdminCheckTouched) 그 뒤로는 자동으로 바꾸지 않는다. */
 let teacherAdminAuto = false;
 function rolesIncludeAdminRole(roles) {
   return (roles || []).some(function (r) { return /부장|목사/.test(String(r || '')); });
+}
+/* 담당 반(classId)이 비어 있는 교사 = 총무단 → 기본 관리자모드 허용 (2026-12-20 흥국 님 "반 미배정 교사는 총무단으로") */
+function teacherAdminDefaultFor(roles, classId) {
+  if (rolesIncludeAdminRole(roles)) return true;
+  return !String(classId == null ? '' : classId).trim();
 }
 function setTeacherAdminCheckbox(checked) {
   const el = document.getElementById('edit-teacher-is-admin');
@@ -17520,8 +17644,11 @@ function setTeacherAdminCheckbox(checked) {
 function onTeacherAdminCheckTouched() { teacherAdminAuto = false; }
 function syncTeacherAdminDefaultFromRoles() {
   if (!teacherAdminAuto) return;
-  setTeacherAdminCheckbox(rolesIncludeAdminRole(readTeacherRoleSelection()));
+  const classEl = document.getElementById('edit-teacher-class');
+  setTeacherAdminCheckbox(teacherAdminDefaultFor(readTeacherRoleSelection(), classEl ? classEl.value : ''));
 }
+/* 담당 반을 고르면 기본 체크도 함께 맞춘다 — 반을 고르면 담임 교사이므로 부장·목사가 아니면 체크 해제, 비우면 총무단이라 체크 */
+function onTeacherClassChanged() { syncTeacherAdminDefaultFromRoles(); }
 
 function readTeacherRoleSelection() {
   const box = document.getElementById('edit-teacher-roles');
@@ -17588,12 +17715,13 @@ function openNewTeacherModal() {
   document.getElementById('edit-teacher-name').value = '';
   teacherAdminAuto = true;
   renderTeacherRoleChips([TEACHER_DEFAULT_ROLE]);
-  setTeacherAdminCheckbox(rolesIncludeAdminRole([TEACHER_DEFAULT_ROLE]));
+  setTeacherAdminCheckbox(teacherAdminDefaultFor([TEACHER_DEFAULT_ROLE], ''));
   resetTeacherRoleCustomInput();
   document.getElementById('edit-teacher-phone').value = '';
   document.getElementById('edit-teacher-birth').value = '';
   document.getElementById('edit-teacher-memo').value = '';
   populateTeacherClassSelect('');
+  syncTeacherAdminDefaultFromRoles();
   pendingTeacherPhoto = null;
   refreshTeacherPhotoField();
   renderTeacherVacationHint(null);
@@ -19841,11 +19969,18 @@ function writeCurrentTeacherId(id) {
 }
 
 /* 교사가 관리자인가 — isAdmin 이 boolean 이면 그 값을 따르고,
-   명시되지 않은 기존 데이터는 직분에 '부장' 또는 '목사'가 있으면 기본 관리자로 인정한다 */
+   명시되지 않은 기존 데이터는 직분에 '부장' 또는 '목사'가 있거나,
+   담당 반(classId)이 없는 교사(총무단)이면 기본 관리자로 인정한다 (2026-12-20 흥국 님 "반 미배정 교사는 총무단으로 관리모드로 열리게") */
 function teacherIsAdmin(t) {
   if (!t || typeof t !== 'object') return false;
   if (typeof t.isAdmin === 'boolean') return t.isAdmin;
+  if (!String(t.classId || '').trim()) return true;
   return teacherRolesOf(t).some(function (r) { return /부장|목사/.test(String(r || '')); });
+}
+/* 🧑‍💼 총무단 교사 — 담당 반(classId)이 없으면서 teacherIsAdmin 으로 허용된 교사.
+   교사 인증 직후·저장된 모드 선택이 없을 때 관리자모드로 열어 준다. */
+function teacherIsNoClassAdmin(t) {
+  return !!(t && teacherIsAdmin(t) && !String(t.classId || '').trim());
 }
 
 function currentDeviceTeacher() {
@@ -19993,6 +20128,17 @@ function onMyTeacherPicked(value) {
   myTeacherId = t.id;
   writeMyTeacherId(t.id);
   populateMyTeacherSelect();
+  /* 🧑‍💼 반 미배정 총무단 교사(teacherIsNoClassAdmin)를 고르면 교사 인증 직후 관리자모드로 연다 */
+  if (teacherIsNoClassAdmin(t)) {
+    try { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+    if (typeof applyAdminMode === 'function') {
+      try { applyAdminMode(true); } catch (e) { /* 무시 */ }
+      try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+    }
+    renderMyBar();
+    showToast(teacherHonorName(t.name) + ' 총무단 — 관리자모드로 열었습니다.');
+    return;
+  }
   const cls = myTeacherClassOf(t);
   if (!cls) {
     renderMyBar();
@@ -21467,7 +21613,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 11:03';
+const APP_BUILD = '2026-12-20 12:57';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -22734,7 +22880,15 @@ function attemptTeacherUnlock() {
   }
   writeLockPass('teacher', t.id);
   writeCurrentTeacherId(t.id);   /* 🔐 이 기기의 교사 신원을 기억한다 */
+  /* 🧑‍💼 반 미배정 총무단 교사(teacherIsNoClassAdmin)는 교사 인증 직후 관리자모드로 연다 */
+  if (teacherIsNoClassAdmin(t)) {
+    try { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+  }
   showLockScreenDone(teacherHonorName(t.name) + koreanParticle(teacherHonorName(t.name), '으로', '로') + ' 확인했습니다.');
+  if (teacherIsNoClassAdmin(t) && typeof appStarted !== 'undefined' && appStarted) {
+    try { applyAdminMode(true); } catch (e) { /* 무시 */ }
+    try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+  }
   return true;
 }
 function attemptPinUnlock() {
@@ -29313,15 +29467,21 @@ const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '🧑 신상·�
 const FULL_ONLY_TABS = ['visitation', 'teachers', 'announcements',
   'ledger', 'duty', 'report', 'export'];
 
-function readAdminMode() {
+/* 이 기기에 저장된 사용자 모드 선택 — true(관리자모드) · false(교사모드) · null(아직 선택 없음) */
+function readAdminModeSaved() {
   try {
     const v = localStorage.getItem(ADMIN_MODE_KEY);
     if (v === '1') return true;
     if (v === '0') return false;
     const old = localStorage.getItem(SIMPLE_MODE_KEY);   /* 예전 [⚙️ 전체 메뉴] 기기 */
     if (old === '0') return true;
-    return false;                                        /* 새 기기는 일반 교사용으로 시작 */
-  } catch (e) { return false; }
+    if (old === '1') return false;
+  } catch (e) { /* 무시 */ }
+  return null;
+}
+function readAdminMode() {
+  const v = readAdminModeSaved();
+  return v === null ? false : v;                       /* 새 기기는 일반 교사용으로 시작 */
 }
 function adminModeOn() { return !!(document.body && document.body.classList.contains('admin-mode')); }
 
@@ -32291,10 +32451,17 @@ function startApp() {
   /* 📢 떠 있는 공지가 있으면 위 한 줄로 보이고, 아직 확인하지 않은 공지면 화면 가운데에 팝업을 띄운다 */
   try { updateNoticeStrip(); } catch (e) { /* 무시 */ }
   try { setTimeout(function () { maybeShowNoticePopup(); }, 350); } catch (e) { /* 무시 */ }
-  /* 🔐 지정 관리자만 관리자모드 허용 — 저장값에 admin 모드가 남아 있어도 권한이 없으면 교사모드로 연다 */
-  const savedAdminMode = readAdminMode();
-  const startAdminMode = savedAdminMode && adminModeAllowedNow();
-  if (savedAdminMode && !startAdminMode) {
+  /* 🔐 지정 관리자만 관리자모드 허용 — 저장값에 admin 모드가 남아 있어도 권한이 없으면 교사모드로 연다.
+     🧑‍💼 반 미배정 총무단 교사(teacherIsNoClassAdmin)는 저장된 모드 선택이 아직 없으면 관리자모드로 시작한다 (2026-12-20 흥국 님). */
+  const savedChoice = readAdminModeSaved();
+  const noClassAdminNow = teacherIsNoClassAdmin(currentDeviceTeacher()) && adminModeAllowedNow();
+  const startAdminMode = savedChoice === null
+    ? noClassAdminNow
+    : (savedChoice && adminModeAllowedNow());
+  if (savedChoice === null && startAdminMode) {
+    try { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
+  }
+  if (savedChoice && !startAdminMode) {
     try { localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
   }
   applyAdminMode(startAdminMode);
