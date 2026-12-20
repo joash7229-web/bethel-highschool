@@ -2061,6 +2061,10 @@ body.simple-mode #att-class-summary,body.simple-mode #att-absence-alert,body.sim
 body.simple-mode #att-class-info-banner{display:none!important}
 /* 안심 설계 — 간편 모드에서는 지우는 단추를 숨긴다(지우기는 [⚙️ 전체 메뉴]에서만) */
 body.simple-mode [onclick^="delete"],body.simple-mode [onclick^="confirmDelete"],body.simple-mode [onclick^="remove"],body.simple-mode .danger-zone,body.simple-mode #btn-delete-student,body.simple-mode #btn-stu-photo-delete,body.simple-mode #btn-teacher-photo-delete{display:none!important}
+/* 교사모드에서도 일정 안건·세부 담당을 적는 칸의 줄 삭제(✕·삭제)는 보이게 — 저장 전 임시 줄이라 안심 설계(지우기 숨김)에서 빼 둔다 */
+body.simple-mode .row-del-btn{display:inline-flex!important;align-items:center;justify-content:center}
+/* 교사모드 💰 헌금 탭에서도 맨 위 헌금자 요약(선택 주일·이번 달·누적)은 보이게 */
+body.simple-mode .stat-grid.offer-stats{display:grid!important}
 /* 어르신 교사 배려 — 진한 글씨·큰 버튼(손가락 44px 이상)·넉넉한 여백 */
 body.simple-mode{--muted:#3b4757;--faint:#556274;--line-2:#c5d0df}
 body.simple-mode .tabs-inner{justify-content:space-between}
@@ -2244,6 +2248,12 @@ body.large-font .duty-role b,body.large-font .duty-row-top .d{font-size:15px}
 .rp-person .cl{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .rp-person .tp{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .rp-person .wk{font-size:11px;font-weight:800;color:var(--red);white-space:nowrap}
+/* ② 헌금한 학생 — 종류명 아래에 이름만 (2026-12-20 흥국 님) */
+.rp-offer-groups{gap:10px}
+.rp-offer-group{display:flex;flex-direction:column;min-width:0}
+.rp-offer-type{font-size:12px;font-weight:900;color:var(--brass);padding:3px 0 4px;letter-spacing:-.01em}
+.rp-offer-group .rp-person{padding:3px 0 3px 8px}
+body.large-font .rp-offer-type{font-size:13.5px}
 .rp-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:7px;font-size:10px;font-weight:800;line-height:1.7;white-space:nowrap;border:1px solid rgba(22,65,148,.35);background:rgba(22,65,148,.1);color:var(--brass)}
 .rp-ok{margin:0;font-size:12px;font-weight:700;color:var(--green)}
 body.large-font .rp-person{font-size:13.5px}
@@ -3474,13 +3484,14 @@ body.large-font .agrp-btn .agrp-ic{font-size:16px}
 .chat-msgs.chat-wide{max-height:min(58vh,520px);min-height:220px}
 .chat-tab-foot{margin-top:4px}
 .chat-tab-foot .att-chat-send{flex:1 1 0}
-/* 교사모드 8탭(출석·신상·단체문자·행사 / 주보·임원·교사방·한번에 보기) — 360px에서도 가로 스크롤 없이 4×2 두 줄로 가지런히 */
+/* 교사모드 10탭(출석·신상·한번에 보기·행사·주보 / 임원·교사방·회의록·헌금·단체문자) — 360px에서도 가로 스크롤 없이 5×2 두 줄로 가지런히 */
 body.simple-mode .tabs{overflow-x:visible}
 body.simple-mode .mast-row{padding-top:5px;padding-bottom:5px}
-body.simple-mode .tabs-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 2px;min-width:0;padding:0 4px}
-body.simple-mode .tab{flex:none;flex-direction:row;gap:4px;min-width:0;justify-content:center;min-height:44px;padding:0 2px;font-size:13px;line-height:1.15;white-space:nowrap}
-@media (max-width:401px){body.simple-mode .tab{font-size:12.5px;padding:0 2px}}
-@media (min-width:721px){body.simple-mode .tabs-inner{grid-template-columns:repeat(8,minmax(0,1fr))}}
+body.simple-mode .tabs-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px 1px;min-width:100%;width:100%;padding:0 3px}
+body.simple-mode .tab{flex:none;flex-direction:column;gap:1px;min-width:0;justify-content:center;min-height:44px;padding:2px 1px;font-size:12.5px;line-height:1.15;white-space:nowrap}
+body.simple-mode .tab .ic{font-size:15px;line-height:1.05}
+@media (max-width:401px){body.simple-mode .tab{font-size:12px;padding:2px 1px}}
+@media (min-width:721px){body.simple-mode .tabs-inner{grid-template-columns:repeat(10,minmax(0,1fr))}}
 /* 교사모드 8탭 중 [⛪ 한번에 보기] — [🧑 신상·심방] 바로 옆에서 밝은 금빛 포인트로 한눈에 찾게 한다.
    360px 4칸에서도 아이콘·글씨가 잘리지 않게 살짝 조인다 (배경·글자색은 헤더 남색과 어울리는 금빛 계열). */
 body.simple-mode #nav-tab-pastor{gap:2px;font-size:12px;letter-spacing:-.03em;color:#8a4b00;background:linear-gradient(180deg,#fff8e1,#ffeab5);box-shadow:inset 0 0 0 1.5px #e8b44a;border-radius:10px 10px 0 0}
@@ -3495,6 +3506,8 @@ body.simple-mode #nav-tab-pastor.tab-active{color:#3b2500;background:linear-grad
 .pq-btn.primary{background:#163a70;border-color:#163a70;color:#ffffff;box-shadow:0 2px 6px rgba(22,58,112,.24)}
 /* 🧑 학생 신상·심방 — [✅ 출석 체크] 바로 밑에서 한눈에 찾도록 진한 청록 바탕 + 흰색 굵은 글씨 */
 .pq-btn.teal{background:#0f766e;border-color:#0f766e;color:#ffffff;box-shadow:0 2px 6px rgba(15,118,110,.26)}
+/* 💰 헌금 — 13번째 단추가 마지막 줄에 혼자 남지 않게 한 줄 전체를 차지한다 */
+#pq-offerings{grid-column:1 / -1;justify-content:center}
 /* 🙏 기도제목 적기 — 따뜻한 노랑·금빛 포인트 */
 #pq-prayer-write{background:linear-gradient(180deg,#fde68a,#fbbf24);border-color:#f59e0b;color:#3b2300;box-shadow:0 2px 6px rgba(180,83,9,.18)}
 @media (max-width:401px){.pq-btn{font-size:12.5px;padding:8px 8px;gap:5px}.pq-btn .ic{font-size:16px}}
@@ -3634,13 +3647,13 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
       <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin"><span class="ic">🧑‍🏫</span> 교사 관리
         <span id="badge-total-teachers" class="tab-badge">0</span>
       </button>
-      <button id="nav-tab-meetings" data-simple="0" onclick="switchTab('meetings')" class="tab tab-admin"><span class="ic">📝</span> 교사회의록
+      <button id="nav-tab-meetings" data-simple="1" onclick="switchTab('meetings')" class="tab tab-core" title="📝 교사회의록 — 지난 회의록 보기·새 회의록 작성·행사 일정 연동"><span class="ic">📝</span> <span class="tab-admin-label">교사회의록</span><span class="tab-simple-label">회의록</span>
         <span id="badge-total-meetings" class="tab-badge">0</span>
       </button>
       <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab tab-admin"><span class="ic">📢</span> 공지
         <span id="badge-pinned-notices" class="tab-badge hidden">0</span>
       </button>
-      <button id="nav-tab-offerings" data-simple="0" onclick="switchTab('offerings')" class="tab tab-admin"><span class="ic">💛</span> 헌금</button>
+      <button id="nav-tab-offerings" data-simple="1" onclick="switchTab('offerings')" class="tab tab-core" title="💰 헌금 — 헌금한 학생·교사 이름을 적고 구분별 명단·결산을 봅니다"><span class="ic">💰</span> 헌금</button>
       <button id="nav-tab-ledger" data-simple="0" onclick="switchTab('ledger')" class="tab tab-admin"><span class="ic">📒</span> 회계</button>
       <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 예배위원</button>
       <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📋</span> 총무 보고서</button>
@@ -3990,11 +4003,13 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
         <button type="button" class="pq-btn" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 모아보기</b></button>
         <button type="button" class="pq-btn" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
         <button type="button" class="pq-btn" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
+        <button type="button" class="pq-btn" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
         <button type="button" class="pq-btn" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
         <button type="button" class="pq-btn" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
         <button type="button" class="pq-btn" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
         <button type="button" class="pq-btn" id="pq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
+        <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
       </div>
     </div>
 
@@ -4012,7 +4027,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">🎓 학생 심방 한눈에</h3>
         <span class="pastor-head-acts">
-          <button type="button" class="btn btn-sm btn-outline" id="pastor-student-toggle" onclick="togglePastorDetail('student')" aria-expanded="false" aria-controls="pastor-student-detail">목록 펼치기 ▾</button>
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-student-toggle" data-pastor-toggle="student" aria-expanded="false" aria-controls="pastor-student-detail">목록 펼치기 ▾</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-prayer-list" onclick="openPrayerListModal()" title="기도제목만 한 화면에 모아 읽고 카톡으로 복사합니다">🙏 기도제목 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation-records" onclick="openVisitationRecordBoard()" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 심방 기록 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
@@ -4022,7 +4037,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
       <div id="pastor-student-detail" class="pastor-detail hidden">
         <div class="pastor-detail-head">
           <span class="pastor-detail-title" id="pastor-student-detail-title">학생 심방 명단</span>
-          <button type="button" class="btn btn-sm btn-outline" id="pastor-student-close" onclick="togglePastorDetail('student', false)">▴ 접기</button>
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-student-close" data-pastor-toggle="student" data-pastor-force="0" aria-label="학생 심방 명단 접기">▴ 접기</button>
         </div>
         <div id="pastor-student-chips" class="pastor-chips" role="group" aria-label="학생 심방 빠른 필터"></div>
         <p id="pastor-student-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
@@ -4035,7 +4050,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">👩‍🏫 교사 관리 한눈에</h3>
         <span class="pastor-head-acts">
-          <button type="button" class="btn btn-sm btn-outline" id="pastor-teacher-toggle" onclick="togglePastorDetail('teacher')" aria-expanded="false" aria-controls="pastor-teacher-detail">목록 펼치기 ▾</button>
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-teacher-toggle" data-pastor-toggle="teacher" aria-expanded="false" aria-controls="pastor-teacher-detail">목록 펼치기 ▾</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-teachers" onclick="switchTab('teachers')">교사 관리 전체 →</button>
         </span>
       </div>
@@ -4043,7 +4058,7 @@ body.large-font.simple-mode .chat-msg-foot .btn{font-size:14px}
       <div id="pastor-teacher-detail" class="pastor-detail hidden">
         <div class="pastor-detail-head">
           <span class="pastor-detail-title" id="pastor-teacher-detail-title">선생님 명단 — 이번 주일 출결 · 심방 · 전화·문자</span>
-          <button type="button" class="btn btn-sm btn-outline" id="pastor-teacher-close" onclick="togglePastorDetail('teacher', false)">▴ 접기</button>
+          <button type="button" class="btn btn-sm btn-outline" id="pastor-teacher-close" data-pastor-toggle="teacher" data-pastor-force="0" aria-label="선생님 명단 접기">▴ 접기</button>
         </div>
         <p id="pastor-teacher-hint" class="pastor-sec-sub" style="margin:0 2px"></p>
         <div id="pastor-teacher-list" class="pastor-list"></div>
@@ -7678,7 +7693,7 @@ function normalizeTabOrder(value) {
 }
 /* 교사모드 탭 순서 — ✅ 출석 · 🧑 신상·심방 · ⛪ 한번에 보기 · 📅 행사 / 📰 주보 · 👑 임원 · 💬 교사방 · 📨 단체문자
    (부서 설정으로 바꾼 나머지 탭 순서는 살리고, [⛪ 한번에 보기]는 신상·심방 바로 뒤, [📨 단체문자]는 맨 끝에 둔다) */
-const SIMPLE_BAR_ORDER = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'pastor', 'sms'];
+const SIMPLE_BAR_ORDER = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'meetings', 'offerings', 'pastor', 'sms'];
 function applyTabOrder() {
   const inner = document.querySelector('.tabs-inner');
   if (!inner) return;
@@ -14503,7 +14518,7 @@ function addStaffRow(listEl, data) {
   row.innerHTML =
     '<input type="text" class="input input-sm staff-role" placeholder="역할 (예: 진행)" value="' + escapeHtml(s.role || '') + '" aria-label="세부 담당 역할" />' +
     '<input type="text" class="input input-sm staff-name" list="teacher-name-list" placeholder="담당 교사" value="' + escapeHtml(s.name || '') + '" aria-label="세부 담당 교사" />' +
-    '<button type="button" class="btn btn-sm btn-soft-red" onclick="removeStaffRow(this)" aria-label="이 담당 지우기">✕</button>';
+    '<button type="button" class="btn btn-sm btn-soft-red row-del-btn" onclick="removeStaffRow(this)" aria-label="이 담당 지우기">✕</button>';
   listEl.appendChild(row);
   updateStaffEmpty(listEl);
   return row;
@@ -14968,7 +14983,7 @@ function addMeetingScheduleRow(data) {
   row.innerHTML =
     '<div class="row-top"><span class="ix">일정</span>' +
       '<input type="text" class="input input-sm ms-title" placeholder="일정명 (예: 겨울 수련회)" value="' + escapeHtml(s.title || '') + '" />' +
-      '<button type="button" class="btn btn-sm btn-soft-red" onclick="removeMeetingScheduleRow(this)">삭제</button>' +
+      '<button type="button" class="btn btn-sm btn-soft-red row-del-btn" onclick="removeMeetingScheduleRow(this)">삭제</button>' +
     '</div>' +
     '<div class="form-grid g3">' +
       '<input type="date" class="input input-sm ms-date" value="' + escapeHtml(s.date || '') + '" aria-label="일정 날짜" />' +
@@ -18766,10 +18781,7 @@ function buildAttendanceShareText(dateStr) {
   if (dayOffers.length) {
     lines.push('');
     lines.push('💰 이 주일 헌금 명단 (' + offeringPersonCount(dayOffers) + '명)');
-    OFFERING_TYPES.forEach(function (type) {
-      const names = offeringNamesOf(dayOffers.filter(function (o) { return o.type === type; }));
-      if (names.length) lines.push('· ' + type + ': ' + namesJoin(names, 12));
-    });
+    offeringReportLines(dayOffers).forEach(function (l) { lines.push(l); });
   }
   const dayEvang = evangelismOn(day);
   if (dayEvang.length) {
@@ -20062,18 +20074,14 @@ function buildSundayReportText(dateStr) {
     lines.push(classLines.join('\n'));
   }
 
-  /* 헌금 — 금액 없이 명단만 */
+  /* 헌금 — 금액 없이 종류명 아래에 이름만 */
   const dayOffers = offeringsOnDate(day);
   if (dayOffers.length) {
-    const offerLines = [];
-    OFFERING_TYPES.forEach(function (type) {
-      const names = offeringNamesOf(dayOffers.filter(function (o) { return o.type === type; }));
-      if (names.length) offerLines.push('· ' + type + ': ' + names.join(', '));
-    });
+    const offerLines = offeringReportLines(dayOffers);
     if (offerLines.length) {
       lines.push('');
       lines.push('■ 헌금 (' + offeringPersonCount(dayOffers) + '명)');
-      lines.push(offerLines.join('\n'));
+      offerLines.forEach(function (l) { lines.push(l); });
     }
   }
 
@@ -20419,6 +20427,24 @@ function offeringPersonCount(list) {
     if (key) seen[key] = true;
   });
   return Object.keys(seen).length;
+}
+/* 헌금 명단을 보고 글로 — 종류명 아래에 이름만 한 줄씩, 기록이 있는 종류만, 종류 사이는 빈 줄
+   (2026-12-20 흥국 님 "보고에는 헌금 종류와 명단만 보이게 — 주정헌금 / 이보라 / (빈 줄) / 감사헌금 / 이보라 …") */
+function offeringReportBlocks(list) {
+  const out = [];
+  OFFERING_TYPES.forEach(function (type) {
+    const names = offeringNamesOf((list || []).filter(function (o) { return o.type === type; }));
+    if (names.length) out.push([type].concat(names));
+  });
+  return out;
+}
+function offeringReportLines(list) {
+  const lines = [];
+  offeringReportBlocks(list).forEach(function (b, i) {
+    if (i) lines.push('');
+    b.forEach(function (l) { lines.push(l); });
+  });
+  return lines;
 }
 function namesJoin(names, limit) {
   const max = limit || 0;
@@ -21037,10 +21063,17 @@ function buildOfferingShareText() {
   lines.push('· 주일 헌금자 ' + offeringPersonCount(sundayList) + '명 · ' +
     offeringMonthLabel(month) + ' ' + offeringPersonCount(monthList) + '명 · 누적 ' + offeringPersonCount(all) + '명');
   lines.push('');
-  offeringRosterLines(sundayList, '■ ' + sunday.slice(5).replace('-', '/') + ' 주일').forEach(function (l) { lines.push(l); });
+  if (sundayList.length) offerReportBlock(lines, '■ ' + sunday.slice(5).replace('-', '/') + ' 주일', sundayList);
+  else { lines.push('■ ' + sunday.slice(5).replace('-', '/') + ' 주일'); lines.push('기록 없음'); }
   lines.push('');
-  offeringRosterLines(scopeList, '■ ' + scopeTitle).forEach(function (l) { lines.push(l); });
+  if (scopeList.length) offerReportBlock(lines, '■ ' + scopeTitle, scopeList);
+  else { lines.push('■ ' + scopeTitle); lines.push('기록 없음'); }
   return lines.join('\n');
+}
+/* 제목 줄 아래에 헌금 종류별 명단 블록을 붙인다 (종류 사이는 빈 줄) */
+function offerReportBlock(lines, title, list) {
+  if (title) lines.push(title);
+  offeringReportLines(list).forEach(function (l) { lines.push(l); });
 }
 
 function shareOfferingSummary() {
@@ -21421,7 +21454,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 09:24';
+const APP_BUILD = '2026-12-20 10:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -25462,8 +25495,11 @@ function buildSettlementText() {
     lines.push('■ 주일별 명단');
     info.sundayRows.forEach(function (r) {
       lines.push('· ' + r.date + '(' + getKoreanDayLabel(r.date) + ') ' + r.people + '명 · ' + r.count + '건');
-      r.types.forEach(function (t) { lines.push('   ' + t.type + ': ' + t.names.join(', ')); });
+      const items = info.list.filter(function (o) { return o.date === r.date; });
+      offeringReportLines(items).forEach(function (l) { lines.push(l); });
+      lines.push('');
     });
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
   }
   if (!info.total) lines.push('이 기간에 적힌 헌금 명단이 없습니다.');
   return lines.join('\n');
@@ -28007,14 +28043,12 @@ function renderWeeklyReport() {
     : '<tr><td colspan="5" class="rp-empty">등록된 반이 없습니다.</td></tr>';
 
   const giverRows = d.givers.length
-    ? '<div class="rp-people">' + d.givers.map(function (g) {
-        return '<div class="rp-person"><span class="nm">' + escapeHtml(g.name) + '</span>' +
-          (g.cls ? '<span class="cl">' + escapeHtml(g.cls) + '</span>' : '') +
-          '<span class="tp">' + (g.types.length
-            ? g.types.map(function (t) { return '<span class="rp-tag">' + escapeHtml(t) + '</span>'; }).join('')
-            : '<span class="rp-tag">헌금</span>') + '</span></div>';
+    ? '<div class="rp-people rp-offer-groups">' + offeringReportBlocks(d.offers).map(function (b) {
+        return '<div class="rp-offer-group"><div class="rp-offer-type">' + escapeHtml(b[0]) + '</div>' +
+          b.slice(1).map(function (n) { return '<div class="rp-person"><span class="nm">' + escapeHtml(n) + '</span></div>'; }).join('') +
+          '</div>';
       }).join('') + '</div>'
-    : '<p class="rp-line rp-muted">이 주일 헌금 기록이 없습니다. [💰 헌금 관리]에서 적으면 여기에 바로 나옵니다.</p>';
+    : '<p class="rp-line rp-muted">이 주일 헌금 기록이 없습니다. [💰 헌금]에서 적으면 여기에 바로 나옵니다.</p>';
 
   const absentRows = d.longAbsent.length
     ? '<div class="rp-people">' + d.longAbsent.map(function (it) {
@@ -28057,9 +28091,7 @@ function buildWeeklyReportText() {
   lines.push('');
   lines.push('■ 헌금한 학생' + (d.givers.length ? ' (' + d.givers.length + '명 · ' + d.offers.length + '건)' : ''));
   if (!d.givers.length) lines.push('· 이 주일 헌금 기록이 없습니다.');
-  else d.givers.forEach(function (g) {
-    lines.push('· ' + g.name + (g.cls ? ' (' + g.cls + ')' : '') + ' — ' + (g.types.join(' · ') || '헌금'));
-  });
+  else offeringReportLines(d.offers).forEach(function (l) { lines.push(l); });
   lines.push('');
   lines.push('■ 장기결석자 (3주 이상 연속)' + (d.longAbsent.length ? ' ' + d.longAbsent.length + '명' : ''));
   if (!d.longAbsent.length) lines.push('· 없습니다.');
@@ -29262,10 +29294,10 @@ function applyQuickProfilePaste() {
    ========================================================================== */
 const ADMIN_MODE_KEY = 'bethel_admin_mode';      /* '1' = 관리모드 켜짐 */
 const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
-const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'pastor'];
+const SIMPLE_TABS = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'pastor', 'meetings', 'offerings'];
 const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '🧑 신상·심방',
   events: '📅 행사', bulletins: '📰 주보' };
-const FULL_ONLY_TABS = ['visitation', 'teachers', 'meetings', 'announcements', 'offerings',
+const FULL_ONLY_TABS = ['visitation', 'teachers', 'announcements',
   'ledger', 'duty', 'report', 'export'];
 
 function readAdminMode() {
@@ -30153,15 +30185,63 @@ function pastorTapStudentCard(filter) {
   renderPastorStudents();
 }
 
+/* 학생 심방·교사 관리 명단의 열림/접힘을 화면에 바로 반영한다 —
+   내용을 다시 그리다 오류가 나도 접기·펴기는 반드시 보이도록 먼저 부른다. */
+function applyPastorDetailUI(which) {
+  if (which === 'teacher') {
+    const detailEl = document.getElementById('pastor-teacher-detail');
+    if (detailEl) detailEl.classList.toggle('hidden', !pastorTeacherOpen);
+    const toggleEl = document.getElementById('pastor-teacher-toggle');
+    if (toggleEl) {
+      toggleEl.textContent = pastorTeacherOpen ? '목록 접기 ▴' : '목록 펼치기 ▾';
+      toggleEl.setAttribute('aria-expanded', pastorTeacherOpen ? 'true' : 'false');
+    }
+  } else {
+    const detailEl = document.getElementById('pastor-student-detail');
+    if (detailEl) detailEl.classList.toggle('hidden', !pastorStudentOpen);
+    const toggleEl = document.getElementById('pastor-student-toggle');
+    if (toggleEl) {
+      toggleEl.textContent = pastorStudentOpen ? '목록 접기 ▴' : '목록 펼치기 ▾';
+      toggleEl.setAttribute('aria-expanded', pastorStudentOpen ? 'true' : 'false');
+    }
+  }
+}
+
 /* 요약 카드·[목록 펼치기/접기] 단추가 함께 쓰는 토글 */
 function togglePastorDetail(which, force) {
-  if (which === 'teacher') {
-    pastorTeacherOpen = (typeof force === 'boolean') ? force : !pastorTeacherOpen;
-    renderPastorTeachers();
-  } else {
-    pastorStudentOpen = (typeof force === 'boolean') ? force : !pastorStudentOpen;
-    renderPastorStudents();
+  const isTeacher = which === 'teacher';
+  if (isTeacher) pastorTeacherOpen = (typeof force === 'boolean') ? force : !pastorTeacherOpen;
+  else pastorStudentOpen = (typeof force === 'boolean') ? force : !pastorStudentOpen;
+  applyPastorDetailUI(isTeacher ? 'teacher' : 'student');
+  try {
+    if (isTeacher) renderPastorTeachers(); else renderPastorStudents();
+  } catch (e) {
+    /* 목록 내용을 다시 그리지 못해도 접힘·펼침 상태는 그대로 보여 준다 */
+    applyPastorDetailUI(isTeacher ? 'teacher' : 'student');
   }
+}
+
+/* ⛪ 한번에 보기 목록 접기·펴기 — 문서 한 곳에서 받아 처리한다.
+   [data-pastor-toggle] 목록 접기/펴기 · [data-pastor-card] 요약 카드 · [data-pastor-manage] 반 미배정 카드 */
+function onPastorToggleClick(ev) {
+  const t = ev && ev.target;
+  const el = (t && t.closest) ? t.closest('[data-pastor-toggle],[data-pastor-card],[data-pastor-manage]') : null;
+  if (!el) return;
+  if (el.hasAttribute('data-pastor-toggle')) {
+    const force = el.getAttribute('data-pastor-force') === '0' ? false : undefined;
+    togglePastorDetail(el.getAttribute('data-pastor-toggle') || 'student', force);
+    return;
+  }
+  if (el.hasAttribute('data-pastor-card')) {
+    const card = el.getAttribute('data-pastor-card') || 'teacher';
+    if (card === 'teacher') togglePastorDetail('teacher');
+    else if (card.indexOf('student:') === 0) pastorTapStudentCard(card.slice(8));
+    return;
+  }
+  if (el.hasAttribute('data-pastor-manage')) pastorOpenTeacherManage();
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', onPastorToggleClick);
 }
 
 function pastorOpenEvents() {
@@ -30251,9 +30331,11 @@ function openPastorInfoModal(kind) {
   openModal('pastor-info-modal');
 }
 
-/* 교사모드 [📌 반 미배정] 카드 — 숨겨진 교사 관리 탭 대신 선생님 명단을 펼쳐 보여 준다 */
+/* 교사모드 [📌 반 미배정] 카드 — 숨겨진 교사 관리 탭 대신 선생님 명단을 펼쳐 보여 준다.
+   이미 펼쳐져 있으면 다시 누를 때 접는다(관리자모드는 교사 관리 탭으로 이동). */
 function pastorOpenTeacherManage() {
   if (adminModeOn()) { switchTab('teachers'); return; }
+  if (pastorTeacherOpen) { togglePastorDetail('teacher', false); return; }
   togglePastorDetail('teacher', true);
   showToast('선생님 명단을 펼쳤습니다. 담당 반 배정·교사 수정은 관리자모드에서 할 수 있습니다.');
 }
@@ -30463,8 +30545,8 @@ function renderPastorOverview() {
 /* ---------------------- ② 학생 심방 한눈에 ---------------------- */
 function pastorStudentCardHtml(id, filter, cls, label, valId, value, sub) {
   const on = pastorStudentOpen && pastorStudentFilter === filter;
-  return '<button type="button" class="pastor-card ' + cls + (on ? ' on' : '') + '" id="' + id + '" data-filter="' + filter + '"' +
-    ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-expanded="' + (on ? 'true' : 'false') + '" onclick="pastorTapStudentCard(\'' + filter + '\')">' +
+  return '<button type="button" class="pastor-card ' + cls + (on ? ' on' : '') + '" id="' + id + '" data-filter="' + filter + '" data-pastor-card="student:' + filter + '"' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-expanded="' + (on ? 'true' : 'false') + '">' +
     '<span class="pc-label">' + label + '</span>' +
     '<b class="pc-val" id="' + valId + '">' + value + '</b>' +
     '<span class="pc-sub">' + sub + '</span>' +
@@ -30533,17 +30615,15 @@ function renderPastorStudents() {
   const listEl = document.getElementById('pastor-student-list');
   const hintEl = document.getElementById('pastor-student-hint');
   if (!cardsEl || !listEl) return;
-  const rows = pastorStudentRows();
-  const st = pastorStudentStats(rows);
+  /* 접힘·펼침 표시를 먼저 맞춘다 — 아래 내용 계산이 실패해도 접기·펴기는 그대로 동작 */
+  applyPastorDetailUI('student');
+  let rows, st;
+  try {
+    rows = pastorStudentRows();
+    st = pastorStudentStats(rows);
+  } catch (e) { return; }
   const wk = pastorWeekRange();
   const wkLabel = wk.start.slice(5).replace('-', '/') + '~' + wk.end.slice(5).replace('-', '/');
-  const detailEl = document.getElementById('pastor-student-detail');
-  if (detailEl) detailEl.classList.toggle('hidden', !pastorStudentOpen);
-  const toggleEl = document.getElementById('pastor-student-toggle');
-  if (toggleEl) {
-    toggleEl.textContent = pastorStudentOpen ? '목록 접기 ▴' : '목록 펼치기 ▾';
-    toggleEl.setAttribute('aria-expanded', pastorStudentOpen ? 'true' : 'false');
-  }
   const detailTitleEl = document.getElementById('pastor-student-detail-title');
   if (detailTitleEl) detailTitleEl.textContent = '학생 심방 명단 — ' + st.all + '명 중 ' + (pastorStudentFilter === 'need' ? st.need : pastorStudentFilter === 'prayer' ? st.prayer : pastorStudentFilter === 'canaan' ? st.canaan : pastorStudentFilter === 'week' ? st.weekDone : pastorStudentFilter === 'recent' ? st.recent : st.all) + '명';
 
@@ -30708,27 +30788,23 @@ function renderPastorTeachers() {
   const listEl = document.getElementById('pastor-teacher-list');
   const hintEl = document.getElementById('pastor-teacher-hint');
   if (!cardsEl || !listEl) return;
-  const ts = pastorTeacherStats();
-  const detailEl = document.getElementById('pastor-teacher-detail');
-  if (detailEl) detailEl.classList.toggle('hidden', !pastorTeacherOpen);
-  const toggleEl = document.getElementById('pastor-teacher-toggle');
-  if (toggleEl) {
-    toggleEl.textContent = pastorTeacherOpen ? '목록 접기 ▴' : '목록 펼치기 ▾';
-    toggleEl.setAttribute('aria-expanded', pastorTeacherOpen ? 'true' : 'false');
-  }
+  /* 접힘·펼침 표시를 먼저 맞춘다 — 아래 내용 계산이 실패해도 접기·펴기는 그대로 동작 */
+  applyPastorDetailUI('teacher');
+  let ts;
+  try { ts = pastorTeacherStats(); } catch (e) { return; }
   const openCls = pastorTeacherOpen ? ' on' : '';
   const openAttr = ' aria-expanded="' + (pastorTeacherOpen ? 'true' : 'false') + '"';
   const goText = pastorTeacherOpen ? '눌러서 명단 접기 ▴' : '눌러서 명단 보기 ▾';
   cardsEl.innerHTML =
-    '<button type="button" class="pastor-stat' + openCls + '" id="psn-tch-total" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">👩‍🏫 전체 교사</span><b class="ps-val" id="psn-val-tch-total">' + ts.total + '명</b>' +
+    '<button type="button" class="pastor-stat' + openCls + '" id="psn-tch-total" data-pastor-card="teacher"' + openAttr + '><span class="ps-label">👩‍🏫 전체 교사</span><b class="ps-val" id="psn-val-tch-total">' + ts.total + '명</b>' +
       '<span class="ps-sub">출석 인정 ' + ts.attended + '명 · 미체크 ' + ts.unchecked + '명</span><span class="ps-go">' + goText + '</span></button>' +
-    '<button type="button" class="pastor-stat present' + openCls + '" id="psn-tch-present" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">✅ 출석</span><b class="ps-val" id="psn-val-tch-present">' + ts.present + '명</b><span class="ps-sub">이번 주일 출석 체크</span><span class="ps-go">' + goText + '</span></button>' +
-    '<button type="button" class="pastor-stat absent' + openCls + '" id="psn-tch-absent" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">❌ 결석</span><b class="ps-val" id="psn-val-tch-absent">' + ts.absent + '명</b><span class="ps-sub">이번 주일 결석 체크</span><span class="ps-go">' + goText + '</span></button>' +
-    '<button type="button" class="pastor-stat vacation' + openCls + '" id="psn-tch-vacation" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">🌴 휴가</span><b class="ps-val" id="psn-val-tch-vacation">' + ts.vac + '명</b><span class="ps-sub">휴가 체크 ' + ts.vacChecked + ' · 등록 휴가 ' + ts.vacReg + '</span><span class="ps-go">' + goText + '</span></button>' +
-    '<button type="button" class="pastor-stat worship' + openCls + '" id="psn-tch-worship" onclick="togglePastorDetail(\'teacher\')"' + openAttr + '><span class="ps-label">⛪ 본당예배</span><b class="ps-val" id="psn-val-tch-worship">' + ts.worship + '명</b><span class="ps-sub">이번 주일 본당예배 체크</span><span class="ps-go">' + goText + '</span></button>' +
-    '<button type="button" class="pastor-stat warn" id="psn-tch-unassigned" onclick="pastorOpenTeacherManage()" title="교사 관리 탭에서 담당 반을 정합니다">' +
+    '<button type="button" class="pastor-stat present' + openCls + '" id="psn-tch-present" data-pastor-card="teacher"' + openAttr + '><span class="ps-label">✅ 출석</span><b class="ps-val" id="psn-val-tch-present">' + ts.present + '명</b><span class="ps-sub">이번 주일 출석 체크</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat absent' + openCls + '" id="psn-tch-absent" data-pastor-card="teacher"' + openAttr + '><span class="ps-label">❌ 결석</span><b class="ps-val" id="psn-val-tch-absent">' + ts.absent + '명</b><span class="ps-sub">이번 주일 결석 체크</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat vacation' + openCls + '" id="psn-tch-vacation" data-pastor-card="teacher"' + openAttr + '><span class="ps-label">🌴 휴가</span><b class="ps-val" id="psn-val-tch-vacation">' + ts.vac + '명</b><span class="ps-sub">휴가 체크 ' + ts.vacChecked + ' · 등록 휴가 ' + ts.vacReg + '</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat worship' + openCls + '" id="psn-tch-worship" data-pastor-card="teacher"' + openAttr + '><span class="ps-label">⛪ 본당예배</span><b class="ps-val" id="psn-val-tch-worship">' + ts.worship + '명</b><span class="ps-sub">이번 주일 본당예배 체크</span><span class="ps-go">' + goText + '</span></button>' +
+    '<button type="button" class="pastor-stat warn' + (!adminModeOn() && pastorTeacherOpen ? ' on' : '') + '" id="psn-tch-unassigned" data-pastor-manage="teacher"' + (!adminModeOn() ? openAttr : '') + ' title="교사 관리 탭에서 담당 반을 정합니다">' +
       '<span class="ps-label">📌 반 미배정</span><b class="ps-val" id="psn-val-tch-unassigned">' + ts.unassigned + '명</b><span class="ps-sub">' +
-      (adminModeOn() ? '눌러서 담당 반 정하기 →' : '눌러서 선생님 명단 보기 →') + '</span></button>';
+      (adminModeOn() ? '눌러서 담당 반 정하기 →' : (pastorTeacherOpen ? goText : '눌러서 선생님 명단 보기 →')) + '</span></button>';
   if (hintEl) {
     hintEl.textContent = ts.sunday + ' (' + getKoreanDayLabel(ts.sunday) + ') 주일 기준 · 전체 ' + ts.total + '명 · 출석 인정 ' +
       ts.attended + '명 · 이름을 누르면 선생님 상세·심방 기록이 열립니다.';
