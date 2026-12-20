@@ -553,6 +553,22 @@ var BethelSync = (function () {
     });
   }
 
+  /* 🌐 잠금 화면을 띄우기 전에 서버의 보안 설정만 가볍게 확인한다.
+     서버가 security.lock === false 이면 구운 기본값(잠금 켜짐)을 들고 온 처음 기기도 1004 잠금 없이 입장한다.
+     서버가 lock:true 이거나 닿지 않으면 null — 기존처럼 잠금 화면을 그대로 둔다. */
+  var SECURITY_URL = DB_URL + STATE_PATH + '/security.json';
+  function remoteSecurity(callback) {
+    var done = false;
+    function finish(sec) { if (done) return; done = true; try { callback(sec); } catch (e) { /* 무시 */ } }
+    try {
+      request(SECURITY_URL).then(function (text) {
+        var sec = null;
+        try { sec = text ? JSON.parse(text) : null; } catch (e) { sec = null; }
+        finish(isObj(sec) ? sec : null);
+      }, function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+
   function splitPatch(body) {
     var parts = [];
     var pack = {};
@@ -948,6 +964,7 @@ var BethelSync = (function () {
   return {
     start: start,
     onSave: onSave,
+    remoteSecurity: remoteSecurity,
     flushRender: function () { if (pendingRender) setTimeout(flushTick, 60); },
     refresh: refresh,
     status: function () { return statusKind; },
