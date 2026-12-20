@@ -22,6 +22,8 @@ function autoBuildModalOpen() {
 
 /* 적던 글을 잃지 않도록, 무언가 적어 둔 칸에 커서가 있으면 이번에는 넘긴다 */
 function autoBuildTyping() {
+  /* 📝 헌금 노트를 고치는 중에는 새 판으로 새로고침하지 않고 기다린다(적던 노트를 지키려고) */
+  try { if (typeof offeringNoteEditActive === 'function' && offeringNoteEditActive()) return true; } catch (e) { /* 무시 */ }
   const el = document.activeElement;
   if (!el) return false;
   const tag = String(el.tagName || '').toUpperCase();

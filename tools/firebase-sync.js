@@ -187,6 +187,9 @@ var BethelSync = (function () {
   function hasStudents(state) { return !!state && Array.isArray(state.students) && state.students.length > 0; }
 
   function isUserBusy() {
+    /* 📝 헌금 노트를 고치는 동안에는 화면을 다시 그리지 않는다 — 저장 단추를 누르는 순간 다시 그려져
+       누른 것이 사라지거나 적던 노트·커서가 날아가지 않게(저장·취소한 뒤에 그린다) */
+    try { if (typeof offeringNoteEditActive === 'function' && offeringNoteEditActive()) return true; } catch (e) { /* 무시 */ }
     var ae = document.activeElement;
     if (ae && ae !== document.body) {
       var tag = String(ae.tagName || '').toUpperCase();
