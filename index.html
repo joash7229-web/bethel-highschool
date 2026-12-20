@@ -1945,6 +1945,17 @@ body.large-font .wkb-row .sub{font-size:12px}
 .care-rec:active{transform:scale(.995)}
 .care-rec .vis-who .date{white-space:nowrap}
 .care-rec-open{margin-left:auto;font-size:11px;font-weight:800;color:var(--brass);white-space:nowrap}
+/* 📞 학생 연락처 바로 보기 — 심방 기록·기도제목·학생 명단 카드에서 본인·보호자 번호를 눈에 보이게 (2026-12-20 흥국 님 "전화번호 보이게") */
+.stu-ph-strip{display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+.stu-ph-line{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;min-width:0;font-size:12px;line-height:1.45}
+.stu-ph-lbl{font-weight:800;color:var(--muted);white-space:nowrap}
+.stu-ph-num{font-weight:900;color:var(--strong);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px;letter-spacing:.1px;white-space:nowrap}
+.stu-ph-num:active{color:var(--brass)}
+.stu-ph-sms{margin-left:auto;font-size:11px;font-weight:800;color:var(--brass);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;background:var(--surface)}
+.stu-ph-missing{font-size:11.5px;font-weight:700;color:var(--faint)}
+body.large-font .stu-ph-line{font-size:13.5px}
+body.large-font .stu-ph-sms{font-size:12.5px}
+body.large-font .stu-ph-missing{font-size:12.5px}
 /* 🙏 기도제목 모아보기 · 🚨 심방 필요 한눈에 (2026-12-19) */
 .pb-board{display:flex;flex-direction:column;gap:7px;min-width:0}
 .pb-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;font-size:12.5px;color:var(--strong);padding:2px 2px 0}
@@ -4107,7 +4118,7 @@ body.simple-mode #modal-attendance-stats-box{padding:6px 10px}
 #student-detail-modal.vis-only .modal-body{padding-top:6px}
 #student-detail-modal.vis-only #modal-attendance-stats-box{display:none!important}
 body.large-font #student-detail-modal.vis-only #modal-stu-title{font-size:21px}
-/* ===== 🧑‍🏫 교사모드 신상·심방 카드 하단 — [🙏 심방]만 남기고 반 이동·수정·삭제는 관리자모드에서만 (2026-12-20 흥국 님 "밑에 심방만 남기고 나머지는 관리모드에서") ===== */
+/* ===== 🧑‍🏫 교사모드 신상·심방 카드 하단 — [🙏 심방 보고]만 남기고 반 이동·수정·삭제는 관리자모드에서만 (2026-12-20 흥국 님 "밑에 심방만 남기고 나머지는 관리모드에서" → 버튼 이름 [🙏 심방 보고]) ===== */
 body.simple-mode .stu-card .stu-foot{flex-direction:column;align-items:stretch;gap:6px}
 body.simple-mode .stu-card .stu-foot .nums{justify-content:flex-start;font-size:14px}
 body.simple-mode .stu-card .stu-foot .nums span:not(:last-child){display:none!important}
@@ -4122,6 +4133,55 @@ body.large-font.simple-mode .stu-card .stu-foot .nums{font-size:16.5px}
 @media (max-width:401px){
   body.simple-mode #modal-visitation-form .form-grid.g3{grid-template-columns:1fr 1fr}
   body.simple-mode #modal-visitation-form #modal-vis-date{grid-column:1 / -1}
+}
+/* ===== 🧑‍🏫 교사모드 상단 4탭 — 모양(크기·높이·둥근 모서리·여백·테두리)은 똑같이 통일하고 색만 다르게 (2026-12-20 흥국 님 "모양통일 색만 다르게") ===== */
+body.simple-mode .tabs{background:var(--head-bg);padding:5px 0 6px;border-top:0;border-bottom:1px solid var(--line)}
+body.simple-mode .tabs-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:100%;width:100%;max-width:1180px;margin:0 auto;padding:0 6px;justify-content:stretch}
+body.simple-mode .tabs-inner #nav-tab-attendance,
+body.simple-mode .tabs-inner #nav-tab-students,
+body.simple-mode .tabs-inner #nav-tab-chat,
+body.simple-mode .tabs-inner #nav-tab-pastor{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:52px;margin:0;padding:6px 3px;font-size:13px;font-weight:800;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;text-align:center;border:1.5px solid transparent;border-radius:12px;box-shadow:0 1px 3px rgba(16,24,40,.08);-webkit-tap-highlight-color:transparent}
+body.simple-mode .tabs-inner #nav-tab-attendance .ic,
+body.simple-mode .tabs-inner #nav-tab-students .ic,
+body.simple-mode .tabs-inner #nav-tab-chat .ic,
+body.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:19px;line-height:1.05}
+/* 색 구분 — ✅ 출석(파랑) · 🧑 신상·심방(청록) · 💬 교사방(보라) · ⛪ 한번에 보기(금빛) */
+body.simple-mode .tabs-inner #nav-tab-attendance{color:#164194;background:linear-gradient(180deg,#ffffff,#e8f1ff);border-color:#9dbcec}
+body.simple-mode .tabs-inner #nav-tab-students{color:#0b5f56;background:linear-gradient(180deg,#ffffff,#e3f7f2);border-color:#8ad3c6}
+body.simple-mode .tabs-inner #nav-tab-chat{color:#5b21b6;background:linear-gradient(180deg,#ffffff,#f1e9ff);border-color:#bda2f0}
+body.simple-mode .tabs-inner #nav-tab-pastor{color:#7a4300;background:linear-gradient(180deg,#fffdf2,#ffeab5);border-color:#e2b04a}
+/* 선택된 탭 — 같은 모양 그대로 진한 색·테두리·그림자로 강조 */
+body.simple-mode .tabs-inner #nav-tab-attendance.tab-active{color:#ffffff;background:linear-gradient(180deg,#2f6fd6,#164194);border-color:#123a78;box-shadow:0 2px 7px rgba(22,65,148,.32)}
+body.simple-mode .tabs-inner #nav-tab-students.tab-active{color:#ffffff;background:linear-gradient(180deg,#18a394,#0f766e);border-color:#0b5c56;box-shadow:0 2px 7px rgba(15,118,110,.32)}
+body.simple-mode .tabs-inner #nav-tab-chat.tab-active{color:#ffffff;background:linear-gradient(180deg,#7c3aed,#5b21b6);border-color:#3b0f85;box-shadow:0 0 0 2px rgba(124,58,237,.22),0 2px 8px rgba(91,33,182,.4)}
+body.simple-mode .tabs-inner #nav-tab-pastor.tab-active{color:#3b2300;background:linear-gradient(180deg,#fcd34d,#f0a51a);border-color:#c98200;box-shadow:0 2px 7px rgba(201,130,0,.32)}
+/* 큰 글씨 · 좁은 화면에서도 4탭이 한 줄에 같은 높이로 들어온다 */
+body.large-font.simple-mode .tabs-inner #nav-tab-attendance,
+body.large-font.simple-mode .tabs-inner #nav-tab-students,
+body.large-font.simple-mode .tabs-inner #nav-tab-chat,
+body.large-font.simple-mode .tabs-inner #nav-tab-pastor{min-height:60px;font-size:15px;padding:7px 3px}
+body.large-font.simple-mode .tabs-inner #nav-tab-attendance .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-students .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-chat .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:22px}
+@media (max-width:401px){
+  body.simple-mode .tabs-inner{gap:4px;padding:0 5px}
+  body.simple-mode .tabs-inner #nav-tab-attendance,
+  body.simple-mode .tabs-inner #nav-tab-students,
+  body.simple-mode .tabs-inner #nav-tab-chat,
+  body.simple-mode .tabs-inner #nav-tab-pastor{font-size:12px;padding:6px 2px;letter-spacing:-.04em}
+  body.simple-mode .tabs-inner #nav-tab-attendance .ic,
+  body.simple-mode .tabs-inner #nav-tab-students .ic,
+  body.simple-mode .tabs-inner #nav-tab-chat .ic,
+  body.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:18px}
+  body.large-font.simple-mode .tabs-inner #nav-tab-attendance,
+  body.large-font.simple-mode .tabs-inner #nav-tab-students,
+  body.large-font.simple-mode .tabs-inner #nav-tab-chat,
+  body.large-font.simple-mode .tabs-inner #nav-tab-pastor{font-size:13px;padding:7px 2px}
+  body.large-font.simple-mode .tabs-inner #nav-tab-attendance .ic,
+  body.large-font.simple-mode .tabs-inner #nav-tab-students .ic,
+  body.large-font.simple-mode .tabs-inner #nav-tab-chat .ic,
+  body.large-font.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:20px}
 }
 </style>
 </head>
@@ -11982,7 +12042,7 @@ function studentCardHtml(stu) {
       '<div class="acts">' +
         studentMoveBtnHtml(stu) +
         '<button type="button" class="btn btn-sm btn-soft stu-act-edit" onclick="openStudentDetailModal(\'' + stu.id + '\',\'profile\')">수정</button>' +
-        '<button type="button" class="btn btn-sm btn-soft-brass stu-act-visit" onclick="openStudentDetailModal(\'' + stu.id + '\',\'visitation\')">🙏 심방</button>' +
+        '<button type="button" class="btn btn-sm btn-soft-brass stu-act-visit" onclick="openStudentDetailModal(\'' + stu.id + '\',\'visitation\')">🙏 심방 보고</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red stu-act-del" onclick="confirmDeleteStudentById(\'' + stu.id + '\')">삭제</button>' +
       '</div>' +
     '</div>' +
@@ -20128,6 +20188,32 @@ function studentParentLabel(stu) {
   return parentLabelOf(studentParentRelation(stu), studentParentName(stu));
 }
 
+/* 📞 학생 연락처 한눈에 — 카드마다 본인·보호자 번호를 바로 읽고, 누르면 전화·문자로 이어 간다
+   2026-12-20 흥국 님 "전화번호 보이게" (심방 기록 모아보기 · 기도제목 모아보기 · 학생 심방 명단 카드) */
+function stuPhoneStripHtml(stu, opts) {
+  if (!stu) return '';
+  const o = opts || {};
+  function line(label, rawPhone, target) {
+    const info = splitPhoneText(rawPhone || '');
+    const lbl = '<span class="stu-ph-lbl">' + escapeHtml(label) + ':</span>';
+    if (!info.digits) {
+      return '<div class="stu-ph-line">' + lbl + '<span class="stu-ph-missing">연락처 미등록</span></div>';
+    }
+    const smsBody = visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부');
+    const smsOpts = { kind: target === 'parent' ? '보호자' : '학생',
+      name: target === 'parent' ? stu.name + ' ' + studentParentLabel(stu) : stu.name, vars: smsStudentVars(stu) };
+    return '<div class="stu-ph-line">' + lbl +
+      '<a class="stu-ph-num" href="tel:' + escapeHtml(info.digits) + '" onclick="event.stopPropagation()" title="전화 걸기">' + escapeHtml(info.display) + '</a>' +
+      (o.hideSms ? '' : '<a class="stu-ph-sms" href="' + buildSmsHref(info.digits, smsBody) + '"' + smsDataAttrs(smsOpts) +
+        ' onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(info.digits) + '\')" title="문자 보내기">💬 문자</a>') +
+      '</div>';
+  }
+  return '<div class="stu-ph-strip">' +
+    line('📞 본인', stu.phone, 'student') +
+    line(studentParentLabel(stu), studentParentPhone(stu), 'parent') +
+    '</div>';
+}
+
 /* 📞 전화걸기 · 💬 문자 버튼 한 벌 (compact = 목록·카드용 짧은 이름,
    'mini-all' = 짧은 이름이면서 문자 버튼까지 — 임원 명단처럼 좁은 줄에 쓴다) */
 function contactButtonsHtml(digits, compact, body, smsOpts) {
@@ -22989,7 +23075,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-20 22:00';
+const APP_BUILD = '2026-12-20 22:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -26030,6 +26116,7 @@ function visitationRecordBoardCardHtml(item) {
     '<div class="vis-body">' + escapeHtml(content || '내용 없음') +
       (prayer ? '<div class="vis-prayer">🙏 기도제목 · ' + escapeHtml(prayer) + '</div>' : '') +
     '</div>' +
+    stuPhoneStripHtml(stu) +
   '</div>';
 }
 
@@ -26302,6 +26389,9 @@ function prayerBoardCardHtml(it) {
       (it.teacher ? '<span>· 작성 ' + escapeHtml(it.teacher) + '</span>' : '') +
     '</div><span class="care-rec-open">심방 기록 창 →</span></div>' +
     body +
+    (it.kind === 'student'
+      ? stuPhoneStripHtml((appState.students || []).find(function (s) { return String(s.id) === String(it.personId); }))
+      : '') +
   '</div>';
 }
 
@@ -26387,6 +26477,7 @@ function needBoardCardHtml(r) {
       (r.prayerNeed ? '<span class="badge b-prayer">🙏 기도 필요</span>' : '') +
     '</div><span class="care-rec-open">심방 기록 창 →</span></div>' +
     '<div class="care-meta need-meta">' + lastHtml + '</div>' +
+    stuPhoneStripHtml(stu, { hideSms: true }) +
     '<div class="need-acts">' + acts + '</div>' +
   '</div>';
 }
@@ -28865,33 +28956,32 @@ function printBudgetPlan() {
     opened ? undefined : 'warning');
 }
 function exportLedgerCSV() {
-  const rows = [['날짜', '구분', '분류', '내용', '금액(원)', '담당자', '메모', '누적잔액(원)']];
-  let running = 0;
-  ledgerSorted(ledgerAll()).forEach(function (r) {
+  /* 2026-12-20 흥국 님 "회계장부 보고 엑셀에는 입금·출금·잔액만" — 보고에 꼭 필요한 다섯 칸(날짜·내용·입금·출금·잔액)과 합계 줄만 깔끔하게 */
+  const num = function (n) { return (Number(n) || 0).toLocaleString('ko-KR'); };
+  const y = ledgerSelectedYear();
+  const explicit = carryoverOf(y);
+  const prior = ledgerAll().filter(function (r) { return String(r.date) < y + '-01-01'; })
+    .reduce(function (s, r) { return s + ledgerSigned(r); }, 0);
+  let open = explicit || prior;
+  let list = ledgerSorted(ledgerAll().filter(function (r) { return String(r.date).slice(0, 4) === y; }));
+  if (!list.length && !open) { list = ledgerSorted(ledgerAll()); open = 0; }
+  const rows = [['날짜', '내용', '입금', '출금', '잔액']];
+  let running = open, inSum = 0, outSum = 0;
+  if (open) {
+    if (open > 0) inSum += open; else outSum += -open;
+    rows.push(['', '전년도 이월 잔액', open > 0 ? num(open) : '', open < 0 ? num(-open) : '', num(running)]);
+  }
+  list.forEach(function (r) {
+    const amt = Number(r.amount) || 0;
+    const income = ledgerIsIncome(r);
     running += ledgerSigned(r);
-    rows.push([r.date, ledgerKindLabel(r.kind), r.category, r.title,
-      ledgerIsIncome(r) ? r.amount : -r.amount, r.owner, r.memo, running]);
+    if (income) inSum += amt; else outSum += amt;
+    rows.push([r.date, r.title, income ? num(amt) : '', income ? '' : num(amt), num(running)]);
   });
   rows.push([]);
-  rows.push(['합계 청구', ledgerAll().filter(function (r) { return r.kind === '예산청구'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
-  rows.push(['합계 기타수입', ledgerAll().filter(function (r) { return r.kind === '기타수입'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
-  rows.push(['합계 지출', ledgerAll().filter(function (r) { return r.kind === '지출'; }).reduce(function (s, r) { return s + r.amount; }, 0)]);
-  rows.push(['현재 잔액', running]);
-  const budCsv = budgetStats(ledgerSelectedYear());
-  if (budCsv.budget > 0) {
-    rows.push([]);
-    rows.push([budCsv.year + '년 총예산', budCsv.budget]);
-    rows.push(['청구 누계(수입)', budCsv.claim]);
-    rows.push(['남은 예산', budCsv.remain]);
-    rows.push(['집행률(%)', budCsv.rate]);
-    rows.push(['실제 지출(올해)', budCsv.expense]);
-    rows.push(['이번 달 지출', budCsv.monthExpense]);
-    rows.push(['기타 수입', budCsv.other]);
-    rows.push(['전년도 이월 잔액', budCsv.carry]);
-    rows.push(['보유 잔액(통장)', budCsv.bank]);
-  }
+  rows.push(['합계', '', num(inSum), num(outSum), num(running)]);
   downloadFile('\uFEFF' + rows.map(toCSVRow).join('\r\n'), '부서회계장부_' + getTodayString() + '.csv', 'text/csv;charset=utf-8;');
-  showToast('부서 회계 장부 CSV를 내려받습니다.');
+  showToast('회계 장부 CSV(입금·출금·잔액)를 내려받습니다.');
 }
 
 /* ------------------------------ ② 예배위원 (옛 이름 당번표) ------------------------------ */
@@ -32371,6 +32461,7 @@ function pastorStudentRowHtml(r) {
       '<button type="button" class="pastor-name" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + escapeHtml(stu.id) + '\')">' + escapeHtml(stu.name) + '</button>' +
       badges +
     '</div>' +
+    stuPhoneStripHtml(stu, { hideSms: true }) +
     '<div class="pastor-meta">' + meta + '</div>' +
     notes +
     '<div class="pastor-acts">' + acts + '</div>' +
