@@ -357,8 +357,10 @@ button{font-family:inherit}
 .vis-quick-row .nm{font-weight:800;color:var(--strong)}
 .vis-quick-row .mt{font-size:10.5px;color:var(--muted);font-weight:600}
 .vis-quick-row .btn{margin-left:auto}
-.vis-class-grid{display:grid;grid-template-columns:1fr;gap:5px}
-@media (min-width:620px){.vis-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vis-class-grid{display:flex;flex-direction:column;gap:8px}
+.vis-class-block{display:flex;flex-direction:column;gap:5px;min-width:0}
+.vis-class-note-slot{min-width:0}
+.vis-class-note-slot:empty{display:none}
 .vis-class-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:11.5px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text)}
 .vis-class-line b{font-weight:800;color:var(--strong)}
 .vis-class-line .mt{color:var(--muted);font-weight:600;font-size:10.5px}
@@ -2839,6 +2841,14 @@ body.simple-mode .admin-move{display:none!important}
 
 /* 📞 전화·💬 문자 원터치 줄 */.vis-qc{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
 .vis-qc.hidden{display:none}
+/* 2026-12-21 흥국 님 "심방 기록에 밑에 이런것들 필요없이 깔끔하게" — 연락처는 한 줄 슬림으로 */
+.vis-qc.vqc-slim-box{padding:7px 10px;gap:5px;border-radius:11px}
+.vqc-slim{display:flex;align-items:center;gap:6px 8px;flex-wrap:nowrap;min-width:0;width:100%}
+.vqc-who{flex:1 1 120px;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;line-height:1.3}
+.vqc-slim .vqc-num{font-size:12px}
+.vqc-slim-acts{margin-left:auto;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.vqc-slim-acts .btn{min-height:34px;padding:4px 9px;font-size:12px;font-weight:800;border-radius:9px;white-space:nowrap;flex:0 0 auto}
+body.large-font .vqc-slim-acts .btn{min-height:40px;font-size:14px}
 .vqc-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .vqc-top b{font-size:14px;font-weight:800;color:var(--strong)}
 .vqc-num{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -3768,13 +3778,27 @@ body.large-font.simple-mode .scope-toggle-btn{font-size:18.5px}
 .scope-pick-row{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0}
 .scope-pick-select{flex:1 1 auto;width:100%;min-width:0;min-height:48px;padding:9px 12px;border:1.5px solid #9dc0e8;border-radius:11px;background:#ffffff;color:#12325f;font-size:15px;font-weight:800}
 body.large-font .scope-pick-select{font-size:18px;min-height:54px}
+/* ✏️👑 담임 선생님이 내 반 이름·반장을 직접 정하는 단추 — 교사모드 내 반 전용 */
+.scope-own-acts{display:flex;gap:8px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.scope-own-btn{flex:1 1 140px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:10px 11px;border:1.5px solid #c98a12;border-radius:11px;background:#fffaf0;color:#6b4508;font-size:14.5px;font-weight:900;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+.scope-own-btn.leader{border-color:#9a6a06;background:linear-gradient(165deg,#fff8e6,#ffefc2);color:#5d3d00}
+.scope-own-btn:active{transform:scale(.99)}
+.scope-own-now{flex:1 1 100%;min-width:0;font-size:12.5px;font-weight:800;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+body.large-font .scope-own-btn{font-size:17px;min-height:54px}
+body.large-font .scope-own-now{font-size:14.5px}
+body.simple-mode .scope-own-btn{font-size:15px}
+body.large-font.simple-mode .scope-own-btn{font-size:17.5px}
+.mcr-preview{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:#f8fafc;font-size:13.5px;font-weight:800;color:#12325f;line-height:1.55;overflow-wrap:anywhere;min-width:0}
+.mcr-preview b{color:#0f4c81}
+.mcr-prev-lbl{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:#e8f1fb;color:#164194;font-size:11.5px;font-weight:900}
+.mcr-prev-old{font-weight:700;color:var(--muted);font-size:12.5px}
+body.large-font .mcr-preview{font-size:16px}
+body.large-font .mcr-prev-lbl{font-size:14px}
 #section-students.teacher-scoped .panel .filters,
-#section-students.teacher-scoped #stu-leader-bar,
 #section-students.teacher-scoped #student-birthday-panel,
 #section-students.teacher-scoped #newcomer-panel,
 #section-students.teacher-scoped .stu-tools,
 #section-students.teacher-scoped #btn-quick-profile,
-#section-students.teacher-all #stu-leader-bar,
 #section-students.teacher-all #student-birthday-panel,
 #section-students.teacher-all #newcomer-panel,
 #section-students.teacher-all .stu-tools,
@@ -4802,6 +4826,10 @@ body.simple-mode .att-row{
 .cn-author{color:#164194}
 .cn-text{color:#1e293b}
 .cn-input{background:#f8fafc;border:1px solid #dfe6ef;border-radius:12px}
+.cn-card.cn-compact{padding:10px 11px;gap:6px;border-radius:14px}
+.cn-card.cn-compact .cn-input{min-height:56px;padding:7px 10px;font-size:13.5px;line-height:1.45}
+.cn-card.cn-compact .cn-empty{padding:6px 9px}
+body.large-font .cn-card.cn-compact .cn-input{min-height:64px;font-size:15.5px}
 .cn-send{background:#164194;border:1px solid #164194;border-radius:12px}
 .cn-del{border-radius:10px;border-color:#fecaca;background:#fef2f2;color:#b91c1c}
 
@@ -5898,11 +5926,11 @@ body.large-font #aq-chat .ic{font-size:24px}
 
     <div id="vis-class-summary" class="vis-sum"></div>
 
-    <!-- 💌 반별 선생님께 코멘트 (목사님 심방 노트) — 심방 기록·반별 심방 현황 바로 아래 -->
+    <!-- 💌 부서 전체·총무단 코멘트만 맨 아래 1장 — 반별 코멘트는 위 반별 심방 현황의 각 반 라인/심방 기록 목록 바로 아래에 붙는다 -->
     <section class="panel cn-note-panel" id="vis-class-notes" aria-labelledby="vis-class-notes-title">
       <div class="cn-head">
-        <h3 class="cn-title" id="vis-class-notes-title">💌 반별 선생님께 코멘트 (목사님 심방 노트)</h3>
-        <p class="cn-sub">심방 결과를 확인한 뒤 목사님께서 반별로 코멘트를 남기시는 노트입니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>
+        <h3 class="cn-title" id="vis-class-notes-title">💌 부서 전체·총무단 선생님께 한마디</h3>
+        <p class="cn-sub">각 반 선생님께 드리는 코멘트는 위 반별 심방 현황의 각 반 줄 바로 아래에서 남깁니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>
         <p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다.</p>
       </div>
       <div id="vis-class-notes-list" class="cn-grid"></div>
@@ -7682,6 +7710,33 @@ body.large-font #aq-chat .ic{font-size:24px}
     <div class="modal-foot">
       <button type="button" class="btn btn-primary" onclick="closeClassLeaderModal()">다 되었습니다</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== ✏️ 내 반 이름 변경 (교사모드 담임 본인 반 전용) ===== -->
+<div id="my-class-rename-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mcr-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="mcr-title">✏️ 내 반 이름 변경</h3>
+        <p id="mcr-sub">담임 선생님의 우리 반 이름만 바꿉니다. 다른 반 이름은 그대로입니다.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeMyClassRenameModal()" aria-label="닫기">✕</button>
+    </div>
+    <form onsubmit="saveMyClassRename(event)" novalidate autocomplete="off">
+      <div class="modal-body">
+        <div class="field">
+          <label class="label" for="mcr-name">우리 반 이름 <span class="req">*</span></label>
+          <input type="text" id="mcr-name" class="input" maxlength="20" autocomplete="off" placeholder="예: 사랑반" oninput="previewMyClassRename()" />
+          <p class="label-note" id="mcr-help"></p>
+        </div>
+        <div id="mcr-preview" class="mcr-preview"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeMyClassRenameModal()">취소</button>
+        <button type="submit" class="btn btn-primary" id="mcr-save-btn">💾 저장</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -12749,6 +12804,11 @@ function syncAttendanceTeacherScope() {
       el.className = 'att-scope-banner';
       el.innerHTML = '<span class="sc-ic">🏫</span><span class="sc-txt">내 반(' + escapeHtml(label) +
         (tname ? ' · ' + escapeHtml(tname) : '') + ') 출석부</span>' +
+        '<div class="scope-own-acts">' +
+          '<button type="button" class="scope-own-btn" id="att-myclass-rename-btn" onclick="openMyClassRenameModal()" title="담당하신 우리 반의 이름을 바꿉니다">✏️ 내 반 이름 변경</button>' +
+          '<button type="button" class="scope-own-btn leader" id="att-myclass-leader-btn" onclick="openClassLeaderFromFilter(\'att\')" title="우리 반의 반장·부반장을 바로 정합니다">👑 반장 지정</button>' +
+        '</div>' +
+        '<span class="scope-own-now" id="att-myclass-leader-now">' + escapeHtml(classLeaderLineText(scope.cls.id)) + '</span>' +
         '<button type="button" class="scope-toggle-btn" id="att-other-class-btn" onclick="setTeacherAttOtherView(true)">👀 다른 반도 보기</button>';
     } else if (isOther) {
       el.className = 'att-scope-banner other';
@@ -12835,6 +12895,11 @@ function renderTeacherScopeBanner(scope) {
       el.className = 'stu-scope-banner';
       el.innerHTML = '<span class="sc-ic">🏫</span><span class="sc-txt">내 반(' + escapeHtml(label) +
         (tname ? ' · ' + escapeHtml(tname) : '') + ') 신상·심방만 표시 중</span>' +
+        '<div class="scope-own-acts">' +
+          '<button type="button" class="scope-own-btn" id="stu-myclass-rename-btn" onclick="openMyClassRenameModal()" title="담당하신 우리 반의 이름을 바꿉니다">✏️ 내 반 이름 변경</button>' +
+          '<button type="button" class="scope-own-btn leader" id="stu-myclass-leader-btn" onclick="openClassLeaderFromFilter(\'stu\')" title="우리 반의 반장·부반장을 바로 정합니다">👑 반장 지정</button>' +
+        '</div>' +
+        '<span class="scope-own-now" id="stu-myclass-leader-now">' + escapeHtml(classLeaderLineText(scope.cls.id)) + '</span>' +
         '<button type="button" class="scope-toggle-btn" id="stu-other-class-btn" onclick="setTeacherStuOtherView(true)">👀 다른 반도 보기</button>';
     } else if (isOther) {
       el.className = 'stu-scope-banner other';
@@ -12960,7 +13025,9 @@ function renderStudentsView() {
     chipBox.classList.add('hidden');
   }
   updateClassLeaderBars();
-  if (scope.mode !== 'admin') {
+  /* 👑 반장 지정 줄 — 관리자모드·관리자(전체) 교사·담임의 내 반 화면에서 보이고,
+     다른 반을 훑어보는 [다른 반도 보기]·미확인 기기에서는 다른 반을 잘못 바꾸지 않도록 숨긴다 */
+  if (!(scope.mode === 'admin' || scope.mode === 'all' || isOwnOnly)) {
     const stuBar = document.getElementById('stu-leader-bar');
     if (stuBar) stuBar.classList.add('hidden');
     const stuNow = document.getElementById('stu-leader-now');
@@ -13249,7 +13316,7 @@ function renderVisitationSummary() {
   if (!cls) {
     const monthLabel = (parseInt(getTodayString().slice(5, 7), 10)) + '월';
     let html = '<div class="vis-sum-head"><b>반별 심방 현황</b>' +
-      '<span>반을 누르면 그 반 심방 기록만 보입니다 · ' + monthLabel + ' 기준</span></div>' +
+      '<span>반 줄 바로 아래에서 그 반 선생님께 코멘트를 남깁니다 · ' + monthLabel + ' 기준</span></div>' +
       '<div class="vis-sum-cells">' +
         visSumCellHtml('전체 학생', st.total + '명') +
         visSumCellHtml(monthLabel + ' 심방 학생', st.monthStudents + '명') +
@@ -13260,13 +13327,16 @@ function renderVisitationSummary() {
     appState.classes.forEach(function (c) {
       const inClass = appState.students.filter(function (s) { return classIdOf(s) === c.id; });
       const cs = visitationStatsOf(inClass);
-      html += '<button type="button" class="vis-class-line" onclick="setClassChip(\'vis\',\'' + c.id + '\')">' +
-        '<b>' + escapeHtml(classDisplayLabel(c.grade, classShortLabel(c))) + '</b>' +
-        '<span class="mt">' + cs.total + '명</span>' +
-        '<span class="mt">· ' + monthLabel + ' 심방 ' + cs.monthStudents + '명</span>' +
-        (cs.followup ? '<span class="badge b-warn">후속 ' + cs.followup + '</span>' : '') +
-        '<span class="btn btn-sm btn-soft">열기</span>' +
-      '</button>';
+      html += '<div class="vis-class-block" data-class-id="' + escapeHtml(c.id) + '">' +
+        '<button type="button" class="vis-class-line" onclick="setClassChip(\'vis\',\'' + c.id + '\')">' +
+          '<b>' + escapeHtml(classDisplayLabel(c.grade, classShortLabel(c))) + '</b>' +
+          '<span class="mt">' + cs.total + '명</span>' +
+          '<span class="mt">· ' + monthLabel + ' 심방 ' + cs.monthStudents + '명</span>' +
+          (cs.followup ? '<span class="badge b-warn">후속 ' + cs.followup + '</span>' : '') +
+          '<span class="btn btn-sm btn-soft">열기</span>' +
+        '</button>' +
+        '<div class="vis-class-note-slot" data-class-id="' + escapeHtml(c.id) + '"></div>' +
+      '</div>';
     });
     html += '</div>';
     box.innerHTML = html;
@@ -13317,7 +13387,9 @@ function renderVisitationSummary() {
       (follow ? '<span class="badge b-warn">후속 필요</span>' : '') +
       '<button type="button" class="btn btn-sm btn-soft-brass" onclick="quickVisitFor(\'' + s.id + '\')">+ 심방 기록</button>' +
     '</div>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' +
+  /* 💌 이 반 심방 기록 목록 바로 아래에 그 반 선생님께 코멘트 카드를 컴팩트하게 붙인다 */
+  '<div class="vis-class-note-slot" data-class-id="' + escapeHtml(cls.id) + '"></div>';
   box.innerHTML = html;
 }
 
@@ -13799,20 +13871,17 @@ function renderVisContactStrip() {
   const hasParentInfo = !!(studentParentRelation(stu) || studentParentName(stu));
   const who = stu.name + ' 학생' + ((parentOnly || hasParentInfo) ? ' · ' + studentParentLabel(stu) : '');
   const body = visStudentSmsBody(stu, '안부');
+  box.classList.add('vqc-slim-box');
+  /* 📞💬 연락처는 한 줄로 슬림하게 — 보낼 문자 예시·문구 복사·예시 칸 없이 심방 기록 입력만 바로 보이게 */
   box.innerHTML =
-    '<div class="vqc-top">' +
-      '<b>' + escapeHtml(who) + '</b>' +
+    '<div class="vqc-slim">' +
+      '<span class="vqc-who"><b>' + escapeHtml(who) + '</b>' +
       (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>'
-        : '<span class="vqc-num">번호 없음 — 신상카드에 먼저 적어 주세요</span>') +
-    '</div>' +
-    (digits ? '<div class="vqc-acts">' +
-      '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" id="vis-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a>' +
-    '</div>' : '') +
-    (digits ? visSmsPreviewHtml(body, { id: 'vis-sms-text' }) : '') +
-    '<div class="vqc-tpl">' +
-      '<button type="button" class="chip" onclick="fillVisTemplate(\'안부\')">✍️ 안부 문자 예시</button>' +
-      '<button type="button" class="chip" onclick="fillVisTemplate(\'결석\')">✍️ 결석 안내 문자 예시</button>' +
+        : '<span class="vqc-num">번호 없음 — 신상카드에 먼저 적어 주세요</span>') + '</span>' +
+      (digits ? '<span class="vqc-slim-acts">' +
+        '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화</a>' +
+        '<a class="btn btn-outline" id="vis-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '학생', name: stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자</a>' +
+      '</span>' : '') +
     '</div>';
   box.classList.remove('hidden');
 }
@@ -17771,6 +17840,102 @@ function saveAllClassChanges() {
   showToast('반 정보를 저장했습니다.' + (moved ? ' 학생 ' + moved + '명의 학년·반도 함께 맞췄습니다.' : ''));
 }
 
+/* --------------------------- ✏️ 내 반 이름 변경 (교사모드 담임 본인 반 전용) ---------------------------
+   2026-12-21 흥국 님 : "담임 선생님이 자유롭게 반 이름과 반장을 정하고 저장할수 있도록"
+   · 교사모드 담임이 자기 반을 보고 있을 때만 열린다(관리자모드·[다른 반도 보기]·관리자 교사는 제외).
+   · 저장하면 appState.classes · 그 반 학생들의 반 코드(team) · 교사 명부(classId 로 연결) ·
+     심방 코멘트 카드(classId 로 연결)에 바로 반영되고 saveState() 로 저장·실시간 공유된다. */
+const MY_CLASS_NAME_MAX = 20;
+function myEditableHomeroomClass() {
+  if (adminModeOn()) return null;
+  if (typeof simpleModeOn === 'function' && !simpleModeOn()) return null;
+  const t = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  if (!t || !String(t.classId || '').trim()) return null;
+  if (teacherIsAdmin(t)) return null;
+  return getClassById(t.classId) || null;
+}
+function currentOwnEditableClass() {
+  const cls = myEditableHomeroomClass();
+  if (!cls) return null;
+  const scope = currentTab === 'students'
+    ? teacherModeDirectoryScope()
+    : ((currentTab === 'attendance' && typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null);
+  if (scope && scope.mode === 'class' && !scope.other && scope.cls && String(scope.cls.id) === String(cls.id)) return cls;
+  return null;
+}
+function openMyClassRenameModal() {
+  const cls = currentOwnEditableClass();
+  if (!cls) { showToast('교사모드에서 내 반을 보고 있을 때만 우리 반 이름을 바꿀 수 있습니다.', 'warning'); return; }
+  const inp = document.getElementById('mcr-name');
+  if (inp) inp.value = classShortLabel(cls);
+  const sub = document.getElementById('mcr-sub');
+  if (sub) sub.textContent = '담임 선생님의 우리 반(' + classDisplayLabel(cls.grade, classShortLabel(cls)) + ') 이름만 바꿉니다. 다른 반 이름은 그대로입니다.';
+  const help = document.getElementById('mcr-help');
+  if (help) help.textContent = '학생 ' + studentsInClass(cls.id).length + '명 · 비워 둘 수 없고 ' + MY_CLASS_NAME_MAX + '자까지 적을 수 있습니다. [💾 저장]을 누르면 학생 목록·교사 명부·심방 코멘트 카드에 바로 반영되고 모든 기기에 저장·공유됩니다.';
+  previewMyClassRename();
+  openModal('my-class-rename-modal');
+  try { if (inp) { inp.focus(); inp.select(); } } catch (e) { /* 무시 */ }
+}
+function closeMyClassRenameModal() { closeModal('my-class-rename-modal'); }
+function previewMyClassRename() {
+  const cls = currentOwnEditableClass();
+  const box = document.getElementById('mcr-preview');
+  const inp = document.getElementById('mcr-name');
+  if (!box) return;
+  if (!cls) { box.textContent = ''; return; }
+  const raw = String(inp ? inp.value : '').trim();
+  const newName = normalizeClassName(raw);
+  if (!newName) { box.innerHTML = '<span class="mcr-prev-lbl">미리 보기</span> 반 이름을 적어 주세요.'; return; }
+  box.innerHTML = '<span class="mcr-prev-lbl">저장하면 이렇게 보입니다</span> <b>' + escapeHtml(classDisplayLabel(cls.grade, newName)) + '</b> · 학생 ' + studentsInClass(cls.id).length + '명' +
+    (String(cls.teacher || '').trim() ? ' · 담당 ' + escapeHtml(String(cls.teacher).trim()) : '') +
+    '<br><span class="mcr-prev-old">지금: ' + escapeHtml(classDisplayLabel(cls.grade, classShortLabel(cls))) + '</span>';
+}
+function saveMyClassRename(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const cls = currentOwnEditableClass();
+  if (!cls) { showToast('교사모드에서 내 반을 보고 있을 때만 우리 반 이름을 바꿀 수 있습니다.', 'warning'); closeMyClassRenameModal(); return; }
+  const inp = document.getElementById('mcr-name');
+  const raw = String(inp ? inp.value : '').trim();
+  if (!raw) { showToast('우리 반 이름을 입력해 주세요.', 'error'); try { if (inp) inp.focus(); } catch (e2) { /* 무시 */ } return; }
+  if (raw.length > MY_CLASS_NAME_MAX) { showToast('반 이름은 ' + MY_CLASS_NAME_MAX + '자까지 적을 수 있습니다.', 'error'); return; }
+  const newName = normalizeClassName(raw);
+  const newCode = classCodeFromName(newName);
+  if (!newName || !newCode || newName.length > MY_CLASS_NAME_MAX || newName === NEW_FAMILY_GRADE || newName === '광야' || newCode === NEW_FAMILY_TEAM_CODE) {
+    showToast('이 이름은 반 이름으로 쓸 수 없습니다. 다른 이름을 적어 주세요.', 'error'); return;
+  }
+  const oldName = classShortLabel(cls);
+  const oldGrade = String(cls.grade || '').trim();
+  const oldCode = String(cls.code || '').trim();
+  if (newName === oldName && newCode === oldCode) {
+    showToast('지금 이름과 같은 이름입니다.');
+    closeMyClassRenameModal();
+    return;
+  }
+  /* 같은 학년 안에서 다른 반과 이름이 겹치면 안 된다 */
+  const dup = (appState.classes || []).some(function (c) {
+    return c.id !== cls.id && String(c.grade || '').trim() === oldGrade && classCodeFromName(c.name) === newCode;
+  });
+  if (dup) { showToast(oldGrade + '에 이미 같은 이름의 반이 있습니다: ' + newName, 'error'); return; }
+  /* 그 반 학생들의 반 코드(team)를 새 이름으로 옮긴다 — 학생 카드·출석·심방의 반 표시가 바로 따라온다 */
+  let moved = 0;
+  (appState.students || []).forEach(function (s) {
+    if (String(s.grade || '').trim() === oldGrade && String(s.team || '').trim() === oldCode) {
+      s.team = newCode;
+      moved++;
+    }
+  });
+  cls.name = newName;
+  cls.code = newCode;
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  closeMyClassRenameModal();
+  classFocusId = null;
+  try { refreshAfterClassChange(); } catch (e3) { /* 무시 */ }
+  try { if (typeof syncAttendanceTeacherScope === 'function') syncAttendanceTeacherScope(); } catch (e4) { /* 무시 */ }
+  try { renderTeacherScopeBanner(teacherModeDirectoryScope()); } catch (e5) { /* 무시 */ }
+  try { updateClassLeaderBars(); } catch (e6) { /* 무시 */ }
+  showToast('우리 반 이름을 ‘' + newName + '’으로 바꿨습니다.' + (moved ? ' 학생 ' + moved + '명도 함께 반영했습니다.' : '') + ' 모든 기기에 저장·공유됩니다.');
+}
+
 function removeClass(classId) {
   const cls = getClassById(classId);
   if (!cls) return;
@@ -18309,14 +18474,35 @@ function classLeaderLineText(classId) {
 /* 지금 보고 있는 반의 반장·부반장을 바로 정하러 간다 */
 function openClassLeaderFromFilter(scope) {
   const sel = document.getElementById(scope === 'stu' ? 'stu-filter-team' : 'att-filter-team');
-  const id = sel ? String(sel.value || 'ALL') : 'ALL';
+  let id = sel ? String(sel.value || 'ALL') : 'ALL';
+  /* 교사모드 담임의 내 반 화면 — 반 필터를 숨겨 두어도 지금 보는 내 반을 바로 연다 */
+  if (!id || id === 'ALL') {
+    const sc = scope === 'stu'
+      ? ((typeof teacherModeDirectoryScope === 'function') ? teacherModeDirectoryScope() : null)
+      : ((typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null);
+    if (sc && sc.mode === 'class' && !sc.other && sc.cls) id = sc.cls.id;
+  }
   if (!id || id === 'ALL') { showToast('먼저 반을 하나 골라 주세요.', 'warning'); return; }
   openClassLeaderModal(id);
+}
+
+/* 교사모드 담임(관리자 아님)은 자기 반만 손댈 수 있다 — 다른 반 이름·반장을 실수로 바꾸지 않게 막는다 */
+function teacherClassEditBlocked(classId) {
+  if (adminModeOn()) return false;
+  if (typeof simpleModeOn === 'function' && !simpleModeOn()) return false;
+  const t = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  if (!t || teacherIsAdmin(t)) return false;
+  if (!String(t.classId || '').trim()) return false;
+  return String(classId || '') !== String(t.classId);
 }
 
 function openClassLeaderModal(classId) {
   const cls = getClassById(classId);
   if (!cls) { showToast('반을 찾지 못했습니다. [반·교사 설정]을 확인해 주세요.', 'warning'); return; }
+  if (teacherClassEditBlocked(cls.id)) {
+    showToast('담임 선생님은 내 반의 반장·부반장만 정할 수 있습니다.', 'warning');
+    return;
+  }
   clClassId = cls.id;
   renderClassLeaderModal();
   openModal('class-leader-modal');
@@ -18361,6 +18547,10 @@ function renderClassLeaderModal() {
 
 /* 학생을 누르면 그 직책을 그 학생으로 바꾼다 — 같은 학생을 다시 누르면 해제 */
 function setClassLeader(classId, role, studentId) {
+  if (teacherClassEditBlocked(classId)) {
+    showToast('담임 선생님은 내 반의 반장·부반장만 정할 수 있습니다.', 'warning');
+    return;
+  }
   const cur = classLeaderOfRole(classId, role);
   const target = (appState.students || []).find(function (s) { return s.id === studentId; }) || null;
   if (!target) return;
@@ -18406,20 +18596,28 @@ function renderOfficerClassLeaders() {
 /* 출석·신상 화면의 [👑 반장 지정] 단추 — 반을 고를 때만 보이고, 지금 반장이 누구인지 함께 적어 준다 */
 function updateClassLeaderBars() {
   const attSel = document.getElementById('att-filter-team');
-  const attCls = attSel && attSel.value && attSel.value !== 'ALL' ? getClassById(attSel.value) : null;
+  const attScope = (typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null;
+  const attOwnCls = (attScope && attScope.mode === 'class' && !attScope.other && attScope.cls) ? attScope.cls : null;
+  const attCls = attOwnCls || (attSel && attSel.value && attSel.value !== 'ALL' ? getClassById(attSel.value) : null);
   const attBtn = document.getElementById('att-leader-btn');
   if (attBtn) {
     attBtn.classList.toggle('hidden', !attCls);
     if (attCls) attBtn.textContent = '👑 ' + classDisplayName(attCls) + ' 반장 지정';
   }
+  const attOwnNow = document.getElementById('att-myclass-leader-now');
+  if (attOwnNow) attOwnNow.textContent = attOwnCls ? classLeaderLineText(attOwnCls.id) : '';
   const stuSel = document.getElementById('stu-filter-team');
-  const stuCls = stuSel && stuSel.value && stuSel.value !== 'ALL' ? getClassById(stuSel.value) : null;
+  const stuScope = (typeof teacherModeDirectoryScope === 'function') ? teacherModeDirectoryScope() : null;
+  const stuOwnCls = (stuScope && stuScope.mode === 'class' && !stuScope.other && stuScope.cls) ? stuScope.cls : null;
+  const stuCls = stuOwnCls || (stuSel && stuSel.value && stuSel.value !== 'ALL' ? getClassById(stuSel.value) : null);
   const stuBar = document.getElementById('stu-leader-bar');
   const stuNow = document.getElementById('stu-leader-now');
   const stuBtn = document.getElementById('stu-leader-btn');
   if (stuBar) stuBar.classList.toggle('hidden', !stuCls);
   if (stuBtn) stuBtn.classList.toggle('hidden', !stuCls);
   if (stuNow) stuNow.textContent = stuCls ? classLeaderLineText(stuCls.id) : '';
+  const stuOwnNow = document.getElementById('stu-myclass-leader-now');
+  if (stuOwnNow) stuOwnNow.textContent = stuOwnCls ? classLeaderLineText(stuOwnCls.id) : '';
 }
 
 
@@ -24313,7 +24511,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-21 15:20';
+const APP_BUILD = '2026-12-21 15:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -25558,18 +25756,44 @@ function hideLockScreen() {
   if (el) el.classList.add('hidden');
   document.body.classList.remove('lock-on');
 }
+const TEACHER_HONOR_SUFFIXES = ['안수집사', '전도사님', '전도사', '목사님', '목사', '장로님', '장로', '선생님', '집사님', '집사', '권사님', '권사', '부장님', '부장', '총무님', '총무'];
+/* '김흥국 장로' · '이병문 목사님' → '김흥국' · '이병문' (이름 뒤 직분 호칭을 뗀 이름) */
+function teacherNameBase(name) {
+  let s = String(name == null ? '' : name).replace(/\s+/g, '');
+  let changed = true;
+  while (changed && s.length >= 2) {
+    changed = false;
+    for (let i = 0; i < TEACHER_HONOR_SUFFIXES.length; i++) {
+      const suf = TEACHER_HONOR_SUFFIXES[i];
+      if (s.length > suf.length && s.slice(-suf.length) === suf) {
+        const cut = s.slice(0, -suf.length);
+        if (cut.length >= 2) { s = cut; changed = true; break; }
+      }
+    }
+  }
+  return s;
+}
 function teacherByPhoneTail(name, tail) {
   const want = String(name == null ? '' : name).replace(/\s+/g, '');
   const t4 = String(tail == null ? '' : tail).replace(/[^0-9]/g, '');
   if (!want || want.length < 2 || t4.length !== 4) return null;
-  const hit = (appState.teachers || []).filter(function (t) {
+  /* 📞 4자리 전화번호 일치는 필수 — 이 조건을 통과한 선생님 안에서만 이름을 맞춘다 */
+  const sameTail = (appState.teachers || []).filter(function (t) {
     const digits = String(t.phone || '').replace(/[^0-9]/g, '');
-    if (digits.length < 4) return false;
-    if (digits.slice(-4) !== t4) return false;
-    const tname = String(t.name || '').replace(/\s+/g, '');
-    return tname === want || tname.indexOf(want) === 0;
+    return digits.length >= 4 && digits.slice(-4) === t4;
   });
-  return hit.length ? hit[0] : null;
+  if (!sameTail.length) return null;
+  const nameOf = function (t) { return String(t.name || '').replace(/\s+/g, ''); };
+  /* ① 완전 일치 (김흥국 = 김흥국) */
+  let hit = sameTail.find(function (t) { return nameOf(t) === want; });
+  /* ② 앞부분 일치 (김흥국 = 김흥국 부장님) */
+  if (!hit) hit = sameTail.find(function (t) { return nameOf(t).indexOf(want) === 0; });
+  /* ③ 직분 호칭을 뗀 이름으로 비교 (김흥국 ↔ 김흥국 장로, 이병문 ↔ 이병문 목사님) */
+  if (!hit) {
+    const wantBase = teacherNameBase(want);
+    if (wantBase.length >= 2) hit = sameTail.find(function (t) { return teacherNameBase(nameOf(t)) === wantBase; });
+  }
+  return hit || null;
 }
 function attemptTeacherUnlock() {
   const nameEl = document.getElementById('lock-teacher-name');
@@ -32787,12 +33011,15 @@ function renderQuickVisTeacherContact(t) {
   if (!box) return;
   const digits = teacherPhoneDigits(t);
   const body = visTeacherSmsBody(t);
-  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(teacherHonorName(t.name)) + '</b>' +
-    (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
-    (digits ? '<div class="vqc-acts">' +
-      '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a></div>' : '') +
-    (digits ? visSmsPreviewHtml(body, { id: 'qv-sms-text' }) : '');
+  box.classList.add('vqc-slim-box');
+  box.innerHTML = '<div class="vqc-slim">' +
+      '<span class="vqc-who"><b>' + escapeHtml(teacherHonorName(t.name)) + '</b>' +
+      (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</span>' +
+      (digits ? '<span class="vqc-slim-acts">' +
+        '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화</a>' +
+        '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자</a>' +
+      '</span>' : '') +
+    '</div>';
 }
 
 function renderQuickVisContact(stu) {
@@ -32804,12 +33031,15 @@ function renderQuickVisContact(stu) {
   const hasParentInfo = !!(studentParentRelation(stu) || studentParentName(stu));
   const who = stu.name + ((parentOnly || hasParentInfo) ? ' · ' + relLabel : '');
   const body = visStudentSmsBody(stu, '안부');
-  box.innerHTML = '<div class="vqc-top"><b>' + escapeHtml(who) + '</b>' +
-    (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</div>' +
-    (digits ? '<div class="vqc-acts">' +
-      '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화하기</a>' +
-      '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: parentOnly ? '보호자' : '학생', name: parentOnly ? stu.name + ' ' + relLabel : stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자 보내기</a></div>' : '') +
-    (digits ? visSmsPreviewHtml(body, { id: 'qv-sms-text' }) : '');
+  box.classList.add('vqc-slim-box');
+  box.innerHTML = '<div class="vqc-slim">' +
+      '<span class="vqc-who"><b>' + escapeHtml(who) + '</b>' +
+      (digits ? '<span class="vqc-num">' + escapeHtml(digits) + '</span>' : '<span class="vqc-num">번호 없음</span>') + '</span>' +
+      (digits ? '<span class="vqc-slim-acts">' +
+        '<a class="btn btn-kakao" href="tel:' + escapeHtml(digits) + '">📞 전화</a>' +
+        '<a class="btn btn-outline" id="qv-sms-send" href="' + buildSmsHref(digits, body) + '"' + smsDataAttrs({ kind: parentOnly ? '보호자' : '학생', name: parentOnly ? stu.name + ' ' + relLabel : stu.name, vars: smsStudentVars(stu) }) + ' onclick="return onSmsExampleSend(event, this)">💬 문자</a>' +
+      '</span>' : '') +
+    '</div>';
 }
 
 function setQuickVisType(type, silent) {
@@ -34851,46 +35081,83 @@ function classNoteTargetsForContext(ctx, scope) {
   }
   return { targets: targets, notice: notice };
 }
+/* 반별 코멘트 카드 1장 HTML — specId 로 입력칸 id 를 구분한다(관리자모드 반 인라인은 'visclass') */
+function classNoteCardHtml(tg, specId, opts) {
+  const o = opts || {};
+  const notes = classNotesFor(tg.id);
+  const kindCls = tg.kind ? ' ' + tg.kind : '';
+  const compactCls = o.compact ? ' cn-compact' : '';
+  const notesHtml = notes.length
+    ? '<div class="cn-list">' + notes.slice().reverse().map(function (n) {
+        const canDel = classNoteCanDelete(n);
+        return '<div class="cn-note' + kindCls + '" data-note-id="' + escapeHtml(n.id) + '" data-class-id="' + escapeHtml(tg.id) + '">' +
+          '<div class="cn-note-top">' +
+            '<span class="cn-author">' + escapeHtml(n.author || '선생님') + '</span>' +
+            '<span class="cn-time">' + escapeHtml(classNoteTimeLabel(n)) + '</span>' +
+            (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(n.id) + '" onclick="deleteClassNote(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 삭제" title="이 한마디 지우기">🗑️ 삭제</button>' : '') +
+          '</div>' +
+          '<div class="cn-text">' + escapeHtml(n.text) + '</div>' +
+        '</div>';
+      }).join('') + '</div>'
+    : '<div class="cn-empty">아직 ' + escapeHtml(tg.badge) + ' 심방 코멘트 노트가 없습니다. 첫 노트를 남겨 보세요.</div>';
+  const draft = classNoteDrafts[tg.id] || '';
+  const inputId = 'cn-input-' + specId + '-' + String(tg.id).replace(/[^A-Za-z0-9_]/g, '_');
+  const rows = o.compact ? '2' : '3';
+  return '<section class="cn-card' + kindCls + compactCls + '" data-class-id="' + escapeHtml(tg.id) + '" data-kind="' + escapeHtml(tg.kind || 'class') + '" aria-label="' + escapeHtml(tg.badge) + ' 선생님께 한마디">' +
+    '<div class="cn-card-top">' +
+      '<span class="cn-badge">' + escapeHtml(tg.badge) + '</span>' +
+      '<span class="cn-tch">· ' + escapeHtml(tg.teacher) + '</span>' +
+      '<span class="cn-count">한마디 ' + notes.length + '</span>' +
+    '</div>' +
+    notesHtml +
+    '<div class="cn-form">' +
+      '<textarea class="cn-input" id="' + escapeHtml(inputId) + '" data-class-id="' + escapeHtml(tg.id) + '" rows="' + rows + '" maxlength="500" placeholder="' + escapeHtml('예: ' + tg.badge + ' 심방 수고하셨습니다. 다음 주에는 ○○ 학생 한 번 더 연락 부탁드려요.') + '" oninput="onClassNoteInput(this)" onkeydown="onClassNoteKey(event, this)" aria-label="' + escapeHtml(tg.badge) + ' 심방 코멘트 노트">' + escapeHtml(draft) + '</textarea>' +
+      '<button type="button" class="cn-send" data-class-id="' + escapeHtml(tg.id) + '" onclick="sendClassNote(\'' + escapeHtml(tg.id) + '\', this)">등록</button>' +
+    '</div>' +
+  '</section>';
+}
+
 function renderClassNotes() {
   const scope = classNoteVisibleTargets();
+
+  /* 💌 관리자모드 🙏 심방 탭 (2026-12-21 흥국 님 "코멘트 그라인에서 끝나게")
+     · 맨 아래 #vis-class-notes-list 에 9장을 늘어놓지 않고, 각 반 라인/반 심방 기록 목록 바로 아래
+       (#vis-class-summary 안 .vis-class-note-slot)에 그 반 코멘트 카드를 컴팩트하게 붙인다.
+     · 맨 아래에는 🌟 부서 전체·총무단 카드 1장만 남긴다. */
+  const visSlots = document.querySelectorAll('#vis-class-summary .vis-class-note-slot');
+  const visSel = classNoteTargetsForContext('vis', scope);
+  let noticePlacedInSlot = false;
+  if (visSlots.length) {
+    Array.prototype.forEach.call(visSlots, function (slot) {
+      const cid = String(slot.getAttribute('data-class-id') || '');
+      const tg = (visSel.targets || []).find(function (x) { return String(x.id) === cid; });
+      if (tg) {
+        slot.innerHTML = classNoteCardHtml(tg, 'visclass', { compact: true });
+      } else if (visClassChip && visClassChip !== 'ALL' && String(visClassChip) === cid && visSel.notice) {
+        slot.innerHTML = '<div class="cn-notice" role="status">' + escapeHtml(visSel.notice) + '</div>';
+        noticePlacedInSlot = true;
+      } else {
+        slot.innerHTML = '';
+      }
+    });
+  }
+
   classNoteContainerSpecs().forEach(function (spec) {
     const box = document.getElementById(spec.id);
     if (!box) return;
     const sel = classNoteTargetsForContext(spec.ctx, scope);
     const targets = sel.targets || [];
-    const noticeHtml = sel.notice ? '<div class="cn-notice" role="status">' + escapeHtml(sel.notice) + '</div>' : '';
+    const notice = sel.notice || '';
+    if (spec.ctx === 'vis') {
+      /* 맨 아래 1장 — 🌟 부서 전체·총무단 컴팩트 카드 (+ 슬롯에 못 넣은 안내) */
+      const noticeHtml = (notice && !noticePlacedInSlot) ? '<div class="cn-notice" role="status">' + escapeHtml(notice) + '</div>' : '';
+      const dept = targets.filter(function (x) { return x.id === 'dept_all'; });
+      box.innerHTML = noticeHtml + dept.map(function (tg) { return classNoteCardHtml(tg, spec.id, { compact: true }); }).join('');
+      return;
+    }
+    const noticeHtml = notice ? '<div class="cn-notice" role="status">' + escapeHtml(notice) + '</div>' : '';
     if (!targets.length) { box.innerHTML = noticeHtml; return; }
-    box.innerHTML = noticeHtml + targets.map(function (tg) {
-      const notes = classNotesFor(tg.id);
-      const kindCls = tg.kind ? ' ' + tg.kind : '';
-      const notesHtml = notes.length
-        ? '<div class="cn-list">' + notes.slice().reverse().map(function (n) {
-            const canDel = classNoteCanDelete(n);
-            return '<div class="cn-note' + kindCls + '" data-note-id="' + escapeHtml(n.id) + '" data-class-id="' + escapeHtml(tg.id) + '">' +
-              '<div class="cn-note-top">' +
-                '<span class="cn-author">' + escapeHtml(n.author || '선생님') + '</span>' +
-                '<span class="cn-time">' + escapeHtml(classNoteTimeLabel(n)) + '</span>' +
-                (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(n.id) + '" onclick="deleteClassNote(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 삭제" title="이 한마디 지우기">🗑️ 삭제</button>' : '') +
-              '</div>' +
-              '<div class="cn-text">' + escapeHtml(n.text) + '</div>' +
-            '</div>';
-          }).join('') + '</div>'
-        : '<div class="cn-empty">아직 ' + escapeHtml(tg.badge) + ' 심방 코멘트 노트가 없습니다. 첫 노트를 남겨 보세요.</div>';
-      const draft = classNoteDrafts[tg.id] || '';
-      const inputId = 'cn-input-' + spec.id + '-' + String(tg.id).replace(/[^A-Za-z0-9_]/g, '_');
-      return '<section class="cn-card' + kindCls + '" data-class-id="' + escapeHtml(tg.id) + '" data-kind="' + escapeHtml(tg.kind || 'class') + '" aria-label="' + escapeHtml(tg.badge) + ' 선생님께 한마디">' +
-        '<div class="cn-card-top">' +
-          '<span class="cn-badge">' + escapeHtml(tg.badge) + '</span>' +
-          '<span class="cn-tch">· ' + escapeHtml(tg.teacher) + '</span>' +
-          '<span class="cn-count">한마디 ' + notes.length + '</span>' +
-        '</div>' +
-        notesHtml +
-        '<div class="cn-form">' +
-          '<textarea class="cn-input" id="' + escapeHtml(inputId) + '" data-class-id="' + escapeHtml(tg.id) + '" rows="3" maxlength="500" placeholder="' + escapeHtml('예: ' + tg.badge + ' 심방 수고하셨습니다. 다음 주에는 ○○ 학생 한 번 더 연락 부탁드려요.') + '" oninput="onClassNoteInput(this)" onkeydown="onClassNoteKey(event, this)" aria-label="' + escapeHtml(tg.badge) + ' 심방 코멘트 노트">' + escapeHtml(draft) + '</textarea>' +
-          '<button type="button" class="cn-send" data-class-id="' + escapeHtml(tg.id) + '" onclick="sendClassNote(\'' + escapeHtml(tg.id) + '\', this)">등록</button>' +
-        '</div>' +
-      '</section>';
-    }).join('');
+    box.innerHTML = noticeHtml + targets.map(function (tg) { return classNoteCardHtml(tg, spec.id, {}); }).join('');
   });
 }
 function onClassNoteInput(el) {
