@@ -1187,6 +1187,8 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
 .bd-empty{font-size:11.5px;color:var(--faint);padding:6px 0;line-height:1.5}
 .bd-sec-title{font-size:11px;font-weight:800;color:var(--brass);letter-spacing:.02em;margin-top:2px}
 .bd-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* 🎂 생일 창 달달이 보기 ◀ 12월 ▶ 줄 (2026-12-21) */
+.bd-month-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 /* 1월~12월 한번에 보기 (월별 생일 파티) */
 .bd-month-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px}
 @media (min-width:620px){.bd-month-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -3649,6 +3651,13 @@ body.simple-mode #nav-tab-pastor.tab-active{color:#3b2500;background:linear-grad
 body.simple-mode #pastor-go-visitation,body.simple-mode #pastor-go-teachers{display:none!important}
 /* 👩‍🏫 교사 관리 한눈에 — 교사모드에서는 숨기고 관리자모드에서만 (2026-12-20) */
 body.simple-mode #pastor-teacher-sec{display:none!important}
+/* 🧹 2026-12-21 흥국 님 "X표는 한번에 보기에서 누르면 나오게" — 교사모드 [⛪ 한번에 보기]는 [⚡ 교사 빠른 실행]만 깔끔하게 남긴다.
+   ① 고등부 전체 한눈에(재적 현황·이번 주일 출석·🎂 이달의 생일자·공지·행사·투표) ② 학생 심방 한눈에 ③ 옛 💬 반별 선생님께 한마디 전송 폼은
+   교사모드에서 감추고(누르면 각 창이 바로 열림: 🎂 생일 창 · 🙏 고등부 전체 심방 · 📖 기도제목 모아보기 · 📝 심방 기록 모아보기),
+   관리자모드 [⛪ 한눈에] 대시보드에서는 예전 그대로 모두 보여 준다. */
+body.simple-mode #pastor-overview-sec,
+body.simple-mode #pastor-student-sec,
+body.simple-mode #pastor-comment-sec{display:none!important}
 .pastor-info-list{display:flex;flex-direction:column;gap:7px;min-width:0}
 .pastor-info-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.45;min-width:0}
 .pastor-info-row b{flex:0 0 auto;font-weight:800;color:var(--strong)}
@@ -4844,7 +4853,7 @@ body.large-font.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:25px}
     <div class="panel pastor-hero">
       <div class="pastor-hero-txt">
         <h2 class="panel-title">⛪ 한번에 보기</h2>
-        <p class="panel-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 보고, 위 [⚡ 교사 빠른 실행]으로 선생님들이 할 일을 바로 시작합니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
+        <p class="panel-sub" id="pastor-hero-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 보고, 위 [⚡ 교사 빠른 실행]으로 선생님들이 할 일을 바로 시작합니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
       </div>
       <div class="pastor-hero-meta">
         <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
@@ -7742,6 +7751,13 @@ body.large-font.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:25px}
       <button class="modal-close" onclick="closeBirthdayModal()" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
+      <!-- 🎂 달달이 보기 ◀ 12월 ▶ — 한 번에 보기의 생일자 카드가 교사모드에서 사라져도 생일 창에서 1월~12월을 넘겨 본다 (2026-12-21) -->
+      <div class="pbd-nav bd-month-nav" id="bd-month-nav" role="group" aria-label="생일 달 넘기기 달달이 보기">
+        <button type="button" class="pbd-nav-btn" id="bd-prev" onclick="stepBirthdayModalMonth(-1)" aria-label="이전 달 생일자 보기" title="이전 달">◀</button>
+        <span class="pbd-month" id="bd-month-label" aria-live="polite">12월</span>
+        <button type="button" class="pbd-nav-btn" id="bd-next" onclick="stepBirthdayModalMonth(1)" aria-label="다음 달 생일자 보기" title="다음 달">▶</button>
+        <button type="button" class="pbd-this-btn hidden" id="bd-this-month" onclick="resetBirthdayModalMonth()" title="오늘 기준 이번 달 생일자로 돌아가기">이번 달</button>
+      </div>
       <div class="bd-toolbar">
         <select id="bd-month" class="select select-slim" onchange="onBirthdayMonthChange(this.value)" aria-label="생일 월 선택"></select>
         <button type="button" id="bd-chip-today" class="chip" onclick="setBirthdayQuick('today')">오늘 생일</button>
@@ -9080,6 +9096,18 @@ function setBirthdayMonth(month) {
   if (sel) sel.value = String(birthdayMonth);
   renderBirthdayModal();
 }
+/* 🎂 생일 창의 ◀ 12월 ▶ — 생일 달력 안에서도 1월~12월을 달달이 넘겨 본다 */
+function stepBirthdayModalMonth(delta) {
+  birthdayMode = 'month';
+  const cur = birthdayMonth || (new Date().getMonth() + 1);
+  birthdayMonth = ((cur - 1 + (delta || 0)) % 12 + 12) % 12 + 1;
+  const sel = document.getElementById('bd-month');
+  if (sel) sel.value = String(birthdayMonth);
+  renderBirthdayModal();
+}
+function resetBirthdayModalMonth() {
+  setBirthdayMonth(new Date().getMonth() + 1);
+}
 
 /* 📤 이달 생일자 카톡 공유 — 생일 파티 안내용 글 */
 function buildBirthdayShareText(month) {
@@ -9124,6 +9152,14 @@ function renderBirthdayModal() {
   const label = birthdayMode === 'today'
     ? '오늘 생일'
     : birthdayMode === 'week' ? '다가오는 7일 생일' : birthdayMonth + '월 생일';
+  /* 달달이 보기 ◀ 12월 ▶ 줄 — 지금 보고 있는 달과 [이번 달] 복귀 버튼을 맞춘다 */
+  const curMonthNow = new Date().getMonth() + 1;
+  const bdMonthLabel = document.getElementById('bd-month-label');
+  if (bdMonthLabel) bdMonthLabel.textContent = (birthdayMode === 'month' ? birthdayMonth : curMonthNow) + '월';
+  const bdThisBtn = document.getElementById('bd-this-month');
+  if (bdThisBtn) bdThisBtn.classList.toggle('hidden', !(birthdayMode === 'month' && birthdayMonth !== curMonthNow));
+  const bdSel = document.getElementById('bd-month');
+  if (bdSel && birthdayMode === 'month') bdSel.value = String(birthdayMonth);
 
   const sum = document.getElementById('bd-summary');
   if (sum) sum.textContent = label + ' · 총 ' + (sList.length + tList.length) + '명 (학생 ' + sList.length + '명 · 교사 ' + tList.length + '명)';
@@ -23723,7 +23759,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-21 12:05';
+const APP_BUILD = '2026-12-21 12:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -33729,6 +33765,8 @@ function renderPastorCommentTargets() {
   }).join('');
 }
 function renderPastorComments() {
+  /* 💬 반별 선생님께 한마디(한눈에 안의 목사님 코멘트 방)는 관리자모드 [⛪ 한눈에]에서만 — 교사모드 한번에 보기에서는 감췄다 */
+  if (!adminModeOn()) return;
   const listEl = document.getElementById('pastor-comment-list');
   if (!listEl) return;
   const room = pastorCommentTarget || 'all';
@@ -34354,17 +34392,36 @@ function refreshAllVisitationModalIfOpen() {
 
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
+  const admin = adminModeOn();
+  /* 오른쪽 위 기준일 배지 — 두 모드 모두 지금 주일 기준으로 맞춘다 */
+  const dateEl = document.getElementById('pastor-date-label');
+  if (dateEl) {
+    const sunday = pastorSunday();
+    dateEl.textContent = sunday + ' (' + getKoreanDayLabel(sunday) + ') 주일 기준';
+  }
+  /* 머리말 설명 — 교사모드는 남아 있는 [⚡ 교사 빠른 실행]만을 안내한다 */
+  const subEl = document.getElementById('pastor-hero-sub');
+  if (subEl) {
+    subEl.textContent = admin
+      ? '고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 보고, 위 [⚡ 교사 빠른 실행]으로 선생님들이 할 일을 바로 시작합니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.'
+      : '선생님들이 할 일을 [⚡ 교사 빠른 실행]에서 바로 시작합니다. 버튼을 누르면 그 화면·창이 바로 열립니다.';
+  }
+  /* 🧹 교사모드 [⛪ 한번에 보기]에는 [⚡ 교사 빠른 실행]만 — 고등부 전체 한눈에 · 🎂 이달의 생일자 · 학생 심방 한눈에 · 옛 반별 한마디 폼은
+     관리자모드 [⛪ 한눈에]에서만 그린다. 교사모드에서 남겨 둔 숨은 칸은 비워 둔다. */
+  if (!admin) {
+    ['pastor-overview', 'pastor-student-cards', 'pastor-student-list', 'pastor-student-chips',
+     'pastor-comment-targets', 'pastor-comment-list', 'pastor-teacher-cards', 'pastor-teacher-list'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '';
+    });
+    const hintEl = document.getElementById('pastor-student-hint');
+    if (hintEl) hintEl.textContent = '';
+    try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+    return;
+  }
   renderPastorOverview();
   renderPastorStudents();
-  /* 👩‍🏫 교사 관리 한눈에는 관리자모드에서만 — 교사모드에서는 내용을 비워 두고 숨긴다 */
-  if (adminModeOn()) {
-    renderPastorTeachers();
-  } else {
-    const tCards = document.getElementById('pastor-teacher-cards');
-    const tList = document.getElementById('pastor-teacher-list');
-    if (tCards) tCards.innerHTML = '';
-    if (tList) tList.innerHTML = '';
-  }
+  renderPastorTeachers();
   renderPastorComments();
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
