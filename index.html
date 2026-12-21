@@ -24870,7 +24870,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 06:20';
+const APP_BUILD = '2026-12-22 06:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -35379,22 +35379,30 @@ function chatShortcutCafeLabel() {
 }
 /* 📌 💬 교사방 상단 바로가기 — 인스타·네이버 카페(앱 바로 열기 포함)·생명의 삶(sena) 링크를 최신 계정·주소로 맞춘다 */
 
-/* 💬 전체 교사 카톡방 바로가기 — 초대 링크를 이 폰에 저장해 두고 연다 */
-function kakaoRoomUrl(){ try{return localStorage.getItem('bethel_kakao_room_url')||'';}catch(e){return '';} }
+/* 💬 전체 교사 카톡방 바로가기 — 2026-12-22 흥국 님 "채팅방은 https://open.kakao.com/o/gX2C0v2i 열리게"
+   기본 주소를 이 링크로 두고, 저장값이 없거나 옛 주소(예전 키·open.kakao.com/ 루트)면 이 기본 주소를 연다. */
+const KAKAO_ROOM_DEFAULT_URL = 'https://open.kakao.com/o/gX2C0v2i';
+const KAKAO_ROOM_KEY = 'bethel_kakao_room_url_v2';
+function kakaoRoomUrl(){
+  try{
+    const s = String(localStorage.getItem(KAKAO_ROOM_KEY) || '').trim();
+    if (/^https:\/\/(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)\/\S+/.test(s) && s !== 'https://open.kakao.com/') return s;
+  }catch(e){ /* 무시 */ }
+  return KAKAO_ROOM_DEFAULT_URL;
+}
 function setKakaoRoomShortcut(force){
   const cur=kakaoRoomUrl();
-  const v=window.prompt('전체 교사 카톡방 초대 링크를 붙여넣어 주세요.\n카톡방에서 [메뉴 → 초대하기 → 링크 복사]로 얻을 수 있어요.', cur||'https://open.kakao.com/');
+  const v=window.prompt('전체 교사 카톡방 초대 링크를 붙여넣어 주세요.\n카톡방에서 [메뉴 → 초대하기 → 링크 복사]로 얻을 수 있어요.', cur||KAKAO_ROOM_DEFAULT_URL);
   if(v===null) return '';
   const url=String(v).trim();
   if(!/^https:\/\/(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)\//.test(url)){ if(typeof showToast==='function') showToast('카카오톡 초대 링크가 아닌 것 같아요. open.kakao.com 주소를 넣어 주세요.','error'); return ''; }
-  try{localStorage.setItem('bethel_kakao_room_url',url);}catch(e){}
+  try{localStorage.setItem(KAKAO_ROOM_KEY,url);}catch(e){}
   if(typeof showToast==='function') showToast('카톡방 링크를 저장했어요.');
   return url;
 }
 function openKakaoRoomShortcut(){
-  let url=kakaoRoomUrl();
-  if(!url) url=setKakaoRoomShortcut(true);
-  if(url) window.open(url,'_blank','noopener');
+  const url = kakaoRoomUrl() || KAKAO_ROOM_DEFAULT_URL;
+  window.open(url,'_blank','noopener,noreferrer');
 }
 function renderChatShortcuts() {
   const insta = document.getElementById('chat-link-insta');
