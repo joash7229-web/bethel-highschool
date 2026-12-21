@@ -5291,6 +5291,30 @@ body.simple-mode #section-attendance .att-row .st-row .st-btn{width:100% !import
 
 /* 탭 강조 outline 이 화면 왼쪽·오른쪽 끝에서 잘리지 않게 탭 줄 좌우 여백만 살짝 넓힘 (간격·모양 그대로) */
 body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !important;padding-right:9px !important;}
+
+/* ==========================================================================
+   📖 생명의 삶 슬림 바 — 교사모드 4개 탭 바로 밑 (2026-12-22 흥국 님 "생명의 삶을 4개탭 바로밑에 너무 크지않고 조화롭게")
+   · 교사모드(body.simple-mode)에서만 보이고 관리자모드에서는 숨긴다(툴줄 #btn-life-link·한눈에 #aq-life 그대로).
+   · 위 고정 머리말 안, 탭 줄 바로 밑에 붙어 어느 탭에서나 같은 자리에 보인다.
+   · 한번에 보기 안의 큰 #pq-life 카드는 이 슬림 바와 겹치므로 교사모드에서 숨긴다 → 아래 14개 버튼이 2열 7줄.
+   ========================================================================== */
+#teacher-life-bar-wrap{display:none;}
+body.simple-mode #teacher-life-bar-wrap{display:block;background:var(--head-bg);padding:6px 0 8px;}
+#teacher-life-bar{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:calc(100% - 18px);max-width:1162px;margin:0 auto;min-height:40px;padding:6px 12px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;color:#166534;font-size:14px;font-weight:700;letter-spacing:-.02em;line-height:1.25;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.85);-webkit-tap-highlight-color:transparent;}
+#teacher-life-bar:active{transform:scale(.995);filter:brightness(.985);}
+#teacher-life-bar .tlb-ic{flex:0 0 auto;font-size:16px;line-height:1;}
+#teacher-life-bar .tlb-main{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#teacher-life-bar .tlb-go{flex:0 0 auto;font-size:12px;font-weight:800;color:#15803d;background:#dcfce7;border:1px solid #bbf7d0;border-radius:999px;padding:2px 10px;white-space:nowrap;line-height:1.5;}
+body.large-font #teacher-life-bar{font-size:15.5px;min-height:44px;}
+body.large-font #teacher-life-bar .tlb-go{font-size:13.5px;padding:3px 11px;}
+@media (max-width:401px){#teacher-life-bar{font-size:13.5px;padding:6px 10px;gap:6px;}#teacher-life-bar .tlb-go{font-size:11.5px;padding:2px 8px;}}
+
+/* 교사모드 [⛪ 한번에 보기] — 생명의 삶은 4개 탭 바로 밑 슬림 바로 옮겼으므로 큰 카드는 숨김 */
+body.simple-mode #pq-life{display:none !important;}
+
+/* 🙏 [기록 보기] 학생 상세 창 — 교사가 직접 남긴 심방 기록만 보여 준다.
+   입력 폼(🙏 심방 기록 남기기 · [심방 기록 등록])은 숨긴다 — 새 기록은 학생 카드 [+ 심방 기록] → #quick-vis-modal 창에서 적는다 (2026-12-22 흥국 님) */
+#student-detail-modal #modal-visitation-form{display:none !important;}
 </style>
 </head>
 <body>
@@ -5351,6 +5375,14 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
       <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
     </div>
   </nav>
+  <!-- 📖 생명의 삶 슬림 바 — 교사모드 4개 탭 바로 밑 (관리자모드에서는 숨김 · 2026-12-22) -->
+  <div id="teacher-life-bar-wrap">
+    <a id="teacher-life-bar" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다">
+      <span class="tlb-ic" aria-hidden="true">📖</span>
+      <span class="tlb-main">생명의 삶(새나)</span>
+      <span class="tlb-go">오늘의 QT ›</span>
+    </a>
+  </div>
 </header>
 
 <!-- 🔧 보조 버튼줄 · 통합 검색 — 화면 맨 위에 붙는 머리말 **밖**에 둔다.
@@ -5358,7 +5390,7 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
 <div class="mast-tools" id="mast-tools">
   <div class="mast-tool-row" id="mast-tool-row">
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
-    <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶</span></a>
+    <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
     <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
@@ -5677,7 +5709,7 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
         <button type="button" class="btn btn-chat-shortcut" onclick="setKakaoRoomShortcut(true)" title="카톡방 초대 링크를 바꾸거나 처음 넣습니다"><span class="cs-main">⚙️ 링크 설정</span><span class="cs-sub">카톡방 주소</span></button>
         <a class="btn btn-chat-shortcut insta" id="chat-link-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener" title="고등부 인스타그램 — 안드로이드에서는 인스타 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">📸</span> 인스타</span><span class="cs-sub" id="chat-link-insta-label">@bethel_youthz</span></a>
         <a class="btn btn-chat-shortcut cafe" id="chat-link-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener" title="고등부 네이버 카페 — 안드로이드에서는 네이버 카페 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">☕</span> 네이버 카페</span><span class="cs-sub" id="chat-link-cafe-label">bedelyouth.cafe</span></a>
-        <a class="btn btn-chat-shortcut life" id="chat-link-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="cs-main"><span class="ic">📖</span> 생명의 삶</span><span class="cs-sub">오늘의 QT</span></a>
+        <a class="btn btn-chat-shortcut life" id="chat-link-life" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="cs-main"><span class="ic">📖</span> 생명의 삶(새나)</span><span class="cs-sub">오늘의 QT</span></a>
         <a class="btn btn-chat-shortcut homepage" id="chat-link-home" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="cs-main"><span class="ic">⛪</span> 교회 홈페이지</span><span class="cs-sub">bedel.or.kr</span></a>
       </div>
       <div id="chat-tab-body"></div>
@@ -5704,7 +5736,7 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
       </div>
       <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
-        <a class="pq-btn life" id="pq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b><span class="life-go">오늘의 QT →</span></a>
+        <a class="pq-btn life" id="pq-life" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(새나)</b><span class="life-go">오늘의 QT →</span></a>
         <button type="button" class="pq-btn primary" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
         <button type="button" class="pq-btn allvis" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
         <button type="button" class="pq-btn teal" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
@@ -5748,7 +5780,7 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
         <button type="button" class="pq-btn" id="aq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="aq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <a class="pq-btn life" id="aq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b></a>
+        <a class="pq-btn life" id="aq-life" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(새나)</b></a>
         <button type="button" class="pq-btn aq-fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic">📒</span><b>회계 장부</b></button>
         <button type="button" class="pq-btn aq-people" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic">🧑‍🏫</span><b>교사·반 설정</b></button>
         <button type="button" class="pq-btn aq-tools" id="aq-dept-backup" onclick="openAdminToolsModal()" title="부서 설정 — 부서 이름·관리자·메뉴 / 백업·엑셀 — 다른 폰과 기록 맞추기"><span class="ic">⚙️</span><b>부서 설정·백업</b></button>
@@ -21474,8 +21506,7 @@ function renderModalVisitations(studentId) {
     : '';
 
   if (list.length === 0) {
-    container.innerHTML = reqHtml + '<p class="att-hist-empty"><b>아직 기록된 심방 기록이 없습니다.</b><br>' +
-      '위 입력 칸에서 전화·대면 심방을 바로 적을 수 있습니다.</p>';
+    container.innerHTML = reqHtml + '<p class="att-hist-empty"><b>아직 작성된 심방 기록이 없습니다.</b></p>';
     return;
   }
   container.innerHTML = reqHtml + list.map(function (v) {
@@ -24912,7 +24943,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 08:05';
+const APP_BUILD = '2026-12-22 08:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -35475,7 +35506,7 @@ function renderChatShortcuts() {
   const cl = document.getElementById('chat-link-cafe-label');
   if (cl) cl.textContent = chatShortcutCafeLabel();
   const life = document.getElementById('chat-link-life');
-  if (life) life.setAttribute('href', 'https://www.duranno.com/sena/qt.asp');
+  if (life) life.setAttribute('href', 'https://share.google/Lq63RUwit9Qzhp1ST');
   /* ⛪ 교회 홈페이지 — 늘 https://www.bedel.or.kr/ 새 창 (2026-12-21 흥국 님 요청) */
   const home = document.getElementById('chat-link-home');
   if (home) home.setAttribute('href', 'https://www.bedel.or.kr/');
