@@ -3144,6 +3144,42 @@ body.simple-mode .att-memo{display:none}
 .pc-line .k{flex:0 0 auto}
 .pc-line .v{min-width:0;overflow-wrap:anywhere}
 .pc-line.muted{color:var(--muted);font-weight:600}
+/* 🎂 한번에 보기 · 한눈에 — 이달의 생일자 카드 (달달이 보기 ◀ 12월 ▶ · 2026-12-21) */
+.pastor-card.bday{cursor:default;gap:7px}
+.pastor-card.bday:active{transform:none}
+.pbd-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;min-width:0}
+.pbd-head .pc-label{flex:1 1 140px;min-width:0;font-size:14px;font-weight:900;color:var(--strong);overflow-wrap:anywhere}
+.pbd-cal-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:6px 11px;border:1.5px solid #c7d9f7;border-radius:10px;background:var(--brass-bg);color:var(--brass);font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pbd-cal-btn:active{transform:scale(.97)}
+.pbd-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.pbd-nav-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:42px;padding:6px 10px;border:1.5px solid var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--strong);font-family:inherit;font-size:15px;font-weight:900;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pbd-nav-btn:active{transform:scale(.97)}
+.pbd-month{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:66px;min-height:42px;padding:6px 12px;border:1.5px solid var(--line-2);border-radius:10px;background:#ffffff;color:var(--strong);font-size:15px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.pbd-this-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;border:1.5px solid var(--brass-2);border-radius:10px;background:#eef4ff;color:var(--brass);font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pbd-this-btn:active{transform:scale(.97)}
+.pbd-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pbd-row{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 8px;min-width:0}
+.pbd-row.today{background:var(--t-red);border-color:rgba(220,38,38,.35)}
+.pbd-day{flex:0 0 auto;min-width:40px;font-size:13.5px;font-weight:900;color:var(--red);white-space:nowrap}
+.pbd-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:2px 7px;border:1px solid rgba(163,119,28,.4);border-radius:99px;background:var(--t-amber);color:var(--amber);font-size:11px;font-weight:800;line-height:1.4;white-space:nowrap}
+.pbd-badge.today{background:var(--red);border-color:var(--red);color:#ffffff}
+.pbd-badge.passed{background:var(--surface-2);border:1px dashed var(--line-2);color:var(--faint)}
+.pbd-who{display:flex;flex-direction:column;flex:1 1 60px;min-width:0;line-height:1.25}
+.pbd-name{font-size:13.5px;font-weight:800;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbd-sub{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbd-greet{flex:0 0 auto;min-height:38px;padding:5px 10px;border-radius:9px;font-size:12px}
+.pbd-empty{margin:0;font-size:13px;font-weight:700;color:var(--faint);padding:4px 2px;line-height:1.5}
+body.large-font .pbd-head .pc-label{font-size:16px}
+body.large-font .pbd-cal-btn{min-height:44px;font-size:15px}
+body.large-font .pbd-nav-btn{min-width:50px;min-height:48px;font-size:18px}
+body.large-font .pbd-month{min-width:74px;min-height:48px;font-size:18px}
+body.large-font .pbd-this-btn{min-height:48px;font-size:15px}
+body.large-font .pbd-day{min-width:46px;font-size:16px}
+body.large-font .pbd-badge{min-width:52px;font-size:13px}
+body.large-font .pbd-name{font-size:16.5px}
+body.large-font .pbd-sub{font-size:13.5px}
+body.large-font .pbd-greet{min-height:44px;font-size:14.5px}
+body.large-font .pbd-empty{font-size:15.5px}
 .pc-dday{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:1px 5px;border-radius:7px;background:var(--t-amber);color:var(--amber);font-size:11px;font-weight:900;white-space:nowrap}
 .pc-tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;background:var(--t-red);color:var(--red);border-radius:6px;padding:0 5px;margin-right:3px;line-height:1.6}
 .pc-dim{font-weight:600;color:var(--muted)}
@@ -23574,7 +23610,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-21 07:10';
+const APP_BUILD = '2026-12-21 11:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32800,6 +32836,93 @@ function pastorOverviewData() {
   };
 }
 
+/* ---------------------- 🎂 이달의 생일자 (달달이 보기) ----------------------
+   ⛪ 한번에 보기(교사모드)와 ⛪ 한눈에(관리자모드)가 같은 #pastor-overview 를 쓰므로
+   이 카드 하나로 두 화면에 똑같이 보인다. 기준 계산은 openBirthdayModal() 과 같은
+   birthdayEntriesOf(studentBirthdayItems / teacherBirthdayItems) 를 그대로 쓴다. */
+let pastorBirthdayMonth = 0;   /* 0 = 오늘 기준 이번 달, 1~12 = 다른 달을 넘겨 보는 중 */
+
+function pastorBirthdayCurrentMonth() { return new Date().getMonth() + 1; }
+function pastorBirthdayShownMonth() {
+  return (pastorBirthdayMonth >= 1 && pastorBirthdayMonth <= 12) ? pastorBirthdayMonth : pastorBirthdayCurrentMonth();
+}
+function pastorBirthdayAllEntries() {
+  return birthdayEntriesOf(studentBirthdayItems()).concat(birthdayEntriesOf(teacherBirthdayItems()));
+}
+function pastorBirthdayMonthEntries(month) {
+  return pastorBirthdayAllEntries().filter(function (e) { return e.info.month === month; })
+    .sort(function (a, b) {
+      if (a.info.day !== b.info.day) return a.info.day - b.info.day;
+      if (a.kind !== b.kind) return a.kind === 'student' ? -1 : 1;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+}
+function pastorBirthdayBadge(e, shownMonth) {
+  const i = e.info;
+  if (i.isToday) return { text: '오늘 🎉', cls: ' today' };
+  const curMonth = pastorBirthdayCurrentMonth();
+  /* 지금 달을 볼 때 : 지난 날은 「지남」, 남은 날은 D-N — birthdayInfo 의 daysUntil 은 다음 해로 넘어가므로 따로 적는다 */
+  if (shownMonth === curMonth) {
+    if (i.day < new Date().getDate()) return { text: '지남', cls: ' passed' };
+    return { text: 'D-' + i.daysUntil, cls: i.daysUntil <= 7 ? ' soon' : '' };
+  }
+  /* 다른 달을 넘겨 볼 때 : 앞으로 반년 안(다음 1~6달)은 D-N, 그 밖은 지나간 달로 보고 「지남」 */
+  const fwd = (shownMonth - curMonth + 12) % 12;
+  if (fwd >= 7) return { text: '지남', cls: ' passed' };
+  return { text: 'D-' + i.daysUntil, cls: i.daysUntil <= 7 ? ' soon' : '' };
+}
+function pastorBirthdayRowHtml(e, shownMonth) {
+  const i = e.info;
+  const badge = pastorBirthdayBadge(e, shownMonth);
+  const sub = e.kind === 'teacher' ? '교사' : (e.sub || '');
+  return '<div class="pbd-row' + (badge.cls.indexOf('today') >= 0 ? ' today' : '') + '" data-kind="' + escapeHtml(e.kind) + '" data-id="' + escapeHtml(e.id) + '" data-day="' + i.day + '">' +
+    '<span class="pbd-day">' + i.month + '/' + i.day + '</span>' +
+    '<span class="pbd-badge' + badge.cls + '">' + escapeHtml(badge.text) + '</span>' +
+    '<span class="pbd-who"><b class="pbd-name">' + escapeHtml(e.name) + '</b><small class="pbd-sub">' + escapeHtml(sub) + '</small></span>' +
+    (e.id ? '<button type="button" class="bd-greet-btn pbd-greet" onclick="openBirthdayGreet(\'' + escapeHtml(e.kind) + '\',\'' + escapeHtml(e.id) + '\')" title="생일 축하 인사 보기">🎉 인사</button>' : '') +
+    '</div>';
+}
+function pastorBirthdayCardInnerHtml() {
+  const shownMonth = pastorBirthdayShownMonth();
+  const curMonth = pastorBirthdayCurrentMonth();
+  const list = pastorBirthdayMonthEntries(shownMonth);
+  let html = '<div class="pbd-head">' +
+    '<span class="pc-label" id="psn-bday-title">🎂 ' + shownMonth + '월 생일자 · ' + list.length + '명</span>' +
+    '<button type="button" class="pbd-cal-btn" id="psn-bday-calendar" onclick="openBirthdayModal()" title="1월~12월 생일 달력 열기">🎂 전체 달력</button>' +
+    '</div>';
+  html += '<div class="pbd-nav" role="group" aria-label="생일 달 넘기기 달달이 보기">' +
+    '<button type="button" class="pbd-nav-btn" id="psn-bday-prev" onclick="stepPastorBirthdayMonth(-1)" aria-label="이전 달 생일자 보기" title="이전 달">◀</button>' +
+    '<span class="pbd-month" id="psn-bday-month" aria-live="polite">' + shownMonth + '월</span>' +
+    '<button type="button" class="pbd-nav-btn" id="psn-bday-next" onclick="stepPastorBirthdayMonth(1)" aria-label="다음 달 생일자 보기" title="다음 달">▶</button>' +
+    (shownMonth !== curMonth ? '<button type="button" class="pbd-this-btn" id="psn-bday-this-month" onclick="resetPastorBirthdayMonth()" title="오늘 기준 이번 달 생일자로 돌아가기">이번 달</button>' : '') +
+    '</div>';
+  if (!list.length) {
+    html += '<p class="pbd-empty" id="psn-bday-empty">' + (shownMonth === curMonth ? '이번 달 생일자가 없습니다.' : shownMonth + '월 생일자가 없습니다.') + '</p>';
+    return html;
+  }
+  html += '<div class="pbd-list" id="psn-bday-list">' + list.map(function (e) { return pastorBirthdayRowHtml(e, shownMonth); }).join('') + '</div>';
+  return html;
+}
+function pastorBirthdayCardHtml() {
+  return '<div class="pastor-card wide info bday" id="psn-card-birthday" data-month="' + pastorBirthdayShownMonth() + '">' + pastorBirthdayCardInnerHtml() + '</div>';
+}
+function renderPastorBirthdayCard() {
+  const card = document.getElementById('psn-card-birthday');
+  if (!card) return;
+  card.setAttribute('data-month', String(pastorBirthdayShownMonth()));
+  card.innerHTML = pastorBirthdayCardInnerHtml();
+}
+function stepPastorBirthdayMonth(delta) {
+  const cur = pastorBirthdayCurrentMonth();
+  const next = ((pastorBirthdayShownMonth() - 1 + (delta || 0)) % 12 + 12) % 12 + 1;
+  pastorBirthdayMonth = (next === cur) ? 0 : next;
+  renderPastorBirthdayCard();
+}
+function resetPastorBirthdayMonth() {
+  pastorBirthdayMonth = 0;
+  renderPastorBirthdayCard();
+}
+
 function renderPastorOverview() {
   const box = document.getElementById('pastor-overview');
   if (!box) return;
@@ -32828,6 +32951,9 @@ function renderPastorOverview() {
     '<span class="pc-sub" id="psn-val-att-sub">출석률 ' + escapeHtml(d.rateText) + ' · 출석 ' + d.present + ' · 본당예배 ' + d.worship + ' · 결석 ' + d.absent + ' · 미체크 ' + d.unchecked + '</span>' +
     (d.recorded ? '' : '<span class="pc-sub dim">아직 이번 주일 출석 체크가 없습니다.</span>') +
     '<span class="pc-go">주일 출석 탭 →</span></button>';
+
+  /* 🎂 이달의 생일자 — 교사모드 ⛪ 한번에 보기·관리자모드 ⛪ 한눈에 모두 같은 카드 (달달이 보기) */
+  html += pastorBirthdayCardHtml();
 
   /* 💰 이번 주 헌금 · 💵 남은 예산 — 관리자모드에서만 보인다 (교사모드 한번에 보기에는 재정 카드를 두지 않는다) */
   if (adminModeOn()) {
