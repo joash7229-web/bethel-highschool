@@ -24828,7 +24828,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 04:30';
+const APP_BUILD = '2026-12-22 04:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -25708,10 +25708,7 @@ function pdfDataUrlToBytes(dataUrl) {
 function pdfLoadDocument(cacheKey, dataUrl) {
   if (pdfDocCache[cacheKey]) return pdfDocCache[cacheKey];
   if (!pdfLibReady()) {
-    const p = ensurePdfLib().then(function () { return pdfLoadDocument(cacheKey, dataUrl); });
-    pdfDocCache[cacheKey] = p;
-    p.catch(function () { delete pdfDocCache[cacheKey]; });
-    return p;
+    return ensurePdfLib().then(function () { return pdfLoadDocument(cacheKey, dataUrl); });
   }
   let task;
   try {
