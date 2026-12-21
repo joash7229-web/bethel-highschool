@@ -24843,7 +24843,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 05:05';
+const APP_BUILD = '2026-12-22 05:55';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27758,10 +27758,16 @@ function quickVisitCheck(studentId, type) {
   try { if (currentEditingStudentId) renderModalVisitations(currentEditingStudentId); } catch (e) { /* 무시 */ }
   showToast(stu.name + ' 학생 · 오늘(' + day + ') ' + t + ' 체크 — 심방 기록 1건을 남겼습니다.');
 }
-/* 🙏 심방 한번에 체크 (2026-12-22 흥국 님 "심방 한번에 체크에 문제 자동으로 체크")
-   — 지금 화면(#section-attendance .att-row)에 보이는 학생 모두에게, 선택한 주일(currentAttendanceSunday())의
-     문자심방(저장 종류 '카톡/문자') 기록을 한 번에 남긴다. 모달을 띄우지 않고,
-     그 주일에 심방 기록이 이미 있는 학생은 중복으로 넣지 않고 건너뛴다. */
+/* 🙏 출석 탭 심방 자동 체크 기록 판별 — '체크'/'심방 체크' 또는 문자심방('카톡/문자'/'문자로 안부를 나눴습니다.') */
+function isAutoVisCheck(v) {
+  return !!v && ((v.type === '체크' && v.content === '심방 체크') ||
+    (v.type === '카톡/문자' && v.content === '문자로 안부를 나눴습니다.'));
+}
+/* 🙏 심방 한번에 체크 ↔ 해제 토글 (2026-12-22 흥국 님 "심방체크 안돼" → "1")
+   — 지금 화면(#section-attendance .att-row)에 보이는 학생 기준, 선택한 주일(currentAttendanceSunday()).
+     ① 아직 그 주일 심방 기록이 없는 학생이 1명이라도 있으면: 없는 학생에게만 문자심방(저장 종류 '카톡/문자')을 넣는다.
+     ② 표시된 학생 전원이 이미 그 주일 심방 기록이 있으면: 그 학생들의 자동 체크 기록(isAutoVisCheck)을 모두 지워 일괄 해제한다.
+        직접 작성한 기록만 있어 지울 자동 체크가 0건이면 안내만 한다. */
 function bulkQuickSmsVisitationCheck() {
   const sec = document.getElementById('section-attendance');
   if (!sec) return;
@@ -27772,32 +27778,56 @@ function bulkQuickSmsVisitationCheck() {
   const me = (typeof myTeacher === 'function') ? myTeacher() : null;
   const myName = (me && me.name) ? teacherHonorName(me.name) : '';
   const now = Date.now();
-  let added = 0;
-  rows.forEach(function (row, i) {
+  const rowsWithStu = [];
+  rows.forEach(function (row) {
     const studentId = row.getAttribute('data-student-id');
     const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
-    if (!stu) return;
-    /* 그 주일에 심방 기록(문자심방 포함)이 이미 있으면 중복으로 넣지 않는다 */
-    const already = appState.visitations.some(function (v) {
+    if (stu) rowsWithStu.push({ studentId: studentId, stu: stu });
+  });
+  if (!rowsWithStu.length) { showToast('지금 화면에 표시된 학생이 없습니다.', 'warning'); return; }
+  const hasOnDay = function (studentId) {
+    return appState.visitations.some(function (v) {
       return String(v.studentId) === String(studentId) && String(v.date || '') === String(day);
     });
-    if (already) return;
-    const cls = getClassInfo(stu.grade, stu.team);
-    const teacher = cls.teacher || myName || appState.lastTeacherName || '담당 선생님';
-    appState.visitations.push({
-      id: 'vis_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-      studentId: studentId, date: day, type: '카톡/문자', teacher: teacher,
-      content: '문자로 안부를 나눴습니다.', prayer: '', followup: false, createdAt: now + i
+  };
+  /* ① 아직 그 주일 심방 기록이 없는 학생이 있으면 → 없는 학생에게 문자심방 자동 체크 */
+  const missing = rowsWithStu.filter(function (r) { return !hasOnDay(r.studentId); });
+  if (missing.length) {
+    let added = 0;
+    missing.forEach(function (r, i) {
+      const stu = r.stu;
+      const studentId = r.studentId;
+      const cls = getClassInfo(stu.grade, stu.team);
+      const teacher = cls.teacher || myName || appState.lastTeacherName || '담당 선생님';
+      appState.visitations.push({
+        id: 'vis_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+        studentId: studentId, date: day, type: '카톡/문자', teacher: teacher,
+        content: '문자로 안부를 나눴습니다.', prayer: '', followup: false, createdAt: now + i
+      });
+      added += 1;
     });
-    added += 1;
+    saveState();
+    renderAttendanceView();
+    try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
+    try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
+    try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
+    showToast('문자심방 ' + added + '명 자동 체크했어요.');
+    return;
+  }
+  /* ② 표시된 학생 전원이 이미 그 주일 심방 기록 있음 → 자동 체크 기록 일괄 해제 */
+  const ids = {};
+  rowsWithStu.forEach(function (r) { ids[String(r.studentId)] = true; });
+  const removedStudents = {};
+  appState.visitations = appState.visitations.filter(function (v) {
+    const same = ids[String(v.studentId)] && String(v.date || '') === String(day);
+    if (same && isAutoVisCheck(v)) { removedStudents[String(v.studentId)] = true; return false; }
+    return true;
   });
-  if (!added) { showToast('이미 모두 심방 체크되어 있어요.'); return; }
+  const removedCount = Object.keys(removedStudents).length;
+  if (!removedCount) { showToast('직접 작성한 심방 기록은 유지했습니다.'); return; }
   saveState();
   renderAttendanceView();
-  try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
-  try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
-  try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
-  showToast('문자심방 ' + added + '명 자동 체크했어요.');
+  showToast('문자심방 ' + removedCount + '명 체크 해제했어요.');
 }
 /* 카드 아래에 붙는 [📞 전화심방 체크] · [💬 문자심방 체크] · [🏠 대면심방 체크] — 2026-12-20 흥국 님 "심방보고 체크 필요해?" → 카드에서 [📋 심방 보고]는 뺀다 */
 function quickVisCheckButtonsHtml(studentId) {
@@ -37981,32 +38011,66 @@ setInterval(function(){
 </script>
 
 <script>
-/* 심방 체크 관리자 한눈 반영 */
+/* 심방 체크 관리자 한눈 반영 — 2026-12-22 개별 🙏 심방 체크 ↔ 해제 토글 (흥국 님 "심방체크 안돼" → "1") */
+function attendanceVisDate(){
+ var d='';
+ try{ if(typeof currentAttendanceSunday==='function') d=currentAttendanceSunday(); }catch(_e){}
+ if(!d){ var el=document.getElementById('attendance-date'); d=(el&&el.value)||new Date().toISOString().slice(0,10); }
+ return d;
+}
+function paintAttVisBtn(b,sid,on){
+ if(!b)return;
+ b.setAttribute('data-vis-state',on?'on':'off');
+ b.setAttribute('data-vis-paint','1');
+ b.classList.toggle('on',!!on);
+ b.innerHTML=on?'🙏 심방 ✓':'🙏 심방';
+ b.style.background=on?'#7c3aed':'#ede9fe'; b.style.borderColor=on?'#5b21b6':'#7c3aed'; b.style.color=on?'#fff':'#5b21b6';
+ var row=b.closest('.att-row'), sub=row&&row.querySelector('.att-sub');
+ if(sub&&typeof appState!=='undefined'&&Array.isArray(appState.visitations)){
+  var n=appState.visitations.filter(function(v){return String(v.studentId)===String(sid);}).length;
+  sub.innerHTML=sub.innerHTML.replace(/심방 <b>\d+<\/b>/,'심방 <b>'+n+'</b>');
+ }
+}
 document.addEventListener('click',function(e){
  var b=e.target.closest('#section-attendance .att-row button');
- if(!b||(b.textContent.trim()!=='🙏 심방'&&b.textContent.trim()!=='🙏 심방 ✓'&&b.textContent.trim()!=='심방'))return;
+ if(!b)return;
+ var bt=(b.textContent||'').trim();
+ if(!(b.classList.contains('vis')||bt==='🙏 심방'||bt==='🙏 심방 ✓'||bt==='심방'||/^🙏\s*심방(\s*✓|\s*\d+)?$/.test(bt)))return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/); if(!m||typeof appState==='undefined')return;
- var sid=m[1], date=(document.getElementById('attendance-date')||{}).value||new Date().toISOString().slice(0,10);
+ var sid=m[1], date=attendanceVisDate();
  if(!Array.isArray(appState.visitations))appState.visitations=[];
- var idx=appState.visitations.findIndex(function(v){return v.studentId===sid&&v.date===date&&v.content==='심방 체크';});
- if(idx>-1)appState.visitations.splice(idx,1);
- else if(appState.visitations.some(function(v){return v.studentId===sid&&v.date===date;})){ if(typeof showToast==='function')showToast('이미 이 주일에 심방 기록이 있어요.'); return; }
- else appState.visitations.push({id:'vis_'+Date.now(),studentId:sid,date:date,type:'체크',teacher:'',content:'심방 체크',prayer:'',followup:false,createdAt:Date.now()});
+ var same=function(v){return String(v.studentId)===String(sid)&&String(v.date||'')===String(date);};
+ var isAuto=function(v){return (typeof isAutoVisCheck==='function')?isAutoVisCheck(v):((v.type==='체크'&&v.content==='심방 체크')||(v.type==='카톡/문자'&&v.content==='문자로 안부를 나눴습니다.'));};
+ /* ① 자동 체크 기록(심방 체크·문자심방 자동)이 있으면 즉시 해제 */
+ if(appState.visitations.some(function(v){return same(v)&&isAuto(v);})){
+  appState.visitations=appState.visitations.filter(function(v){return !(same(v)&&isAuto(v));});
+  if(typeof saveState==='function')saveState();
+  paintAttVisBtn(b,sid,appState.visitations.some(same));
+  return;
+ }
+ /* ② 직접 작성한 심방 기록만 있으면 지우지 않고 안내 */
+ if(appState.visitations.some(same)){
+  if(typeof showToast==='function')showToast('직접 작성한 심방 기록은 심방 탭에서 관리해 주세요.');
+  return;
+ }
+ /* ③ 기록이 없으면 문자심방 1건 추가 */
+ var stu=(appState.students||[]).find(function(s){return String(s.id)===String(sid);});
+ var cls=stu&&(typeof getClassInfo==='function')?getClassInfo(stu.grade,stu.team):{};
+ var me=(typeof myTeacher==='function')?myTeacher():null;
+ var teacher=(cls&&cls.teacher)||(me&&me.name?(typeof teacherHonorName==='function'?teacherHonorName(me.name):me.name):'')||appState.lastTeacherName||'';
+ appState.visitations.push({id:'vis_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),studentId:sid,date:date,type:'카톡/문자',teacher:teacher,content:'문자로 안부를 나눴습니다.',prayer:'',followup:false,createdAt:Date.now()});
  if(typeof saveState==='function')saveState();
- /* 화면 고정: 이 카드 숫자만 바꿈 */
- var row=b.closest('.att-row'), sub=row&&row.querySelector('.att-sub');
- if(sub){var n=appState.visitations.filter(function(v){return v.studentId===sid;}).length;
-  sub.innerHTML=sub.innerHTML.replace(/심방 <b>\d+<\/b>/,'심방 <b>'+n+'</b>');}
+ paintAttVisBtn(b,sid,true);
 },true);
 setInterval(function(){
  if(typeof appState==='undefined'||!Array.isArray(appState.visitations))return;
- var date=(document.getElementById('attendance-date')||{}).value||new Date().toISOString().slice(0,10);
+ var date=attendanceVisDate();
  document.querySelectorAll('#section-attendance .att-row button').forEach(function(b){
   var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/); if(!m)return;
   if(b.textContent.indexOf('심방')<0)return;
   /* 이 주일에 심방 기록(전화·문자·대면·체크 어느 것이든)이 있으면 체크된 것으로 본다 */
-  var on=appState.visitations.some(function(v){return v.studentId===m[1]&&v.date===date;});
+  var on=appState.visitations.some(function(v){return String(v.studentId)===String(m[1])&&String(v.date||'')===String(date);});
   var state=on?'on':'off';
   if(b.getAttribute('data-vis-state')===state)return;   /* 이미 같은 모습이면 다시 그리지 않는다(깜빡임 방지) */
   b.setAttribute('data-vis-state',state);
