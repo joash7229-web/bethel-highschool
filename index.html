@@ -417,7 +417,8 @@ button{font-family:inherit}
 .att-cls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
 .att-cls b{font-size:12px;font-weight:800;color:var(--strong)}
 .att-teacher{font-size:10.5px;color:var(--brass);font-weight:700}
-.att-name{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+.att-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.att-name .stu-avatar{margin-right:1px}
 .name-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--strong);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .name-btn:active{color:var(--brass)}
 .sex{font-size:10.5px;font-weight:800;text-decoration:none;display:inline-block}
@@ -648,7 +649,8 @@ body.large-font .offer-row-acts .btn{min-height:44px;font-size:15px}
 .zoom-close:hover{background:rgba(14,20,34,.72)}
 @keyframes zoomPop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 .stu-meta{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;display:flex;flex-direction:column;gap:3px}
-.stu-meta .r{display:flex;justify-content:space-between;gap:8px}
+.stu-meta .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stu-meta .r > span:first-child{white-space:nowrap;flex:0 0 auto}
 .stu-meta .r span{color:var(--faint);font-weight:600}
 .stu-meta .r b{font-weight:700;color:var(--strong);text-align:right}
 .stu-meta p{padding-top:4px;margin-top:1px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -5324,8 +5326,8 @@ body.large-font #aq-chat .ic{font-size:24px}
       <div class="cn-sec" id="chat-class-notes" aria-labelledby="chat-class-notes-title">
         <div class="cn-head">
           <h3 class="cn-title" id="chat-class-notes-title">💌 반별 선생님께 한마디</h3>
-          <p class="cn-sub">심방 결과를 확인한 뒤 목사님께서 반별로 코멘트·격려를 남기시는 노트입니다. 남긴 노트는 모든 선생님이 실시간으로 함께 보고, 작성은 누구든(목사님·부장·관리자·담임 선생님) 편하게 할 수 있습니다.</p>
-          <p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다. 줄바꿈은 보이는 그대로 남습니다.</p>
+          <p class="cn-sub">심방 결과를 확인한 뒤 목사님께서 반별로 코멘트를 남기시는 노트입니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>
+          <p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다.</p>
         </div>
         <div id="chat-class-notes-list" class="cn-grid"></div>
       </div>
@@ -12153,6 +12155,7 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
         (cls.teacher ? '<span class="att-teacher">' + escapeHtml(cls.teacher) + '</span>' : '') +
       '</div>' +
       '<div class="att-name">' +
+        studentAvatarHtml(stu, 'md') +
         '<button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' +
           escapeHtml(stu.name) +
           '<span class="sex ' + (stu.gender === '여' ? 'sex-f' : 'sex-m') + '">(' + stu.gender + ')</span>' +
@@ -24295,7 +24298,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-21 13:56';
+const APP_BUILD = '2026-12-21 14:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -33773,6 +33776,7 @@ function pastorStudentRowHtml(r) {
   const rowCls = 'pastor-row' + (r.need ? ' need' : (r.prayer || r.prayerNeed ? ' prayer' : (r.canaan ? ' canaan' : (r.weekDone ? ' week' : ''))));
   return '<div class="' + rowCls + '" data-student-id="' + escapeHtml(stu.id) + '">' +
     '<div class="pastor-row-top">' +
+      studentAvatarHtml(stu, 'md') +
       '<button type="button" class="pastor-name" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + escapeHtml(stu.id) + '\')">' + escapeHtml(stu.name) + '</button>' +
       badges +
     '</div>' +
