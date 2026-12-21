@@ -3655,8 +3655,9 @@ body.simple-mode #nav-tab-pastor.tab-active{color:#3b2500;background:linear-grad
 .pq-btn.teal{background:#0f766e;border-color:#0f766e;color:#ffffff;box-shadow:0 2px 6px rgba(15,118,110,.26)}
 /* 🙏 기도제목 적기 — 따뜻한 노랑·금빛 포인트 */
 #pq-prayer-write{background:linear-gradient(180deg,#fde68a,#fbbf24);border-color:#f59e0b;color:#3b2300;box-shadow:0 2px 6px rgba(180,83,9,.18)}
-/* 📖 생명의 삶(sena) — 16번째(맨 끝) 단추. 2열 8줄(16개)로 딱 떨어지게 두 칸씩 채운다 (2026-12-21 16개 정렬) */
+/* 📖 생명의 삶(sena) — 맨 끝 단추. 2026-12-21 교사모드에서 🙏 고등부 전체 심방을 빼고 15개가 되어, 2열 마지막 줄을 두 칸(span 2)으로 채운다 */
 .pq-btn.life{background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%);border-color:#b3c8ef;color:#164194;box-shadow:0 2px 6px rgba(22,65,148,.12)}
+.pq-btn.pq-span2{grid-column:span 2}
 /* 🙏 고등부 전체 심방 — 1줄 오른쪽. 진한 벧엘 블루 채움·흰 글씨 */
 .pq-btn.allvis{background:linear-gradient(180deg,#2f5fb8 0%,#1c3f8f 100%);border-color:#163a70;color:#ffffff;box-shadow:0 2px 6px rgba(22,65,148,.26)}
 /* 🎂 생일 — 2줄 오른쪽. 분홍빛 소프트 카드 */
@@ -3664,6 +3665,7 @@ body.simple-mode #nav-tab-pastor.tab-active{color:#3b2500;background:linear-grad
 @media (max-width:401px){.pq-btn{font-size:12.5px;padding:8px 8px;gap:5px}.pq-btn .ic{font-size:16px}}
 @media (min-width:520px){.pastor-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:760px){.pastor-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:520px){.pq-btn.pq-span2{grid-column:auto}}
 /* 교사모드에서는 관리자 전용 바로가기 단추를 감춘다 */
 body.simple-mode #pastor-go-visitation,body.simple-mode #pastor-go-teachers{display:none!important}
 /* 👩‍🏫 교사 관리 한눈에 — 교사모드에서는 숨기고 관리자모드에서만 (2026-12-20) */
@@ -5425,7 +5427,6 @@ body.large-font #aq-chat .ic{font-size:24px}
       </div>
       <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
         <button type="button" class="pq-btn primary" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
-        <button type="button" class="pq-btn allvis" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
         <button type="button" class="pq-btn teal" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
         <button type="button" class="pq-btn birthday" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
         <button type="button" class="pq-btn" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
@@ -5439,7 +5440,7 @@ body.large-font #aq-chat .ic{font-size:24px}
         <button type="button" class="pq-btn" id="pq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <a class="pq-btn life" id="pq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b></a>
+        <a class="pq-btn life pq-span2" id="pq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b></a>
       </div>
       <div class="home-add-row">
         <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
@@ -5990,7 +5991,9 @@ body.large-font #aq-chat .ic{font-size:24px}
       <div id="visitation-priority-badges" class="priority-list"></div>
     </div>
 
-    <div class="vis-layout">
+    <!-- ✏️ 새 심방 기록은 학생 줄 [+ 심방 기록]·관심 대상자 클릭 시 #quick-vis-modal 로 연다
+         (인라인 폼 카드는 화면에서 숨김 · 기록 수정도 모달에서 처리) -->
+    <div id="vis-inline-form-wrap" class="vis-layout hidden" aria-hidden="true">
 
       <div class="vis-form-card">
         <div class="form-head">
@@ -7155,6 +7158,7 @@ body.large-font #aq-chat .ic{font-size:24px}
       <input type="hidden" id="qv-student-id" />
       <input type="hidden" id="qv-target-type" value="student" />
       <input type="hidden" id="qv-teacher-id" value="" />
+      <input type="hidden" id="qv-edit-id" value="" />
       <div id="qv-contact" class="vis-qc"></div>
       <div class="qv-history-wrap">
         <div class="qv-history-head"><b>지난 심방</b><span id="qv-history-count"></span></div>
@@ -11025,7 +11029,8 @@ function populateTeamFilterSelect(prefix, opts) {
   /* 🧑 신상·심방 — 교사모드에서는 '전체 반' 없이 반 하나를 골라서만 본다 (2026-12-21 흥국 님 "전체는 안뜨고 반 지정해서 볼수 있도록")
      · 관리자모드는 지금처럼 '전체 반'을 그대로 둔다. 처음 열면 첫 번째 반(예: 3학년 1반)이 자동 지정된다. */
   let noAll = !!(opts && opts.noAll);
-  if (!noAll && prefix === 'stu' && typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()) noAll = true;
+  /* 관리자모드·교사모드 모두 신상(stu)에서는 '전체 반' 없이 반 하나만 본다 (2026-12-21 흥국 님 "여기도 반별로 보이게") */
+  if (!noAll && prefix === 'stu' && (adminModeOn() || (typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()))) noAll = true;
   const grades = grade === 'ALL' ? GRADE_ORDER : [grade];
   let html = noAll ? '' : '<option value="ALL">전체 반</option>';
   const availIds = [];
@@ -11410,7 +11415,7 @@ function startAbsenceVisitation(studentId) {
   }
   switchTab('visitation');
   resetQuickVisitationForm();
-  quickVisitFor(studentId);
+  openQuickVis(studentId);
 }
 
 /* 주일 출석의 [⚠️ 3주+ 결석] 칩 : 켜면 그 학생들만 보인다 */
@@ -13008,8 +13013,8 @@ function renderStudentsView() {
   const l = document.getElementById('stu-filter-level');
   const s = document.getElementById('stu-filter-gender');
   const k = document.getElementById('stu-search');
-  /* 🧑 신상·심방 — 교사모드에서는 '전체 반' 없이 반 하나만 본다. 비어 있으면 첫 번째 반을 자동 지정 */
-  const _stuNoAllNow = (typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()) && !isOwnOnly;
+  /* 🧑 신상·심방 — 관리자모드·교사모드 모두 '전체 반' 없이 반 하나만 본다. 비어 있으면 첫 번째 반을 자동 지정 */
+  const _stuNoAllNow = (adminModeOn() || (typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn())) && !isOwnOnly;
   if (_stuNoAllNow && t && (!t.value || t.value === 'ALL')) {
     try { populateTeamFilterSelect('stu'); } catch (e) { /* 무시 */ }
   }
@@ -13085,7 +13090,7 @@ function renderStudentsView() {
     fillChipBar('stu-class-chips', 'stu', f.team, {
       title: isOther ? '다른 반 신상·심방 · 반별 원터치 (🏜️ 광야 제외)' : '개인신상 · 반별 원터치',
       regularOnly: isOther,
-      hideAll: !adminModeOn(),
+      hideAll: true,
       actsHtml: scope.mode === 'admin'
         ? '<button type="button" class="btn btn-sm btn-outline" onclick="openNewStudentModal()">+ 학생 등록</button>'
         : ''
@@ -13471,20 +13476,9 @@ function onVisGradeFilterChange() {
 }
 
 function quickVisitFor(studentId) {
-  const sel = document.getElementById('vis-student-id');
-  if (!sel) return;
-  const stu = appState.students.find(function (s) { return s.id === studentId; });
-  if (!stu) return;
-  sel.value = studentId;
-  autoFillTeacherForSelectedStudent();
-  const dateEl = document.getElementById('vis-date');
-  if (dateEl && !dateEl.value) dateEl.value = getTodayString();
-  const content = document.getElementById('vis-content');
-  if (content) {
-    if (content.focus) content.focus();
-    if (content.scrollIntoView) content.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
-  showToast(stu.name + ' 학생 심방 기록을 쓸 준비를 했습니다. 내용을 적고 저장을 눌러 주세요.');
+  /* 인라인 폼 대신 심방 한 줄 기록 모달을 연다 */
+  if (!appState.students.some(function (s) { return s.id === studentId; })) return;
+  openQuickVis(studentId);
 }
 
 function autoFillTeacherForSelectedStudent() {
@@ -14069,7 +14063,7 @@ function renderVisitationView() {
 
   if (filtered.length === 0) {
     listContainer.innerHTML = '<div class="empty" style="background:var(--surface);border:1px solid var(--line);border-radius:14px">' +
-      '<p>등록된 심방 기록이 없습니다.</p><span>왼쪽 작성 폼이나 학생 이름을 눌러 심방 내용을 남겨 보세요.</span></div>';
+      '<p>등록된 심방 기록이 없습니다.</p><span>학생 이름 옆 [+ 심방 기록]을 눌러 심방 내용을 남겨 보세요.</span></div>';
     return;
   }
 
@@ -14099,35 +14093,12 @@ function renderVisitationView() {
 }
 
 function selectStudentForQuickVisitation(studentId) {
-  resetQuickVisitationForm();
-  const sel = document.getElementById('vis-student-id');
-  if (sel) sel.value = studentId;
-  autoFillTeacherForSelectedStudent();
-  const content = document.getElementById('vis-content');
-  if (content && content.focus) content.focus();
-  showToast('대상 학생과 담당 선생님을 채웠습니다.');
+  /* 인라인 폼이 숨겨졌으므로 우선 관심 대상자 클릭도 바로 심방 기록 모달로 연다 */
+  openQuickVis(studentId);
 }
 
 function startEditVisitation(visId) {
-  const target = appState.visitations.find(function (v) { return v.id === visId; });
-  if (!target) return;
-  document.getElementById('vis-edit-id').value = target.id;
-  document.getElementById('vis-student-id').value = target.studentId;
-  document.getElementById('vis-date').value = target.date;
-  document.getElementById('vis-type').value = target.type;
-  document.getElementById('vis-teacher').value = target.teacher;
-  document.getElementById('vis-content').value = target.content;
-  const prayerEl = document.getElementById('vis-prayer');
-  if (prayerEl) prayerEl.value = target.prayer || '';
-  document.getElementById('vis-followup').checked = !!target.followup;
-  const title = document.getElementById('quick-vis-form-title');
-  if (title) title.textContent = '심방 기록 수정';
-  const submit = document.getElementById('btn-submit-visitation');
-  if (submit) submit.textContent = '심방 기록 수정 완료';
-  const cancel = document.getElementById('btn-cancel-vis-edit');
-  if (cancel) cancel.classList.remove('hidden');
-  const content = document.getElementById('vis-content');
-  if (content && content.focus) content.focus();
+  openQuickVisEdit(visId);
 }
 
 function resetQuickVisitationForm() {
@@ -21179,19 +21150,14 @@ function renderModalVisitations(studentId) {
   }).join('');
 }
 
-/* 학생 상세 창의 심방 기록 [수정] — 창을 닫고 심방 탭 작성란에 그 기록을 불러온다 */
+/* 학생 상세 창의 심방 기록 [수정] — 창을 닫고 심방 기록 모달에서 고쳐 저장한다 */
 function editVisitationFromDetail(visId) {
   const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
   if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
   closeModal('student-detail-modal');
   if (currentTab !== 'visitation') switchTab('visitation');
   else renderVisitationView();
-  startEditVisitation(v.id);
-  const form = document.getElementById('quick-visitation-form');
-  if (form && form.scrollIntoView) { try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ } }
-  const content = document.getElementById('vis-content');
-  if (content && content.focus) content.focus();
-  showToast('심방 기록을 고쳐 저장할 수 있습니다.');
+  openQuickVisEdit(v.id);
 }
 
 function handleModalVisitationSubmit(e) {
@@ -24592,7 +24558,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-21 16:25';
+const APP_BUILD = '2026-12-21 17:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32903,9 +32869,11 @@ function requestAdminModeEntry() {
    교사모드로 내릴 때는 광야 방을 보고 있었으면 전체 반으로 돌려 놓는다. */
 function syncCanaanRoomForAdminMode() {
   if (adminModeOn()) {
-    /* 관리자모드 신상은 예전처럼 전체 96 보기로 시작한다 — 교사모드에서 반을 고른 채 올라와도 전체로 돌린다 */
+    /* 관리자모드 신상도 '전체' 없이 반 하나만 본다 — 들어오면 첫 번째 반(3학년 1반)을 자동 지정한다 */
     const stuSelAdm = document.getElementById('stu-filter-team');
-    if (stuSelAdm) stuSelAdm.value = 'ALL';
+    if (stuSelAdm) stuSelAdm.value = '';
+    const stuGradeAdm = document.getElementById('stu-filter-grade');
+    if (stuGradeAdm) stuGradeAdm.value = 'ALL';
   }
   if (!adminModeOn()) {
     ['att', 'stu'].forEach(function (p) {
@@ -33033,6 +33001,10 @@ function openQuickVis(studentId) {
   if (idEl) idEl.value = stu.id;
   const title = document.getElementById('qv-title');
   if (title) title.textContent = '➕ ' + stu.name + ' 심방 기록';
+  const editEl = document.getElementById('qv-edit-id');
+  if (editEl) editEl.value = '';
+  const saveBtn = document.getElementById('qv-save');
+  if (saveBtn) saveBtn.textContent = '저장';
   quickVisType = '전화심방';
   setQuickVisType('전화심방', true);
   const c = document.getElementById('qv-content');
@@ -33045,6 +33017,30 @@ function openQuickVis(studentId) {
   renderQuickVisHistory(stu);
   syncPrayerNeedChecks();
   openModal('quick-vis-modal');
+}
+
+/* ✏️ 심방 기록 수정 — 같은 모달에 기존 기록을 불러온다(날짜·담당 선생님은 그대로 둔다) */
+function openQuickVisEdit(visId) {
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  const stu = (appState.students || []).find(function (s) { return s.id === v.studentId; });
+  if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  openQuickVis(stu.id);
+  const editEl = document.getElementById('qv-edit-id');
+  if (editEl) editEl.value = v.id;
+  const title = document.getElementById('qv-title');
+  if (title) title.textContent = '✏️ ' + stu.name + ' 심방 기록 수정';
+  const type = v.type || '전화심방';
+  quickVisType = type;
+  setQuickVisType(type, true);
+  const c = document.getElementById('qv-content');
+  if (c) c.value = v.content || '';
+  const p = document.getElementById('qv-prayer');
+  if (p) p.value = v.prayer || '';
+  const f = document.getElementById('qv-followup');
+  if (f) f.checked = !!v.followup;
+  const saveBtn = document.getElementById('qv-save');
+  if (saveBtn) saveBtn.textContent = '수정 저장';
 }
 
 /* 이 학생의 지난 심방 기록 — 출석 화면 하나에서 확인·작성·전화/문자를 다 끝낼 수 있게 */
@@ -33085,6 +33081,10 @@ function openTeacherQuickVis(teacherId) {
   if (tidEl) tidEl.value = t.id;
   const title = document.getElementById('qv-title');
   if (title) title.textContent = '➕ ' + t.name + ' 심방 기록';
+  const editEl = document.getElementById('qv-edit-id');
+  if (editEl) editEl.value = '';
+  const saveBtn = document.getElementById('qv-save');
+  if (saveBtn) saveBtn.textContent = '저장';
   quickVisType = '전화심방';
   setQuickVisType('전화심방', true);
   const c = document.getElementById('qv-content');
@@ -33153,7 +33153,28 @@ function saveQuickVis() {
   const content = ((document.getElementById('qv-content') || {}).value || '').trim();
   const prayer = ((document.getElementById('qv-prayer') || {}).value || '').trim();
   const followup = !!(document.getElementById('qv-followup') || {}).checked;
+  const editId = ((document.getElementById('qv-edit-id') || {}).value || '');
   const me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher().name : (appState.lastTeacherName || '');
+
+  /* ✏️ 기존 심방 기록 수정 저장 — 날짜·담당 선생님은 그대로 둔다 */
+  if (editId) {
+    const target = (appState.visitations || []).find(function (v) { return String(v.id) === String(editId); });
+    if (!target) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+    if (!content) { showToast('한 줄 메모를 적어 주세요.', 'warning'); return; }
+    target.type = quickVisType;
+    target.content = content;
+    target.prayer = prayer;
+    target.followup = followup;
+    saveState();
+    closeQuickVis();
+    try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+    renderAttendanceView();
+    if (currentTab === 'visitation') renderVisitationView();
+    if (currentTab === 'pastor') renderPastorView();
+    if (currentEditingStudentId) renderModalVisitations(currentEditingStudentId);
+    showToast('심방 기록을 수정했습니다.');
+    return;
+  }
 
   if (targetType === 'teacher') {
     const tid = (document.getElementById('qv-teacher-id') || {}).value || '';
