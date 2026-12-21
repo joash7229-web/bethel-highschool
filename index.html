@@ -5223,6 +5223,21 @@ html,body{overflow-x:hidden !important;max-width:100vw !important;}
 /* 교사 카드 화면에 맞게 */
 .tch-row{width:100% !important;margin-left:0 !important;margin-right:0 !important;box-sizing:border-box !important;}
 #section-teachers .panel,#section-teachers .card{padding-left:8px !important;padding-right:8px !important;}
+
+/* ---------- 📱 학생 카드 연락처 줄 — 라벨은 윗줄, 번호·[전화][문자]는 아랫줄 한 줄 (2026-12-22 흥국 님 "고쳐서 반영") ---------- */
+.stu-meta .r.stu-contact-r{flex-direction:column;align-items:stretch;gap:2px;min-width:0}
+.stu-meta .r.stu-contact-r > span:first-child{white-space:normal;flex:0 0 auto;max-width:100%;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.stu-meta .r.stu-contact-r .stu-contact-val{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;width:100%;min-width:0}
+.stu-meta .r.stu-contact-r .stu-contact-val > b{white-space:nowrap;flex:0 0 auto;text-align:left;line-height:1.25}
+.stu-contact-acts{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto}
+.stu-contact-r .cbtn{flex:0 0 auto;white-space:nowrap}
+@media (max-width:400px){
+  .care-card .stu-meta,.stu-card .stu-meta{padding:8px 6px}
+  .stu-meta .r.stu-contact-r .stu-contact-val{gap:3px}
+  .stu-meta .r.stu-contact-r .cbtn-mini{padding:5px 3px;gap:1px}
+  .stu-meta .r.stu-contact-r .cbtn .ic{font-size:14px}
+  .stu-contact-acts{gap:2px}
+}
 </style>
 </head>
 <body>
@@ -13426,7 +13441,7 @@ function studentContactLineHtml(label, rawPhone, studentId, target, stu) {
   if (!info.digits) {
     return '<div class="r stu-contact-r">' + labelHtml +
       '<span class="stu-contact-val"><b class="contact-missing">미등록</b>' +
-        '<button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="event.stopPropagation();jumpToStudentPhoneFromList(\'' + studentId + '\',\'' + target + '\')">✏️ 입력</button>' +
+        '<span class="stu-contact-acts"><button type="button" class="cbtn cbtn-brass cbtn-mini" onclick="event.stopPropagation();jumpToStudentPhoneFromList(\'' + studentId + '\',\'' + target + '\')">✏️ 입력</button></span>' +
       '</span></div>';
   }
   const body = stu
@@ -13439,7 +13454,7 @@ function studentContactLineHtml(label, rawPhone, studentId, target, stu) {
   };
   return '<div class="r stu-contact-r">' + labelHtml +
     '<span class="stu-contact-val"><b>' + escapeHtml(info.display) + '</b>' +
-      contactButtonsHtml(info.digits, 'mini-all', body, smsOpts139) +
+      '<span class="stu-contact-acts">' + contactButtonsHtml(info.digits, 'mini-all', body, smsOpts139) + '</span>' +
     '</span></div>';
 }
 
@@ -24828,7 +24843,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 04:45';
+const APP_BUILD = '2026-12-22 05:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27742,6 +27757,47 @@ function quickVisitCheck(studentId, type) {
   try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
   try { if (currentEditingStudentId) renderModalVisitations(currentEditingStudentId); } catch (e) { /* 무시 */ }
   showToast(stu.name + ' 학생 · 오늘(' + day + ') ' + t + ' 체크 — 심방 기록 1건을 남겼습니다.');
+}
+/* 🙏 심방 한번에 체크 (2026-12-22 흥국 님 "심방 한번에 체크에 문제 자동으로 체크")
+   — 지금 화면(#section-attendance .att-row)에 보이는 학생 모두에게, 선택한 주일(currentAttendanceSunday())의
+     문자심방(저장 종류 '카톡/문자') 기록을 한 번에 남긴다. 모달을 띄우지 않고,
+     그 주일에 심방 기록이 이미 있는 학생은 중복으로 넣지 않고 건너뛴다. */
+function bulkQuickSmsVisitationCheck() {
+  const sec = document.getElementById('section-attendance');
+  if (!sec) return;
+  const rows = [].slice.call(sec.querySelectorAll('.att-row[data-student-id]'));
+  if (!rows.length) { showToast('지금 화면에 표시된 학생이 없습니다.', 'warning'); return; }
+  const day = currentAttendanceSunday();
+  if (!Array.isArray(appState.visitations)) appState.visitations = [];
+  const me = (typeof myTeacher === 'function') ? myTeacher() : null;
+  const myName = (me && me.name) ? teacherHonorName(me.name) : '';
+  const now = Date.now();
+  let added = 0;
+  rows.forEach(function (row, i) {
+    const studentId = row.getAttribute('data-student-id');
+    const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
+    if (!stu) return;
+    /* 그 주일에 심방 기록(문자심방 포함)이 이미 있으면 중복으로 넣지 않는다 */
+    const already = appState.visitations.some(function (v) {
+      return String(v.studentId) === String(studentId) && String(v.date || '') === String(day);
+    });
+    if (already) return;
+    const cls = getClassInfo(stu.grade, stu.team);
+    const teacher = cls.teacher || myName || appState.lastTeacherName || '담당 선생님';
+    appState.visitations.push({
+      id: 'vis_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+      studentId: studentId, date: day, type: '카톡/문자', teacher: teacher,
+      content: '문자로 안부를 나눴습니다.', prayer: '', followup: false, createdAt: now + i
+    });
+    added += 1;
+  });
+  if (!added) { showToast('이미 모두 심방 체크되어 있어요.'); return; }
+  saveState();
+  renderAttendanceView();
+  try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
+  showToast('문자심방 ' + added + '명 자동 체크했어요.');
 }
 /* 카드 아래에 붙는 [📞 전화심방 체크] · [💬 문자심방 체크] · [🏠 대면심방 체크] — 2026-12-20 흥국 님 "심방보고 체크 필요해?" → 카드에서 [📋 심방 보고]는 뺀다 */
 function quickVisCheckButtonsHtml(studentId) {
@@ -37875,18 +37931,25 @@ else boot();
 </script>
 
 <script>
-/* 교사모드 신상·심방 분리 표시 */
+/* 교사모드 신상·심방 분리 표시 — 이미 '신상'이면 innerHTML 을 다시 만들지 않는다(깜빡임 방지) */
 setInterval(function(){
   var st=document.getElementById('nav-tab-students');
-  if(st){st.innerHTML=st.innerHTML.replace('신상·심방','신상');}
+  if(!st)return;
+  var lbl=st.querySelector('.tab-simple-label');
+  if(lbl&&lbl.textContent==='신상·심방')lbl.textContent='신상';
 },800);
 </script>
 
 <script>
-/* 탭 순서 출석 심방 신상 */
+/* 탭 순서 출석 심방 신상 — 이미 그 순서면 DOM을 건드리지 않는다 */
 setInterval(function(){
   var a=document.getElementById('nav-tab-attendance'),v=document.getElementById('nav-tab-visitation'),s=document.getElementById('nav-tab-students');
-  if(a&&v&&s&&a.parentNode){var p=a.parentNode;p.insertBefore(a,p.firstChild);p.insertBefore(v,a.nextSibling);p.insertBefore(s,v.nextSibling);}
+  if(!a||!v||!s||!a.parentNode)return;
+  var p=a.parentNode;
+  if(v.parentNode!==p||s.parentNode!==p)return;
+  var k=p.children;
+  if(k[0]===a&&k[1]===v&&k[2]===s)return;
+  p.insertBefore(a,p.firstChild);p.insertBefore(v,a.nextSibling);p.insertBefore(s,v.nextSibling);
 },1000);
 </script>
 
@@ -37895,7 +37958,7 @@ setInterval(function(){
 setInterval(function(){
  document.querySelectorAll('#section-attendance .att-row button').forEach(function(b){
   var t=b.textContent.trim();
-  if(t.indexOf('본당예배')>-1||t.indexOf('헌금')>-1||t.indexOf('전도')>-1||t.indexOf('개인신상카드')>-1||/^심방\s*\d+$/.test(t)) b.style.display='none';
+  if((t.indexOf('본당예배')>-1||t.indexOf('헌금')>-1||t.indexOf('전도')>-1||t.indexOf('개인신상카드')>-1||/^심방\s*\d+$/.test(t))&&b.style.display!=='none') b.style.display='none';
  });
 },700);
 </script>
@@ -37928,6 +37991,7 @@ document.addEventListener('click',function(e){
  if(!Array.isArray(appState.visitations))appState.visitations=[];
  var idx=appState.visitations.findIndex(function(v){return v.studentId===sid&&v.date===date&&v.content==='심방 체크';});
  if(idx>-1)appState.visitations.splice(idx,1);
+ else if(appState.visitations.some(function(v){return v.studentId===sid&&v.date===date;})){ if(typeof showToast==='function')showToast('이미 이 주일에 심방 기록이 있어요.'); return; }
  else appState.visitations.push({id:'vis_'+Date.now(),studentId:sid,date:date,type:'체크',teacher:'',content:'심방 체크',prayer:'',followup:false,createdAt:Date.now()});
  if(typeof saveState==='function')saveState();
  /* 화면 고정: 이 카드 숫자만 바꿈 */
@@ -37941,17 +38005,25 @@ setInterval(function(){
  document.querySelectorAll('#section-attendance .att-row button').forEach(function(b){
   var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/); if(!m)return;
   if(b.textContent.indexOf('심방')<0)return;
-  var on=appState.visitations.some(function(v){return v.studentId===m[1]&&v.date===date&&v.content==='심방 체크';});
-  b.innerHTML=on?'🙏 심방 ✓':'🙏 심방'; b.style.background=on?'#7c3aed':''; b.style.borderColor=on?'#5b21b6':''; b.style.color=on?'#fff':'';
+  /* 이 주일에 심방 기록(전화·문자·대면·체크 어느 것이든)이 있으면 체크된 것으로 본다 */
+  var on=appState.visitations.some(function(v){return v.studentId===m[1]&&v.date===date;});
+  var state=on?'on':'off';
+  if(b.getAttribute('data-vis-state')===state)return;   /* 이미 같은 모습이면 다시 그리지 않는다(깜빡임 방지) */
+  b.setAttribute('data-vis-state',state);
+  b.innerHTML=on?'🙏 심방 ✓':'🙏 심방';
+  b.style.background=on?'#7c3aed':'#ede9fe'; b.style.borderColor=on?'#5b21b6':'#7c3aed'; b.style.color=on?'#fff':'#5b21b6';
  });
 },900);
 </script>
 
 <script>
-/* 심방 버튼 보라색 */
+/* 심방 버튼 보라색 — 이미 칠한 버튼은 그대로 둔다(깜빡임 방지) */
 setInterval(function(){
  document.querySelectorAll('#section-attendance .att-row button').forEach(function(b){
   if(b.textContent.indexOf('심방')<0||b.textContent.indexOf('✓')>-1)return;
+  if(b.getAttribute('data-vis-paint')==='1')return;
+  if(b.getAttribute('data-vis-state')==='off')return;   /* 900ms 스크립트가 이미 같은 색으로 칠한 버튼 */
+  b.setAttribute('data-vis-paint','1');
   b.style.background='#ede9fe';b.style.borderColor='#7c3aed';b.style.color='#5b21b6';
  });
 },600);
@@ -37983,7 +38055,7 @@ setInterval(function(){
  [['pq-prayer-write','pq-prayer-list'],['aq-prayer-write','aq-prayer-list']].forEach(function(pair){
   var w=document.getElementById(pair[0]), l=document.getElementById(pair[1]);
   if(!w||!l)return;
-  l.style.setProperty('display','flex','important');
+  if(l.style.getPropertyValue('display')!=='flex'||l.style.getPropertyPriority('display')!=='important')l.style.setProperty('display','flex','important');
   if(w.nextElementSibling!==l)w.after(l);
  });
 },700);
@@ -38011,7 +38083,8 @@ setInterval(function(){
  [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
   var grid=document.getElementById(pair[0]), a=document.getElementById(pair[1]+'-insta'), c=document.getElementById(pair[1]+'-cafe');
   if(!grid||!a||!c)return;
-  [a,c].forEach(function(el){el.style.setProperty('display','flex','important');
+  [a,c].forEach(function(el){if(el.getAttribute('data-pq-style')==='1')return;el.setAttribute('data-pq-style','1');
+   el.style.setProperty('display','flex','important');
    el.style.background='#fff7ed';el.style.border='3px solid #ea580c';el.style.fontWeight='900';});
   if(grid.firstElementChild!==a){grid.prepend(c);grid.prepend(a);}
  });
@@ -38028,8 +38101,9 @@ setInterval(function(){
    k.innerHTML='<span class="ic">💬</span><b>카카오톡</b>';
    k.onclick=function(){if(typeof openKakaoRoomShortcut==='function')openKakaoRoomShortcut();};
    grid.appendChild(k);}
-  k.style.setProperty('display','flex','important');
-  k.style.background='#fef9c3';k.style.border='3px solid #eab308';k.style.fontWeight='900';
+  if(k.getAttribute('data-kk-style')!=='1'){k.setAttribute('data-kk-style','1');
+   k.style.setProperty('display','flex','important');
+   k.style.background='#fef9c3';k.style.border='3px solid #eab308';k.style.fontWeight='900';}
   var c=document.getElementById(pair[1]+'-cafe');
   if(c&&c.nextElementSibling!==k)c.after(k);
  });
@@ -38154,34 +38228,12 @@ setInterval(function(){
 <!-- ===== /PDF 페이지 그리기 ===== -->
 
 <script>
-/* 반마다 한번에 체크 */
-setInterval(function(){
- var rows=[].slice.call(document.querySelectorAll('#section-attendance .att-row'));
- var seen={};
- rows.forEach(function(r){
-  var cls=(r.querySelector('.att-cls')||{}).textContent||'';
-  cls=cls.trim(); if(!cls||seen[cls])return; seen[cls]=1;
-  if(r.querySelector('.bulk-check-btn'))return;
-  var b=document.createElement('button');b.className='bulk-check-btn';b.textContent='✅ 이 반 전체 출석 체크';
-  b.style.cssText='width:100%;height:52px;margin:8px 0;font-size:17px;font-weight:900;border:3px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;';
-  b.onclick=function(){
-   rows.filter(function(x){return ((x.querySelector('.att-cls')||{}).textContent||'').trim()===cls;}).forEach(function(x){
-    var btn=x.querySelector('.st-btn.present');
-    if(btn&&!btn.classList.contains('on'))btn.click();
-   });
-  };
-  r.insertBefore(b,r.firstChild);
- });
-},800);
-</script>
-
-<script>
 /* 날짜줄 출석 심방 한번에 체크 */
 setInterval(function(){
- document.querySelectorAll('.bulk-check-btn').forEach(function(b){b.remove();});
  var sec=document.querySelector('#section-attendance'); if(!sec)return;
+ if(sec.querySelector('.bulk-top'))return;   /* 이미 만든 버튼 줄은 다시 만들지 않는다(깜빡임 방지) */
  var head=[].slice.call(sec.querySelectorAll('*')).find(function(e){return e.children.length===0&&/표시\s*\d+명/.test(e.textContent||'');});
- if(!head||sec.querySelector('.bulk-top'))return;
+ if(!head)return;
  var wrap=document.createElement('div');wrap.className='bulk-top';
  wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;';
  function make(label,sel,bg,bd,color){
@@ -38196,7 +38248,10 @@ setInterval(function(){
   return b;
  }
  wrap.appendChild(make('✅ 출석 한번에 체크','.st-btn.present','#dcfce7','#16a34a','#14532d'));
- wrap.appendChild(make('🙏 심방 한번에 체크','.st-btn.vis','#ede9fe','#7c3aed','#5b21b6'));
+ (function(){ var vb=document.createElement('button'); vb.textContent='🙏 심방 한번에 체크';
+  vb.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #7c3aed;border-radius:12px;background:#ede9fe;color:#5b21b6;';
+  vb.onclick=function(){ if(typeof bulkQuickSmsVisitationCheck==='function') bulkQuickSmsVisitationCheck(); };
+  wrap.appendChild(vb); })();
  head.parentNode.insertBefore(wrap,head.nextSibling);
 },800);
 </script>
