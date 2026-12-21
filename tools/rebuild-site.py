@@ -46,7 +46,7 @@ STATE_KEY = "attendance_pastoral_app_v5_sunday"
 FIELDS = ["deptName", "hiddenTabs", "classes", "students", "attendance", "visitations", "teacherVisitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
           "bulletins", "ledger", "duty", "budgets", "budgetPlans", "carryovers", "reportNotes",
-          "polls", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "lastTeacherName", "security"]
+          "polls", "classNotes", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "lastTeacherName", "security"]
 
 NOINDEX = ('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />\n'
            '<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />\n')
@@ -62,6 +62,7 @@ MARK_CONST_ADD = ("\n/* 웹 주소판 : 이 폰에서 흥국 님 저장값을 �
 
 LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
           pastorComments: normalizePastorComments(parsed.pastorComments),
+          classNotes: normalizeClassNotes(parsed.classNotes),
           tabOrder: normalizeTabOrder(parsed.tabOrder),
           mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
           instaProfile: normalizeInstaProfile(parsed.instaProfile),
@@ -79,6 +80,7 @@ LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
     TenPlaceholder"""
 LOAD_SAVED_NEW = """          polls: normalizePolls(parsed.polls),
           pastorComments: normalizePastorComments(parsed.pastorComments),
+          classNotes: normalizeClassNotes(parsed.classNotes),
           tabOrder: normalizeTabOrder(parsed.tabOrder),
           mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
           instaProfile: normalizeInstaProfile(parsed.instaProfile),
@@ -123,6 +125,7 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     reportNotes: {},
     polls: [],
     pastorComments: [],
+    classNotes: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
     mediaGallery: [],
     instaProfile: '',
