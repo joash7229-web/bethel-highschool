@@ -5647,7 +5647,7 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
       </div>
       <!-- 📌 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 (교사모드·관리자모드 모두) -->
       <div class="chat-shortcuts" id="chat-shortcuts" role="group" aria-label="교사 자주 쓰는 바로가기">
-        <button type="button" class="btn btn-chat-shortcut kakao" id="chat-link-kakao" onclick="openKakaoRoomShortcut()" title="전체 교사 카카오톡 방으로 바로 갑니다"><span class="cs-main"><span class="ic">💬</span> 카톡방</span><span class="cs-sub">전체 교사방</span></button>
+        <a class="btn btn-chat-shortcut kakao" id="chat-link-kakao" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="전체 교사 카카오톡 방으로 바로 갑니다 (https://open.kakao.com/o/gX2C0v2i)"><span class="cs-main"><span class="ic">💬</span> 카톡방</span><span class="cs-sub">전체 교사방</span></a>
         <button type="button" class="btn btn-chat-shortcut" onclick="setKakaoRoomShortcut(true)" title="카톡방 초대 링크를 바꾸거나 처음 넣습니다"><span class="cs-main">⚙️ 링크 설정</span><span class="cs-sub">카톡방 주소</span></button>
         <a class="btn btn-chat-shortcut insta" id="chat-link-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener" title="고등부 인스타그램 — 안드로이드에서는 인스타 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">📸</span> 인스타</span><span class="cs-sub" id="chat-link-insta-label">@bethel_youthz</span></a>
         <a class="btn btn-chat-shortcut cafe" id="chat-link-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener" title="고등부 네이버 카페 — 안드로이드에서는 네이버 카페 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">☕</span> 네이버 카페</span><span class="cs-sub" id="chat-link-cafe-label">bedelyouth.cafe</span></a>
@@ -35397,6 +35397,7 @@ function setKakaoRoomShortcut(force){
   const url=String(v).trim();
   if(!/^https:\/\/(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)\//.test(url)){ if(typeof showToast==='function') showToast('카카오톡 초대 링크가 아닌 것 같아요. open.kakao.com 주소를 넣어 주세요.','error'); return ''; }
   try{localStorage.setItem(KAKAO_ROOM_KEY,url);}catch(e){}
+  try{var kk=document.getElementById('chat-link-kakao'); if(kk) kk.setAttribute('href', url);}catch(e){}
   if(typeof showToast==='function') showToast('카톡방 링크를 저장했어요.');
   return url;
 }
@@ -35418,6 +35419,9 @@ function renderChatShortcuts() {
   /* ⛪ 교회 홈페이지 — 늘 https://www.bedel.or.kr/ 새 창 (2026-12-21 흥국 님 요청) */
   const home = document.getElementById('chat-link-home');
   if (home) home.setAttribute('href', 'https://www.bedel.or.kr/');
+  /* 💬 카톡방 — 2026-12-22 흥국 님 "채팅방은 https://open.kakao.com/o/gX2C0v2i 열리게" (기본 주소 / 저장한 링크) */
+  const kakao = document.getElementById('chat-link-kakao');
+  if (kakao) kakao.setAttribute('href', kakaoRoomUrl());
 }
 function renderChatTab() {
   const body = document.getElementById('chat-tab-body');
@@ -38208,10 +38212,13 @@ setInterval(function(){
  [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
   var grid=document.getElementById(pair[0]); if(!grid)return;
   var k=document.getElementById(pair[1]+'-kakao');
-  if(!k){k=document.createElement('button');k.type='button';k.className='pq-btn';k.id=pair[1]+'-kakao';
+  if(!k){k=document.createElement('a');k.id=pair[1]+'-kakao';
+   k.className='pq-btn';k.target='_blank';k.rel='noopener noreferrer';
+   k.href=(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i';
+   k.style.color='#0f172a';k.style.textDecoration='none';
    k.innerHTML='<span class="ic">💬</span><b>카카오톡</b>';
-   k.onclick=function(){if(typeof openKakaoRoomShortcut==='function')openKakaoRoomShortcut();};
    grid.appendChild(k);}
+  else if(k.tagName==='A'){k.setAttribute('href',(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i');}
   if(k.getAttribute('data-kk-style')!=='1'){k.setAttribute('data-kk-style','1');
    k.style.setProperty('display','flex','important');
    k.style.background='#fef9c3';k.style.border='3px solid #eab308';k.style.fontWeight='900';}
