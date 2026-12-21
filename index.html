@@ -5315,6 +5315,26 @@ body.simple-mode #pq-life{display:none !important;}
 /* 🙏 [기록 보기] 학생 상세 창 — 교사가 직접 남긴 심방 기록만 보여 준다.
    입력 폼(🙏 심방 기록 남기기 · [심방 기록 등록])은 숨긴다 — 새 기록은 학생 카드 [+ 심방 기록] → #quick-vis-modal 창에서 적는다 (2026-12-22 흥국 님) */
 #student-detail-modal #modal-visitation-form{display:none !important;}
+
+/* ==========================================================================
+   📖 관리자모드 [⛪ 한눈에] 탭 줄 — [⛪ 한번에 보기] 옆에 [📖 생명의 삶(새나)]를 같은 높이·같은 둥근 카드·같은 글씨로 나란히 (2026-12-22 흥국 님 "여기에 생명의 삶 조화롭게 넣어줘")
+   · 관리자모드에서 [한눈에] 묶음(data-agrp="overview")일 때만 두 칸(1fr 1fr · gap 8px)으로 보인다.
+   · 교사모드 4탭·#teacher-life-bar·다른 묶음(출석·명단 / 재정·보고 / 사역 / 관리·설정) 하위 탭 줄에는 영향 없음.
+   · 왼쪽 [⛪ 한번에 보기]는 기존 금빛 활성 강조 그대로 두고, 이 줄에서는 scale(1.03)만 꺼서 오른쪽과 높이를 똑같이 맞춘다.
+   ========================================================================== */
+#admin-life-tab{display:none !important;}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner{grid-template-columns:1fr 1fr !important;gap:8px !important;}
+/* 오른쪽 카드는 왼쪽 [⛪ 한번에 보기] 탭과 같은 높이·같은 둥근 모양·같은 글씨 크기.
+   왼쪽 탭은 이 앱의 `.tab` 정리 규칙(2px 테두리 · 10px 둥근 · 16px 900 글씨)을 쓰므로 그 값을 그대로 맞춘다.
+   order:2 — 탭 순서 재배치(applyTabOrder)가 탭들을 뒤로 옮겨 이 링크가 앞에 놓이므로, 오른쪽 칸으로 보낸다. */
+body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{display:flex !important;order:2 !important;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:54px;margin:0;padding:6px 3px;font-size:16px !important;font-weight:900 !important;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;text-align:center;color:#166534 !important;background:#f0fdf4;border:2px solid #86efac !important;border-radius:10px !important;box-shadow:0 1px 3px rgba(16,24,40,.08);text-decoration:none;-webkit-tap-highlight-color:transparent;cursor:pointer;}
+body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab .ic{font-size:20px !important;line-height:1.05;vertical-align:0;}
+body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab:active{transform:scale(.98);filter:brightness(.985);}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner .tab.tab-active{transform:none !important;}
+body.large-font.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{min-height:62px;padding:7px 2px;}
+@media (max-width:380px){body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{padding:6px 2px;min-height:52px;letter-spacing:-.04em;}}
+/* [한눈에] 화면에서는 바로 위 탭 줄에 [📖 생명의 삶(새나)]이 보이므로, 상단 툴줄의 같은 링크 중복만 숨긴다 (다른 관리자 묶음에서는 그대로 유지) */
+body.admin-mode.agrp-overview #btn-life-link{display:none !important;}
 </style>
 </head>
 <body>
@@ -5340,6 +5360,8 @@ body.simple-mode #pq-life{display:none !important;}
     <div class="tabs-inner">
       <button id="nav-tab-attendance" data-simple="1" onclick="switchTab('attendance')" class="tab tab-core tab-active"><span class="ic">✅</span> <span class="tab-long">주일 </span>출석</button>
       <button id="nav-tab-pastor" data-simple="1" onclick="switchTab('pastor')" class="tab tab-core" title="한번에 보기 — 고등부 전체·학생 심방·교사 관리 종합 현황과 교사 빠른 실행"><span class="ic">⛪</span> 한번에 보기</button>
+      <!-- 📖 관리자모드 [⛪ 한눈에] 묶음 탭 줄 — [⛪ 한번에 보기] 옆 두 번째 칸 (다른 묶음·교사모드에서는 CSS로 숨김 · 2026-12-22) -->
+      <a id="admin-life-tab" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span> 생명의 삶(새나)</a>
       <button id="nav-tab-visitation" data-simple="1" onclick="switchTab('visitation')" class="tab tab-admin"><span class="ic">🙏</span> 심방
         <span id="badge-followup-count" class="tab-badge hidden">0</span>
       </button>
@@ -9564,6 +9586,8 @@ function renderAdminGroupActions() {
 /* 지금 고른 묶음에 맞춰 1단 버튼·2단 탭·도구를 한 번에 맞춘다 */
 function applyAdminGroup() {
   const admin = adminModeOn();
+  /* [⛪ 한눈에] 묶음일 때만 탭 줄이 [⛪ 한번에 보기]·[📖 생명의 삶(새나)] 두 칸이 되고, 상단 툴줄의 중복 링크를 숨긴다 */
+  if (document.body) document.body.classList.toggle('agrp-overview', !!(admin && adminGroup === 'overview'));
   const bar = document.getElementById('admin-groups');
   if (bar) {
     if (bar.getAttribute('data-built') !== '1') {
@@ -24943,7 +24967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 08:25';
+const APP_BUILD = '2026-12-22 08:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
