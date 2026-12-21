@@ -5140,13 +5140,15 @@ body.simple-mode .stu-card .stu-foot .acts .stu-act-edit{display:inline-flex !im
 body.simple-mode #student-detail-modal .modal-foot .btn{display:inline-flex !important;}
 
 /* 교사모드에서 삭제한 메뉴 */
-body.simple-mode #nav-tab-sms,body.simple-mode #pq-all-visitation,body.simple-mode #pq-prayer-list,body.simple-mode #pq-sms,body.simple-mode #pq-life{display:none !important;}
+body.simple-mode #nav-tab-sms,body.simple-mode #pq-all-visitation,body.simple-mode #pq-prayer-list,body.simple-mode #pq-sms{display:none !important;}
 
 /* 교사모드 전체 교사방 삭제 */
 body.simple-mode #nav-tab-chat,body.simple-mode #pq-chat{display:none !important;}
 
 /* 관리모드에서도 삭제 */
-#nav-tab-sms,#pq-all-visitation,#pq-prayer-list,#pq-sms,#pq-life,#nav-tab-chat,#pq-chat{display:none !important;}
+#nav-tab-sms,#pq-all-visitation,#pq-prayer-list,#pq-sms,#nav-tab-chat,#pq-chat{display:none !important;}
+/* 📖 생명의 삶(sena) — 교사모드 빠른 실행 2열에서 마지막 단추가 두 칸 전체 폭으로 2열을 깔끔하게 채운다 (2026-12-22) */
+@media (max-width:519px){#pq-life{grid-column:1 / -1;}}
 
 /* 교사방 화면 완전 삭제 */
 #section-chat{display:none !important;}
@@ -13752,10 +13754,17 @@ function onVisGradeFilterChange() {
 }
 
 function quickVisitFor(studentId) {
-  const sel = document.getElementById('vis-student-id');
-  if (!sel) return;
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
+  /* 2026-12-22 : 인라인 작성 칸(.vis-layout)을 숨겨 둔 동안에는 숨은 칸에 채우지 않고
+     바로 심방 기록 창(#quick-vis-modal)을 연다 — [+ 심방 기록]이 아무 데도 안 뜼던 문제 수정 */
+  const layout = document.querySelector('.vis-layout');
+  if ((!layout || getComputedStyle(layout).display === 'none') && typeof openQuickVis === 'function') {
+    openQuickVis(studentId);
+    return;
+  }
+  const sel = document.getElementById('vis-student-id');
+  if (!sel) return;
   sel.value = studentId;
   autoFillTeacherForSelectedStudent();
   const dateEl = document.getElementById('vis-date');
@@ -14380,6 +14389,12 @@ function renderVisitationView() {
 }
 
 function selectStudentForQuickVisitation(studentId) {
+  /* 2026-12-22 : 숨겨진 인라인 작성 칸(.vis-layout) 대신 심방 기록 창을 바로 연다 */
+  const layout = document.querySelector('.vis-layout');
+  if ((!layout || getComputedStyle(layout).display === 'none') && typeof openQuickVis === 'function') {
+    openQuickVis(studentId);
+    return;
+  }
   resetQuickVisitationForm();
   const sel = document.getElementById('vis-student-id');
   if (sel) sel.value = studentId;
@@ -24881,7 +24896,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 07:05';
+const APP_BUILD = '2026-12-22 07:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27982,7 +27997,7 @@ function careCardHtml(r) {
     '<div class="care-meta">' + meta + '</div>' +
     quickVisCheckButtonsHtml(stu.id) +
     '<div class="care-acts">' +
-      '<button type="button" class="btn btn-soft-red" title="아래 심방 기록 쓰기 칸에 이 학생을 채웁니다" onclick="quickVisitFor(\'' + stu.id + '\')"><span class="lbl"><span class="ic">➕</span> 심방 기록</span></button>' +
+      '<button type="button" class="btn btn-soft-red" title="이 학생의 심방 기록 창을 바로 엽니다" onclick="quickVisitFor(\'' + stu.id + '\')"><span class="lbl"><span class="ic">➕</span> 심방 기록</span></button>' +
       '<button type="button" class="btn btn-soft" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">기록 보기</button>' +
     '</div>' +
   '</div>';
