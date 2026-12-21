@@ -5238,6 +5238,33 @@ html,body{overflow-x:hidden !important;max-width:100vw !important;}
   .stu-meta .r.stu-contact-r .cbtn .ic{font-size:14px}
   .stu-contact-acts{gap:2px}
 }
+
+/* 광야방 밑 잡스러운 것 삭제 */
+#visitation-alert-panel,.vis-layout,#visitation-absence-alert{display:none !important;}
+
+/* 광야방 한마디 삭제 기록만 */
+#vis-class-notes{display:none !important;}
+
+/* 심방 체크 버튼 삭제 기록만 */
+.care-quick{display:none !important;}
+/* 위 규칙만으로는 앞의 .care-card .care-quick{display:grid !important}(특이도 0,2,0)에 밀려 그대로 보이므로,
+   같은 특이도/더 높은 선택자로 한 번 더 확실히 숨긴다 (2026-12-22 0615 변동 반영) */
+.care-card .care-quick,body.simple-mode .care-card .care-quick{display:none !important;}
+
+/* 탭 선택 확실히 표시 */
+.tab.on,.tab.active,.tab.tab-active,[aria-selected="true"]{outline:4px solid #111827 !important;outline-offset:2px !important;box-shadow:0 0 0 6px #facc15 !important;font-weight:900 !important;transform:scale(1.03);}
+
+/* 🙏 심방 체크 ↔ 해제 때 화면이 1px도 움직이지 않게 — 출석 카드 그리드·버튼 줄·결석 사유 줄 폭 고정 (2026-12-22 흥국 님 "심방 체크시 화면이 움직여") */
+body.simple-mode #section-attendance .att-row{grid-template-columns:minmax(0,1fr) !important;overflow-x:hidden !important;box-sizing:border-box !important;}
+body.simple-mode #section-attendance .att-row > *{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;}
+body.simple-mode #section-attendance .att-row .st-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;width:100% !important;flex-wrap:nowrap !important;}
+body.simple-mode #section-attendance .att-row .st-row .st-btn{width:100% !important;min-width:0 !important;box-sizing:border-box !important;overflow:hidden !important;white-space:nowrap !important;}
+#section-attendance .att-row .absent-reason{display:flex !important;width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;}
+#section-attendance .att-row .absent-reason input{flex:1 1 0% !important;width:auto !important;min-width:0 !important;}
+#section-attendance .att-row .absent-reason button{flex:0 0 auto !important;white-space:nowrap !important;}
+
+/* 탭 강조 outline 이 화면 왼쪽·오른쪽 끝에서 잘리지 않게 탭 줄 좌우 여백만 살짝 넓힘 (간격·모양 그대로) */
+body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !important;padding-right:9px !important;}
 </style>
 </head>
 <body>
@@ -24843,7 +24870,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 05:55';
+const APP_BUILD = '2026-12-22 06:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27790,6 +27817,18 @@ function bulkQuickSmsVisitationCheck() {
       return String(v.studentId) === String(studentId) && String(v.date || '') === String(day);
     });
   };
+  /* 2026-12-22 흥국 님 "심방 체크시 화면이 움직여" — 화면 전체(renderAttendanceView)를 다시 그리지 않고
+     보이는 카드의 🙏 심방 단추와 .att-sub '심방 N' 숫자만 제자리에서 바꿔 스크롤·높이가 1px도 튀지 않게 한다. */
+  const repaintVisibleRows = function () {
+    const sy = window.scrollY;
+    rowsWithStu.forEach(function (r) {
+      const row = sec.querySelector('.att-row[data-student-id="' + r.studentId + '"]');
+      if (!row) return;
+      const btn = row.querySelector('button.vis');
+      if (btn && typeof paintAttVisBtn === 'function') paintAttVisBtn(btn, r.studentId, hasOnDay(r.studentId));
+    });
+    if (window.scrollY !== sy) window.scrollTo(0, sy);
+  };
   /* ① 아직 그 주일 심방 기록이 없는 학생이 있으면 → 없는 학생에게 문자심방 자동 체크 */
   const missing = rowsWithStu.filter(function (r) { return !hasOnDay(r.studentId); });
   if (missing.length) {
@@ -27807,7 +27846,7 @@ function bulkQuickSmsVisitationCheck() {
       added += 1;
     });
     saveState();
-    renderAttendanceView();
+    repaintVisibleRows();
     try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
     try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
     try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
@@ -27826,7 +27865,7 @@ function bulkQuickSmsVisitationCheck() {
   const removedCount = Object.keys(removedStudents).length;
   if (!removedCount) { showToast('직접 작성한 심방 기록은 유지했습니다.'); return; }
   saveState();
-  renderAttendanceView();
+  repaintVisibleRows();
   showToast('문자심방 ' + removedCount + '명 체크 해제했어요.');
 }
 /* 카드 아래에 붙는 [📞 전화심방 체크] · [💬 문자심방 체크] · [🏠 대면심방 체크] — 2026-12-20 흥국 님 "심방보고 체크 필요해?" → 카드에서 [📋 심방 보고]는 뺀다 */
@@ -38331,6 +38370,18 @@ setInterval(function(){
   done=true;clearInterval(iv);
  }catch(e){}
 },700);setTimeout(function(){clearInterval(iv);},20000);})();
+</script>
+
+<script>
+/* 목사님 교사 한마디 구분 */
+setInterval(function(){
+ document.querySelectorAll('*').forEach(function(e){
+  if(e.children.length!==0)return;
+  var t=e.textContent||'';
+  if(t.indexOf('부서 전체·총무단 선생님께 한마디')>-1&&t!=='💌 담임이 목사님께 한마디')e.textContent='💌 담임이 목사님께 한마디';
+  if((t.indexOf('각 반 선생님께 드리는 코멘트')>-1||t.indexOf('노트 형식')>-1)&&e.style.display!=='none')e.style.display='none';
+ });
+},800);
 </script>
 </body>
 </html>
