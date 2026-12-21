@@ -5147,8 +5147,21 @@ body.simple-mode #nav-tab-chat,body.simple-mode #pq-chat{display:none !important
 
 /* 관리모드에서도 삭제 */
 #nav-tab-sms,#pq-all-visitation,#pq-prayer-list,#pq-sms,#nav-tab-chat,#pq-chat{display:none !important;}
-/* 📖 생명의 삶(sena) — 교사모드 빠른 실행 2열에서 마지막 단추가 두 칸 전체 폭으로 2열을 깔끔하게 채운다 (2026-12-22) */
-@media (max-width:519px){#pq-life{grid-column:1 / -1;}}
+/* 📖 생명의 삶(sena) — 교사모드 빠른 실행 맨 위 첫 줄(가로 전체 폭) + 에메랄드 강조 (2026-12-22 흥국 님 "생명의 삶을 찾기쉽게 눈에 바로 보이기")
+   · #pq-life: order:-1 로 맨 위 첫 줄, grid-column:1 / -1 로 두 칸 전체 폭 → 아래 14개가 2열 7줄로 빈 칸 없이 떨어진다.
+   · #aq-life(관리자모드 한눈에): 자리(2×11 정렬)는 그대로 두고 같은 에메랄드 강조만 맞춘다. */
+#pq-life,#aq-life{background:linear-gradient(180deg,#ecfdf5 0%,#d1fae5 100%);border:3px solid #047857;color:#065f46;font-weight:900;box-shadow:0 6px 16px -10px rgba(4,120,87,.55),inset 0 1px 0 rgba(255,255,255,.9)}
+#pq-life:active,#aq-life:active{filter:brightness(.97)}
+#pq-life .ic,#aq-life .ic{font-size:24px}
+#pq-life b,#aq-life b{font-size:16px;font-weight:900;color:#065f46;letter-spacing:-.02em}
+#pq-life{order:-1;grid-column:1 / -1;min-height:62px;padding:12px 16px;gap:10px}
+#aq-life{min-height:58px}
+#pq-life .life-go{margin-left:auto;flex:0 0 auto;font-size:12.5px;font-weight:900;color:#ffffff;background:#047857;border-radius:999px;padding:6px 11px;white-space:nowrap;letter-spacing:-.02em}
+body.large-font #pq-life{min-height:70px}
+body.large-font #aq-life{min-height:64px}
+body.large-font #pq-life b,body.large-font #aq-life b{font-size:19px}
+body.large-font #pq-life .life-go{font-size:14px;padding:7px 12px}
+@media (max-width:360px){#pq-life .life-go{display:none}}
 
 /* 교사방 화면 완전 삭제 */
 #section-chat{display:none !important;}
@@ -5691,6 +5704,7 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
       </div>
       <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
+        <a class="pq-btn life" id="pq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b><span class="life-go">오늘의 QT →</span></a>
         <button type="button" class="pq-btn primary" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
         <button type="button" class="pq-btn allvis" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
         <button type="button" class="pq-btn teal" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
@@ -5706,7 +5720,6 @@ body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !impor
         <button type="button" class="pq-btn" id="pq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <a class="pq-btn life" id="pq-life" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 청소년 생명의 삶(sena) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(sena)</b></a>
       </div>
       <div class="home-add-row">
         <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
@@ -13455,7 +13468,7 @@ function renderStudentsView() {
   tbody.innerHTML = filtered.map(function (stu) {
     const sun = getStudentSundayAttendanceSummary(stu.id);
     const cls = getClassInfo(stu.grade, stu.team);
-    const visCount = appState.visitations.filter(function (v) { return v.studentId === stu.id; }).length;
+    const visCount = manualVisitations().filter(function (v) { return v.studentId === stu.id; }).length;
     return '<tr>' +
       '<td><span class="badge ' + gradeBadge(stu.grade) + '">' + stu.grade + '</span>' + (classShortLabel(cls) !== stu.grade ? ' <b style="font-size:12px">' + escapeHtml(classShortLabel(cls)) + '</b>' : '') + '</td>' +
       '<td style="color:var(--brass);font-weight:700">' + escapeHtml(cls.teacher || '-') + '</td>' +
@@ -13523,7 +13536,7 @@ function jumpToStudentPhoneFromList(studentId, target) {
 function studentCardHtml(stu) {
   const sun = getStudentSundayAttendanceSummary(stu.id);
   const cls = getClassInfo(stu.grade, stu.team);
-  const visCount = appState.visitations.filter(function (v) { return v.studentId === stu.id; }).length;
+  const visCount = manualVisitations().filter(function (v) { return v.studentId === stu.id; }).length;
   const absenceWeeks = studentAbsenceStreak(stu.id);
   return '<div class="stu-card" data-student-id="' + escapeHtml(stu.id) + '">' +
     '<div class="stu-top">' +
@@ -13637,7 +13650,7 @@ function isThisMonthDate(dateStr) { return String(dateStr || '').slice(0, 7) ===
 function visitationStatsOf(list) {
   const ids = {};
   list.forEach(function (s) { ids[s.id] = true; });
-  const recs = appState.visitations.filter(function (v) { return ids[v.studentId]; });
+  const recs = manualVisitations().filter(function (v) { return ids[v.studentId]; });
   const monthRecs = recs.filter(function (v) { return isThisMonthDate(v.date); });
   const monthStudentIds = {};
   monthRecs.forEach(function (v) { monthStudentIds[v.studentId] = true; });
@@ -13716,7 +13729,7 @@ function renderVisitationSummary() {
   const lastBy = {};
   const countBy = {};
   scope.forEach(function (s) { lastBy[s.id] = ''; countBy[s.id] = 0; });
-  appState.visitations.forEach(function (v) {
+  manualVisitations().forEach(function (v) {
     if (!(v.studentId in lastBy)) return;
     if (isThisMonthDate(v.date)) countBy[v.studentId] += 1;
     if (!lastBy[v.studentId] || String(v.date) > lastBy[v.studentId]) {
@@ -13730,7 +13743,7 @@ function renderVisitationSummary() {
   });
 
   html += '<div class="vis-quick">' + rows.map(function (s) {
-    const follow = appState.visitations.some(function (v) { return v.studentId === s.id && v.followup; });
+    const follow = manualVisitations().some(function (v) { return v.studentId === s.id && v.followup; });
     const last = lastBy[s.id] ? lastBy[s.id].split('|') : null;
     return '<div class="vis-quick-row">' +
       '<button type="button" class="name-btn nm-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + s.id + '\')">' + escapeHtml(s.name) + '</button>' +
@@ -14330,7 +14343,8 @@ function renderVisitationView() {
   const fFollowup = ff ? ff.value : 'ALL';
   const keyword = fs ? String(fs.value || '').trim().toLowerCase() : '';
 
-  const sorted = appState.visitations.slice().sort(function (a, b) {
+  /* 전체 심방 기록 — 교사가 직접 작성한 심방 기록만 (자동 체크 기록은 숨김) */
+  const sorted = manualVisitations().slice().sort(function (a, b) {
     return String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0);
   });
   const filtered = sorted.filter(function (v) {
@@ -18429,6 +18443,7 @@ function globalSearchMatches(rawQuery) {
   });
 
   (appState.visitations || []).forEach(function (v) {
+    if (!isManualVisitation(v)) return;   /* 검색에도 교사가 직접 작성한 심방 기록만 */
     const stu = appState.students.find(function (s) { return s.id === v.studentId; });
     if (stu && isCanaanStudent(stu) && !canaanRoomAllowed()) return;
     const hay = [v.date, v.type, v.teacher, v.content, stu ? stu.name : ''].join(' ');
@@ -21429,7 +21444,8 @@ function deleteCurrentStudent() {
 }
 
 function renderModalVisitations(studentId) {
-  const list = appState.visitations.filter(function (v) { return v.studentId === studentId; })
+  /* [기록 보기] — 선생님이 직접 작성한 심방 기록만 (자동 체크·문자심방 자동 기록은 숨김) */
+  const list = manualVisitations().filter(function (v) { return v.studentId === studentId; })
     .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0); });
 
   const countEl = document.getElementById('modal-vis-count');
@@ -24791,7 +24807,7 @@ function exportStudentRosterCSV() {
   normalStudents().forEach(function (s) {
     const stats = getStudentSundayAttendanceSummary(s.id);
     const cls = getClassInfo(s.grade, s.team);
-    const visCount = appState.visitations.filter(function (v) { return v.studentId === s.id; }).length;
+    const visCount = manualVisitations().filter(function (v) { return v.studentId === s.id; }).length;
     rows.push([s.grade, classShortLabel(cls), cls.teacher || '', s.gender, levelLabel(s.level), s.name, s.birth || '',
       s.phone || '', s.parentPhone || '', s.school || '', s.address || '', s.memo || '',
       officerRolesLabel(s), s.officerTerm || '',
@@ -24803,7 +24819,7 @@ function exportStudentRosterCSV() {
 
 function exportVisitationCSV() {
   const rows = [['심방날짜', '학년', '반이름', '학생이름', '심방유형', '담당선생님', '심방내용', '후속조치필요']];
-  appState.visitations.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (v) {
+  manualVisitations().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (v) {
     const stu = appState.students.find(function (s) { return s.id === v.studentId; });
     const cls = stu ? getClassInfo(stu.grade, stu.team) : { name: '' };
     rows.push([v.date, stu ? stu.grade : '', stu ? classShortLabel(cls) : '', stu ? stu.name : '삭제된학생',
@@ -24896,7 +24912,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 07:50';
+const APP_BUILD = '2026-12-22 08:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27599,7 +27615,7 @@ const CARE_NEED_DAYS = 30;      /* 선생님 심방 — 이 날짜 넘게 심방
 let careFilter = 'all';         /* all | need | prayer */
 
 function visitationRecordsOf(studentId) {
-  return (appState.visitations || []).filter(function (v) { return String(v.studentId) === String(studentId); })
+  return manualVisitations().filter(function (v) { return String(v.studentId) === String(studentId); })
     .sort(function (a, b) {
       return String(b.date).localeCompare(String(a.date)) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
     });
@@ -27816,6 +27832,13 @@ function isAutoVisCheck(v) {
   return !!v && ((v.type === '체크' && v.content === '심방 체크') ||
     (v.type === '카톡/문자' && v.content === '문자로 안부를 나눴습니다.'));
 }
+/* 🙏 [기록 보기] · 📜 심방 기록 모아보기 · 전체 심방 기록 — 교사가 직접 작성한 심방 내용만 보여 준다 (2026-12-22 흥국 님)
+   출석 탭 [🙏 심방 ✓]·[🙏 심방 한번에 체크]가 남기는 자동 체크 기록(isAutoVisCheck)은 화면 목록에서만 감춘다.
+   원본 appState.visitations 자료와 출석 탭의 체크 표시는 절대 지우거나 바꾸지 않는다. */
+function isManualVisitation(v) { return !!v && !isAutoVisCheck(v); }
+function manualVisitations() {
+  return (appState.visitations || []).filter(isManualVisitation);
+}
 /* 🙏 명시적 심방 체크 해제 허가 — 사용자가 출석 화면에서 직접 [🙏 심방 한번에 체크] 해제·개별 [🙏 심방 ✓] 해제를
    누른 순간에만 BethelSync 의 visitations 급감 차단(guardDiff)을 15초·1회 push 동안 풀어 준다.
    플래그가 없는 구버전 기기·자동 동기화의 급감(예: 64→0)은 지금처럼 차단되어 서버 자료를 덮지 않는다. */
@@ -27924,7 +27947,7 @@ function buildStudentVisitationReport(studentId) {
   if (!stu) return '';
   const cls = getClassInfo(stu.grade, stu.team);
   const today = getTodayString();
-  const recs = (appState.visitations || []).filter(function (v) { return String(v.studentId) === String(studentId); })
+  const recs = manualVisitations().filter(function (v) { return String(v.studentId) === String(studentId); })
     .sort(function (a, b) {
       return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
     });
@@ -28112,6 +28135,7 @@ function visitationRecordBoardRows(includeCanaan, allClasses) {
   }
   const out = [];
   (appState.visitations || []).forEach(function (v) {
+    if (!isManualVisitation(v)) return;   /* 교사가 직접 작성한 기록만 */
     const stu = inScope[String(v.studentId)];
     if (!stu) return;
     out.push({ v: v, student: stu });
@@ -28335,7 +28359,7 @@ function prayerBoardItems(students) {
   const inScope = {};
   scope.forEach(function (s) { if (s) inScope[String(s.id)] = s; });
   const items = [];
-  (appState.visitations || []).forEach(function (v) {
+  manualVisitations().forEach(function (v) {
     const prayer = String(v.prayer || '').trim();
     if (!prayer) return;
     const stu = inScope[String(v.studentId)];
@@ -32144,7 +32168,7 @@ function monthlyReportData() {
   const newFamily = normalStu.filter(function (s) {
     return s.grade === NEW_FAMILY_GRADE || classIdOf(s) === NEW_FAMILY_CLASS_ID;
   });
-  const visits = (appState.visitations || []).filter(function (v) {
+  const visits = manualVisitations().filter(function (v) {
     const d = String(v.date || '');
     if (d < from || d > to) return false;
     const stu = (appState.students || []).find(function (s) { return s.id === v.studentId; });
@@ -33542,7 +33566,7 @@ function renderQuickVisHistory(stu) {
   const box = document.getElementById('qv-history');
   const cnt = document.getElementById('qv-history-count');
   if (!box) return;
-  const list = (appState.visitations || []).filter(function (v) { return stu && v.studentId === stu.id; })
+  const list = manualVisitations().filter(function (v) { return stu && v.studentId === stu.id; })
     .sort(function (a, b) {
       return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
     });
