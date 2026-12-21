@@ -59,6 +59,10 @@ var BethelSync = (function () {
   var pendingPushAfterPull = false;
   var syncedSnapshotWasLite = false;
   var lastBlocked = null;
+  /* 🔄 내 PATCH 가 성공할 때마다 1씩 오른다 — PATCH 를 보낸 뒤 늦게 돌아온 옛 GET/SSE 응답이
+     방금 올린 내용(예: 명시적 심방 해제)을 잠깐이라도 되돌리지 않게 refresh/pullNow 가 비교한다 (2026-12-22) */
+  var stateEpoch = 0;
+  var lastSentOkSeq = 0;   /* 서버로 실제로 나간 내 PATCH 의 마지막 _meta.s — 그보다 작은 내 _meta 는 늦게 온 옛 echo */
 
   /* ------------------------------ 작은 도구 ------------------------------ */
   function clone(value) { return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value)); }
@@ -246,6 +250,22 @@ var BethelSync = (function () {
     return n;
   }
 
+  /* 🙏 명시적 심방 체크 해제 허가 (2026-12-22 흥국 님 "심방 체크 다시 반복 동작")
+     출석 화면에서 사용자가 직접 [🙏 심방 한번에 체크] 해제·개별 [🙏 심방 ✓] 해제를 누르면
+     앱의 markExplicitVisitationDelete() 가 window._bethelExplicitVisDeleteUntil = now + 15초 로 표시한다.
+     그 표시가 살아 있는 동안의 visitations 감소만 차단을 풀고, 실제로 서버 PATCH 가 나간 뒤 pushNow 가 소비한다.
+     표시가 없는 기기·자동 동기화의 급감(예: 64→0)은 지금처럼 차단해 덮어쓰기 사고 방지력을 그대로 둔다. */
+  function explicitVisDeleteFlagOn() {
+    try { return Number(window._bethelExplicitVisDeleteUntil || 0) > Date.now(); }
+    catch (e) { return false; }
+  }
+  function consumeExplicitVisDeleteFlag() {
+    try {
+      window._bethelExplicitVisDeleteUntil = 0;
+      window._bethelExplicitVisDeleteCount = 0;
+    } catch (e) { /* 무시 */ }
+  }
+
   /* 핵심 배열이 서버보다 갑자기 크게 줄어드는 비정상 변경은 자동으로 올리지 않는다.
      (예: 96명→88명, 신상 정보 0건, 심방 0건 — 오래된/기본값 기기가 서버를 덮는 사고 방지)
      명시적인 개별 삭제(학생 1명·교사 1명·주보 1건 등)는 그대로 올라간다. */
@@ -268,7 +288,9 @@ var BethelSync = (function () {
       } else if (key === 'teachers') {
         if (sLen >= 5 && cLen < sLen - Math.max(1, Math.floor(sLen * 0.1))) block(key, sLen + '→' + cLen);
       } else if (key === 'visitations' || key === 'teacherVisitations') {
-        if (sLen >= 3 && (cLen === 0 || cLen < sLen * 0.5)) block(key, sLen + '→' + cLen);
+        if (key === 'visitations' && explicitVisDeleteFlagOn()) {
+          /* 🙏 명시적 해제 — 차단하지 않고 허용한다(실제 PATCH 가 나간 뒤 pushNow 가 플래그를 소비) */
+        } else if (sLen >= 3 && (cLen === 0 || cLen < sLen * 0.5)) block(key, sLen + '→' + cLen);
       } else if (key === 'events') {
         if (sLen >= 4 && cLen < sLen - 2 && cLen < sLen * 0.75) block(key, sLen + '→' + cLen);
       } else if (key === 'bulletins') {
@@ -692,6 +714,8 @@ var BethelSync = (function () {
     diff = guardDiff(serverFull || safeCur, safeCur, diff);
     var keys = Object.keys(diff);
     if (!keys.length) { if (statusKind !== 'offline') setStatus('live'); return; }
+    /* 이번 PATCH 에 명시적 해제 허가로 통과한 visitations 변경이 들어 있으면, 서버로 나간 뒤 소비한다 */
+    var explicitVisPush = Object.prototype.hasOwnProperty.call(diff, 'visitations') && explicitVisDeleteFlagOn();
 
     seq += 1;
     var meta = { c: clientId, s: seq, t: Date.now() };
@@ -706,6 +730,10 @@ var BethelSync = (function () {
     setStatus('saving');
     sendPatch(body).then(function () {
       pushInFlight = false;
+      /* 서버 PATCH 가 실제로 끝난 뒤에만 명시적 해제 허가를 소비한다(실패하면 남아 있어 재시도에 쓴다) */
+      if (explicitVisPush) consumeExplicitVisDeleteFlag();
+      lastSentOkSeq = seq;
+      stateEpoch += 1;
       syncedSnapshot = pickState(pushed);
       remoteSnapshot = clone(pushed);
       remoteSnapshot._meta = meta;
@@ -719,7 +747,8 @@ var BethelSync = (function () {
     }, function (err) {
       pushInFlight = false;
       setStatus('offline', err);
-      scheduleRetry();
+      /* 명시적 심방 해제가 실패하면 15초 허가가 살아 있는 동안은 짧게 다시 시도해 재시도로 마무리되게 한다 */
+      scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
     });
   }
 
@@ -734,6 +763,12 @@ var BethelSync = (function () {
   /* 서버 내용을 받아들인다 — 아직 못 올린 내 변경은 그 위에 얹는다 */
   function onRemoteState(remote) {
     if (!isObj(remote)) return;
+    /* 내가 보낸 옛 번호(_meta.s)로 돌아온 응답은 늦게 도착한 옛 echo 이므로 무시한다 */
+    var rm = remote._meta;
+    if (isObj(rm) && rm.c === clientId && typeof rm.s === 'number' && rm.s < lastSentOkSeq) {
+      if (!pushInFlight && statusKind !== 'saving') setStatus('live');
+      return;
+    }
     var state = remoteToState(remote);
     if (!state) return;
     initialPullDone = true;
@@ -859,7 +894,13 @@ var BethelSync = (function () {
   /* 서버 내용을 다시 확인하고, 밀린 변경이 있으면 올린다 */
   function refresh() {
     if (pushInFlight) return;
+    var epochAtStart = stateEpoch;
     fetchRemote().then(function (remote) {
+      if (epochAtStart !== stateEpoch) {
+        /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 방금 응답은 PATCH 전 옛 서버 모습일 수 있으니 버리고 다시 받는다 */
+        refresh();
+        return;
+      }
       if (!isObj(remote) || !hasStudents(remote)) {
         initialPullDone = true;
         serverEmptyConfirmed = true;
@@ -886,7 +927,13 @@ var BethelSync = (function () {
   function pullNow() {
     if (!started) return;
     if (pushInFlight) { setTimeout(pullNow, 350); return; }
+    var epochAtStart = stateEpoch;
     fetchRemote().then(function (remote) {
+      if (epochAtStart !== stateEpoch) {
+        /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 옛 응답으로 화면을 되돌리지 않고 새로 받는다 */
+        pullNow();
+        return;
+      }
       if (!isObj(remote) || !hasStudents(remote)) {
         initialPullDone = true;
         serverEmptyConfirmed = true;
@@ -1006,7 +1053,9 @@ var BethelSync = (function () {
         clientId: clientId, status: statusKind, sse: sseOk, lastError: lastError,
         synced: !!syncedSnapshot, remote: !!remoteSnapshot, lastSyncedAt: lastSyncedAt,
         initialPullDone: initialPullDone, serverEmpty: serverEmptyConfirmed,
-        snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked
+        snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked,
+        stateEpoch: stateEpoch,
+        explicitVisUntil: (function () { try { return Number(window._bethelExplicitVisDeleteUntil || 0); } catch (e) { return 0; } })()
       };
     }
   };
