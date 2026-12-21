@@ -3334,6 +3334,9 @@ body.large-font .cn-time{font-size:12.5px}
 body.large-font .cn-text{font-size:15.5px}
 body.large-font .cn-input{font-size:16.5px;min-height:104px}
 .cn-sub-tip{color:#475569;font-weight:700}
+.cn-note-panel{display:flex;flex-direction:column;gap:10px;min-width:0;margin-top:12px}
+.cn-stu-panel{margin:10px 0 0}
+.cn-modal-notes{margin-top:6px;padding:14px 0 0;border-top:1px dashed var(--line-2)}
 .cn-notice{grid-column:1/-1;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:800;line-height:1.45}
 body.large-font .cn-send{font-size:15px;min-height:48px}
 body.large-font .cn-empty{font-size:14px}
@@ -5312,7 +5315,6 @@ body.large-font #aq-chat .ic{font-size:24px}
           <h2 class="chat-tab-title">💬 교사방</h2>
           <p class="chat-tab-sub">전체 교사 방과 반별 방에서 선생님들과 나누는 대화입니다. 여러 줄 노트로 적고, 말풍선의 ✏️ 수정 · 🗑️ 삭제로 고치거나 지울 수 있어요.</p>
         </div>
-        <button type="button" class="cn-jump" id="chat-go-class-notes" onclick="scrollToClassNotes()" title="반별 선생님께 한마디 카드로 내려갑니다">💌 반별 한마디 ↓</button>
       </div>
       <!-- 📌 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 (교사모드·관리자모드 모두) -->
       <div class="chat-shortcuts" id="chat-shortcuts" role="group" aria-label="교사 자주 쓰는 바로가기">
@@ -5322,15 +5324,6 @@ body.large-font #aq-chat .ic{font-size:24px}
         <a class="btn btn-chat-shortcut homepage" id="chat-link-home" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="cs-main"><span class="ic">⛪</span> 교회 홈페이지</span><span class="cs-sub">bedel.or.kr</span></a>
       </div>
       <div id="chat-tab-body"></div>
-      <!-- 💌 반별 선생님께 한마디 — 8개 반(1학년 1반~3학년 3반) + 🏜️ 광야 + 🌟 부서 전체·총무단 -->
-      <div class="cn-sec" id="chat-class-notes" aria-labelledby="chat-class-notes-title">
-        <div class="cn-head">
-          <h3 class="cn-title" id="chat-class-notes-title">💌 반별 선생님께 한마디</h3>
-          <p class="cn-sub">심방 결과를 확인한 뒤 목사님께서 반별로 코멘트를 남기시는 노트입니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>
-          <p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다.</p>
-        </div>
-        <div id="chat-class-notes-list" class="cn-grid"></div>
-      </div>
     </div>
   </section>
 
@@ -5535,6 +5528,16 @@ body.large-font #aq-chat .ic{font-size:24px}
     </div>
 
     <div id="stu-class-chips" class="classchips-wrap" style="margin-bottom:10px"></div>
+
+    <!-- 💌 반별 선생님께 코멘트 (목사님 심방 노트) — 교사모드 신상·심방에서 바로 보기 -->
+    <section class="panel cn-note-panel cn-stu-panel" id="stu-class-notes" aria-labelledby="stu-class-notes-title">
+      <div class="cn-head">
+        <h3 class="cn-title" id="stu-class-notes-title">💌 반별 선생님께 코멘트 (목사님 심방 노트)</h3>
+        <p class="cn-sub">심방 결과를 확인한 뒤 목사님께서 반별로 남기신 코멘트 노트입니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>
+        <p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다.</p>
+      </div>
+      <div id="stu-class-notes-list" class="cn-grid"></div>
+    </section>
     <div id="stu-leader-bar" class="cl-bar hidden">
       <button type="button" class="btn btn-sm btn-brass" id="stu-leader-btn" onclick="openClassLeaderFromFilter('stu')" title="이 반 반장·부반장을 바로 정합니다">👑 이 반 반장 지정</button>
       <span id="stu-leader-now" class="cl-now"></span>
@@ -5894,6 +5897,16 @@ body.large-font #aq-chat .ic{font-size:24px}
     </div>
 
     <div id="vis-class-summary" class="vis-sum"></div>
+
+    <!-- 💌 반별 선생님께 코멘트 (목사님 심방 노트) — 심방 기록·반별 심방 현황 바로 아래 -->
+    <section class="panel cn-note-panel" id="vis-class-notes" aria-labelledby="vis-class-notes-title">
+      <div class="cn-head">
+        <h3 class="cn-title" id="vis-class-notes-title">💌 반별 선생님께 코멘트 (목사님 심방 노트)</h3>
+        <p class="cn-sub">심방 결과를 확인한 뒤 목사님께서 반별로 코멘트를 남기시는 노트입니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>
+        <p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다.</p>
+      </div>
+      <div id="vis-class-notes-list" class="cn-grid"></div>
+    </section>
 
     <!-- 3주 이상 연속 결석 확인 -->
     <div id="visitation-absence-alert" class="absence-card hidden"></div>
@@ -12928,6 +12941,7 @@ function renderStudentsView() {
   /* 🔀 명단 순서 — ✅ 출석·🙏 심방과 같은 순서를 쓴다 */
   const filtered = sortStudentsForView(filteredBase, { tab: 'students' });
   renderSortBars();
+  try { renderClassNotes(); } catch (e) { /* 반별 코멘트를 못 그려도 학생 명단은 그대로 */ }
 
   /* 반별 필터 칩 — 관리자모드·관리자(목사·부장·총무)·[다른 반도 보기] 담임·미식별(open)에게 보인다.
      자기 반만 보는 기본 화면에서는 칩을 두지 않고 안내 배지로 알린다 */
@@ -13819,6 +13833,7 @@ function renderVisitationView() {
   renderSortBars();
   renderVisitationCare();
   renderVisitationSummary();
+  try { renderClassNotes(); } catch (e) { /* 반별 코멘트를 못 그려도 심방 기록은 그대로 */ }
   populateVisitationStudentSelect();
   try { renderVisContactStrip(); } catch (e) { /* 무시 */ }
   try { syncPrayerNeedChecks(); } catch (e) { /* 무시 */ }
@@ -24298,7 +24313,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-21 14:45';
+const APP_BUILD = '2026-12-21 15:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27371,9 +27386,21 @@ function renderVisitationRecordModal() {
   const recs = visitationRecordBoardRows(teacherModeAdminAll());
   const sub = document.getElementById('visitation-record-sub');
   if (sub) sub.textContent = '실제 적어 둔 심방 기록 ' + recs.length + '건 · 최신 날짜순 · 기록을 누르면 그 학생의 심방 기록 창이 열립니다.';
-  body.innerHTML = recs.length
+  body.innerHTML = (recs.length
     ? recs.map(visitationRecordBoardCardHtml).join('')
-    : '<div class="care-empty">아직 적어 둔 심방 기록이 없습니다.<br>학생 줄의 <b>[🙏 심방 기록]</b>을 눌러 바로 남겨 보세요.</div>';
+    : '<div class="care-empty">아직 적어 둔 심방 기록이 없습니다.<br>학생 줄의 <b>[🙏 심방 기록]</b>을 눌러 바로 남겨 보세요.</div>') +
+    visitationRecordClassNotesHtml();
+  try { renderClassNotes(); } catch (e) { /* 반별 코멘트를 못 그려도 심방 기록은 그대로 */ }
+}
+function visitationRecordClassNotesHtml() {
+  return '<section class="cn-note-panel cn-modal-notes" id="vis-record-class-notes" aria-labelledby="vis-record-class-notes-title">' +
+    '<div class="cn-head">' +
+      '<h3 class="cn-title" id="vis-record-class-notes-title">💌 반별 선생님께 코멘트 (목사님 심방 노트)</h3>' +
+      '<p class="cn-sub">목사님께서 심방 결과를 보시고 반별로 남기신 코멘트 노트입니다. 남긴 코멘트는 해당 반 담임 선생님(+ 목사님·부장·총무)만 볼 수 있습니다.</p>' +
+      '<p class="cn-sub cn-sub-tip">✍️ 노트 형식 — 줄바꿈 그대로 여러 줄로 적고 [등록](또는 Ctrl+Enter)을 누르면 저장·공유됩니다.</p>' +
+    '</div>' +
+    '<div id="vis-record-class-notes-list" class="cn-grid"></div>' +
+  '</section>';
 }
 function openVisitationRecordModal() {
   visClassChip = 'ALL';
@@ -34625,7 +34652,6 @@ function renderChatTab() {
   if (msgsEl && !chatEditKey) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
   autoGrowChatField(document.getElementById('chat-tab-input'), 220);
   autoGrowChatEditAreas(body);
-  try { renderClassNotes(); } catch (e) { /* 한마디를 못 그려도 대화는 그대로 */ }
 }
 function onChatTabKey(e) {
   /* 노트 칸(textarea) — Enter 는 줄바꿈, 보내기는 Ctrl(⌘)+Enter, 휴대폰은 [전송] 버튼 */
@@ -34713,11 +34739,12 @@ function classNoteTeacherLabel(cls) {
   return raw ? (teacherHonorName(raw) || raw) : '담임 미지정';
 }
 function classNoteTargets() {
+  /* 2026-12-21 흥국 님 — "광야방은 코멘트 필요없어 목사님 본인이 심방하는 거야"
+     · 반별 코멘트 대상은 8개 정규 반 + 🌟 부서 전체·총무단 (총 9장) — 🏜️ 광야는 제외 */
   const out = [];
   regularClassList().forEach(function (c) {
     out.push({ id: c.id, badge: classDisplayName(c), teacher: classNoteTeacherLabel(c), kind: '' });
   });
-  out.push({ id: CANAAN_CLASS_ID, badge: '🏜️ 광야', teacher: '목사님·부장님', kind: 'canaan' });
   out.push({ id: 'dept_all', badge: '🌟 부서 전체·총무단', teacher: '총무단·부서 선생님', kind: 'allgn' });
   return out;
 }
@@ -34780,43 +34807,91 @@ function classNoteTimeLabel(n) {
   }
   return String(n.date || '');
 }
+/* 💌 반별 코멘트 노트를 그리는 자리 — 심방 탭 · 신상·심방 탭 · 심방 기록 모아보기 창 */
+function classNoteContainerSpecs() {
+  return [
+    { id: 'vis-class-notes-list', ctx: 'vis' },
+    { id: 'stu-class-notes-list', ctx: 'stu' },
+    { id: 'vis-record-class-notes-list', ctx: 'modal' }
+  ];
+}
+function classNoteStudentFocusClassId() {
+  /* 명단의 반 필터를 골랐으면 그 반 카드만 — 아니면 담임(관리 권한 없는 교사)만 자기 반으로 좁히고,
+     목사·부장·총무(관리자 권한)는 8개 반 + 🌟 부서 전체·총무단 9장을 모두 본다 */
+  const sel = document.getElementById('stu-filter-team');
+  const v = sel ? String(sel.value || 'ALL') : 'ALL';
+  if (v && v !== 'ALL') return v;
+  if (classNoteIsAdminViewer(classNoteViewerTeacher())) return '';
+  const scope = teacherModeDirectoryScope();
+  if (scope.mode === 'class' && !scope.other && scope.cls) return String(scope.cls.id || '');
+  return '';
+}
+function classNoteTargetsForContext(ctx, scope) {
+  let targets = (scope.targets || []).slice();
+  let notice = scope.notice || '';
+  const dept = targets.filter(function (x) { return x.id === 'dept_all'; });
+  let focus = '';
+  if (ctx === 'vis') {
+    if (visClassChip && visClassChip !== 'ALL') focus = String(visClassChip);
+  } else if (ctx === 'stu') {
+    focus = classNoteStudentFocusClassId();
+  }
+  if (focus) {
+    const picked = targets.filter(function (x) { return String(x.id) === focus; });
+    if (picked.length) {
+      targets = picked.concat(dept.filter(function (x) { return String(x.id) !== focus; }));
+    } else {
+      targets = dept;
+      if (!notice) {
+        notice = (focus === CANAAN_CLASS_ID)
+          ? '🏜️ 광야는 목사님이 직접 심방하시므로 반별 코멘트 노트가 없습니다.'
+          : '🔒 이 반의 심방 코멘트는 볼 수 없습니다. (담임 선생님은 자기 반, 목사님·부장·총무는 모든 반 노트를 봅니다)';
+      }
+    }
+  }
+  return { targets: targets, notice: notice };
+}
 function renderClassNotes() {
-  const box = document.getElementById('chat-class-notes-list');
-  if (!box) return;
   const scope = classNoteVisibleTargets();
-  const targets = scope.targets;
-  const noticeHtml = scope.notice ? '<div class="cn-notice" role="status">' + escapeHtml(scope.notice) + '</div>' : '';
-  box.innerHTML = noticeHtml + targets.map(function (tg) {
-    const notes = classNotesFor(tg.id);
-    const kindCls = tg.kind ? ' ' + tg.kind : '';
-    const notesHtml = notes.length
-      ? '<div class="cn-list">' + notes.slice().reverse().map(function (n) {
-          const canDel = classNoteCanDelete(n);
-          return '<div class="cn-note' + kindCls + '" data-note-id="' + escapeHtml(n.id) + '" data-class-id="' + escapeHtml(tg.id) + '">' +
-            '<div class="cn-note-top">' +
-              '<span class="cn-author">' + escapeHtml(n.author || '선생님') + '</span>' +
-              '<span class="cn-time">' + escapeHtml(classNoteTimeLabel(n)) + '</span>' +
-              (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(n.id) + '" onclick="deleteClassNote(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 삭제" title="이 한마디 지우기">🗑️ 삭제</button>' : '') +
-            '</div>' +
-            '<div class="cn-text">' + escapeHtml(n.text) + '</div>' +
-          '</div>';
-        }).join('') + '</div>'
-      : '<div class="cn-empty">아직 ' + escapeHtml(tg.badge) + ' 심방 코멘트 노트가 없습니다. 첫 노트를 남겨 보세요.</div>';
-    const draft = classNoteDrafts[tg.id] || '';
-    const inputId = 'cn-input-' + String(tg.id).replace(/[^A-Za-z0-9_]/g, '_');
-    return '<section class="cn-card' + kindCls + '" data-class-id="' + escapeHtml(tg.id) + '" data-kind="' + escapeHtml(tg.kind || 'class') + '" aria-label="' + escapeHtml(tg.badge) + ' 선생님께 한마디">' +
-      '<div class="cn-card-top">' +
-        '<span class="cn-badge">' + escapeHtml(tg.badge) + '</span>' +
-        '<span class="cn-tch">· ' + escapeHtml(tg.teacher) + '</span>' +
-        '<span class="cn-count">한마디 ' + notes.length + '</span>' +
-      '</div>' +
-      notesHtml +
-      '<div class="cn-form">' +
-        '<textarea class="cn-input" id="' + escapeHtml(inputId) + '" data-class-id="' + escapeHtml(tg.id) + '" rows="3" maxlength="500" placeholder="' + escapeHtml('예: ' + tg.badge + ' 심방 수고하셨습니다. 다음 주에는 ○○ 학생 한 번 더 연락 부탁드려요.') + '" oninput="onClassNoteInput(this)" onkeydown="onClassNoteKey(event, this)" aria-label="' + escapeHtml(tg.badge) + ' 심방 코멘트 노트">' + escapeHtml(draft) + '</textarea>' +
-        '<button type="button" class="cn-send" data-class-id="' + escapeHtml(tg.id) + '" onclick="sendClassNote(\'' + escapeHtml(tg.id) + '\')">등록</button>' +
-      '</div>' +
-    '</section>';
-  }).join('');
+  classNoteContainerSpecs().forEach(function (spec) {
+    const box = document.getElementById(spec.id);
+    if (!box) return;
+    const sel = classNoteTargetsForContext(spec.ctx, scope);
+    const targets = sel.targets || [];
+    const noticeHtml = sel.notice ? '<div class="cn-notice" role="status">' + escapeHtml(sel.notice) + '</div>' : '';
+    if (!targets.length) { box.innerHTML = noticeHtml; return; }
+    box.innerHTML = noticeHtml + targets.map(function (tg) {
+      const notes = classNotesFor(tg.id);
+      const kindCls = tg.kind ? ' ' + tg.kind : '';
+      const notesHtml = notes.length
+        ? '<div class="cn-list">' + notes.slice().reverse().map(function (n) {
+            const canDel = classNoteCanDelete(n);
+            return '<div class="cn-note' + kindCls + '" data-note-id="' + escapeHtml(n.id) + '" data-class-id="' + escapeHtml(tg.id) + '">' +
+              '<div class="cn-note-top">' +
+                '<span class="cn-author">' + escapeHtml(n.author || '선생님') + '</span>' +
+                '<span class="cn-time">' + escapeHtml(classNoteTimeLabel(n)) + '</span>' +
+                (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(n.id) + '" onclick="deleteClassNote(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 삭제" title="이 한마디 지우기">🗑️ 삭제</button>' : '') +
+              '</div>' +
+              '<div class="cn-text">' + escapeHtml(n.text) + '</div>' +
+            '</div>';
+          }).join('') + '</div>'
+        : '<div class="cn-empty">아직 ' + escapeHtml(tg.badge) + ' 심방 코멘트 노트가 없습니다. 첫 노트를 남겨 보세요.</div>';
+      const draft = classNoteDrafts[tg.id] || '';
+      const inputId = 'cn-input-' + spec.id + '-' + String(tg.id).replace(/[^A-Za-z0-9_]/g, '_');
+      return '<section class="cn-card' + kindCls + '" data-class-id="' + escapeHtml(tg.id) + '" data-kind="' + escapeHtml(tg.kind || 'class') + '" aria-label="' + escapeHtml(tg.badge) + ' 선생님께 한마디">' +
+        '<div class="cn-card-top">' +
+          '<span class="cn-badge">' + escapeHtml(tg.badge) + '</span>' +
+          '<span class="cn-tch">· ' + escapeHtml(tg.teacher) + '</span>' +
+          '<span class="cn-count">한마디 ' + notes.length + '</span>' +
+        '</div>' +
+        notesHtml +
+        '<div class="cn-form">' +
+          '<textarea class="cn-input" id="' + escapeHtml(inputId) + '" data-class-id="' + escapeHtml(tg.id) + '" rows="3" maxlength="500" placeholder="' + escapeHtml('예: ' + tg.badge + ' 심방 수고하셨습니다. 다음 주에는 ○○ 학생 한 번 더 연락 부탁드려요.') + '" oninput="onClassNoteInput(this)" onkeydown="onClassNoteKey(event, this)" aria-label="' + escapeHtml(tg.badge) + ' 심방 코멘트 노트">' + escapeHtml(draft) + '</textarea>' +
+          '<button type="button" class="cn-send" data-class-id="' + escapeHtml(tg.id) + '" onclick="sendClassNote(\'' + escapeHtml(tg.id) + '\', this)">등록</button>' +
+        '</div>' +
+      '</section>';
+    }).join('');
+  });
 }
 function onClassNoteInput(el) {
   if (!el) return;
@@ -34826,15 +34901,24 @@ function onClassNoteKey(e, el) {
   /* 노트 형식 — Enter 는 줄바꿈, 보내기는 Ctrl(⌘)+Enter (휴대폰은 [등록] 버튼) */
   if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && el) {
     if (e.preventDefault) e.preventDefault();
-    sendClassNote(el.getAttribute('data-class-id'));
+    sendClassNote(el.getAttribute('data-class-id'), el);
   }
 }
-function sendClassNote(classId) {
+function sendClassNote(classId, srcEl) {
   const cid = String(classId || '');
   if (!cid) return;
-  const inputs = document.querySelectorAll('#chat-class-notes-list .cn-input');
   let inp = null;
-  for (let i = 0; i < inputs.length; i++) if (String(inputs[i].getAttribute('data-class-id')) === cid) { inp = inputs[i]; break; }
+  try {
+    if (srcEl && srcEl.closest) {
+      const card = srcEl.closest('.cn-card');
+      if (card) inp = card.querySelector('.cn-input');
+      if (!inp && srcEl.classList && srcEl.classList.contains('cn-input')) inp = srcEl;
+    }
+  } catch (e) { /* 무시 */ }
+  if (!inp) {
+    const inputs = document.querySelectorAll('.cn-input');
+    for (let i = 0; i < inputs.length; i++) if (String(inputs[i].getAttribute('data-class-id')) === cid) { inp = inputs[i]; break; }
+  }
   const text = String((inp ? inp.value : classNoteDrafts[cid]) || '').trim();
   if (!text) { showToast('노트를 적어 주세요.', 'warning'); if (inp) { try { inp.focus(); } catch (e) { /* 무시 */ } } return; }
   if (text.length > 500) { showToast('노트는 500자까지 적을 수 있습니다.', 'warning'); return; }
@@ -34861,12 +34945,6 @@ function deleteClassNote(noteId) {
     try { renderClassNotes(); } catch (e) { /* 무시 */ }
     showToast('🗑️ 노트를 지웠습니다.');
   });
-}
-function scrollToClassNotes() {
-  const sec = document.getElementById('chat-class-notes');
-  if (!sec) return;
-  try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  catch (e) { try { sec.scrollIntoView(); } catch (e2) { /* 무시 */ } }
 }
 
 /* ---------------------- 🙏 고등부 전체 심방 ----------------------
