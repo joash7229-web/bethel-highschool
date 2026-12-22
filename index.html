@@ -5537,7 +5537,7 @@ body.admin-mode.agrp-overview #btn-life-link{display:none !important;}
           </div>
         </div>
         <div class="att-bulk">
-          <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석을 카톡방에 올릴 수 있게 정리합니다">📤 카톡 공유</button>
+          <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석 문구를 복사하고 오픈채팅방을 바로 엽니다">📤 카톡 공유</button>
           <button type="button" class="btn btn-primary" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button type="button" class="btn btn-outline att-more-toggle" id="att-more-toggle" onclick="toggleAttMore()" aria-expanded="false">⋯ 더보기</button>
           <div id="att-bulk-more" class="att-bulk-more">
@@ -13082,7 +13082,7 @@ function shareProfileCardLink(kind) {
   const k = kind === 'teacher' ? 'teacher' : 'student';
   /* 링크를 보내기 전에 이미 접수된 카드가 있는지 한 번 살펴본다(누를 때만 나가는 요청) */
   try { reloadProfileCards(); } catch (e) { /* 확인하지 못해도 링크는 그대로 보낸다 */ }
-  shareKakaoText(profileCardGuideText(k, profileCardUrl(k)), k === 'teacher' ? '교사 신상카드 작성' : '학생 신상카드 작성');
+  shareKakaoText(profileCardGuideText(k, profileCardUrl(k)), k === 'teacher' ? '교사 신상카드 작성' : '학생 신상카드 작성', { shareSheet: true });
 }
 
 /* 웹 주소판(BethelSync)에서도 같은 함수를 부를 수 있게 열어 둔다 */
@@ -15334,7 +15334,7 @@ function rsvpCopyLink(eventId) {
   /* 행사 안내를 서버에도 가볍게 올려 둔다(링크가 짧아도 학생 화면에 제목·날짜가 뜨게) */
   rsvpRequest('/bethel_rsvp_meta/' + encodeURIComponent(id) + '.json', 'PUT', rsvpMetaPayload(ev))
     .then(function () { /* 조융히 */ }, function () { /* 서버에 못 올려도 링크는 그대로 쓴다 */ });
-  shareKakaoText(rsvpGuideText(ev, url), (ev.title || '행사') + ' 참석 확인');
+  shareKakaoText(rsvpGuideText(ev, url), (ev.title || '행사') + ' 참석 확인', { shareSheet: true });
 }
 
 /* ---------------------- 응답 불러오기 ---------------------- */
@@ -16465,7 +16465,7 @@ function shareImageDataUrl(dataUrl, filename, shareText, shareTitle) {
         showToast('공유를 마쳤습니다.');
       }).catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        shareKakaoText(text || (shareTitle || ''), shareTitle || '인스타 공유');
+        shareKakaoText(text || (shareTitle || ''), shareTitle || '인스타 공유', { shareSheet: true });
       });
       return;
     }
@@ -16987,7 +16987,7 @@ function pollCopyLink(pollId) {
   if (!url) { showToast('이 투표는 링크를 만들 수 없습니다.', 'error'); return; }
   /* 링크 화면이 읽을 제목·보기를 서버에도 가볍게 올려 둔다 */
   pollPublishMeta(poll);
-  shareKakaoText(pollGuideText(poll, url), (poll.title || '투표') + ' 투표');
+  shareKakaoText(pollGuideText(poll, url), (poll.title || '투표') + ' 투표', { shareSheet: true });
 }
 
 function pollShareResult(pollId) {
@@ -21806,9 +21806,62 @@ function copyShareTextAgain() {
   }
 }
 
+/* ===== 📤 카톡 공유 → 문구 복사 + 오픈채팅방 바로 열기 (2026-12-22 흥국 님 "공유하기 오픈채팅방은 안되나요") =====
+   · 누른 순간(클릭 이벤트 안)에 동기로 복사하고 새 탭을 열어야 모바일 삼성 인터넷 팝업 차단에 걸리지 않는다.
+     (setTimeout 으로 늦추면 팝업 차단에 걸린다) */
+const KAKAO_COPY_DONE_TOAST = '✅ 문구 복사 완료! 오픈채팅방이 열리면 붙여넣기 → 전송하세요.';
+
+/* 공유할 문구를 클립보드에 복사한다 — 누른 순간 바로 되는 옛 방식(execCommand)을 먼저 쓰고,
+   navigator.clipboard.writeText 도 함께 시도한다. */
+function copyTextForKakaoShare(text) {
+  const body = deptBranded(text);
+  let ok = false;
+  try { ok = copyTextViaTextarea(body); } catch (e) { ok = false; }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(body).catch(function () { /* 막힌 화면 — 위 방식이 처리한다 */ });
+    }
+  } catch (e) { /* 무시 */ }
+  return ok;
+}
+
+/* 오픈채팅방 기본 주소(https://open.kakao.com/o/gX2C0v2i)를 새 창/탭으로 연다.
+   클릭 이벤트 안에서 바로 <a target="_blank">를 눌러야 팝업 차단에 걸리지 않는다. */
+function openKakaoRoomTab() {
+  let url = KAKAO_ROOM_DEFAULT_URL;
+  try { if (typeof kakaoRoomUrl === 'function') url = kakaoRoomUrl() || KAKAO_ROOM_DEFAULT_URL; } catch (e) { /* 기본 주소 */ }
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    (document.body || document.documentElement).appendChild(a);
+    a.click();
+    if (a.parentNode) a.parentNode.removeChild(a);
+    return true;
+  } catch (e) {
+    try { window.open(url, '_blank', 'noopener'); return true; } catch (e2) { return false; }
+  }
+}
+
+/* 📤 카톡 공유 기본 동작 — ① 문구 복사 ② "문구 복사 완료!" 토스트 ③ 오픈채팅방 새 탭 열기
+   ④ 복사 상자(#share-text-modal)는 문구를 직접 보고 다시 복사할 보조 창으로 함께 열어 둔다. */
+function copyAndOpenKakaoRoom(text, title) {
+  const body = deptBranded(text);
+  if (!String(body || '').trim()) { showToast('공유할 내용이 없습니다.', 'warning'); return; }
+  const copied = copyTextForKakaoShare(body);
+  openShareTextModal(body, copied);
+  showToast(copied ? KAKAO_COPY_DONE_TOAST
+    : '글을 길게 눌러 [모두 선택] → [복사] 한 뒤 오픈채팅방에 붙여넣어 주세요.', copied ? undefined : 'warning');
+  openKakaoRoomTab();
+}
+
 /* 공유창(휴대폰) → 없으면 글이 보이는 복사 상자.
-   이 화면에서는 클립보드 API 가 막히므로 상자까지는 반드시 열어 100% 되게 한다. */
-function shareKakaoText(text, title) {
+   opts.shareSheet 가 참이면(학생·학부모에게 보내는 신상카드·참석 응답·투표 링크) 휴대폰 공유창을 먼저 쓴다.
+   그 밖의 「📤 카톡 공유」는 문구 복사 + 오픈채팅방 바로 열기(copyAndOpenKakaoRoom)로 간다. */
+function shareKakaoText(text, title, opts) {
+  if (!(opts && opts.shareSheet)) { copyAndOpenKakaoRoom(text, title); return; }
   const body = deptBranded(text);
   if (!body.trim()) { showToast('공유할 내용이 없습니다.', 'warning'); return; }
   const head = deptBranded(title || deptNameText());
@@ -23268,20 +23321,16 @@ function resetSundayReportText() {
   showToast('주일 보고 글을 처음 내용으로 되돌렸습니다.');
 }
 
+/* 💛 카톡으로 보내기 — 문구 복사 + 오픈채팅방 바로 열기 (2026-12-22 흥국 님 요청) */
 function shareSundayReportKakao() {
   const area = document.getElementById('sunday-report-area');
   const text = String((area ? area.value : sundayReportBaseline) || '');
   if (!text.trim()) { showToast('보낼 내용이 없습니다.', 'warning'); return; }
-  try {
-    if (typeof navigator.share === 'function') {
-      navigator.share({ title: deptNameText() + ' 주일 보고', text: deptBranded(text) }).catch(function () { /* 스스로 닫음 */ });
-      return;
-    }
-  } catch (e) { /* 공유창을 못 쓰는 화면 — 아래에서 복사 */ }
   const ok = copySundayReportText(text);
   setSundayReportNote(ok);
-  showToast(ok ? '복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.'
+  showToast(ok ? KAKAO_COPY_DONE_TOAST
     : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
+  openKakaoRoomTab();
 }
 
 /* ==========================================================================
@@ -24969,7 +25018,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 10:05';
+const APP_BUILD = '2026-12-22 10:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
