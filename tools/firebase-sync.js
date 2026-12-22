@@ -463,6 +463,9 @@ var BethelSync = (function () {
       applyingRemote = false;
     }
     renderAll();
+    /* 🔒🌐 서버가 명시적으로 켠 잠금(security.lock: true)·새 기기 승인(settings.requireDeviceApproval: true)을
+       자료를 받아 온 직후 확인한다 — 기본값은 둘 다 꺼짐(2026-12-22). */
+    try { if (typeof enforceRemoteAccess === 'function') enforceRemoteAccess(); } catch (e) { /* 무시 */ }
     return true;
   }
 
@@ -577,8 +580,9 @@ var BethelSync = (function () {
   }
 
   /* 🌐 잠금 화면을 띄우기 전에 서버의 보안 설정만 가볍게 확인한다.
-     서버가 security.lock === false 이면 구운 기본값(잠금 켜짐)을 들고 온 처음 기기도 1004 잠금 없이 입장한다.
-     서버가 lock:true 이거나 닿지 않으면 null — 기존처럼 잠금 화면을 그대로 둔다. */
+     이 기기에 예전에 남은 잠금 켜짐(security.lock)이 있어도 서버가 security.lock === false 이면
+     1004 잠금 없이 입장한다. 서버가 lock:true 이거나 닿지 않으면 null — 잠금 화면을 그대로 둔다.
+     (2026-12-22 부터 기본값이 잠금 꺼짐이라 처음 여는 기기는 잠금 화면을 띄우지 않는다.) */
   var SECURITY_URL = DB_URL + STATE_PATH + '/security.json';
   function remoteSecurity(callback) {
     var done = false;

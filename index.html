@@ -10448,14 +10448,16 @@ function normalizeClasses(list) {
   return out;
 }
 
-/* 🔒 잠금 설정 — 저장값에 없으면 잠금 켜짐 · 처음 비밀번호는 반드시 바꿔야 한다.
+/* 🔒 잠금 설정 — 2026-12-22 흥국 님 "이제 들어오는 기존 교사는 확인 없이 들어오게 해줘".
+   기본값은 잠금 꺼짐(lock: false) · 서버(bethel_state/security.json)나 저장값에
+   명시적으로 lock: true 가 있을 때만 잠금 화면(#lock-screen)을 띄운다. 처음 비밀번호는 반드시 바꿔야 한다.
    흥국 님이 [교사 관리]의 🔒 비밀번호 잠금 설정에서 바꾸면 state.security 에 함께 저장되고,
    웹 주소판에서는 Firebase 를 통해 모든 기기에 같은 설정으로 내려간다. */
 function normalizeSecurity(src) {
   const s = (src && typeof src === 'object' && !Array.isArray(src)) ? src : {};
   const pin = String(s.pin == null ? '' : s.pin).replace(/[^0-9]/g, '');
   return {
-    lock: s.lock === false ? false : true,
+    lock: s.lock === true ? true : false,
     pin: pin.length === 4 ? pin : LOCK_DEFAULT_PIN,
     miniAppLock: s.miniAppLock === true,
     pinChangedAt: Number(s.pinChangedAt) || 0
@@ -24967,7 +24969,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 08:40';
+const APP_BUILD = '2026-12-22 10:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -26252,7 +26254,7 @@ function securitySettings() {
   if (!appState.security) appState.security = normalizeSecurity(null);
   return appState.security;
 }
-function lockIsOn() { return securitySettings().lock !== false; }
+function lockIsOn() { return securitySettings().lock === true; }
 function lockShouldShow() {
   if (!lockIsOn()) return false;
   const env = lockEnvKind();
@@ -26426,7 +26428,9 @@ function lockNow() {
    · 부장·목사 본인 기기(새 폰·캐시 삭제)는 이름 + 번호 뒤 4자리(또는 공통 비밀번호)로 바로 열 수 있다. */
 const DEVICE_ID_KEY = 'bethel_device_id_v1';                    /* 이 폰을 가리키는 고유 이름 */
 const DEVICE_OK_KEY = 'bethel_device_ok_v1';                    /* 이 폰이 승인을 받았다는 기억 */
-const DEVICE_APPROVAL_REQUIRED_DEFAULT = true;                  /* 체험판은 false 로 바뀐다 */
+/* 🔐 새 기기 승인제 기본값 — 2026-12-22 흥국 님 "기존 교사는 확인 없이 들어오게".
+   기본은 꺼짐(false) · 서버(bethel_state/settings.json)가 requireDeviceApproval: true 로 켰을 때만 승인 창을 띄운다. */
+const DEVICE_APPROVAL_REQUIRED_DEFAULT = false;
 const RESTRICT_ADMIN_MODE_DEFAULT = true;                       /* 🔐 기본: 지정된 관리자만 관리자모드 보기·사용 */
 const DEVICE_DB_STATE = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
 const DEVICE_POLL_MS = 3000;                                    /* 기다리는 화면 — 승인되었는지 확인하는 간격 */
@@ -26488,7 +26492,7 @@ function ensureStateExtras() {
 }
 function settingsOf() { ensureStateExtras(); return appState.settings; }
 function deviceApprovalsOf() { ensureStateExtras(); return appState.deviceApprovals; }
-function deviceApprovalRequired() { return settingsOf().requireDeviceApproval !== false; }
+function deviceApprovalRequired() { return settingsOf().requireDeviceApproval === true; }
 
 /* ---------- 이 폰 ---------- */
 function readDeviceId() {
@@ -26718,6 +26722,24 @@ function deviceBlockingEntry() {
   if (devicePassed) return false;
   if (!deviceGateShouldShow()) return false;
   return true;
+}
+/* 🌐 서버가 명시적으로 켠 경우에만 잠금 화면·새 기기 승인 창을 띄운다 (2026-12-22)
+   기본값이 잠금 꺼짐·승인제 꺼짐이므로, 자료를 받아 온 직후(bethel_state 의
+   security.lock === true 또는 settings.requireDeviceApproval === true)에 한 번 더 확인해 막는다.
+   이미 잠금·승인 화면이 떠 있으면(body.lock-on) 그대로 둔다. */
+function enforceRemoteAccess() {
+  if (!appStarted) return;
+  try {
+    if (lockShouldShow()) {
+      if (!document.body.classList.contains('lock-on')) showLockScreen();
+      return;
+    }
+  } catch (e) { /* 무시 */ }
+  try {
+    if (!devicePassed && deviceGateShouldShow()) {
+      if (!document.body.classList.contains('lock-on')) showDeviceGate();
+    }
+  } catch (e) { /* 무시 */ }
 }
 function submitDeviceApprovalRequest() {
   const nameEl = document.getElementById('dg-name');
@@ -27046,13 +27068,13 @@ function openDeviceApprovalPanel() {
 function renderSecurityPanel() {
   const s = securitySettings();
   const toggle = document.getElementById('sec-lock-toggle');
-  if (toggle) toggle.checked = s.lock !== false;
+  if (toggle) toggle.checked = s.lock === true;
   const mini = document.getElementById('sec-mini-toggle');
   if (mini) mini.checked = !!s.miniAppLock;
   const badge = document.getElementById('sec-state-badge');
   if (badge) {
-    badge.textContent = s.lock === false ? '잠금 꺼짐' : '잠금 켜짐';
-    badge.className = 'badge ' + (s.lock === false ? 'b-count' : 'b-teacher');
+    badge.textContent = s.lock === true ? '잠금 켜짐' : '잠금 꺼짐';
+    badge.className = 'badge ' + (s.lock === true ? 'b-teacher' : 'b-count');
   }
   const pinHint = document.getElementById('sec-pin-hint');
   if (pinHint) {
@@ -36871,8 +36893,9 @@ function boot() {
   if (lockShouldShow()) {
     showLockScreen();
     /* 🌐 웹 주소판 — 서버(공유 DB)의 보안 설정을 가볍게 확인한다.
-       서버가 보안 설정만 담아 두어도 꺼 두었으면(security.lock === false) 구운 기본값(잠금 켜짐)을 들고 온
-       처음 기기도 잠금 화면 없이 바로 입장한다. 서버가 lock:true 이거나 닿지 않으면 기존처럼 잠금 화면을 둔다. */
+       이 기기에 예전에 남은 잠금 켜짐이 있어도, 서버가 꺼 두었으면(security.lock === false)
+       잠금 화면을 바로 닫고 잠금 없이 입장한다. 서버가 lock:true 이거나 닿지 않으면 잠금 화면을 둔다.
+       (기본값이 잠금 꺼짐인 2026-12-22 판부터는 처음 여는 기기는 이 화면을 거치지 않는다.) */
     try {
       if (typeof BethelSync !== 'undefined' && BethelSync && typeof BethelSync.remoteSecurity === 'function') {
         BethelSync.remoteSecurity(function (sec) {
@@ -36947,7 +36970,7 @@ function startApp() {
   applyAdminMode(startAdminMode);
   try {
     const secNow = securitySettings();
-    if (secNow.lock !== false && !secNow.pinChangedAt) {
+    if (secNow.lock === true && !secNow.pinChangedAt) {
       setTimeout(function () {
         showToast('⚠️ 공통 비밀번호가 처음 값 그대로입니다. [교사 관리] → [공통 비밀번호 변경]에서 지금 바꿔 주세요.', 'warning');
       }, 1400);
@@ -37457,6 +37480,9 @@ var BethelSync = (function () {
       applyingRemote = false;
     }
     renderAll();
+    /* 🔒🌐 서버가 명시적으로 켠 잠금(security.lock: true)·새 기기 승인(settings.requireDeviceApproval: true)을
+       자료를 받아 온 직후 확인한다 — 기본값은 둘 다 꺼짐(2026-12-22). */
+    try { if (typeof enforceRemoteAccess === 'function') enforceRemoteAccess(); } catch (e) { /* 무시 */ }
     return true;
   }
 
@@ -37571,8 +37597,9 @@ var BethelSync = (function () {
   }
 
   /* 🌐 잠금 화면을 띄우기 전에 서버의 보안 설정만 가볍게 확인한다.
-     서버가 security.lock === false 이면 구운 기본값(잠금 켜짐)을 들고 온 처음 기기도 1004 잠금 없이 입장한다.
-     서버가 lock:true 이거나 닿지 않으면 null — 기존처럼 잠금 화면을 그대로 둔다. */
+     이 기기에 예전에 남은 잠금 켜짐(security.lock)이 있어도 서버가 security.lock === false 이면
+     1004 잠금 없이 입장한다. 서버가 lock:true 이거나 닿지 않으면 null — 잠금 화면을 그대로 둔다.
+     (2026-12-22 부터 기본값이 잠금 꺼짐이라 처음 여는 기기는 잠금 화면을 띄우지 않는다.) */
   var SECURITY_URL = DB_URL + STATE_PATH + '/security.json';
   function remoteSecurity(callback) {
     var done = false;
