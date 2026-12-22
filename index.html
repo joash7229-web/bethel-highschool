@@ -5359,6 +5359,22 @@ body.admin-mode.agrp-overview #btn-life-link{display:none !important;}
   .mast-row > .mast-actions{gap:5px !important}
   .mast-row > .mast-actions .btn.btn-font{padding:0 9px !important}
 }
+
+/* ==========================================================================
+   📅 2026-12-22 출석 날짜 줄 한 줄 정렬 — 흥국 님 빨간 동그라미(관리자모드·교사모드 공통)
+   · 배지(주일 전용 · (일) 주일)는 날짜 줄 위 작은 배지 줄 하나로 모은다
+   · 날짜 줄은 [‹] [2026. 12. 20.] [›] 세 개만 두고 절대 꺾지 않는다(flex-wrap: nowrap)
+     — 날짜 입력칸이 남는 폭을 모두 쓴다(flex:1 1 0; min-width:0) → 360px·큰 글씨에서도 잘리지 않음
+   ========================================================================== */
+.date-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.date-row{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0}
+.date-row .btn-icon{flex:0 0 auto}
+.date-row .date-input{flex:1 1 0;width:auto;min-width:0;max-width:none;padding-left:10px;padding-right:8px}
+body.simple-mode .date-row{gap:6px}
+body.simple-mode .date-row .date-input{flex:1 1 0;min-width:0;max-width:none;padding-left:8px;padding-right:6px}
+body.large-font .date-row{gap:7px}
+body.large-font .date-row .date-input{max-width:none}
+@media (max-width:340px){.date-badges .b-sun{display:none}}
 </style>
 </head>
 <body>
@@ -5546,11 +5562,13 @@ body.admin-mode.agrp-overview #btn-life-link{display:none !important;}
     <div class="panel">
       <div class="att-top">
         <div class="att-date-block">
-          <div class="date-row">
+          <div class="date-badges">
             <span class="badge b-a">주일 전용</span>
+            <span id="attendance-day-badge" class="b-sun badge">(일) 주일</span>
+          </div>
+          <div class="date-row date-nav-row">
             <button class="btn-icon" onclick="changeAttendanceDate(-7)" aria-label="이전 주일">‹</button>
             <input type="date" id="attendance-date" class="input date-input" onchange="onAttendanceDateChanged()" />
-            <span id="attendance-day-badge" class="b-sun badge">(일) 주일</span>
             <button class="btn-icon" onclick="changeAttendanceDate(7)" aria-label="다음 주일">›</button>
           </div>
           <div class="quick-suns">
@@ -6069,10 +6087,13 @@ body.admin-mode.agrp-overview #btn-life-link{display:none !important;}
 
       <div class="tch-top" style="margin-top:12px">
         <div class="tch-date-block">
-          <div class="date-row">
+          <div class="date-badges">
+            <span class="badge b-a">주일 전용</span>
+            <span id="teacher-day-badge" class="b-sun badge">(일) 주일</span>
+          </div>
+          <div class="date-row date-nav-row">
             <button class="btn-icon" onclick="changeTeacherDate(-7)" aria-label="이전 주일">‹</button>
             <input type="date" id="teacher-date" class="input date-input" onchange="onTeacherDateChanged()" />
-            <span id="teacher-day-badge" class="b-sun badge">(일) 주일</span>
             <button class="btn-icon" onclick="changeTeacherDate(7)" aria-label="다음 주일">›</button>
           </div>
           <div class="quick-suns">
@@ -25073,7 +25094,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 16:15';
+const APP_BUILD = '2026-12-22 16:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
