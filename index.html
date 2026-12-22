@@ -7389,16 +7389,16 @@ body.large-font .date-row .date-input{max-width:none}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">🧩 탭 표시/숨김(삭제)</h2>
-          <p class="panel-sub">필요 없는 탭은 꺼서 위쪽 탭 줄에서 숨길 수 있습니다. 자료는 그대로 남아 있고, 다시 켜면 바로 돌아옵니다. 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
+          <p class="panel-sub">필요 없는 탭은 꺼서 위쪽 탭 줄에서 숨길 수 있습니다. 자료는 그대로 남아 있고, 다시 켜면 바로 돌아옵니다. <strong>출석·심방·신상과 관리·설정은 항상 고정됩니다.</strong> 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
         </div>
       </div>
       <div class="tm-guide">
         <span class="tm-guide-on">✅ 켜짐 = 화면에 보임</span>
         <span class="tm-guide-off">🙈 꺼짐 = 숨김(삭제)</span>
       </div>
-      <div class="tm-sub">👩‍🏫 교사모드 탭 <span>최소 1개는 남겨 둡니다</span></div>
+      <div class="tm-sub">👩‍🏫 교사모드 탭 <span>출석·심방·신상은 항상 고정</span></div>
       <div id="tabmanage-teacher-list" class="tm-list"></div>
-      <div class="tm-sub">⚙️ 관리자모드 묶음 탭 <span>⚙️ 관리·설정은 숨길 수 없습니다</span></div>
+      <div class="tm-sub">⚙️ 관리자모드 묶음 탭 <span>관리·설정은 항상 고정</span></div>
       <div id="tabmanage-admin-list" class="tm-list"></div>
       <div id="tabmanage-summary" class="tm-summary"></div>
       <button type="button" id="btn-tabmanage-reset" class="btn btn-primary btn-block tm-reset" onclick="resetSettingsHiddenTabs()">↺ 모두 보이기(초기화)</button>
@@ -9621,12 +9621,14 @@ const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sm
    🧩 탭 표시/숨김(삭제) — appState.settings.hiddenTabs
    · 필요 없는 탭을 꺼서(삭제) 탭 줄·관리자 묶음에서 숨긴다. 자료는 그대로 남고, 다시 켜면 즉시 돌아온다.
    · 값은 Firebase bethel_state/settings/hiddenTabs 와 맞춘다(다른 교사·기기 화면에도 바로 반영).
-   · 안전장치 : ⚙️ 관리·설정(설정/탭 관리) 탭과 최소 1개 교사모드 탭은 숨길 수 없다.
+   · 고정 : 출석·심방·신상(이 앱의 사용 목적) 3개 교사 탭과 ⚙️ 관리·설정(설정 화면으로 가는 길)은
+     항상 보임(🔒)으로 잠겨 숨길 수 없다 — 2026-12-23 흥국 님 "출석,심방,신상은 항상 고정 이앱 사용목적".
+     나머지 교사 탭(한번에 보기)과 관리자 묶음 4개(한눈에·출석·명단·재정·보고·사역)는 그대로 켜고 끌 수 있다.
    ========================================================================== */
 const SETTINGS_TAB_ITEMS = [
-  { key: 'attendance', group: 'teacher', ic: '✅', name: '주일 출석', desc: '교사모드 탭 · 주일 출석 체크' },
-  { key: 'visitation', group: 'teacher', ic: '🙏', name: '심방', desc: '교사모드 탭 · 학생 심방 기록' },
-  { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '교사모드 탭 · 학생 개인신상 카드' },
+  { key: 'attendance', group: 'teacher', ic: '✅', name: '주일 출석', desc: '항상 보임 · 교사모드 탭 · 주일 출석 체크', locked: true },
+  { key: 'visitation', group: 'teacher', ic: '🙏', name: '심방', desc: '항상 보임 · 교사모드 탭 · 학생 심방 기록', locked: true },
+  { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 교사모드 탭 · 학생 개인신상 카드', locked: true },
   { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭 · 전체 현황·교사 빠른 실행' },
   { key: 'grp:overview', group: 'admin', ic: '⛪', name: '한눈에', desc: '관리자모드 묶음 · 빠른 실행·생일' },
   { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 묶음 · 출석·심방·신상·문자·임원' },
@@ -9636,30 +9638,27 @@ const SETTINGS_TAB_ITEMS = [
 ];
 const SETTINGS_TAB_IDS = SETTINGS_TAB_ITEMS.map(function (t) { return t.key; });
 const SETTINGS_TEACHER_TAB_IDS = ['attendance', 'visitation', 'students', 'pastor'];
-const SETTINGS_TAB_LOCKED_MSG = '⚙️ 관리·설정은 설정 화면에 들어가는 길이라 숨길 수 없습니다.';
+/* 항상 고정(🔒 항상 보임) — 출석·심방·신상 + 관리·설정. hiddenTabs 에 절대 들어가지 않는다 */
+const SETTINGS_TAB_LOCKED_IDS = SETTINGS_TAB_ITEMS.filter(function (t) { return !!t.locked; }).map(function (t) { return t.key; });
+const SETTINGS_TAB_LOCKED_MSG = '🔒 출석·심방·신상과 관리·설정은 항상 고정되어 숨길 수 없습니다.';
 
 function settingsTabItem(key) {
   const k = String(key == null ? '' : key);
   for (let i = 0; i < SETTINGS_TAB_ITEMS.length; i++) if (SETTINGS_TAB_ITEMS[i].key === k) return SETTINGS_TAB_ITEMS[i];
   return null;
 }
-/* 저장값을 규칙에 맞춘다 — 모르는 이름·중복·잠긴 탭(관리·설정)은 빼고,
-   교사모드 탭이 모두 숨겨지면 주일 출석은 되살린다(최소 1개 교사 탭 보임) */
+/* 저장값을 규칙에 맞춘다 — 모르는 이름·중복·잠긴 탭(출석·심방·신상·관리·설정)은 뺀다.
+   이미 저장돼 있던 잠긴 탭도 여기서 자동으로 빠지므로 켜는 즉시 다시 보인다.
+   (출석·심방·신상 3개는 항상 보이므로 '교사 탭 최소 1개' 규칙은 저절로 지켜진다) */
 function normalizeSettingsHiddenTabs(value) {
   if (!Array.isArray(value)) return [];
   const out = [];
   value.forEach(function (id) {
     const key = String(id == null ? '' : id).trim();
     if (!key || SETTINGS_TAB_IDS.indexOf(key) === -1) return;
-    if (key === 'grp:manage') return;
+    if (SETTINGS_TAB_LOCKED_IDS.indexOf(key) !== -1) return;
     if (out.indexOf(key) === -1) out.push(key);
   });
-  const hiddenTeachers = out.filter(function (k) { return SETTINGS_TEACHER_TAB_IDS.indexOf(k) !== -1; });
-  if (hiddenTeachers.length >= SETTINGS_TEACHER_TAB_IDS.length) {
-    const keep = SETTINGS_TEACHER_TAB_IDS[0];
-    const at = out.indexOf(keep);
-    if (at !== -1) out.splice(at, 1);
-  }
   return out;
 }
 
@@ -25229,7 +25228,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 06:30';
+const APP_BUILD = '2026-12-23 06:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -34499,25 +34498,18 @@ function renderSettingsTabPanel() {
   const resetBtn = document.getElementById('btn-tabmanage-reset');
   if (resetBtn) resetBtn.disabled = hidden.length === 0;
 }
-/* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게 */
+/* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게.
+   출석·심방·신상·관리·설정은 잠겨 있어(locked) 눌러도 숨겨지지 않는다 */
 function toggleSettingsTab(key) {
   const item = settingsTabItem(key);
   if (!item) return;
-  if (item.locked || item.key === 'grp:manage') {
+  if (item.locked || SETTINGS_TAB_LOCKED_IDS.indexOf(item.key) !== -1) {
     showToast(SETTINGS_TAB_LOCKED_MSG, 'warning');
     try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
     return;
   }
   const cur = settingsHiddenTabs();
   const isHidden = cur.indexOf(item.key) !== -1;
-  if (!isHidden && SETTINGS_TEACHER_TAB_IDS.indexOf(item.key) !== -1) {
-    const hiddenTeachers = cur.filter(function (k) { return SETTINGS_TEACHER_TAB_IDS.indexOf(k) !== -1; });
-    if (hiddenTeachers.length >= SETTINGS_TEACHER_TAB_IDS.length - 1) {
-      showToast('👩‍🏫 교사모드 탭은 최소 1개는 남겨 두어야 합니다. 다른 탭을 켠 뒤에 숨겨 주세요.', 'warning');
-      try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
-      return;
-    }
-  }
   const next = isHidden ? cur.filter(function (k) { return k !== item.key; }) : cur.concat([item.key]);
   saveSettingsHiddenTabs(next, isHidden
     ? '🙌 "' + item.name + '" 탭을 다시 보이게 했습니다.'
