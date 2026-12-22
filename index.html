@@ -5335,6 +5335,30 @@ body.large-font.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{min-he
 @media (max-width:380px){body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{padding:6px 2px;min-height:52px;letter-spacing:-.04em;}}
 /* [한눈에] 화면에서는 바로 위 탭 줄에 [📖 생명의 삶(새나)]이 보이므로, 상단 툴줄의 같은 링크 중복만 숨긴다 (다른 관리자 묶음에서는 그대로 유지) */
 body.admin-mode.agrp-overview #btn-life-link{display:none !important;}
+
+/* ==========================================================================
+   📱 2026-12-22 상단 헤더 2줄 개편 — 흥국 님 "고등부 이름 보이게"
+   · 모바일(719px 이하, 360~430px 포함 · 큰 글씨 모드 포함):
+       1줄(왼쪽)  [주일] 배지 + 벧엘교회 고등부  — white-space:nowrap, 절대 잘리지 않음(… 없음)
+       2줄(오른쪽) [가+ 큰 글씨] [교사모드] [관리자모드] — 한 줄에 나란히 오른쪽 정렬
+   · 데스크톱(720px 이상): 기존 한 줄 머리말 그대로
+   ========================================================================== */
+@media (max-width:719px){
+  .mast-row{flex-wrap:wrap !important;row-gap:0 !important;column-gap:0 !important;align-items:center !important;padding:8px 12px 6px !important}
+  .mast-row > .brand{flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow:visible !important;gap:8px !important}
+  .mast-row .brand-txt{flex:1 1 auto !important;min-width:0 !important;overflow:visible !important}
+  .mast-row .brand-txt h1{display:block !important;max-width:none !important;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;font-size:20px !important;line-height:1.2 !important}
+  .mast-row .brand-txt p{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mast-row > .mast-actions{flex:0 0 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;justify-content:flex-end !important;flex-wrap:nowrap !important;align-items:center !important;margin-left:0 !important;margin-top:6px !important;gap:6px !important}
+  .mast-row > .mast-actions .btn.btn-font{display:inline-flex !important;align-items:center !important;justify-content:center !important;height:42px !important;min-height:42px !important;padding:0 12px !important;white-space:nowrap !important}
+  .mast-row > .mast-actions .mode-switch{height:42px !important;align-items:stretch !important}
+  .mast-row > .mast-actions .mode-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;height:100% !important;min-height:0 !important;white-space:nowrap !important}
+}
+@media (max-width:360px){
+  .mast-row{padding:7px 9px 5px !important}
+  .mast-row > .mast-actions{gap:5px !important}
+  .mast-row > .mast-actions .btn.btn-font{padding:0 9px !important}
+}
 </style>
 </head>
 <body>
@@ -25049,7 +25073,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 11:10';
+const APP_BUILD = '2026-12-22 16:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
