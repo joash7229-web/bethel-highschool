@@ -111,7 +111,7 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     events: filterByTombstones(createInitialEvents(), freshDeleted),
     announcements: createInitialAnnouncements(),
     notice: null,
-    teachers: [],
+    teachers: createInitialTeachers(),
     teacherAttendance: {},
     meetings: [],
     offerings: [],
