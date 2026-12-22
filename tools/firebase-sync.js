@@ -344,6 +344,12 @@ var BethelSync = (function () {
     if (typeof src.restrictAdminMode !== 'boolean' && typeof local.restrictAdminMode === 'boolean') {
       out.restrictAdminMode = local.restrictAdminMode;
     }
+    /* 🧩 탭 표시/숨김(삭제) — 서버 settings 값을 따른다. 빈 배열([])은 Firebase 가 지우므로
+       서버 settings 에 이 칸이 없으면 '숨긴 탭 없음'으로 본다(초기화도 다른 기기에 반영).
+       settings 자체가 아직 없는 서버(예전 저장값)일 때만 이 폰 값을 그대로 둔다. */
+    if (!isObj(remoteSettings) && typeof normalizeSettingsHiddenTabs === 'function') {
+      out.hiddenTabs = normalizeSettingsHiddenTabs(local.hiddenTabs);
+    }
     return out;
   }
 
@@ -783,6 +789,9 @@ var BethelSync = (function () {
 
     var currentJson = JSON.stringify(pickState(appState));
     var candidateJson = JSON.stringify(pickState(candidate));
+    /* 🧩 탭 표시/숨김(삭제) — pickState 밖(settings.hiddenTabs)만 바뀐 경우도 화면에 반영한다 */
+    var currentHiddenTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.hiddenTabs)) ? appState.settings.hiddenTabs : []);
+    var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -790,7 +799,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;
@@ -843,13 +852,17 @@ var BethelSync = (function () {
     if (!ev || !isObj(ev.data)) return;
     var base = relPath(ev.path);
     var next = clone(remoteSnapshot || {});
+    var touchesSettings = false;
     Object.keys(ev.data).forEach(function (p) {
       var path = base ? base + '/' + relPath(p) : relPath(p);
       if (path) setPath(next, path, ev.data[p]);
+      /* 🧩 탭 표시/숨김(삭제) 등 settings 는 _meta 를 올리지 않고 따로 PATCH 하므로
+         내 _meta 가 남아 있어도 내 것으로 넘기지 않고 화면에 반영한다 */
+      if (path === 'settings' || path.indexOf('settings/') === 0) touchesSettings = true;
     });
     var meta = next._meta;
     remoteSnapshot = next;
-    if (meta && meta.c === clientId) {
+    if (!touchesSettings && meta && meta.c === clientId) {
       if (!pushInFlight && statusKind !== 'saving') setStatus('live');
       return;
     }

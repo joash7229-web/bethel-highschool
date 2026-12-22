@@ -2730,6 +2730,42 @@ body.simple-mode .admin-move{display:none!important}
 
 /* ⚙️ 부서 설정 — 🏷️ 부서 이름 바꾸기 · 🎛️ 메뉴 켜고 끄기 */
 .tab.dept-hidden{display:none!important}
+
+/* ===== 🧩 탭 표시/숨김(삭제) — 꺼 둔 탭은 탭 줄·관리자 묶음에서 숨긴다 ===== */
+.tab.set-hidden{display:none!important}
+.agrp-btn.set-hidden{display:none!important}
+.tm-panel{border:2px solid rgba(22,65,148,.30);background:linear-gradient(180deg,#f3f8ff 0%,#ffffff 46%)}
+.tm-guide{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.tm-guide span{display:inline-flex;align-items:center;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;line-height:1.3}
+.tm-guide-on{background:#e8f7ee;color:#166534;border:1px solid #9adcb4}
+.tm-guide-off{background:#fff1f1;color:#b42318;border:1px solid #f5b5ae}
+.tm-sub{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 2px;font-size:14px;font-weight:900;color:var(--strong)}
+.tm-sub span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.tm-list{display:grid;grid-template-columns:1fr;gap:8px}
+.tm-row{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:9px 11px;border:1.5px solid #b9c8dd;border-radius:14px;background:#ffffff;font-family:inherit;text-align:left;cursor:pointer;color:var(--strong);-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s,transform .08s}
+.tm-row:active{transform:scale(.992)}
+.tm-row.on{border-color:#8fc8a5;background:#f6fdf8}
+.tm-row.off{border-color:#f0aaa2;border-style:dashed;background:#fff5f4}
+.tm-row.locked{border-color:#cbd5e1;background:var(--surface-2);cursor:default;opacity:.94}
+.tm-row .tm-ic{flex:0 0 auto;font-size:24px;line-height:1;width:30px;text-align:center}
+.tm-row .tm-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.tm-row .tm-name{font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.tm-row .tm-desc{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;word-break:keep-all}
+.tm-row .tm-badge{flex:0 0 auto;display:inline-flex;align-items:center;font-size:11px;font-weight:900;border-radius:8px;padding:4px 7px;line-height:1.2;white-space:nowrap}
+.tm-badge-off{background:#fee4e2;color:#b42318;border:1px solid #f5b5ae}
+.tm-badge-lock{background:#e8eef8;color:#334155;border:1px solid #c5d0df}
+.tm-row .tm-switch{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:6px 8px;border-radius:12px;font-size:13px;font-weight:900;white-space:nowrap}
+.tm-row.on .tm-switch{background:#166534;color:#ffffff}
+.tm-row.off .tm-switch{background:#b42318;color:#ffffff}
+.tm-summary{margin:12px 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--strong);text-align:center;line-height:1.45}
+.tm-summary.on{background:#fff5f4;border-color:#f0aaa2;color:#b42318}
+.tm-reset{width:100%;min-height:52px;font-size:15px;font-weight:900;margin-top:8px}
+.tm-reset:disabled{opacity:.5}
+.tm-dept-btn{width:100%;min-height:44px;margin-top:7px}
+body.large-font .tm-row{min-height:66px}
+body.large-font .tm-row .tm-name{font-size:18px}
+body.large-font .tm-row .tm-desc{font-size:13px}
+body.large-font .tm-row .tm-switch{font-size:14.5px;min-width:72px}
 .dept-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 13px;display:flex;flex-direction:column;gap:8px}
 .dept-name-row{display:flex;gap:6px;align-items:center}
 .dept-name-row .input{flex:1 1 auto;min-width:0}
@@ -5435,6 +5471,7 @@ body.large-font .date-row .date-input{max-width:none}
       <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 예배위원</button>
       <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📋</span> 총무 보고서</button>
       <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
+      <button id="nav-tab-tabmanage" data-simple="0" onclick="switchTab('tabmanage')" class="tab tab-admin" title="탭 표시/숨김(삭제) — 필요 없는 탭을 숨기거나 다시 보이게 합니다"><span class="ic">🧩</span> 탭 표시/숨김</button>
     </div>
   </nav>
   <!-- 📖 생명의 삶 슬림 바 — 교사모드 4개 탭 바로 밑 (관리자모드에서는 숨김 · 2026-12-22) -->
@@ -7343,6 +7380,29 @@ body.large-font .date-row .date-input{max-width:none}
         <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 21:57</p>
       </div>
 
+    </div>
+  </section>
+
+  <!-- ===== 🧩 탭 표시/숨김(삭제) — 관리자모드 [관리·설정] 묶음 ===== -->
+  <section id="section-tabmanage" class="tab-section hidden">
+    <div class="panel tm-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">🧩 탭 표시/숨김(삭제)</h2>
+          <p class="panel-sub">필요 없는 탭은 꺼서 위쪽 탭 줄에서 숨길 수 있습니다. 자료는 그대로 남아 있고, 다시 켜면 바로 돌아옵니다. 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
+        </div>
+      </div>
+      <div class="tm-guide">
+        <span class="tm-guide-on">✅ 켜짐 = 화면에 보임</span>
+        <span class="tm-guide-off">🙈 꺼짐 = 숨김(삭제)</span>
+      </div>
+      <div class="tm-sub">👩‍🏫 교사모드 탭 <span>최소 1개는 남겨 둡니다</span></div>
+      <div id="tabmanage-teacher-list" class="tm-list"></div>
+      <div class="tm-sub">⚙️ 관리자모드 묶음 탭 <span>⚙️ 관리·설정은 숨길 수 없습니다</span></div>
+      <div id="tabmanage-admin-list" class="tm-list"></div>
+      <div id="tabmanage-summary" class="tm-summary"></div>
+      <button type="button" id="btn-tabmanage-reset" class="btn btn-primary btn-block tm-reset" onclick="resetSettingsHiddenTabs()">↺ 모두 보이기(초기화)</button>
+      <button type="button" class="btn btn-outline btn-sm tm-dept-btn" onclick="openDeptSettings()">🎛️ 세부 메뉴·탭 순서 관리 (부서 설정)</button>
     </div>
   </section>
 
@@ -9558,6 +9618,52 @@ const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sm
   'teachers', 'meetings', 'announcements', 'offerings', 'ledger', 'duty', 'report', 'export'];
 
 /* ==========================================================================
+   🧩 탭 표시/숨김(삭제) — appState.settings.hiddenTabs
+   · 필요 없는 탭을 꺼서(삭제) 탭 줄·관리자 묶음에서 숨긴다. 자료는 그대로 남고, 다시 켜면 즉시 돌아온다.
+   · 값은 Firebase bethel_state/settings/hiddenTabs 와 맞춘다(다른 교사·기기 화면에도 바로 반영).
+   · 안전장치 : ⚙️ 관리·설정(설정/탭 관리) 탭과 최소 1개 교사모드 탭은 숨길 수 없다.
+   ========================================================================== */
+const SETTINGS_TAB_ITEMS = [
+  { key: 'attendance', group: 'teacher', ic: '✅', name: '주일 출석', desc: '교사모드 탭 · 주일 출석 체크' },
+  { key: 'visitation', group: 'teacher', ic: '🙏', name: '심방', desc: '교사모드 탭 · 학생 심방 기록' },
+  { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '교사모드 탭 · 학생 개인신상 카드' },
+  { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭 · 전체 현황·교사 빠른 실행' },
+  { key: 'grp:overview', group: 'admin', ic: '⛪', name: '한눈에', desc: '관리자모드 묶음 · 빠른 실행·생일' },
+  { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 묶음 · 출석·심방·신상·문자·임원' },
+  { key: 'grp:finance', group: 'admin', ic: '💛', name: '재정·보고', desc: '관리자모드 묶음 · 헌금·회계·총무 보고서' },
+  { key: 'grp:ministry', group: 'admin', ic: '📅', name: '사역', desc: '관리자모드 묶음 · 행사·주보·예배위원·회의록·공지' },
+  { key: 'grp:manage', group: 'admin', ic: '⚙️', name: '관리·설정', desc: '항상 보임 · 교사 관리·백업·탭 표시/숨김', locked: true }
+];
+const SETTINGS_TAB_IDS = SETTINGS_TAB_ITEMS.map(function (t) { return t.key; });
+const SETTINGS_TEACHER_TAB_IDS = ['attendance', 'visitation', 'students', 'pastor'];
+const SETTINGS_TAB_LOCKED_MSG = '⚙️ 관리·설정은 설정 화면에 들어가는 길이라 숨길 수 없습니다.';
+
+function settingsTabItem(key) {
+  const k = String(key == null ? '' : key);
+  for (let i = 0; i < SETTINGS_TAB_ITEMS.length; i++) if (SETTINGS_TAB_ITEMS[i].key === k) return SETTINGS_TAB_ITEMS[i];
+  return null;
+}
+/* 저장값을 규칙에 맞춘다 — 모르는 이름·중복·잠긴 탭(관리·설정)은 빼고,
+   교사모드 탭이 모두 숨겨지면 주일 출석은 되살린다(최소 1개 교사 탭 보임) */
+function normalizeSettingsHiddenTabs(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  value.forEach(function (id) {
+    const key = String(id == null ? '' : id).trim();
+    if (!key || SETTINGS_TAB_IDS.indexOf(key) === -1) return;
+    if (key === 'grp:manage') return;
+    if (out.indexOf(key) === -1) out.push(key);
+  });
+  const hiddenTeachers = out.filter(function (k) { return SETTINGS_TEACHER_TAB_IDS.indexOf(k) !== -1; });
+  if (hiddenTeachers.length >= SETTINGS_TEACHER_TAB_IDS.length) {
+    const keep = SETTINGS_TEACHER_TAB_IDS[0];
+    const at = out.indexOf(keep);
+    if (at !== -1) out.splice(at, 1);
+  }
+  return out;
+}
+
+/* ==========================================================================
    🗂️ 관리자모드 2단 탭 — 1단(큰 묶음 4개) → 2단(고른 묶음의 세부 탭)
    · 교사모드(simple-mode)는 지금처럼 6개 탭 한 줄 그대로다.
    · 묶음 안 세부 탭 순서는 [🎛️ 메뉴 켜고 끄기·순서]의 탭 순서(tabOrder)를 따른다.
@@ -9570,7 +9676,7 @@ const ADMIN_GROUPS = [
   { id: 'finance', label: '재정·보고', ic: '💛', tabs: ['offerings', 'ledger', 'report'],
     acts: [{ id: 'stats', label: '📊 출석 통계', onclick: 'openStatsModal()', title: '출석 통계 — 이번 달·최근 3개월·연간 출석률과 개근자' }] },
   { id: 'ministry', label: '사역', ic: '📅', tabs: ['events', 'bulletins', 'duty', 'meetings', 'announcements'], acts: [] },
-  { id: 'manage', label: '관리·설정', ic: '⚙️', tabs: ['teachers', 'export'],
+  { id: 'manage', label: '관리·설정', ic: '⚙️', tabs: ['teachers', 'export', 'tabmanage'],
     acts: [{ id: 'bulkhub', label: '🧰 일괄 처리', onclick: 'openBulkHub()', title: '총무·부장용 일괄 처리 — 반 배정·교사 반 지정·광야 이동' }] }
 ];
 let adminGroup = 'attend';
@@ -9592,6 +9698,8 @@ function adminGroupTabsOrdered(g) {
   const order = normalizeTabOrder(appState && appState.tabOrder);
   const out = [];
   order.forEach(function (id) { if (g && g.tabs.indexOf(id) !== -1) out.push(id); });
+  /* 탭 순서(tabOrder)에 없는 새 탭(🧩 탭 표시/숨김)은 뒤에 붙인다 */
+  (g && g.tabs ? g.tabs : []).forEach(function (id) { if (out.indexOf(id) === -1) out.push(id); });
   return out;
 }
 /* 묶음을 눌렀을 때 처음 열어 줄 탭 — 꺼 둔 메뉴는 건너뛴다. 단체문자(바로가기)는 기본 탭이 될 수 없다 */
@@ -9602,7 +9710,9 @@ function adminGroupFirstVisible(groupId) {
   for (let i = 0; i < list.length; i++) {
     const id = list[i];
     if (id === 'sms') continue;
-    if (!isTabHidden(id)) return id;
+    if (isTabHidden(id)) continue;
+    if (isSettingsTabHidden(id)) continue;
+    return id;
   }
   return '';
 }
@@ -9631,6 +9741,11 @@ function renderAdminGroupActions() {
 /* 지금 고른 묶음에 맞춰 1단 버튼·2단 탭·도구를 한 번에 맞춘다 */
 function applyAdminGroup() {
   const admin = adminModeOn();
+  /* 🧩 탭 표시/숨김(삭제)으로 꺼 둔 묶음이면 보이는 첫 묶음으로 (설정 화면에 못 들어가는 일 방지) */
+  if (admin && adminGroup && isSettingsTabHidden('grp:' + adminGroup)) {
+    const firstGroup = firstVisibleAdminTarget('');
+    if (firstGroup && firstGroup.group) adminGroup = firstGroup.group;
+  }
   /* [⛪ 한눈에] 묶음일 때만 탭 줄이 [⛪ 한번에 보기]·[📖 생명의 삶(새나)] 두 칸이 되고, 상단 툴줄의 중복 링크를 숨긴다 */
   if (document.body) document.body.classList.toggle('agrp-overview', !!(admin && adminGroup === 'overview'));
   const bar = document.getElementById('admin-groups');
@@ -9644,7 +9759,10 @@ function applyAdminGroup() {
       bar.setAttribute('data-built', '1');
     }
     Array.prototype.forEach.call(bar.querySelectorAll('.agrp-btn'), function (b) {
-      const on = b.getAttribute('data-group') === adminGroup;
+      const gid = String(b.getAttribute('data-group') || '');
+      const gHidden = isSettingsTabHidden('grp:' + gid);
+      const on = !gHidden && gid === adminGroup;
+      b.classList.toggle('set-hidden', gHidden);
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -9653,7 +9771,8 @@ function applyAdminGroup() {
   Array.prototype.forEach.call(document.querySelectorAll('.tabs-inner .tab'), function (btn) {
     const id = String(btn.id || '').replace('nav-tab-', '');
     const grp = adminGroupOfTab(id);
-    btn.classList.toggle('grp-hidden', !!(admin && grp && grp !== adminGroup));
+    const settingsHide = admin && (isSettingsTabHidden(id) || !!(grp && isSettingsTabHidden('grp:' + grp)));
+    btn.classList.toggle('grp-hidden', !!(admin && ((grp && grp !== adminGroup) || settingsHide)));
   });
   renderAdminGroupActions();
   /* 🎨 관리자모드 2단 세부 탭도 교사모드 4탭처럼 둥근 카드 — 보이는 탭·도구 수에 맞춰 균등 그리드 열 수를 정한다 */
@@ -9669,7 +9788,7 @@ function applyAdminGroup() {
       Array.prototype.forEach.call(innerGrid.children, function (el) {
         if (!el || el.nodeType !== 1) return;
         if (!el.classList.contains('tab') && !el.classList.contains('subtab-action')) return;
-        if (el.classList.contains('grp-hidden') || el.classList.contains('dept-hidden')) return;
+        if (el.classList.contains('grp-hidden') || el.classList.contains('dept-hidden') || el.classList.contains('set-hidden')) return;
         if (getComputedStyle(el).display === 'none') return;
         visItems += 1;
       });
@@ -9688,7 +9807,7 @@ function applyAdminGroup() {
     if (g) {
       adminGroupTabsOrdered(g).forEach(function (id) {
         const b = document.getElementById('nav-tab-' + id);
-        if (b && !b.classList.contains('dept-hidden')) visCount += 1;
+        if (b && !b.classList.contains('dept-hidden') && !b.classList.contains('set-hidden')) visCount += 1;
       });
     }
     const actCount = g && g.acts ? g.acts.length : 0;
@@ -9700,6 +9819,8 @@ function applyAdminGroup() {
 function selectAdminGroup(groupId) {
   const g = adminGroupById(groupId);
   if (!g || !adminModeOn()) return;
+  /* 🧩 탭 표시/숨김(삭제)으로 꺼 둔 묶음은 열지 않는다 */
+  if (isSettingsTabHidden('grp:' + g.id)) return;
   adminGroup = g.id;
   const target = adminGroupFirstVisible(g.id);
   if (target) {
@@ -9742,6 +9863,12 @@ function applyTabOrder() {
   order.forEach(function (id) {
     const btn = document.getElementById('nav-tab-' + id);
     if (btn && btn.parentNode === inner) inner.appendChild(btn);
+  });
+  /* 탭 순서 목록에 없는 새 탭(🧩 탭 표시/숨김)은 맨 뒤로 */
+  Array.prototype.forEach.call(Array.prototype.slice.call(inner.children), function (el) {
+    if (!el || el.nodeType !== 1 || !el.classList || !el.classList.contains('tab')) return;
+    const id = String(el.id || '').replace('nav-tab-', '');
+    if (TAB_ORDER_DEFAULT.indexOf(id) === -1) inner.appendChild(el);
   });
   if (!adminModeOn()) {
     /* 🧑‍🏫 교사모드 상단 탭은 핵심 4개만 한 줄로 — ✅ 출석 · 🧑 신상·심방 · 💬 교사방 · ⛪ 한번에 보기 (2026-12-20 흥국 님)
@@ -11361,6 +11488,10 @@ function updateGlobalBriefingBar() {
 function switchTab(tabName) {
   /* 꺼 둔 메뉴는 열지 않는다 — 그런 이름으로 들어와도 주일 출석으로 간다 */
   if (tabName && tabName !== 'attendance' && isTabHidden(tabName)) tabName = 'attendance';
+  /* 🧩 탭 표시/숨김(삭제)으로 꺼 둔 탭은 열지 않는다 — 지금 모드에서 보이는 첫 탭으로 간다 */
+  if (tabName && isSettingsTabHidden(tabName)) {
+    tabName = adminModeOn() ? ((firstVisibleAdminTarget(adminGroup) || {}).tab || 'attendance') : firstVisibleTeacherTab();
+  }
   currentTab = tabName;
   /* 🏫 담임 교사는 ✅ 출석 · 🧑 신상·심방 탭에 들어올 때마다 기본으로 자기 반 화면부터 (2026-12-21) */
   if (tabName === 'attendance') attTeacherOtherView = false;
@@ -11397,6 +11528,10 @@ function switchTab(tabName) {
     const d = document.getElementById('attendance-date');
     const label = document.getElementById('export-date-label');
     if (label) label.textContent = (d && d.value) || getTodayString();
+  }
+  if (tabName === 'tabmanage') {
+    try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+    try { if (typeof refreshDeviceSettings === 'function') refreshDeviceSettings(); } catch (e) { /* 무시 */ }
   }
   updateGlobalBriefingBar();
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
@@ -25094,7 +25229,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-22 16:25';
+const APP_BUILD = '2026-12-23 06:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -26578,7 +26713,9 @@ function normalizeSettings(raw) {
   const restrict = src.restrictAdminMode;
   return {
     requireDeviceApproval: typeof flag === 'boolean' ? flag : DEVICE_APPROVAL_REQUIRED_DEFAULT,
-    restrictAdminMode: typeof restrict === 'boolean' ? restrict : RESTRICT_ADMIN_MODE_DEFAULT
+    restrictAdminMode: typeof restrict === 'boolean' ? restrict : RESTRICT_ADMIN_MODE_DEFAULT,
+    /* 🧩 탭 표시/숨김(삭제) — 기본값은 빈 배열(모든 탭 보임). 규칙에 맞게 정리한다 */
+    hiddenTabs: normalizeSettingsHiddenTabs(src.hiddenTabs)
   };
 }
 function normalizeDeviceApprovalRecord(id, rec) {
@@ -26619,6 +26756,13 @@ function ensureStateExtras() {
   appState.classNotes = normalizeClassNotes(appState.classNotes);
 }
 function settingsOf() { ensureStateExtras(); return appState.settings; }
+/* 🧩 탭 표시/숨김(삭제) — appState.settings.hiddenTabs 를 규칙에 맞춰 읽는다 */
+function settingsHiddenTabs() { return normalizeSettingsHiddenTabs(settingsOf().hiddenTabs); }
+function isSettingsTabHidden(key) {
+  const k = String(key == null ? '' : key);
+  if (!k) return false;
+  return settingsHiddenTabs().indexOf(k) !== -1;
+}
 function deviceApprovalsOf() { ensureStateExtras(); return appState.deviceApprovals; }
 function deviceApprovalRequired() { return settingsOf().requireDeviceApproval === true; }
 
@@ -27159,6 +27303,15 @@ function refreshDeviceSettings() {
     if (s && typeof s === 'object') {
       if (typeof s.requireDeviceApproval === 'boolean') settingsOf().requireDeviceApproval = s.requireDeviceApproval;
       if (typeof s.restrictAdminMode === 'boolean') settingsOf().restrictAdminMode = s.restrictAdminMode;
+      /* 🧩 탭 표시/숨김(삭제) — 다른 기기에서 바꾼 값도 받아 온다 */
+      if (Array.isArray(s.hiddenTabs)) {
+        const beforeTabs = settingsHiddenTabs().join(',');
+        settingsOf().hiddenTabs = normalizeSettingsHiddenTabs(s.hiddenTabs);
+        if (beforeTabs !== settingsHiddenTabs().join(',')) {
+          try { saveState(); } catch (e) { /* 무시 */ }
+          try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
+        }
+      }
       try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
       try { renderDeptAdminSection(); } catch (e) { /* 무시 */ }
     }
@@ -33499,6 +33652,7 @@ function applyAdminMode(on) {
     if (grpNow) adminGroup = grpNow;
   }
   try { if (currentTab === 'chat') renderChatTab(); } catch (e) { /* 무시 */ }
+  try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncCanaanRoomForAdminMode(); } catch (e) { /* 무시 */ }
   try { renderAttendanceView(); } catch (e) { /* 무시 */ }
@@ -34218,7 +34372,177 @@ function applyDeptConfig() {
   applyDeptName();
   applyTabOrder();
   applyHiddenTabs();
+  try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+}
+
+/* ==========================================================================
+   🧩 탭 표시/숨김(삭제) — 화면 반영 · 현재 탭 보정 · 설정 화면(관리·설정 › 🧩 탭 표시/숨김)
+   ========================================================================== */
+/* 꺼 둔 탭(교사모드 4탭 · 관리자모드 5묶음)을 탭 줄·묶음 버튼에서 숨기고,
+   지금 보던 탭이 숨겨졌으면 보이는 첫 탭으로 자동 이동한다 */
+function applySettingsHiddenTabs() {
+  ensureStateExtras();
+  const hidden = settingsHiddenTabs();
+  try {
+    if (JSON.stringify(hidden) !== JSON.stringify(appState.settings.hiddenTabs)) appState.settings.hiddenTabs = hidden;
+  } catch (e) { try { appState.settings.hiddenTabs = hidden; } catch (e2) { /* 무시 */ } }
+  SETTINGS_TEACHER_TAB_IDS.forEach(function (id) {
+    const btn = document.getElementById('nav-tab-' + id);
+    if (!btn) return;
+    const hide = hidden.indexOf(id) !== -1;
+    btn.classList.toggle('set-hidden', hide);
+    if (hide) btn.setAttribute('aria-hidden', 'true'); else btn.removeAttribute('aria-hidden');
+  });
+  ADMIN_GROUPS.forEach(function (g) {
+    const btn = document.getElementById('agrp-' + g.id);
+    if (!btn) return;
+    const hide = hidden.indexOf('grp:' + g.id) !== -1;
+    btn.classList.toggle('set-hidden', hide);
+    if (hide) btn.setAttribute('aria-hidden', 'true'); else btn.removeAttribute('aria-hidden');
+  });
+  try { enforceVisibleCurrentTab(); } catch (e) { /* 무시 */ }
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+  try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+  try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+}
+/* 교사모드에서 지금 보이는 첫 교사 탭 (탭 줄 순서 그대로) */
+function firstVisibleTeacherTab() {
+  const inner = document.querySelector('.tabs-inner');
+  if (inner) {
+    for (let i = 0; i < inner.children.length; i++) {
+      const el = inner.children[i];
+      if (!el || el.nodeType !== 1 || !el.classList || !el.classList.contains('tab')) continue;
+      const id = String(el.id || '').replace('nav-tab-', '');
+      if (SETTINGS_TEACHER_TAB_IDS.indexOf(id) === -1) continue;
+      if (el.classList.contains('set-hidden') || el.classList.contains('dept-hidden')) continue;
+      return id;
+    }
+  }
+  for (let j = 0; j < SETTINGS_TEACHER_TAB_IDS.length; j++) {
+    const id = SETTINGS_TEACHER_TAB_IDS[j];
+    if (!isSettingsTabHidden(id) && !isTabHidden(id)) return id;
+  }
+  return 'attendance';
+}
+/* 관리자모드에서 보이는 첫 묶음·첫 탭. preferGroup 이 보이면 그 묶음 안에서 먼저 찾는다 */
+function firstVisibleAdminTarget(preferGroup) {
+  const prefer = preferGroup ? adminGroupById(preferGroup) : null;
+  if (prefer && !isSettingsTabHidden('grp:' + prefer.id)) {
+    const t = adminGroupFirstVisible(prefer.id);
+    if (t) return { group: prefer.id, tab: t };
+  }
+  for (let i = 0; i < ADMIN_GROUPS.length; i++) {
+    const g = ADMIN_GROUPS[i];
+    if (isSettingsTabHidden('grp:' + g.id)) continue;
+    const tab = adminGroupFirstVisible(g.id);
+    if (tab) return { group: g.id, tab: tab };
+  }
+  return { group: 'manage', tab: 'teachers' };
+}
+/* 숨겨진 탭이 현재 선택된 탭이면 보이는 첫 탭으로 자동 이동 */
+function enforceVisibleCurrentTab() {
+  const cur = (typeof currentTab === 'undefined') ? '' : String(currentTab || '');
+  if (!cur) return;
+  if (adminModeOn()) {
+    const groupHidden = isSettingsTabHidden('grp:' + adminGroup);
+    const tabHidden = isSettingsTabHidden(cur);
+    if (groupHidden || tabHidden) {
+      const target = firstVisibleAdminTarget(groupHidden ? '' : adminGroup);
+      if (target && target.tab) {
+        if (target.tab !== cur) { try { switchTab(target.tab); return; } catch (e) { /* 무시 */ } }
+        adminGroup = target.group;
+      }
+    }
+    return;
+  }
+  if (isSettingsTabHidden(cur)) {
+    const first = firstVisibleTeacherTab();
+    if (first && first !== cur) { try { switchTab(first); } catch (e) { /* 무시 */ } }
+  }
+}
+/* 설정 화면의 한 줄 — 누르기 쉬운 큰 토글 단추(최소 60px 높이, 스위치 44px) */
+function settingsTabRowHtml(item) {
+  const hidden = isSettingsTabHidden(item.key);
+  const locked = !!item.locked;
+  const cls = locked ? 'locked' : (hidden ? 'off' : 'on');
+  const idKey = String(item.key).replace(/[^a-z0-9]+/gi, '-');
+  let html = '<button type="button" class="tm-row ' + cls + '" id="tm-row-' + idKey + '" data-key="' + escapeHtml(item.key) + '"';
+  if (locked) html += ' disabled aria-disabled="true" title="' + escapeHtml(SETTINGS_TAB_LOCKED_MSG) + '"';
+  else html += ' role="switch" aria-checked="' + (hidden ? 'false' : 'true') + '" onclick="toggleSettingsTab(\'' + item.key + '\')"';
+  html += '>' +
+    '<span class="tm-ic" aria-hidden="true">' + item.ic + '</span>' +
+    '<span class="tm-txt"><span class="tm-name">' + escapeHtml(item.name) + '</span>' +
+    '<span class="tm-desc">' + escapeHtml(item.desc) + '</span></span>' +
+    (locked ? '<span class="tm-badge tm-badge-lock">🔒 항상 보임</span>'
+            : (hidden ? '<span class="tm-badge tm-badge-off">숨김(삭제)</span>' : '')) +
+    (locked ? '' : '<span class="tm-switch" aria-hidden="true">' + (hidden ? '🙈 꺼짐' : '✅ 켜짐') + '</span>') +
+    '</button>';
+  return html;
+}
+function renderSettingsTabPanel() {
+  const tList = document.getElementById('tabmanage-teacher-list');
+  const aList = document.getElementById('tabmanage-admin-list');
+  if (!tList && !aList) return;
+  const teacherHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'teacher'; }).map(settingsTabRowHtml).join('');
+  const adminHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'admin'; }).map(settingsTabRowHtml).join('');
+  if (tList && tList.getAttribute('data-sig') !== teacherHtml) { tList.innerHTML = teacherHtml; tList.setAttribute('data-sig', teacherHtml); }
+  if (aList && aList.getAttribute('data-sig') !== adminHtml) { aList.innerHTML = adminHtml; aList.setAttribute('data-sig', adminHtml); }
+  const hidden = settingsHiddenTabs();
+  const sum = document.getElementById('tabmanage-summary');
+  if (sum) {
+    sum.textContent = hidden.length
+      ? '지금 숨긴 탭 ' + hidden.length + '개 — 자료는 그대로 남아 있고 다시 켜면 바로 돌아옵니다.'
+      : '지금은 모든 탭이 보이고 있습니다.';
+    sum.classList.toggle('on', hidden.length > 0);
+  }
+  const resetBtn = document.getElementById('btn-tabmanage-reset');
+  if (resetBtn) resetBtn.disabled = hidden.length === 0;
+}
+/* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게 */
+function toggleSettingsTab(key) {
+  const item = settingsTabItem(key);
+  if (!item) return;
+  if (item.locked || item.key === 'grp:manage') {
+    showToast(SETTINGS_TAB_LOCKED_MSG, 'warning');
+    try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+    return;
+  }
+  const cur = settingsHiddenTabs();
+  const isHidden = cur.indexOf(item.key) !== -1;
+  if (!isHidden && SETTINGS_TEACHER_TAB_IDS.indexOf(item.key) !== -1) {
+    const hiddenTeachers = cur.filter(function (k) { return SETTINGS_TEACHER_TAB_IDS.indexOf(k) !== -1; });
+    if (hiddenTeachers.length >= SETTINGS_TEACHER_TAB_IDS.length - 1) {
+      showToast('👩‍🏫 교사모드 탭은 최소 1개는 남겨 두어야 합니다. 다른 탭을 켠 뒤에 숨겨 주세요.', 'warning');
+      try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+      return;
+    }
+  }
+  const next = isHidden ? cur.filter(function (k) { return k !== item.key; }) : cur.concat([item.key]);
+  saveSettingsHiddenTabs(next, isHidden
+    ? '🙌 "' + item.name + '" 탭을 다시 보이게 했습니다.'
+    : '🙈 "' + item.name + '" 탭을 숨겼습니다(삭제). 자료는 그대로 남아 있습니다.');
+}
+function resetSettingsHiddenTabs() {
+  if (!settingsHiddenTabs().length) { showToast('이미 모든 탭이 보이고 있습니다.'); return; }
+  saveSettingsHiddenTabs([], '↺ 숨긴 탭을 모두 다시 보이게 했습니다(초기화).');
+}
+/* appState.settings.hiddenTabs 에 저장하고 Firebase bethel_state/settings/hiddenTabs 에도 맞춘다 */
+function saveSettingsHiddenTabs(next, message) {
+  ensureStateExtras();
+  const norm = normalizeSettingsHiddenTabs(next);
+  appState.settings.hiddenTabs = norm;
+  try { saveState(); } catch (e) { /* 무시 */ }
+  try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
+  try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+  if (message) showToast(message);
+  try {
+    if (typeof deviceDbWrite === 'function') {
+      deviceDbWrite('/settings.json', { hiddenTabs: norm }).catch(function () {
+        showToast('인터넷 연결이 닿지 않아 이 기기 화면에만 적용했습니다. 연결된 뒤 다시 눌러 주면 다른 선생님 화면에도 반영됩니다.', 'warning');
+      });
+    }
+  } catch (e) { /* 무시 */ }
 }
 
 /* ==========================================================================
@@ -37489,6 +37813,12 @@ var BethelSync = (function () {
     if (typeof src.restrictAdminMode !== 'boolean' && typeof local.restrictAdminMode === 'boolean') {
       out.restrictAdminMode = local.restrictAdminMode;
     }
+    /* 🧩 탭 표시/숨김(삭제) — 서버 settings 값을 따른다. 빈 배열([])은 Firebase 가 지우므로
+       서버 settings 에 이 칸이 없으면 '숨긴 탭 없음'으로 본다(초기화도 다른 기기에 반영).
+       settings 자체가 아직 없는 서버(예전 저장값)일 때만 이 폰 값을 그대로 둔다. */
+    if (!isObj(remoteSettings) && typeof normalizeSettingsHiddenTabs === 'function') {
+      out.hiddenTabs = normalizeSettingsHiddenTabs(local.hiddenTabs);
+    }
     return out;
   }
 
@@ -37928,6 +38258,9 @@ var BethelSync = (function () {
 
     var currentJson = JSON.stringify(pickState(appState));
     var candidateJson = JSON.stringify(pickState(candidate));
+    /* 🧩 탭 표시/숨김(삭제) — pickState 밖(settings.hiddenTabs)만 바뀐 경우도 화면에 반영한다 */
+    var currentHiddenTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.hiddenTabs)) ? appState.settings.hiddenTabs : []);
+    var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -37935,7 +38268,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;
@@ -37988,13 +38321,17 @@ var BethelSync = (function () {
     if (!ev || !isObj(ev.data)) return;
     var base = relPath(ev.path);
     var next = clone(remoteSnapshot || {});
+    var touchesSettings = false;
     Object.keys(ev.data).forEach(function (p) {
       var path = base ? base + '/' + relPath(p) : relPath(p);
       if (path) setPath(next, path, ev.data[p]);
+      /* 🧩 탭 표시/숨김(삭제) 등 settings 는 _meta 를 올리지 않고 따로 PATCH 하므로
+         내 _meta 가 남아 있어도 내 것으로 넘기지 않고 화면에 반영한다 */
+      if (path === 'settings' || path.indexOf('settings/') === 0) touchesSettings = true;
     });
     var meta = next._meta;
     remoteSnapshot = next;
-    if (meta && meta.c === clientId) {
+    if (!touchesSettings && meta && meta.c === clientId) {
       if (!pushInFlight && statusKind !== 'saving') setStatus('live');
       return;
     }
