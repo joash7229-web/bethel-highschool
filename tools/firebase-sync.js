@@ -27,7 +27,7 @@ var BethelSync = (function () {
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
-  var STRING_FIELDS = ['lastTeacherName', 'deptName', 'instaProfile', 'cafeUrl'];
+  var STRING_FIELDS = ['lastTeacherName', 'deptName', 'instaProfile', 'cafeUrl', 'kakaoRoomUrl'];
 
   var clientId = '';
   var seq = 0;
@@ -350,6 +350,10 @@ var BethelSync = (function () {
     if (!isObj(remoteSettings) && typeof normalizeSettingsHiddenTabs === 'function') {
       out.hiddenTabs = normalizeSettingsHiddenTabs(local.hiddenTabs);
     }
+    /* ➕ 탭 등록·복원 — 사용자 정의 탭도 같은 규칙. 서버 settings 에 customTabs 가 없으면 빈 배열(모두 삭제됨)로 본다. */
+    if (!isObj(remoteSettings) && typeof normalizeSettingsCustomTabs === 'function') {
+      out.customTabs = normalizeSettingsCustomTabs(local.customTabs);
+    }
     return out;
   }
 
@@ -390,6 +394,7 @@ var BethelSync = (function () {
       mediaGallery: normalizeMediaGallery(remote.mediaGallery),
       instaProfile: normalizeInstaProfile(remote.instaProfile),
       cafeUrl: normalizeCafeUrl(remote.cafeUrl),
+      kakaoRoomUrl: (typeof normalizeKakaoRoomUrl === 'function') ? normalizeKakaoRoomUrl(remote.kakaoRoomUrl) : (typeof remote.kakaoRoomUrl === 'string' ? remote.kakaoRoomUrl : ''),
       prayerRequests: normalizePrayerRequests(remote.prayerRequests),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security),
@@ -789,9 +794,11 @@ var BethelSync = (function () {
 
     var currentJson = JSON.stringify(pickState(appState));
     var candidateJson = JSON.stringify(pickState(candidate));
-    /* 🧩 탭 표시/숨김(삭제) — pickState 밖(settings.hiddenTabs)만 바뀐 경우도 화면에 반영한다 */
+    /* 🧩 탭 등록·복원 — pickState 밖(settings.hiddenTabs·settings.customTabs)만 바뀐 경우도 화면에 반영한다 */
     var currentHiddenTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.hiddenTabs)) ? appState.settings.hiddenTabs : []);
     var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
+    var currentCustomTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.customTabs)) ? appState.settings.customTabs : []);
+    var candidateCustomTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.customTabs)) ? candidate.settings.customTabs : []);
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -799,7 +806,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;

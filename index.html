@@ -5411,6 +5411,261 @@ body.simple-mode .date-row .date-input{flex:1 1 0;min-width:0;max-width:none;pad
 body.large-font .date-row{gap:7px}
 body.large-font .date-row .date-input{max-width:none}
 @media (max-width:340px){.date-badges .b-sun{display:none}}
+
+/* ==========================================================================
+   ➕ 2026-12-23 탭 등록·복원 — 사용자 정의 탭(새 탭 등록 카드 · 등록한 탭 목록) + 큰 탭 안의 작은 탭(계층 목록)
+   · 탭 줄 맨 뒤에 붙는 사용자 정의 탭(.tab.tab-custom): 교사모드·관리자모드에서 같은 모양의 둥근 카드
+   · 큰 묶음(한눈에·출석·명단·재정·보고·사역·관리·설정) 바로 밑에 들여쓰기된 작은 탭 목록(.tm-subs/.tm-subrow)
+   ========================================================================== */
+.tab.tab-custom{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:52px;padding:6px 3px;font-family:inherit;font-size:13px;font-weight:800;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;text-align:center;text-decoration:none;color:#0f5132;background:linear-gradient(180deg,#ffffff,#eaf7f0);border:1.5px solid #9adcb4;border-radius:12px;box-shadow:0 1px 3px rgba(16,24,40,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.tab.tab-custom .ic{font-size:19px;line-height:1.05;vertical-align:0}
+.tab.tab-custom .ct-lb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.tab-custom:active{transform:scale(.98)}
+.tab.tab-custom.ct-hidden{display:none!important}
+body.admin-mode .tabs-inner .tab.tab-custom{color:#0f5132;background:linear-gradient(180deg,#ffffff,#eaf7f0);border:1.5px solid #9adcb4;font-size:13px;padding:6px 3px;flex:none}
+body.admin-mode .tabs-inner .tab.tab-custom .ic{font-size:20px}
+body.large-font .tab.tab-custom{min-height:60px;font-size:15px;padding:7px 3px}
+body.large-font .tab.tab-custom .ic{font-size:22px}
+@media (max-width:401px){
+  .tab.tab-custom{font-size:12px;padding:6px 2px;min-height:50px}
+  .tab.tab-custom .ic{font-size:18px}
+  body.admin-mode .tabs-inner .tab.tab-custom{font-size:12px;padding:6px 2px;min-height:52px}
+  body.admin-mode .tabs-inner .tab.tab-custom .ic{font-size:19px}
+  body.large-font .tab.tab-custom,body.large-font.admin-mode .tabs-inner .tab.tab-custom{font-size:13.5px;padding:7px 2px;min-height:60px}
+  body.large-font .tab.tab-custom .ic,body.large-font.admin-mode .tabs-inner .tab.tab-custom .ic{font-size:22px}
+}
+/* 큰 탭 안의 작은 탭 목록 — 묶음 행 바로 아래 들여쓰기 */
+.tm-subs{margin:-2px 0 2px 20px;padding:4px 0 2px 10px;border-left:3px solid #b9c8dd;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tm-subs-note{font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.4;word-break:keep-all}
+.tm-subs.parent-hidden{opacity:.55}
+.tm-subs.parent-hidden .tm-subrow{filter:grayscale(.35)}
+.tm-subrow{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:7px 9px;border:1.5px solid #c9d6e6;border-radius:12px;background:#ffffff;font-family:inherit;text-align:left;cursor:pointer;color:var(--strong);-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s,transform .08s}
+.tm-subrow:active{transform:scale(.992)}
+.tm-subrow.on{border-color:#8fc8a5;background:#f6fdf8}
+.tm-subrow.off{border-color:#f0aaa2;border-style:dashed;background:#fff5f4}
+.tm-subrow.locked{border-color:#cbd5e1;background:var(--surface-2);cursor:default;opacity:.94}
+.tm-subrow .tm-sub-ic{flex:0 0 auto;font-size:20px;line-height:1;width:26px;text-align:center}
+.tm-subrow .tm-sub-txt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.tm-subrow .tm-sub-name{font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.tm-subrow .tm-sub-desc{font-size:11px;font-weight:700;color:var(--muted);line-height:1.35;word-break:keep-all}
+.tm-subrow .tm-badge{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;border-radius:8px;padding:3px 6px;line-height:1.2;white-space:nowrap}
+.tm-subrow .tm-switch{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:40px;padding:5px 7px;border-radius:10px;font-size:12.5px;font-weight:900;white-space:nowrap}
+.tm-subrow.on .tm-switch{background:#166534;color:#ffffff}
+.tm-subrow.off .tm-switch{background:#b42318;color:#ffffff}
+body.large-font .tm-subrow{min-height:56px}
+body.large-font .tm-subrow .tm-sub-name{font-size:16px}
+body.large-font .tm-subrow .tm-sub-desc{font-size:12.5px}
+/* ➕ 새 탭 등록 카드 */
+.ct-card{margin:8px 0 4px;border:1.5px solid #9adcb4;border-radius:16px;background:#f7fefb;padding:12px 12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.ct-card-head{display:flex;flex-direction:column;gap:2px}
+.ct-card-head b{font-size:16px;font-weight:900;color:var(--strong);letter-spacing:-.02em}
+.ct-card-head span{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.ct-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ct-lbl{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px;font-weight:900;color:var(--strong)}
+.ct-lbl .ct-opt{font-size:11px;font-weight:800;color:var(--muted)}
+.ct-lbl .ct-req{font-size:11px;font-weight:900;color:#b42318;background:#fee4e2;border:1px solid #f5b5ae;border-radius:999px;padding:1px 7px}
+.ct-card .input{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid #b9c8dd;border-radius:12px;background:#ffffff;font-family:inherit;font-size:15px;font-weight:700;color:var(--strong);box-sizing:border-box}
+.ct-card textarea.input{min-height:74px;line-height:1.5;resize:vertical}
+.ct-card .input:focus{outline:none;border-color:#18a394;box-shadow:0 0 0 3px rgba(24,163,148,.18)}
+.ct-icon-row{display:flex;gap:6px;flex-wrap:wrap}
+.ct-icon-btn{flex:1 1 0;min-width:44px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid #b9c8dd;border-radius:12px;background:#ffffff;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.ct-icon-btn.on{border-color:#18a394;background:#e3f7f2;box-shadow:0 0 0 2px rgba(24,163,148,.22)}
+.ct-target-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ct-target-btn{min-height:48px;padding:6px 4px;border:1.5px solid #b9c8dd;border-radius:12px;background:#ffffff;font-family:inherit;font-size:13px;font-weight:800;color:var(--strong);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.ct-target-btn.on{border-color:#18a394;background:#e3f7f2;color:#0b5f56;box-shadow:0 0 0 2px rgba(24,163,148,.22)}
+.ct-add-btn{width:100%;min-height:54px !important;padding:12px 14px !important;font-size:16px !important;font-weight:900;border-radius:14px;margin-top:2px}
+.ct-msg{margin:0;font-size:12.5px;font-weight:800;color:#b42318;line-height:1.45}
+.ct-msg:empty{display:none}
+.ct-msg.ok{color:#166534}
+.ct-list{display:flex;flex-direction:column;gap:8px}
+.ct-item{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:10px 11px;border:1.5px solid #8fc8a5;border-radius:14px;background:#ffffff;min-width:0}
+.ct-item.off{border-color:#f0aaa2;border-style:dashed;background:#fff5f4}
+.ct-item-ic{flex:0 0 auto;font-size:24px;line-height:1.1;width:30px;text-align:center}
+.ct-item-txt{flex:1 1 130px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ct-item-name{font-size:16px;font-weight:900;color:var(--strong);letter-spacing:-.02em;word-break:break-all}
+.ct-item-sub{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;word-break:break-all}
+.ct-item-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.ct-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:900;border-radius:8px;padding:3px 7px;line-height:1.2;background:#e8eef8;color:#334155;border:1px solid #c5d0df;white-space:nowrap}
+.ct-item-acts{flex:1 1 100%;display:flex;align-items:center;gap:6px}
+.ct-switch{flex:1 1 auto;min-height:46px;padding:6px 8px;border:0;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.ct-switch.on{background:#166534;color:#ffffff}
+.ct-switch.off{background:#b42318;color:#ffffff}
+.ct-del{flex:0 0 auto;min-height:46px;padding:6px 12px;border:1.5px solid #f5b5ae;border-radius:12px;background:#fff5f4;color:#b42318;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.ct-empty{padding:12px;border:1px dashed var(--line-2);border-radius:12px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.5}
+.ct-empty.hidden{display:none}
+.ct-memo-body{white-space:pre-wrap;word-break:break-word;font-size:16px;font-weight:600;line-height:1.65;color:var(--strong);padding:4px 2px 10px;max-height:55vh;overflow-y:auto}
+body.large-font .ct-card .input{font-size:18px;min-height:50px}
+body.large-font .ct-target-btn,body.large-font .ct-switch,body.large-font .ct-del{font-size:15px}
+
+/* ==========================================================================
+   🪶 2026-12-23 (흥국 님 "이부분은 작고 조화롭게" · "모든 탭") — 모든 탭 줄을 슬림·모던·통일
+   · 큰 탭 줄(교사모드 4탭 + 사용자 정의 탭 · 관리자모드 큰 묶음 5개): 둥근 카드, 높이 44px(큰 글씨 48px)
+   · 작은 세부 탭 줄(관리자모드 묶음 안 모든 세부 탭 + 도구 칩 + 한눈에 생명의 삶): 알약형 슬림 칩, 높이 36px(큰 글씨 42px)
+   · 활성 강조: 무거운 검정 4px·노랑 6px 테두리(outline)를 빼고, 큰 탭은 2px 색 테두리 + 은은한 그림자,
+     작은 탭은 부드러운 파스텔 배경 + 1.5px 색 테두리 — 위·아래 위계가 한눈에 보이게
+   ========================================================================== */
+/* ---------- 0) 머리말 두 줄 · 탭 줄 · 생명의 삶 슬림 바 간격 정리 ---------- */
+body.admin-mode .admin-groups{gap:5px !important;padding:6px 8px 3px !important}
+body.admin-mode .tabs{padding:3px 0 5px !important}
+body.simple-mode .tabs{padding:4px 0 4px !important}
+body.simple-mode #teacher-life-bar-wrap{padding:4px 0 6px !important}
+
+/* ---------- 1) 교사모드 상단 큰 탭 줄 (출석 · 심방 · 신상 · 한번에 보기 + 사용자 정의 탭) ---------- */
+body.simple-mode .tabs-inner{gap:5px !important;padding:0 8px !important}
+body.simple-mode .tabs-inner #nav-tab-attendance,
+body.simple-mode .tabs-inner #nav-tab-visitation,
+body.simple-mode .tabs-inner #nav-tab-students,
+body.simple-mode .tabs-inner #nav-tab-pastor,
+body.simple-mode .tabs-inner .tab.tab-custom{
+  display:flex;flex:1 1 0 !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+  gap:0 !important;min-width:0 !important;min-height:44px !important;margin:0 !important;padding:4px 3px !important;
+  font-size:13px !important;font-weight:800 !important;line-height:1.12 !important;letter-spacing:-.03em !important;
+  white-space:nowrap !important;text-align:center !important;
+  border-width:1.5px !important;border-radius:11px !important;box-shadow:0 1px 2px rgba(16,24,40,.06) !important;
+}
+body.simple-mode .tabs-inner #nav-tab-attendance .ic,
+body.simple-mode .tabs-inner #nav-tab-visitation .ic,
+body.simple-mode .tabs-inner #nav-tab-students .ic,
+body.simple-mode .tabs-inner #nav-tab-pastor .ic,
+body.simple-mode .tabs-inner .tab.tab-custom .ic{font-size:16px !important;line-height:1 !important;vertical-align:0 !important}
+/* 선택된 탭 — 무거운 검정+노랑 테두리 대신 같은 색 카드 채움 + 2px 테두리 */
+body.simple-mode .tabs-inner .tab.tab-active{outline:0 !important;outline-offset:0 !important;transform:none !important;border-width:2px !important;border-color:#123a78 !important;box-shadow:0 2px 6px -3px rgba(15,23,42,.35) !important}
+body.simple-mode .tabs-inner #nav-tab-attendance.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#2f6fd6,#164194) !important;border-color:#123a78 !important}
+body.simple-mode .tabs-inner #nav-tab-visitation.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#8b5cf6,#6d28d9) !important;border-color:#5b21b6 !important}
+body.simple-mode .tabs-inner #nav-tab-students.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#18a394,#0f766e) !important;border-color:#0b5c56 !important}
+body.simple-mode .tabs-inner #nav-tab-pastor.tab-active{color:#3b2300 !important;background:linear-gradient(180deg,#fcd34d,#f0a51a) !important;border-color:#c98200 !important}
+body.simple-mode .tabs-inner #nav-tab-visitation{color:#5b21b6 !important;background:linear-gradient(180deg,#ffffff,#efebff) !important;border-color:#bda2f0 !important}
+body.large-font.simple-mode .tabs-inner #nav-tab-attendance,
+body.large-font.simple-mode .tabs-inner #nav-tab-visitation,
+body.large-font.simple-mode .tabs-inner #nav-tab-students,
+body.large-font.simple-mode .tabs-inner #nav-tab-pastor,
+body.large-font.simple-mode .tabs-inner .tab.tab-custom{min-height:48px !important;font-size:15px !important;padding:5px 3px !important}
+body.large-font.simple-mode .tabs-inner #nav-tab-attendance .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-visitation .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-students .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-pastor .ic,
+body.large-font.simple-mode .tabs-inner .tab.tab-custom .ic{font-size:19px !important}
+
+/* ---------- 2) 관리자모드 큰 묶음 탭 줄 (한눈에 · 출석·명단 · 재정·보고 · 사역 · 관리·설정) ---------- */
+body.admin-mode .admin-groups .agrp-btn{min-height:44px !important;padding:4px 2px !important;gap:0 !important;border-radius:11px !important;font-size:12.5px !important;line-height:1.12 !important;letter-spacing:-.03em !important;box-shadow:0 1px 2px rgba(16,24,40,.06) !important}
+body.admin-mode .admin-groups .agrp-btn .agrp-ic{font-size:16px !important;line-height:1 !important}
+body.admin-mode .admin-groups .agrp-btn.on{border-width:2px !important;box-shadow:0 2px 6px -3px rgba(15,23,42,.32) !important}
+body.large-font.admin-mode .admin-groups .agrp-btn{min-height:48px !important;font-size:14px !important}
+body.large-font.admin-mode .admin-groups .agrp-btn .agrp-ic{font-size:19px !important}
+@media (max-width:401px){
+  body.admin-mode .admin-groups{gap:4px !important;padding:5px 6px 3px !important}
+  body.admin-mode .admin-groups .agrp-btn{font-size:12px !important;min-height:42px !important}
+  body.admin-mode .admin-groups .agrp-btn .agrp-ic{font-size:15px !important}
+  body.large-font.admin-mode .admin-groups .agrp-btn{font-size:13px !important;min-height:48px !important}
+}
+
+/* ---------- 3) 관리자모드 모든 세부 탭 줄 — 슬림 알약형 칩 (한 줄 배치 + 자연 줄바꿈) ---------- */
+body.admin-mode .tabs-inner{display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;padding:0 8px !important;box-sizing:border-box !important}
+body.admin-mode .tabs-inner .tab,
+body.admin-mode .tabs-inner .tab.tab-core,
+body.admin-mode .tabs-inner .tab.tab-admin,
+body.admin-mode .tabs-inner #nav-tab-visitation{
+  position:relative !important;display:inline-flex;flex:0 1 auto !important;flex-direction:row !important;
+  align-items:center !important;justify-content:center !important;gap:4px !important;min-width:0 !important;
+  min-height:36px !important;height:auto !important;margin:0 !important;padding:5px 10px !important;
+  font-size:13px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:-.02em !important;
+  white-space:nowrap !important;text-align:center !important;color:#475569 !important;
+  background:#f8fafc !important;border:1.5px solid #d7e0ec !important;border-radius:999px !important;box-shadow:none !important;
+}
+body.admin-mode .tabs-inner .tab .ic,
+body.admin-mode .tabs-inner #nav-tab-visitation .ic{font-size:14px !important;line-height:1 !important;vertical-align:0 !important}
+body.admin-mode .tabs-inner .tab .tab-badge{position:static !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;margin-left:1px !important;min-width:17px !important;height:16px !important;padding:0 5px !important;border-radius:99px !important;font-size:10px !important;font-weight:900 !important;line-height:1 !important;background:#e2e8f0 !important;color:#334155 !important;box-shadow:none !important;vertical-align:middle !important}
+body.admin-mode .tabs-inner .tab .tab-badge.hidden{display:none !important}
+/* 사용자 정의 탭(관리자모드) — 같은 슬림 칩, 민트 계열 */
+body.admin-mode .tabs-inner .tab.tab-custom{color:#0f5132 !important;background:#f0fdf4 !important;border:1.5px solid #9adcb4 !important;font-size:13px !important;padding:5px 10px !important;min-height:36px !important}
+body.admin-mode .tabs-inner .tab.tab-custom .ic{font-size:14px !important}
+/* 세부 탭 선택 강조 — 부드러운 파스텔 + 1.5px 테두리 (무거운 outline 제거) */
+body.admin-mode .tabs-inner .tab.tab-active{outline:0 !important;outline-offset:0 !important;transform:none !important;font-weight:900 !important;box-shadow:none !important}
+body.admin-mode .tabs[data-agrp="attend"] .tabs-inner .tab.tab-active{color:#164194 !important;background:#e3edff !important;border-color:#7ea6e8 !important}
+body.admin-mode .tabs[data-agrp="finance"] .tabs-inner .tab.tab-active{color:#0b5f56 !important;background:#e1f7f3 !important;border-color:#6fc9bb !important}
+body.admin-mode .tabs[data-agrp="ministry"] .tabs-inner .tab.tab-active{color:#5b21b6 !important;background:#efe6ff !important;border-color:#b795f0 !important}
+body.admin-mode .tabs[data-agrp="overview"] .tabs-inner .tab.tab-active{color:#7a4300 !important;background:#fff3cf !important;border-color:#e6b84e !important}
+body.admin-mode .tabs[data-agrp="manage"] .tabs-inner .tab.tab-active{color:#334155 !important;background:#e9eef5 !important;border-color:#9db0c6 !important}
+/* 도구 칩(📊 출석 통계 · 🧰 일괄 처리) — 같은 알약형, 은은한 금빛 */
+body.admin-mode .tabs-inner .subtab-action{display:inline-flex;flex:0 1 auto !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:4px !important;min-height:36px !important;padding:5px 10px !important;border:1.5px solid #ecd08a !important;border-radius:999px !important;background:#fffbeb !important;color:#7a4300 !important;font-family:inherit;font-size:12.5px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:-.02em !important;white-space:nowrap !important;text-align:center !important;box-shadow:none !important;cursor:pointer}
+/* 한눈에 묶음의 [📖 생명의 삶(새나)] 도 같은 슬림 칩(민트)으로 나란히 */
+body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{display:inline-flex;order:2 !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:4px !important;min-width:0 !important;min-height:36px !important;margin:0 !important;padding:5px 10px !important;font-size:13px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:-.02em !important;white-space:nowrap !important;text-align:center !important;color:#166534 !important;background:#f0fdf4 !important;border:1.5px solid #86efac !important;border-radius:999px !important;box-shadow:none !important}
+body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab .ic{font-size:14px !important;line-height:1 !important}
+/* 큰 글씨 모드 — 세부 탭 42px · 15px */
+body.large-font.admin-mode .tabs-inner .tab,
+body.large-font.admin-mode .tabs-inner .tab.tab-core,
+body.large-font.admin-mode .tabs-inner .tab.tab-admin,
+body.large-font.admin-mode .tabs-inner #nav-tab-visitation{min-height:42px !important;font-size:15px !important;padding:7px 12px !important}
+body.large-font.admin-mode .tabs-inner .tab .ic,
+body.large-font.admin-mode .tabs-inner #nav-tab-visitation .ic{font-size:16px !important}
+body.large-font.admin-mode .tabs-inner .tab.tab-custom{min-height:42px !important;font-size:15px !important;padding:7px 12px !important}
+body.large-font.admin-mode .tabs-inner .subtab-action{min-height:42px !important;font-size:14.5px !important;padding:7px 12px !important}
+body.large-font.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{min-height:42px !important;font-size:15px !important;padding:7px 12px !important}
+@media (max-width:401px){
+  body.admin-mode .tabs-inner{gap:5px !important;padding:0 6px !important}
+  body.admin-mode .tabs-inner .tab,
+  body.admin-mode .tabs-inner .tab.tab-core,
+  body.admin-mode .tabs-inner .tab.tab-admin,
+  body.admin-mode .tabs-inner #nav-tab-visitation{font-size:12.5px !important;padding:5px 8px !important;min-height:35px !important}
+  body.admin-mode .tabs-inner .tab .ic,
+  body.admin-mode .tabs-inner #nav-tab-visitation .ic{font-size:13px !important}
+  body.admin-mode .tabs-inner .tab.tab-custom{font-size:12.5px !important;padding:5px 8px !important;min-height:35px !important}
+  body.admin-mode .tabs-inner .subtab-action{font-size:12px !important;padding:5px 8px !important;min-height:35px !important}
+  body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{font-size:12.5px !important;padding:5px 8px !important;min-height:35px !important}
+  body.large-font.admin-mode .tabs-inner .tab,
+  body.large-font.admin-mode .tabs-inner .tab.tab-core,
+  body.large-font.admin-mode .tabs-inner .tab.tab-admin,
+  body.large-font.admin-mode .tabs-inner #nav-tab-visitation,
+  body.large-font.admin-mode .tabs-inner .tab.tab-custom{font-size:15px !important;padding:7px 10px !important;min-height:42px !important}
+  body.large-font.admin-mode .tabs-inner .tab .ic,
+  body.large-font.admin-mode .tabs-inner #nav-tab-visitation .ic{font-size:16px !important}
+  body.large-font.admin-mode .tabs-inner .subtab-action,body.large-font.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{font-size:14.5px !important;min-height:42px !important;padding:7px 10px !important}
+}
+/* 숨김 클래스가 항상 이기도록 (탭 줄 슬림 규칙 뒤에 한 번 더) */
+body.simple-mode .tabs-inner .tab.set-hidden,
+body.simple-mode .tabs-inner .tab.dept-hidden,
+body.simple-mode .tabs-inner .tab.grp-hidden,
+body.simple-mode .tabs-inner .tab.ct-hidden,
+body.admin-mode .tabs-inner .tab.set-hidden,
+body.admin-mode .tabs-inner .tab.dept-hidden,
+body.admin-mode .tabs-inner .tab.grp-hidden,
+body.admin-mode .tabs-inner .tab.ct-hidden{display:none !important}
+body.admin-mode .tabs-inner .subtab-action.set-hidden{display:none !important}
+
+/* ===== ⚙️ 2026-12-23 링크 수정 — 인스타·네이버 카페·카카오톡 연결 주소 팝업 ===== */
+.ql-edit-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:8px 12px;border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;color:#0f766e;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06);-webkit-tap-highlight-color:transparent}
+.ql-edit-btn:active{transform:scale(.98)}
+/* 제목 줄: [⚡ 빠른 실행 제목] ......... [⚙️ 링크 수정]  /  설명은 아랫줄 전체 폭 */
+#pastor-quick-sec .pastor-sec-head,#pastor-admin-quick-sec .pastor-sec-head{align-items:center;row-gap:4px}
+#pastor-quick-sec .pastor-sec-title,#pastor-admin-quick-sec .pastor-sec-title{flex:1 1 auto}
+#pastor-quick-sec .pastor-sec-sub,#pastor-admin-quick-sec .pastor-sec-sub{order:3;flex:1 1 100%}
+#pastor-quick-sec .ql-edit-btn,#pastor-admin-quick-sec .ql-edit-btn{order:2}
+body.large-font .ql-edit-btn{font-size:15px;min-height:46px;padding:9px 14px}
+/* ===== 🎛️ 2026-12-23 (흥국 님 "잘 확 눈에 들어오게") — section-tabmanage 맨 아래 [세부 메뉴·탭 순서 관리] 강조 카드 ===== */
+.tm-dept-cta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px !important;margin-top:8px;padding:10px 14px !important;border:2px solid #123a78 !important;border-radius:16px;background:linear-gradient(180deg,#2f6fd6 0%,#164194 100%) !important;color:#ffffff !important;box-shadow:0 6px 16px -8px rgba(22,65,148,.6) !important;text-align:center}
+.tm-dept-cta .tm-cta-main{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:#ffffff}
+.tm-dept-cta .tm-cta-main .ic{font-size:19px}
+.tm-dept-cta .tm-cta-sub{font-size:12.5px;font-weight:800;color:#dbe7ff;line-height:1.3}
+.tm-dept-cta:active{transform:scale(.99);filter:brightness(.97)}
+body.large-font .tm-dept-cta{min-height:70px !important}
+body.large-font .tm-dept-cta .tm-cta-main{font-size:18px}
+body.large-font .tm-dept-cta .tm-cta-sub{font-size:14px}
+.ql-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ql-row{display:flex;flex-direction:column;gap:6px;padding:11px 11px 12px;border:1.5px solid #d7e0ec;border-radius:14px;background:#f8fafc;min-width:0}
+.ql-lbl{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:900;color:var(--strong);letter-spacing:-.02em}
+.ql-row .input{min-height:46px;font-size:15px;font-weight:700;background:#ffffff;border:1.5px solid #b9c8dd;border-radius:12px;padding:9px 11px;box-sizing:border-box;width:100%}
+.ql-row .input:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+.ql-hint{margin:0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45;word-break:break-all}
+.ql-acts{display:flex;gap:6px;flex-wrap:wrap}
+.ql-acts .btn{flex:1 1 auto;min-height:46px !important;padding:8px 10px !important;font-size:13.5px !important;font-weight:900;border-radius:12px;white-space:nowrap}
+.ql-acts .ql-open{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ql-msg{margin:0;font-size:12.5px;font-weight:800;color:#b42318;line-height:1.45}
+.ql-msg:empty{display:none}
+.ql-msg.ok{color:#166534}
+.ql-save-all{min-height:56px !important;font-size:16.5px !important;font-weight:900;border-radius:14px}
+body.large-font .ql-lbl{font-size:16.5px}
+body.large-font .ql-row .input{font-size:18px;min-height:50px}
+body.large-font .ql-hint{font-size:13px}
 </style>
 </head>
 <body>
@@ -5471,7 +5726,7 @@ body.large-font .date-row .date-input{max-width:none}
       <button id="nav-tab-duty" data-simple="0" onclick="switchTab('duty')" class="tab tab-admin"><span class="ic">🙏</span> 예배위원</button>
       <button id="nav-tab-report" data-simple="0" onclick="switchTab('report')" class="tab tab-admin"><span class="ic">📋</span> 총무 보고서</button>
       <button id="nav-tab-export" data-simple="0" onclick="switchTab('export')" class="tab tab-admin"><span class="ic">💾</span> 백업·엑셀</button>
-      <button id="nav-tab-tabmanage" data-simple="0" onclick="switchTab('tabmanage')" class="tab tab-admin" title="탭 표시/숨김(삭제) — 필요 없는 탭을 숨기거나 다시 보이게 합니다"><span class="ic">🧩</span> 탭 표시/숨김</button>
+      <button id="nav-tab-tabmanage" data-simple="0" onclick="switchTab('tabmanage')" class="tab tab-admin" title="탭 등록·복원 — 새 탭을 등록하고, 필요 없는 탭은 숨기거나 다시 보이게 합니다"><span class="ic">🧩</span> 탭 등록·복원</button>
     </div>
   </nav>
   <!-- 📖 생명의 삶 슬림 바 — 교사모드 4개 탭 바로 밑 (관리자모드에서는 숨김 · 2026-12-22) -->
@@ -5835,6 +6090,7 @@ body.large-font .date-row .date-input{max-width:none}
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">⚡ 교사 빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
+        <button type="button" class="btn btn-sm ql-edit-btn" id="pq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
       </div>
       <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
         <a class="pq-btn life" id="pq-life" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(새나)</b><span class="life-go">오늘의 QT →</span></a>
@@ -5864,6 +6120,7 @@ body.large-font .date-row .date-input{max-width:none}
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">⚡ 관리자 빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
+        <button type="button" class="btn btn-sm ql-edit-btn" id="aq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
       </div>
       <div id="pastor-admin-quick-actions" class="pastor-quick-grid" role="group" aria-label="관리자 빠른 실행">
         <button type="button" class="pq-btn primary" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
@@ -7383,26 +7640,76 @@ body.large-font .date-row .date-input{max-width:none}
     </div>
   </section>
 
-  <!-- ===== 🧩 탭 표시/숨김(삭제) — 관리자모드 [관리·설정] 묶음 ===== -->
+  <!-- ===== 🧩 탭 등록·복원 — 관리자모드 [관리·설정] 묶음 (2026-12-23: 새 탭 등록 + 큰 탭·작은 탭 숨김/복원) ===== -->
   <section id="section-tabmanage" class="tab-section hidden">
     <div class="panel tm-panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">🧩 탭 표시/숨김(삭제)</h2>
-          <p class="panel-sub">필요 없는 탭은 꺼서 위쪽 탭 줄에서 숨길 수 있습니다. 자료는 그대로 남아 있고, 다시 켜면 바로 돌아옵니다. <strong>출석·심방·신상과 관리·설정은 항상 고정됩니다.</strong> 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
+          <h2 class="panel-title">🧩 탭 등록·복원</h2>
+          <p class="panel-sub">자주 쓰는 링크나 안내를 <strong>새 탭</strong>으로 등록하고, 필요 없는 탭은 꺼서 위쪽 탭 줄에서 숨길 수 있습니다. 자료는 그대로 남아 있고, 다시 켜면 바로 돌아옵니다. <strong>출석·심방·신상과 관리·설정, 탭 등록·복원은 항상 고정됩니다.</strong> 바꾼 내용은 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
         </div>
       </div>
       <div class="tm-guide">
         <span class="tm-guide-on">✅ 켜짐 = 화면에 보임</span>
         <span class="tm-guide-off">🙈 꺼짐 = 숨김(삭제)</span>
       </div>
+
+      <!-- ➕ 새 탭 등록 카드 — 사용자 정의 탭(링크 또는 안내 메모) -->
+      <div class="ct-card" id="ct-register-card">
+        <div class="ct-card-head">
+          <b>➕ 새 탭 등록</b>
+          <span>이름을 적고 주소(또는 안내 내용)를 넣은 뒤 [+ 새 탭 등록]을 누르면 위쪽 탭 줄에 새 탭이 생깁니다.</span>
+        </div>
+        <div class="ct-field">
+          <label class="ct-lbl" for="ct-name-input">탭 이름 <span class="ct-req">필수</span></label>
+          <input type="text" id="ct-name-input" class="input ct-input" maxlength="24" placeholder="예: 유튜브 설교, 중요 공지" autocomplete="off" oninput="setCustomTabFormMsg('')" />
+        </div>
+        <div class="ct-field">
+          <div class="ct-lbl">아이콘</div>
+          <div class="ct-icon-row" id="ct-icon-row" role="group" aria-label="탭 아이콘 선택">
+            <button type="button" class="ct-icon-btn on" id="ct-icon-0" data-icon="🔗" aria-pressed="true" title="링크" onclick="selectCustomTabIcon('🔗')">🔗</button>
+            <button type="button" class="ct-icon-btn" id="ct-icon-1" data-icon="📌" aria-pressed="false" title="공지" onclick="selectCustomTabIcon('📌')">📌</button>
+            <button type="button" class="ct-icon-btn" id="ct-icon-2" data-icon="📺" aria-pressed="false" title="영상" onclick="selectCustomTabIcon('📺')">📺</button>
+            <button type="button" class="ct-icon-btn" id="ct-icon-3" data-icon="💬" aria-pressed="false" title="채팅" onclick="selectCustomTabIcon('💬')">💬</button>
+            <button type="button" class="ct-icon-btn" id="ct-icon-4" data-icon="📖" aria-pressed="false" title="책·성경" onclick="selectCustomTabIcon('📖')">📖</button>
+            <button type="button" class="ct-icon-btn" id="ct-icon-5" data-icon="📅" aria-pressed="false" title="일정" onclick="selectCustomTabIcon('📅')">📅</button>
+            <button type="button" class="ct-icon-btn" id="ct-icon-6" data-icon="📝" aria-pressed="false" title="메모" onclick="selectCustomTabIcon('📝')">📝</button>
+          </div>
+        </div>
+        <div class="ct-field">
+          <label class="ct-lbl" for="ct-url-input">연결 주소 <span class="ct-opt">선택 · http:// 또는 https://</span></label>
+          <input type="text" id="ct-url-input" class="input ct-input" inputmode="url" maxlength="1000" placeholder="https://... (누르면 새 창으로 열립니다)" autocomplete="off" oninput="setCustomTabFormMsg('')" />
+        </div>
+        <div class="ct-field">
+          <label class="ct-lbl" for="ct-memo-input">안내 내용·메모 <span class="ct-opt">선택</span></label>
+          <textarea id="ct-memo-input" class="input ct-input" rows="2" maxlength="1200" placeholder="주소 없이 누르면 보여 줄 안내글이나 메모" oninput="setCustomTabFormMsg('')"></textarea>
+        </div>
+        <div class="ct-field">
+          <div class="ct-lbl">표시 위치</div>
+          <div class="ct-target-row" id="ct-target-row" role="group" aria-label="탭이 보일 위치 선택">
+            <button type="button" class="ct-target-btn on" id="ct-target-both" data-target="both" aria-pressed="true" onclick="selectCustomTabTarget('both')">교사+관리자</button>
+            <button type="button" class="ct-target-btn" id="ct-target-teacher" data-target="teacher" aria-pressed="false" onclick="selectCustomTabTarget('teacher')">교사모드</button>
+            <button type="button" class="ct-target-btn" id="ct-target-admin" data-target="admin" aria-pressed="false" onclick="selectCustomTabTarget('admin')">관리자모드</button>
+          </div>
+        </div>
+        <button type="button" id="btn-ct-add" class="btn btn-primary btn-block ct-add-btn" onclick="registerCustomTab()">+ 새 탭 등록</button>
+        <p class="ct-msg" id="ct-form-msg" role="alert"></p>
+        <div class="tm-sub">📋 등록한 내 탭 <span id="ct-count-label"></span></div>
+        <div id="ct-list" class="ct-list"></div>
+        <div id="ct-empty" class="ct-empty">아직 등록한 탭이 없습니다. 위에서 첫 탭을 등록해 보세요.</div>
+      </div>
+
       <div class="tm-sub">👩‍🏫 교사모드 탭 <span>출석·심방·신상은 항상 고정</span></div>
       <div id="tabmanage-teacher-list" class="tm-list"></div>
-      <div class="tm-sub">⚙️ 관리자모드 묶음 탭 <span>관리·설정은 항상 고정</span></div>
+      <div class="tm-sub">⚙️ 관리자모드 큰 묶음 탭 <span>관리·설정은 항상 고정 · 묶음 바로 아래에 그 안의 작은 탭이 들여쓰기로 보입니다</span></div>
       <div id="tabmanage-admin-list" class="tm-list"></div>
       <div id="tabmanage-summary" class="tm-summary"></div>
-      <button type="button" id="btn-tabmanage-reset" class="btn btn-primary btn-block tm-reset" onclick="resetSettingsHiddenTabs()">↺ 모두 보이기(초기화)</button>
-      <button type="button" class="btn btn-outline btn-sm tm-dept-btn" onclick="openDeptSettings()">🎛️ 세부 메뉴·탭 순서 관리 (부서 설정)</button>
+      <button type="button" id="btn-tabmanage-reset" class="btn btn-primary btn-block tm-reset" onclick="resetSettingsHiddenTabs()">↺ 모두 보이기(복원)</button>
+      <button type="button" class="btn btn-outline btn-sm tm-dept-btn" id="btn-tabmanage-quicklinks" onclick="openQuickLinksModal()">⚙️ 인스타·네이버 카페·카카오톡 링크 수정</button>
+      <button type="button" class="btn btn-sm tm-dept-btn tm-dept-cta" id="btn-dept-settings-cta" onclick="openDeptSettings()" title="부서 설정 — 메뉴 순서와 표시를 한 번에 바꿉니다">
+        <span class="tm-cta-main"><span class="ic" aria-hidden="true">🎛️</span> 세부 메뉴·탭 순서 관리</span>
+        <span class="tm-cta-sub">메뉴 순서·표시 한 번에 바꾸기 ›</span>
+      </button>
     </div>
   </section>
 
@@ -8893,6 +9200,73 @@ body.large-font .date-row .date-input{max-width:none}
   </div>
 </div>
 
+<!-- ===== ➕ 사용자 정의 탭(안내 전용) 모달 — 2026-12-23 ===== -->
+<div id="ct-memo-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="ct-memo-title">안내</h3>
+        <p id="ct-memo-sub">등록한 탭 안내</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal('ct-memo-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div id="ct-memo-body" class="ct-memo-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary btn-block" onclick="closeModal('ct-memo-modal')">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ⚙️ 2026-12-23 링크 수정 — 인스타·네이버 카페·카카오톡 연결 주소 ===== -->
+<div id="quick-links-modal" class="modal">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3>⚙️ 링크 수정</h3>
+        <p>한번에 보기 맨 위의 📸 인스타 · ☕ 네이버 카페 · 💬 카카오톡 버튼이 열 주소입니다. 저장하면 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal('quick-links-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body ql-body">
+      <div class="ql-row">
+        <label class="ql-lbl" for="ql-insta-input">📸 인스타 주소</label>
+        <input type="text" id="ql-insta-input" class="input" maxlength="200" autocomplete="off" placeholder="@bethel_youthz 또는 https://www.instagram.com/..." oninput="refreshQuickLinksPreview()" />
+        <p class="ql-hint" id="ql-insta-hint"></p>
+        <div class="ql-acts">
+          <button type="button" class="btn btn-primary" id="ql-insta-save" onclick="saveQuickLink('insta')">💾 저장</button>
+          <button type="button" class="btn btn-outline" id="ql-insta-clear" onclick="clearQuickLink('insta')">🧹 비우기</button>
+          <a class="btn btn-soft-brass ql-open" id="ql-insta-open" href="#" target="_blank" rel="noopener noreferrer" onclick="return testOpenQuickLink('insta')">🔗 열어보기</a>
+        </div>
+      </div>
+      <div class="ql-row">
+        <label class="ql-lbl" for="ql-cafe-input">☕ 네이버 카페 주소</label>
+        <input type="text" id="ql-cafe-input" class="input" maxlength="300" autocomplete="off" placeholder="https://cafe.naver.com/..." oninput="refreshQuickLinksPreview()" />
+        <p class="ql-hint" id="ql-cafe-hint"></p>
+        <div class="ql-acts">
+          <button type="button" class="btn btn-primary" id="ql-cafe-save" onclick="saveQuickLink('cafe')">💾 저장</button>
+          <button type="button" class="btn btn-outline" id="ql-cafe-clear" onclick="clearQuickLink('cafe')">🧹 비우기</button>
+          <a class="btn btn-soft-brass ql-open" id="ql-cafe-open" href="#" target="_blank" rel="noopener noreferrer" onclick="return testOpenQuickLink('cafe')">🔗 열어보기</a>
+        </div>
+      </div>
+      <div class="ql-row">
+        <label class="ql-lbl" for="ql-kakao-input">💬 카카오톡 채팅방 주소</label>
+        <input type="text" id="ql-kakao-input" class="input" maxlength="300" autocomplete="off" placeholder="https://open.kakao.com/o/..." oninput="refreshQuickLinksPreview()" />
+        <p class="ql-hint" id="ql-kakao-hint"></p>
+        <div class="ql-acts">
+          <button type="button" class="btn btn-primary" id="ql-kakao-save" onclick="saveQuickLink('kakao')">💾 저장</button>
+          <button type="button" class="btn btn-outline" id="ql-kakao-clear" onclick="clearQuickLink('kakao')">🧹 비우기</button>
+          <a class="btn btn-soft-brass ql-open" id="ql-kakao-open" href="#" target="_blank" rel="noopener noreferrer" onclick="return testOpenQuickLink('kakao')">🔗 열어보기</a>
+        </div>
+      </div>
+      <p class="ql-msg" id="ql-msg" role="alert"></p>
+      <button type="button" class="btn btn-primary btn-block ql-save-all" id="ql-save-all" onclick="saveAllQuickLinks()">💾 저장하기 (3개 한 번에)</button>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeModal('quick-links-modal')">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 확인 모달 ===== -->
 <div id="confirm-modal" class="modal">
   <div class="confirm-box">
@@ -9629,25 +10003,73 @@ const SETTINGS_TAB_ITEMS = [
   { key: 'attendance', group: 'teacher', ic: '✅', name: '주일 출석', desc: '항상 보임 · 교사모드 탭 · 주일 출석 체크', locked: true },
   { key: 'visitation', group: 'teacher', ic: '🙏', name: '심방', desc: '항상 보임 · 교사모드 탭 · 학생 심방 기록', locked: true },
   { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 교사모드 탭 · 학생 개인신상 카드', locked: true },
-  { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭 · 전체 현황·교사 빠른 실행' },
-  { key: 'grp:overview', group: 'admin', ic: '⛪', name: '한눈에', desc: '관리자모드 묶음 · 빠른 실행·생일' },
-  { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 묶음 · 출석·심방·신상·문자·임원' },
-  { key: 'grp:finance', group: 'admin', ic: '💛', name: '재정·보고', desc: '관리자모드 묶음 · 헌금·회계·총무 보고서' },
-  { key: 'grp:ministry', group: 'admin', ic: '📅', name: '사역', desc: '관리자모드 묶음 · 행사·주보·예배위원·회의록·공지' },
-  { key: 'grp:manage', group: 'admin', ic: '⚙️', name: '관리·설정', desc: '항상 보임 · 교사 관리·백업·탭 표시/숨김', locked: true }
+  { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭 · ⛪ 한눈에 묶음 안 작은 탭과 함께 바뀜' },
+  { key: 'grp:overview', group: 'admin', ic: '⛪', name: '한눈에', desc: '관리자모드 큰 묶음 · 빠른 실행·생일' },
+  { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 큰 묶음 · 출석·심방·신상·문자·임원' },
+  { key: 'grp:finance', group: 'admin', ic: '💛', name: '재정·보고', desc: '관리자모드 큰 묶음 · 헌금·회계·총무 보고서' },
+  { key: 'grp:ministry', group: 'admin', ic: '📅', name: '사역', desc: '관리자모드 큰 묶음 · 행사·주보·예배위원·회의록·공지' },
+  { key: 'grp:manage', group: 'admin', ic: '⚙️', name: '관리·설정', desc: '항상 보임 · 교사 관리·백업·탭 등록·복원', locked: true }
 ];
-const SETTINGS_TAB_IDS = SETTINGS_TAB_ITEMS.map(function (t) { return t.key; });
+/* ➕ 2026-12-23 흥국 님 "큰 탭안에 있는 작은탭도 있어야지" — 큰 묶음 바로 아래 들여쓰기로 놓이는 '그 안의 작은 탭'.
+   appState.settings.hiddenTabs 에 같은 ID 로 저장한다(큰 묶음은 'grp:<묶음ID>').
+   · 출석·심방·신상(교사모드 탭과 같은 ID)과 🧩 탭 등록·복원(tabmanage)은 항상 고정(locked).
+   · hiddenTabs 는 한 배열이라 교사모드 탭(pastor 등)과 같은 ID 는 양쪽이 함께 꺼지고 켜진다. */
+const SETTINGS_SUBTAB_ITEMS = [
+  { key: 'pastor', group: 'overview', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭과 함께 바뀜 · 전체 현황·교사 빠른 실행' },
+  { key: 'chat', group: 'overview', ic: '💬', name: '교사방', desc: '앱 기본 숨김 메뉴 · 켜져 있어도 화면에는 나오지 않음' },
+  { key: 'attendance', group: 'attend', ic: '✅', name: '주일 출석', desc: '항상 보임 · 출석 체크', locked: true },
+  { key: 'visitation', group: 'attend', ic: '🙏', name: '심방', desc: '항상 보임 · 학생 심방 기록', locked: true },
+  { key: 'students', group: 'attend', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 학생 신상 카드', locked: true },
+  { key: 'sms', group: 'attend', ic: '📨', name: '단체문자', desc: '앱 기본 숨김 메뉴 · 문자 보내기' },
+  { key: 'officers', group: 'attend', ic: '👑', name: '학생 임원', desc: '출석·명단 묶음 · 임원 명단' },
+  { key: 'offerings', group: 'finance', ic: '💰', name: '헌금', desc: '재정·보고 묶음 · 헌금 명단·결산' },
+  { key: 'ledger', group: 'finance', ic: '📒', name: '회계', desc: '재정·보고 묶음 · 수입·지출 장부' },
+  { key: 'report', group: 'finance', ic: '📋', name: '총무 보고서', desc: '재정·보고 묶음 · 주일·주간 보고' },
+  { key: 'events', group: 'ministry', ic: '📅', name: '행사', desc: '사역 묶음 · 행사 일정·체크리스트' },
+  { key: 'bulletins', group: 'ministry', ic: '📰', name: '주보', desc: '사역 묶음 · 주보·PDF' },
+  { key: 'duty', group: 'ministry', ic: '🙏', name: '예배위원', desc: '사역 묶음 · 예배위원·당번표' },
+  { key: 'meetings', group: 'ministry', ic: '📝', name: '교사회의록', desc: '사역 묶음 · 회의록' },
+  { key: 'announcements', group: 'ministry', ic: '📢', name: '공지', desc: '사역 묶음 · 부서 공지' },
+  { key: 'teachers', group: 'manage', ic: '🧑‍🏫', name: '교사 관리', desc: '관리·설정 묶음 · 교사 명단·권한' },
+  { key: 'export', group: 'manage', ic: '💾', name: '백업·엑셀', desc: '관리·설정 묶음 · 백업·내려받기' },
+  { key: 'tabmanage', group: 'manage', ic: '🧩', name: '탭 등록·복원', desc: '항상 보임 · 지금 이 화면', locked: true }
+];
+const SETTINGS_TAB_IDS = (function () {
+  const ids = SETTINGS_TAB_ITEMS.map(function (t) { return t.key; });
+  SETTINGS_SUBTAB_ITEMS.forEach(function (t) { if (ids.indexOf(t.key) === -1) ids.push(t.key); });
+  return ids;
+})();
 const SETTINGS_TEACHER_TAB_IDS = ['attendance', 'visitation', 'students', 'pastor'];
-/* 항상 고정(🔒 항상 보임) — 출석·심방·신상 + 관리·설정. hiddenTabs 에 절대 들어가지 않는다 */
-const SETTINGS_TAB_LOCKED_IDS = SETTINGS_TAB_ITEMS.filter(function (t) { return !!t.locked; }).map(function (t) { return t.key; });
-const SETTINGS_TAB_LOCKED_MSG = '🔒 출석·심방·신상과 관리·설정은 항상 고정되어 숨길 수 없습니다.';
+/* 항상 고정(🔒 항상 보임) — 출석·심방·신상 + 관리·설정 + 탭 등록·복원. hiddenTabs 에 절대 들어가지 않는다 */
+const SETTINGS_TAB_LOCKED_IDS = (function () {
+  const ids = [];
+  SETTINGS_TAB_ITEMS.concat(SETTINGS_SUBTAB_ITEMS).forEach(function (t) {
+    if (t.locked && ids.indexOf(t.key) === -1) ids.push(t.key);
+  });
+  return ids;
+})();
+const SETTINGS_TAB_LOCKED_MSG = '🔒 출석·심방·신상과 관리·설정, 탭 등록·복원은 항상 고정되어 숨길 수 없습니다.';
 
 function settingsTabItem(key) {
   const k = String(key == null ? '' : key);
   for (let i = 0; i < SETTINGS_TAB_ITEMS.length; i++) if (SETTINGS_TAB_ITEMS[i].key === k) return SETTINGS_TAB_ITEMS[i];
+  for (let j = 0; j < SETTINGS_SUBTAB_ITEMS.length; j++) if (SETTINGS_SUBTAB_ITEMS[j].key === k) return SETTINGS_SUBTAB_ITEMS[j];
   return null;
 }
-/* 저장값을 규칙에 맞춘다 — 모르는 이름·중복·잠긴 탭(출석·심방·신상·관리·설정)은 뺀다.
+/* 큰 묶음 하나에 속한 작은 탭 항목 — 지금 탭 순서(tabOrder)대로 */
+function settingsSubTabItemsOf(groupId) {
+  const gid = String(groupId == null ? '' : groupId);
+  const g = adminGroupById(gid);
+  if (!g) return [];
+  const out = [];
+  adminGroupTabsOrdered(g).forEach(function (id) {
+    for (let i = 0; i < SETTINGS_SUBTAB_ITEMS.length; i++) {
+      if (SETTINGS_SUBTAB_ITEMS[i].key === id && SETTINGS_SUBTAB_ITEMS[i].group === gid) { out.push(SETTINGS_SUBTAB_ITEMS[i]); return; }
+    }
+  });
+  return out;
+}
+/* 저장값을 규칙에 맞춘다 — 모르는 이름·중복·잠긴 탭(출석·심방·신상·관리·설정·탭 등록·복원)은 뺀다.
    이미 저장돼 있던 잠긴 탭도 여기서 자동으로 빠지므로 켜는 즉시 다시 보인다.
    (출석·심방·신상 3개는 항상 보이므로 '교사 탭 최소 1개' 규칙은 저절로 지켜진다) */
 function normalizeSettingsHiddenTabs(value) {
@@ -9660,6 +10082,85 @@ function normalizeSettingsHiddenTabs(value) {
     if (out.indexOf(key) === -1) out.push(key);
   });
   return out;
+}
+
+/* ==========================================================================
+   ➕ 탭 등록·복원 — 사용자 정의 탭(appState.settings.customTabs · 2026-12-23)
+   · [➕ 새 탭 등록] 카드에서 이름·아이콘·주소·안내 내용·표시 위치를 정해 새 탭을 만든다.
+   · 항목 모양: { id, label, icon, url, memo, target, hidden, createdAt } · target = 'both' | 'teacher' | 'admin'
+   · url 은 http:// · https:// 만 허용(javascript: 등 위험 스킴 차단). url 이 있으면 새 창(noopener)으로 열고,
+     url 없이 memo 만 있으면 안내 모달(textContent — HTML 로 해석하지 않아 안전)로 보여 준다.
+   · 값은 Firebase bethel_state/settings/customTabs 와 맞춘다(hiddenTabs 와 같은 방식 — PATCH 는 {customTabs} 만).
+   ========================================================================== */
+const CUSTOM_TAB_ICONS = ['🔗', '📌', '📺', '💬', '📖', '📅', '📝'];
+const CUSTOM_TAB_MAX_COUNT = 20;
+let ctDraftIcon = '🔗';
+let ctDraftTarget = 'both';
+
+function normalizeCustomTabUrl(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw || raw.length > 1000) return '';
+  if (!/^https?:\/\//i.test(raw)) return '';
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return raw;
+  } catch (e) { return ''; }
+}
+function normalizeCustomTabTarget(value) {
+  const k = String(value == null ? '' : value).trim();
+  return (k === 'teacher' || k === 'admin' || k === 'both') ? k : 'both';
+}
+function normalizeCustomTabIcon(value) {
+  const k = String(value == null ? '' : value).trim();
+  return CUSTOM_TAB_ICONS.indexOf(k) !== -1 ? k : '🔗';
+}
+function makeCustomTabId() {
+  return 'ct_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function normalizeSettingsCustomTabs(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  const seen = {};
+  value.forEach(function (rec, idx) {
+    if (!rec || typeof rec !== 'object') return;
+    const label = String(rec.label == null ? '' : rec.label).replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (!label) return;
+    let id = String(rec.id == null ? '' : rec.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!id) id = 'ct_' + idx;
+    if (seen[id]) return;
+    seen[id] = 1;
+    out.push({
+      id: id,
+      label: label,
+      icon: normalizeCustomTabIcon(rec.icon),
+      url: normalizeCustomTabUrl(rec.url),
+      memo: String(rec.memo == null ? '' : rec.memo).replace(/\r\n/g, '\n').trim().slice(0, 1200),
+      target: normalizeCustomTabTarget(rec.target),
+      hidden: rec.hidden === true,
+      createdAt: Number(rec.createdAt) || 0
+    });
+  });
+  return out.slice(0, CUSTOM_TAB_MAX_COUNT);
+}
+function settingsCustomTabs() { return normalizeSettingsCustomTabs(settingsOf().customTabs); }
+function customTabById(id) {
+  const k = String(id == null ? '' : id);
+  const list = settingsCustomTabs();
+  for (let i = 0; i < list.length; i++) if (list[i].id === k) return list[i];
+  return null;
+}
+function customTabTargetBadge(t) {
+  if (!t) return '';
+  if (t.target === 'teacher') return '교사';
+  if (t.target === 'admin') return '관리자';
+  return '교사+관리자';
+}
+function customTabWorksInMode(t, admin) {
+  if (!t || t.hidden) return false;
+  if (t.target === 'teacher') return !admin;
+  if (t.target === 'admin') return admin;
+  return true;
 }
 
 /* ==========================================================================
@@ -9676,7 +10177,8 @@ const ADMIN_GROUPS = [
     acts: [{ id: 'stats', label: '📊 출석 통계', onclick: 'openStatsModal()', title: '출석 통계 — 이번 달·최근 3개월·연간 출석률과 개근자' }] },
   { id: 'ministry', label: '사역', ic: '📅', tabs: ['events', 'bulletins', 'duty', 'meetings', 'announcements'], acts: [] },
   { id: 'manage', label: '관리·설정', ic: '⚙️', tabs: ['teachers', 'export', 'tabmanage'],
-    acts: [{ id: 'bulkhub', label: '🧰 일괄 처리', onclick: 'openBulkHub()', title: '총무·부장용 일괄 처리 — 반 배정·교사 반 지정·광야 이동' }] }
+    acts: [{ id: 'bulkhub', label: '🧰 일괄 처리', onclick: 'openBulkHub()', title: '총무·부장용 일괄 처리 — 반 배정·교사 반 지정·광야 이동' },
+           { id: 'quicklinks', label: '⚙️ 링크 수정', onclick: 'openQuickLinksModal()', title: '인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다' }] }
 ];
 let adminGroup = 'attend';
 
@@ -9787,7 +10289,7 @@ function applyAdminGroup() {
       Array.prototype.forEach.call(innerGrid.children, function (el) {
         if (!el || el.nodeType !== 1) return;
         if (!el.classList.contains('tab') && !el.classList.contains('subtab-action')) return;
-        if (el.classList.contains('grp-hidden') || el.classList.contains('dept-hidden') || el.classList.contains('set-hidden')) return;
+        if (el.classList.contains('grp-hidden') || el.classList.contains('dept-hidden') || el.classList.contains('set-hidden') || el.classList.contains('ct-hidden')) return;
         if (getComputedStyle(el).display === 'none') return;
         visItems += 1;
       });
@@ -9806,11 +10308,18 @@ function applyAdminGroup() {
     if (g) {
       adminGroupTabsOrdered(g).forEach(function (id) {
         const b = document.getElementById('nav-tab-' + id);
-        if (b && !b.classList.contains('dept-hidden') && !b.classList.contains('set-hidden')) visCount += 1;
+        if (b && !b.classList.contains('dept-hidden') && !b.classList.contains('set-hidden') && !b.classList.contains('grp-hidden')) visCount += 1;
       });
     }
     const actCount = g && g.acts ? g.acts.length : 0;
-    nav.classList.toggle('grp-single', !!(admin && g && visCount <= 1 && actCount === 0));
+    /* ➕ 탭 등록·복원 — 사용자 정의 탭이 보이면 2단 줄을 접지 않는다 */
+    let ctVis = 0;
+    if (admin) {
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs-inner .tab.tab-custom'), function (el) {
+        if (!el.classList.contains('ct-hidden') && getComputedStyle(el).display !== 'none') ctVis += 1;
+      });
+    }
+    nav.classList.toggle('grp-single', !!(admin && g && visCount <= 1 && actCount === 0 && ctVis === 0));
   }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
@@ -9877,6 +10386,8 @@ function applyTabOrder() {
       if (btn && btn.parentNode === inner) inner.appendChild(btn);
     });
   }
+  /* ➕ 탭 등록·복원 — 사용자 정의 탭은 늘 맨 뒤에 둔다(위쪽 핵심 탭 순서는 그대로) */
+  Array.prototype.forEach.call(inner.querySelectorAll('.tab.tab-custom'), function (el) { inner.appendChild(el); });
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
 
@@ -25228,7 +25739,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 06:50';
+const APP_BUILD = '2026-12-23 07:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -26713,8 +27224,10 @@ function normalizeSettings(raw) {
   return {
     requireDeviceApproval: typeof flag === 'boolean' ? flag : DEVICE_APPROVAL_REQUIRED_DEFAULT,
     restrictAdminMode: typeof restrict === 'boolean' ? restrict : RESTRICT_ADMIN_MODE_DEFAULT,
-    /* 🧩 탭 표시/숨김(삭제) — 기본값은 빈 배열(모든 탭 보임). 규칙에 맞게 정리한다 */
-    hiddenTabs: normalizeSettingsHiddenTabs(src.hiddenTabs)
+    /* 🧩 탭 등록·복원 — 기본값은 빈 배열(모든 탭 보임). 규칙에 맞게 정리한다 */
+    hiddenTabs: normalizeSettingsHiddenTabs(src.hiddenTabs),
+    /* ➕ 탭 등록·복원 — 사용자 정의 탭(기본값 빈 배열). 규칙에 맞게 정리한다 */
+    customTabs: normalizeSettingsCustomTabs(src.customTabs)
   };
 }
 function normalizeDeviceApprovalRecord(id, rec) {
@@ -26751,6 +27264,8 @@ function ensureStateExtras() {
   appState.mediaGallery = normalizeMediaGallery(appState.mediaGallery);
   appState.instaProfile = normalizeInstaProfile(appState.instaProfile);
   appState.cafeUrl = normalizeCafeUrl(appState.cafeUrl);
+  /* ⚙️ 링크 수정 — 카카오톡 채팅방 주소(인스타·카페와 함께 Firebase 실시간 공유) */
+  appState.kakaoRoomUrl = normalizeKakaoRoomUrl(appState.kakaoRoomUrl);
   appState.prayerRequests = normalizePrayerRequests(appState.prayerRequests);
   appState.classNotes = normalizeClassNotes(appState.classNotes);
 }
@@ -27302,13 +27817,24 @@ function refreshDeviceSettings() {
     if (s && typeof s === 'object') {
       if (typeof s.requireDeviceApproval === 'boolean') settingsOf().requireDeviceApproval = s.requireDeviceApproval;
       if (typeof s.restrictAdminMode === 'boolean') settingsOf().restrictAdminMode = s.restrictAdminMode;
-      /* 🧩 탭 표시/숨김(삭제) — 다른 기기에서 바꾼 값도 받아 온다 */
+      /* 🧩 탭 등록·복원 — 다른 기기에서 바꾼 값도 받아 온다 */
       if (Array.isArray(s.hiddenTabs)) {
         const beforeTabs = settingsHiddenTabs().join(',');
         settingsOf().hiddenTabs = normalizeSettingsHiddenTabs(s.hiddenTabs);
         if (beforeTabs !== settingsHiddenTabs().join(',')) {
           try { saveState(); } catch (e) { /* 무시 */ }
           try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
+        }
+      }
+      /* ➕ 탭 등록·복원 — 다른 기기에서 등록·숨김·삭제한 사용자 정의 탭도 받아 온다 */
+      if (Array.isArray(s.customTabs)) {
+        const beforeCt = JSON.stringify(settingsCustomTabs());
+        settingsOf().customTabs = normalizeSettingsCustomTabs(s.customTabs);
+        if (beforeCt !== JSON.stringify(settingsCustomTabs())) {
+          try { saveState(); } catch (e) { /* 무시 */ }
+          try { applyCustomTabs(); } catch (e) { /* 무시 */ }
+          try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+          try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
         }
       }
       try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
@@ -34373,6 +34899,8 @@ function applyDeptConfig() {
   applyHiddenTabs();
   try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+  /* ⚙️ 링크 수정 — 다른 기기에서 바꾼 인스타·카페·카카오톡 주소를 버튼에 바로 반영 */
+  try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
 }
 
 /* ==========================================================================
@@ -34400,6 +34928,8 @@ function applySettingsHiddenTabs() {
     btn.classList.toggle('set-hidden', hide);
     if (hide) btn.setAttribute('aria-hidden', 'true'); else btn.removeAttribute('aria-hidden');
   });
+  /* ➕ 탭 등록·복원 — 사용자 정의 탭을 지금 모드에 맞게 탭 줄에 다시 그린다 */
+  try { applyCustomTabs(); } catch (e) { /* 무시 */ }
   try { enforceVisibleCurrentTab(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
@@ -34479,12 +35009,86 @@ function settingsTabRowHtml(item) {
     '</button>';
   return html;
 }
+/* 큰 묶음 바로 아래 들여쓰기로 놓이는 '그 안의 작은 탭' 한 줄 (터치 높이 50px 이상) */
+function settingsSubTabRowHtml(item, parentHidden) {
+  const hidden = isSettingsTabHidden(item.key);
+  const locked = !!item.locked;
+  const cls = 'tm-subrow ' + (locked ? 'locked' : (hidden ? 'off' : 'on')) + (parentHidden ? ' parent-hidden' : '');
+  const idKey = String(item.key).replace(/[^a-z0-9]+/gi, '-');
+  let html = '<button type="button" class="' + cls + '" id="tm-subrow-' + idKey + '" data-key="' + escapeHtml(item.key) + '" data-parent-hidden="' + (parentHidden ? '1' : '0') + '"';
+  if (locked) html += ' disabled aria-disabled="true" title="' + escapeHtml(SETTINGS_TAB_LOCKED_MSG) + '"';
+  else html += ' role="switch" aria-checked="' + (hidden ? 'false' : 'true') + '" onclick="toggleSettingsTab(\'' + item.key + '\')"';
+  html += '>' +
+    '<span class="tm-sub-ic" aria-hidden="true">' + item.ic + '</span>' +
+    '<span class="tm-sub-txt"><span class="tm-sub-name">' + escapeHtml(item.name) + '</span>' +
+    '<span class="tm-sub-desc">' + escapeHtml(item.desc) + '</span></span>' +
+    (locked ? '<span class="tm-badge tm-badge-lock">🔒 항상 보임</span>'
+            : (hidden ? '<span class="tm-badge tm-badge-off">숨김(삭제)</span>' : '')) +
+    (locked ? '' : '<span class="tm-switch" aria-hidden="true">' + (hidden ? '🙈 꺼짐' : '✅ 켜짐') + '</span>') +
+    '</button>';
+  return html;
+}
+/* 관리자모드 큰 묶음 목록 — 큰 묶음 한 줄 + 바로 아래 들여쓰기된 그 안의 작은 탭들 */
+function settingsAdminGroupRowsHtml() {
+  let html = '';
+  SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'admin'; }).forEach(function (gItem) {
+    const parentHidden = isSettingsTabHidden(gItem.key);
+    const gid = String(gItem.key).replace(/^grp:/, '');
+    html += settingsTabRowHtml(gItem);
+    const subs = settingsSubTabItemsOf(gid);
+    if (subs.length) {
+      html += '<div class="tm-subs' + (parentHidden ? ' parent-hidden' : '') + '" data-parent="' + escapeHtml(gItem.key) + '">' +
+        '<div class="tm-subs-note">' + (parentHidden
+          ? '🙈 위 큰 탭이 꺼져 있어 지금은 보이지 않습니다. 큰 탭을 켜면 아래 작은 탭 설정이 바로 적용됩니다.'
+          : '↳ ' + escapeHtml(gItem.name) + ' 안의 작은 탭') + '</div>' +
+        subs.map(function (it) { return settingsSubTabRowHtml(it, parentHidden); }).join('') +
+        '</div>';
+    }
+  });
+  return html;
+}
+/* ➕ 등록한 사용자 정의 탭 한 줄 — 아이콘·이름·대상 배지·켜짐/숨김 토글·삭제 */
+function customTabRowHtml(t) {
+  const idSafe = escapeHtml(t.id);
+  const hidden = !!t.hidden;
+  const sub = t.url
+    ? ('🔗 ' + escapeHtml(t.url))
+    : ('📝 ' + escapeHtml(t.memo ? (t.memo.replace(/\s+/g, ' ').slice(0, 70) + (t.memo.length > 70 ? '…' : '')) : '안내 내용 없음'));
+  return '<div class="ct-item ' + (hidden ? 'off' : 'on') + '" id="ct-item-' + idSafe + '" data-ct-id="' + idSafe + '">' +
+    '<span class="ct-item-ic" aria-hidden="true">' + t.icon + '</span>' +
+    '<div class="ct-item-txt">' +
+      '<div class="ct-item-name">' + escapeHtml(t.label) + '</div>' +
+      '<div class="ct-item-sub">' + sub + '</div>' +
+      '<div class="ct-item-meta"><span class="ct-badge">' + escapeHtml(customTabTargetBadge(t)) + '</span>' +
+        (hidden ? '<span class="tm-badge tm-badge-off">숨김(삭제)</span>' : '') + '</div>' +
+    '</div>' +
+    '<div class="ct-item-acts">' +
+      '<button type="button" class="ct-switch ' + (hidden ? 'off' : 'on') + '" id="ct-toggle-' + idSafe + '" role="switch" aria-checked="' + (hidden ? 'false' : 'true') + '" onclick="toggleCustomTabHidden(\'' + idSafe + '\')">' + (hidden ? '🙈 숨김' : '✅ 켜짐') + '</button>' +
+      '<button type="button" class="ct-del" id="ct-del-' + idSafe + '" onclick="askDeleteCustomTab(\'' + idSafe + '\')">🗑️ 삭제</button>' +
+    '</div>' +
+  '</div>';
+}
+function renderCustomTabsList() {
+  const listEl = document.getElementById('ct-list');
+  if (!listEl) return;
+  const tabs = settingsCustomTabs();
+  const html = tabs.map(customTabRowHtml).join('');
+  const sig = html + '|' + tabs.length;
+  if (listEl.getAttribute('data-sig') !== sig) { listEl.innerHTML = html; listEl.setAttribute('data-sig', sig); }
+  const emptyEl = document.getElementById('ct-empty');
+  if (emptyEl) emptyEl.classList.toggle('hidden', tabs.length > 0);
+  const countEl = document.getElementById('ct-count-label');
+  if (countEl) {
+    const hiddenCount = tabs.filter(function (t) { return t.hidden; }).length;
+    countEl.textContent = tabs.length ? ('(' + tabs.length + '개' + (hiddenCount ? ' · 숨김 ' + hiddenCount + '개' : '') + ')') : '(없음)';
+  }
+}
 function renderSettingsTabPanel() {
   const tList = document.getElementById('tabmanage-teacher-list');
   const aList = document.getElementById('tabmanage-admin-list');
   if (!tList && !aList) return;
   const teacherHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'teacher'; }).map(settingsTabRowHtml).join('');
-  const adminHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'admin'; }).map(settingsTabRowHtml).join('');
+  const adminHtml = settingsAdminGroupRowsHtml();
   if (tList && tList.getAttribute('data-sig') !== teacherHtml) { tList.innerHTML = teacherHtml; tList.setAttribute('data-sig', teacherHtml); }
   if (aList && aList.getAttribute('data-sig') !== adminHtml) { aList.innerHTML = adminHtml; aList.setAttribute('data-sig', adminHtml); }
   const hidden = settingsHiddenTabs();
@@ -34497,9 +35101,10 @@ function renderSettingsTabPanel() {
   }
   const resetBtn = document.getElementById('btn-tabmanage-reset');
   if (resetBtn) resetBtn.disabled = hidden.length === 0;
+  try { renderCustomTabsList(); } catch (e) { /* 무시 */ }
 }
 /* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게.
-   출석·심방·신상·관리·설정은 잠겨 있어(locked) 눌러도 숨겨지지 않는다 */
+   출석·심방·신상·관리·설정·탭 등록·복원은 잠겨 있어(locked) 눌러도 숨겨지지 않는다 */
 function toggleSettingsTab(key) {
   const item = settingsTabItem(key);
   if (!item) return;
@@ -34517,7 +35122,7 @@ function toggleSettingsTab(key) {
 }
 function resetSettingsHiddenTabs() {
   if (!settingsHiddenTabs().length) { showToast('이미 모든 탭이 보이고 있습니다.'); return; }
-  saveSettingsHiddenTabs([], '↺ 숨긴 탭을 모두 다시 보이게 했습니다(초기화).');
+  saveSettingsHiddenTabs([], '↺ 숨긴 탭을 모두 다시 보이게 했습니다(복원).');
 }
 /* appState.settings.hiddenTabs 에 저장하고 Firebase bethel_state/settings/hiddenTabs 에도 맞춘다 */
 function saveSettingsHiddenTabs(next, message) {
@@ -34535,6 +35140,173 @@ function saveSettingsHiddenTabs(next, message) {
       });
     }
   } catch (e) { /* 무시 */ }
+}
+
+/* ---------- ➕ 탭 등록·복원 — 새 탭 등록 카드·목록·탭 줄 반영 ---------- */
+function selectCustomTabIcon(icon) {
+  const want = normalizeCustomTabIcon(icon);
+  ctDraftIcon = want;
+  Array.prototype.forEach.call(document.querySelectorAll('#ct-icon-row .ct-icon-btn'), function (b) {
+    const on = String(b.getAttribute('data-icon') || '') === want;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function selectCustomTabTarget(target) {
+  const want = normalizeCustomTabTarget(target);
+  ctDraftTarget = want;
+  Array.prototype.forEach.call(document.querySelectorAll('#ct-target-row .ct-target-btn'), function (b) {
+    const on = String(b.getAttribute('data-target') || '') === want;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setCustomTabFormMsg(text, ok) {
+  const el = document.getElementById('ct-form-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('ok', !!ok);
+}
+/* [+ 새 탭 등록] — 이름(필수), 주소(http/https만) 또는 안내 내용 중 하나 이상 */
+function registerCustomTab() {
+  const nameEl = document.getElementById('ct-name-input');
+  const urlEl = document.getElementById('ct-url-input');
+  const memoEl = document.getElementById('ct-memo-input');
+  const label = String(nameEl ? nameEl.value : '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!label) {
+    setCustomTabFormMsg('탭 이름을 적어 주세요. (예: 유튜브 설교)');
+    showToast('탭 이름을 적어 주세요.', 'warning');
+    try { if (nameEl) nameEl.focus(); } catch (e) { /* 무시 */ }
+    return false;
+  }
+  const rawUrl = String(urlEl ? urlEl.value : '').trim();
+  let url = normalizeCustomTabUrl(rawUrl);
+  if (rawUrl && !url && /^(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:[/?#].*)?$/.test(rawUrl)) {
+    url = normalizeCustomTabUrl('https://' + rawUrl);   /* http:// 를 빼고 적은 주소는 https:// 로 붙여 준다 */
+  }
+  if (rawUrl && !url) {
+    setCustomTabFormMsg('주소는 http:// 또는 https:// 로 시작하는 주소만 넣을 수 있습니다. (javascript: 같은 주소는 안 됩니다)');
+    showToast('주소는 http:// 또는 https:// 주소만 넣을 수 있습니다.', 'warning');
+    try { if (urlEl) urlEl.focus(); } catch (e) { /* 무시 */ }
+    return false;
+  }
+  const memo = String(memoEl ? memoEl.value : '').replace(/\r\n/g, '\n').trim().slice(0, 1200);
+  if (!url && !memo) {
+    setCustomTabFormMsg('연결 주소나 안내 내용 중 하나는 꼭 넣어 주세요.');
+    showToast('연결 주소나 안내 내용 중 하나는 꼭 넣어 주세요.', 'warning');
+    return false;
+  }
+  const list = settingsCustomTabs();
+  if (list.length >= CUSTOM_TAB_MAX_COUNT) {
+    setCustomTabFormMsg('탭은 최대 ' + CUSTOM_TAB_MAX_COUNT + '개까지 등록할 수 있습니다.');
+    return false;
+  }
+  const item = { id: makeCustomTabId(), label: label, icon: ctDraftIcon, url: url, memo: memo,
+    target: ctDraftTarget, hidden: false, createdAt: Date.now() };
+  setCustomTabFormMsg('', false);
+  saveSettingsCustomTabs(list.concat([item]), '➕ "' + label + '" 탭을 등록했습니다.' +
+    (url ? ' 위쪽 탭 줄에서 누르면 새 창으로 열립니다.' : ' 위쪽 탭 줄에서 누르면 안내 내용이 열립니다.'));
+  /* 다음 탭을 쉽게 등록하도록 입력칸을 비운다 */
+  if (nameEl) nameEl.value = '';
+  if (urlEl) urlEl.value = '';
+  if (memoEl) memoEl.value = '';
+  selectCustomTabIcon('🔗');
+  selectCustomTabTarget('both');
+  return true;
+}
+function toggleCustomTabHidden(id) {
+  const cur = settingsCustomTabs();
+  let found = null;
+  const next = cur.map(function (t) {
+    if (t.id !== String(id)) return t;
+    found = t;
+    return Object.assign({}, t, { hidden: !t.hidden });
+  });
+  if (!found) return;
+  saveSettingsCustomTabs(next, found.hidden
+    ? '🙌 "' + found.label + '" 탭을 다시 보이게 했습니다.'
+    : '🙈 "' + found.label + '" 탭을 숨겼습니다. 다시 켜면 바로 돌아옵니다.');
+}
+function askDeleteCustomTab(id) {
+  const t = customTabById(id);
+  if (!t) return;
+  openConfirmModal('🗑️ 탭 삭제', '"' + t.label + '" 탭을 삭제할까요?\n삭제하면 함께 쓰는 모든 선생님 화면의 탭 줄에서도 사라집니다.', function () {
+    deleteCustomTab(id);
+  });
+}
+function deleteCustomTab(id) {
+  const t = customTabById(id);
+  if (!t) return;
+  const next = settingsCustomTabs().filter(function (x) { return x.id !== String(id); });
+  saveSettingsCustomTabs(next, '🗑️ "' + t.label + '" 탭을 삭제했습니다.');
+}
+/* appState.settings.customTabs 에 저장하고 Firebase bethel_state/settings.json 에는 {customTabs} 만 PATCH */
+function saveSettingsCustomTabs(next, message) {
+  ensureStateExtras();
+  const norm = normalizeSettingsCustomTabs(next);
+  appState.settings.customTabs = norm;
+  try { saveState(); } catch (e) { /* 무시 */ }
+  try { applyCustomTabs(); } catch (e) { /* 무시 */ }
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+  try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+  if (message) showToast(message);
+  try {
+    if (typeof deviceDbWrite === 'function') {
+      deviceDbWrite('/settings.json', { customTabs: norm }).catch(function () {
+        showToast('인터넷 연결이 닿지 않아 이 기기 화면에만 적용했습니다. 연결된 뒤 다시 눌러 주면 다른 선생님 화면에도 반영됩니다.', 'warning');
+      });
+    }
+  } catch (e) { /* 무시 */ }
+}
+/* 사용자 정의 탭을 지금 모드의 위쪽 탭 줄(.tabs-inner) 맨 뒤에 그린다 — 교사모드 탭 줄, 관리자모드 2단 탭 줄 */
+function applyCustomTabs() {
+  const inner = document.querySelector('.tabs-inner');
+  if (!inner) return;
+  const admin = adminModeOn();
+  const tabs = settingsCustomTabs();
+  Array.prototype.forEach.call(inner.querySelectorAll('.tab.tab-custom'), function (el) {
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  tabs.forEach(function (t) {
+    const el = document.createElement(t.url ? 'a' : 'button');
+    el.className = 'tab tab-custom';
+    el.id = 'nav-tab-ct-' + t.id;
+    el.setAttribute('data-ct-id', t.id);
+    el.setAttribute('data-ct-target', t.target);
+    if (t.url) {
+      el.setAttribute('href', t.url);
+      el.setAttribute('target', '_blank');
+      el.setAttribute('rel', 'noopener noreferrer');
+      el.title = '🔗 ' + t.label + ' — 새 창으로 엽니다';
+    } else {
+      el.type = 'button';
+      el.title = t.icon + ' ' + t.label + ' — 누르면 안내 내용을 봅니다';
+      el.addEventListener('click', function () { openCustomTab(t.id); });
+    }
+    const ic = document.createElement('span');
+    ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = t.icon;
+    const lb = document.createElement('span');
+    lb.className = 'ct-lb'; lb.textContent = t.label;
+    el.appendChild(ic); el.appendChild(lb);
+    if (!customTabWorksInMode(t, admin)) el.classList.add('ct-hidden');
+    el.classList.remove('grp-hidden');
+    inner.appendChild(el);
+  });
+}
+/* 안내 내용만 있는 탭을 눌렀을 때 — 보기 좋은 안내 모달(textContent 로만 넣어 HTML 로 해석하지 않는다) */
+function openCustomTab(id) {
+  const t = customTabById(id);
+  if (!t) { showToast('등록한 탭을 찾지 못했습니다. 화면을 새로 열어 다시 확인해 주세요.', 'warning'); return; }
+  if (t.url) { try { window.open(t.url, '_blank', 'noopener'); } catch (e) { /* 무시 */ } return; }
+  const memo = String(t.memo || '').trim();
+  if (!memo) { showToast('이 탭에는 연결 주소도 안내 내용도 없습니다.', 'warning'); return; }
+  const titleEl = document.getElementById('ct-memo-title');
+  const subEl = document.getElementById('ct-memo-sub');
+  const bodyEl = document.getElementById('ct-memo-body');
+  if (titleEl) titleEl.textContent = t.icon + ' ' + t.label;
+  if (subEl) subEl.textContent = '등록한 탭 안내';
+  if (bodyEl) bodyEl.textContent = memo;
+  openModal('ct-memo-modal');
 }
 
 /* ==========================================================================
@@ -35965,9 +36737,15 @@ function chatShortcutCafeLabel() {
 const KAKAO_ROOM_DEFAULT_URL = 'https://open.kakao.com/o/gX2C0v2i';
 const KAKAO_ROOM_KEY = 'bethel_kakao_room_url_v2';
 function kakaoRoomUrl(){
+  /* ⚙️ 링크 수정(2026-12-23) — Firebase 로 함께 맞추는 appState.kakaoRoomUrl 을 먼저 보고,
+     없으면 예전 이 폰 저장값(localStorage)을 본다. 둘 다 없으면 기본 교사 카톡방 주소. */
   try{
-    const s = String(localStorage.getItem(KAKAO_ROOM_KEY) || '').trim();
-    if (/^https:\/\/(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)\/\S+/.test(s) && s !== 'https://open.kakao.com/') return s;
+    const fromState = (typeof appState !== 'undefined' && appState) ? normalizeKakaoRoomUrl(appState.kakaoRoomUrl) : '';
+    if (fromState) return fromState;
+  }catch(e){ /* 무시 */ }
+  try{
+    const s = normalizeKakaoRoomUrl(localStorage.getItem(KAKAO_ROOM_KEY));
+    if (s) return s;
   }catch(e){ /* 무시 */ }
   return KAKAO_ROOM_DEFAULT_URL;
 }
@@ -35975,9 +36753,10 @@ function setKakaoRoomShortcut(force){
   const cur=kakaoRoomUrl();
   const v=window.prompt('전체 교사 카톡방 초대 링크를 붙여넣어 주세요.\n카톡방에서 [메뉴 → 초대하기 → 링크 복사]로 얻을 수 있어요.', cur||KAKAO_ROOM_DEFAULT_URL);
   if(v===null) return '';
-  const url=String(v).trim();
-  if(!/^https:\/\/(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)\//.test(url)){ if(typeof showToast==='function') showToast('카카오톡 초대 링크가 아닌 것 같아요. open.kakao.com 주소를 넣어 주세요.','error'); return ''; }
+  const url=normalizeKakaoRoomUrl(String(v).trim());
+  if(!url){ if(typeof showToast==='function') showToast('카카오톡 초대 링크가 아닌 것 같아요. open.kakao.com 주소를 넣어 주세요.','error'); return ''; }
   try{localStorage.setItem(KAKAO_ROOM_KEY,url);}catch(e){}
+  try{ if(typeof appState!=='undefined' && appState){ appState.kakaoRoomUrl=url; if(typeof saveState==='function') saveState(); } }catch(e){}
   try{var kk=document.getElementById('chat-link-kakao'); if(kk) kk.setAttribute('href', url);}catch(e){}
   if(typeof showToast==='function') showToast('카톡방 링크를 저장했어요.');
   return url;
@@ -36004,6 +36783,220 @@ function renderChatShortcuts() {
   const kakao = document.getElementById('chat-link-kakao');
   if (kakao) kakao.setAttribute('href', kakaoRoomUrl());
 }
+/* ==========================================================================
+   ⚙️ 링크 수정 — 한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소 (2026-12-23)
+   · 저장값: 인스타 appState.instaProfile(@계정) · 카페 appState.cafeUrl(https 주소) ·
+     카카오톡 appState.kakaoRoomUrl(open.kakao.com 초대 주소) + localStorage(KAKAO_ROOM_KEY)
+   · 인스타·카페·카카오톡 모두 Firebase 실시간 공유 최상위 필드라 저장하면 모든 선생님 화면에 바로 반영된다.
+   · http:// · https:// 주소만 허용(javascript: 등 위험 스킴 차단). 인스타는 @계정·주소 모두 받는다.
+   ========================================================================== */
+function normalizeQuickLinkUrl(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s || s.length > 500) return '';
+  if (!/^https?:\/\//i.test(s)) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    if (!u.hostname || u.hostname.indexOf('.') === -1) return '';
+    return s;
+  } catch (e) { return ''; }
+}
+function normalizeKakaoRoomUrl(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s || s.length > 500) return '';
+  if (!/^https?:\/\//i.test(s)) return '';
+  let u = null;
+  try { u = new URL(s); } catch (e) { return ''; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+  const host = String(u.hostname || '').toLowerCase();
+  if (!/(^|\.)(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)$/.test(host)) return '';
+  if (!u.pathname || u.pathname === '/') return '';   /* 루트 주소만은 초대 링크가 아니다 */
+  /* 예전 저장값 규칙과 같게 https 로 맞춘다 */
+  return 'https://' + s.replace(/^https?:\/\//i, '').replace(/^\/+/, '');
+}
+/* 인스타 입력 → @계정 (예: @bethel_youthz · bethel_youthz · https://www.instagram.com/bethel_youthz/) */
+function qlInstaInputToRaw(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return { ok: true, value: '' };
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:\/\//i.test(s)) return { ok: false, value: '' };
+  if (/^https?:\/\//i.test(s) && !/instagram\.com/i.test(s)) return { ok: false, value: '' };
+  if (/^https?:\/\//i.test(s)) {
+    let host = '';
+    try { host = String(new URL(s).hostname || '').toLowerCase(); } catch (e) { return { ok: false, value: '' }; }
+    if (!/(^|\.)instagram\.com$/.test(host)) return { ok: false, value: '' };
+  }
+  const h = instaHandleOf(s);
+  return h ? { ok: true, value: '@' + h } : { ok: false, value: '' };
+}
+/* 카페 입력 → https 주소 (스킴이 없으면 https:// 를 붙여 준다) */
+function qlCafeInputToRaw(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return { ok: true, value: '' };
+  let cand = s;
+  if (!/^https?:\/\//i.test(cand)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(cand)) return { ok: false, value: '' };
+    cand = 'https://' + cand.replace(/^\/+/, '');
+  }
+  const u = normalizeQuickLinkUrl(cand);
+  return u ? { ok: true, value: u } : { ok: false, value: '' };
+}
+/* 카카오톡 입력 → open.kakao.com(qr·pf 포함) https 초대 주소 */
+function qlKakaoInputToRaw(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return { ok: true, value: '' };
+  let cand = s;
+  if (!/^https?:\/\//i.test(cand)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(cand)) return { ok: false, value: '' };
+    cand = 'https://' + cand.replace(/^\/+/, '');
+  }
+  const ok = normalizeKakaoRoomUrl(cand);
+  return ok ? { ok: true, value: ok } : { ok: false, value: '' };
+}
+const QUICK_LINK_KINDS = {
+  insta: { input: 'ql-insta-input', label: '인스타 주소', example: '@계정 또는 https://www.instagram.com/계정',
+    toRaw: qlInstaInputToRaw,
+    savedRaw: function () { return normalizeInstaProfile(appState && appState.instaProfile); },
+    savedUrl: function () { return instaProfileUrl(); },
+    previewUrl: function (v) { return instaProfileUrl(v); } },
+  cafe: { input: 'ql-cafe-input', label: '네이버 카페 주소', example: 'https://cafe.naver.com/카페이름',
+    toRaw: qlCafeInputToRaw,
+    savedRaw: function () { return normalizeCafeUrl(appState && appState.cafeUrl); },
+    savedUrl: function () { return cafeOpenUrl(); },
+    previewUrl: function (v) { return v; } },
+  kakao: { input: 'ql-kakao-input', label: '카카오톡 주소', example: 'https://open.kakao.com/o/...',
+    toRaw: qlKakaoInputToRaw,
+    savedRaw: function () { return kakaoRoomUrl(); },
+    savedUrl: function () { return kakaoRoomUrl(); },
+    previewUrl: function (v) { return v; } }
+};
+function setQuickLinksMsg(text, ok) {
+  const el = document.getElementById('ql-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('ok', !!ok);
+}
+/* 입력칸에 적은 주소를 미리 보고 [🔗 열어보기] 링크를 맞춘다(저장 전 테스트용) */
+function refreshQuickLinksPreview() {
+  Object.keys(QUICK_LINK_KINDS).forEach(function (k) {
+    const d = QUICK_LINK_KINDS[k];
+    const input = document.getElementById(d.input);
+    const raw = input ? input.value : '';
+    const res = d.toRaw(raw);
+    const usingInput = !!String(raw || '').trim();
+    const useUrl = res.ok ? (usingInput ? d.previewUrl(res.value) : d.savedUrl()) : d.savedUrl();
+    const hint = document.getElementById('ql-' + k + '-hint');
+    if (hint) {
+      hint.textContent = res.ok
+        ? ((usingInput ? '입력한 주소로 열어보기: ' : '지금 저장된 주소: ') + useUrl)
+        : ('주소 모양을 확인해 주세요. 예: ' + d.example);
+    }
+    const a = document.getElementById('ql-' + k + '-open');
+    if (a) a.setAttribute('href', res.ok ? useUrl : '#');
+  });
+}
+function openQuickLinksModal() {
+  ensureStateExtras();
+  Object.keys(QUICK_LINK_KINDS).forEach(function (k) {
+    const d = QUICK_LINK_KINDS[k];
+    const input = document.getElementById(d.input);
+    if (input) input.value = d.savedRaw() || '';
+  });
+  setQuickLinksMsg('');
+  refreshQuickLinksPreview();
+  openModal('quick-links-modal');
+}
+function testOpenQuickLink(kind) {
+  const a = document.getElementById('ql-' + kind + '-open');
+  const href = a ? a.getAttribute('href') : '';
+  if (!href || href === '#') {
+    setQuickLinksMsg('주소 모양을 먼저 확인해 주세요. http:// · https:// 주소만 열 수 있습니다.');
+    return false;
+  }
+  return true;
+}
+/* 한 줄 [💾 저장] — 그 주소 하나만 저장하고 바로 모든 화면·다른 기기에 반영 */
+function saveQuickLink(kind) {
+  const d = QUICK_LINK_KINDS[kind];
+  if (!d) return false;
+  ensureStateExtras();
+  const input = document.getElementById(d.input);
+  const res = d.toRaw(input ? input.value : '');
+  if (!res.ok) {
+    setQuickLinksMsg(d.label + ' 모양을 확인해 주세요. http:// · https:// 주소만 넣을 수 있습니다. (예: ' + d.example + ')');
+    if (input) { try { input.focus(); } catch (e) { /* 무시 */ } }
+    return false;
+  }
+  applyQuickLinkValue(kind, res.value);
+  if (!saveStateVerified()) { setQuickLinksMsg('주소를 저장하지 못했습니다. 다시 시도해 주세요.'); return false; }
+  setQuickLinksMsg('');
+  refreshQuickLinksPreview();
+  afterQuickLinkSaved(kind, res.value);
+  return true;
+}
+function applyQuickLinkValue(kind, value) {
+  if (kind === 'insta') appState.instaProfile = normalizeInstaProfile(value);
+  else if (kind === 'cafe') appState.cafeUrl = normalizeCafeUrl(value);
+  else if (kind === 'kakao') {
+    appState.kakaoRoomUrl = normalizeKakaoRoomUrl(value);
+    try { if (appState.kakaoRoomUrl) localStorage.setItem(KAKAO_ROOM_KEY, appState.kakaoRoomUrl); else localStorage.removeItem(KAKAO_ROOM_KEY); } catch (e) { /* 무시 */ }
+  }
+}
+function afterQuickLinkSaved(kind, value) {
+  applyQuickLinkButtons();
+  try { if (typeof renderMediaPane === 'function') renderMediaPane(); } catch (e) { /* 무시 */ }
+  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
+  const d = QUICK_LINK_KINDS[kind] || {};
+  showToast(value
+    ? ('📎 ' + (d.label || '주소') + '를 저장했습니다. 모든 선생님 화면에 바로 반영됩니다.')
+    : ('🧹 ' + (d.label || '주소') + '를 비웠습니다. 기본 주소로 열립니다.'));
+}
+/* [🧹 비우기] — 그 칸을 비우고 저장(=기본 주소로) */
+function clearQuickLink(kind) {
+  const d = QUICK_LINK_KINDS[kind];
+  if (!d) return false;
+  const input = document.getElementById(d.input);
+  if (input) input.value = '';
+  return saveQuickLink(kind);
+}
+/* [💾 저장하기] — 3개를 한 번에 저장 */
+function saveAllQuickLinks() {
+  ensureStateExtras();
+  const vals = {};
+  let bad = '';
+  Object.keys(QUICK_LINK_KINDS).forEach(function (k) {
+    const d = QUICK_LINK_KINDS[k];
+    const input = document.getElementById(d.input);
+    const res = d.toRaw(input ? input.value : '');
+    if (!res.ok) { if (!bad) bad = d.label; return; }
+    vals[k] = res.value;
+  });
+  if (bad) {
+    setQuickLinksMsg(bad + ' 모양을 확인해 주세요. http:// · https:// 주소만 넣을 수 있습니다.');
+    return false;
+  }
+  Object.keys(vals).forEach(function (k) { applyQuickLinkValue(k, vals[k]); });
+  if (!saveStateVerified()) { setQuickLinksMsg('주소를 저장하지 못했습니다. 다시 시도해 주세요.'); return false; }
+  setQuickLinksMsg('');
+  refreshQuickLinksPreview();
+  applyQuickLinkButtons();
+  try { if (typeof renderMediaPane === 'function') renderMediaPane(); } catch (e) { /* 무시 */ }
+  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
+  showToast('📎 인스타·네이버 카페·카카오톡 주소를 저장했습니다. 모든 선생님 화면에 바로 반영됩니다.');
+  return true;
+}
+/* 한번에 보기의 세 버튼 + 교사방 바로가기(카톡방 포함) href 를 지금 주소로 맞춘다 */
+function applyQuickLinkButtons() {
+  const instaHref = instaOpenHref();
+  const cafeHref = cafeOpenHref();
+  const kakaoHref = kakaoRoomUrl();
+  ['pq-insta', 'aq-insta'].forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('href', instaHref); });
+  ['pq-cafe', 'aq-cafe'].forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('href', cafeHref); });
+  ['pq-kakao', 'aq-kakao'].forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('href', kakaoHref); });
+  const ci = document.getElementById('chat-link-insta'); if (ci) ci.setAttribute('href', instaHref);
+  const cc = document.getElementById('chat-link-cafe'); if (cc) cc.setAttribute('href', cafeHref);
+  const ck = document.getElementById('chat-link-kakao'); if (ck) ck.setAttribute('href', kakaoHref);
+}
+
 function renderChatTab() {
   const body = document.getElementById('chat-tab-body');
   if (!body) return;
@@ -36545,6 +37538,7 @@ function openAdminToolsThen(which) {
 
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
+  try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
   const admin = adminModeOn();
   /* 오른쪽 위 기준일 배지 — 두 모드 모두 지금 주일 기준으로 맞춘다 */
   const dateEl = document.getElementById('pastor-date-label');
@@ -37488,7 +38482,7 @@ var BethelSync = (function () {
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
-  var STRING_FIELDS = ['lastTeacherName', 'deptName', 'instaProfile', 'cafeUrl'];
+  var STRING_FIELDS = ['lastTeacherName', 'deptName', 'instaProfile', 'cafeUrl', 'kakaoRoomUrl'];
 
   var clientId = '';
   var seq = 0;
@@ -37811,6 +38805,10 @@ var BethelSync = (function () {
     if (!isObj(remoteSettings) && typeof normalizeSettingsHiddenTabs === 'function') {
       out.hiddenTabs = normalizeSettingsHiddenTabs(local.hiddenTabs);
     }
+    /* ➕ 탭 등록·복원 — 사용자 정의 탭도 같은 규칙. 서버 settings 에 customTabs 가 없으면 빈 배열(모두 삭제됨)로 본다. */
+    if (!isObj(remoteSettings) && typeof normalizeSettingsCustomTabs === 'function') {
+      out.customTabs = normalizeSettingsCustomTabs(local.customTabs);
+    }
     return out;
   }
 
@@ -37851,6 +38849,7 @@ var BethelSync = (function () {
       mediaGallery: normalizeMediaGallery(remote.mediaGallery),
       instaProfile: normalizeInstaProfile(remote.instaProfile),
       cafeUrl: normalizeCafeUrl(remote.cafeUrl),
+      kakaoRoomUrl: (typeof normalizeKakaoRoomUrl === 'function') ? normalizeKakaoRoomUrl(remote.kakaoRoomUrl) : (typeof remote.kakaoRoomUrl === 'string' ? remote.kakaoRoomUrl : ''),
       prayerRequests: normalizePrayerRequests(remote.prayerRequests),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security),
@@ -38250,9 +39249,11 @@ var BethelSync = (function () {
 
     var currentJson = JSON.stringify(pickState(appState));
     var candidateJson = JSON.stringify(pickState(candidate));
-    /* 🧩 탭 표시/숨김(삭제) — pickState 밖(settings.hiddenTabs)만 바뀐 경우도 화면에 반영한다 */
+    /* 🧩 탭 등록·복원 — pickState 밖(settings.hiddenTabs·settings.customTabs)만 바뀐 경우도 화면에 반영한다 */
     var currentHiddenTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.hiddenTabs)) ? appState.settings.hiddenTabs : []);
     var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
+    var currentCustomTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.customTabs)) ? appState.settings.customTabs : []);
+    var candidateCustomTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.customTabs)) ? candidate.settings.customTabs : []);
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -38260,7 +39261,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;
@@ -38889,17 +39890,19 @@ setInterval(function(){
 </script>
 
 <script>
-/* 인스타 카페 바로가기 빠른실행 */
+/* 인스타 카페 바로가기 빠른실행 — ⚙️ 링크 수정에서 저장한 주소를 실시간으로 따라간다 (2026-12-23) */
 setInterval(function(){
+ if(typeof instaOpenHref!=='function'||typeof cafeOpenHref!=='function')return;
  [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
-  var grid=document.getElementById(pair[0]); if(!grid||document.getElementById(pair[1]+'-insta'))return;
-  var a=document.createElement('a');a.className='pq-btn';a.id=pair[1]+'-insta';
-  a.href='https://www.instagram.com/bethel_youthz/';a.target='_blank';a.rel='noopener';
-  a.innerHTML='<span class="ic">📸</span><b>인스타</b>';
-  var c=document.createElement('a');c.className='pq-btn';c.id=pair[1]+'-cafe';
-  c.href='https://m.cafe.naver.com/bedelyouth.cafe';c.target='_blank';c.rel='noopener';
-  c.innerHTML='<span class="ic">☕</span><b>네이버 카페</b>';
-  grid.appendChild(a);grid.appendChild(c);
+  var grid=document.getElementById(pair[0]); if(!grid)return;
+  var a=document.getElementById(pair[1]+'-insta'), c=document.getElementById(pair[1]+'-cafe');
+  if(!a){ a=document.createElement('a');a.className='pq-btn';a.id=pair[1]+'-insta';a.target='_blank';a.rel='noopener';
+    a.innerHTML='<span class="ic">📸</span><b>인스타</b>'; grid.appendChild(a); }
+  if(!c){ c=document.createElement('a');c.className='pq-btn';c.id=pair[1]+'-cafe';c.target='_blank';c.rel='noopener';
+    c.innerHTML='<span class="ic">☕</span><b>네이버 카페</b>'; grid.appendChild(c); }
+  var ih=instaOpenHref(), ch=cafeOpenHref();
+  if(a.getAttribute('href')!==ih)a.setAttribute('href', ih);
+  if(c.getAttribute('href')!==ch)c.setAttribute('href', ch);
  });
 },700);
 </script>
