@@ -882,6 +882,9 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
 .tch-bulk-top{display:flex;padding:10px 12px 2px}
 .tch-bulk-top .tch-bulk-big{flex:1 1 auto;width:100%;min-height:56px;font-size:17px !important;font-weight:900;border:3px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;cursor:pointer;font-family:inherit;letter-spacing:-.01em}
 .tch-bulk-top .tch-bulk-big:active{transform:scale(.985);background:#bbf7d0}
+/* ↩️ 252) 2026-12-24 흥국 님 "한번 누르면 출석 다시 누르면 해제" — 표시된 교사(휴가 제외)가 전원 출석이면 버튼이 연회색 [한번에 해제] 토글로 바뀐다 */
+.tch-bulk-top .tch-bulk-big.is-clear{border-color:#94a3b8;background:#f1f5f9;color:#334155}
+.tch-bulk-top .tch-bulk-big.is-clear:active{background:#e2e8f0}
 body.edit-locked .tch-bulk-top{display:none!important}
 .stat-grid.tch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:600px){.stat-grid.tch-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -3041,7 +3044,8 @@ body.simple-mode .att-row{grid-template-columns:1fr;grid-template-areas:"cls" "n
 body.simple-mode .att-name{min-width:0}
 body.simple-mode .att-actions{justify-content:flex-end;gap:6px}
 body.simple-mode .att-actions .btn{min-height:34px;font-size:12px;padding:6px 10px}
-body.simple-mode .att-memo{display:none}
+/* 🧹 253) 교사 모드에서도 결석 사유 입력칸(.att-memo)을 보여 준다 — 앱이 저장·실시간 공유하는 진짜 입력칸 1개만 (옛 localStorage 입력칸 삭제) */
+body.simple-mode .att-memo{display:block}
 /* ===== 📱 아이콘 : 글자보다 큼직하게 (나이 드신 선생님도 한눈에) ===== */
 .ic{display:inline;font-style:normal;font-size:1.22em;vertical-align:-.1em}
 .lbl{display:inline}
@@ -5340,11 +5344,6 @@ body.large-font #pq-life .life-go{font-size:14px;padding:7px 12px}
 #section-attendance .att-row{border:3px solid #334155 !important;border-radius:12px !important;padding:14px !important;margin:0 0 16px !important;background:#fff !important;box-shadow:0 2px 6px rgba(15,23,42,.18) !important;}
 #section-attendance .att-row:nth-child(even){background:#eff6ff !important;border-color:#1d4ed8 !important;}
 
-/* 결석 사유 작고 조화롭게 */
-.absent-reason{margin-top:8px !important;align-items:center;}
-.absent-reason input{height:44px !important;min-height:44px !important;padding:8px 10px !important;font-size:15px !important;}
-.absent-reason button{height:44px !important;min-height:44px !important;padding:8px 12px !important;white-space:nowrap !important;font-size:15px !important;}
-
 /* 학생 이름 크게 */
 #section-attendance .att-name{font-size:23px !important;font-weight:900 !important;color:#0f172a !important;}
 
@@ -5365,8 +5364,6 @@ body.large-font #pq-life .life-go{font-size:14px;padding:7px 12px}
 #section-attendance .att-row{padding:12px !important;}
 #section-attendance .att-actions{max-width:100% !important;margin:0 !important;}
 #section-attendance .att-actions button{height:52px !important;font-size:16px !important;overflow:hidden !important;}
-.absent-reason{max-width:100% !important;box-sizing:border-box !important;}
-.absent-reason input{min-width:0 !important;}
 
 /* 심방기록 삭제 기도제목 보기 */
 #pq-visit-records,#aq-visit-records{display:none !important;}
@@ -5442,9 +5439,6 @@ body.simple-mode #section-attendance .att-row{grid-template-columns:minmax(0,1fr
 body.simple-mode #section-attendance .att-row > *{min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;}
 body.simple-mode #section-attendance .att-row .st-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;width:100% !important;flex-wrap:nowrap !important;}
 body.simple-mode #section-attendance .att-row .st-row .st-btn{width:100% !important;min-width:0 !important;box-sizing:border-box !important;overflow:hidden !important;white-space:nowrap !important;}
-#section-attendance .att-row .absent-reason{display:flex !important;width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box !important;}
-#section-attendance .att-row .absent-reason input{flex:1 1 0% !important;width:auto !important;min-width:0 !important;}
-#section-attendance .att-row .absent-reason button{flex:0 0 auto !important;white-space:nowrap !important;}
 
 /* 탭 강조 outline 이 화면 왼쪽·오른쪽 끝에서 잘리지 않게 탭 줄 좌우 여백만 살짝 넓힘 (간격·모양 그대로) */
 body.simple-mode .tabs-inner,body.admin-mode .tabs-inner{padding-left:9px !important;padding-right:9px !important;}
@@ -7211,8 +7205,6 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
           <div id="att-bulk-more" class="att-bulk-more">
           <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 카톡에 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
           <button type="button" class="btn btn-outline" id="att-lastweek-btn" onclick="openLastWeekModal()" title="지난주 출석을 이 주일로 그대로 불러옵니다">⏪ 지난주 출석 불러오기</button>
-          <button class="btn btn-green" id="att-bulk-present" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>
-          <button class="btn btn-outline" id="att-bulk-clear" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
           <button type="button" class="btn btn-outline" id="att-stats-btn" onclick="openStatsModal()" title="이번 달·최근 3개월·올해 출석률과 개근자를 뽑습니다">📊 출석 통계</button>
           <button type="button" class="btn btn-soft-brass admin-only" id="att-bulk-hub-btn" onclick="openBulkHub()" title="총무·부장용 일괄 처리">🧰 일괄 처리</button>
           <button type="button" class="btn btn-outline admin-only" id="dept-settings-btn" onclick="openDeptSettings()" title="부서 이름과 우리 부서가 쓰는 메뉴만 남기기">⚙️ 부서 설정</button>
@@ -7734,7 +7726,7 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
           </div>
         </div>
         <div class="tch-bulk">
-          <button class="btn btn-outline" onclick="clearFilteredTeacherAttendance()">선택 목록 초기화</button>
+          <!-- ↩️ 253) 2026-12-24 흥국 님 "충돌까지 확인 수정된것만 남기고 삭제" — 중복 [선택 목록 초기화]는 스마트 토글 [↩️ 교사 출석 한번에 해제]로 옮겨 툴바에서는 뺐다 -->
           <button class="btn btn-outline" onclick="shareTeacherAttendance()">📤 교사 출석 카톡 공유</button>
         </div>
       </div>
@@ -7812,9 +7804,9 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
         <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. ⛪ 본당예배는 학생 출석 카드와 같이 아래 보조 단추로 체크하고, 누르면 사유 칸으로 바로 갑니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다.</span>
         <span id="tch-list-summary-text" class="note-strong"></span>
       </div>
-      <!-- ✅ 250) 교사 출석 한번에 체크 — 표시 N명 줄 바로 아래 큰 버튼 (지정 관리자만 · 휴가 교사는 그대로) -->
+      <!-- ✅ 250 · ↩️ 252) 교사 출석 한번에 체크 ↔ 해제 스마트 토글 버튼 — 표시 N명 줄 바로 아래 큰 버튼 (지정 관리자만 · 휴가 교사는 그대로 · 2026-12-24 흥국 님 "한번 누르면 출석 다시 누르면 해제") -->
       <div id="tch-bulk-top" class="tch-bulk-top designated-only">
-        <button type="button" id="tch-bulk-top-present" class="tch-bulk-big" onclick="markAllFilteredTeachersPresent()" title="지금 표시된 교사를 모두 출석으로 표시합니다 (휴가 중인 교사는 그대로)">✅ 교사 출석 한번에 체크</button>
+        <button type="button" id="tch-bulk-top-present" class="tch-bulk-big" onclick="onTeacherBulkTopClick()" title="지금 표시된 교사를 모두 출석으로 표시합니다 (휴가 중인 교사는 그대로)" aria-label="교사 출석 한번에 체크 — 표시된 교사를 모두 출석으로 표시합니다">✅ 교사 출석 한번에 체크</button>
       </div>
       <div class="tch-head" aria-hidden="true">
         <span>No</span><span>교사</span><span>역할</span><span>담당 반</span><span>주일 출결</span><span>메모</span><span style="text-align:right">관리</span>
@@ -15381,6 +15373,52 @@ function setStudentAttendanceNote(studentId, note) {
   saveState();
 }
 
+/* ↩️ 253) 2026-12-24 흥국 님 "모든 체크 버튼이 동일하게" — 학생 [출석 한번에 체크] ↔ [출석 한번에 해제] 스마트 토글
+   표시된 학생 중 미체크·결석이 하나라도 있으면 [✅ 출석 한번에 체크](초록) → 누르면 전원 출석(100% 폭죽 그대로)
+   전원이 출석(출석·본당예배)이면 [↩️ 출석 한번에 해제](연회색) → 다시 누르면 표시된 학생 출석·결석 체크만 해제(사유 메모 유지) */
+function attendanceBulkScope() {
+  const input = document.getElementById('attendance-date');
+  const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
+  const filtered = getFilteredAttendanceStudents();
+  const day = (appState.attendance && appState.attendance[dateStr]) || {};
+  let presentCount = 0;
+  filtered.forEach(function (stu) {
+    if (isPresentStatus((day[stu.id] && day[stu.id].status) || '')) presentCount++;
+  });
+  return { dateStr: dateStr, filtered: filtered, allPresent: filtered.length > 0 && presentCount === filtered.length };
+}
+function attendanceBulkTopAllPresent() {
+  try { return attendanceBulkScope().allPresent; } catch (e) { return false; }
+}
+function onAttendanceBulkTopClick() {
+  if (attendanceBulkTopAllPresent()) clearFilteredAttendance();
+  else markAllFilteredPresent();
+  try { if (window.__updateAttBulkTop) window.__updateAttBulkTop(); } catch (e) { /* 무시 */ }
+}
+/* ↩️ 253) 학생 [심방 한번에 체크] ↔ [심방 한번에 해제] — 표시된 학생 전원이 그 주일 심방 기록이 있으면 해제 모드 */
+function visitationBulkScope() {
+  const sec = document.getElementById('section-attendance');
+  const day = (typeof currentAttendanceSunday === 'function') ? currentAttendanceSunday() : '';
+  const rows = sec ? [].slice.call(sec.querySelectorAll('.att-row[data-student-id]')) : [];
+  const vis = Array.isArray(appState.visitations) ? appState.visitations : [];
+  let done = 0;
+  rows.forEach(function (row) {
+    const sid = row.getAttribute('data-student-id');
+    const has = vis.some(function (v) { return String(v.studentId) === String(sid) && String(v.date || '') === String(day); });
+    if (has) done++;
+  });
+  return { day: day, rowCount: rows.length, allChecked: rows.length > 0 && done === rows.length };
+}
+function visitationBulkTopAllChecked() {
+  try { return visitationBulkScope().allChecked; } catch (e) { return false; }
+}
+function onVisitationBulkTopClick() {
+  /* ✅ 244 · ↩️ 253) 일괄 출석·심방 체크는 담임(자기 반)·지정 관리자만 — 비담임 일반 교사·다른 반 보기 차단 */
+  if (typeof batchAttendanceAllowedForTeam === 'function' && !batchAttendanceAllowedForTeam()) { batchAttendanceBlockedToast(); return; }
+  if (typeof bulkQuickSmsVisitationCheck === 'function') bulkQuickSmsVisitationCheck();
+  try { if (window.__updateAttBulkTop) window.__updateAttBulkTop(); } catch (e) { /* 무시 */ }
+}
+
 function markAllFilteredPresent() {
   const input = document.getElementById('attendance-date');
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
@@ -15411,11 +15449,22 @@ function clearFilteredAttendance() {
   if (filtered.some(function (s) { return isOtherClassRestricted(classIdOf(s)); })) { blockOtherClassEditToast(); return; }
   const _bp = batchAttendancePermission();
   if (_bp.scope === 'own' && filtered.some(function (s) { return String(classIdOf(s)) !== _bp.classId; })) { batchAttendanceBlockedToast(); return; }
-  const ids = {};
-  filtered.forEach(function (stu) { ids[stu.id] = true; delete appState.attendance[dateStr][stu.id]; });
+  /* ↩️ 253) 2026-12-24 흥국 님 "모든 체크 버튼이 동일하게" — 표시된 학생의 출석·결석 체크만 해제.
+     사유 메모는 그대로 보존하고(상태만 ''), 하루 키 attendance[date]는 지우지 않는다(서버 급감 차단 guardDiff 회피). */
+  const day = appState.attendance[dateStr];
+  let cleared = 0, noteKept = 0;
+  filtered.forEach(function (stu) {
+    const prev = day[stu.id];
+    if (!prev) return;
+    const cleanNote = String(prev.note || '').trim();
+    if (cleanNote) { day[stu.id] = { status: '', note: prev.note }; noteKept++; }
+    else delete day[stu.id];
+    cleared++;
+  });
+  if (!cleared) { showToast(dateStr + ' 주일에는 해제할 학생 출석 체크가 없습니다.', 'warning'); return; }
   saveState();
   renderAttendanceView();
-  showToast('선택된 목록의 주일 출결을 초기화했습니다.');
+  showToast(dateStr + ' 주일 ' + cleared + '명의 출석 체크를 해제했습니다.' + (noteKept ? ' 사유 메모 ' + noteKept + '건도 그대로 두었습니다.' : ''));
 }
 
 /* ------------------------------ TAB 2 : 개인신상 ------------------------------ */
@@ -23273,6 +23322,8 @@ function renderTeachersView() {
   /* ✅ 250) 한번에 체크 버튼은 지정 관리자에게만 (비지정 교사는 숨김) */
   const bulkTopEl = document.getElementById('tch-bulk-top');
   if (bulkTopEl) bulkTopEl.classList.toggle('hidden', !isDesignatedEditor());
+  /* ↩️ 252) 표시된 교사(휴가 제외)가 전원 출석이면 [한번에 해제] 토글로 바꾼다 */
+  try { updateTeacherBulkTopButton(); } catch (e) { /* 무시 */ }
 
   const listEl = document.getElementById('teacher-list');
   const emptyEl = document.getElementById('teacher-empty-state');
@@ -23327,20 +23378,60 @@ function setTeacherAttendanceNote(teacherId, note) {
   saveState();
 }
 
-function markAllFilteredTeachersPresent() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+/* ↩️ 252) 2026-12-24 흥국 님 "한번 누르면 출석 다시 누르면 해제"
+   표시된 교사 중 휴가(등록 휴가 기간·휴가 체크)를 뺀 선생님 기준으로
+   미체크·결석이 하나라도 있으면 [✅ 교사 출석 한번에 체크](초록) → 누르면 전원 출석
+   전원이 출석(출석·본당예배)이면 [↩️ 교사 출석 한번에 해제](연회색) → 다시 누르면 출석·결석 체크만 해제(사유 메모·휴가 유지) */
+function teacherBulkScope() {
   const dateStr = currentTeacherSunday();
   const f = readTeacherFilters();
   const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
-  if (!filtered.length) { showToast('표시된 선생님이 없습니다.', 'warning'); return; }
-  /* 등록된 휴가 기간·휴가 체크가 된 교사는 일괄 출석에서 건너뛴다 (휴가를 출석으로 덮지 않게) */
   const dayOfDate = (appState.teacherAttendance && appState.teacherAttendance[dateStr]) || {};
   const isVacTeacher = function (t) {
     if (teacherVacationAt(t, dateStr)) return true;
     return normStatus((dayOfDate[t.id] && dayOfDate[t.id].status) || '') === '휴가';
   };
   const targets = filtered.filter(function (t) { return !isVacTeacher(t); });
-  const skipped = filtered.length - targets.length;
+  let presentCount = 0;
+  targets.forEach(function (t) {
+    if (isPresentStatus((dayOfDate[t.id] && dayOfDate[t.id].status) || '')) presentCount++;
+  });
+  return { dateStr: dateStr, filtered: filtered, targets: targets, skipped: filtered.length - targets.length,
+    dayOfDate: dayOfDate, allPresent: targets.length > 0 && presentCount === targets.length };
+}
+function teacherBulkTopAllPresent() {
+  try { return teacherBulkScope().allPresent; } catch (e) { return false; }
+}
+function updateTeacherBulkTopButton() {
+  const btn = document.getElementById('tch-bulk-top-present');
+  if (!btn) return;
+  const allPresent = teacherBulkTopAllPresent();
+  btn.classList.toggle('is-clear', allPresent);
+  if (allPresent) {
+    btn.textContent = '↩️ 교사 출석 한번에 해제';
+    btn.title = '지금 표시된 교사(휴가 제외)의 출석 체크를 모두 해제합니다 — 한 번 더 누르면 다시 체크됩니다 (사유 메모·휴가는 그대로)';
+    btn.setAttribute('aria-label', '교사 출석 한번에 해제 — 다시 누르면 표시된 교사의 출석 체크를 해제합니다');
+  } else {
+    btn.textContent = '✅ 교사 출석 한번에 체크';
+    btn.title = '지금 표시된 교사를 모두 출석으로 표시합니다 (휴가 중인 교사는 그대로)';
+    btn.setAttribute('aria-label', '교사 출석 한번에 체크 — 표시된 교사를 모두 출석으로 표시합니다');
+  }
+}
+function onTeacherBulkTopClick() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (teacherBulkTopAllPresent()) clearFilteredTeacherAttendance();
+  else markAllFilteredTeachersPresent();
+}
+
+function markAllFilteredTeachersPresent() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  const scope = teacherBulkScope();
+  const dateStr = scope.dateStr;
+  const filtered = scope.filtered;
+  if (!filtered.length) { showToast('표시된 선생님이 없습니다.', 'warning'); return; }
+  /* 등록된 휴가 기간·휴가 체크가 된 교사는 일괄 출석에서 건너뛴다 (휴가를 출석으로 덮지 않게) */
+  const targets = scope.targets;
+  const skipped = scope.skipped;
   if (!targets.length) {
     showToast(dateStr + '은(는) 표시된 선생님이 모두 휴가입니다. 휴가로 두었습니다.', 'warning');
     return;
@@ -23359,16 +23450,35 @@ function markAllFilteredTeachersPresent() {
 
 function clearFilteredTeacherAttendance() {
   if (requireDesignatedEditor()) return;   /* 🔒 228 */
-  const dateStr = currentTeacherSunday();
-  const f = readTeacherFilters();
-  const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
+  const scope = teacherBulkScope();
+  const dateStr = scope.dateStr;
+  const filtered = scope.filtered;
+  if (!filtered.length) { showToast('표시된 선생님이 없습니다.', 'warning'); return; }
   const day = appState.teacherAttendance && appState.teacherAttendance[dateStr];
-  if (!filtered.length || !day) return;
-  filtered.forEach(function (t) { delete day[t.id]; });
+  if (!day) { showToast(dateStr + ' 주일에는 해제할 교사 출석이 없습니다.', 'warning'); return; }
+  /* ↩️ 252) 휴가(등록 휴가·휴가 체크)는 건드리지 않고, 표시된 교사의 출석·결석·본당예배 체크만 해제한다. 사유 메모는 그대로 보존! */
+  const targets = scope.targets.filter(function (t) {
+    const rec = day[t.id];
+    return !!rec && String(rec.status || '') !== '';
+  });
+  const keptVac = scope.skipped;
+  if (!targets.length) {
+    showToast(dateStr + ' 주일에는 해제할 교사 출석 체크가 없습니다.' + (keptVac ? ' (휴가 ' + keptVac + '명은 그대로)' : ''), 'warning');
+    return;
+  }
+  let noteKept = 0;
+  targets.forEach(function (t) {
+    const prev = day[t.id] || { status: '', note: '' };
+    const cleanNote = String(prev.note || '').trim();
+    if (cleanNote) { day[t.id] = { status: '', note: prev.note }; noteKept++; }
+    else delete day[t.id];
+  });
   if (Object.keys(day).length === 0) delete appState.teacherAttendance[dateStr];
   saveState();
   renderTeachersView();
-  showToast('선택된 목록의 교사 출결을 초기화했습니다.');
+  showToast(dateStr + ' 주일 교사 ' + targets.length + '명의 출석 체크를 해제했습니다.' +
+    (keptVac ? ' 휴가 중 ' + keptVac + '명은 그대로 두었습니다.' : '') +
+    (noteKept ? ' 사유 메모 ' + noteKept + '건도 그대로 두었습니다.' : ''));
 }
 
 /* ----- 교사 등록 · 수정 모달 : 역할 중복 선택 칩 ----- */
@@ -28404,7 +28514,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 07:10';
+const APP_BUILD = '2026-12-24 07:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -40489,7 +40599,7 @@ function openAdminToolsThen(which) {
 /* ===== 🙋 245) 오늘 교사 출석 카드 — 한번에 보기 맨 위 (2026-12-24 흥국 님 "교사는 본인 출석 1번 · 관리자는 전체 관리") =====
    · 🙋 248) 2026-12-24 흥국 님 "교사출석도 한사람이 체크" → 지정된 관리자(부장·총무 등 isDesignatedEditor)만 17명 체크
      · 지정 관리자(isDesignatedEditor): 카드 보임 · 이번 주일(앱 기본 주일) 본인 출석 원터치 — teacherAttendance[주일][본인 id] = { status:'출석', note }
-     · 이미 출석이면 "✅ ○○○님 오늘 출석 완료!" — 다시 누르면 해제 확인 창
+     · 이미 출석이면 "✅ ○○○님 주일 출석 완료!" — 다시 누르면 해제 확인 창
      · 내 이름이 아직 없으면 [내 이름을 먼저 고르세요] 드롭다운 (고르면 이 기기의 내 이름으로 기억)
      · 지정 관리자에게만 [📋 전체 교사 출석 관리 (17명)] · [🗂️ 교사 신상기록] 단추
    · 비지정 일반 교사(!isDesignatedEditor): 카드 자체를 display:none 으로 완전히 숨기고(body.edit-locked CSS + 렌더),
@@ -40518,7 +40628,7 @@ function onTeacherSelfAttPick(value) {
   myTeacherId = t.id;
   writeMyTeacherId(t.id);
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
-  showToast(teacherHonorName(t.name) + ' — [🙋 오늘 출석 체크!]를 누르면 이번 주일 출석이 저장됩니다.');
+  showToast(teacherHonorName(t.name) + ' — [🙋 주일 출석 체크!]를 누르면 이번 주일 출석이 저장됩니다.');
 }
 function setMyTeacherAttendanceToday() {
   if (requireDesignatedTeacherAttendance()) return;   /* 🔒 248 */
@@ -40532,7 +40642,7 @@ function setMyTeacherAttendanceToday() {
   saveState();
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
   try { if (currentTab === 'teachers') renderTeachersView(); } catch (e) { /* 무시 */ }
-  showToast('✅ ' + teacherHonorName(t.name) + ' 오늘 출석 완료!');
+  showToast('✅ ' + teacherHonorName(t.name) + ' 주일 출석 완료!');
 }
 function unsetMyTeacherAttendanceToday() {
   if (requireDesignatedTeacherAttendance()) return;   /* 🔒 248 */
@@ -40548,13 +40658,13 @@ function unsetMyTeacherAttendanceToday() {
   saveState();
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
   try { if (currentTab === 'teachers') renderTeachersView(); } catch (e) { /* 무시 */ }
-  showToast(teacherHonorName(t.name) + ' 오늘 출석 체크를 해제했습니다.');
+  showToast(teacherHonorName(t.name) + ' 주일 출석 체크를 해제했습니다.');
 }
 function onTeacherSelfAttDoneClick() {
   if (requireDesignatedTeacherAttendance()) return;   /* 🔒 248 */
   const t = teacherSelfAttTeacher();
   if (!t) return;
-  openConfirmModal('교사 출석 해제', teacherHonorName(t.name) + ' 오늘 출석 체크를 해제할까요?', function () {
+  openConfirmModal('교사 출석 해제', teacherHonorName(t.name) + ' 주일 출석 체크를 해제할까요?', function () {
     unsetMyTeacherAttendanceToday();
   });
 }
@@ -40588,7 +40698,7 @@ function renderTeacherSelfAttendanceCard() {
       return '<option value="' + escapeHtml(x.id) + '">' + escapeHtml(x.name) + ' · ' + escapeHtml(teacherRolesLabel(x) || '교사') +
         ' · ' + escapeHtml(teacherClassLabel(x)) + '</option>';
     }).join('');
-    body.innerHTML = '<p class="tatt-pick-hint">내 이름을 먼저 고르세요 — 고르면 바로 오늘 출석 체크를 할 수 있어요.</p>' +
+    body.innerHTML = '<p class="tatt-pick-hint">내 이름을 먼저 고르세요 — 고르면 바로 주일 출석 체크를 할 수 있어요.</p>' +
       '<select id="tatt-pick-select" class="select tatt-pick-select" onchange="onTeacherSelfAttPick(this.value)" aria-label="내 이름 고르기">' +
       '<option value="">👩‍🏫 내 이름을 먼저 고르세요</option>' + opts + '</select>';
     return;
@@ -40601,7 +40711,7 @@ function renderTeacherSelfAttendanceCard() {
     body.innerHTML =
       '<button type="button" class="tatt-done-btn" id="tatt-done-btn" onclick="onTeacherSelfAttDoneClick()" title="다시 누르면 출석 체크를 해제합니다">' +
         '<span class="tatt-big-ic" aria-hidden="true">✅</span>' +
-        '<span class="tatt-done-txt">' + escapeHtml(honor) + ' 오늘 출석 완료!</span>' +
+        '<span class="tatt-done-txt">' + escapeHtml(honor) + ' 주일 출석 완료!</span>' +
         '<span class="tatt-done-sub">' + escapeHtml(st === '본당예배' ? '본당예배' : '출석') + ' · 다시 누르면 해제</span>' +
       '</button>';
     return;
@@ -40613,7 +40723,7 @@ function renderTeacherSelfAttendanceCard() {
         escapeHtml(st ? ('이번 주일 ' + st) : '이번 주일 미체크') + '</span>' +
     '</div>' +
     '<button type="button" class="tatt-check-btn" id="tatt-check-btn" onclick="setMyTeacherAttendanceToday()">' +
-      '<span class="tatt-big-ic" aria-hidden="true">🙋</span><span>오늘 출석 체크!</span>' +
+      '<span class="tatt-big-ic" aria-hidden="true">🙋</span><span>주일 출석 체크!</span>' +
     '</button>';
 }
 /* ===== ✝️ 249) 목사님 한마디 카드 + 💌 교사 → 목사님 비공개 쪽지 — 한번에 보기·심방 탭 (2026-12-24 흥국 님) =====
@@ -43350,22 +43460,8 @@ setInterval(function(){
 },700);
 </script>
 
-<script>
-/* 결석 사유 기록 */
-setInterval(function(){
- document.querySelectorAll('#section-attendance .att-row').forEach(function(row){
-  if(row.querySelector('.absent-reason'))return;
-  var name=(row.querySelector('.att-name')||{}).textContent||'';
-  var key='bethel_absent_reason_'+new Date().toISOString().slice(0,10)+'_'+name.trim();
-  var wrap=document.createElement('div');wrap.className='absent-reason';wrap.style.cssText='margin-top:10px;display:flex;gap:8px;';
-  var input=document.createElement('input');input.placeholder='결석 사유를 적으세요';input.value=localStorage.getItem(key)||'';
-  input.style.cssText='flex:1;border:2px solid #475569;border-radius:8px;padding:10px;font-size:16px;font-weight:700;';
-  var btn=document.createElement('button');btn.textContent='사유 저장';btn.style.cssText='border:2px solid #475569;border-radius:8px;padding:10px 14px;font-weight:900;background:#fef3c7;';
-  btn.onclick=function(){localStorage.setItem(key,input.value.trim());btn.textContent='저장됨';setTimeout(function(){btn.textContent='사유 저장';},1200);};
-  wrap.appendChild(input);wrap.appendChild(btn);row.appendChild(wrap);
- });
-},800);
-</script>
+<!-- 🧹 253) 2026-12-24 흥국 님 "충돌까지 확인 수정된것만 남기고 삭제" — 여기 있던 옛 [결석 사유 · 사유 저장] 입력칸(localStorage만 저장 · 실시간 공유 안 됨)은
+     학생 카드의 진짜 .att-memo 입력칸(setStudentAttendanceNote → appState → Firebase 실시간 공유)과 중복이라 지웠다. 이제 사유 입력칸은 카드마다 1개다. -->
 
 <script>
 /* 심방 체크 관리자 한눈 반영 — 2026-12-22 개별 🙏 심방 체크 ↔ 해제 토글 (흥국 님 "심방체크 안돼" → "1") */
@@ -43655,28 +43751,59 @@ setInterval(function(){
 <!-- ===== /PDF 페이지 그리기 ===== -->
 
 <script>
-/* 날짜줄 출석 심방 한번에 체크 */
-setInterval(function(){
- var sec=document.querySelector('#section-attendance'); if(!sec)return;
- /* ✅ 244) 일괄 출석은 담임(자기 반)·지정 관리자만 — 비담임 일반 교사·다른 반 보기에서는 단추를 만들지 않는다 */
- var _batchOk=(typeof batchAttendanceAllowedForTeam==='function') ? batchAttendanceAllowedForTeam()
-   : !(sec.classList.contains('other-readonly') || (typeof isOtherClassRestrictedNow==='function' && isOtherClassRestrictedNow()));
- if(!_batchOk){ var old=sec.querySelector('.bulk-top'); if(old) old.remove(); return; }
- if(sec.querySelector('.bulk-top'))return;   /* 이미 만든 버튼 줄은 다시 만들지 않는다(깜빡임 방지) */
- var head=[].slice.call(sec.querySelectorAll('*')).find(function(e){return e.children.length===0&&/표시\s*\d+명/.test(e.textContent||'');});
- if(!head)return;
- var wrap=document.createElement('div');wrap.className='bulk-top';
- wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;';
- (function(){ var ab=document.createElement('button'); ab.id='att-bulk-top-present'; ab.textContent='✅ 출석 한번에 체크';
-  ab.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;';
-  ab.onclick=function(){ if(typeof markAllFilteredPresent==='function') markAllFilteredPresent(); };
-  wrap.appendChild(ab); })();
- (function(){ var vb=document.createElement('button'); vb.textContent='🙏 심방 한번에 체크';
-  vb.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #7c3aed;border-radius:12px;background:#ede9fe;color:#5b21b6;';
-  vb.onclick=function(){ if(typeof bulkQuickSmsVisitationCheck==='function') bulkQuickSmsVisitationCheck(); };
-  wrap.appendChild(vb); })();
- head.parentNode.insertBefore(wrap,head.nextSibling);
-},800);
+/* 날짜줄 출석 심방 한번에 체크 — ↩️ 253) 2026-12-24 흥국 님 "모든 체크 버튼이 동일하게"
+   학생 [출석 한번에 체크 ↔ 출석 한번에 해제] · [심방 한번에 체크 ↔ 심방 한번에 해제] 1버튼 스마트 토글 */
+(function(){
+ var S_CHECK='height:56px;font-size:17px;font-weight:900;border-radius:12px;';
+ function paint(btn, on, checkCss, checkTxt, checkTitle, clearTxt, clearTitle){
+  if(!btn)return;
+  if(on){
+   btn.textContent=clearTxt;
+   btn.style.cssText=S_CHECK+'border:3px solid #94a3b8;background:#f1f5f9;color:#334155;';
+   btn.title=clearTitle; btn.setAttribute('aria-label',clearTxt);
+  }else{
+   btn.textContent=checkTxt;
+   btn.style.cssText=S_CHECK+checkCss;
+   btn.title=checkTitle; btn.setAttribute('aria-label',checkTxt);
+  }
+ }
+ window.__updateAttBulkTop=function(){
+  paint(document.getElementById('att-bulk-top-present'),
+   (typeof attendanceBulkTopAllPresent==='function') && attendanceBulkTopAllPresent(),
+   'border:3px solid #16a34a;background:#dcfce7;color:#14532d;', '✅ 출석 한번에 체크',
+   '지금 표시된 학생을 모두 출석으로 표시합니다',
+   '↩️ 출석 한번에 해제', '지금 표시된 학생의 출석 체크를 모두 해제합니다 — 한 번 더 누르면 다시 체크됩니다 (사유 메모는 그대로)');
+  paint(document.getElementById('att-bulk-top-visit'),
+   (typeof visitationBulkTopAllChecked==='function') && visitationBulkTopAllChecked(),
+   'border:3px solid #7c3aed;background:#ede9fe;color:#5b21b6;', '🙏 심방 한번에 체크',
+   '지금 표시된 학생을 모두 문자심방으로 체크합니다',
+   '↩️ 심방 한번에 해제', '지금 표시된 학생의 심방 체크를 모두 해제합니다 — 한 번 더 누르면 다시 체크됩니다 (직접 작성한 심방 기록은 그대로)');
+ };
+ setInterval(function(){
+  var sec=document.querySelector('#section-attendance'); if(!sec)return;
+  /* ✅ 244) 일괄 출석은 담임(자기 반)·지정 관리자만 — 비담임 일반 교사·다른 반 보기에서는 단추를 만들지 않는다 */
+  var _batchOk=(typeof batchAttendanceAllowedForTeam==='function') ? batchAttendanceAllowedForTeam()
+    : !(sec.classList.contains('other-readonly') || (typeof isOtherClassRestrictedNow==='function' && isOtherClassRestrictedNow()));
+  if(!_batchOk){ var old=sec.querySelector('.bulk-top'); if(old) old.remove(); return; }
+  if(!sec.querySelector('.bulk-top')){
+   var head=[].slice.call(sec.querySelectorAll('*')).find(function(e){return e.children.length===0&&/표시\s*\d+명/.test(e.textContent||'');});
+   if(!head)return;
+   var wrap=document.createElement('div');wrap.className='bulk-top';
+   wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;';
+   (function(){ var ab=document.createElement('button'); ab.type='button'; ab.id='att-bulk-top-present'; ab.textContent='✅ 출석 한번에 체크';
+    ab.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;';
+    ab.onclick=function(){ if(typeof onAttendanceBulkTopClick==='function') onAttendanceBulkTopClick(); };
+    wrap.appendChild(ab); })();
+   (function(){ var vb=document.createElement('button'); vb.type='button'; vb.id='att-bulk-top-visit'; vb.textContent='🙏 심방 한번에 체크';
+    vb.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #7c3aed;border-radius:12px;background:#ede9fe;color:#5b21b6;';
+    vb.onclick=function(){ if(typeof onVisitationBulkTopClick==='function') onVisitationBulkTopClick(); };
+    wrap.appendChild(vb); })();
+   head.parentNode.insertBefore(wrap,head.nextSibling);
+  }
+  /* 이미 만든 버튼 줄은 다시 만들지 않고 문구·색만 제자리에서 바꾼다(깜빡임 방지) */
+  try { window.__updateAttBulkTop(); } catch(e) {}
+ },800);
+})();
 </script>
 
 <script>
