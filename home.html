@@ -7,6 +7,10 @@
 <meta name="description" content="벧엘감리교회 고등부 홈페이지 — 오늘의 말씀, 고등부 앱 바로가기, 자주 쓰는 바로가기" />
 <title>벧엘감리교회 고등부</title>
 <!-- 벧엘감리교회 고등부 포털 — 한 화면(스크롤 없음) 홈 -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
   :root{
@@ -80,6 +84,16 @@
     margin:0 auto;
     padding:clamp(11px,1.7dvh,15px) 18px clamp(10px,1.45dvh,13px);
   }
+  /* 앞에 공식 3×3 마크 로고 배지 (흰 둥근 사각형 · 글자 없는 마크 전용) */
+  .hero-brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .hero-logo{
+    flex:none; width:56px; height:56px; border-radius:14px; background:#fff;
+    display:flex; align-items:center; justify-content:center; padding:6px;
+    box-shadow:0 6px 14px rgba(0,0,0,.24), 0 0 0 1px rgba(255,255,255,.35);
+    overflow:hidden;
+  }
+  .hero-logo img{display:block; width:100%; height:100%; object-fit:contain;}
+  .hero-brand-txt{min-width:0;}
   .hero-rule{
     width:38px;
     height:3px;
@@ -122,8 +136,8 @@
     display:flex;
     flex-direction:column;
     justify-content:space-between;
-    gap:clamp(10px,2.2dvh,22px);
-    padding:clamp(7px,1.1dvh,10px) 12px;
+    gap:clamp(8px,1.4dvh,16px);
+    padding:clamp(7px,1.0dvh,10px) 12px;
   }
   @media (min-width:521px){
     .wrap{padding-left:0;padding-right:0;}
@@ -272,7 +286,7 @@
     display:grid;
     grid-template-columns:repeat(2, minmax(0,1fr));
     grid-auto-rows:1fr;
-    gap:clamp(8px,1.2dvh,10px);
+    gap:clamp(6px,0.95dvh,8px);
   }
   .app-tile{
     position:relative;
@@ -281,10 +295,10 @@
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    gap:2px;
-    min-height:clamp(132px, 17.4dvh, 144px);
-    padding:clamp(10px,1.5dvh,14px) 8px clamp(8px,1.2dvh,11px);
-    border-radius:18px;
+    gap:1px;
+    min-height:clamp(94px, 12dvh, 106px);
+    padding:clamp(7px,0.9dvh,9px) 8px clamp(6px,0.8dvh,8px);
+    border-radius:16px;
     border:1.5px solid var(--line);
     background:#fff;
     text-decoration:none;
@@ -295,7 +309,7 @@
     content:"";
     position:absolute;
     left:0; right:0; top:0;
-    height:5px;
+    height:4px;
     background:var(--tc);
   }
   .app-tile:hover{border-color:color-mix(in srgb, var(--tc) 42%, transparent);box-shadow:0 16px 28px -20px rgba(30,58,95,.55);}
@@ -306,19 +320,19 @@
   .app-tile--all{--tc:linear-gradient(90deg,#142B47,#036147);--ttint:#EDE4D3;--tcd:#142B47;}
   .app-tile-ic{
     flex:none;
-    width:clamp(40px, 5.7dvh, 48px);
-    height:clamp(40px, 5.7dvh, 48px);
-    border-radius:13px;
+    width:clamp(31px, 4.3dvh, 36px);
+    height:clamp(31px, 4.3dvh, 36px);
+    border-radius:11px;
     background:var(--ttint);
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:clamp(23px,3.2dvh,27px);
+    font-size:clamp(18px,2.5dvh,21px);
     line-height:1;
   }
   .app-tile-name{
-    margin:2px 0 0;
-    font-size:clamp(19px,5.2vw,22px);
+    margin:1px 0 0;
+    font-size:clamp(17px,4.75vw,19.5px);
     font-weight:800;
     line-height:1.2;
     letter-spacing:-.02em;
@@ -332,14 +346,134 @@
     align-items:center;
     justify-content:center;
     column-gap:3px;
-    font-size:clamp(11px,2.95vw,12.5px);
+    font-size:clamp(10.5px,2.8vw,11.5px);
     font-weight:600;
-    line-height:1.35;
+    line-height:1.3;
     letter-spacing:-.015em;
     color:var(--muted);
     text-align:center;
     white-space:nowrap;
   }
+
+  /* ───────── 📢 공지사항 ───────── */
+  .notices{display:flex;flex-direction:column;}
+  .notice-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    min-height:clamp(60px,7.6dvh,70px);
+    padding:clamp(6px,0.75dvh,8px) 10px clamp(6px,0.75dvh,8px) 13px;
+    border-radius:16px;
+    border:1.5px solid rgba(184,134,11,.34);
+    background:linear-gradient(135deg,#FFFDF8 0%, #FAF8F3 52%, #F1F8F4 100%);
+    box-shadow:0 10px 22px -20px rgba(30,58,95,.5);
+    font:inherit;
+    color:inherit;
+    text-align:left;
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .notice-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:4px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  }
+  .notice-card:hover{border-color:rgba(184,134,11,.6);box-shadow:0 14px 24px -20px rgba(30,58,95,.55);}
+  .notice-card:active{transform:scale(.988);}
+  .notice-col{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
+  .notice-meta{display:flex; align-items:center; gap:5px; min-width:0;}
+  .notice-chip{
+    flex:none; display:inline-flex; align-items:center; padding:0 6px; border-radius:999px;
+    background:#FBF2DA; color:#8A6508; border:1px solid rgba(184,134,11,.25);
+    font-size:clamp(9.5px,2.5vw,10.5px); font-weight:800; line-height:1.55; letter-spacing:.005em; white-space:nowrap;
+  }
+  .notice-chip--urgent{background:#FDECEC; color:#B91C1C; border-color:rgba(220,38,38,.22);}
+  .notice-chip--admin{background:#FBF2DA; color:#8A6508; border-color:rgba(180,83,9,.24);}
+  .notice-chip--event{background:#EFEAF8; color:#5B4A86; border-color:rgba(91,74,134,.22);}
+  .notice-chip--teacher{background:#E4F4ED; color:#036147; border-color:rgba(4,120,87,.22);}
+  .notice-chip--etc{background:#EEF2F6; color:#4A5A6B; border-color:rgba(30,58,95,.14);}
+  .notice-chip--live{background:#E4F4ED; color:#036147; border-color:rgba(4,120,87,.24);}
+  .notice-date{flex:none; font-size:clamp(10px,2.65vw,11px); font-weight:700; color:var(--muted); white-space:nowrap;}
+  .notice-more{flex:none; font-size:clamp(10px,2.65vw,11px); font-weight:700; color:var(--muted); white-space:nowrap;}
+  .notice-line{
+    display:block; margin:0;
+    font-size:clamp(13.5px,3.6vw,15px); font-weight:800; line-height:1.32; letter-spacing:-.02em; color:var(--navy);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .notice-preview{
+    display:block; margin:0;
+    font-size:clamp(10.5px,2.85vw,11.5px); font-weight:600; line-height:1.35; letter-spacing:-.01em; color:var(--muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .notice-preview.is-error{color:#9A3412;}
+  .notice-arrow{
+    flex:none; width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(150deg,var(--navy) 0%,var(--navy-deep) 100%); color:var(--gold-soft);
+    font-size:18px; font-weight:700; line-height:1; padding-bottom:2px;
+  }
+
+  /* 공지사항 전체 보기 모달 */
+  body.notice-open{overflow:hidden;}
+  .notice-modal{
+    position:fixed; inset:0; z-index:1000; display:none;
+    align-items:flex-end; justify-content:center;
+    background:rgba(13,27,45,.56);
+    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  }
+  .notice-modal.open{display:flex;}
+  .notice-modal-box{
+    width:100%; max-width:480px; max-height:86dvh;
+    display:flex; flex-direction:column; overflow:hidden;
+    background:var(--ivory); border-radius:22px 22px 0 0;
+    box-shadow:0 -18px 50px -20px rgba(10,24,40,.6);
+    animation:notice-up .22s ease;
+  }
+  @media (min-width:521px){
+    .notice-modal{align-items:center; padding:16px;}
+    .notice-modal-box{border-radius:22px;}
+  }
+  @keyframes notice-up{from{transform:translateY(18px); opacity:.6;} to{transform:none; opacity:1;}}
+  .notice-modal-head{
+    position:relative; flex:none; display:flex; align-items:center; gap:8px;
+    padding:13px 12px 12px 16px; color:#fff;
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(184,134,11,.28) 0%, rgba(184,134,11,0) 55%),
+      linear-gradient(155deg,#162E4D 0%, #1E3A5F 55%, #234A74 100%);
+  }
+  .notice-modal-head::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:2px;
+    background:linear-gradient(90deg, rgba(184,134,11,0) 0%, var(--gold) 26%, var(--gold-bright) 50%, var(--gold) 74%, rgba(184,134,11,0) 100%);
+  }
+  .notice-modal-title{margin:0; display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; letter-spacing:-.02em;}
+  .notice-modal-count{font-size:11.5px; font-weight:700; color:var(--gold-soft);}
+  .notice-modal-close{
+    margin-left:auto; flex:none; width:34px; height:34px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff;
+    font-size:16px; line-height:1; cursor:pointer;
+  }
+  .notice-modal-close:active{transform:scale(.95);}
+  .notice-modal-list{
+    flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    display:flex; flex-direction:column; gap:9px;
+  }
+  .notice-item{
+    background:#fff; border:1.5px solid var(--line); border-radius:15px;
+    padding:11px 13px 12px; box-shadow:0 8px 18px -18px rgba(30,58,95,.5);
+  }
+  .notice-item.is-pinned{border-color:rgba(184,134,11,.42); background:linear-gradient(135deg,#FFFDF7 0%,#FFFFFF 70%);}
+  .notice-item-top{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:5px;}
+  .notice-item-date{font-size:11px; font-weight:700; color:var(--muted); margin-left:1px;}
+  .notice-item-title{margin:0 0 3px; font-size:15.5px; font-weight:800; line-height:1.35; letter-spacing:-.02em; color:var(--navy);}
+  .notice-item-body{margin:0; font-size:13.5px; font-weight:500; line-height:1.58; color:#33485C; white-space:pre-line;}
+  .notice-empty{padding:26px 12px; text-align:center; font-size:13.5px; font-weight:600; line-height:1.6; color:var(--muted);}
+  .notice-empty.is-error{color:#9A3412;}
 
   /* 자주 쓰는 바로가기 슬림 2×2 */
   .quick-grid{
@@ -424,9 +558,14 @@
 
   <header class="hero">
     <div class="hero-inner">
-      <div class="hero-rule" aria-hidden="true"></div>
-      <p class="hero-church">벧엘감리교회</p>
-      <h1 class="hero-title">고등부</h1>
+      <div class="hero-brand">
+        <span class="hero-logo" aria-hidden="true"><img src="bedel-mark.png" alt="" width="56" height="56" /></span>
+        <div class="hero-brand-txt">
+          <div class="hero-rule" aria-hidden="true"></div>
+          <p class="hero-church">벧엘감리교회</p>
+          <h1 class="hero-title">고등부</h1>
+        </div>
+      </div>
       <p class="hero-welcome">말씀으로 자라고 사랑으로 섬기는 공동체</p>
     </div>
   </header>
@@ -478,6 +617,26 @@
       </div>
     </section>
 
+    <!-- 📢 공지사항 — 앱의 최신 공지(실시간 읽기 전용)를 한눈에 보여 주고, 누르면 전체 보기 모달 -->
+    <section class="notices" aria-labelledby="notice-title">
+      <div class="sec-head">
+        <h2 class="sec-title" id="notice-title">📢 공지사항</h2>
+        <span class="sec-sub">누르면 전체 보기</span>
+      </div>
+      <button type="button" class="notice-card" id="notice-card" aria-haspopup="dialog" aria-controls="notice-modal" aria-label="공지사항 불러오는 중">
+        <span class="notice-col">
+          <span class="notice-meta">
+            <span class="notice-chip" id="notice-chip">최신</span>
+            <span class="notice-date" id="notice-date"></span>
+            <span class="notice-more" id="notice-more"></span>
+          </span>
+          <span class="notice-line" id="notice-line">공지사항을 불러오는 중…</span>
+          <span class="notice-preview" id="notice-preview">잠시만 기다려 주세요</span>
+        </span>
+        <span class="notice-arrow" aria-hidden="true">›</span>
+      </button>
+    </section>
+
     <!-- 자주 쓰는 바로가기 -->
     <section class="quicks" aria-labelledby="quicks-title">
       <div class="sec-head">
@@ -509,6 +668,17 @@
   <footer class="footer">
     <p><span class="f-name">벧엘감리교회 고등부</span> · 홈 화면에 추가해 앱처럼 쓰세요 · <a class="f-admin" href="https://joash7229-web.github.io/bethel-highschool/" target="_blank" rel="noopener noreferrer" title="관리자용 전체 앱 열기">관리자</a></p>
   </footer>
+
+  <!-- 📢 공지사항 전체 보기 모달 -->
+  <div class="notice-modal" id="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-modal-title" aria-hidden="true">
+    <div class="notice-modal-box">
+      <div class="notice-modal-head">
+        <h3 class="notice-modal-title" id="notice-modal-title">📢 공지사항 <span class="notice-modal-count" id="notice-modal-count"></span></h3>
+        <button type="button" class="notice-modal-close" id="notice-modal-close" aria-label="공지사항 닫기">✕</button>
+      </div>
+      <div class="notice-modal-list" id="notice-modal-list"></div>
+    </div>
+  </div>
 
   <script>
   /* 오늘의 QT — qt.json(매일 05:00 자동 갱신)을 페이지가 열릴 때마다 새로 읽어 부드럽게 갱신 */
@@ -542,6 +712,248 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(apply)
       .catch(function () { /* 오프라인·파일이 없을 때는 정적 기본값 유지 */ });
+  })();
+  </script>
+
+  <script>
+  /* 📢 공지사항 — 앱과 같은 Firebase RTDB(bethel_state)의 notice · announcements 를 읽기 전용 GET 으로만 읽어 표시 */
+  (function () {
+    var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
+    var card = document.getElementById('notice-card');
+    var modal = document.getElementById('notice-modal');
+    var listEl = document.getElementById('notice-modal-list');
+    var countEl = document.getElementById('notice-modal-count');
+    var closeBtn = document.getElementById('notice-modal-close');
+    var chipEl = document.getElementById('notice-chip');
+    var dateEl = document.getElementById('notice-date');
+    var moreEl = document.getElementById('notice-more');
+    var lineEl = document.getElementById('notice-line');
+    var previewEl = document.getElementById('notice-preview');
+    if (!card || !modal || !listEl) return;
+
+    var view = { notice: null, announcements: [], loaded: false, failed: false };
+    var CHIP_CLASS = {
+      '필독/긴급': 'notice-chip--urgent',
+      '출결/행정': 'notice-chip--admin',
+      '행사안내': 'notice-chip--event',
+      '교사공지': 'notice-chip--teacher'
+    };
+
+    function str(v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); }
+    function flat(v) { return str(v).replace(/\s+/g, ' ').trim(); }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    function normalizeNotice(src) {
+      if (!src || typeof src !== 'object') return null;
+      var id = str(src.id).trim(), title = str(src.title).trim(), body = str(src.body);
+      if (!id || !title) return null;
+      return { id: id, title: title, body: body, active: src.active === true, updatedAt: Number(src.updatedAt) || 0 };
+    }
+
+    function shortDate(d) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(d));
+      return m ? (Number(m[2]) + '.' + Number(m[3])) : str(d);
+    }
+    function shortDateFromTs(ts) {
+      if (!ts) return '';
+      var d = new Date(Number(ts));
+      return (d.getMonth() + 1) + '.' + d.getDate();
+    }
+    function longDate(d) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(d));
+      if (m) return m[1] + '.' + m[2] + '.' + m[3];
+      return str(d);
+    }
+    function noticeUpdatedLabel(ts) {
+      if (!ts) return '';
+      try {
+        var d = new Date(Number(ts));
+        return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' 올린 공지';
+      } catch (e) { return ''; }
+    }
+
+    /* 앱(공지 탭)과 같은 순서: 지금 띄운 공지 → 상단 고정 → 최신 날짜순 */
+    function buildItems() {
+      var items = [];
+      var n = normalizeNotice(view.notice);
+      if (n && n.active) {
+        items.push({
+          kind: 'live', pinned: true, chip: '지금 공지', chipClass: 'notice-chip--live',
+          dateShort: n.updatedAt ? shortDateFromTs(n.updatedAt) : '',
+          dateLong: noticeUpdatedLabel(n.updatedAt), meta: '',
+          title: n.title, content: n.body
+        });
+      }
+      var arr = Array.isArray(view.announcements) ? view.announcements : (view.announcements && typeof view.announcements === 'object' ? Object.keys(view.announcements).map(function (k) { return view.announcements[k]; }) : []);
+      var anns = arr.filter(function (a) {
+        return a && typeof a === 'object' && str(a.title).trim();
+      }).map(function (a) {
+        var cat = str(a.category).trim() || '공지';
+        return {
+          kind: 'announcement', pinned: !!a.pinned, chip: cat, chipClass: CHIP_CLASS[cat] || 'notice-chip--etc',
+          dateShort: shortDate(a.date), dateLong: longDate(a.date),
+          meta: [a.target, a.author].filter(function (x) { return str(x).trim(); }).map(function (x) { return str(x).trim(); }).join(' · '),
+          title: str(a.title).trim(), content: str(a.content)
+        };
+      }).sort(function (a, b) {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return str(b.dateLong).localeCompare(str(a.dateLong));
+      });
+      return items.concat(anns);
+    }
+
+    function makeChip(text, cls) {
+      var s = document.createElement('span');
+      s.className = 'notice-chip' + (cls ? ' ' + cls : '');
+      s.textContent = text;
+      return s;
+    }
+
+    function renderModal(items) {
+      listEl.textContent = '';
+      countEl.textContent = items.length ? items.length + '건' : '';
+      if (!items.length) {
+        var empty = document.createElement('div');
+        empty.className = 'notice-empty' + (view.failed ? ' is-error' : '');
+        empty.textContent = view.failed
+          ? '지금은 공지사항을 불러올 수 없어요. 잠시 후 다시 열어 주세요.'
+          : '등록된 공지사항이 없습니다. 새 공지가 올라오면 여기에 보여요.';
+        listEl.appendChild(empty);
+        return;
+      }
+      items.forEach(function (it) {
+        var box = document.createElement('article');
+        box.className = 'notice-item' + (it.pinned ? ' is-pinned' : '');
+        var top = document.createElement('div');
+        top.className = 'notice-item-top';
+        if (it.kind === 'announcement' && it.pinned) top.appendChild(makeChip('중요', 'notice-chip--urgent'));
+        top.appendChild(makeChip(it.chip, it.chipClass));
+        var meta = document.createElement('span');
+        meta.className = 'notice-item-date';
+        meta.textContent = [it.dateLong, it.meta].filter(Boolean).join(' · ');
+        top.appendChild(meta);
+        var title = document.createElement('h4');
+        title.className = 'notice-item-title';
+        title.textContent = it.title;
+        var body = document.createElement('p');
+        body.className = 'notice-item-body';
+        body.textContent = str(it.content).trim() || '내용이 없습니다.';
+        box.appendChild(top);
+        box.appendChild(title);
+        box.appendChild(body);
+        listEl.appendChild(box);
+      });
+    }
+
+    function render() {
+      if (!view.loaded) {
+        if (view.failed) {
+          chipEl.textContent = '알림';
+          chipEl.className = 'notice-chip notice-chip--etc';
+          dateEl.textContent = '';
+          moreEl.textContent = '';
+          lineEl.textContent = '지금은 공지사항을 불러올 수 없어요';
+          previewEl.textContent = '잠시 후 다시 눌러 확인해 주세요';
+          previewEl.className = 'notice-preview is-error';
+          card.setAttribute('aria-label', '공지사항을 불러올 수 없어요. 눌러서 다시 확인');
+          renderModal([]);
+        }
+        return;
+      }
+      var items = buildItems();
+      if (!items.length) {
+        chipEl.textContent = '공지';
+        chipEl.className = 'notice-chip notice-chip--etc';
+        dateEl.textContent = '';
+        moreEl.textContent = '';
+        lineEl.textContent = '등록된 공지사항이 없습니다';
+        previewEl.textContent = '새 공지가 올라오면 여기에 보여요';
+        previewEl.className = 'notice-preview';
+        card.setAttribute('aria-label', '공지사항 — 등록된 공지가 없습니다');
+        renderModal(items);
+        return;
+      }
+      var top = items[0];
+      chipEl.textContent = top.chip;
+      chipEl.className = 'notice-chip ' + top.chipClass;
+      dateEl.textContent = top.dateShort;
+      moreEl.textContent = items.length > 1 ? '외 ' + (items.length - 1) + '건' : '';
+      lineEl.textContent = top.title;
+      var preview = flat(top.content);
+      previewEl.textContent = preview || '내용을 보려면 눌러 주세요';
+      previewEl.className = 'notice-preview';
+      card.setAttribute('aria-label', '공지사항 전체 보기 — 최신: ' + top.title + (items.length > 1 ? ' 외 ' + (items.length - 1) + '건' : ''));
+      renderModal(items);
+    }
+
+    function fetchJson(path) {
+      return fetch(DB + path + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+
+    var loading = false;
+    function loadNotices() {
+      if (loading || typeof fetch !== 'function') return;
+      loading = true;
+      Promise.all([fetchJson('/notice'), fetchJson('/announcements')]).then(function (res) {
+        view.notice = res[0] && typeof res[0] === 'object' ? res[0] : null;
+        view.announcements = res[1] && typeof res[1] === 'object' ? res[1] : [];
+        view.loaded = true;
+        view.failed = false;
+        loading = false;
+        render();
+      }).catch(function () {
+        loading = false;
+        if (!view.loaded) {
+          view.failed = true;
+          render();
+        }
+        /* 한 번 불러온 뒤의 일시적 실패는 지금 보이는 공지를 그대로 둔다 */
+      });
+    }
+
+    var lastFocus = null;
+    function openNoticeModal() {
+      lastFocus = document.activeElement;
+      render();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('notice-open');
+      if (closeBtn) closeBtn.focus();
+      loadNotices();
+    }
+    function closeNoticeModal() {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('notice-open');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+
+    card.addEventListener('click', openNoticeModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeNoticeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeNoticeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { closeNoticeModal(); return; }
+      if (e.key === 'Tab') {
+        var f = [closeBtn].concat(Array.prototype.slice.call(listEl.querySelectorAll('a,button,input,select,textarea,[tabindex]')))
+          .filter(function (el) { return el && !el.disabled && el.offsetParent !== null; });
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    render();
+    loadNotices();
+    /* 앱에서 공지를 올리면 홈도 1분 안에(화면으로 돌아올 때는 바로) 새로 읽는다 */
+    window.setInterval(function () { if (!document.hidden) loadNotices(); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadNotices(); });
+    window.addEventListener('focus', loadNotices);
   })();
   </script>
 

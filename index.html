@@ -6661,6 +6661,134 @@ body.solo-view #week-events-strip,
 body.solo-view #poll-strip{display:none !important;}
 body.solo-view main.main{padding-top:10px !important;}
 </style>
+<style id="edit-lock-style">
+/* ===== 🔒 228) 수정·삭제·관리자모드 지정자 전용 잠금 (2026-12-23 흥국 님 "모든것 수정 삭제는 나와 지정한 사람만 할거야") =====
+   body.edit-locked = 지정자가 아닌 교사(교사모드·solo=1). 자기 반 출석·심방 체크·기도제목 적기만 남기고
+   추가·수정·삭제 단추는 숨긴다. 함수 쪽은 requireDesignatedEditor() 가 한 번 더 막는다. */
+body.edit-locked .designated-only{display:none!important;}
+body.edit-locked .ql-edit-btn{display:none!important;}
+body.edit-locked #att-class-info-banner .classbar-acts,
+body.edit-locked .scope-own-acts{display:none!important;}
+body.edit-locked .offer-form-card{display:none!important;}
+body.edit-locked #meeting-new-note{display:none!important;}
+body.edit-locked #vis-prayer-need-row,
+body.edit-locked #modal-prayer-need-row{display:none!important;}
+body.edit-locked #student-profile-form input,
+body.edit-locked #student-profile-form select,
+body.edit-locked #student-profile-form textarea{background:#f1f5f9!important;opacity:.88;}
+body.edit-locked [onclick*="openNewStudentModal("],
+body.edit-locked [onclick*="openQuickProfileModal("],
+body.edit-locked [onclick*="openQuickLinksModal("],
+body.edit-locked [onclick*="openClassManageModal("],
+body.edit-locked [onclick*="openQuickClassEditFromFilter("],
+body.edit-locked [onclick*="openMyClassRenameModal("],
+body.edit-locked [onclick*="openClassLeaderFromFilter("],
+body.edit-locked [onclick*="openClassLeaderModal("],
+body.edit-locked [onclick*="openOfficerModal("],
+body.edit-locked [onclick*="openOfficerAssignFromButton("],
+body.edit-locked [onclick*="saveOfficerAssignment("],
+body.edit-locked [onclick*="removeOfficerAssignment("],
+body.edit-locked [onclick*="confirmRemoveOfficerRoles("],
+body.edit-locked [onclick*="openStudentMoveModal("],
+body.edit-locked [onclick*="confirmDeleteStudentById("],
+body.edit-locked [onclick*="deleteCurrentStudent("],
+body.edit-locked [onclick*="jumpToStudentPhoneFromList("],
+body.edit-locked [onclick*="jumpToStudentPhoneField("],
+body.edit-locked [onclick*="toggleNewcomerStep("],
+body.edit-locked [onclick*="toggleEditNewcomerStep("],
+body.edit-locked [onclick*="openNewTeacherModal("],
+body.edit-locked [onclick*="openTeacherEditModal("],
+body.edit-locked [onclick*="openTeacherEditFromDetail("],
+body.edit-locked [onclick*="deleteTeacherRecord("],
+body.edit-locked [onclick*="openEventModal("],
+body.edit-locked [onclick*="editEventFromDetail("],
+body.edit-locked [onclick*="deleteEventRecord("],
+body.edit-locked [onclick*="deleteEventFromDetail("],
+body.edit-locked [onclick*="openYearPlanModal("],
+body.edit-locked [onclick*="openNoticePublishModal("],
+body.edit-locked [onclick*="openAnnouncementModal("],
+body.edit-locked [onclick*="deleteAnnouncementRecord("],
+body.edit-locked [onclick*="toggleAnnouncementPin("],
+body.edit-locked [onclick*="openBulletinForm("],
+body.edit-locked [onclick*="deleteBulletin("],
+body.edit-locked [onclick*="saveBulletinForm("],
+body.edit-locked [onclick*="openPollModal("],
+body.edit-locked [onclick*="savePollFromModal("],
+body.edit-locked [onclick*="deletePoll("],
+body.edit-locked [onclick*="togglePollClosed("],
+body.edit-locked [onclick*="openMediaForm("],
+body.edit-locked [onclick*="mediaDeleteItem("],
+body.edit-locked [onclick*="saveMediaForm("],
+body.edit-locked [onclick*="saveInstaProfile("],
+body.edit-locked [onclick*="saveCafeUrl("],
+body.edit-locked [onclick*="openMeetingModal("],
+body.edit-locked [onclick*="startNewMeetingNote("],
+body.edit-locked [onclick*="deleteMeetingRecord("],
+body.edit-locked [onclick*="restoreMeetingEvent("],
+body.edit-locked [onclick*="saveMeetingForm("],
+body.edit-locked [onclick*="saveOfferingForm("],
+body.edit-locked [onclick*="deleteOffering("],
+body.edit-locked [onclick*="deleteOfferingFromModal("],
+body.edit-locked [onclick*="openOfferRecordModal("],
+body.edit-locked [onclick*="saveOfferRecordModal("],
+body.edit-locked [onclick*="openBulkOfferModal("],
+body.edit-locked [onclick*="openOfferingManage("],
+body.edit-locked [onclick*="openOfferingNoteEdit("],
+body.edit-locked [onclick*="manageDeleteOfferings("],
+body.edit-locked [onclick*="manageChangeOfferingType("],
+body.edit-locked [onclick*="deleteOfferingDate("],
+body.edit-locked [onclick*="saveOfferingNote("],
+body.edit-locked [onclick*="resetOfferingForm("],
+body.edit-locked [onclick*="saveLedgerForm("],
+body.edit-locked [onclick*="editLedgerRecord("],
+body.edit-locked [onclick*="deleteLedgerRecord("],
+body.edit-locked [onclick*="startLedgerEntryFromRow("],
+body.edit-locked [onclick*="undoLastLedgerEntry("],
+body.edit-locked [onclick*="saveBudget("],
+body.edit-locked [onclick*="saveCarryover("],
+body.edit-locked [onclick*="openBudgetPlanModal("],
+body.edit-locked [onclick*="saveDutyForm("],
+body.edit-locked [onclick*="deleteDutyRecord("],
+body.edit-locked [onclick*="copyDutyFromPrevSunday("],
+body.edit-locked [onclick*="fillDutyFixedValues("],
+body.edit-locked [onclick*="autoFillDutyRotation("],
+body.edit-locked [onclick*="fillDutyFromBulletinPdf("],
+body.edit-locked [onclick*="startEditVisitation("],
+body.edit-locked [onclick*="deleteVisitationRecord("],
+body.edit-locked [onclick*="toggleVisitationFollowup("],
+body.edit-locked [onclick*="editVisitationFromDetail("],
+body.edit-locked [onclick*="deletePrayerRequestRecord("],
+body.edit-locked [onclick*="deleteClassNote("],
+body.edit-locked [onclick*="openTeacherQuickVis("],
+body.edit-locked [onclick*="openUndoModal("],
+body.edit-locked [onclick*="openBirthdayEditorFor("],
+body.edit-locked [onclick*="saveBirthdayInline("],
+body.edit-locked [onclick*="saveBirthdayFix("],
+body.edit-locked [onclick*="saveQuickOffering("],
+body.edit-locked [onclick*="saveQuickEvangelism("],
+body.edit-locked [onclick*="deleteEvangelismRecord("],
+body.edit-locked [onclick*="deletePhotoFromZoom("],
+body.edit-locked [onclick*="bulkMoveLevelCToCanaan("],
+body.edit-locked [onclick*="openBulkClassModal("],
+body.edit-locked [onclick*="openBulkHub("],
+body.edit-locked [onclick*="openDeptSettings("],
+body.edit-locked [onclick*="openResetConfirmModal("],
+body.edit-locked [onclick*="importFullJSON("],
+body.edit-locked [onclick*="openPinChangeModal("],
+body.edit-locked [onclick*="forgetLockPassConfirm("],
+body.edit-locked [onclick*="saveDeptName("],
+body.edit-locked [onclick*="moveDeptTab("],
+body.edit-locked [onclick*="resetDeptTabOrder("],
+body.edit-locked [onclick*="setAllDeptTabs("],
+body.edit-locked [onclick*="registerCustomTab("],
+body.edit-locked [onclick*="askDeleteCustomTab("],
+body.edit-locked [onclick*="resetSettingsHiddenTabs("],
+body.edit-locked [onclick*="saveSettingsHiddenTabs("],
+body.edit-locked [onchange*="toggleEventDone("],
+body.edit-locked [onchange*="toggleVisPrayerNeed("],
+body.edit-locked [onchange*="toggleDetailPrayerNeed("],
+body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -6876,7 +7004,7 @@ body.solo-view main.main{padding-top:10px !important;}
         </div>
         <div class="att-bulk">
           <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석 문구를 복사하고 오픈채팅방을 바로 엽니다">📤 카톡 공유</button>
-          <button type="button" class="btn btn-primary" onclick="openNewStudentModal()">+ 학생 등록</button>
+          <button type="button" class="btn btn-primary designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button type="button" class="btn btn-outline att-more-toggle" id="att-more-toggle" onclick="toggleAttMore()" aria-expanded="false">⋯ 더보기</button>
           <div id="att-bulk-more" class="att-bulk-more">
           <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 카톡에 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
@@ -6982,8 +7110,8 @@ body.solo-view main.main{padding-top:10px !important;}
         <p id="att-banner-sub">학년과 반을 선택하면 그 반 이름과 담당 선생님이 여기에 표시됩니다.</p>
       </div>
       <div class="classbar-acts">
-        <button type="button" class="btn btn-sm btn-brass" id="att-leader-btn" onclick="openClassLeaderFromFilter('att')" title="이 반 반장·부반장을 바로 정합니다">👑 반장 지정</button>
-        <button class="btn btn-sm btn-outline" onclick="openQuickClassEditFromFilter('att')">반이름·교사 변경</button>
+        <button type="button" class="btn btn-sm btn-brass designated-only" id="att-leader-btn" onclick="openClassLeaderFromFilter('att')" title="이 반 반장·부반장을 바로 정합니다">👑 반장 지정</button>
+        <button class="btn btn-sm btn-outline designated-only" onclick="openQuickClassEditFromFilter('att')">반이름·교사 변경</button>
       </div>
     </div>
 
@@ -7224,8 +7352,8 @@ body.solo-view main.main{padding-top:10px !important;}
           </div>
           <button class="btn btn-kakao btn-sm" id="stu-sms-btn" onclick="openBulkSmsModal('students')" title="학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [🎓 학생 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
-          <button class="btn btn-brass btn-sm" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
-          <button class="btn btn-primary btn-sm" onclick="openNewStudentModal()">+ 학생 등록</button>
+          <button class="btn btn-brass btn-sm designated-only" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
+          <button class="btn btn-primary btn-sm designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button class="btn btn-soft-brass btn-sm admin-only hidden" id="stu-bulk-class-btn" onclick="openBulkClassModal()" title="반 미지정 학생·여러 명을 한 번에 옮깁니다">🧰 반 일괄 배정</button>
         </div>
       </div>
@@ -7263,7 +7391,7 @@ body.solo-view main.main{padding-top:10px !important;}
     <div id="stu-class-chips" class="classchips-wrap" style="margin-bottom:10px"></div>
 
     <div id="stu-leader-bar" class="cl-bar hidden">
-      <button type="button" class="btn btn-sm btn-brass" id="stu-leader-btn" onclick="openClassLeaderFromFilter('stu')" title="이 반 반장·부반장을 바로 정합니다">👑 이 반 반장 지정</button>
+      <button type="button" class="btn btn-sm btn-brass designated-only" id="stu-leader-btn" onclick="openClassLeaderFromFilter('stu')" title="이 반 반장·부반장을 바로 정합니다">👑 이 반 반장 지정</button>
       <span id="stu-leader-now" class="cl-now"></span>
     </div>
     <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (세 탭이 같은 순서를 쓴다) -->
@@ -7305,7 +7433,7 @@ body.solo-view main.main{padding-top:10px !important;}
         <h2 class="panel-title off-title">👑 학생 임원</h2>
         <span id="officer-roster-summary" class="off-count">임원 0명</span>
         <div class="off-head-acts">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-officer-add" onclick="openOfficerModal()">+ 임원 지정</button>
+          <button type="button" class="btn btn-primary btn-sm designated-only" id="btn-officer-add" onclick="openOfficerModal()">+ 임원 지정</button>
           <button type="button" class="btn btn-kakao btn-sm" id="officer-share-btn" onclick="shareOfficerRoster()">📤 카톡 공유</button>
           <button type="button" class="btn btn-outline btn-sm" id="officer-csv-btn" onclick="exportOfficersCSV()">CSV 내보내기</button>
         </div>
@@ -7544,7 +7672,7 @@ body.solo-view main.main{padding-top:10px !important;}
           <h2 class="panel-title">교사회의록</h2>
           <p class="panel-sub">회의 내용을 메모장처럼 한 칸에 쭉 적어 두면 그대로 [행사] 탭에 한 건으로 기록되고, 회의에서 정한 일정도 함께 올라갑니다.</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="startNewMeetingNote()">+ 회의록 등록</button>
+        <button class="btn btn-primary btn-sm designated-only" onclick="startNewMeetingNote()">+ 회의록 등록</button>
       </div>
       <div class="filters" style="margin-top:12px">
         <div class="field" style="grid-column:1 / -1">
@@ -7712,7 +7840,7 @@ body.solo-view main.main{padding-top:10px !important;}
             <textarea id="vis-prayer" class="textarea" rows="2" placeholder="예: 시험 기간 건강, 가족 구원, 진로 결정"></textarea>
           </div>
 
-          <label class="switch-row" for="vis-prayer-need">
+          <label class="switch-row" for="vis-prayer-need" id="vis-prayer-need-row">
             <span>🙏 기도 필요 <span class="label-note">[기도제목 있음]에 함께 모입니다</span></span>
             <input type="checkbox" id="vis-prayer-need" class="check" onchange="toggleVisPrayerNeed(this.checked)" />
           </label>
@@ -7742,7 +7870,7 @@ body.solo-view main.main{padding-top:10px !important;}
       <button type="button" class="btn btn-outline" onclick="switchTab('bulletins')">📰 이번 주 주보 보기</button>
     </div>
     <div class="ev-actionbar">
-      <button type="button" class="btn btn-primary ev-add-main" id="ev-add-main-btn" onclick="openEventModal()">➕ 행사 등록</button>
+      <button type="button" class="btn btn-primary ev-add-main designated-only" id="ev-add-main-btn" onclick="openEventModal()">➕ 행사 등록</button>
       <button type="button" class="btn btn-soft-brass admin-only hidden" id="ev-year-plan-btn" onclick="openYearPlanModal()" title="1~12월 행사를 한 번에 입력·수정·삭제합니다">📅 1년 행사 계획</button>
       <button type="button" class="btn btn-soft-red admin-only hidden" id="ev-notice-btn" onclick="openNoticePublishModal()" title="앱을 열 때 화면 가운데에 크게 뜨는 공지사항을 올립니다">📢 공지 띄우기</button>
       <p class="ev-actionbar-hint">행사 카드마다 <b>✏️ 수정</b> · <b>🗑️ 삭제</b> 단추가 있어요. 달력에서 행사 이름을 눌러도 바로 고치거나 지울 수 있습니다.</p>
@@ -7792,7 +7920,7 @@ body.solo-view main.main{padding-top:10px !important;}
               <p class="label" style="color:var(--brass)">DAILY</p>
               <h3 id="selected-day-events-title" class="panel-title" style="margin-top:2px">일일 행사</h3>
             </div>
-            <button class="btn btn-soft-brass" style="min-height:36px;font-weight:800" onclick="openEventModal()">➕ 이 날 행사 등록</button>
+            <button class="btn btn-soft-brass designated-only" style="min-height:36px;font-weight:800" onclick="openEventModal()">➕ 이 날 행사 등록</button>
           </div>
           <div id="selected-day-events-list" class="day-list" style="margin-top:11px"></div>
         </div>
@@ -7827,7 +7955,7 @@ body.solo-view main.main{padding-top:10px !important;}
     </div>
     <div id="ev-pane-media" class="hidden">
       <div class="ev-actionbar">
-        <button type="button" class="btn btn-primary ev-add-main" id="media-add-btn" onclick="openMediaForm()">➕ 이미지 올리기</button>
+        <button type="button" class="btn btn-primary ev-add-main designated-only" id="media-add-btn" onclick="openMediaForm()">➕ 이미지 올리기</button>
         <a class="btn btn-soft-brass" id="media-insta-open-top" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener">📸 우리 인스타 열기</a>
         <p class="ev-actionbar-hint">설교·행사 이미지를 올려 두면 선생님들이 <b>💾 저장</b>하거나 <b>📋 인스타 글 복사</b>로 인스타·카톡에 바로 올릴 수 있어요.</p>
       </div>
@@ -7990,7 +8118,7 @@ body.solo-view main.main{padding-top:10px !important;}
             <h2 class="panel-title">📰 주보 등록 · 지난 주보</h2>
             <p class="panel-sub">이번 주 주보를 사진으로 올려 두면 교사들이 앱에서 바로 펼쳐 봅니다. PDF·한글 파일도 함께 붙일 수 있습니다.</p>
           </div>
-          <button type="button" class="btn btn-brass" id="bulletin-new-btn" onclick="openBulletinForm()">✍️ 주보 등록</button>
+          <button type="button" class="btn btn-brass designated-only" id="bulletin-new-btn" onclick="openBulletinForm()">✍️ 주보 등록</button>
         </div>
         <div class="panel-note">
           <span>주보는 이 기기에만 저장됩니다. [백업·엑셀]에서 JSON 백업을 함께 받아 두세요.</span>
@@ -9232,7 +9360,7 @@ body.solo-view main.main{padding-top:10px !important;}
             <h4>🙏 기도 필요</h4>
             <span class="mh-sub">[기도제목 있음]에 함께 모입니다</span>
           </div>
-          <label class="switch-row" for="modal-prayer-need" style="border:0;background:none;padding:0">
+          <label class="switch-row" for="modal-prayer-need" id="modal-prayer-need-row" style="border:0;background:none;padding:0">
             <span>이 학생을 🙏 기도 필요로 표시</span>
             <input type="checkbox" id="modal-prayer-need" class="check" onchange="toggleDetailPrayerNeed(this.checked)" />
           </label>
@@ -9281,8 +9409,8 @@ body.solo-view main.main{padding-top:10px !important;}
             <p class="photo-hint" id="stu-photo-hint">사진을 넣으면 카드·명단·검색·학생 창에서 동그랗게 보입니다. 고른 사진은 작게 줄여서 저장합니다.</p>
             <div class="photo-acts">
               <input type="file" id="edit-stu-photo-input" class="photo-file" accept="image/*" onchange="onStudentPhotoPicked(event)" aria-label="학생 사진 넣기 / 변경" />
-              <button type="button" id="btn-stu-photo-pick" class="btn btn-sm btn-outline" onclick="pickStudentPhotoFile()">📷 사진 넣기 / 변경</button>
-              <button type="button" id="btn-stu-photo-delete" class="btn btn-sm btn-soft-red hidden" onclick="removeStudentPhoto()">🗑️ 사진 삭제</button>
+              <button type="button" id="btn-stu-photo-pick" class="btn btn-sm btn-outline designated-only" onclick="pickStudentPhotoFile()">📷 사진 넣기 / 변경</button>
+              <button type="button" id="btn-stu-photo-delete" class="btn btn-sm btn-soft-red hidden designated-only" onclick="removeStudentPhoto()">🗑️ 사진 삭제</button>
             </div>
           </div>
         </div>
@@ -9403,12 +9531,12 @@ body.solo-view main.main{padding-top:10px !important;}
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid var(--line);flex-wrap:wrap">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" id="btn-nf-move" class="btn btn-sm btn-soft-brass hidden admin-move" onclick="openStudentMoveModal(currentEditingStudentId)">새가족 등반 · 반 이동</button>
-            <button type="button" id="btn-delete-student" class="btn btn-sm btn-soft-red" onclick="deleteCurrentStudent()">학생 삭제</button>
+            <button type="button" id="btn-nf-move" class="btn btn-sm btn-soft-brass hidden admin-move designated-only" onclick="openStudentMoveModal(currentEditingStudentId)">새가족 등반 · 반 이동</button>
+            <button type="button" id="btn-delete-student" class="btn btn-sm btn-soft-red designated-only" onclick="deleteCurrentStudent()">학생 삭제</button>
           </div>
           <div style="display:flex;gap:6px">
             <button type="button" class="btn btn-outline" onclick="closeStudentDetailModal()">닫기</button>
-            <button type="submit" class="btn btn-primary">신상카드 저장</button>
+            <button type="submit" id="btn-save-student" class="btn btn-primary designated-only">신상카드 저장</button>
           </div>
         </div>
       </form>
@@ -12072,6 +12200,7 @@ function applyBirthdayValue(kind, id, value) {
 }
 
 function saveBirthdayInline(kind, id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('bd-in-' + kind + '-' + id);
   const value = el ? String(el.value || '').trim() : '';
   if (!parseBirthday(value)) {
@@ -12083,6 +12212,7 @@ function saveBirthdayInline(kind, id) {
 }
 
 function saveBirthdayFix() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const sel = document.getElementById('bd-fix-person');
   const dateEl = document.getElementById('bd-fix-date');
   const value = dateEl ? String(dateEl.value || '').trim() : '';
@@ -12097,6 +12227,7 @@ function saveBirthdayFix() {
 }
 
 function openBirthdayEditorFor(kind, id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const modalEl = document.getElementById('birthday-modal');
   if (!modalEl || !modalEl.classList.contains('open')) openBirthdayModal();
   toggleBirthdayEditor(true);
@@ -12926,6 +13057,7 @@ function autoAssignStudents() {
 }
 
 function runAutoAssignStudents(notify) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const changed = autoAssignStudents();
   renderClassManageList();
   updateClassStudentSummary();
@@ -14021,6 +14153,7 @@ function renderNewFamilyPanel() {
 }
 
 function openStudentMoveModal(studentId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   /* 2026-12-18 흥국 님 : "반 이동은 관리자모드에서만" — 교사모드에서는 열리지 않는다 */
   if (!adminModeOn()) { showToast('반 이동은 관리자모드에서만 할 수 있습니다. 머리말의 [관리자모드]를 눌러 주세요.', 'warning'); return; }
   const stu = appState.students.find(function (s) { return s.id === studentId; });
@@ -14094,6 +14227,7 @@ function openNewFamilyMoveModal(studentId) { openStudentMoveModal(studentId); }
 function closeNewFamilyMoveModal() { closeModal('nf-move-modal'); }
 
 function handleNewFamilyMoveSubmit(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const idEl = document.getElementById('nf-move-student-id');
   const targetEl = document.getElementById('nf-move-target');
@@ -15955,6 +16089,7 @@ function studentTableContactHtml(stu) {
 
 /* 목록에서 [번호 입력] → 그 학생 신상카드 탭의 연락처 칸으로 */
 function jumpToStudentPhoneFromList(studentId, target) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   openStudentDetailModal(studentId, 'profile');
   setTimeout(function () { jumpToStudentPhoneField(target || 'student'); }, 120);
 }
@@ -16006,6 +16141,7 @@ function studentCardHtml(stu) {
 }
 
 function confirmDeleteStudentById(studentId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
   if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
@@ -16862,6 +16998,7 @@ function selectStudentForQuickVisitation(studentId) {
 }
 
 function startEditVisitation(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const target = appState.visitations.find(function (v) { return v.id === visId; });
   if (!target) return;
@@ -16905,6 +17042,7 @@ function resetQuickVisitationForm() {
 function handleQuickVisitationSubmit(e) {
   if (e && e.preventDefault) e.preventDefault();
   const editId = document.getElementById('vis-edit-id').value;
+  if (editId && requireDesignatedEditor()) return;   /* 🔒 228) 심방 기록 수정은 지정자만 (새 기록 작성은 허용) */
   const studentId = document.getElementById('vis-student-id').value;
   const date = document.getElementById('vis-date').value || getTodayString();
   const type = document.getElementById('vis-type').value;
@@ -16944,6 +17082,7 @@ function handleQuickVisitationSubmit(e) {
 }
 
 function toggleVisitationFollowup(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const target = appState.visitations.find(function (v) { return v.id === visId; });
   if (!target) return;
@@ -16954,6 +17093,7 @@ function toggleVisitationFollowup(visId) {
 }
 
 function deleteVisitationRecord(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const target = appState.visitations.find(function (v) { return v.id === visId; });
   if (!target) return;
@@ -16971,6 +17111,7 @@ function deleteVisitationRecord(visId) {
 
 /* [🙏 기도제목 적기]에서 학생을 골라 적은 기도제목 삭제 */
 function deletePrayerRequestRecord(reqId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = (appState.prayerRequests || []).find(function (r) { return String(r.id) === String(reqId); });
   if (!rec) return;
   openConfirmModal('기도제목 삭제', (rec.studentName ? rec.studentName + ' 학생의 ' : '') + (rec.date || '') +
@@ -17033,6 +17174,7 @@ function eventDoneTickHtml(eventId, label) {
 }
 
 function toggleEventDone(eventId, forceValue) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if(!adminModeOn()){showToast('교사모드에서는 행사 확인만 할 수 있어요.','warning');return false;}
   const ev = (appState.events || []).find(function (e) { return e.id === eventId; });
   if (!ev) return false;
@@ -17207,6 +17349,7 @@ function renderEventRsvpShortcut() {
 }
 
 function openEventModal(defaultDate, eventId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if(!adminModeOn()){showToast('교사모드에서는 행사 확인만 할 수 있어요. 수정은 관리자모드에서 해 주세요.','warning');return;}
   const titleEl = document.getElementById('event-modal-title');
   if (eventId) {
@@ -17263,6 +17406,7 @@ function syncEventStaffToMeeting(ev) {
 }
 
 function saveEventForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if(!adminModeOn()){showToast('교사모드에서는 행사 확인만 할 수 있어요. 수정은 관리자모드에서 해 주세요.','warning');return;}
   if (e && e.preventDefault) e.preventDefault();
   const id = document.getElementById('edit-event-id').value;
@@ -17324,6 +17468,7 @@ function saveEventForm(e) {
 }
 
 function deleteEventRecord(eventId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if(!adminModeOn()){showToast('교사모드에서는 행사 확인만 할 수 있어요. 수정은 관리자모드에서 해 주세요.','warning');return;}
   const ev = (appState.events || []).find(function (e) { return String(e.id) === String(eventId); });
   if (!ev) { showToast('지울 행사를 찾지 못했습니다.', 'warning'); return; }
@@ -17414,6 +17559,7 @@ function openEventDetail(eventId) {
 }
 
 function editEventFromDetail() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = eventDetailId;
   if (!id) return;
   closeModal('event-detail-modal');
@@ -17421,6 +17567,7 @@ function editEventFromDetail() {
 }
 
 function deleteEventFromDetail() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = eventDetailId;
   if (!id) return;
   closeModal('event-detail-modal');
@@ -18887,6 +19034,7 @@ function downloadMediaImage(mediaId) {
 }
 /* 💾 이미지 저장 + 글 복사 — 한 번 누르면 사진 내려받기와 본문·해시태그 복사를 함께 한다 */
 function saveAndCopyMediaImage(mediaId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const m = mediaById(mediaId);
   if (!m) { showToast('저장할 이미지가 없습니다.', 'warning'); return; }
   downloadDataUrl(m.image, safeFileName('이미지_' + (m.title || mediaDateLabel(m.createdAt))) + '.jpg');
@@ -18929,10 +19077,12 @@ function paintEventImageField() {
   if (pick) pick.textContent = src ? '🖼️ 이미지 바꾸기' : '🖼️ 행사·설교 이미지 올리기';
 }
 function pickEventImageFile() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('edit-event-image-input');
   if (input) { try { input.value = ''; } catch (e) { /* 무시 */ } input.click(); }
 }
 function onEventImagePicked(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = e && e.target ? e.target : document.getElementById('edit-event-image-input');
   const file = input && input.files && input.files[0];
   if (!file) return;
@@ -18947,6 +19097,7 @@ function onEventImagePicked(e) {
   try { input.value = ''; } catch (err) { /* 무시 */ }
 }
 function removeEventImage() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   pendingEventImage = '';
   paintEventImageField();
   showToast('이미지를 지웠습니다. [행사 저장]을 누르면 반영됩니다.');
@@ -18992,6 +19143,7 @@ function renderCafeBox() {
   box.innerHTML = html;
 }
 function saveCafeUrl() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('cafe-url-input');
   const raw = normalizeCafeUrl(input ? input.value : '');
   if (raw && !cafeUrlOf(raw)) { showToast('카페 주소 모양을 확인해 주세요. 예: https://cafe.naver.com/카페이름', 'error'); return; }
@@ -19039,6 +19191,7 @@ function renderInstaProfileBox() {
   box.innerHTML = html;
 }
 function saveInstaProfile() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('insta-profile-input');
   const raw = normalizeInstaProfile(input ? input.value : '');
   appState.instaProfile = raw;
@@ -19073,10 +19226,12 @@ function paintMediaFormImage() {
   if (pick) pick.textContent = list.length ? '🖼️ 사진 다시 고르기 (여러 장)' : '🖼️ 사진 선택 (여러 장)';
 }
 function pickMediaImageFile() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('media-image-input');
   if (input) { try { input.value = ''; } catch (e) { /* 무시 */ } input.click(); }
 }
 function onMediaImagePicked(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = e && e.target ? e.target : document.getElementById('media-image-input');
   const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
   const imgs = files.filter(function (f) { return f && (!f.type || /^image\//i.test(f.type)); });
@@ -19102,16 +19257,19 @@ function onMediaImagePicked(e) {
   try { input.value = ''; } catch (err) { /* 무시 */ }
 }
 function removePendingMediaImage(i) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!(i >= 0 && i < pendingMediaImages.length)) return;
   pendingMediaImages.splice(i, 1);
   paintMediaFormImage();
   showToast(pendingMediaImages.length ? ('남은 사진 ' + pendingMediaImages.length + '장입니다.') : '고른 사진을 모두 비웠습니다.');
 }
 function clearMediaImage() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   pendingMediaImages = [];
   paintMediaFormImage();
 }
 function openMediaForm() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   pendingMediaImage = '';
   pendingMediaImages = [];
   const card = document.getElementById('media-form-card');
@@ -19135,6 +19293,7 @@ function closeMediaForm() {
   pendingMediaImages = [];
 }
 function saveMediaForm() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const titleEl = document.getElementById('media-title');
   const catEl = document.getElementById('media-category');
   const memoEl = document.getElementById('media-memo');
@@ -19175,6 +19334,7 @@ function saveMediaForm() {
   showToast(imgs.length > 1 ? ('📸 이미지 ' + imgs.length + '장을 저장했습니다. 이제 선생님들이 바로 내려받고 공유할 수 있어요.') : '📸 이미지를 저장했습니다. 이제 선생님들이 바로 내려받고 공유할 수 있어요.');
 }
 function mediaDeleteItem(mediaId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const m = mediaById(mediaId);
   if (!m) { showToast('지울 이미지를 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('이미지 삭제', '이 이미지를 지울까요?\n‘' + (m.title || '이미지') + '’\n되돌릴 수 없습니다.', function () {
@@ -19321,6 +19481,7 @@ function refreshPollsNow() {
 }
 
 function togglePollClosed(pollId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const poll = pollFind(pollId);
   if (!poll) return;
   if (pollIsClosed(poll)) {
@@ -19343,6 +19504,7 @@ function togglePollClosed(pollId) {
 }
 
 function deletePoll(pollId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const poll = pollFind(pollId);
   if (!poll) return;
   openConfirmModal('투표 삭제',
@@ -19384,6 +19546,7 @@ function pollShareResult(pollId) {
 
 /* ---------------------- 🗳️ 새 투표 만들기 창 ---------------------- */
 function openPollModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = document.getElementById('poll-title-input');
   if (t) t.value = '';
   const multi = document.getElementById('poll-multi');
@@ -19416,6 +19579,7 @@ function updatePollOptionButtons() {
   if (addBtn) addBtn.disabled = rows.length >= POLL_MAX_OPTIONS;
 }
 function addPollOptionInput(value) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const box = document.getElementById('poll-options');
   if (!box) return;
   if (box.querySelectorAll('.poll-opt-row').length >= POLL_MAX_OPTIONS) {
@@ -19431,6 +19595,7 @@ function addPollOptionInput(value) {
   try { const inp = row.querySelector('.poll-opt-input'); if (inp && !value) inp.focus(); } catch (e) { /* 무시 */ }
 }
 function removePollOption(btn) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const row = btn && btn.closest ? btn.closest('.poll-opt-row') : null;
   const box = document.getElementById('poll-options');
   if (!row || !box) return;
@@ -19443,6 +19608,7 @@ function removePollOption(btn) {
 }
 
 function savePollFromModal(ev) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (ev && ev.preventDefault) ev.preventDefault();
   const warn = document.getElementById('poll-form-warn');
   const showWarn = function (msg) {
@@ -19565,6 +19731,7 @@ function updateStaffEmpty(listEl) {
 }
 
 function addStaffRow(listEl, data) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (typeof listEl === 'string') listEl = document.getElementById(listEl);
   if (!listEl) return null;
   const s = data || {};
@@ -19580,6 +19747,7 @@ function addStaffRow(listEl, data) {
 }
 
 function removeStaffRow(btn) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const row = btn && btn.closest ? btn.closest('.staff-row') : null;
   const listEl = row && row.parentNode ? row.parentNode : null;
   if (row && listEl) listEl.removeChild(row);
@@ -19702,6 +19870,7 @@ function markEventDeleted(ev) {
 
 /* 회의록 카드에서 지운 행사를 다시 올린다 */
 function restoreMeetingEvent(meetingId, scheduleId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const meeting = (appState.meetings || []).find(function (m) { return String(m.id) === String(meetingId); });
   if (!meeting) { showToast('회의록을 찾지 못했습니다.', 'warning'); return; }
   clearEventTombstone(meetingId, scheduleId);
@@ -19851,6 +20020,7 @@ function initMeetingNoteEditor() {
 }
 
 function startNewMeetingNote() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   openMeetingModal();
   const title = document.getElementById('meeting-title');
   if (title && title.focus) {
@@ -20101,6 +20271,7 @@ function setMeetingSubmitLabel(label) {
 }
 
 function openMeetingModal(meetingId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const titleEl = document.getElementById('meeting-modal-title');
   const teacherNames = (appState.teachers || []).map(function (t) { return t.name; });
   let meeting = null;
@@ -20265,6 +20436,7 @@ function syncMeetingEvents(meeting) {
 }
 
 function saveMeetingForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const editId = document.getElementById('edit-meeting-id').value;
   const date = document.getElementById('meeting-date').value;
@@ -20321,6 +20493,7 @@ function saveMeetingForm(e) {
 }
 
 function deleteMeetingRecord(meetingId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const meeting = (appState.meetings || []).find(function (m) { return m.id === meetingId; });
   if (!meeting) return;
   const linked = appState.events.filter(function (e) { return e.sourceMeetingId === meetingId; }).length;
@@ -20412,6 +20585,7 @@ function renderAnnouncementsView() {
 }
 
 function openAnnouncementModal(noticeId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const titleEl = document.getElementById('announcement-modal-title');
   if (noticeId) {
     const n = appState.announcements.find(function (item) { return item.id === noticeId; });
@@ -20442,6 +20616,7 @@ function openAnnouncementModal(noticeId) {
 function closeAnnouncementModal() { closeModal('announcement-modal'); }
 
 function saveAnnouncementForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const id = document.getElementById('edit-notice-id').value;
   const payload = {
@@ -20469,6 +20644,7 @@ function saveAnnouncementForm(e) {
 }
 
 function toggleAnnouncementPin(noticeId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const target = appState.announcements.find(function (n) { return n.id === noticeId; });
   if (!target) return;
   target.pinned = !target.pinned;
@@ -20478,6 +20654,7 @@ function toggleAnnouncementPin(noticeId) {
 }
 
 function deleteAnnouncementRecord(noticeId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   openConfirmModal('공지 삭제', '이 공지사항을 지울까요?', function () {
     appState.announcements = appState.announcements.filter(function (n) { return n.id !== noticeId; });
     saveState();
@@ -20488,6 +20665,7 @@ function deleteAnnouncementRecord(noticeId) {
 
 /* --------------------------- 반 · 교사 설정 모달 --------------------------- */
 function openClassManageModal(focusId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   classFocusId = focusId || null;
   renderClassManageList();
   updateClassStudentSummary();
@@ -20578,6 +20756,7 @@ function classCodeFromName(name) {
 }
 
 function handleAddNewClass(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const grade = document.getElementById('new-class-grade').value;
   const nameEl = document.getElementById('new-class-name');
@@ -20608,6 +20787,7 @@ function handleAddNewClass(e) {
 }
 
 function saveAllClassChanges() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const collect = function (selector) {
     const map = {};
     Array.prototype.slice.call(document.querySelectorAll(selector)).forEach(function (el) {
@@ -20703,6 +20883,7 @@ function currentOwnEditableClass() {
   return null;
 }
 function openMyClassRenameModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const cls = currentOwnEditableClass();
   if (!cls) { showToast('교사모드에서 내 반을 보고 있을 때만 우리 반 이름을 바꿀 수 있습니다.', 'warning'); return; }
   const inp = document.getElementById('mcr-name');
@@ -20730,6 +20911,7 @@ function previewMyClassRename() {
     '<br><span class="mcr-prev-old">지금: ' + escapeHtml(classDisplayLabel(cls.grade, classShortLabel(cls))) + '</span>';
 }
 function saveMyClassRename(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const cls = currentOwnEditableClass();
   if (!cls) { showToast('교사모드에서 내 반을 보고 있을 때만 우리 반 이름을 바꿀 수 있습니다.', 'warning'); closeMyClassRenameModal(); return; }
@@ -20776,6 +20958,7 @@ function saveMyClassRename(e) {
 }
 
 function removeClass(classId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const cls = getClassById(classId);
   if (!cls) return;
   if (isCanaanClass(cls)) {
@@ -20821,6 +21004,7 @@ function removeClass(classId) {
 }
 
 function openQuickClassEditFromFilter(prefix) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const teamSel = document.getElementById(prefix + '-filter-team');
   const team = teamSel ? teamSel.value : 'ALL';
   openClassManageModal(team && team !== 'ALL' ? team : null);
@@ -21314,6 +21498,7 @@ function classLeaderLineText(classId) {
 
 /* 지금 보고 있는 반의 반장·부반장을 바로 정하러 간다 */
 function openClassLeaderFromFilter(scope) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const sel = document.getElementById(scope === 'stu' ? 'stu-filter-team' : 'att-filter-team');
   let id = sel ? String(sel.value || 'ALL') : 'ALL';
   /* 교사모드 담임의 내 반 화면 — 반 필터를 숨겨 두어도 지금 보는 내 반을 바로 연다 */
@@ -21338,6 +21523,7 @@ function teacherClassEditBlocked(classId) {
 }
 
 function openClassLeaderModal(classId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const cls = getClassById(classId);
   if (!cls) { showToast('반을 찾지 못했습니다. [반·교사 설정]을 확인해 주세요.', 'warning'); return; }
   if (teacherClassEditBlocked(cls.id)) {
@@ -21388,6 +21574,7 @@ function renderClassLeaderModal() {
 
 /* 학생을 누르면 그 직책을 그 학생으로 바꾼다 — 같은 학생을 다시 누르면 해제 */
 function setClassLeader(classId, role, studentId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (teacherClassEditBlocked(classId)) {
     showToast('담임 선생님은 내 반의 반장·부반장만 정할 수 있습니다.', 'warning');
     return;
@@ -21781,6 +21968,7 @@ function setOfficerModalStudent(studentId, presetRole) {
 
 /* 명단에서 학생을 누를 때 — 그 학생의 지금 직책이 직책 칩에 그대로 올라온다 */
 function pickOfficerStudent(studentId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = String(studentId || '');
   const stu = appState.students.find(function (s) { return s.id === id; }) || null;
   /* 빈 직책 칸에서 지명하러 왔을 때는, 그 직책을 미리 골라 둔 채로 학생만 바뀌게 한다 */
@@ -21799,6 +21987,7 @@ function pickOfficerStudent(studentId) {
 }
 
 function openOfficerModal(studentId, presetRole) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const searchEl = document.getElementById('officer-student-search');
   if (searchEl) searchEl.value = '';
   const gradeEl = document.getElementById('officer-student-grade');
@@ -21814,6 +22003,7 @@ function openOfficerModal(studentId, presetRole) {
 
 /* 직책 칸(0명)·빈 명단에서 [지명할 학생 고르기]를 누를 때 — 그 직책을 미리 골라 둔 채로 연다 */
 function openOfficerAssignFromButton(btn) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   openOfficerModal('', btn && btn.dataset ? btn.dataset.role : '');
 }
 
@@ -21829,6 +22019,7 @@ function filterOfficerStudentOptions() {
 }
 
 function addOfficerCustomRole() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('officer-custom-role');
   const box = document.getElementById('officer-role-chips');
   if (!input || !box) return;
@@ -21881,6 +22072,7 @@ function refreshOfficerViews() {
 }
 
 function saveOfficerAssignment(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const stu = appState.students.find(function (s) { return s.id === officerEditStudentId; });
   if (!stu) { showToast('먼저 지명할 학생을 눌러 주세요.', 'error'); return; }
@@ -21901,6 +22093,7 @@ function saveOfficerAssignment(e) {
 }
 
 function removeOfficerAssignment() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stu = appState.students.find(function (s) { return s.id === officerEditStudentId; });
   if (!stu) return;
   if (!officerRolesOf(stu).length) { showToast('해제할 직책이 없습니다.', 'warning'); return; }
@@ -21911,6 +22104,7 @@ function removeOfficerAssignment() {
 }
 
 function confirmRemoveOfficerRoles(studentId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
   const label = officerRolesLabel(stu);
@@ -22555,6 +22749,7 @@ function renderTeachersView() {
 
 /* ----- 주일 출석 체크 ----- */
 function setTeacherAttendance(teacherId, status) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(teacherId);
   if (!t) return;
   const dateStr = currentTeacherSunday();
@@ -22570,6 +22765,7 @@ function setTeacherAttendance(teacherId, status) {
 }
 
 function setTeacherAttendanceNote(teacherId, note) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const dateStr = currentTeacherSunday();
   if (!appState.teacherAttendance) appState.teacherAttendance = {};
   if (!appState.teacherAttendance[dateStr]) appState.teacherAttendance[dateStr] = {};
@@ -22581,6 +22777,7 @@ function setTeacherAttendanceNote(teacherId, note) {
 }
 
 function markAllFilteredTeachersPresent() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const dateStr = currentTeacherSunday();
   const f = readTeacherFilters();
   const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
@@ -22605,6 +22802,7 @@ function markAllFilteredTeachersPresent() {
 }
 
 function clearFilteredTeacherAttendance() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const dateStr = currentTeacherSunday();
   const f = readTeacherFilters();
   const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
@@ -22749,6 +22947,7 @@ function teacherClassOptionsHtml(selectedId) {
 
 /* 한눈에 보기 창에서 담당 반을 고르면 그 자리에서 저장한다 */
 function saveTeacherClassFromDetail(classId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(currentTeacherDetailId);
   if (!t) return;
   const id = String(classId || '');
@@ -22763,6 +22962,7 @@ function saveTeacherClassFromDetail(classId) {
 }
 
 function openNewTeacherModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const title = document.getElementById('teacher-modal-title');
   if (title) title.textContent = '선생님 등록';
   document.getElementById('edit-teacher-id').value = '';
@@ -22787,6 +22987,7 @@ function openNewTeacherModal() {
 }
 
 function openTeacherEditModal(teacherId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(teacherId);
   if (!t) return;
   const title = document.getElementById('teacher-modal-title');
@@ -22812,6 +23013,7 @@ function openTeacherEditModal(teacherId) {
 function closeTeacherModal() { teacherDetailReturnId = ''; closeModal('teacher-modal'); }
 
 function saveTeacherForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const idEl = document.getElementById('edit-teacher-id');
   const nameEl = document.getElementById('edit-teacher-name');
@@ -22874,12 +23076,14 @@ function saveTeacherForm(e) {
 }
 
 function deleteCurrentTeacher() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const idEl = document.getElementById('edit-teacher-id');
   const id = idEl ? idEl.value : '';
   if (id) deleteTeacherRecord(id);
 }
 
 function deleteTeacherRecord(teacherId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(teacherId);
   if (!t) return;
   const recCount = countTeacherAttendanceRecords(teacherId);
@@ -23157,11 +23361,13 @@ function refreshStudentPhotoField() {
 }
 
 function pickStudentPhotoFile() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('edit-stu-photo-input');
   if (input) input.click();
 }
 
 function onStudentPhotoPicked(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = e && e.target ? e.target : document.getElementById('edit-stu-photo-input');
   const file = input && input.files && input.files[0] ? input.files[0] : null;
   if (input) { try { input.value = ''; } catch (err) { /* 같은 사진을 다시 골라도 되게 비운다 */ } }
@@ -23181,6 +23387,7 @@ function onStudentPhotoPicked(e) {
 }
 
 function removeStudentPhoto() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   pendingStudentPhoto = '';
   refreshStudentPhotoField();
   showToast('사진을 뺐습니다. [신상카드 저장]을 누르면 적용됩니다.');
@@ -23260,12 +23467,14 @@ function refreshTeacherPhotoField() {
 }
 
 function pickTeacherPhotoFile() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('edit-tch-photo-input');
   if (input) input.click();
 }
 
 
 function onTeacherPhotoPicked(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = e && e.target ? e.target : document.getElementById('edit-tch-photo-input');
   const file = input && input.files && input.files[0] ? input.files[0] : null;
   if (input) { try { input.value = ''; } catch (err) { /* 같은 사진을 다시 골라도 되게 비운다 */ } }
@@ -23285,6 +23494,7 @@ function onTeacherPhotoPicked(e) {
 }
 
 function removeTeacherPhoto() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   pendingTeacherPhoto = '';
   refreshTeacherPhotoField();
   showToast('사진을 뺐습니다. [교사 저장]을 누르면 적용됩니다.');
@@ -23450,6 +23660,7 @@ function applyPhotoZoomPhoto(dataUrl) {
 
 /* 크게 보기 창에서 [🗑️ 사진 삭제] — 저장값에서 지우고 창을 닫는다 */
 function deletePhotoFromZoom() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const kind = photoZoomTarget.kind;
   const id = photoZoomTarget.id;
   closePhotoZoom();
@@ -23485,6 +23696,7 @@ function deletePhotoFromZoom() {
 }
 
 function openNewStudentModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const _dlgNew = document.getElementById('student-detail-modal');
   if (_dlgNew) _dlgNew.classList.remove('other-readonly');
   const _roNew = document.getElementById('modal-other-readonly');
@@ -23534,6 +23746,7 @@ function openNewStudentModal() {
 
   switchModalSubtab('profile');
   openModal('student-detail-modal');
+  try { applyEditLockUI(); } catch (e) { /* 무시 */ }
 }
 
 /* 상세 창을 어느 화면에서 열었는지: 'attendance' | 'visitation' | 'profile' | 'record' */
@@ -23695,6 +23908,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
   applyModalDetailFlow(modalDetailFlow);
   switchModalSubtab(wanted === 'profile' ? 'profile' : 'overview');
   openModal('student-detail-modal');
+  try { applyEditLockUI(); } catch (e) { /* 무시 */ }
   const bodyEl = document.querySelector('#student-detail-modal .modal-body');
   if (bodyEl) bodyEl.scrollTop = 0;
   if (wanted === 'visitation') scrollModalToVisitation();
@@ -23857,6 +24071,7 @@ function switchModalSubtab(subtab) {
 }
 
 function saveStudentProfile(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const id = document.getElementById('edit-stu-id').value;
   if (id) {
@@ -23928,6 +24143,7 @@ function saveStudentProfile(e) {
 }
 
 function deleteCurrentStudent() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!currentEditingStudentId) return;
   confirmDeleteStudentById(currentEditingStudentId);
 }
@@ -23986,6 +24202,7 @@ function renderModalVisitations(studentId) {
 
 /* 학생 상세 창의 심방 기록 [수정] — 창을 닫고 심방 탭 작성란에 그 기록을 불러온다 */
 function editVisitationFromDetail(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
   if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
@@ -24801,6 +25018,7 @@ function onStudentParentNameInput() {
 }
 
 function jumpToStudentPhoneField(target) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   switchModalSubtab('profile');
   const el = document.getElementById(target === 'parent' ? 'edit-stu-parent' : 'edit-stu-phone');
   if (!el) return;
@@ -24939,6 +25157,7 @@ function renderTeacherVisitSection(t) {
 }
 
 function toggleTeacherVisitationFollowup(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const target = (appState.teacherVisitations || []).find(function (v) { return v.id === visId; });
   if (!target) return;
   target.followup = !target.followup;
@@ -24949,6 +25168,7 @@ function toggleTeacherVisitationFollowup(visId) {
 }
 
 function deleteTeacherVisitationRecord(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const target = (appState.teacherVisitations || []).find(function (v) { return v.id === visId; });
   if (!target) return;
   const t = getTeacherById(target.teacherId);
@@ -25042,6 +25262,7 @@ function resetTeacherVacationForm() {
 }
 
 function editTeacherVacation(vacId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(currentTeacherDetailId);
   if (!t) return;
   const v = teacherVacations(t).filter(function (x) { return x.id === vacId; })[0];
@@ -25066,6 +25287,7 @@ function cancelTeacherVacationEdit() {
 }
 
 function saveTeacherVacation(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const t = getTeacherById(currentTeacherDetailId);
   if (!t) return;
@@ -25108,6 +25330,7 @@ function saveTeacherVacation(e) {
 }
 
 function deleteTeacherVacation(vacId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(currentTeacherDetailId);
   if (!t) return;
   const v = teacherVacations(t).filter(function (x) { return x.id === vacId; })[0];
@@ -25143,6 +25366,7 @@ function renderTeacherVacationHint(t) {
 
 /* 입력한 내용을 저장한 뒤 그 선생님의 휴가 칸으로 넘어간다 */
 function saveAndOpenVacationManage() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const idEl = document.getElementById('edit-teacher-id');
   const id = idEl ? idEl.value : '';
   if (!id) {
@@ -25158,6 +25382,7 @@ function saveAndOpenVacationManage() {
 }
 
 function openTeacherEditFromDetail() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = currentTeacherDetailId;
   if (!id) return;
   teacherDetailReturnId = id;
@@ -25389,6 +25614,38 @@ function currentDeviceTeacher() {
 
 function adminRestrictOn() { return settingsOf().restrictAdminMode !== false; }
 
+/* ===== 🔒 228) 2026-12-23 흥국 님 "모든것 수정 삭제는 나와 지정한 사람만 할거야" =====
+   지정자(수정·삭제·관리자모드 허용) = 김흥국 본인 + 관리자모드 지정(isAdmin) + 기존 직분 자동(목사·부장·총무단 총무·기획·서기·회계).
+   지정자가 아니면(일반 교사·미확인 기기) 자기 반 출석·심방 체크, 심방 내용 작성, 기도제목 적기만 허용하고
+   학생 등록·수정·삭제, 반 이동, ⚙️ 링크 수정, 교사회의록·행사·주보·공지·투표·헌금·회계·교사 명단 추가·수정·삭제는
+   화면에서 숨기고(body.edit-locked CSS) 함수에서도 막는다. */
+function isDesignatedEditor(t) {
+  const who = (t === undefined) ? currentDeviceTeacher() : t;
+  if (!who) return false;
+  if (/김흥국/.test(String(who.name || ''))) return true;   /* 흥국 님 본인 */
+  return teacherIsAdmin(who);                                /* isAdmin 지정 + 직분 자동(목사·부장·총무단) */
+}
+function editLockActive() { return !isDesignatedEditor(); }
+function blockEditLockToast() { showToast('수정·삭제는 지정된 관리자만 할 수 있어요.', 'warning'); }
+function requireDesignatedEditor() {
+  if (!editLockActive()) return false;
+  blockEditLockToast();
+  return true;
+}
+function applyEditLockUI() {
+  if (!document.body) return;
+  const locked = editLockActive();
+  document.body.classList.toggle('edit-locked', locked);
+  /* 학생 개인신상 카드 — 잠긴 교사에게는 읽기 전용(입력칸 잠금·저장/삭제 단추 숨김) */
+  const pf = document.getElementById('student-profile-form');
+  if (pf) {
+    Array.prototype.forEach.call(pf.querySelectorAll('input, select, textarea'), function (el) {
+      if (el && el.type === 'hidden') return;
+      try { el.disabled = locked; } catch (e) { /* 무시 */ }
+    });
+  }
+}
+
 /* 'open' = 제한 꺼짐 · 'admin' = 지정 관리자 · 'deny' = 지정되지 않은 일반 교사 · 'unknown' = 아직 본인 미확인 */
 function adminAccessState() {
   if (!adminRestrictOn()) return 'open';
@@ -25521,6 +25778,7 @@ function onMyTeacherPicked(value) {
   myTeacherId = t.id;
   writeMyTeacherId(t.id);
   populateMyTeacherSelect();
+  try { applyEditLockUI(); } catch (e) { /* 무시 — 🔒 228) 지정자 여부가 바뀌면 수정 잠금 단추도 바로 맞춘다 */ }
   /* 🧑‍💼 반 미배정 총무단 교사(teacherIsNoClassAdmin)를 고르면 교사 인증 직후 관리자모드로 연다 */
   if (teacherIsNoClassAdmin(t)) {
     try { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
@@ -25549,6 +25807,7 @@ function forgetMyTeacher() {
   applyClassFilter(null);
   renderAttendanceView();
   renderMyBar();
+  try { applyEditLockUI(); } catch (e) { /* 무시 — 🔒 228) */ }
   showToast('이 기기에 기억한 내 반을 지웠습니다. 이제 전체 반을 봅니다.');
 }
 
@@ -25799,6 +26058,7 @@ function lastWeekTargetPool() {
 function closeLastWeekModal() { closeModal('lastweek-modal'); }
 
 function openLastWeekModal() {
+  if (attendanceViewIsOtherRestricted()) { blockOtherClassEditToast(); return; }   /* 🔒 227/228) 다른 반 출석은 불러오지 않는다 */
   const targetDay = currentAttendanceSunday();
   const srcDay = lastRecordedDayBefore(targetDay);
   const body = document.getElementById('lastweek-body');
@@ -25852,6 +26112,7 @@ function openLastWeekModal() {
 function applyLastWeekAttendance(mode) {
   const plan = lastWeekPlan;
   if (!plan) { showToast('불러올 지난주 기록을 찾지 못했습니다.', 'warning'); return; }
+  if (plan.ids.some(function (id) { return attendanceEditBlockedFor(id); })) { blockOtherClassEditToast(); return; }   /* 🔒 227/228) */
   const src = (appState.attendance && appState.attendance[plan.srcDay]) || {};
   if (!appState.attendance) appState.attendance = {};
   if (!appState.attendance[plan.targetDay]) appState.attendance[plan.targetDay] = {};
@@ -26210,6 +26471,7 @@ function renderOfferingManage() {
 }
 
 function openOfferingManage(date) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!date) return;
   if (offerNoteEditDate) { offerNoteEditDate = ''; offerNoteDraft = ''; renderSettlement(); }
   offerManageDate = date;
@@ -26223,6 +26485,7 @@ function closeOfferingManage() {
   offerManageSelected = {};
 }
 function onOfferingManageCheckChange(id, checked) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const key = String(id || '');
   if (!key) return;
   if (checked) offerManageSelected[key] = true;
@@ -26236,6 +26499,7 @@ function toggleOfferingManageAll(checked) {
   updateOfferingManageUI();
 }
 function manageChangeOfferingType() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const sel = offeringManageSelectedIds();
   if (!sel.length) { showToast('먼저 바꿀 헌금 기록을 골라 주세요.', 'warning'); return; }
   const typeEl = document.getElementById('offer-manage-type');
@@ -26255,6 +26519,7 @@ function manageChangeOfferingType() {
   showToast(n ? ('선택한 ' + sel.length + '건 중 ' + n + '건을 ' + type + '으로 바꿨습니다.') : '이미 모두 ' + type + '입니다.');
 }
 function manageDeleteOfferings() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const sel = offeringManageSelectedIds();
   if (!sel.length) { showToast('먼저 지울 헌금 기록을 골라 주세요.', 'warning'); return; }
   const targets = offeringsAll().filter(function (o) { return sel.indexOf(String(o.id)) !== -1; });
@@ -26278,6 +26543,7 @@ function manageDeleteOfferings() {
 
 /* 한 건 수정·삭제 창 — 요약의 이름을 누르거나 주일 일괄 창의 [✏️ 수정]을 누르면 열린다 */
 function openOfferRecordModal(offerId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const o = offeringById(offerId);
   if (!o) { showToast('그 헌금 기록을 찾지 못했습니다.', 'warning'); return; }
   const idEl = document.getElementById('offer-record-id'); if (idEl) idEl.value = o.id;
@@ -26291,6 +26557,7 @@ function openOfferRecordModal(offerId) {
 }
 function closeOfferRecordModal() { closeModal('offer-record-modal'); }
 function saveOfferRecordModal(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const id = (document.getElementById('offer-record-id') || {}).value || '';
   const o = offeringById(id);
@@ -26316,6 +26583,7 @@ function saveOfferRecordModal(e) {
   showToast(finalType + ' 명단에서 ' + name + ' 기록을 고쳤습니다.');
 }
 function deleteOfferingFromModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = (document.getElementById('offer-record-id') || {}).value || '';
   if (!id) return;
   deleteOffering(id);
@@ -26408,6 +26676,7 @@ function offeringNoteEditorHtml(date) {
 }
 
 function openOfferingNoteEdit(date) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!date) return;
   const same = offerNoteEditDate === date;
   if (!same) {
@@ -26440,6 +26709,7 @@ let offeringNoteSaving = false;
 
 /* 노트 내용을 그 주일 offerings 에 반영한다. 같은 구분·이름은 그대로 두고, 다른 구분에 있던 이름은 기록째로 옮긴다 */
 function applyOfferingNoteForDate(date, entries) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const all = offeringsAll();
   const existing = all.filter(function (o) { return o.date === date; });
   const usedIds = {};
@@ -26513,6 +26783,7 @@ function applyOfferingNoteForDate(date, entries) {
 }
 
 function clearOfferingDateRecords(date, toastMsg) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const targets = offeringsAll().filter(function (o) { return o.date === date; });
   appState.offerings = offeringsAll().filter(function (o) { return o.date !== date; });
   targets.forEach(function (o) { if (o.studentId) syncOfferingAttendanceFor(date, o.studentId); });
@@ -26526,6 +26797,7 @@ function clearOfferingDateRecords(date, toastMsg) {
 }
 
 function saveOfferingNote() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (offeringNoteSaving) return;
   offeringNoteSaving = true;
   try {
@@ -26578,6 +26850,7 @@ function saveOfferingNote() {
 }
 
 function deleteOfferingDate() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const date = offeringNoteDateFromEditor();
   if (!date) return;
   const targets = offeringsOnDateSorted(date);
@@ -26602,6 +26875,7 @@ function renderOfferingsView() {
 }
 
 function resetOfferingForm(keepDate) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const idEl = document.getElementById('edit-offer-id');
   if (idEl) idEl.value = '';
   const giverEl = document.getElementById('offer-giver');
@@ -26714,6 +26988,7 @@ function bulkOfferResultMessage(type, res) {
 }
 
 function saveOfferingForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const idEl = document.getElementById('edit-offer-id');
   const id = idEl ? idEl.value : '';
@@ -26794,6 +27069,7 @@ function saveOfferingForm(e) {
 }
 
 function editOffering(offerId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const o = offeringsAll().find(function (x) { return String(x.id) === String(offerId); });
   if (!o) return;
   const idEl = document.getElementById('edit-offer-id');
@@ -26818,6 +27094,7 @@ function editOffering(offerId) {
 }
 
 function deleteOffering(offerId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const o = offeringsAll().find(function (x) { return String(x.id) === String(offerId); });
   if (!o) return;
   openConfirmModal('헌금 명단 삭제',
@@ -26837,6 +27114,7 @@ function deleteOffering(offerId) {
 let bulkOfferState = { date: '', type: OFFERING_TYPES[0], classId: 'ALL', selected: {} };
 
 function openBulkOfferModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   let initType = OFFERING_TYPES[0];
   if (settleType && OFFERING_TYPES.indexOf(settleType) !== -1) initType = settleType;
   bulkOfferState = {
@@ -26970,6 +27248,7 @@ function bulkOfferClassChipPush(chips, c, label, count) {
 }
 
 function applyBulkOfferNames() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('bulk-offer-names');
   const names = parseOfferingNameList(el ? el.value : '');
   if (!names.length) { showToast('이름을 먼저 적어 주세요.', 'error'); if (el) el.focus(); return; }
@@ -26995,6 +27274,7 @@ function applyBulkOfferNames() {
 }
 
 function applyBulkOffer() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const date = bulkOfferState.date;
   const type = bulkOfferState.type;
   if (!date) { showToast('날짜를 골라 주세요.', 'error'); return; }
@@ -27205,6 +27485,7 @@ function selectedQuickOfferTypes() {
 }
 
 function saveQuickOffering(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const studentId = document.getElementById('quick-offer-student').value;
   const date = document.getElementById('quick-offer-date').value;
@@ -27284,6 +27565,7 @@ function renderQuickEvangHistory(studentId, dateStr) {
 }
 
 function saveQuickEvangelism(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const studentId = document.getElementById('quick-evang-student').value;
   const date = document.getElementById('quick-evang-date').value;
@@ -27310,6 +27592,7 @@ function saveQuickEvangelism(e) {
 }
 
 function deleteEvangelismRecord(evId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = evangelismAll().find(function (x) { return String(x.id) === String(evId); });
   if (!rec) return;
   openConfirmModal('전도 기록 삭제', rec.date + ' ' + (rec.name || '전도') + ' 기록을 지울까요?', function () {
@@ -27382,6 +27665,7 @@ function exportFullJSON() {
 }
 
 function importFullJSON(event) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = event && event.target ? event.target : null;
   const file = input && input.files ? input.files[0] : null;
   if (!file) return;
@@ -27450,7 +27734,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 22:15';
+const APP_BUILD = '2026-12-23 22:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27852,6 +28136,7 @@ function bulletinDefaultDate() {
 }
 
 function openBulletinForm(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const card = document.getElementById('bulletin-form-card');
   if (!card) return false;
   const b = id ? bulletinById(id) : null;
@@ -27924,6 +28209,7 @@ function renderBulletinPending() {
 }
 
 function removeBulletinPendingImage(index) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const i = Number(index);
   if (!(i >= 0 && i < bulletinPendingImages.length)) return;
   bulletinPendingImages.splice(i, 1);
@@ -27932,6 +28218,7 @@ function removeBulletinPendingImage(index) {
 }
 
 function removeBulletinPendingFile(fileId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const before = bulletinPendingFiles.length;
   bulletinPendingFiles = bulletinPendingFiles.filter(function (f) { return String(f.id) !== String(fileId); });
   if (bulletinPendingFiles.length === before) return;
@@ -27940,6 +28227,7 @@ function removeBulletinPendingFile(fileId) {
 }
 
 function pickBulletinPhotos() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('bulletin-photo-input');
   if (!input) return;
   try { input.value = ''; } catch (e) { /* 같은 사진을 다시 골라도 되게 */ }
@@ -27947,6 +28235,7 @@ function pickBulletinPhotos() {
 }
 
 function pickBulletinFiles() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('bulletin-file-input');
   if (!input) return;
   try { input.value = ''; } catch (e) { /* 무시 */ }
@@ -27954,6 +28243,7 @@ function pickBulletinFiles() {
 }
 
 function onBulletinPhotosPicked(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = e && e.target ? e.target : document.getElementById('bulletin-photo-input');
   const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
   if (input) { try { input.value = ''; } catch (err) { /* 무시 */ } }
@@ -27962,6 +28252,7 @@ function onBulletinPhotosPicked(e) {
 }
 
 function onBulletinFilesPicked(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = e && e.target ? e.target : document.getElementById('bulletin-file-input');
   const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
   if (input) { try { input.value = ''; } catch (err) { /* 무시 */ } }
@@ -28070,6 +28361,7 @@ function updateBulletinMeter(previewList) {
 }
 
 function saveBulletinForm(event) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (event && event.preventDefault) event.preventDefault();
   const dateEl = document.getElementById('bulletin-date');
   const date = dateEl ? String(dateEl.value || '').trim() : '';
@@ -28154,6 +28446,7 @@ function saveBulletinForm(event) {
 }
 
 function deleteBulletin(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const b = bulletinById(id);
   if (!b) { showToast('주보를 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('주보 삭제', '‘' + bulletinTitleText(b) + '’ (' + bulletinDateLabel(b.date) + ') 주보를 지울까요?\n사진·파일도 함께 지워지고 되돌릴 수 없습니다.', function () {
@@ -28570,6 +28863,7 @@ function confirmModalOk() {
 }
 
 function openResetConfirmModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   openConfirmModal('전체 초기화', '반 설정, 출결, 신상카드, 교사 명단·교사 출석, 심방, 행사, 공지, 교사회의록이 모두 지워지고 처음 상태(9개 반 · 88명)로 돌아갑니다. 계속할까요?', function () {
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -29618,6 +29912,7 @@ function deviceDeciderName() {
   return '부장님';
 }
 function decideDeviceApproval(id, status) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = deviceApprovalsOf()[id];
   if (!rec) { showToast('요청을 찾지 못했습니다. 화면을 새로 열어 다시 확인해 주세요.', 'warning'); return; }
   const by = deviceDeciderName();
@@ -29635,6 +29930,7 @@ function decideDeviceApproval(id, status) {
   });
 }
 function onDeviceApprovalToggleChanged(checked) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const next = !!checked;
   const before = deviceApprovalRequired();
   settingsOf().requireDeviceApproval = next;
@@ -29769,6 +30065,7 @@ function renderSecurityPanel() {
   }
 }
 function onLockToggleChanged(checked) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const s = securitySettings();
   s.lock = !!checked;
   if (checked && !readLockPass() && !readMyTeacherId()) writeLockPass('pin', '');
@@ -29778,6 +30075,7 @@ function onLockToggleChanged(checked) {
   else showToast('잠금을 껐습니다. 링크를 아는 사람은 누구나 바로 열 수 있습니다.', 'warning');
 }
 function onMiniLockToggleChanged(checked) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const s = securitySettings();
   s.miniAppLock = !!checked;
   if (!s.lock) s.lock = true;
@@ -29786,10 +30084,12 @@ function onMiniLockToggleChanged(checked) {
   showToast(checked ? '피클 미니앱에서도 잠금 화면이 뜹니다.' : '피클 미니앱은 잠금 없이 바로 열립니다.');
 }
 function saveSecurityPin() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   return submitPinChange();
 }
 /* 🔑 공통 비밀번호 변경 — 아무나 못 바꾸게 [지금 비밀번호]를 먼저 맞춰야 바뀐다 */
 function openPinChangeModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const m = document.getElementById('pin-change-modal');
   if (!m) return;
   ['pin-cur', 'pin-new', 'pin-new2'].forEach(function (id) {
@@ -29816,6 +30116,7 @@ function onPinChangeKey(e) {
   if (e.key === 'Enter') { e.preventDefault(); submitPinChange(); }
 }
 function submitPinChange() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (authGuardWaitSeconds() > 0) { showToast(authGuardMessage(), 'warning'); return false; }
   const curEl = document.getElementById('pin-cur');
   const newEl = document.getElementById('pin-new');
@@ -30421,6 +30722,7 @@ function refreshCareAfterPrayerNeed() {
 }
 
 function toggleVisPrayerNeed(on) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stu = visSelectedStudent();
   if (!stu) { showToast('학생을 먼저 골라 주세요.', 'warning'); return; }
   setPrayerNeedFlag('student', stu.id, on);
@@ -30429,6 +30731,7 @@ function toggleVisPrayerNeed(on) {
 }
 
 function toggleQuickVisPrayerNeed(on) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const isTeacher = ((document.getElementById('qv-target-type') || {}).value === 'teacher');
   const id = isTeacher ? ((document.getElementById('qv-teacher-id') || {}).value || '')
     : ((document.getElementById('qv-student-id') || {}).value || '');
@@ -30443,6 +30746,7 @@ function toggleQuickVisPrayerNeed(on) {
 }
 
 function toggleDetailPrayerNeed(on) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = currentEditingStudentId;
   if (!id) return;
   const stu = (appState.students || []).filter(function (s) { return String(s.id) === String(id); })[0];
@@ -31803,6 +32107,7 @@ function onNoticeDismissToggle(checked) {
 
 /* ---------------------- 📢 공지 팝업 올리기 · 내리기 (부장·총무) ---------------------- */
 function openNoticePublishModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const n = normalizeNotice(appState.notice);
   const titleEl = document.getElementById('notice-publish-title');
   const bodyEl = document.getElementById('notice-publish-body');
@@ -31838,6 +32143,7 @@ function renderNoticePublishState() {
 }
 
 function publishNoticeFromForm() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const titleEl = document.getElementById('notice-publish-title');
   const bodyEl = document.getElementById('notice-publish-body');
   const title = String(titleEl ? titleEl.value : '').trim();
@@ -31861,6 +32167,7 @@ function publishNoticeFromForm() {
 }
 
 function unpublishNotice() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const n = normalizeNotice(appState.notice);
   if (!n || !n.active) { showToast('지금 떠 있는 공지가 없습니다.'); return; }
   appState.notice = Object.assign({}, n, { active: false, updatedAt: Date.now() });
@@ -32565,6 +32872,7 @@ function setLedgerSheet(sheet) {
 }
 /* 빈 번호 줄·[＋ 새 줄 입력]을 누르면 — 지금 시트에 맞는 구분으로 입력칸에 커서를 둔다 */
 function startLedgerEntryFromRow() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const cur = (document.getElementById('ledger-kind') || {}).value || '';
   let kind = cur;
   if (ledgerSheet === 'out') kind = '지출';
@@ -32675,6 +32983,7 @@ function syncLedgerKindFilterChips() {
 }
 /* ↩️ 방금 입력 되돌리기 — 되돌리기 기록 중 마지막 장부(ledger) 변경을 되돌린다 */
 function undoLastLedgerEntry() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stack = (typeof undoStack === 'function' ? (undoStack().entries || []) : []);
   let target = null;
   for (let i = stack.length - 1; i >= 0; i--) {
@@ -32844,6 +33153,7 @@ function renderLedgerReceipts(st) {
   listEl.innerHTML = html;
 }
 function pickLedgerReceipt(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   ledgerReceiptTargetId = String(id || '');
   const inp = document.getElementById('ledger-receipt-input');
   if (!inp) return;
@@ -32851,6 +33161,7 @@ function pickLedgerReceipt(id) {
   try { inp.click(); } catch (e) { showToast('이 화면에서는 사진을 고를 수 없어요.', 'warning'); }
 }
 function onLedgerReceiptPicked(ev) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const file = ev && ev.target && ev.target.files && ev.target.files[0];
   const id = ledgerReceiptTargetId;
   if (!file || !id) return;
@@ -32881,6 +33192,7 @@ function onLedgerReceiptPicked(ev) {
   try { fr.readAsDataURL(file); } catch (e) { showToast('사진을 읽지 못했습니다.', 'error'); }
 }
 function removeLedgerReceipt(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = (appState.ledger || []).find(function (r) { return String(r.id) === String(id); });
   if (!rec) return;
   openConfirmModal('영수증 사진 지우기', '「' + rec.title + '」의 영수증 사진을 지울까요?', function () {
@@ -33012,6 +33324,7 @@ function ledgerPrefillDate() {
   dateEl.value = ledgerDefaultDate();
 }
 function resetLedgerForm(keepDate) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const idEl = document.getElementById('edit-ledger-id');
   const dateEl = document.getElementById('ledger-date');
   const kindEl = document.getElementById('ledger-kind');
@@ -33041,6 +33354,7 @@ function resetLedgerForm(keepDate) {
   try { syncLedgerTitleChips(); } catch (e) { /* 무시 */ }
 }
 function saveLedgerForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const id = (document.getElementById('edit-ledger-id') || {}).value || '';
   const date = (document.getElementById('ledger-date') || {}).value || '';
@@ -33101,6 +33415,7 @@ function saveLedgerForm(e) {
   }
 }
 function editLedgerRecord(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
   const wantSheet = (rec.kind === '지출') ? 'out' : 'in';
@@ -33139,6 +33454,7 @@ function editLedgerRecord(id) {
   showToast('✏️ 수정 모드 — 내용을 고친 뒤 [수정 저장]을 눌러 주세요.');
 }
 function cancelLedgerEdit() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   resetLedgerForm(true);
   showToast('수정을 취소했습니다. 장부에는 그대로 남아 있습니다.');
 }
@@ -33150,6 +33466,7 @@ function formatBudgetInput(el) {
   el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
 }
 function saveBudget() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('ledger-budget-amount');
   const y = ledgerSelectedYear();
   const digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
@@ -33166,6 +33483,7 @@ function saveBudget() {
     : y + '년 총예산을 지웠습니다.');
 }
 function saveCarryover() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('ledger-carry-amount');
   const y = ledgerSelectedYear();
   const digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
@@ -33182,6 +33500,7 @@ function saveCarryover() {
     : y + '년 전년도 이월 잔액을 지웠습니다.');
 }
 function deleteLedgerRecord(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('입출금 기록 삭제',
@@ -33431,6 +33750,7 @@ function budgetPlanFootHtml(r) {
 }
 /* 예산계획서 항목 → 회계 입력칸: 같은 이름·'지출'로 바로 적게 화면을 옮긴다 */
 function budgetPlanToLedger(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const y = ledgerSelectedYear();
   const it = budgetPlanOf(y).find(function (x) { return String(x.id) === String(id); });
   if (!it) { showToast('예산계획서 항목을 찾지 못했습니다.', 'warning'); return; }
@@ -33560,6 +33880,7 @@ function renderBudgetPlan() {
   try { fitLedgerAmountTexts(); } catch (e) { /* 무시 */ }
 }
 function openBudgetPlanModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   renderBudgetPlan();
   openModal('budget-plan-modal');
   try { fitLedgerAmountTexts(); } catch (e) { /* 무시 */ }
@@ -33616,6 +33937,7 @@ function bpBudgetKey(ev) {
   try { ev.target.blur(); } catch (e) { /* 무시 */ }
 }
 function bpBudgetCommit(el, quiet) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!el) el = document.getElementById('bp-budget-input');
   if (!el) return false;
   if (bpBudgetTimer) { clearTimeout(bpBudgetTimer); bpBudgetTimer = null; }
@@ -33705,6 +34027,7 @@ function budgetPlanAddKey(ev) {
 }
 /* [＋ 항목 추가] — 적은 이름·금액·산출 근거로 바로 한 줄 넣고, 다음 항목을 적게 입력칸을 비운다 */
 function budgetPlanAddRowFromInput() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   bpAddDraftSync();
   const cat = String(bpAddDraft.cat || '').replace(/\s+/g, ' ').trim().slice(0, 20);
   const amount = Math.max(0, Math.round(Number(String(bpAddDraft.amount || '').replace(/[^0-9]/g, '')) || 0));
@@ -33763,6 +34086,7 @@ function budgetPlanAddPresets() {
   showToast(added + '개 표준 항목을 넣었습니다. 금액을 적어 주세요.');
 }
 function budgetPlanRemoveItem(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const y = ledgerSelectedYear();
   const items = budgetPlanOf(y);
   const it = items.find(function (x) { return String(x.id) === String(id); });
@@ -33941,6 +34265,7 @@ function dutyFixedValues() {
 }
 /* [📌 고정 항목 채우기] — 네 칸을 (최근 저장값·기본값)으로 다시 채운다 */
 function fillDutyFixedValues() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const fixed = dutyFixedValues();
   let n = 0;
   DUTY_FIXED_ROLES.forEach(function (role) {
@@ -34070,6 +34395,7 @@ function readDutyFormRoles() {
   return roles;
 }
 function saveDutyForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const date = (document.getElementById('duty-date') || {}).value || dutySelectedDate();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('주일 날짜를 골라 주세요.', 'error'); return; }
@@ -34100,6 +34426,7 @@ function saveDutyForm(e) {
   showToast(date + ' (' + getKoreanDayLabel(date) + ') 예배위원을 저장했습니다.');
 }
 function deleteDutyRecord(dateStr) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const rec = dutyRecordFor(dateStr);
   if (!rec) { showToast('지울 예배위원을 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('예배위원 삭제', dateStr + ' (' + getKoreanDayLabel(dateStr) + ') 예배위원을 지울까요?', function () {
@@ -34111,6 +34438,7 @@ function deleteDutyRecord(dateStr) {
 }
 /* 지난주 예배위원을 그대로 이번 주일에 복사한다 */
 function copyDutyFromPrevSunday() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const target = dutySelectedDate();
   const dt = parseDateStr(target);
   dt.setDate(dt.getDate() - 7);
@@ -34136,6 +34464,7 @@ function copyDutyFromPrevSunday() {
 }
 /* 빈 칸만 교사·임원·학생 명단 순번으로 채운다 */
 function autoFillDutyRotation() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const pool = dutyNamePool();
   if (!pool.length) { showToast('교사·학생 명단이 비어 있어 순번을 만들 수 없습니다.', 'warning'); return; }
   const base = parseDateStr('2026-01-04');
@@ -35061,6 +35390,7 @@ function renderMonthlyReport() {
       '<p class="rp-line rp-muted">여기 적은 글은 저장되어 보고서에 함께 나갑니다.</p>');
 }
 function saveMonthlyReportMemo() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('report-memo');
   if (!el) return;
   const ym = reportSelectedYear() + '-' + pad2(reportSelectedMonth());
@@ -35235,6 +35565,7 @@ function refreshNewcomerViews() {
   try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
 }
 function toggleNewcomerStep(studentId, index) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); });
   if (!stu) return false;
   const i = Number(index);
@@ -35287,6 +35618,7 @@ function loadEditNewcomerForm(stu) {
 }
 function onEditNewcomerToggle() { paintEditNewcomerUI(); }
 function toggleEditNewcomerStep(index) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const i = Number(index);
   if (!(i >= 0 && i < NEWCOMER_STEPS.length)) return;
   editNewcomerSteps[i] = !editNewcomerSteps[i];
@@ -35567,6 +35899,7 @@ function renderUndoUI() {
 }
 
 function openUndoModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   loadUndoStack();
   renderUndoUI();
   openModal('undo-modal');
@@ -35585,6 +35918,7 @@ function askUndo(entryId) {
 }
 
 function applyUndoEntry(entryId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stack = undoStack();
   const idx = stack.entries.findIndex(function (e) { return e.id === entryId; });
   if (idx < 0) { showToast('그 시점은 더 이상 남아 있지 않습니다.', 'warning'); return; }
@@ -35946,6 +36280,7 @@ function qpRemember(el) {
 }
 
 function openQuickProfileModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   qpDraft = {};
   qpClassFilter = qpMyClassId() ? 'MY' : 'ALL';
   const ta = document.getElementById('qp-paste-text');
@@ -35967,6 +36302,7 @@ function onQuickProfileClassChange(value) {
 
 /* 화면에 보이는 칸 + 붙여넣기로 채운 칸을 모두 학생 기록에 반영한다 */
 function saveQuickProfile() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   document.querySelectorAll('#qp-list .qp-row').forEach(function (row) {
     const id = row.getAttribute('data-student-id');
     const sets = qpDraft[id] || {};
@@ -36065,6 +36401,7 @@ function parseProfilePaste(text) {
 }
 
 function applyQuickProfilePaste() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const ta = document.getElementById('qp-paste-text');
   const note = document.getElementById('qp-paste-note');
   const text = ta ? ta.value : '';
@@ -36201,6 +36538,7 @@ function applyAdminMode(on) {
   try { if (admin) startDeviceAdminPolling(); } catch (e) { /* 무시 */ }
   try { if (admin) refreshDeviceApprovals(); } catch (e) { /* 무시 */ }
   try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+  try { applyEditLockUI(); } catch (e) { /* 무시 */ }
 }
 
 /* 🔐 지정 관리자만 관리자모드 보기·사용 — 화면 모드와 관리자모드 단추 노출을 지금 신원에 맞춘다.
@@ -36210,6 +36548,7 @@ function applyAdminMode(on) {
 let adminAccessSyncing = false;
 function syncAdminAccessUI() {
   if (!document.body) return;
+  try { applyEditLockUI(); } catch (e) { /* 무시 */ }
   const st = adminAccessState();
   const deny = st === 'deny';
   const aBtn = document.getElementById('btn-mode-admin');
@@ -36484,6 +36823,7 @@ function renderQuickVisHistory(stu) {
 
 /* 👩‍🏫 교사 심방 한 줄 기록 — 학생 모달을 그대로 쓴다(대상만 선생님으로) */
 function openTeacherQuickVis(teacherId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(teacherId);
   if (!t) { showToast('선생님을 찾지 못했습니다.', 'error'); return; }
   const typeEl = document.getElementById('qv-target-type');
@@ -36558,6 +36898,7 @@ function setQuickVisType(type, silent) {
 }
 
 function saveQuickVis() {
+  if (((document.getElementById('qv-target-type') || {}).value === 'teacher') && requireDesignatedEditor()) return;   /* 🔒 228) 교사 심방은 지정자만 (학생 심방 작성은 허용) */
   const targetType = ((document.getElementById('qv-target-type') || {}).value === 'teacher') ? 'teacher' : 'student';
   const content = ((document.getElementById('qv-content') || {}).value || '').trim();
   const prayer = ((document.getElementById('qv-prayer') || {}).value || '').trim();
@@ -36613,6 +36954,7 @@ function saveQuickVis() {
    🧰 총무·부장 일괄 처리 — 한 창에서 반 배정·교사 반 지정·연간 행사·보고
    ========================================================================== */
 function openBulkHub() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   try { renderBulkHubCanaanBox(); } catch (e) { /* 무시 */ }
   openModal('bulk-hub-modal');
 }
@@ -36639,6 +36981,7 @@ function renderBulkHubCanaanBox() {
       : '<p class="hc-empty">출석 C 등급 학생이 없습니다. (이미 광야에 있는 학생은 빼고 셉니다)</p>');
 }
 function bulkMoveLevelCToCanaan() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const list = canaanLevelCStudents();
   if (!list.length) { showToast('옮길 출석 C 학생이 없습니다.', 'warning'); return; }
   let moved = 0;
@@ -36759,6 +37102,7 @@ function setTeacherAdminFlag(teacherId, on) {
 }
 
 function onDeptAdminCheckChanged(checkbox) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!checkbox) return;
   const id = String(checkbox.getAttribute('data-teacher-id') || '');
   const t = setTeacherAdminFlag(id, checkbox.checked);
@@ -36773,6 +37117,7 @@ function onDeptAdminCheckChanged(checkbox) {
 }
 
 function onRestrictAdminModeToggleChanged(checked) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const next = !!checked;
   const before = adminRestrictOn();
   if (next === before) { renderDeptSettings(); return; }
@@ -36827,6 +37172,7 @@ function renderDeptTabGrid() {
 }
 
 function moveDeptTab(id, dir) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const order = normalizeTabOrder(appState.tabOrder);
   const i = order.indexOf(String(id));
   if (i === -1) return;
@@ -36842,6 +37188,7 @@ function moveDeptTab(id, dir) {
 }
 
 function resetDeptTabOrder() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   appState.tabOrder = TAB_ORDER_DEFAULT.slice();
   saveState();
   applyTabOrder();
@@ -36850,6 +37197,7 @@ function resetDeptTabOrder() {
 }
 
 function onDeptTabToggle(checkbox) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!checkbox) return;
   const id = String(checkbox.getAttribute('data-tab') || '');
   const menu = TAB_MENUS.filter(function (t) { return t.id === id; })[0];
@@ -36866,6 +37214,7 @@ function onDeptTabToggle(checkbox) {
 }
 
 function setAllDeptTabs(on) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (on) {
     appState.hiddenTabs = [];
   } else {
@@ -36880,6 +37229,7 @@ function setAllDeptTabs(on) {
 }
 
 function saveDeptName() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const input = document.getElementById('dept-name-input');
   if (!input) return;
   const before = deptNameText();
@@ -37158,6 +37508,7 @@ function renderNonHomeroomHomeCard() {
   }
 }
 function setNonHomeroomHomeTab(value) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   ensureStateExtras();
   const next = normalizeNonHomeroomHomeTab(value);
   const before = settingsNonHomeroomHomeTab();
@@ -37234,11 +37585,13 @@ function toggleSettingsTab(key) {
     : '🙈 "' + item.name + '" 탭을 숨겼습니다(삭제). 자료는 그대로 남아 있습니다.');
 }
 function resetSettingsHiddenTabs() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!settingsHiddenTabs().length) { showToast('이미 모든 탭이 보이고 있습니다.'); return; }
   saveSettingsHiddenTabs([], '↺ 숨긴 탭을 모두 다시 보이게 했습니다(복원).');
 }
 /* appState.settings.hiddenTabs 에 저장하고 Firebase bethel_state/settings/hiddenTabs 에도 맞춘다 */
 function saveSettingsHiddenTabs(next, message) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   ensureStateExtras();
   const norm = normalizeSettingsHiddenTabs(next);
   appState.settings.hiddenTabs = norm;
@@ -37282,6 +37635,7 @@ function setCustomTabFormMsg(text, ok) {
 }
 /* [+ 새 탭 등록] — 이름(필수), 주소(http/https만) 또는 안내 내용 중 하나 이상 */
 function registerCustomTab() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const nameEl = document.getElementById('ct-name-input');
   const urlEl = document.getElementById('ct-url-input');
   const memoEl = document.getElementById('ct-memo-input');
@@ -37328,6 +37682,7 @@ function registerCustomTab() {
   return true;
 }
 function toggleCustomTabHidden(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const cur = settingsCustomTabs();
   let found = null;
   const next = cur.map(function (t) {
@@ -37341,6 +37696,7 @@ function toggleCustomTabHidden(id) {
     : '🙈 "' + found.label + '" 탭을 숨겼습니다. 다시 켜면 바로 돌아옵니다.');
 }
 function askDeleteCustomTab(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = customTabById(id);
   if (!t) return;
   openConfirmModal('🗑️ 탭 삭제', '"' + t.label + '" 탭을 삭제할까요?\n삭제하면 함께 쓰는 모든 선생님 화면의 탭 줄에서도 사라집니다.', function () {
@@ -37348,6 +37704,7 @@ function askDeleteCustomTab(id) {
   });
 }
 function deleteCustomTab(id) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = customTabById(id);
   if (!t) return;
   const next = settingsCustomTabs().filter(function (x) { return x.id !== String(id); });
@@ -37355,6 +37712,7 @@ function deleteCustomTab(id) {
 }
 /* appState.settings.customTabs 에 저장하고 Firebase bethel_state/settings.json 에는 {customTabs} 만 PATCH */
 function saveSettingsCustomTabs(next, message) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   ensureStateExtras();
   const norm = normalizeSettingsCustomTabs(next);
   appState.settings.customTabs = norm;
@@ -38569,6 +38927,7 @@ function refreshQuickLinksPreview() {
   });
 }
 function openQuickLinksModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   ensureStateExtras();
   Object.keys(QUICK_LINK_KINDS).forEach(function (k) {
     const d = QUICK_LINK_KINDS[k];
@@ -38590,6 +38949,7 @@ function testOpenQuickLink(kind) {
 }
 /* 한 줄 [💾 저장] — 그 주소 하나만 저장하고 바로 모든 화면·다른 기기에 반영 */
 function saveQuickLink(kind) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const d = QUICK_LINK_KINDS[kind];
   if (!d) return false;
   ensureStateExtras();
@@ -38626,6 +38986,7 @@ function afterQuickLinkSaved(kind, value) {
 }
 /* [🧹 비우기] — 그 칸을 비우고 저장(=기본 주소로) */
 function clearQuickLink(kind) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const d = QUICK_LINK_KINDS[kind];
   if (!d) return false;
   const input = document.getElementById(d.input);
@@ -38634,6 +38995,7 @@ function clearQuickLink(kind) {
 }
 /* [💾 저장하기] — 3개를 한 번에 저장 */
 function saveAllQuickLinks() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   ensureStateExtras();
   const vals = {};
   let bad = '';
@@ -39012,6 +39374,7 @@ function sendClassNote(classId, srcEl, direction) {
   showToast(dir === CLASS_NOTE_DIR_T2P ? '🙏 목사님께 노트를 남겼습니다.' : '💌 노트를 남겼습니다.');
 }
 function deleteClassNote(noteId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = String(noteId || '');
   const note = classNotesList().find(function (n) { return String(n.id) === id; });
   if (!note) return;
@@ -39457,6 +39820,7 @@ function copyBulkSmsMessage() {
 
 /* ----- 학생 반 일괄 배정·이동 ----- */
 function openBulkClassModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const sel = document.getElementById('bulk-class-target');
   if (sel) {
     sel.innerHTML = (appState.classes || []).map(function (c) {
@@ -39510,6 +39874,7 @@ function toggleAllBulkClass(on) {
 }
 
 function applyBulkClassAssign() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const target = getClassById((document.getElementById('bulk-class-target') || {}).value || '');
   if (!target) { showToast('옮길 반을 골라 주세요.', 'error'); return; }
   const ids = [].slice.call(document.querySelectorAll('.bulk-class-check'))
@@ -39569,6 +39934,7 @@ function renderBulkTeacherClassList() {
 }
 
 function saveBulkTeacherClass() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   let n = 0;
   Array.prototype.forEach.call(document.querySelectorAll('.bulk-tch-class'), function (sel) {
     const t = getTeacherById(sel.getAttribute('data-tid'));
@@ -39780,6 +40146,7 @@ function yearPlanPickMonth(m) {
 }
 
 function openYearPlanModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (!yearPlanYear) yearPlanYear = String(statsSelectedYear() || new Date().getFullYear());
   if (!yearPlanQuarter) yearPlanQuarter = 1;
   if (!yearPlanMonth) yearPlanMonth = 1;
@@ -39863,6 +40230,7 @@ function yearPlanRemoveRow(btn) {
 }
 
 function saveYearPlan() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const pend = yearPlanEnsurePending();
   yearPlanSyncDom();
   let added = 0, updated = 0, removed = 0;
