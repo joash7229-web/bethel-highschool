@@ -6589,8 +6589,82 @@ body.large-font .nw-edit .nc-step span{font-size:12.5px}
 body.large-font .nw-edit-hint{font-size:12.5px}
 
 </style>
+<style id="other-readonly-style">
+/* ===== 🔒 227) 다른 반은 신상·기도제목만 보기 (2026-12-23) ===== */
+.oc-badge{background:#fef3c7 !important;color:#92400e !important;border:1px solid #fcd34d !important;font-weight:800 !important;}
+.oc-prayer-box{margin-top:8px;padding:10px 12px;border:1px solid #d9e7cc;border-radius:12px;background:#f7fbf2;display:flex;flex-direction:column;gap:6px;}
+.oc-prayer-head{font-size:12.5px;font-weight:900;color:#166534;}
+.oc-prayer-item{font-size:13px;line-height:1.5;color:#1f3d2b;word-break:break-word;}
+.oc-prayer-date{font-size:11px;font-weight:800;color:#4d6b4f;margin-right:4px;}
+.oc-prayer-text{font-weight:700;}
+.oc-prayer-empty{font-size:12.5px;color:#6b7280;}
+.oc-info-line{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#374151;flex-wrap:wrap;}
+.oc-info-line>span:first-child{min-width:42px;color:#6b7280;font-weight:700;}
+.oc-ro-note{font-size:12px;font-weight:800;color:#92400e;}
+.stu-scope-banner.other-readonly,.att-scope-banner.other-readonly{background:#fff7e6 !important;border-color:#f5c06b !important;}
+.stu-scope-banner.other-readonly .sc-txt,.att-scope-banner.other-readonly .sc-txt{color:#7c2d12 !important;font-weight:800;}
+#vis-other-readonly-banner{margin-bottom:10px;}
+#section-students.other-readonly #stu-memo-filter,
+#section-students.other-readonly #stu-memo-share,
+#section-students.other-readonly #stu-school-view,
+#section-students.other-readonly #stu-sms-btn,
+#section-students.other-readonly #btn-student-card-link,
+#section-students.other-readonly #btn-quick-profile,
+#section-students.other-readonly .panel-head .btn-primary{display:none !important;}
+#section-attendance.other-readonly .att-bulk,
+#section-attendance.other-readonly #att-class-summary,
+#section-attendance.other-readonly .stat-grid,
+#section-attendance.other-readonly #att-stat-line,
+#section-attendance.other-readonly #att-rate-gauge,
+#section-attendance.other-readonly #att-absence-alert,
+#section-attendance.other-readonly #att-birthday-banner,
+#section-attendance.other-readonly #att-class-info-banner .classbar-acts,
+#section-attendance.other-readonly #att-class-chips .classchips-acts,
+#section-attendance.other-readonly .bulk-top{display:none !important;}
+#section-visitation.other-readonly #vis-care-panel,
+#section-visitation.other-readonly #vis-timeline-wrap,
+#section-visitation.other-readonly #vis-class-summary,
+#section-visitation.other-readonly #vis-class-notes,
+#section-visitation.other-readonly #visitation-absence-alert,
+#section-visitation.other-readonly #visitation-alert-panel,
+#section-visitation.other-readonly .vis-layout{display:none !important;}
+#student-detail-modal.other-readonly .modal-tabs,
+#student-detail-modal.other-readonly #modal-attendance-stats-box,
+#student-detail-modal.other-readonly #modal-overview-panel,
+#student-detail-modal.other-readonly #student-profile-form,
+#student-detail-modal.other-readonly #stu-contact-strip{display:none !important;}
+.oc-modal-body{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.oc-modal-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.oc-info-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);}
+.oc-info-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;}
+.oc-info-row .oc-k{flex:0 0 64px;color:#6b7280;font-weight:800;}
+.oc-info-row .oc-v{flex:1 1 auto;min-width:0;color:#1f2937;font-weight:700;word-break:break-word;}
+.oc-modal-hint{margin:0;font-size:12px;color:#6b7280;line-height:1.5;}
+/* 📖 생명의 삶 슬림 바 — 오늘의 QT 날짜·제목·장절 두 줄 (2026-12-23) */
+#teacher-life-bar .tlb-main{display:flex;flex-direction:column;gap:1px;line-height:1.15;}
+#teacher-life-bar .tlb-m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#teacher-life-bar .tlb-s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:700;color:#d1fae5 !important;text-shadow:none !important;}
+</style>
+<style id="solo-view-style">
+/* 🙏 기도제목 보기 — 모든 교사가 한번에 보기에서 기도제목을 작성·확인할 수 있게 (2026-12-23) */
+body.simple-mode #pq-prayer-list{display:flex !important;}
+/* 🏠 228) 탭 단독 창(solo=1)에서도 보이지 않아야 할 것들 — 반 선택 칩·[다른 반도 보기]·광야 칩은 그대로 둔다 */
+
+/* ===== 🏠 228) 탭 단독 창 (solo=1) — home.html의 4개 타일로 들어올 때만 ===== */
+#solo-home-bar{display:none;}
+body.solo-view #solo-home-bar{display:flex;align-items:center;position:sticky;top:0;z-index:70;background:#0f2747;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));}
+body.solo-view #solo-home-bar a{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border-radius:999px;background:#ffffff;color:#0f2747;font-size:14px;font-weight:900;letter-spacing:-.02em;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.25);}
+body.solo-view .masthead,
+body.solo-view .mast-tools,
+body.solo-view #notice-strip,
+body.solo-view #week-events-strip,
+body.solo-view #poll-strip{display:none !important;}
+body.solo-view main.main{padding-top:10px !important;}
+</style>
 </head>
 <body>
+<!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
+<div id="solo-home-bar"><a id="solo-home-link" href="./home.html">← 홈으로</a></div>
 <header class="masthead">
   <div class="mast-row">
     <div class="brand">
@@ -7211,7 +7285,7 @@ body.large-font .nw-edit-hint{font-size:12.5px}
     <div id="students-list-container" class="panel panel-flush hidden">
       <div class="table-wrap">
         <table class="tbl">
-          <thead>
+          <thead id="students-table-head">
             <tr>
               <th>학년 / 반</th><th>담당 선생님</th><th>이름</th><th>성별/출석구분</th><th>연락처</th><th>출석/심방</th><th style="text-align:right">관리</th>
             </tr>
@@ -7497,6 +7571,9 @@ body.large-font .nw-edit-hint{font-size:12.5px}
   <section id="section-visitation" class="tab-section hidden">
 
     <div id="vis-class-chips" class="classchips-wrap"></div>
+
+    <!-- 🔒 227) 다른 반은 신상·기도제목만 보기 — 일반 담임이 다른 반 심방을 고르면 안내 배너 -->
+    <div id="vis-other-readonly-banner" class="stu-scope-banner other other-readonly hidden" role="status" aria-live="polite"></div>
 
     <!-- 🙏 우리 반 심방·기도제목 모음 (고른 반 학생을 한 화면에) -->
     <div id="vis-care-panel" class="care-panel" style="margin-top:12px">
@@ -9128,6 +9205,8 @@ body.large-font .nw-edit-hint{font-size:12.5px}
     </div>
 
     <div class="modal-body">
+      <!-- 🔒 227) 다른 반 학생 — 신상·기도제목만 읽기 전용 -->
+      <div id="modal-other-readonly" class="oc-modal hidden"></div>
       <div id="modal-attendance-stats-box" class="hint-box">
         <span class="k">누적 주일출석</span>
         <div id="modal-attendance-stats-detail" class="stats-inline"></div>
@@ -13175,6 +13254,13 @@ function switchTab(tabName) {
   /* 🏫 담임 교사는 ✅ 출석 · 🧑 신상·심방 탭에 들어올 때마다 기본으로 자기 반 화면부터 (2026-12-21) */
   if (tabName === 'attendance') attTeacherOtherView = false;
   if (tabName === 'students') stuTeacherOtherView = false;
+  /* 🔒 227) 심방 탭에 들어올 때 다른 반을 보고 있었다면 자기 반부터 */
+  if (tabName === 'visitation') {
+    try {
+      const _myVis = teacherHomeroomClassId();
+      if (_myVis && getClassById(_myVis) && isOtherClassViewRestricted(visClassChip)) visClassChip = _myVis;
+    } catch (e) { /* 무시 */ }
+  }
   /* 관리자모드 2단 탭 — 부른 탭이 든 큰 묶음을 함께 골라 둔다 (다른 화면에서 switchTab 으로 점프해도 그 묶음이 열린다) */
   const grpOfTab = adminGroupOfTab(tabName);
   if (grpOfTab) adminGroup = grpOfTab;
@@ -14284,6 +14370,12 @@ function refreshAttendanceStatsUI(dateStr) {
 function renderAttendanceView() {
   /* ✅ 교사모드 담임은 자기 반만 · 미확인·비관리자는 안내만 (관리자모드·총무단은 전체) */
   const attScope = (typeof syncAttendanceTeacherScope === 'function') ? syncAttendanceTeacherScope() : { mode: 'admin' };
+  /* 🔒 227) 다른 반 보기에서 자기 반이 아닌 반을 보면 체크·통계·요약을 숨긴다 */
+  const _attTeamSel0 = document.getElementById('att-filter-team');
+  const attOtherRestricted = (attScope.mode === 'class' && !!attScope.other) &&
+    isOtherClassViewRestricted((_attTeamSel0 && _attTeamSel0.value) ? _attTeamSel0.value : 'ALL');
+  const _oldBulkTop = document.querySelector('#section-attendance .bulk-top');
+  if (attOtherRestricted && _oldBulkTop) _oldBulkTop.remove();
   const dateInput = document.getElementById('attendance-date');
   const dateStr = (dateInput && dateInput.value) || getCurrentOrRecentSundayString();
   updateSundayIndicatorUI(dateStr);
@@ -14308,9 +14400,9 @@ function renderAttendanceView() {
   }
   updateAttendanceClassBanner();
   renderNewFamilyPanel();
-  renderAttendanceClassSummary(dateStr);
+  if (!attOtherRestricted) renderAttendanceClassSummary(dateStr);
   renderMyBar();
-  renderBirthdayWeekBanner(dateStr);
+  if (!attOtherRestricted) renderBirthdayWeekBanner(dateStr);
   renderSortBars();
 
   const dayRecords = appState.attendance[dateStr] || {};
@@ -14395,13 +14487,17 @@ function fillAttendanceChips(f) {
   }
   if (box && box.classList.contains('hidden')) box.classList.remove('hidden');
   const cls = f.team !== 'ALL' ? getClassById(f.team) : null;
+  /* 🔒 227) 다른 반 읽기 전용 — 일괄 출석·초기화 버튼을 그리지 않는다 */
+  const _attRoChips = (typeof attendanceTeacherScope === 'function')
+    ? (attendanceTeacherScope().mode === 'class' && !!attendanceTeacherScope().other && isOtherClassViewRestricted(f.team))
+    : false;
   const bulkLabel = cls ? classDisplayName(cls) + ' 일괄 출석' : '현재 목록 일괄 출석';
   const bulkBtn = document.getElementById('att-bulk-present');
   if (bulkBtn) bulkBtn.textContent = bulkLabel;
-  const acts = cls
+  const acts = _attRoChips ? '' : (cls
     ? '<button type="button" class="btn btn-sm btn-green" onclick="markAllFilteredPresent()">' + escapeHtml(bulkLabel) + '</button>' +
       '<button type="button" class="btn btn-sm btn-outline" onclick="clearFilteredAttendance()">' + escapeHtml(classDisplayName(cls)) + ' 출결 초기화</button>'
-    : '<button type="button" class="btn btn-sm btn-outline" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>';
+    : '<button type="button" class="btn btn-sm btn-outline" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>');
   fillChipBar('att-class-chips', 'att', f.team, {
     title: regularOnly ? '주일 출석 · 다른 반 보기 (🏜️ 광야 제외)' : '주일 출석 · 반별 원터치',
     actsHtml: acts,
@@ -14565,6 +14661,27 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
     const st = normStatus(rec.status || '');
     const day = dateStr || currentAttendanceSunday();
     const cls = getClassInfo(stu.grade, stu.team);
+    /* 🔒 227) 다른 반 보기 제한 화면이면 이 반(자기 반 포함)의 출석 버튼·메모·통계를 숨기고 이름만 보여 준다(읽기 전용) */
+    if (isOtherClassRestricted(classIdOf(stu)) || attendanceViewIsOtherRestricted()) {
+      return '<div class="att-row other-readonly" data-student-id="' + escapeHtml(stu.id) + '" data-other-readonly="1">' +
+        '<div class="att-no">' + (idx) + '</div>' +
+        '<div class="att-cls">' +
+          '<span class="badge ' + gradeBadge(stu.grade) + '">' + stu.grade + '</span>' +
+          (classShortLabel(cls) !== stu.grade ? '<b>' + escapeHtml(classShortLabel(cls)) + '</b>' : '') +
+          (cls.teacher ? '<span class="att-teacher">' + escapeHtml(cls.teacher) + '</span>' : '') +
+        '</div>' +
+        '<div class="att-name">' +
+          studentAvatarHtml(stu, 'md') +
+          '<button type="button" class="name-btn" title="신상·기도제목 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' +
+            escapeHtml(stu.name) +
+            '<span class="sex ' + (stu.gender === '여' ? 'sex-f' : 'sex-m') + '">(' + stu.gender + ')</span>' +
+          '</button>' +
+          '<span class="att-sub">🔒 다른 반은 신상·기도제목만 볼 수 있어요</span>' +
+        '</div>' +
+        '<div class="att-status"><div class="st-row"><span class="oc-ro-note">보기 전용</span></div></div>' +
+        '<div class="att-memo"><span class="oc-ro-note">출석 체크는 담임 선생님만</span></div>' +
+      '</div>';
+    }
     const visCount = appState.visitations.filter(function (v) { return v.studentId === stu.id; }).length;
     const hasFollowup = appState.visitations.some(function (v) { return v.studentId === stu.id && v.followup; });
     const sun = getStudentSundayAttendanceSummary(stu.id);
@@ -14607,6 +14724,7 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
 }
 
 function setStudentAttendance(studentId, status) {
+  if (attendanceEditBlockedFor(studentId)) { blockOtherClassEditToast(); return; }
   const input = document.getElementById('attendance-date');
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
   if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
@@ -14631,6 +14749,7 @@ function setStudentAttendance(studentId, status) {
 }
 
 function setStudentAttendanceNote(studentId, note) {
+  if (attendanceEditBlockedFor(studentId)) { blockOtherClassEditToast(); return; }
   const input = document.getElementById('attendance-date');
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
   if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
@@ -14644,6 +14763,7 @@ function markAllFilteredPresent() {
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
   const filtered = getFilteredAttendanceStudents();
   if (filtered.length === 0) { showToast('표시된 학생이 없습니다.', 'warning'); return; }
+  if (filtered.some(function (s) { return isOtherClassRestricted(classIdOf(s)); })) { blockOtherClassEditToast(); return; }
   if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
   filtered.forEach(function (stu) {
     const prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
@@ -14659,6 +14779,7 @@ function clearFilteredAttendance() {
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
   const filtered = getFilteredAttendanceStudents();
   if (filtered.length === 0 || !appState.attendance[dateStr]) return;
+  if (filtered.some(function (s) { return isOtherClassRestricted(classIdOf(s)); })) { blockOtherClassEditToast(); return; }
   const ids = {};
   filtered.forEach(function (stu) { ids[stu.id] = true; delete appState.attendance[dateStr][stu.id]; });
   saveState();
@@ -15069,6 +15190,265 @@ function teacherModeDirectoryScope() {
   return { mode: 'open', who: t || null, cls: null };
 }
 
+/* ===== 🔒 227) 다른 반은 신상·기도제목만 보기 (2026-12-23 흥국 님 "다른반은 신상과 기도제목만 볼수 있겠지" → "네") =====
+   · 관리자모드 · 목사·부장·총무(teacherIsAdmin) · 미식별/비담임(담당 반 없음): 제한 없음(기존 그대로).
+   · 교사모드의 일반 담임(관리자 아님 · 담당 반 classId 있음)이 자기 반이 아닌 반을 볼 때만 제한한다.
+     - ✅ 출석: 출석 체크·일괄 체크·심방 체크·수정 불가, 안내 배너 + [신상·기도제목 보러 가기]
+     - 🙏 심방: 심방 기록·반별 코멘트·작성 폼 숨김, 안내 배너 + [신상·기도제목 보러 가기]
+     - 🧑 신상: 이름·학년·반·사진·생일·연락처 + 기도제목만 읽기 전용 (수정·삭제·새가족·출석·심방 숨김) */
+function teacherHomeroomClassId() {
+  if (adminModeOn()) return '';
+  if (!simpleModeOn()) return '';
+  const t = currentDeviceTeacher();
+  if (!t || teacherIsAdmin(t)) return '';
+  return String(t.classId || '').trim();
+}
+function isOtherClassRestricted(classId) {
+  const my = teacherHomeroomClassId();
+  if (!my) return false;
+  const cid = String(classId == null ? '' : classId).trim();
+  if (!cid) return false;
+  return cid !== my;
+}
+function isOtherClassViewRestricted(classId) {
+  const my = teacherHomeroomClassId();
+  if (!my) return false;
+  const cid = String(classId == null ? '' : classId).trim();
+  return !cid || cid === 'ALL' || cid !== my;
+}
+function isOtherClassRestrictedNow() {
+  try {
+    if (typeof currentTab === 'undefined') return false;
+    if (currentTab === 'attendance') {
+      const sc = (typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null;
+      const t = document.getElementById('att-filter-team');
+      const team = (t && t.value) ? t.value : 'ALL';
+      if (sc && sc.mode === 'class' && sc.other) return isOtherClassViewRestricted(team);
+      return false;
+    }
+    if (currentTab === 'visitation') return isOtherClassViewRestricted(visClassChip);
+    if (currentTab === 'students') {
+      const t = document.getElementById('stu-filter-team');
+      const team = (t && t.value) ? t.value : '';
+      return isOtherClassRestricted(team);
+    }
+  } catch (e) { /* 무시 */ }
+  return false;
+}
+function blockOtherClassEditToast() { showToast('다른 반은 신상·기도제목만 볼 수 있어요.', 'warning'); }
+function attendanceEditBlockedFor(studentId) {
+  const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
+  return !!(stu && isOtherClassRestricted(classIdOf(stu)));
+}
+/* 지금 출석 화면이 '다른 반 보기' 제한 상태인가 — [다른 반도 보기]에서 전체를 보거나 다른 반을 볼 때 true */
+function attendanceViewIsOtherRestricted() {
+  try {
+    const sc = (typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null;
+    if (!sc || sc.mode !== 'class' || !sc.other) return false;
+    const t = document.getElementById('att-filter-team');
+    return isOtherClassViewRestricted((t && t.value) ? t.value : 'ALL');
+  } catch (e) { return false; }
+}
+function visitationEditBlocked(visId) {
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) return false;
+  const stu = (appState.students || []).find(function (s) { return s.id === v.studentId; });
+  return !!(stu && isOtherClassRestricted(classIdOf(stu)));
+}
+function otherClassBirthText(stu) {
+  const b = String((stu && stu.birth) || '').trim();
+  if (!b) return '미등록';
+  const info = birthdayInfo(b);
+  return info ? ((info.year ? info.year + '년 ' : '') + info.month + '월 ' + info.day + '일') : b;
+}
+/* 다른 반 학생의 기도제목 — [🙏 기도제목 적기]로 적은 기도제목 + 심방 기록의 기도제목만 보여 준다.
+   심방 기록의 내용·대화는 보여 주지 않는다. */
+function otherClassPrayerItemsOf(studentId) {
+  const out = [];
+  studentPrayerRequestsOf(studentId).forEach(function (r) {
+    out.push({ date: String(r.date || ''), prayer: String(r.prayer || '').trim(), src: 'request', createdAt: Number(r.createdAt) || 0 });
+  });
+  manualVisitations().forEach(function (v) {
+    if (String(v.studentId) !== String(studentId)) return;
+    const p = String(v.prayer || '').trim();
+    if (!p) return;
+    out.push({ date: String(v.date || ''), prayer: p, src: 'visitation', createdAt: Number(v.createdAt) || 0 });
+  });
+  out.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.createdAt - a.createdAt); });
+  const seen = {};
+  return out.filter(function (it) {
+    const k = it.date + '|' + it.prayer;
+    if (!it.prayer || seen[k]) return false;
+    seen[k] = true;
+    return true;
+  });
+}
+function otherClassPrayerBlockHtml(stu) {
+  const items = otherClassPrayerItemsOf(stu.id);
+  const needOnly = !!(stu && stu.prayerNeed) && !items.length;
+  let inner = '';
+  if (items.length) {
+    inner = items.map(function (it) {
+      return '<div class="oc-prayer-item">' +
+        (it.date ? '<span class="oc-prayer-date">' + escapeHtml(it.date) + '</span>' : '') +
+        '<span class="oc-prayer-text">🙏 ' + escapeHtml(it.prayer) + '</span></div>';
+    }).join('');
+  } else if (needOnly) {
+    inner = '<div class="oc-prayer-empty">🙏 기도 필요로 표시된 학생입니다.</div>';
+  } else {
+    inner = '<div class="oc-prayer-empty">등록된 기도제목이 없습니다.</div>';
+  }
+  return '<div class="oc-prayer-box" data-other-prayer="1"><div class="oc-prayer-head">🙏 기도제목</div>' + inner + '</div>';
+}
+function otherClassContactLineHtml(label, rawPhone, studentId, target, stu) {
+  const info = splitPhoneText(rawPhone);
+  const labelHtml = '<span>' + escapeHtml(label) + '</span>';
+  if (!info.digits) {
+    return '<div class="r stu-contact-r">' + labelHtml + '<span class="stu-contact-val"><b class="contact-missing">미등록</b></span></div>';
+  }
+  const body = visStudentSmsBody(stu, target === 'parent' ? '보호자' : '안부');
+  const smsOpts139 = {
+    kind: target === 'parent' ? '보호자' : '학생',
+    name: stu ? (target === 'parent' ? stu.name + ' ' + studentParentLabel(stu) : stu.name) : '',
+    vars: stu ? smsStudentVars(stu) : { 부서: deptNameText() }
+  };
+  return '<div class="r stu-contact-r">' + labelHtml +
+    '<span class="stu-contact-val"><b>' + escapeHtml(info.display) + '</b>' +
+      '<span class="stu-contact-acts">' + contactButtonsHtml(info.digits, 'mini-all', body, smsOpts139) + '</span>' +
+    '</span></div>';
+}
+function otherClassStudentCardHtml(stu) {
+  const cls = getClassInfo(stu.grade, stu.team);
+  const clsLabel = classShortLabel(cls);
+  return '<div class="stu-card other-class-readonly" data-student-id="' + escapeHtml(stu.id) + '" data-other-readonly="1">' +
+    '<div class="stu-top">' +
+      '<span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(stu.grade) + '</span>' +
+      (clsLabel !== stu.grade ? '<b style="font-size:12px;color:var(--strong)">' + escapeHtml(clsLabel) + '</b>' : '') +
+      '<span class="badge oc-badge ml">🔒 신상·기도제목만</span>' +
+    '</div>' +
+    '<div class="stu-name">' +
+      '<div class="stu-name-main">' +
+        studentAvatarHtml(stu, 'md') +
+        '<h3><button type="button" class="name-btn" title="신상·기도제목 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button></h3>' +
+      '</div>' +
+      '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
+    '</div>' +
+    '<div class="stu-meta">' +
+      '<div class="oc-info-line"><span>생일</span><b>' + escapeHtml(otherClassBirthText(stu)) + '</b>' + birthdayBadgeHtml(stu.birth) + '</div>' +
+      otherClassContactLineHtml('본인', stu.phone, stu.id, 'student', stu) +
+      otherClassContactLineHtml(studentParentLabel(stu), studentParentPhone(stu), stu.id, 'parent', stu) +
+    '</div>' +
+    otherClassPrayerBlockHtml(stu) +
+  '</div>';
+}
+function otherClassTableContactHtml(stu) {
+  function line(label, rawPhone) {
+    const info = splitPhoneText(rawPhone);
+    if (!info.digits) return '<div class="contact-line"><span class="contact-missing">' + escapeHtml(label) + ' 미등록</span></div>';
+    return '<div class="contact-line"><span class="contact-who">' + escapeHtml(label) + '</span> <b>' + escapeHtml(info.display) + '</b></div>';
+  }
+  return line('본인', stu.phone) + line(studentParentLabel(stu), studentParentPhone(stu));
+}
+function otherClassStudentRowHtml(stu) {
+  const cls = getClassInfo(stu.grade, stu.team);
+  const clsLabel = classShortLabel(cls);
+  const prayers = otherClassPrayerItemsOf(stu.id).map(function (it) { return '🙏 ' + it.prayer; });
+  return '<tr data-other-readonly="1">' +
+    '<td><span class="badge ' + gradeBadge(stu.grade) + '">' + escapeHtml(stu.grade) + '</span>' + (clsLabel !== stu.grade ? ' <b style="font-size:12px">' + escapeHtml(clsLabel) + '</b>' : '') + '</td>' +
+    '<td style="color:var(--brass);font-weight:700">' + escapeHtml(cls.teacher || '-') + '</td>' +
+    '<td style="font-weight:800;color:var(--strong)">' + studentAvatarHtml(stu, 'xs', 'av-gap') + '<button type="button" class="name-btn" title="신상·기도제목 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button> <span class="badge oc-badge">🔒 신상·기도제목만</span></td>' +
+    '<td style="font-size:12px">' + escapeHtml(otherClassBirthText(stu)) + '</td>' +
+    '<td style="font-size:11.5px">' + otherClassTableContactHtml(stu) + '</td>' +
+    '<td style="font-size:11.5px;font-weight:700;color:#166534">' + (prayers.length ? escapeHtml(prayers.join(' / ')) : '—') + '</td>' +
+    '<td class="act-cell"><button type="button" class="btn btn-sm btn-soft" title="신상·기도제목 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">보기</button></td>' +
+  '</tr>';
+}
+function otherClassStudentDetailHtml(stu) {
+  const cls = getClassInfo(stu.grade, stu.team);
+  return '<div class="oc-modal-body">' +
+    '<div class="oc-modal-note"><span class="badge oc-badge" id="modal-other-readonly-badge">🔒 다른 반 · 신상과 기도제목만 보기</span></div>' +
+    '<div class="oc-info-card">' +
+      '<div class="oc-info-row"><span class="oc-k">이름</span><span class="oc-v"><b>' + escapeHtml(stu.name) + '</b></span></div>' +
+      '<div class="oc-info-row"><span class="oc-k">학년 · 반</span><span class="oc-v">' + escapeHtml(classDisplayLabel(stu.grade, cls.name)) + (cls.teacher ? ' · 담당 ' + escapeHtml(cls.teacher) : '') + '</span></div>' +
+      '<div class="oc-info-row"><span class="oc-k">생일</span><span class="oc-v">' + escapeHtml(otherClassBirthText(stu)) + ' ' + birthdayBadgeHtml(stu.birth) + '</span></div>' +
+      '<div class="oc-info-row"><span class="oc-k">연락처</span><span class="oc-v">' + stuPhoneStripHtml(stu) + '</span></div>' +
+    '</div>' +
+    otherClassPrayerBlockHtml(stu) +
+    '<p class="oc-modal-hint">다른 반 학생의 출석·심방 기록과 신상 수정은 담당 선생님과 관리자만 할 수 있어요. 신상·기도제목만 볼 수 있습니다.</p>' +
+  '</div>';
+}
+/* 다른 반 → 신상 탭의 그 반 읽기 전용 화면으로 이동 */
+function goToOtherClassReadonly(classId) {
+  let cid = String(classId == null ? '' : classId).trim();
+  if (!cid || cid === 'ALL' || !getClassById(cid) || !isOtherClassRestricted(cid)) {
+    cid = '';
+    (appState.classes || []).some(function (c) {
+      if (isRegularClass(c) && isOtherClassRestricted(c.id)) { cid = c.id; return true; }
+      return false;
+    });
+  }
+  switchTab('students');
+  if (!cid) return;
+  stuTeacherOtherView = true;
+  const g = document.getElementById('stu-filter-grade');
+  if (g) {
+    const nfOpt = g.querySelector('option[value="새가족반"]');
+    if (nfOpt) { nfOpt.hidden = true; nfOpt.disabled = true; }
+    g.value = 'ALL';
+  }
+  ['stu-filter-level', 'stu-filter-gender'].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = 'ALL'; });
+  const k = document.getElementById('stu-search');
+  if (k) k.value = '';
+  populateTeamFilterSelect('stu');
+  const t = document.getElementById('stu-filter-team');
+  if (t) t.value = cid;
+  renderStudentsView();
+  const cls = getClassById(cid);
+  if (cls) showToast(classDisplayLabel(cls.grade, classShortLabel(cls)) + ' · 다른 반은 신상·기도제목만 볼 수 있어요.');
+  try {
+    const bn = document.getElementById('stu-teacher-scope');
+    if (bn && bn.scrollIntoView && bn.offsetHeight) bn.scrollIntoView({ block: 'start' });
+  } catch (e) { /* 무시 */ }
+}
+function goToOtherClassReadonlyFromAtt() {
+  const t = document.getElementById('att-filter-team');
+  goToOtherClassReadonly(t ? t.value : '');
+}
+function goToOtherClassReadonlyFromVis() { goToOtherClassReadonly(visClassChip); }
+function goToMyClassVisitation() {
+  const my = teacherHomeroomClassId();
+  if (!my || !getClassById(my)) return;
+  visClassChip = my;
+  const g = document.getElementById('vis-filter-grade');
+  const cls = getClassById(my);
+  if (g && cls && !isCanaanClass(cls)) g.value = cls.grade;
+  renderVisitationView();
+}
+function applyVisitationOtherReadonly(on) {
+  const sec = document.getElementById('section-visitation');
+  if (sec) sec.classList.toggle('other-readonly', !!on);
+  const bn = document.getElementById('vis-other-readonly-banner');
+  if (!bn) return;
+  if (on) {
+    bn.className = 'stu-scope-banner other other-readonly';
+    bn.innerHTML = '<span class="sc-ic">🔒</span><span class="sc-txt">다른 반 심방 기록은 담임 선생님과 관리자만 볼 수 있어요. 신상·기도제목은 신상 탭에서 확인하세요.</span>' +
+      '<div class="scope-own-acts">' +
+        '<button type="button" class="scope-own-btn" id="vis-goto-readonly-btn" onclick="goToOtherClassReadonlyFromVis()">🧑 신상·기도제목 보러 가기</button>' +
+        '<button type="button" class="scope-toggle-btn back-own" id="vis-own-class-btn" onclick="goToMyClassVisitation()">🏠 내 반 심방으로</button>' +
+      '</div>';
+    /* 다른 반 심방 기록이 화면에 남지 않게 내용을 비운다 */
+    ['care-list', 'visitation-timeline-list', 'visitation-priority-badges', 'vis-class-summary', 'vis-class-notes-list', 'visitation-absence-alert'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) { el.innerHTML = ''; if (id === 'visitation-absence-alert') el.classList.add('hidden'); }
+    });
+    const sel = document.getElementById('vis-student-id');
+    if (sel) sel.innerHTML = '';
+  } else {
+    bn.className = 'stu-scope-banner other other-readonly hidden';
+    bn.innerHTML = '';
+  }
+}
+
 /* ===== ✅ 교사모드 주일 출석 — 담임 교사는 자기 반 먼저 (2026-12-20) ===== */
 function attendanceTeacherScope() {
   if (adminModeOn()) return { mode: 'admin', who: null, cls: null };
@@ -15147,11 +15527,16 @@ function syncAttendanceTeacherScope() {
   const scope = attendanceTeacherScope();
   const isOther = scope.mode === 'class' && !!scope.other;
   const isOwnOnly = scope.mode === 'class' && !isOther;
+  const _attTeamSel = document.getElementById('att-filter-team');
+  const _attTeamVal = (_attTeamSel && _attTeamSel.value) ? _attTeamSel.value : 'ALL';
+  /* 🔒 227) 다른 반 보기에서 자기 반이 아닌 반(또는 전체)을 보고 있으면 읽기 전용 안내만 */
+  const otherRestricted = isOther && isOtherClassViewRestricted(_attTeamVal);
   const sec = document.getElementById('section-attendance');
   if (sec) {
     sec.classList.toggle('teacher-scoped', isOwnOnly);
     sec.classList.toggle('teacher-other', isOther);
     sec.classList.toggle('teacher-open', scope.mode === 'open');
+    sec.classList.toggle('other-readonly', !!otherRestricted);
     sec.classList.remove('teacher-scope-empty');
   }
   const el = document.getElementById('att-teacher-scope');
@@ -15169,9 +15554,16 @@ function syncAttendanceTeacherScope() {
         '</div>' +
         '<span class="scope-own-now" id="att-myclass-leader-now">' + escapeHtml(classLeaderLineText(scope.cls.id)) + '</span>' +
         '<button type="button" class="scope-toggle-btn" id="att-other-class-btn" onclick="setTeacherAttOtherView(true)">👀 다른 반도 보기</button>';
+    } else if (isOther && otherRestricted) {
+      el.className = 'att-scope-banner other other-readonly';
+      el.innerHTML = '<span class="sc-ic">🔒</span><span class="sc-txt">다른 반은 신상·기도제목만 볼 수 있어요</span>' +
+        '<div class="scope-own-acts">' +
+          '<button type="button" class="scope-own-btn" id="att-goto-readonly-btn" onclick="goToOtherClassReadonlyFromAtt()">🧑 신상·기도제목 보러 가기</button>' +
+          '<button type="button" class="scope-toggle-btn back-own" id="att-own-class-btn" onclick="setTeacherAttOtherView(false)">🏠 내 반 출석으로</button>' +
+        '</div>';
     } else if (isOther) {
       el.className = 'att-scope-banner other';
-      el.innerHTML = '<span class="sc-ic">👀</span><span class="sc-txt">다른 반도 보기 중 · 1~3학년 모든 반 출석부를 볼 수 있습니다. (🏜️ 광야 방은 제외)</span>' +
+      el.innerHTML = '<span class="sc-ic">👀</span><span class="sc-txt">다른 반도 보기 중 · 1~3학년 모든 반 출석부를 볼 수 있습니다. 다른 반은 신상·기도제목만 볼 수 있어요. (🏜️ 광야 방은 제외)</span>' +
         '<button type="button" class="scope-toggle-btn back-own" id="att-own-class-btn" onclick="setTeacherAttOtherView(false)">🏠 내 반으로</button>';
     } else if (scope.mode === 'open') {
       el.className = 'att-scope-banner open';
@@ -15234,9 +15626,14 @@ function syncAttendanceTeacherScope() {
   return scope;
 }
 
-function renderTeacherScopeBanner(scope) {
+function renderTeacherScopeBanner(scope, viewOtherRestrictedArg) {
   const isOther = scope.mode === 'class' && !!scope.other;
   const isOwnOnly = scope.mode === 'class' && !isOther;
+  const _curTeamSel = document.getElementById('stu-filter-team');
+  const _curTeamVal = _curTeamSel ? _curTeamSel.value : '';
+  const viewOtherRestricted = (typeof viewOtherRestrictedArg === 'boolean')
+    ? viewOtherRestrictedArg
+    : (isOther && isOtherClassViewRestricted(_curTeamVal));
   const sec = document.getElementById('section-students');
   if (sec) {
     sec.classList.toggle('teacher-scoped', isOwnOnly);
@@ -15244,6 +15641,7 @@ function renderTeacherScopeBanner(scope) {
     sec.classList.toggle('teacher-all', scope.mode === 'all');
     sec.classList.toggle('teacher-other', isOther);
     sec.classList.toggle('teacher-open', scope.mode === 'open');
+    sec.classList.toggle('other-readonly', !!(isOther && viewOtherRestricted));
   }
   const el = document.getElementById('stu-teacher-scope');
   if (el) {
@@ -15262,9 +15660,21 @@ function renderTeacherScopeBanner(scope) {
           '<button type="button" class="scope-own-btn leader" id="stu-myclass-leader-btn" onclick="openClassLeaderFromFilter(\'stu\')" title="우리 반의 반장·부반장을 바로 정합니다">👑 반장 지정</button>' +
           '<button type="button" class="scope-toggle-btn" id="stu-other-class-btn" onclick="setTeacherStuOtherView(true)">👀 다른 반도 보기</button>' +
         '</div>';
+    } else if (isOther && viewOtherRestricted) {
+      const curCls = _curTeamVal && _curTeamVal !== 'ALL' ? getClassById(_curTeamVal) : null;
+      const curLabel = curCls ? classDisplayLabel(curCls.grade, classShortLabel(curCls)) : '다른 반';
+      el.className = 'stu-scope-banner other other-readonly';
+      el.innerHTML = '<div class="sc-own-top">' +
+          '<span class="sc-ic">🔒</span><span class="sc-txt">' + escapeHtml(curLabel) + ' · 다른 반 · 신상과 기도제목만 보기</span>' +
+        '</div>' +
+        '<span class="scope-own-now">다른 반 학생은 이름·사진·생일·연락처와 기도제목만 볼 수 있어요. (수정·삭제·출석·심방은 담임 선생님만)</span>' +
+        '<div class="scope-own-acts">' +
+          '<span class="badge oc-badge" id="stu-other-readonly-badge">다른 반 · 신상과 기도제목만 보기</span>' +
+          '<button type="button" class="scope-toggle-btn back-own" id="stu-own-class-btn" onclick="setTeacherStuOtherView(false)">🏠 내 반으로</button>' +
+        '</div>';
     } else if (isOther) {
       el.className = 'stu-scope-banner other';
-      el.innerHTML = '<span class="sc-ic">👀</span><span class="sc-txt">다른 반도 보기 중 · 1~3학년 모든 반 신상·심방을 볼 수 있습니다. (🏜️ 광야 방은 제외)</span>' +
+      el.innerHTML = '<span class="sc-ic">👀</span><span class="sc-txt">다른 반도 보기 중 · 1~3학년 모든 반을 고를 수 있습니다. 다른 반은 신상·기도제목만 볼 수 있어요. (🏜️ 광야 방은 제외)</span>' +
         '<button type="button" class="scope-toggle-btn back-own" id="stu-own-class-btn" onclick="setTeacherStuOtherView(false)">🏠 내 반으로</button>';
     } else if (scope.mode === 'open') {
       el.className = 'stu-scope-banner open';
@@ -15284,7 +15694,9 @@ function renderTeacherScopeBanner(scope) {
     sub.textContent = isOwnOnly
       ? '내 반 학생의 신상·심방 기록을 확인합니다.'
       : (isOther
-        ? '다른 반 학생의 신상·심방 기록을 확인할 수 있습니다. [🏠 내 반으로]를 누르면 내 반만 봅니다.'
+        ? (viewOtherRestricted
+          ? '다른 반 학생은 신상(이름·사진·생일·연락처)과 기도제목만 볼 수 있습니다. [🏠 내 반으로]를 누르면 내 반만 봅니다.'
+          : '다른 반도 보기 중입니다. 다른 반 학생은 신상과 기도제목만 볼 수 있습니다. [🏠 내 반으로]를 누르면 내 반만 봅니다.')
         : (scope.mode === 'open'
           ? '선생님 이름을 고르면 내 반 학생만 보입니다. 지금은 전체 반을 보고 있습니다.'
           : (scope.mode === 'all'
@@ -15295,8 +15707,6 @@ function renderTeacherScopeBanner(scope) {
 
 function renderStudentsView() {
   const scope = teacherModeDirectoryScope();
-  renderTeacherScopeBanner(scope);
-  renderBirthdayPanels();
   const isOther = scope.mode === 'class' && !!scope.other;
   const isOwnOnly = scope.mode === 'class' && !isOther;
   const isOpen = scope.mode === 'open';
@@ -15323,6 +15733,14 @@ function renderStudentsView() {
     gender: s ? s.value : 'ALL',
     keyword: k ? String(k.value || '').trim().toLowerCase() : ''
   };
+  /* 🔒 227) 다른 반 보기 — 일반 담임이 자기 반이 아닌 반을 보면 읽기 전용(신상·기도제목만) */
+  const viewOtherRestricted = isOther && isOtherClassViewRestricted(f.team);
+  renderTeacherScopeBanner(scope, viewOtherRestricted);
+  renderBirthdayPanels();
+  if (viewOtherRestricted) {
+    if (stuSchoolView) stuSchoolView = false;
+    if (stuMemoOnly) stuMemoOnly = false;
+  }
 
   let filteredBase;
   if (isOwnOnly) {
@@ -15466,7 +15884,14 @@ function renderStudentsView() {
   listContainer.classList.remove('hidden');
   const tbody = document.getElementById('students-table-body');
   if (!tbody) return;
+  const headEl = document.getElementById('students-table-head');
+  if (headEl) {
+    headEl.innerHTML = viewOtherRestricted
+      ? '<tr><th>학년 / 반</th><th>담당 선생님</th><th>이름</th><th>생일</th><th>연락처</th><th>기도제목</th><th style="text-align:right">보기</th></tr>'
+      : '<tr><th>학년 / 반</th><th>담당 선생님</th><th>이름</th><th>성별/출석구분</th><th>연락처</th><th>출석/심방</th><th style="text-align:right">관리</th></tr>';
+  }
   tbody.innerHTML = filtered.map(function (stu) {
+    if (isOtherClassRestricted(classIdOf(stu))) return otherClassStudentRowHtml(stu);
     const sun = getStudentSundayAttendanceSummary(stu.id);
     const cls = getClassInfo(stu.grade, stu.team);
     const visCount = manualVisitations().filter(function (v) { return v.studentId === stu.id; }).length;
@@ -15535,6 +15960,8 @@ function jumpToStudentPhoneFromList(studentId, target) {
 }
 
 function studentCardHtml(stu) {
+  /* 🔒 227) 다른 반 학생은 신상(이름·사진·생일·연락처)과 기도제목만 읽기 전용 */
+  if (isOtherClassRestricted(classIdOf(stu))) return otherClassStudentCardHtml(stu);
   const sun = getStudentSundayAttendanceSummary(stu.id);
   const cls = getClassInfo(stu.grade, stu.team);
   const visCount = manualVisitations().filter(function (v) { return v.studentId === stu.id; }).length;
@@ -15581,6 +16008,7 @@ function studentCardHtml(stu) {
 function confirmDeleteStudentById(studentId) {
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
+  if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
   openConfirmModal('학생 삭제', "'" + stu.name + "' 학생의 개인신상 카드와 심방 기록을 함께 지웁니다. 되돌릴 수 없습니다.", function () {
     appState.students = appState.students.filter(function (s) { return s.id !== studentId; });
     appState.visitations = appState.visitations.filter(function (v) { return v.studentId !== studentId; });
@@ -16278,6 +16706,14 @@ function fillVisTemplate(kind) {
 function defaultVisClassId(grade) {
   const g = String(grade || 'ALL');
   const list = (appState.classes || []).filter(function (c) { return g === 'ALL' || c.grade === g; });
+  /* 🔒 227) 담임 교사는 자기 반 심방부터 연다 (다른 반은 신상·기도제목만 보기) */
+  try {
+    const my = teacherHomeroomClassId();
+    if (my) {
+      const mine = list.filter(function (c) { return c.id === my; })[0];
+      if (mine) return mine.id;
+    }
+  } catch (e) { /* 무시 */ }
   if (list.length) return list[0].id;
   return '';
 }
@@ -16285,6 +16721,10 @@ function defaultVisClassId(grade) {
 function renderVisitationView() {
   if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
   fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
+  /* 🔒 227) 다른 반 심방 — 기록·반별 코멘트·작성 폼을 숨기고 안내 배너만 보여 준다 */
+  const _visOtherRO = isOtherClassViewRestricted(visClassChip);
+  applyVisitationOtherReadonly(_visOtherRO);
+  if (_visOtherRO) return;
   renderSortBars();
   renderVisitationCare();
   renderVisitationSummary();
@@ -16422,6 +16862,7 @@ function selectStudentForQuickVisitation(studentId) {
 }
 
 function startEditVisitation(visId) {
+  if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const target = appState.visitations.find(function (v) { return v.id === visId; });
   if (!target) return;
   document.getElementById('vis-edit-id').value = target.id;
@@ -16503,6 +16944,7 @@ function handleQuickVisitationSubmit(e) {
 }
 
 function toggleVisitationFollowup(visId) {
+  if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const target = appState.visitations.find(function (v) { return v.id === visId; });
   if (!target) return;
   target.followup = !target.followup;
@@ -16512,6 +16954,7 @@ function toggleVisitationFollowup(visId) {
 }
 
 function deleteVisitationRecord(visId) {
+  if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const target = appState.visitations.find(function (v) { return v.id === visId; });
   if (!target) return;
   const stu = appState.students.find(function (s) { return s.id === target.studentId; });
@@ -23042,6 +23485,10 @@ function deletePhotoFromZoom() {
 }
 
 function openNewStudentModal() {
+  const _dlgNew = document.getElementById('student-detail-modal');
+  if (_dlgNew) _dlgNew.classList.remove('other-readonly');
+  const _roNew = document.getElementById('modal-other-readonly');
+  if (_roNew) { _roNew.classList.add('hidden'); _roNew.innerHTML = ''; }
   currentEditingStudentId = null;
   document.getElementById('edit-stu-id').value = '';
   document.getElementById('edit-stu-name').value = '';
@@ -23139,6 +23586,34 @@ function applyModalDetailFlow(flow) {
 function openStudentDetailModal(studentId, initialSubtab) {
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
+  /* 🔒 227) 다른 반 학생 — 신상(이름·사진·생일·연락처)과 기도제목만 읽기 전용으로 보여 준다 */
+  const _otherRO = isOtherClassRestricted(classIdOf(stu));
+  const _dlgRO = document.getElementById('student-detail-modal');
+  if (_dlgRO) _dlgRO.classList.toggle('other-readonly', _otherRO);
+  const _roBox = document.getElementById('modal-other-readonly');
+  if (_roBox) {
+    if (_otherRO) { _roBox.classList.remove('hidden'); _roBox.innerHTML = otherClassStudentDetailHtml(stu); }
+    else { _roBox.classList.add('hidden'); _roBox.innerHTML = ''; }
+  }
+  if (_otherRO) {
+    currentEditingStudentId = studentId;
+    const _avRO = document.getElementById('modal-stu-avatar');
+    if (_avRO) {
+      _avRO.classList.remove('hidden');
+      paintStudentAvatar(_avRO, stu.name, studentPhotoOf(stu), 'lg', studentPhotoZoomInfo(stu));
+    }
+    const _offRO = document.getElementById('modal-stu-officer');
+    if (_offRO) { _offRO.textContent = ''; _offRO.classList.add('hidden'); }
+    const _evRO = document.getElementById('modal-stu-evang');
+    if (_evRO) { _evRO.textContent = ''; _evRO.classList.add('hidden'); }
+    const _clsRO = getClassInfo(stu.grade, stu.team);
+    document.getElementById('modal-stu-badge').textContent = classDisplayLabel(stu.grade, _clsRO.name) + (_clsRO.teacher ? ' (' + _clsRO.teacher + ')' : '');
+    document.getElementById('modal-stu-title').textContent = stu.name + ' 학생';
+    openModal('student-detail-modal');
+    const _bodyRO = document.querySelector('#student-detail-modal .modal-body');
+    if (_bodyRO) _bodyRO.scrollTop = 0;
+    return;
+  }
   currentEditingStudentId = studentId;
   document.getElementById('edit-stu-id').value = stu.id;
   document.getElementById('edit-stu-name').value = stu.name;
@@ -23248,6 +23723,7 @@ function modalQuickAttendanceDate() {
 }
 
 function setModalStudentAttendance(studentId, status) {
+  if (attendanceEditBlockedFor(studentId)) { blockOtherClassEditToast(); return; }
   const dateStr = modalQuickAttendanceDate();
   if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
   const prev = appState.attendance[dateStr][studentId] || { status: '', note: '' };
@@ -23383,6 +23859,10 @@ function switchModalSubtab(subtab) {
 function saveStudentProfile(e) {
   if (e && e.preventDefault) e.preventDefault();
   const id = document.getElementById('edit-stu-id').value;
+  if (id) {
+    const _editStu = (appState.students || []).find(function (s) { return s.id === id; });
+    if (_editStu && isOtherClassRestricted(classIdOf(_editStu))) { blockOtherClassEditToast(); return; }
+  }
   /* 보호자 연락처는 번호만 저장하고, 번호 칸에 붙어 온 관계 문구는 관계 칸에 함께 담는다 */
   const parentParsed = splitParentPhone(document.getElementById('edit-stu-parent').value);
   const parentRelationEl = document.getElementById('edit-stu-parent-relation');
@@ -23506,6 +23986,7 @@ function renderModalVisitations(studentId) {
 
 /* 학생 상세 창의 심방 기록 [수정] — 창을 닫고 심방 탭 작성란에 그 기록을 불러온다 */
 function editVisitationFromDetail(visId) {
+  if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
   const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
   if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
   closeModal('student-detail-modal');
@@ -23522,6 +24003,7 @@ function editVisitationFromDetail(visId) {
 function handleModalVisitationSubmit(e) {
   if (e && e.preventDefault) e.preventDefault();
   if (!currentEditingStudentId) return;
+  if (attendanceEditBlockedFor(currentEditingStudentId)) { blockOtherClassEditToast(); return; }
   const date = document.getElementById('modal-vis-date').value || getTodayString();
   const type = document.getElementById('modal-vis-type').value;
   const teacher = document.getElementById('modal-vis-teacher').value.trim();
@@ -26968,7 +27450,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 22:00';
+const APP_BUILD = '2026-12-23 22:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -29965,6 +30447,7 @@ function toggleDetailPrayerNeed(on) {
   if (!id) return;
   const stu = (appState.students || []).filter(function (s) { return String(s.id) === String(id); })[0];
   if (!stu) return;
+  if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
   setPrayerNeedFlag('student', id, on);
   refreshCareAfterPrayerNeed();
   showToast(on ? stu.name + ' 학생을 🙏 기도 필요로 표시했습니다.' : stu.name + ' 학생의 🙏 기도 필요 표시를 풀었습니다.');
@@ -30070,6 +30553,7 @@ function quickVisTypesToday(studentId) {
 function quickVisitCheck(studentId, type) {
   const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
   if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
   const day = getTodayString();
   const t = String(type || '전화심방');
   const already = (appState.visitations || []).find(function (v) {
@@ -30140,6 +30624,7 @@ function bulkQuickSmsVisitationCheck() {
     if (stu) rowsWithStu.push({ studentId: studentId, stu: stu });
   });
   if (!rowsWithStu.length) { showToast('지금 화면에 표시된 학생이 없습니다.', 'warning'); return; }
+  if (rowsWithStu.some(function (r) { return isOtherClassRestricted(classIdOf(r.stu)); })) { blockOtherClassEditToast(); return; }
   const hasOnDay = function (studentId) {
     return appState.visitations.some(function (v) {
       return String(v.studentId) === String(studentId) && String(v.date || '') === String(day);
@@ -30483,9 +30968,13 @@ function buildVisitationRecordBoardText() {
 function renderVisitationRecordModal() {
   const body = document.getElementById('visitation-record-modal-body');
   if (!body) return;
-  const recs = visitationRecordBoardRows(teacherModeAdminAll(), true);
+  /* 🔒 227) 일반 담임 교사는 이 창에서도 자기 반 심방 기록만 본다 (다른 반 심방 기록은 담임 선생님과 관리자만) */
+  const _myRecCls = teacherHomeroomClassId();
+  const recs = visitationRecordBoardRows(teacherModeAdminAll(), true).filter(function (item) {
+    return !_myRecCls || classIdOf(item.student) === _myRecCls;
+  });
   const sub = document.getElementById('visitation-record-sub');
-  if (sub) sub.textContent = '실제 적어 둔 심방 기록 ' + recs.length + '건 · 최신 날짜순 · 기록을 누르면 그 학생의 심방 기록 창이 열립니다.';
+  if (sub) sub.textContent = '실제 적어 둔 심방 기록 ' + recs.length + '건 · 최신 날짜순 · 기록을 누르면 그 학생의 심방 기록 창이 열립니다.' + (_myRecCls ? ' (담당 반 기준)' : '');
   body.innerHTML = (recs.length
     ? recs.map(visitationRecordBoardCardHtml).join('')
     : '<div class="care-empty">아직 적어 둔 심방 기록이 없습니다.<br>학생 줄의 <b>[🙏 심방 기록]</b>을 눌러 바로 남겨 보세요.</div>') +
@@ -35944,6 +36433,7 @@ let quickVisType = '전화심방';
 function openQuickVis(studentId) {
   const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
   if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
   const typeEl = document.getElementById('qv-target-type');
   if (typeEl) typeEl.value = 'student';
   const tidEl = document.getElementById('qv-teacher-id');
@@ -37897,6 +38387,78 @@ function applyLifeLinks() {
     if (el) el.setAttribute('href', url);
   });
 }
+/* ==========================================================================
+   📖 오늘의 말씀 · QT(qt.json) — 앱 안의 QT 카드·생명의 삶 슬림 바에 그날그날의 날짜·제목·장절 (2026-12-23)
+   · home.html 과 같은 ./qt.json(date · displayDate · title · passage)만 읽는다. 성경·묵상 전문은 저장하지 않는다.
+   · qt.json 이 없거나(미니앱·오프라인) 값이 깨져 있으면 기존 정적 문구 그대로 안전하게 둔다.
+   · 버튼 주소는 기존 lifeUrl 설정(applyLifeLinks)을 그대로 존중한다. */
+let __qtCardData = null;
+let __qtCardFetchAt = 0;
+function qtCardSafeText(v, max) {
+  return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 60);
+}
+function applyQtCardText(data) {
+  const d = data || {};
+  const date = qtCardSafeText(d.displayDate, 20);
+  const title = qtCardSafeText(d.title, 48);
+  const passage = qtCardSafeText(d.passage, 40);
+  const has = !!(date && title && passage);
+  const card = document.getElementById('qt-card');
+  if (card) {
+    const tt = card.querySelector('.qt-title');
+    const sub = card.querySelector('.qt-sub');
+    if (has) {
+      if (tt) tt.innerHTML = '<span class="qt-nw">오늘의 말씀 ·</span> <span class="qt-nw">' + escapeHtml(title) + '</span>';
+      if (sub) sub.textContent = date + ' · ' + passage;
+      card.setAttribute('data-qt-date', qtCardSafeText(d.date, 12));
+      card.title = '오늘의 말씀 · ' + title + ' (' + date + ' · ' + passage + ')';
+    } else {
+      if (tt) tt.innerHTML = '<span class="qt-nw">오늘의 말씀 ·</span> <span class="qt-nw">생명의 삶(새나)</span>';
+      if (sub) sub.textContent = '매일 아침 묵상 · 오늘의 QT';
+      card.removeAttribute('data-qt-date');
+    }
+  }
+  const barMain = document.querySelector('#teacher-life-bar .tlb-main');
+  if (barMain) {
+    if (has) {
+      barMain.innerHTML = '<span class="tlb-m">생명의 삶 · ' + escapeHtml(title) + '</span>' +
+        '<span class="tlb-s">' + escapeHtml(date) + ' · ' + escapeHtml(passage) + '</span>';
+      barMain.setAttribute('data-qt-date', qtCardSafeText(d.date, 12));
+    } else {
+      barMain.textContent = '생명의 삶(새나)';
+      barMain.removeAttribute('data-qt-date');
+    }
+  }
+  if (has) {
+    ['aq-life', 'admin-life-tab', 'btn-life-link'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.title = '오늘의 말씀 · ' + title + ' (' + date + ' · ' + passage + ')';
+    });
+  }
+}
+function loadQtCard(force) {
+  const now = Date.now();
+  if (!force && __qtCardFetchAt && (now - __qtCardFetchAt) < 60000) {
+    if (__qtCardData) { try { applyQtCardText(__qtCardData); } catch (e) { /* 무시 */ } }
+    return;
+  }
+  __qtCardFetchAt = now;
+  try {
+    if (typeof fetch !== 'function') return;
+    fetch('./qt.json?t=' + now, { cache: 'no-store' })
+      .then(function (res) { return (res && res.ok) ? res.json() : null; })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') return;
+        const date = qtCardSafeText(data.displayDate, 20);
+        const title = qtCardSafeText(data.title, 48);
+        const passage = qtCardSafeText(data.passage, 40);
+        if (!date || !title || !passage) return;
+        __qtCardData = { date: qtCardSafeText(data.date, 12), displayDate: date, title: title, passage: passage };
+        applyQtCardText(__qtCardData);
+      })
+      .catch(function () { /* 미니앱·오프라인: 기존 정적 문구 유지 */ });
+  } catch (e) { /* 무시 */ }
+}
 function qlLifeInputToRaw(v) {
   const s = String(v == null ? '' : v).trim();
   if (!s) return { ok: true, value: '' };
@@ -38570,6 +39132,7 @@ function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
   try { applyLifeLinks(); } catch (e) { /* 무시 */ }
+  try { loadQtCard(false); } catch (e) { /* 무시 */ }
   const admin = adminModeOn();
   /* 오른쪽 위 기준일 배지 — 두 모드 모두 지금 주일 기준으로 맞춘다 */
   const dateEl = document.getElementById('pastor-date-label');
@@ -39472,6 +40035,25 @@ function startApp() {
       if (el) clearTeacherHomeAuto();
     } catch (e) { /* 무시 */ }
   }, true);
+  /* 🏠 228) 탭 단독 창(solo=1) — home.html의 4개 타일(?tab=attendance|visitation|students|pastor&solo=1)로 들어오면
+     교사모드 전환·4탭·유튜브/새나 줄을 가추고 그 탭 화면만 보여 준다. 내부 탭 이동(solo 유지)은 그대로 동작.
+     (solo=1이 없으면 아무 영향 없다) */
+  try {
+    const _qp = new URLSearchParams(location.search);
+    const _soloAllowed = ['attendance', 'visitation', 'students', 'pastor'];
+    const _soloTab = _qp.get('tab') || 'pastor';
+    if (_qp.get('solo') === '1' && _soloAllowed.includes(_soloTab)) {
+      const _pbtn = document.getElementById('nav-tab-' + _soloTab);
+      if (_pbtn && !_pbtn.classList.contains('set-hidden') && !_pbtn.classList.contains('dept-hidden')) {
+        switchTab(_soloTab);
+        if (typeof clearTeacherHomeAuto === 'function') clearTeacherHomeAuto();
+        document.body.classList.add('solo-view');
+        try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
+      }
+    }
+  } catch (e) { /* 무시 */ }
+  /* 📖 오늘의 말씀 · QT(qt.json) — 앱 안의 QT 카드·슬림 바에도 그날그날의 날짜·제목·장절 */
+  try { loadQtCard(true); } catch (e) { /* 무시 */ }
   initMeetingNoteEditor();
   /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
@@ -41146,6 +41728,7 @@ setInterval(function(){
 /* 날짜줄 출석 심방 한번에 체크 */
 setInterval(function(){
  var sec=document.querySelector('#section-attendance'); if(!sec)return;
+ if(sec.classList.contains('other-readonly') || (typeof isOtherClassRestrictedNow==='function' && isOtherClassRestrictedNow())){ var old=sec.querySelector('.bulk-top'); if(old) old.remove(); return; }
  if(sec.querySelector('.bulk-top'))return;   /* 이미 만든 버튼 줄은 다시 만들지 않는다(깜빡임 방지) */
  var head=[].slice.call(sec.querySelectorAll('*')).find(function(e){return e.children.length===0&&/표시\s*\d+명/.test(e.textContent||'');});
  if(!head)return;
