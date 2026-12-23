@@ -225,20 +225,28 @@
   }
   .qt-date,.qt-title,.qt-passage{transition:opacity .18s ease;}
   .qt-updating .qt-date,.qt-updating .qt-title,.qt-updating .qt-passage{opacity:.3;}
+  .qt-btns{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin-top:clamp(3px,0.5dvh,4px);
+  }
+  .qt-btns.no-yt{grid-template-columns:1fr;}
+  .qt-btns.no-yt .qt-btn--yt{display:none;}
   .qt-btn{
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:6px;
+    gap:5px;
     width:100%;
+    min-width:0;
     min-height:44px;
-    margin-top:clamp(3px,0.5dvh,4px);
-    padding:4px 10px;
+    padding:4px 8px;
     border-radius:12px;
     background:linear-gradient(135deg,#047857 0%, #036147 100%);
     color:#fff;
     text-decoration:none;
-    font-size:clamp(15.5px,4.2vw,17.5px);
+    font-size:clamp(15px,3.9vw,17px);
     font-weight:800;
     letter-spacing:-.015em;
     line-height:1.2;
@@ -246,9 +254,12 @@
     box-shadow:0 10px 18px -14px rgba(4,120,87,.8);
     transition:transform .15s ease, filter .15s ease;
   }
+  .qt-btn--yt{
+    background:linear-gradient(135deg,#D93025 0%, #A51D16 100%);
+    box-shadow:0 10px 18px -14px rgba(165,29,22,.8);
+  }
   .qt-btn:hover{filter:brightness(1.07);}
   .qt-btn:active{transform:scale(.985);}
-  .qt-btn .arrow{font-size:1.25em;line-height:1;opacity:.9;transform:translateY(-1px);}
 
   /* 섹션 머리글 */
   .sec-head{
@@ -359,53 +370,7 @@
     white-space:nowrap;
   }
 
-  /* 🙋 246) 교사 출석 체크하기 — 4개 타일 바로 아래 슬림 가로 단추 (2026-12-24 흥국 님 "그리고 밖으로 빼줘") */
-  .teacher-att{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    margin-top:clamp(5px,0.8dvh,7px);
-    min-height:clamp(40px,4.8dvh,46px);
-    padding:4px 10px 4px 11px;
-    border-radius:14px;
-    border:1.5px solid rgba(184,134,11,.5);
-    background:linear-gradient(135deg,#142B47 0%, #1E3A5F 58%, #0E5C49 130%);
-    color:#fff;
-    text-decoration:none;
-    box-shadow:0 10px 20px -16px rgba(30,58,95,.75);
-    transition:transform .15s ease, filter .15s ease;
-  }
-  .teacher-att:hover{filter:brightness(1.08);}
-  .teacher-att:active{transform:scale(.988);}
-  .teacher-att .ta-ic{
-    flex:none;
-    width:clamp(26px,3.6dvh,30px);
-    height:clamp(26px,3.6dvh,30px);
-    border-radius:9px;
-    background:rgba(255,255,255,.16);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:clamp(15.5px,2.1dvh,18px);
-    line-height:1;
-  }
-  .teacher-att .ta-label{
-    flex:1 1 auto;
-    min-width:0;
-    font-size:clamp(15.5px,4.2vw,17px);
-    font-weight:800;
-    letter-spacing:-.02em;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .teacher-att .ta-arrow{
-    flex:none;
-    font-size:1.3em;
-    line-height:1;
-    color:var(--gold-soft);
-    padding-bottom:2px;
-  }
+  /* 🙋 246→248) 교사 출석 체크하기 가로 단추는 루트 홈에서 뺐다 — 교사 출석은 '한번에 보기' 맨 위 카드에만 둔다 (2026-12-24 흥국 님 "교사 출석 주일만 필요 한번에 거기에 넣어") */
 
   /* ───────── 📢 공지사항 ───────── */
   .notices{display:flex;flex-direction:column;}
@@ -620,7 +585,7 @@
     .qt-line{margin-top:1px;}
     .qt-title{font-size:18px;}
     .qt-passage{font-size:13.5px;}
-    .qt-btn{min-height:38px;margin-top:2px;padding:3px 8px;font-size:15.5px;}
+    .qt-btn{min-height:38px;padding:3px 8px;font-size:15.5px;}
     .sec-head{margin-bottom:2px;}
     .sec-title{font-size:17px;}
     .sec-sub{font-size:12.5px;}
@@ -629,9 +594,6 @@
     .app-tile-ic{width:31px;height:31px;font-size:19px;border-radius:10px;}
     .app-tile-name{font-size:19.5px;}
     .app-tile-tags{font-size:13px;}
-    .teacher-att{min-height:38px;margin-top:4px;padding:2px 9px 2px 10px;}
-    .teacher-att .ta-ic{width:25px;height:25px;font-size:15px;}
-    .teacher-att .ta-label{font-size:15.5px;}
     .notice-card{min-height:58px;padding:3px 9px 3px 12px;}
     .notice-chip{font-size:12px;}
     .notice-date,.notice-more{font-size:12px;}
@@ -664,9 +626,6 @@
     .app-tile-tags{font-size:12.5px;}
     .app-tile{min-height:76px;}
     .sec-head{margin-bottom:1px;}
-    .teacher-att{min-height:35px;margin-top:3px;padding:2px 8px 2px 9px;}
-    .teacher-att .ta-ic{width:23px;height:23px;font-size:14px;border-radius:8px;}
-    .teacher-att .ta-label{font-size:14.5px;}
     .notice-card{min-height:51px;}
     .notice-chip{font-size:11.5px;}
     .notice-date,.notice-more{font-size:11.5px;}
@@ -710,9 +669,14 @@
         <p class="qt-title" id="qt-title">나에게 온 사랑</p>
         <p class="qt-passage" id="qt-passage">요한일서 4:9-15</p>
       </div>
-      <a class="qt-btn" id="qt-btn" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 새나(새벽나라) 오늘의 QT — 공식 사이트를 새 창으로 엽니다">
-        <span>📖 새나(오늘의 QT) 바로 열기</span><span class="arrow" aria-hidden="true">›</span>
-      </a>
+      <div class="qt-btns" id="qt-btns">
+        <a class="qt-btn" id="qt-btn" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 새나(새벽나라) 오늘의 QT — 공식 사이트를 새 창으로 엽니다">
+          <span>📖 말씀 읽기</span>
+        </a>
+        <a class="qt-btn qt-btn--yt" id="qt-yt-btn" href="https://youtu.be/SblJVH_y3Ac" target="_blank" rel="noopener noreferrer" title="CGN 새벽나라 오늘의 QT 영상 — 유튜브를 새 창으로 엽니다">
+          <span>▶️ 영상 보기</span>
+        </a>
+      </div>
     </section>
 
     <!-- 고등부 바로 들어가기 -->
@@ -743,11 +707,6 @@
           <span class="app-tile-tags">주보 · 행사 · 통계</span>
         </a>
       </div>
-      <a class="teacher-att" id="teacher-att-link" href="./app.html?tab=pastor&amp;solo=1&amp;focus=teacher-att" target="_blank" rel="noopener noreferrer" title="교사 출석 체크 — 오늘의 내 출석을 바로 체크합니다 (벧엘교회 고등부 앱을 새 창으로 엽니다)">
-        <span class="ta-ic" aria-hidden="true">🙋</span>
-        <span class="ta-label">교사 출석 체크하기</span>
-        <span class="ta-arrow" aria-hidden="true">›</span>
-      </a>
     </section>
 
     <!-- 📢 공지사항 — 앱의 최신 공지(실시간 읽기 전용)를 한눈에 보여 주고, 누르면 전체 보기 모달 -->
@@ -822,14 +781,30 @@
     var titleEl = document.getElementById('qt-title');
     var passageEl = document.getElementById('qt-passage');
     var btnEl = document.getElementById('qt-btn');
+    var btnsEl = document.getElementById('qt-btns');
+    var ytBtnEl = document.getElementById('qt-yt-btn');
     var QT_URL_RE = /^https:\/\/www\.duranno\.com\/sena\/qt\.asp(?:\?.*)?$/;
+    var YT_URL_RE = /^https:\/\/youtu\.be\/[A-Za-z0-9_-]{11}$/;
     function clean(v) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''; }
+    function applyYt(v) {
+      if (!btnsEl || !ytBtnEl) return;
+      var yt = clean(v);
+      if (YT_URL_RE.test(yt)) {
+        if (ytBtnEl.getAttribute('href') !== yt) ytBtnEl.setAttribute('href', yt);
+        btnsEl.classList.remove('no-yt');
+      } else {
+        /* youtubeUrl 이 없거나 비어 있으면 영상 버튼을 숨기고 말씀 읽기 버튼 하나가 전체 폭 */
+        ytBtnEl.removeAttribute('href');
+        btnsEl.classList.add('no-yt');
+      }
+    }
     function apply(qt) {
       if (!qt || typeof qt !== 'object') return;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(qt.date || '')) return;
       var dateText = clean(qt.displayDate), title = clean(qt.title), passage = clean(qt.passage);
       if (!dateText || !title || !passage) return;
       if (QT_URL_RE.test(qt.url || '')) btnEl.href = qt.url;
+      applyYt(qt.youtubeUrl);
       card.setAttribute('data-qt-date', qt.date);
       var changed = dateEl.textContent.trim() !== dateText || titleEl.textContent.trim() !== title || passageEl.textContent.trim() !== passage;
       if (!changed) return;
