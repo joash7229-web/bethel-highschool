@@ -57,6 +57,7 @@ function buildSeedState(deletedEvents) {
     cafeUrl: normalizeCafeUrl(src.cafeUrl),
     lifeUrl: (typeof normalizeLifeUrl === 'function') ? normalizeLifeUrl(src.lifeUrl) : '',
     prayerRequests: normalizePrayerRequests(src.prayerRequests),
+    pastorWord: (typeof normalizePastorWord === 'function') ? normalizePastorWord(src.pastorWord) : null,
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
     security: normalizeSecurity(src.security)
@@ -96,6 +97,7 @@ function buildFactoryState(deletedEvents) {
     cafeUrl: '',
     lifeUrl: '',
     prayerRequests: [],
+    pastorWord: (typeof normalizePastorWord === 'function') ? normalizePastorWord(null) : null,
     deletedEvents: deletedEvents,
     lastTeacherName: '',
     security: normalizeSecurity(null)

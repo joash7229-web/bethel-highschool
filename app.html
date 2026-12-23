@@ -6748,6 +6748,8 @@ html.solo-view:not(.solo-ready).solo-tab-pastor #section-pastor{display:flex !im
    body.edit-locked = 지정자가 아닌 교사(교사모드·solo=1). 자기 반 출석·심방 체크·기도제목 적기만 남기고
    추가·수정·삭제 단추는 숨긴다. 함수 쪽은 requireDesignatedEditor() 가 한 번 더 막는다. */
 body.edit-locked .designated-only{display:none!important;}
+/* 🙋 248) 2026-12-24 흥국 님 "교사출석도 한사람이 체크" — 오늘 교사 출석 카드는 지정된 관리자에게만 보인다(일반 교사는 카드 통째로 숨김 · 함수에서도 차단) */
+body.edit-locked #teacher-self-att-card{display:none!important;}
 /* 📢 233) ⛪ 한번에 보기 [공지 올리기] — 지정된 관리자에게만 보인다 (2026-12-23) */
 #pq-notice-publish{display:none;}
 body.designated-editor:not(.edit-locked) #pq-notice-publish{display:flex;}
@@ -6921,6 +6923,42 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
 .tatt-admin-row{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed rgba(30,58,95,.2);}
 .tatt-admin-row[hidden]{display:none!important;}
 .tatt-admin-btn{flex:1 1 140px;min-height:42px;font-size:13.5px;font-weight:800;}
+/* ✝️ 249) 목사님 한마디 카드 + 💌 교사 → 목사님 비공개 쪽지 (2026-12-24 흥국 님) */
+.pw-card{display:flex;flex-direction:column;gap:8px;border:2px solid rgba(180,83,9,.38);border-left:5px solid #b45309;border-radius:16px;background:linear-gradient(160deg,#FFFDF8 0%,#FBF6EA 62%,#FAF8F3 100%);}
+.pw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.pw-title{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.02em;color:#3b2604;}
+.pw-date{display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#92400e;background:#FEF3C7;border:1px solid rgba(180,83,9,.25);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.pw-date:empty{display:none;}
+.pw-body{min-width:0;}
+.pw-text{margin:0;white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.7;font-weight:700;color:#1f2937;}
+.pw-author{margin:6px 0 0;font-size:13px;font-weight:800;color:#92400e;text-align:right;}
+.pw-empty{margin:0;font-size:14px;font-weight:700;color:#6b7280;}
+.pw-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.pw-amen-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 14px;border:2px solid #d97706;border-radius:12px;background:#FFFBEB;color:#7C2D12;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pw-amen-btn.on{background:linear-gradient(180deg,#FDE68A 0%,#FCD34D 100%);border-color:#b45309;}
+.pw-edit-btn{min-height:44px;font-size:13.5px;font-weight:800;}
+.pw-editor{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed rgba(180,83,9,.28);}
+.pw-editor.hidden{display:none!important;}
+.pw-editor textarea{width:100%;min-height:96px;padding:10px 12px;border:1.5px solid rgba(180,83,9,.35);border-radius:12px;font-family:inherit;font-size:15px;line-height:1.6;color:#1f2937;background:#fff;resize:vertical;}
+.pw-editor-row{display:flex;gap:6px;flex-wrap:wrap;}
+.pw-msg-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed rgba(180,83,9,.28);}
+.pw-msg-title{margin:0;font-size:13.5px;font-weight:900;color:#78350f;}
+.pw-msg-sub{font-size:11.5px;font-weight:700;color:#9a6b2f;}
+.pw-msg-acts{display:flex;gap:6px;flex-wrap:wrap;}
+.pw-msg-acts .btn{flex:1 1 130px;min-height:44px;font-size:12.5px;font-weight:800;padding:6px 5px;white-space:nowrap;letter-spacing:-.02em;}
+.pw-msg-list{display:flex;flex-direction:column;gap:6px;}
+.pw-msg-item{padding:8px 10px;border:1.5px solid rgba(180,83,9,.22);border-radius:12px;background:#fff;}
+.pw-msg-item-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:#92400e;}
+.pw-msg-item-text{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;font-weight:600;color:#1f2937;}
+.pw-read-badge{font-size:11px;font-weight:800;color:#065f46;background:#D1FAE5;border-radius:999px;padding:1px 7px;}
+.pw-new-badge{font-size:11px;font-weight:800;color:#b45309;background:#FEF3C7;border-radius:999px;padding:1px 7px;}
+.pm-item{padding:10px 12px;border:1.5px solid rgba(180,83,9,.25);border-radius:12px;background:#FFFDF8;}
+.pm-item.read{background:#F8FAFC;border-color:#cbd5e1;}
+.pm-item-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#78350f;}
+.pm-item-head span{font-size:12px;color:#6b7280;font-weight:700;}
+.pm-item-text{margin:6px 0 8px;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6;font-weight:600;color:#111827;}
+.pm-item-acts{display:flex;gap:6px;flex-wrap:wrap;}
+.pw-inbox-list{display:flex;flex-direction:column;gap:8px;}
 /* 🗂️ 247) 교사 신상기록 카드 보드 — 지정 관리자 전용 */
 .tpb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .tpb-top .input{flex:1 1 190px;min-width:0;min-height:46px;font-size:15.5px;}
@@ -7358,6 +7396,36 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
       <div class="tatt-admin-row" id="tatt-admin-row" hidden>
         <button type="button" class="btn btn-sm btn-soft-brass tatt-admin-btn" id="tatt-admin-manage" onclick="openTeacherAttendanceManage()" title="교사 관리 탭(전체 교사 출석부)을 엽니다 — 지정 관리자 전용">📋 전체 교사 출석 관리 (<span id="tatt-admin-count">17</span>명)</button>
         <button type="button" class="btn btn-sm btn-outline tatt-admin-btn" id="tatt-admin-profiles" onclick="openTeacherProfileBoard()" title="교사 신상기록 카드 — 지정 관리자 전용">🗂️ 교사 신상기록</button>
+      </div>
+    </div>
+
+    <!-- ✝️ 249) 목사님 한마디 + 💌 교사 → 목사님 비공개 쪽지 — 한번에 보기 상단, 오늘 교사 출석 카드 바로 아래 (2026-12-24 흥국 님) -->
+    <div class="panel pw-card" id="pastor-word-card">
+      <div class="pw-head">
+        <h3 class="pw-title">✝️ 목사님 한마디</h3>
+        <span class="pw-date" id="pw-date"></span>
+      </div>
+      <div id="pw-body" class="pw-body"></div>
+      <div class="pw-actions" id="pw-actions">
+        <button type="button" class="pw-amen-btn" id="pw-amen-btn" onclick="togglePastorWordAmen()" aria-pressed="false" title="이 말씀에 아멘으로 함께합니다 (다시 누르면 취소)">🙏 아멘 <span id="pw-amen-count">0</span></button>
+        <button type="button" class="btn btn-sm btn-soft-brass pw-edit-btn" id="pw-edit-btn" onclick="openPastorWordEditor()">✏️ 작성/수정</button>
+      </div>
+      <div id="pw-editor" class="pw-editor hidden">
+        <textarea id="pw-text" maxlength="1000" placeholder="고등부 선생님들과 학생들에게 전할 한마디를 적어 주세요." aria-label="목사님 한마디 입력"></textarea>
+        <div class="pw-editor-row">
+          <button type="button" class="btn btn-green" id="pword-save-btn" onclick="savePastorWord()">💾 저장</button>
+          <button type="button" class="btn btn-outline" onclick="closePastorWordEditor()">취소</button>
+          <button type="button" class="btn btn-outline" id="pw-delete-btn" onclick="clearPastorWord()">🗑️ 지우기</button>
+        </div>
+      </div>
+      <div class="pw-msg-sec" id="pw-msg-sec">
+        <p class="pw-msg-title">💌 교사가 목사님께 <span class="pw-msg-sub">비공개 · 본인과 목사님만</span></p>
+        <div class="pw-msg-acts">
+          <button type="button" class="btn btn-sm btn-soft-brass" id="pw-send-btn" onclick="openPastorMsgModal()">💌 목사님께 한마디 보내기</button>
+          <button type="button" class="btn btn-sm btn-outline" id="pw-inbox-btn" onclick="openPastorInboxModal()" style="display:none">📬 선생님들께 온 글 (<span id="pw-inbox-count">0</span>)</button>
+        </div>
+        <div id="pw-msg-list" class="pw-msg-list"></div>
+        <p class="pw-empty" id="pw-msg-empty">보낸 쪽지가 없습니다.</p>
       </div>
     </div>
 
@@ -7864,6 +7932,16 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
 
   <!-- ===== TAB 4 : 심방 기록장 ===== -->
   <section id="section-visitation" class="tab-section hidden">
+
+    <!-- 💌 249) 목사님께 한마디 — 심방 탭에서도 바로 보내고(모든 교사) 받은 글 확인(목사님·지정 관리자) -->
+    <div class="panel pw-vis-panel" id="vis-pastor-msg-panel">
+      <p class="pw-msg-title">💌 목사님께 한마디 <span class="pw-msg-sub">비공개 · 본인과 목사님만</span></p>
+      <div class="pw-msg-acts">
+        <button type="button" class="btn btn-sm btn-soft-brass" id="vis-pm-send-btn" onclick="openPastorMsgModal()">💌 목사님께 한마디 보내기</button>
+        <button type="button" class="btn btn-sm btn-outline" id="vis-pm-inbox-btn" onclick="openPastorInboxModal()" style="display:none">📬 선생님들께 온 글 (<span id="vis-pm-inbox-count">0</span>)</button>
+      </div>
+      <div id="vis-pm-msg-list" class="pw-msg-list"></div>
+    </div>
 
     <div id="vis-class-chips" class="classchips-wrap"></div>
 
@@ -10909,6 +10987,49 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
 </div>
 
 <!-- ===== 🗂️ 교사 신상기록 카드 보드 (지정 관리자 전용 — 2026-12-24) ===== -->
+<!-- ✝️ 249) 💌 목사님께 한마디 보내기 — 비공개 쪽지 쓰기 창 (2026-12-24 흥국 님) -->
+<div id="pastor-msg-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pastor-msg-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="pastor-msg-title">💌 목사님께 한마디</h3>
+        <p>이병문 목사님께만 보이는 비공개 쪽지입니다. 마음이나 기도제목을 짧게 적어 보내세요.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closePastorMsgModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="label" for="pm-text">보낼 한마디 <span class="req">*</span></label>
+        <textarea id="pm-text" class="textarea" rows="4" maxlength="500" placeholder="목사님께 전하고 싶은 한마디나 기도제목을 적어 주세요."></textarea>
+      </div>
+      <p class="hint" id="pm-from-hint"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closePastorMsgModal()">취소</button>
+      <button type="button" class="btn btn-green" id="pm-send-btn" onclick="sendPastorMessage()">💌 보내기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📬 249) 선생님들께 온 글 — 목사님·지정 관리자만 (2026-12-24 흥국 님) -->
+<div id="pastor-inbox-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pastor-inbox-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="pastor-inbox-title">📬 선생님들께 온 글</h3>
+        <p>선생님들이 목사님께 보낸 비공개 쪽지입니다. (목사님·지정 관리자 전용)</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closePastorInboxModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="pm-inbox-list" class="pw-inbox-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closePastorInboxModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div id="teacher-profile-board-modal" class="modal">
   <div class="modal-box">
     <div class="modal-head">
@@ -12620,7 +12741,7 @@ function createInitialAnnouncements() {
 }
 
 /* ------------------------------ 상태 ------------------------------ */
-let appState = { deptName: DEFAULT_DEPT_NAME, hiddenTabs: [], classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], notice: null, teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], classNotes: [], lastTeacherName: '', security: normalizeSecurity(null), mediaGallery: [], instaProfile: '', cafeUrl: '', lifeUrl: '', prayerRequests: [] };
+let appState = { deptName: DEFAULT_DEPT_NAME, hiddenTabs: [], classes: [], students: [], attendance: {}, visitations: [], teacherVisitations: [], events: [], announcements: [], notice: null, teachers: [], teacherAttendance: {}, meetings: [], offerings: [], evangelism: [], bulletins: [], ledger: [], duty: [], budgets: {}, budgetPlans: {}, carryovers: {}, reportNotes: {}, deletedEvents: [], classNotes: [], lastTeacherName: '', security: normalizeSecurity(null), mediaGallery: [], instaProfile: '', cafeUrl: '', lifeUrl: '', prayerRequests: [], pastorWord: { text: '', author: '', date: '', updatedAt: 0, amens: {}, messages: [] } };
 let currentTab = 'attendance';
 let studentViewMode = 'grid';
 let currentEditingStudentId = null;
@@ -12865,6 +12986,7 @@ function buildSeedState(deletedEvents) {
     cafeUrl: normalizeCafeUrl(src.cafeUrl),
     lifeUrl: (typeof normalizeLifeUrl === 'function') ? normalizeLifeUrl(src.lifeUrl) : '',
     prayerRequests: normalizePrayerRequests(src.prayerRequests),
+    pastorWord: (typeof normalizePastorWord === 'function') ? normalizePastorWord(src.pastorWord) : null,
     deletedEvents: deletedEvents,
     lastTeacherName: src.lastTeacherName || '',
     security: normalizeSecurity(src.security)
@@ -12904,6 +13026,7 @@ function buildFactoryState(deletedEvents) {
     cafeUrl: '',
     lifeUrl: '',
     prayerRequests: [],
+    pastorWord: (typeof normalizePastorWord === 'function') ? normalizePastorWord(null) : null,
     deletedEvents: deletedEvents,
     lastTeacherName: '',
     security: normalizeSecurity(null)
@@ -13080,6 +13203,7 @@ function loadState() {
           cafeUrl: normalizeCafeUrl(parsed.cafeUrl),
           lifeUrl: normalizeLifeUrl(parsed.lifeUrl),
           prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
+          pastorWord: normalizePastorWord(parsed.pastorWord),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
           security: normalizeSecurity(parsed.security),
@@ -17288,6 +17412,7 @@ function defaultVisClassId(grade) {
 }
 
 function renderVisitationView() {
+  try { renderPastorWordCard(); } catch (e) { /* 무시 — 💌 249) 목사님께 한마디 패널 */ }
   if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
   fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
   /* 🔒 227) 다른 반 심방 — 기록·반별 코멘트·작성 폼을 숨기고 안내 배너만 보여 준다 */
@@ -28281,7 +28406,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 06:10';
+const APP_BUILD = '2026-12-24 06:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -29863,6 +29988,7 @@ function ensureStateExtras() {
   /* 📖 생명의 삶(QT) 주소 — ⚙️ 링크 수정 4번째 칸 · 비어 있으면 기본 주소 */
   appState.lifeUrl = normalizeLifeUrl(appState.lifeUrl);
   appState.prayerRequests = normalizePrayerRequests(appState.prayerRequests);
+  appState.pastorWord = normalizePastorWord(appState.pastorWord);
   appState.classNotes = normalizeClassNotes(appState.classNotes);
 }
 function settingsOf() { ensureStateExtras(); return appState.settings; }
@@ -40317,10 +40443,13 @@ function openAdminToolsThen(which) {
 }
 
 /* ===== 🙋 245) 오늘 교사 출석 카드 — 한번에 보기 맨 위 (2026-12-24 흥국 님 "교사는 본인 출석 1번 · 관리자는 전체 관리") =====
-   · 모든 교사(담임·비담임·관리자): 이번 주일(앱 기본 주일) 본인 출석만 원터치 — teacherAttendance[주일][본인 id] = { status:'출석', note }
-   · 이미 출석이면 "✅ ○○○님 오늘 출석 완료!" — 다시 누르면 해제 확인 창
-   · 내 이름이 아직 없으면 [내 이름을 먼저 고르세요] 드롭다운 (고르면 이 기기의 내 이름으로 기억)
-   · 지정 관리자(isDesignatedEditor)에게만 [📋 전체 교사 출석 관리 (17명)] · [🗂️ 교사 신상기록] 단추 */
+   · 🙋 248) 2026-12-24 흥국 님 "교사출석도 한사람이 체크" → 지정된 관리자(부장·총무 등 isDesignatedEditor)만 17명 체크
+     · 지정 관리자(isDesignatedEditor): 카드 보임 · 이번 주일(앱 기본 주일) 본인 출석 원터치 — teacherAttendance[주일][본인 id] = { status:'출석', note }
+     · 이미 출석이면 "✅ ○○○님 오늘 출석 완료!" — 다시 누르면 해제 확인 창
+     · 내 이름이 아직 없으면 [내 이름을 먼저 고르세요] 드롭다운 (고르면 이 기기의 내 이름으로 기억)
+     · 지정 관리자에게만 [📋 전체 교사 출석 관리 (17명)] · [🗂️ 교사 신상기록] 단추
+   · 비지정 일반 교사(!isDesignatedEditor): 카드 자체를 display:none 으로 완전히 숨기고(body.edit-locked CSS + 렌더),
+     본인 출석 저장·해제 함수(setMyTeacherAttendanceToday·unsetMyTeacherAttendanceToday·onTeacherSelfAttDoneClick)도 즉시 차단 */
 function teacherSelfAttToday() { return getCurrentOrRecentSundayString(); }
 function teacherSelfAttTeacher() {
   /* 이 기기에 저장된 본인(잠금 해제 기억 · 관리자 본인 확인 · [내 이름 고르기])만 본인으로 본다.
@@ -40330,7 +40459,14 @@ function teacherSelfAttTeacher() {
   if (t && t.id) return t;
   return null;
 }
+/* 🙋 248) 2026-12-24 흥국 님 "교사출석도 한사람이 체크" — 교사 출석 체크·해제는 지정된 관리자만 */
+function requireDesignatedTeacherAttendance() {
+  if (isDesignatedEditor()) return false;
+  showToast('교사 출석은 지정된 관리자만 체크할 수 있어요.', 'warning');
+  return true;
+}
 function onTeacherSelfAttPick(value) {
+  if (requireDesignatedTeacherAttendance()) return;
   const v = String(value || '').trim();
   if (!v) return;
   const t = getTeacherById(v);
@@ -40341,6 +40477,7 @@ function onTeacherSelfAttPick(value) {
   showToast(teacherHonorName(t.name) + ' — [🙋 오늘 출석 체크!]를 누르면 이번 주일 출석이 저장됩니다.');
 }
 function setMyTeacherAttendanceToday() {
+  if (requireDesignatedTeacherAttendance()) return;   /* 🔒 248 */
   const t = teacherSelfAttTeacher();
   if (!t) { showToast('내 이름을 먼저 골라 주세요.', 'warning'); return; }
   const sunday = teacherSelfAttToday();
@@ -40354,6 +40491,7 @@ function setMyTeacherAttendanceToday() {
   showToast('✅ ' + teacherHonorName(t.name) + ' 오늘 출석 완료!');
 }
 function unsetMyTeacherAttendanceToday() {
+  if (requireDesignatedTeacherAttendance()) return;   /* 🔒 248 */
   const t = teacherSelfAttTeacher();
   if (!t) return;
   const sunday = teacherSelfAttToday();
@@ -40369,6 +40507,7 @@ function unsetMyTeacherAttendanceToday() {
   showToast(teacherHonorName(t.name) + ' 오늘 출석 체크를 해제했습니다.');
 }
 function onTeacherSelfAttDoneClick() {
+  if (requireDesignatedTeacherAttendance()) return;   /* 🔒 248 */
   const t = teacherSelfAttTeacher();
   if (!t) return;
   openConfirmModal('교사 출석 해제', teacherHonorName(t.name) + ' 오늘 출석 체크를 해제할까요?', function () {
@@ -40378,11 +40517,21 @@ function onTeacherSelfAttDoneClick() {
 function renderTeacherSelfAttendanceCard() {
   const card = document.getElementById('teacher-self-att-card');
   if (!card) return;
+  /* 🙋 248) 지정된 관리자에게만 — 일반 교사는 카드 자체를 display:none 으로 완전히 숨긴다(본인 출석 버튼·관리 줄 모두 안 보임) */
+  const des = isDesignatedEditor();
+  if (!des) {
+    card.style.display = 'none';
+    const _tb = document.getElementById('tatt-body');
+    if (_tb) _tb.innerHTML = '';
+    const _ar = document.getElementById('tatt-admin-row');
+    if (_ar) _ar.hidden = true;
+    return;
+  }
+  card.style.display = '';
   const sunday = teacherSelfAttToday();
   const dateEl = document.getElementById('tatt-date');
   if (dateEl) dateEl.textContent = sunday + ' (' + getKoreanDayLabel(sunday) + ') 주일';
   /* 지정 관리자에게만 보이는 관리 줄 — 전체 교사 출석 관리 · 교사 신상기록 */
-  const des = isDesignatedEditor();
   const adminRow = document.getElementById('tatt-admin-row');
   if (adminRow) adminRow.hidden = !des;
   const cntEl = document.getElementById('tatt-admin-count');
@@ -40423,6 +40572,283 @@ function renderTeacherSelfAttendanceCard() {
       '<span class="tatt-big-ic" aria-hidden="true">🙋</span><span>오늘 출석 체크!</span>' +
     '</button>';
 }
+/* ===== ✝️ 249) 목사님 한마디 카드 + 💌 교사 → 목사님 비공개 쪽지 — 한번에 보기·심방 탭 (2026-12-24 흥국 님) =====
+   · appState.pastorWord = { text, author, date, updatedAt, amens:{ [meKey]: name }, messages:[{ id, fromKey, fromName, text, date, createdAt, readByPastor }] }
+     → 기존 bethel_state 안의 새 칸(pastorWord) 하나로 Firebase 실시간 동기화한다(새 top-level 노드 없음).
+   · 작성·수정·지우기: 이병문 목사님(역할 목사 · 이름 이병문) 또는 지정 관리자(isDesignatedEditor)만
+   · 일반 교사(담임·비담임): 글 읽기 + [🙏 아멘 N] 토글 + [💌 목사님께 한마디 보내기] + 본인이 보낸 쪽지만 보기
+   · 목사님·지정 관리자: [📬 선생님들께 온 글 (N)] 열람 · 읽음 표시 · 삭제 */
+const PASTOR_WORD_MAX = 1000;
+const PASTOR_MSG_MAX = 500;
+function normalizePastorWord(raw) {
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  const out = {
+    text: String(src.text == null ? '' : src.text).slice(0, PASTOR_WORD_MAX),
+    author: String(src.author == null ? '' : src.author).replace(/\s+/g, ' ').trim().slice(0, 40),
+    date: String(src.date == null ? '' : src.date).trim().slice(0, 10),
+    updatedAt: Number(src.updatedAt) || 0,
+    amens: {},
+    messages: []
+  };
+  const am = (src.amens && typeof src.amens === 'object' && !Array.isArray(src.amens)) ? src.amens : {};
+  Object.keys(am).forEach(function (k) {
+    const key = String(k || '').trim().slice(0, 80);
+    if (key) out.amens[key] = String(am[k] == null ? '' : am[k]).slice(0, 40);
+  });
+  const list = Array.isArray(src.messages) ? src.messages : [];
+  out.messages = list.map(function (m) {
+    if (!m || typeof m !== 'object') return null;
+    const text = String(m.text == null ? '' : m.text).trim().slice(0, PASTOR_MSG_MAX);
+    if (!text) return null;
+    return {
+      id: String(m.id || '').slice(0, 60) || ('pm' + Date.now().toString(36)),
+      fromKey: String(m.fromKey || '').slice(0, 80),
+      fromName: String(m.fromName || '').replace(/\s+/g, ' ').trim().slice(0, 40) || '선생님',
+      text: text,
+      date: String(m.date || '').slice(0, 10),
+      createdAt: Number(m.createdAt) || 0,
+      readByPastor: m.readByPastor === true
+    };
+  }).filter(Boolean);
+  return out;
+}
+function pastorWordOf() {
+  ensureStateExtras();
+  if (!appState.pastorWord) appState.pastorWord = normalizePastorWord(null);
+  return appState.pastorWord;
+}
+function isPastorTeacher(t) {
+  if (!t || typeof t !== 'object') return false;
+  const name = String(t.name || '');
+  if (name.indexOf('이병문') !== -1) return true;
+  const roles = Array.isArray(t.roles) ? t.roles : (t.role ? [t.role] : []);
+  return roles.some(function (r) { return String(r == null ? '' : r).indexOf('목사') !== -1; });
+}
+function canManagePastorWord() {
+  if (isDesignatedEditor()) return true;
+  return isPastorTeacher(currentDeviceTeacher());
+}
+function requirePastorWordManager() {
+  if (canManagePastorWord()) return false;
+  showToast('목사님 한마디는 이병문 목사님과 지정된 관리자만 작성·관리할 수 있어요.', 'warning');
+  return true;
+}
+function pastorMeKey() {
+  const t = currentDeviceTeacher();
+  if (t && t.id) return String(t.id);
+  return 'dev_' + ensureDeviceId();
+}
+function pastorMeName() {
+  const t = currentDeviceTeacher();
+  if (t && t.name) return teacherHonorName(t.name);
+  return '선생님';
+}
+function pastorWordHasText(pw) { return !!String((pw || {}).text || '').trim(); }
+function togglePastorWordAmen() {
+  const pw = pastorWordOf();
+  const key = pastorMeKey();
+  const on = !pw.amens[key];
+  if (on) pw.amens[key] = pastorMeName();
+  else delete pw.amens[key];
+  saveState();
+  try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+  showToast(on ? '🙏 아멘으로 함께했습니다.' : '아멘을 취소했습니다.');
+}
+function openPastorWordEditor() {
+  if (requirePastorWordManager()) return;
+  const pw = pastorWordOf();
+  const ta = document.getElementById('pw-text');
+  if (ta) ta.value = String(pw.text || '');
+  const del = document.getElementById('pw-delete-btn');
+  if (del) del.style.display = pastorWordHasText(pw) ? '' : 'none';
+  const ed = document.getElementById('pw-editor');
+  if (ed) ed.classList.remove('hidden');
+  const ebtn = document.getElementById('pw-edit-btn');
+  if (ebtn) ebtn.style.display = 'none';
+  try { if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } } catch (e) { /* 무시 */ }
+}
+function closePastorWordEditor() {
+  const ed = document.getElementById('pw-editor');
+  if (ed) ed.classList.add('hidden');
+  const ebtn = document.getElementById('pw-edit-btn');
+  if (ebtn && canManagePastorWord()) ebtn.style.display = '';
+}
+function savePastorWord() {
+  if (requirePastorWordManager()) return;
+  const ta = document.getElementById('pw-text');
+  const text = String(ta ? ta.value : '').replace(/\r\n/g, '\n').trim().slice(0, PASTOR_WORD_MAX);
+  if (!text) { showToast('목사님 한마디를 적어 주세요.', 'warning'); return; }
+  const pw = pastorWordOf();
+  pw.text = text;
+  pw.author = pastorMeName();
+  pw.date = getTodayString();
+  pw.updatedAt = Date.now();
+  saveState();
+  closePastorWordEditor();
+  try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+  showToast('✝️ 목사님 한마디를 저장했습니다.');
+}
+function clearPastorWord() {
+  if (requirePastorWordManager()) return;
+  openConfirmModal('목사님 한마디 지우기', '지금 적힌 목사님 한마디를 지울까요? (아멘과 보낸 쪽지는 그대로 남습니다)', function () {
+    if (requirePastorWordManager()) return;
+    const pw = pastorWordOf();
+    pw.text = ''; pw.author = ''; pw.date = ''; pw.updatedAt = Date.now();
+    saveState();
+    closePastorWordEditor();
+    try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+    showToast('목사님 한마디를 지웠습니다.');
+  });
+}
+function openPastorMsgModal() {
+  const t = currentDeviceTeacher();
+  const hint = document.getElementById('pm-from-hint');
+  if (hint) hint.textContent = '보내는 사람: ' + (t && t.name ? teacherHonorName(t.name) : '이 기기 (선생님 이름 미선택)');
+  const ta = document.getElementById('pm-text');
+  if (ta) ta.value = '';
+  openModal('pastor-msg-modal');
+  setTimeout(function () { try { if (ta) ta.focus(); } catch (e) { /* 무시 */ } }, 60);
+}
+function closePastorMsgModal() { closeModal('pastor-msg-modal'); }
+function sendPastorMessage() {
+  const ta = document.getElementById('pm-text');
+  const text = String(ta ? ta.value : '').replace(/\r\n/g, '\n').trim().slice(0, PASTOR_MSG_MAX);
+  if (!text) { showToast('보낼 한마디를 적어 주세요.', 'warning'); return; }
+  const pw = pastorWordOf();
+  const t = currentDeviceTeacher();
+  pw.messages.push({
+    id: 'pm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    fromKey: pastorMeKey(),
+    fromName: (t && t.name) ? teacherHonorName(t.name) : '선생님',
+    text: text,
+    date: getTodayString(),
+    createdAt: Date.now(),
+    readByPastor: false
+  });
+  saveState();
+  if (ta) ta.value = '';
+  closePastorMsgModal();
+  try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+  showToast('💌 목사님께 한마디를 보냈습니다.');
+}
+function openPastorInboxModal() {
+  if (requirePastorWordManager()) return;
+  renderPastorInbox();
+  openModal('pastor-inbox-modal');
+}
+function closePastorInboxModal() { closeModal('pastor-inbox-modal'); }
+function sortedPastorMessages(list) {
+  return (list || []).slice().sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+}
+function renderPastorInbox() {
+  const box = document.getElementById('pm-inbox-list');
+  if (!box) return;
+  /* 🔒 249) 목사님·지정 관리자만 — 다른 교사가 함수를 직접 불러도 받은 글을 그리지 않는다 */
+  if (!canManagePastorWord()) { box.innerHTML = ''; return; }
+  const pw = pastorWordOf();
+  const list = sortedPastorMessages(pw.messages);
+  if (!list.length) { box.innerHTML = '<p class="pw-empty">아직 선생님들이 보낸 글이 없습니다.</p>'; return; }
+  box.innerHTML = list.map(function (m) {
+    return '<div class="pm-item' + (m.readByPastor ? ' read' : '') + '" data-msg-id="' + escapeHtml(m.id) + '">' +
+      '<div class="pm-item-head"><b>' + escapeHtml(m.fromName) + '</b><span>' + escapeHtml(m.date || '') + '</span>' +
+        (m.readByPastor ? '<span class="pw-read-badge">✅ 읽음</span>' : '<span class="pw-new-badge">● 새 글</span>') + '</div>' +
+      '<p class="pm-item-text">' + escapeHtml(m.text) + '</p>' +
+      '<div class="pm-item-acts">' +
+        '<button type="button" class="btn btn-sm btn-outline" onclick="togglePastorMessageRead(\'' + escapeHtml(m.id) + '\')">' + (m.readByPastor ? '↩️ 읽음 해제' : '✅ 읽음 표시') + '</button>' +
+        '<button type="button" class="btn btn-sm btn-outline" onclick="erasePastorMessage(\'' + escapeHtml(m.id) + '\')">🗑️ 삭제</button>' +
+      '</div></div>';
+  }).join('');
+}
+function togglePastorMessageRead(id) {
+  if (requirePastorWordManager()) return;
+  const pw = pastorWordOf();
+  const m = pw.messages.filter(function (x) { return String(x.id) === String(id); })[0];
+  if (!m) return;
+  m.readByPastor = !m.readByPastor;
+  saveState();
+  try { renderPastorInbox(); } catch (e) { /* 무시 */ }
+  try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+  showToast(m.readByPastor ? '✅ 읽음으로 표시했습니다.' : '읽음 표시를 해제했습니다.');
+}
+function erasePastorMessage(id) {
+  if (requirePastorWordManager()) return;
+  openConfirmModal('쪽지 삭제', '이 쪽지를 지울까요? 지우면 되돌릴 수 없습니다.', function () {
+    if (requirePastorWordManager()) return;
+    const pw = pastorWordOf();
+    pw.messages = pw.messages.filter(function (x) { return String(x.id) !== String(id); });
+    saveState();
+    try { renderPastorInbox(); } catch (e) { /* 무시 */ }
+    try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+    showToast('쪽지를 지웠습니다.');
+  });
+}
+function pastorMsgItemHtml(m, showStatus) {
+  return '<div class="pw-msg-item" data-msg-id="' + escapeHtml(m.id) + '">' +
+    '<div class="pw-msg-item-head"><span>' + escapeHtml(m.date || '') + '</span>' +
+      (showStatus ? (m.readByPastor ? '<span class="pw-read-badge">✅ 목사님 읽음</span>' : '<span class="pw-new-badge">전달됨</span>') : '') + '</div>' +
+    '<p class="pw-msg-item-text">' + escapeHtml(m.text) + '</p></div>';
+}
+function renderPastorWordCard() {
+  const pw = pastorWordOf();
+  const canManage = canManagePastorWord();
+  const myKey = pastorMeKey();
+  const hasText = pastorWordHasText(pw);
+  const myMsgs = sortedPastorMessages((pw.messages || []).filter(function (m) { return m.fromKey === myKey; }));
+  /* ① 한번에 보기 카드 */
+  const card = document.getElementById('pastor-word-card');
+  if (card) {
+    const dateEl = document.getElementById('pw-date');
+    if (dateEl) dateEl.textContent = hasText ? (pw.date || '') : '';
+    const body = document.getElementById('pw-body');
+    if (body) {
+      body.innerHTML = hasText
+        ? '<p class="pw-text">' + escapeHtml(pw.text) + '</p>' + (pw.author ? '<p class="pw-author">— ' + escapeHtml(pw.author) + '</p>' : '')
+        : '<p class="pw-empty">아직 등록된 목사님 한마디가 없습니다.</p>';
+    }
+    const editBtn = document.getElementById('pw-edit-btn');
+    if (editBtn) {
+      editBtn.style.display = canManage ? '' : 'none';
+      editBtn.textContent = hasText ? '✏️ 작성/수정' : '✏️ 목사님 한마디 작성하기';
+    }
+    const amenBtn = document.getElementById('pw-amen-btn');
+    if (amenBtn) {
+      amenBtn.style.display = hasText ? '' : 'none';
+      const on = !!pw.amens[myKey];
+      amenBtn.classList.toggle('on', on);
+      amenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    const amenCount = document.getElementById('pw-amen-count');
+    if (amenCount) amenCount.textContent = String(Object.keys(pw.amens).length);
+    if (!canManage) closePastorWordEditor();
+    const inboxBtn = document.getElementById('pw-inbox-btn');
+    if (inboxBtn) inboxBtn.style.display = canManage ? '' : 'none';
+    const inboxCount = document.getElementById('pw-inbox-count');
+    if (inboxCount) inboxCount.textContent = String((pw.messages || []).length);
+    const msgList = document.getElementById('pw-msg-list');
+    if (msgList) {
+      /* 일반 교사에게는 본인이 보낸 쪽지만 (다른 선생님 쪽지는 절대 보이지 않게) */
+      const own = canManage ? [] : myMsgs;
+      msgList.innerHTML = own.map(function (m) { return pastorMsgItemHtml(m, true); }).join('');
+      msgList.style.display = own.length ? '' : 'none';
+    }
+    const msgEmpty = document.getElementById('pw-msg-empty');
+    if (msgEmpty) msgEmpty.style.display = (!canManage && !myMsgs.length) ? '' : 'none';
+  }
+  /* ② 심방 탭 쪽지 패널 */
+  const visInbox = document.getElementById('vis-pm-inbox-btn');
+  if (visInbox) visInbox.style.display = canManage ? '' : 'none';
+  const visCnt = document.getElementById('vis-pm-inbox-count');
+  if (visCnt) visCnt.textContent = String((pw.messages || []).length);
+  const visList = document.getElementById('vis-pm-msg-list');
+  if (visList) {
+    const ownVis = canManage ? [] : myMsgs;
+    visList.innerHTML = ownVis.map(function (m) { return pastorMsgItemHtml(m, true); }).join('');
+    visList.style.display = ownVis.length ? '' : 'none';
+  }
+  /* ③ 열려 있는 받은 글 창도 바로 갱신 */
+  try { const im = document.getElementById('pastor-inbox-modal'); if (im && im.classList.contains('open')) renderPastorInbox(); } catch (e) { /* 무시 */ }
+}
+
 function openTeacherAttendanceManage() {
   if (requireDesignatedEditor()) return;   /* 🔒 지정 관리자 전용 */
   const sunday = teacherSelfAttToday();
@@ -40505,6 +40931,7 @@ function openTeacherEditFromProfileBoard(id) {
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
+  try { renderPastorWordCard(); } catch (e) { /* 무시 — ✝️ 249) 목사님 한마디 + 💌 쪽지 */ }
   try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
   try { applyLifeLinks(); } catch (e) { /* 무시 */ }
   try { loadQtCard(false); } catch (e) { /* 무시 */ }
@@ -41516,7 +41943,7 @@ var BethelSync = (function () {
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs',
     'polls', 'classNotes', 'tabOrder', 'mediaGallery', 'prayerRequests'];
-  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
+  var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers', 'pastorWord'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
   var STRING_FIELDS = ['lastTeacherName', 'deptName', 'instaProfile', 'cafeUrl', 'kakaoRoomUrl', 'lifeUrl'];
@@ -41915,6 +42342,7 @@ var BethelSync = (function () {
       kakaoRoomUrl: (typeof normalizeKakaoRoomUrl === 'function') ? normalizeKakaoRoomUrl(remote.kakaoRoomUrl) : (typeof remote.kakaoRoomUrl === 'string' ? remote.kakaoRoomUrl : ''),
       lifeUrl: (typeof normalizeLifeUrl === 'function') ? normalizeLifeUrl(remote.lifeUrl) : (typeof remote.lifeUrl === 'string' ? remote.lifeUrl : ''),
       prayerRequests: normalizePrayerRequests(remote.prayerRequests),
+      pastorWord: (typeof normalizePastorWord === 'function') ? normalizePastorWord(remote.pastorWord) : (isObj(remote.pastorWord) ? clone(remote.pastorWord) : { text: '', author: '', date: '', updatedAt: 0, amens: {}, messages: [] }),
       lastTeacherName: typeof remote.lastTeacherName === 'string' ? remote.lastTeacherName : '',
       security: normalizeSecurity(remote.security),
       /* 🔐 새 기기 승인 — 이 두 칸은 **읽기만** 한다(아래 pickState 에 넣지 않아 위로 올리지 않는다).

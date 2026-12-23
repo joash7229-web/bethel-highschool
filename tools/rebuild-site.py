@@ -49,7 +49,7 @@ STATE_KEY = "attendance_pastoral_app_v5_sunday"
 FIELDS = ["deptName", "hiddenTabs", "classes", "students", "attendance", "visitations", "teacherVisitations", "events", "announcements",
           "teachers", "teacherAttendance", "meetings", "offerings", "evangelism",
           "bulletins", "ledger", "duty", "budgets", "budgetPlans", "carryovers", "reportNotes",
-          "polls", "classNotes", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "lastTeacherName", "security"]
+          "polls", "classNotes", "tabOrder", "mediaGallery", "instaProfile", "cafeUrl", "prayerRequests", "pastorWord", "lastTeacherName", "security"]
 
 NOINDEX = ('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />\n'
            '<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />\n')
@@ -71,6 +71,7 @@ LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
           cafeUrl: normalizeCafeUrl(parsed.cafeUrl),
           lifeUrl: normalizeLifeUrl(parsed.lifeUrl),
           prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
+          pastorWord: normalizePastorWord(parsed.pastorWord),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
           security: normalizeSecurity(parsed.security),
@@ -89,6 +90,7 @@ LOAD_SAVED_NEW = """          polls: normalizePolls(parsed.polls),
           cafeUrl: normalizeCafeUrl(parsed.cafeUrl),
           lifeUrl: normalizeLifeUrl(parsed.lifeUrl),
           prayerRequests: normalizePrayerRequests(parsed.prayerRequests),
+          pastorWord: normalizePastorWord(parsed.pastorWord),
           deletedEvents: deletedEvents,
           lastTeacherName: parsed.lastTeacherName || '',
           security: normalizeSecurity(parsed.security),
@@ -134,6 +136,7 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     cafeUrl: '',
     lifeUrl: '',
     prayerRequests: [],
+    pastorWord: normalizePastorWord(null),
     deletedEvents: freshDeleted,
     lastTeacherName: '',
     security: normalizeSecurity(null)
