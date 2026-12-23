@@ -11151,7 +11151,8 @@ function applyAdminGroup() {
         Array.prototype.forEach.call(innerGrid.querySelectorAll('.ct-tabs-row > .tab.tab-custom'), function (el) {
           if (!el.classList.contains('ct-hidden') && getComputedStyle(el).display !== 'none') ctVis += 1;
         });
-        navGrid.classList.toggle('ov-ct-none', !(ctVis > 0));
+        /* 사용자 정의 탭이 딱 1개일 때만 2줄째 50:50 — 0개거나 여러 개면 [한번에 보기]가 전체 폭, 여러 개는 3줄째 전체 폭 */
+        navGrid.classList.toggle('ov-ct-none', ctVis !== 1);
       }
     }
   } catch (e) { /* 무시 */ }
