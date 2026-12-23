@@ -6426,8 +6426,9 @@ body.large-font .att-gauge-emoji{font-size:17px}
   .att-gauge-pct{font-size:14px;min-width:60px}
   body.large-font .att-gauge-pct{font-size:16.5px;min-width:70px}
 }
-/* 🎉 239) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 폭죽" — 100% 전원 출석 축하 배지 + 가벼운 폭죽 */
-.att-gauge-perfect{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);border:1.5px solid #d97706;color:#7c2d12;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px -4px rgba(217,119,6,.55);animation:att-perfect-pop .45s cubic-bezier(.2,1.4,.4,1)}
+/* 🎉 239 · 243) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 폭죽" — 100% 전원 출석 축하 배지(누르면 폭죽 다시) + 두 번 연속 폭죽 */
+.att-gauge-perfect{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);border:1.5px solid #d97706;color:#7c2d12;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px -4px rgba(217,119,6,.55);animation:att-perfect-pop .45s cubic-bezier(.2,1.4,.4,1);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.att-gauge-perfect:active{transform:scale(.97);filter:brightness(.97)}
 .att-gauge-perfect.hidden{display:none}
 @keyframes att-perfect-pop{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 body.large-font .att-gauge-perfect{font-size:16px;min-height:40px}
@@ -6728,6 +6729,10 @@ html.solo-view #device-approval-banner{display:none !important;}
 /* 🌅 237) solo=1 출석 단독 창 — 주일 아침 인사 카드(#morning-card: 오늘도 평안한 하루 되세요 · 다가오는 행사 · 생일)가
    날짜·출석 본문을 밀어 올리던 것 숨김 (2026-12-23 흥국 님 "출석에 또 뜨네"). 일반(비-solo) 화면에서는 그대로 표시 */
 html.solo-view #morning-card{display:none !important;}
+/* 🧰 243) solo=1 출석 단독 창 — 관리자모드에서만 쓰는 [🧰 일괄 처리]·[⚙️ 부서 설정] 단추를 관리자분에게도 숨김
+   (2026-12-24 흥국 님 "관리모드에서만 하자"). 일반(비-solo) 관리자모드에서는 기존처럼 그대로 표시·동작 */
+html.solo-view #att-bulk-hub-btn,
+html.solo-view #dept-settings-btn{display:none !important;}
 html.solo-view main.main{padding-top:10px !important;}
 /* ⚡ 238) 첫 프레임 — 부팅(solo-ready) 전에는 고른 탭 섹션 하나만 보이고 나머지 탭 섹션은 감춘다.
    (예: ?tab=visitation&solo=1 첫 페인트에 출석 화면·머리말이 잠깐 보였다가 바뀌는 깜빡임 0)
@@ -7266,7 +7271,7 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
     </button>
 
     <!-- 📊 출석 온도계 — 왼쪽 구슬 + 가운데 유리관(눈금 25·50·75%) + 오른쪽 이모지·출석률 (2026-12-23) -->
-    <div id="att-rate-gauge" class="att-gauge" role="img" aria-label="주일 출석률 0.0%">
+    <div id="att-rate-gauge" class="att-gauge" role="group" aria-label="주일 출석률 0.0%">
       <span id="att-gauge-bulb" class="att-gauge-bulb" aria-hidden="true"></span>
       <div class="att-gauge-track">
         <i id="att-gauge-fill" class="att-gauge-fill"></i>
@@ -7275,7 +7280,7 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
         <span class="att-gauge-tick t75" aria-hidden="true"></span>
       </div>
       <b class="att-gauge-pct" id="att-gauge-pct"><span id="att-gauge-emoji" class="att-gauge-emoji">❄️</span><span id="att-gauge-num">0.0%</span></b>
-      <span id="att-gauge-perfect" class="att-gauge-perfect hidden" aria-live="polite">🎉 100% 전원 출석!</span>
+      <button type="button" id="att-gauge-perfect" class="att-gauge-perfect hidden" aria-live="polite" onclick="replayAttendancePerfectConfetti()" title="누르면 축하 폭죽이 다시 터집니다">🎉 100% 전원 출석!</button>
     </div>
 
     <div class="panel panel-flush">
@@ -13496,12 +13501,14 @@ function setGaugeState(pct) {
   }
   return st;
 }
-/* 🎉 239) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 포축" — 100% 전원 출석 축하 배지·폭죽
+/* 🎉 239 · 243) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 포축" — 100% 전원 출석 축하 배지·폭죽
    · 총원 > 0 && 출석 === 총원(100%) 이면 온도계 아래에 "🎉 100% 전원 출석!" 배지
-   · 99% 이하 → 100% 로 바뀔 때(또는 같은 반·날짜 기준 100% 최초 1회) 가벼운 꽃가루 폭죽을 약 2.5초 터뜨리고 자동으로 지운다
-   · 외부 라이브러리 0 · pointer-events:none(클릭 방해 0) · prefers-reduced-motion 존중 · 같은 100% 상태에서 리렌더·스크롤 반복 없음 */
+   · 99% 이하 → 100% 로 바뀔 때(또는 같은 반·날짜 기준 100% 최초 1회) 꽃가루 폭죽을 0초 첫 팡 + 1.8초 둘째 팡 두 번 연속(약 5초) 터뜨리고 약 5.2초에 자동으로 지운다
+   · 🧨 243) 노란 배지를 누를 때마다(손가락 탭) 폭죽이 언제든 다시 터진다(디자인 그대로, 버튼으로) · 같은 100% 자동 상태에서 리렌더·스크롤 반복 없음
+   · 외부 라이브러리 0 · pointer-events:none(클릭 방해 0) · prefers-reduced-motion 존중 */
 let attPerfectShownKey = '';
 let attPerfectConfettiTimer = null;
+let attPerfectConfettiBurstTimer = null;
 function attendancePerfectKey(dateStr, snap) {
   const teamEl = document.getElementById('att-filter-team');
   const team = teamEl ? String(teamEl.value || 'ALL') : 'ALL';
@@ -13513,9 +13520,11 @@ function celebrateAttendancePerfect(gaugeEl) {
     const old = document.getElementById('att-perfect-confetti');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     if (attPerfectConfettiTimer) { clearTimeout(attPerfectConfettiTimer); attPerfectConfettiTimer = null; }
+    if (attPerfectConfettiBurstTimer) { clearTimeout(attPerfectConfettiBurstTimer); attPerfectConfettiBurstTimer = null; }
     const layer = document.createElement('div');
     layer.id = 'att-perfect-confetti';
     layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
     const vw = window.innerWidth || 412, vh = window.innerHeight || 800;
     let cx = vw / 2;
     let cy = Math.round(vh * 0.36);
@@ -13528,36 +13537,57 @@ function celebrateAttendancePerfect(gaugeEl) {
     cy = Math.max(90, Math.min(Math.round(vh * 0.55), cy));
     const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308', '#fb7185', '#34d399'];
     const shapes = ['', ' apc-round'];
-    for (let i = 0; i < 36; i++) {
-      const bit = document.createElement('i');
-      bit.className = 'apc-bit' + shapes[i % shapes.length];
-      const left = Math.round(cx - 6 + (Math.random() * 12 - 6));
-      const top = Math.round(cy - 8 + (Math.random() * 16 - 8));
-      const dx = Math.round((Math.random() * 2 - 1) * (70 + Math.random() * 130));
-      const dy = Math.round(170 + Math.random() * 230);
-      const rot = Math.round((Math.random() * 2 - 1) * 720);
-      const dur = (1.8 + Math.random() * 0.6).toFixed(2) + 's';
-      const delay = (Math.random() * 0.14).toFixed(2) + 's';
-      bit.style.left = left + 'px';
-      bit.style.top = top + 'px';
-      bit.style.background = colors[i % colors.length];
-      bit.style.setProperty('--dx', dx + 'px');
-      bit.style.setProperty('--dy', dy + 'px');
-      bit.style.setProperty('--rot', rot + 'deg');
-      bit.style.setProperty('--dx1', Math.round(dx * 0.58) + 'px');
-      bit.style.setProperty('--dy1', Math.round(dy * -0.24 - 28) + 'px');
-      bit.style.setProperty('--rot1', Math.round(rot * 0.38) + 'deg');
-      bit.style.animationDuration = dur;
-      bit.style.animationDelay = delay;
-      layer.appendChild(bit);
+    function spawnBurst(bx, by, count, spread, durBase) {
+      try {
+        if (!layer.parentNode) return;
+        bx = Math.max(24, Math.min(vw - 24, bx));
+        for (let i = 0; i < count; i++) {
+          const bit = document.createElement('i');
+          bit.className = 'apc-bit' + shapes[i % shapes.length];
+          const left = Math.round(bx - 6 + (Math.random() * 12 - 6));
+          const top = Math.round(by - 8 + (Math.random() * 16 - 8));
+          const dx = Math.round((Math.random() * 2 - 1) * (70 + Math.random() * spread));
+          const dy = Math.round(170 + Math.random() * 230);
+          const rot = Math.round((Math.random() * 2 - 1) * 720);
+          const dur = (durBase + Math.random() * 0.5).toFixed(2) + 's';
+          const delay = (Math.random() * 0.14).toFixed(2) + 's';
+          bit.style.left = left + 'px';
+          bit.style.top = top + 'px';
+          bit.style.background = colors[i % colors.length];
+          bit.style.setProperty('--dx', dx + 'px');
+          bit.style.setProperty('--dy', dy + 'px');
+          bit.style.setProperty('--rot', rot + 'deg');
+          bit.style.setProperty('--dx1', Math.round(dx * 0.58) + 'px');
+          bit.style.setProperty('--dy1', Math.round(dy * -0.24 - 28) + 'px');
+          bit.style.setProperty('--rot1', Math.round(rot * 0.38) + 'deg');
+          bit.style.animationDuration = dur;
+          bit.style.animationDelay = delay;
+          layer.appendChild(bit);
+        }
+      } catch (e) { /* 무시 */ }
     }
-    document.body.appendChild(layer);
+    /* 🎊 243) 0초 첫 팡(가운데) + 1.8초 둘째 팡(좌우에서) → 약 5.2초에 자동 정리 */
+    spawnBurst(cx, cy, 36, 130, 1.9);
+    attPerfectConfettiBurstTimer = setTimeout(function () {
+      attPerfectConfettiBurstTimer = null;
+      const by = Math.min(Math.round(vh * 0.55), Math.max(150, cy + 20));
+      spawnBurst(Math.round(vw * 0.18), by, 20, 150, 2.5);
+      spawnBurst(Math.round(vw * 0.82), by, 20, 150, 2.5);
+    }, 1800);
     attPerfectConfettiTimer = setTimeout(function () {
       const el = document.getElementById('att-perfect-confetti');
       if (el && el.parentNode) el.parentNode.removeChild(el);
       attPerfectConfettiTimer = null;
-    }, 2700);
+      attPerfectConfettiBurstTimer = null;
+    }, 5200);
   } catch (e) { /* 폭죽이 실패해도 숫자·배지는 그대로 */ }
+}
+/* 🧨 243) 노란 [🎉 100% 전원 출석!] 배지를 누를 때마다 폭죽을 다시 터뜨린다 */
+function replayAttendancePerfectConfetti() {
+  try {
+    const wrap = document.getElementById('att-rate-gauge');
+    celebrateAttendancePerfect(wrap);
+  } catch (e) { /* 무시 */ }
 }
 function updateAttendanceGauge(rate, snap, dateStr) {
   const fill = document.getElementById('att-gauge-fill');
@@ -28106,7 +28136,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 04:10';
+const APP_BUILD = '2026-12-24 04:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
