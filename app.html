@@ -5186,6 +5186,14 @@ body.large-font #aq-chat .ic{font-size:24px}
 .pq-btn.aq-people{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;box-shadow:none}
 .pq-btn.aq-tools{background:#f1f5f9;border-color:#cbd5e1;color:#334155;box-shadow:none}
 .pq-btn.aq-notice{background:#fef2f2;border-color:#fecaca;color:#b91c1c;box-shadow:none}
+/* 🧹 255) 2026-12-24 08:00 한번에 보기 — 기준일·새로고침 작은 한 줄 + 빠른 실행 [교사 출석]·[교사 신상] 버튼 */
+.pastor-mini-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:-2px 2px 0;}
+.pastor-mini-meta .badge{font-size:11px;padding:2px 8px;}
+.pastor-mini-refresh{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:3px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:#475569;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pq-btn.aq-teacher-att{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;box-shadow:none}
+.pq-btn.aq-teacher-profiles{background:#ecfeff;border-color:#a5f3fc;color:#0e7490;box-shadow:none}
+.tch-readonly-note{margin:8px 10px 0;padding:8px 10px;border:1.5px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:12.5px;font-weight:800;}
+.tch-readonly-note[hidden]{display:none!important;}
 #admin-tools-modal .admin-tools-acts{display:flex;flex-direction:column;gap:10px;min-width:0}
 #admin-tools-modal .admin-tools-acts .btn{width:100%;justify-content:flex-start;text-align:left;gap:10px;min-height:58px;padding:12px 16px;border-radius:16px;font-size:15px;font-weight:800;line-height:1.35;white-space:normal}
 #admin-tools-modal .admin-tools-acts .btn .at-ic{flex:0 0 auto;font-size:22px;line-height:1}
@@ -6907,8 +6915,19 @@ body.batch-att-blocked .bulk-top,
 body.batch-att-blocked #att-bulk-present,
 body.batch-att-blocked #att-bulk-clear,
 body.batch-att-blocked #att-class-chips .classchips-acts{display:none!important;}
-body.edit-locked [onclick*="openTeacherProfileBoard("],
-body.edit-locked [onclick*="openTeacherAttendanceManage("]{display:none!important;}
+/* 🧹 255) 2026-12-24 08:00 "교사 출석과 신상은 모든 교사도 볼수있게" — 두 버튼은 일반 교사에게도 보이고 열람만 연다.
+   출석 체크·메모·수정·삭제·추가는 함수 가드(requireDesignatedEditor)와 아래 읽기 전용 스타일로 막는다. */
+body.edit-locked #security-panel,
+body.edit-locked #device-approval-panel{display:none!important;}
+body.edit-locked .tch-row .st-btn,
+body.edit-locked .tch-row .st-act-btn,
+body.edit-locked .tch-row .tch-note-input,
+body.edit-locked .tch-row .tch-acts{pointer-events:none!important;}
+body.edit-locked .tch-row .st-btn,
+body.edit-locked .tch-row .st-act-btn{opacity:1!important;}
+body.edit-locked .tch-row .tch-note-input{background:#f1f5f9!important;}
+.tpb-card.tpb-readonly{cursor:default;}
+.tpb-card.tpb-readonly:active{transform:none;}
 /* 🙋 245) 한번에 보기 맨 위 — 오늘 교사 출석 카드 (2026-12-24 흥국 님) */
 .tatt-card{display:flex;flex-direction:column;gap:8px;border:2px solid rgba(4,120,87,.32);border-left:5px solid #047857;border-radius:16px;background:linear-gradient(160deg,#FFFFFF 0%,#F3FBF7 62%,#FAF8F3 100%);}
 .tatt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
@@ -7391,31 +7410,9 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
 
   <!-- ===== TAB : ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ===== -->
   <section id="section-pastor" class="tab-section hidden">
-    <!-- 🙋 245) 오늘 교사 출석 카드 — 한번에 보기 맨 위 (2026-12-24 흥국 님 "교사는 본인 출석 1번 · 관리자는 전체 관리") -->
-    <div class="panel tatt-card" id="teacher-self-att-card">
-      <div class="tatt-head">
-        <h3 class="tatt-title">🙋 오늘 교사 출석</h3>
-        <span class="tatt-date" id="tatt-date"></span>
-      </div>
-      <div id="tatt-body" class="tatt-body"></div>
-      <div class="tatt-admin-row" id="tatt-admin-row" hidden>
-        <button type="button" class="btn btn-sm btn-soft-brass tatt-admin-btn" id="tatt-admin-manage" onclick="openTeacherAttendanceManage()" title="교사 관리 탭(전체 교사 출석부)을 엽니다 — 지정 관리자 전용">📋 전체 교사 출석 (<span id="tatt-admin-count">17</span>)</button>
-        <button type="button" class="btn btn-sm btn-outline tatt-admin-btn" id="tatt-admin-profiles" onclick="openTeacherProfileBoard()" title="교사 신상기록 카드 — 지정 관리자 전용">🗂️ 교사 신상기록</button>
-      </div>
-    </div>
-
-    <!-- ✝️ 249 · 📬 250) 목사님 한마디·쪽지 큰 카드는 한번에 보기에서 뺐다 — 반 심방의 반별 양방향 노트와 아래 빠른 실행의 [📬 선생님들께 온 글] 버튼만 쓴다 (2026-12-24 흥국 님) -->
-
-    <div class="panel pastor-hero">
-      <div class="pastor-hero-txt">
-        <h2 class="panel-title">⛪ 한번에 보기</h2>
-        <p class="panel-sub" id="pastor-hero-sub">고등부 전체 현황 · 학생 심방 · 교사 관리 요약을 한눈에 보고, 위 [⚡ 교사 빠른 실행]으로 선생님들이 할 일을 바로 시작합니다. 학생 심방·교사 관리 요약 카드를 누르면 자세한 명단이 아래에 펼쳐집니다.</p>
-      </div>
-      <div class="pastor-hero-meta">
-        <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
-        <button type="button" class="btn btn-sm btn-outline" id="pastor-refresh-btn" onclick="renderPastorView()">🔄 새로고침</button>
-      </div>
-    </div>
+    <!-- 🧹 255) 2026-12-24 08:00 흥국 님 "한번에 보기 탭으로 그리고 김흥국부장 그부분 안나오게" —
+         한번에 보기 맨 위의 [🙋 오늘 교사 출석] 큰 카드(김흥국 부장님 · 주일 출석 체크!)와 긴 [⛪ 한번에 보기] 안내 카드를 뺐다.
+         교사 출석·교사 신상은 아래 ⚡ 빠른 실행 그리드의 [📋 교사 출석 (N)] · [🗂️ 교사 신상] 버튼으로 옮겼다. -->
 
     <!-- ✨ 오늘의 말씀 · QT 카드 — 생명의 삶(새나)로 바로 연결 (href 는 applyLifeLinks 가 lifeUrl 로 맞춘다) -->
     <a id="qt-card" class="qt-card" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다">
@@ -7426,6 +7423,12 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
       </span>
       <span class="qt-go">QT 보러가기 ›</span>
     </a>
+
+    <!-- 🧹 255) 긴 안내 카드는 뺐고 주일 기준일·새로고침만 작은 한 줄로 남긴다 -->
+    <div class="pastor-mini-meta" id="pastor-mini-meta">
+      <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
+      <button type="button" class="pastor-mini-refresh" id="pastor-refresh-btn" onclick="renderPastorView()" title="한번에 보기 화면을 새로 고칩니다">🔄 새로고침</button>
+    </div>
 
     <!-- ⓪ ⚡ 교사 빠른 실행 — 교사모드에서도 이 화면 하나로 선생님들이 할 일을 바로 시작한다 -->
     <div class="pastor-sec" id="pastor-quick-sec">
@@ -7450,6 +7453,8 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
         <button type="button" class="pq-btn" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
+        <button type="button" class="pq-btn aq-teacher-att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="pq-teacher-att-count">17</span>)</b></button>
+        <button type="button" class="pq-btn aq-teacher-profiles" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
         <button type="button" class="pq-btn aq-notice designated-only" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
         <button type="button" class="pq-btn pq-quiet" id="pq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님들께 온 글 (<span id="pq-inbox-count">0</span>)</b></button>
       </div>
@@ -7484,6 +7489,8 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
         <button type="button" class="pq-btn aq-fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic">📒</span><b>회계 장부</b></button>
         <button type="button" class="pq-btn aq-people" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic">🧑‍🏫</span><b>교사·반 설정</b></button>
         <button type="button" class="pq-btn aq-tools" id="aq-dept-backup" onclick="openAdminToolsModal()" title="부서 설정 — 부서 이름·관리자·메뉴 / 백업·엑셀 — 다른 폰과 기록 맞추기"><span class="ic">⚙️</span><b>부서 설정·백업</b></button>
+        <button type="button" class="pq-btn aq-teacher-att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="aq-teacher-att-count">17</span>)</b></button>
+        <button type="button" class="pq-btn aq-teacher-profiles" id="aq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
         <button type="button" class="pq-btn aq-notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic">📢</span><b>공지 관리</b></button>
         <button type="button" class="pq-btn pq-quiet" id="aq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님들께 온 글 (<span id="aq-inbox-count">0</span>)</b></button>
       </div>
@@ -7701,7 +7708,7 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
           <button class="btn btn-kakao btn-sm" id="tch-sms-btn" onclick="openBulkSmsModal('teachers')" title="교사들에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [👩‍🏫 교사 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
-          <button class="btn btn-sm btn-soft-brass" id="btn-teacher-profile-board" onclick="openTeacherProfileBoard()" title="교사 신상기록 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 보고 수정합니다 (지정 관리자 전용)">🗂️ 교사 신상기록 카드 보기</button>
+          <button class="btn btn-sm btn-soft-brass" id="btn-teacher-profile-board" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)">🗂️ 교사 신상 카드 보기</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
           <button id="btn-add-teacher" class="btn btn-sm btn-primary" onclick="openNewTeacherModal()">+ 교사 등록</button>
         </div>
@@ -7804,6 +7811,8 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
         <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. ⛪ 본당예배는 학생 출석 카드와 같이 아래 보조 단추로 체크하고, 누르면 사유 칸으로 바로 갑니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다.</span>
         <span id="tch-list-summary-text" class="note-strong"></span>
       </div>
+      <!-- 🧹 255) 일반 교사는 교사 출석부를 보기만 한다 (체크·메모·수정은 지정 관리자만) -->
+      <div id="tch-readonly-note" class="tch-readonly-note" hidden>👀 보기 전용 — 교사 출석 체크·메모·수정은 지정된 관리자만 할 수 있습니다.</div>
       <!-- ✅ 250 · ↩️ 252) 교사 출석 한번에 체크 ↔ 해제 스마트 토글 버튼 — 표시 N명 줄 바로 아래 큰 버튼 (지정 관리자만 · 휴가 교사는 그대로 · 2026-12-24 흥국 님 "한번 누르면 출석 다시 누르면 해제") -->
       <div id="tch-bulk-top" class="tch-bulk-top designated-only">
         <button type="button" id="tch-bulk-top-present" class="tch-bulk-big" onclick="onTeacherBulkTopClick()" title="지금 표시된 교사를 모두 출석으로 표시합니다 (휴가 중인 교사는 그대로)" aria-label="교사 출석 한번에 체크 — 표시된 교사를 모두 출석으로 표시합니다">✅ 교사 출석 한번에 체크</button>
@@ -11016,8 +11025,8 @@ body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
   <div class="modal-box">
     <div class="modal-head">
       <div>
-        <h3>🗂️ 교사 신상기록</h3>
-        <p>이름 · 사진 · 역할 · 담당 반 · 연락처 · 생일 · 메모 — 카드를 누르면 교사 정보 수정 창이 열립니다. (지정 관리자 전용)</p>
+        <h3>🗂️ 교사 신상</h3>
+        <p id="tpb-modal-sub">이름 · 사진 · 역할 · 담당 반 · 연락처 · 생일 · 메모 — 카드를 누르면 교사 정보 수정 창이 열립니다.</p>
       </div>
       <button class="modal-close" onclick="closeTeacherProfileBoard()" aria-label="닫기">✕</button>
     </div>
@@ -23282,6 +23291,7 @@ function teacherEmptyHtml(hasAnyTeacher) {
 }
 
 function renderTeachersView() {
+  try { updateTeacherAttCountBadges(); } catch (e) { /* 무시 */ }
   renderSecurityPanel();
   try { renderDeviceApprovalPanel(); } catch (e) { /* 무시 */ }
   try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
@@ -23322,6 +23332,9 @@ function renderTeachersView() {
   /* ✅ 250) 한번에 체크 버튼은 지정 관리자에게만 (비지정 교사는 숨김) */
   const bulkTopEl = document.getElementById('tch-bulk-top');
   if (bulkTopEl) bulkTopEl.classList.toggle('hidden', !isDesignatedEditor());
+  /* 🧹 255) 일반 교사는 교사 출석부를 보기만 한다 — 안내 한 줄 + 행 버튼·메모 입력 잠금 */
+  const roNote = document.getElementById('tch-readonly-note');
+  if (roNote) roNote.hidden = !editLockActive();
   /* ↩️ 252) 표시된 교사(휴가 제외)가 전원 출석이면 [한번에 해제] 토글로 바꾼다 */
   try { updateTeacherBulkTopButton(); } catch (e) { /* 무시 */ }
 
@@ -23335,6 +23348,12 @@ function renderTeachersView() {
   }
   if (emptyEl) emptyEl.classList.add('hidden');
   listEl.innerHTML = filtered.map(function (t, idx) { return teacherRowHtml(t, idx, day[t.id], dateStr); }).join('');
+  /* 🧹 255) 일반 교사(edit-locked)에게는 출석 체크·휴가·본당예배 버튼과 사유 메모를 잠근다 (이름 버튼·전화·문자는 그대로) */
+  if (editLockActive()) {
+    Array.prototype.forEach.call(listEl.querySelectorAll('.tch-row .st-btn, .tch-row .st-act-btn, .tch-row .tch-note-input'), function (el) {
+      try { el.disabled = true; } catch (e) { /* 무시 */ }
+    });
+  }
 
   /* 본당예배를 막 누른 교사는 사유 칸을 강조하고 바로 입력할 수 있게 커서를 놓는다 */
   if (teacherReasonFocusId) {
@@ -28514,7 +28533,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 07:30';
+const APP_BUILD = '2026-12-24 08:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -41048,7 +41067,9 @@ function renderPastorWordCard() {
 }
 
 function openTeacherAttendanceManage() {
-  if (requireDesignatedEditor()) return;   /* 🔒 지정 관리자 전용 */
+  /* 🧹 255) 2026-12-24 08:00 "교사 출석과 신상은 모든 교사도 볼수있게" — 모든 교사가 열어서 열람한다.
+     출석·결석 체크 · 한번에 체크 · 사유 메모 수정은 setTeacherAttendance · onTeacherBulkTopClick 등의
+     requireDesignatedEditor() 가드가 지정 관리자만 허용한다. */
   const sunday = teacherSelfAttToday();
   const td = document.getElementById('teacher-date');
   if (td && td.value !== sunday) td.value = sunday;
@@ -41077,9 +41098,13 @@ function teacherProfileBoardCardHtml(t) {
   const contact = info.digits
     ? '<div class="tpb-contact">' + contactButtonsHtml(info.digits, 'mini-all', visTeacherSmsBody(t), smsDataAttrs({ kind: '교사', name: honor, vars: smsTeacherVars(t) })) + '</div>'
     : '';
-  return '<div class="tpb-card" role="button" tabindex="0" data-teacher-id="' + escapeHtml(t.id) + '" title="눌러서 ' + escapeHtml(honor) + ' 정보 수정"' +
+  const canEdit = isDesignatedEditor();   /* 🧹 255) 일반 교사는 보기 전용 — 수정 창 열기 차단 */
+  const cardAttrs = canEdit
+    ? ' role="button" tabindex="0" data-teacher-id="' + escapeHtml(t.id) + '" title="눌러서 ' + escapeHtml(honor) + ' 정보 수정"' +
       ' onclick="openTeacherEditFromProfileBoard(\'' + escapeHtml(t.id) + '\')"' +
-      ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openTeacherEditFromProfileBoard(\'' + escapeHtml(t.id) + '\');}">' +
+      ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openTeacherEditFromProfileBoard(\'' + escapeHtml(t.id) + '\');}"'
+    : ' data-teacher-id="' + escapeHtml(t.id) + '" title="' + escapeHtml(honor) + ' 신상 (보기 전용)"';
+  return '<div class="tpb-card' + (canEdit ? '' : ' tpb-readonly') + '"' + cardAttrs + '>' +
     '<div class="tpb-top-row">' + teacherAvatarHtml(t, 'lg') +
       '<div><div class="tpb-name">' + escapeHtml(honor) + '</div>' +
       '<div class="tpb-badges">' + teacherRoleBadgesHtml(t) +
@@ -41092,13 +41117,19 @@ function teacherProfileBoardCardHtml(t) {
     '<div class="tpb-line"><span class="tpb-k">연락처</span><span class="tpb-v">' + escapeHtml(phoneRaw || '미등록') + '</span></div>' +
     contact +
     '<div class="tpb-line"><span class="tpb-k">메모</span><span class="tpb-v tpb-memo">' + escapeHtml(memo || '메모 없음') + '</span></div>' +
-    '<div class="tpb-edit-hint">✏️ 눌러서 정보 수정</div>' +
+    '<div class="tpb-edit-hint">' + (canEdit ? '✏️ 눌러서 정보 수정' : '👀 보기 전용') + '</div>' +
   '</div>';
 }
 function renderTeacherProfileBoard() {
   const box = document.getElementById('tpb-grid');
   if (!box) return;
-  if (!isDesignatedEditor()) { box.innerHTML = ''; return; }
+  /* 🧹 255) 2026-12-24 08:00 "교사 출석과 신상은 모든 교사도 볼수있게" — 모든 교사가 카드로 열람한다.
+     수정·삭제·추가는 카드 클릭(openTeacherEditFromProfileBoard)과 함수 가드가 지정 관리자만 허용한다. */
+  const canEdit = isDesignatedEditor();
+  const subEl = document.getElementById('tpb-modal-sub');
+  if (subEl) subEl.textContent = canEdit
+    ? '이름 · 사진 · 역할 · 담당 반 · 연락처 · 생일 · 메모 — 카드를 누르면 교사 정보 수정 창이 열립니다.'
+    : '이름 · 사진 · 역할 · 담당 반 · 연락처 · 생일 · 메모 — 교사 신상 보기 전용입니다. 수정·삭제·추가는 지정된 관리자만 할 수 있습니다.';
   const q = String((document.getElementById('tpb-search') || {}).value || '').trim().toLowerCase();
   const all = sortedTeachers();
   const list = all.filter(function (t) { return teacherProfileBoardMatch(t, q); });
@@ -41111,7 +41142,7 @@ function renderTeacherProfileBoard() {
   box.innerHTML = list.map(teacherProfileBoardCardHtml).join('');
 }
 function openTeacherProfileBoard() {
-  if (requireDesignatedEditor()) return;   /* 🔒 지정 관리자 전용 — 개인정보 보호 */
+  /* 🧹 255) 모든 교사가 열어서 열람한다 — 수정·삭제는 카드 클릭(openTeacherEditFromProfileBoard)에서 지정 관리자만 */
   const sEl = document.getElementById('tpb-search');
   if (sEl) sEl.value = '';
   renderTeacherProfileBoard();
@@ -41126,8 +41157,18 @@ function openTeacherEditFromProfileBoard(id) {
   openTeacherEditModal(id);
 }
 
+/* 🧹 255) 빠른 실행 [📋 교사 출석 (N)] 개수 — 선생님 명부 인원 수 */
+function updateTeacherAttCountBadges() {
+  const n = String((appState && Array.isArray(appState.teachers)) ? appState.teachers.length : 0);
+  ['pq-teacher-att-count', 'aq-teacher-att-count'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = n;
+  });
+}
+
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
+  try { updateTeacherAttCountBadges(); } catch (e) { /* 무시 */ }
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
   try { renderPastorWordCard(); } catch (e) { /* 무시 — ✝️ 249) 목사님 한마디 + 💌 쪽지 */ }
   try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
