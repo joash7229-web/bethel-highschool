@@ -6542,6 +6542,52 @@ body.large-font .stu-name .streak-badge{font-size:11.5px !important;padding:2px 
 .att-name .name-btn .streak-badge{margin-left:5px !important;vertical-align:middle !important}
 body.simple-mode .att-name .name-btn{white-space:nowrap !important}
 
+/* ---------- 🌱 새가족 배지 · 1~4주차 정착 체크 (2026-12-23 흥국 님 "넣어") ----------
+   isNewcomer === true 인 학생만: 이름 옆 에메랄드 배지(0~3/4) / 4/4 면 샴페인 골드 "🎉 정착 완료" */
+.nw-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;border:1.5px solid #10b981;background:#d1fae5;color:#065f46 !important;font-size:10.5px;font-weight:800;line-height:1.7;white-space:nowrap;flex:0 0 auto;text-align:left}
+.nw-badge.done{border-color:#d97706;background:#fef3c7;color:#78350f !important}
+.stu-name .nw-badge,.stu-name-main .nw-badge{color:#065f46 !important;font-size:10.5px;font-weight:800;text-align:left;line-height:1.7}
+.stu-name .nw-badge.done,.stu-name-main .nw-badge.done{color:#78350f !important}
+body.large-font .nw-badge{font-size:12px;padding:2px 9px}
+.stu-name-main{flex-wrap:wrap !important;row-gap:4px;column-gap:6px !important}
+.care-card.care-stu .stu-name{gap:6px !important}
+.care-card.care-stu .stu-name > span{flex:0 1 auto !important}
+.mchip.nw{border-color:#10b981 !important;background:#d1fae5 !important;color:#065f46 !important;font-weight:900 !important}
+.care-chip.newcomer{border-color:rgba(16,185,129,.55) !important;background:#ecfdf5 !important;color:#065f46 !important}
+.care-chip.newcomer b{color:#065f46 !important}
+.care-chip.newcomer.on{background:#059669 !important;border-color:#047857 !important;color:#ffffff !important}
+.care-chip.newcomer.on b{color:#ffffff !important}
+/* 심방 카드 안 — 짝꿍 이름 + 1·2·3·4주 원터치 미니 체크 */
+.nw-care{display:flex;flex-direction:column;gap:5px;border:1px solid rgba(16,185,129,.42);background:#f0fdf4;border-radius:10px;padding:7px 9px;min-width:0}
+.nw-buddy{margin:0;font-size:11.5px;font-weight:800;color:#065f46 !important;line-height:1.4;overflow-wrap:anywhere}
+.nw-buddy b{font-weight:900;color:#065f46 !important}
+.nw-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.nw-mini-step{min-height:36px;border:1.5px solid #a7f3d0;border-radius:9px;background:#ffffff;color:#065f46 !important;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;min-width:0;padding:4px 2px;line-height:1.2;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.nw-mini-step.on{background:#059669 !important;border-color:#047857 !important;color:#ffffff !important;box-shadow:0 1px 3px rgba(4,120,87,.25)}
+body.large-font .nw-mini-step{font-size:13px;min-height:40px}
+/* 🌱 새가족 모달 섹션 */
+.nw-edit{display:flex;flex-direction:column;gap:8px;border:1.5px solid #a7f3d0;background:#f0fdf4;border-radius:12px;padding:10px 11px;min-width:0}
+.nw-edit .switch-row{border-color:#a7f3d0;background:#ffffff;color:#065f46;font-size:12.5px;font-weight:800;min-width:0}
+.nw-edit .switch-row .label-note{color:#047857;font-weight:700}
+.nw-edit-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nw-edit-panel.hidden{display:none !important}
+.nw-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.nw-edit-head b{font-size:12.5px;font-weight:800;color:#065f46}
+.nw-prog{font-size:11px;font-weight:800;color:#047857;white-space:nowrap}
+.nw-prog.done{color:#78350f}
+.nw-edit .nc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:560px){.nw-edit .nc-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.nw-edit .nc-step{min-height:56px;border-color:#a7f3d0;background:#ffffff;padding:9px 10px}
+.nw-edit .nc-step b{font-size:12.5px;color:#065f46}
+.nw-edit .nc-step span{font-size:11px;color:#475569}
+.nw-edit .nc-step.on{background:#059669;border-color:#047857;color:#ffffff}
+.nw-edit .nc-step.on b,.nw-edit .nc-step.on span,.nw-edit .nc-step.on i{color:#ffffff}
+.nw-edit-hint{margin:0;font-size:11px;font-weight:700;color:#475569;line-height:1.5;word-break:keep-all}
+body.large-font .nw-edit .switch-row{font-size:14px}
+body.large-font .nw-edit .nc-step b{font-size:14.5px}
+body.large-font .nw-edit .nc-step span{font-size:12.5px}
+body.large-font .nw-edit-hint{font-size:12.5px}
+
 </style>
 </head>
 <body>
@@ -7466,6 +7512,8 @@ body.simple-mode .att-name .name-btn{white-space:nowrap !important}
         <button type="button" class="care-chip need" data-care="need" onclick="setCareFilter('need')">심방 필요 <b id="care-count-need">0</b></button>
         <!-- ⚠️ 3주 이상 연속 결석 — N>0일 때만 눈에 띄게, 0명이면 숨김 (2026-12-23 흥국 님 "3주연속 결석시") -->
         <button type="button" class="care-chip absent hidden" id="care-chip-absent3" data-care="absent3" onclick="setCareFilter('absent3')" title="최근 3주 이상 연속 결석한 학생만 보기">⚠️ 3주+ 결석 <b id="care-count-absent3">0</b></button>
+        <!-- 🌱 새가족 — 정착 중인 새가족이 있을 때만 보이고 0명이면 숨김 (2026-12-23) -->
+        <button type="button" class="care-chip newcomer hidden" id="care-chip-newcomer" data-care="newcomer" onclick="setCareFilter('newcomer')" title="🌱 새가족으로 표시한 학생만 보기">🌱 새가족 <b id="care-count-newcomer">0</b></button>
         <button type="button" class="care-chip" data-care="prayer" onclick="setCareFilter('prayer')">기도제목 있음 <b id="care-count-prayer">0</b></button>
         <button type="button" class="care-chip records" data-care="records" onclick="setCareFilter('records')" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 기록만 모아보기 <b id="care-count-records">0</b></button>
         <button type="button" class="care-chip teacher" data-care="teacher" onclick="setCareFilter('teacher')">👩‍🏫 교사 <b id="care-count-teacher">0</b></button>
@@ -8502,7 +8550,7 @@ body.simple-mode .att-name .name-btn{white-space:nowrap !important}
         <div class="danger-zone">
           <button class="btn btn-soft-red btn-block" onclick="openResetConfirmModal()">초기 기본 명단(88명)으로 되돌리기</button>
         </div>
-        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-18 21:57</p>
+        <p class="hint" id="app-build-line" style="margin-top:10px;text-align:center;color:var(--faint)">이 앱 판 · 2026-12-23 20:30</p>
       </div>
 
     </div>
@@ -9209,6 +9257,23 @@ body.simple-mode .att-name .name-btn{white-space:nowrap !important}
           <input type="checkbox" id="edit-stu-occasional" class="check" />
         </label>
 
+        <!-- 🌱 새가족 배지 · 1~4주차 정착 체크 (2026-12-23) -->
+        <div class="nw-edit" id="edit-stu-newcomer-box">
+          <label class="switch-row nw-edit-toggle" for="edit-stu-newcomer">
+            <span><b>🌱 새가족으로 표시</b> <span class="label-note">(이름 옆 새가족 배지 · 4주 정착 체크)</span></span>
+            <input type="checkbox" id="edit-stu-newcomer" class="check" onchange="onEditNewcomerToggle()" />
+          </label>
+          <div id="edit-stu-newcomer-panel" class="nw-edit-panel hidden">
+            <div class="field">
+              <label class="label" for="edit-stu-newcomer-buddy">짝꿍(바나바) 이름 <span class="label-note">선택</span></label>
+              <input type="text" id="edit-stu-newcomer-buddy" class="input" maxlength="24" autocomplete="off" placeholder="예: 김민준" />
+            </div>
+            <div class="nw-edit-head"><b>1·2·3·4주차 정착 체크</b><span id="edit-stu-newcomer-prog" class="nw-prog">🌱 새가족 0/4</span></div>
+            <div id="edit-stu-newcomer-steps"></div>
+            <p class="nw-edit-hint">1주: 인사·짝꿍·문자 / 2주: 반 섞기 / 3주: 안부 연락 / 4주: 작은 역할</p>
+          </div>
+        </div>
+
         <div class="form-grid g2">
           <div class="field">
             <label class="label" for="edit-stu-phone">본인 연락처</label>
@@ -9256,7 +9321,6 @@ body.simple-mode .att-name .name-btn{white-space:nowrap !important}
           <textarea id="edit-stu-memo" class="textarea" rows="3" placeholder="성격, 교우 관계, 기도제목 등 담당 선생님이 참고할 내용"></textarea>
         </div>
 
-        <div id="modal-newcomer-box" class="nc-modal hidden"></div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid var(--line);flex-wrap:wrap">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -12141,8 +12205,11 @@ function normalizeStudents(list) {
     if (s && typeof s === 'object' && isCanaanGrade(s.grade)) s.grade = CANAAN_GRADE;
     /* 🏡 가끔 출석 — excludeFromStats 로 저장된 값도 occasional 로 맞춰 읽는다 */
     if (s && typeof s === 'object' && s.excludeFromStats === true) s.occasional = true;
-    /* 새가족 4주 정착 체크 — 저장값이 있으면 [true/false × 4] 로 맞춰 둔다 */
-    if (s && Array.isArray(s.newcomerSteps)) s.newcomerSteps = normalizeNewcomerSteps(s.newcomerSteps);
+    /* 새가족 4주 정착 체크 — 저장값이 있으면 [true/false × 4] 로 맞춰 둔다 ({w1..w4} 객체 형식도 읽는다) */
+    if (s && s.newcomerSteps !== undefined && s.newcomerSteps !== null) s.newcomerSteps = normalizeNewcomerSteps(s.newcomerSteps);
+    /* 🌱 새가족 — 표시한 학생에게만 붙는 선택 칸(기존 학생에게는 새 칸을 만들지 않는다 · 2026-12-23) */
+    if (s && s.isNewcomer !== undefined) s.isNewcomer = s.isNewcomer === true;
+    if (s && s.newcomerBuddy !== undefined) s.newcomerBuddy = String(s.newcomerBuddy == null ? '' : s.newcomerBuddy).trim().slice(0, 24);
     /* 임원 직책도 모두 같은 모양으로 맞춰 둔다 (기존 학생은 빈 직책으로 그대로 둔다) */
     /* 👨‍👩‍👧 보호자 관계 — 없던 학생은 빈 칸('')으로 둔다 (예전 parentPhone 메모는 화면에서 읽어 채운다) */
     if (s && typeof s === 'object') s.parentRelation = normalizeParentRelation(s.parentRelation);
@@ -12955,6 +13022,14 @@ function renderMorningCard() {
         h += '<button type="button" class="mchip abs" onclick="jumpToAbsenceStudents()" title="최근 3주 이상 연속 결석한 학생만 심방 목록으로 보기">⚠️ 3주+ 결석 ' + absToday.length + '명</button>';
       }
     } catch (e) { /* 무시 */ }
+    /* 🌱 새가족 — 정착 중인 새가족(isNewcomer && 완료<4)이 있을 때만, 탭하면 심방 목록 새가족 필터로 (2026-12-23) */
+    try {
+      const nwSettling = settlingNewcomerStudents(null);
+      if (nwSettling.length) {
+        const nwAll = newcomerStudents(normalStudents()).length;
+        h += '<button type="button" class="mchip nw" onclick="jumpToNewcomerStudents()" title="새가족만 심방 목록으로 보기">🌱 새가족 ' + nwAll + '명</button>';
+      }
+    } catch (e) { /* 무시 */ }
     if (chips.innerHTML !== h) chips.innerHTML = h;
   }
 
@@ -13598,6 +13673,14 @@ function jumpToAbsenceStudents() {
   showToast('최근 3주 이상 연속 결석한 학생만 보고 있습니다. [전체]를 누르면 돌아갑니다.');
 }
 
+/* 🌅 아침 인사 카드의 [🌱 새가족 N명] 칩 — 심방 탭에서 새가족만 필터로 연결 (2026-12-23) */
+function jumpToNewcomerStudents() {
+  try { careFilter = 'newcomer'; } catch (e) { /* 무시 */ }
+  switchTab('visitation');
+  try { if (typeof renderVisitationCare === 'function') renderVisitationCare(); } catch (e) { /* 무시 */ }
+  showToast('🌱 새가족만 보고 있습니다. [전체]를 누르면 돌아갑니다.');
+}
+
 /* ------------------------------ TAB 1 : 출석 ------------------------------ */
 function populateSundayDropdown(targetDateStr) {
   const sel = document.getElementById('sunday-month-select');
@@ -13790,6 +13873,8 @@ function getNewFamilyWeekCount(studentId) {
 
 function newFamilyBadgeHtml(stu) {
   if (!isNewFamilyStudent(stu)) return '';
+  /* 🌱 새가족 배지(isNewcomer)로 표시한 학생은 새 배지 하나만 보여 준다 (2026-12-23) */
+  if (isNewcomerStudent(stu)) return '';
   const n = getNewFamilyWeekCount(stu.id);
   const done = n >= NEW_FAMILY_WEEKS;
   return '<span class="nf-badge' + (done ? ' done' : '') + '">새가족 ' + n + '/' + NEW_FAMILY_WEEKS + '주' +
@@ -14502,6 +14587,7 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
           (hasFollowup ? '<span class="dot-follow" title="후속 심방 필요"></span>' : '') +
           absenceBadgeHtml(studentAbsenceStreak(stu.id)) +
         '</button>' +
+        newcomerBadgeHtml(stu) +
         '<span class="att-sub">출석 인정 <b class="t-green">' + attendedCountOf(sun) + '</b> · 결석 <b class="t-red">' + sun.absent + '</b> · 심방 <b>' + visCount + '</b></span>' +
         officerBadgeHtml(stu) +
         offeringBadgeHtml(stu.id, day) +
@@ -15387,7 +15473,7 @@ function renderStudentsView() {
     return '<tr>' +
       '<td><span class="badge ' + gradeBadge(stu.grade) + '">' + stu.grade + '</span>' + (classShortLabel(cls) !== stu.grade ? ' <b style="font-size:12px">' + escapeHtml(classShortLabel(cls)) + '</b>' : '') + '</td>' +
       '<td style="color:var(--brass);font-weight:700">' + escapeHtml(cls.teacher || '-') + '</td>' +
-      '<td style="font-weight:800;color:var(--strong)">' + studentAvatarHtml(stu, 'xs', 'av-gap') + '<button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' + officerBadgeHtml(stu) + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + absenceBadgeHtml(studentAbsenceStreak(stu.id)) + '</td>' +
+      '<td style="font-weight:800;color:var(--strong)">' + studentAvatarHtml(stu, 'xs', 'av-gap') + '<button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' + newcomerBadgeHtml(stu) + officerBadgeHtml(stu) + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + absenceBadgeHtml(studentAbsenceStreak(stu.id)) + '</td>' +
       '<td><span class="' + (stu.gender === '여' ? 't-red' : '') + '" style="font-weight:700;font-size:11.5px">' + stu.gender + '</span> ' +
         '<span class="badge ' + levelBadge(stu.level) + '">' + escapeHtml(levelLabel(stu.level)) + '</span></td>' +
       '<td style="font-size:11.5px">' + studentTableContactHtml(stu) + '</td>' +
@@ -15465,6 +15551,7 @@ function studentCardHtml(stu) {
       '<div class="stu-name-main">' +
         studentAvatarHtml(stu, 'md') +
         '<h3><button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button></h3>' +
+        newcomerBadgeHtml(stu) +
         absenceBadgeHtml(absenceWeeks) +
       '</div>' +
       '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
@@ -22984,7 +23071,7 @@ function openNewStudentModal() {
   const evHeadNew = document.getElementById('modal-stu-evang');
   if (evHeadNew) { evHeadNew.textContent = ''; evHeadNew.classList.add('hidden'); }
   renderProfileContactActions(null);
-  renderModalNewcomerBox(null);
+  loadEditNewcomerForm(null);
 
   document.getElementById('modal-stu-badge').textContent = '신규 등록';
   document.getElementById('modal-stu-title').textContent = '새 학생 신상카드';
@@ -23093,7 +23180,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
   }
   renderStudentContactStrip(stu);
   renderProfileContactActions(stu);
-  renderModalNewcomerBox(stu);
+  loadEditNewcomerForm(stu);
   try { syncPrayerNeedChecks(); } catch (e) { /* 무시 */ }
 
   const cls = getClassInfo(stu.grade, stu.team);
@@ -23149,6 +23236,7 @@ function renderModalAttendanceSummary(studentId) {
     '<span class="t-green">출석 ' + stats.present + '</span>' +
     '<span style="color:var(--worship)">본당예배 ' + (stats.worship || 0) + '</span>' +
     '<span class="t-red">결석 ' + stats.absent + '</span>' +
+    newcomerBadgeHtml(stu) +
     absenceBadgeHtml(studentAbsenceStreak(studentId)) +
     newFamilyBadgeHtml(stu);
 }
@@ -23313,8 +23401,14 @@ function saveStudentProfile(e) {
     school: document.getElementById('edit-stu-school').value.trim(),
     address: document.getElementById('edit-stu-address').value.trim(),
     memo: document.getElementById('edit-stu-memo').value.trim(),
-    occasional: !!document.getElementById('edit-stu-occasional').checked
+    occasional: !!document.getElementById('edit-stu-occasional').checked,
+    /* 🌱 새가족 배지 · 1~4주차 정착 체크 (2026-12-23) */
+    isNewcomer: !!(document.getElementById('edit-stu-newcomer') || {}).checked,
+    newcomerBuddy: !!(document.getElementById('edit-stu-newcomer') || {}).checked
+      ? String((document.getElementById('edit-stu-newcomer-buddy') || {}).value || '').trim().slice(0, 24)
+      : ''
   };
+  if (payload.isNewcomer) payload.newcomerSteps = editNewcomerSteps.slice();
   /* 👑 임원 직책·임기·메모는 📛 학생 임원 탭에서만 고친다 — 이 카드에는 칸이 없고,
      저장해도 그 학생의 임원 기록은 그대로 둔다 */
   if (!payload.name) { showToast('이름을 입력해 주세요.', 'error'); return; }
@@ -23349,6 +23443,7 @@ function saveStudentProfile(e) {
   closeStudentDetailModal();
   renderAttendanceView();
   renderStudentsView();
+  try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
   if (currentTab === 'officers') renderOfficersView();
 }
 
@@ -26873,7 +26968,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 19:20';
+const APP_BUILD = '2026-12-23 20:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -29924,6 +30019,7 @@ function careRowOf(stu) {
     prayerRec: prayerRec,
     prayer: prayerRec ? String(prayerRec.prayer || '').trim() : '',
     prayerNeed: !!(stu && stu.prayerNeed),
+    newcomer: isNewcomerStudent(stu),
     need: reasons.length > 0
   };
 }
@@ -29940,6 +30036,8 @@ function careCountsOf(rows) {
     need: rows.filter(function (r) { return r.need; }).length,
     prayer: rows.filter(function (r) { return !!r.prayer || !!r.prayerNeed; }).length,
     absent3: rows.filter(function (r) { return (Number(r.weeks) || 0) >= ABSENCE_ALERT_WEEKS; }).length,
+    newcomer: rows.filter(function (r) { return r.newcomer; }).length,
+    newcomerSettling: rows.filter(function (r) { return r.newcomer && newcomerProgress(r.student).done < NEWCOMER_STEPS.length; }).length,
     records: rows.reduce(function (n, r) { return n + (Number(r.count) || 0); }, 0)
   };
 }
@@ -29950,6 +30048,8 @@ function filteredCareRows(rows) {
   if (careFilter === 'prayer') return rows.filter(function (r) { return !!r.prayer || !!r.prayerNeed; });
   /* ⚠️ 3주 이상 연속 결석 — 실제로 '결석'으로 체크된 주일만 연속으로 센다 (r.weeks) */
   if (careFilter === 'absent3') return rows.filter(function (r) { return (Number(r.weeks) || 0) >= ABSENCE_ALERT_WEEKS; });
+  /* 🌱 새가족 — isNewcomer 로 표시한 학생만 */
+  if (careFilter === 'newcomer') return rows.filter(function (r) { return r.newcomer; });
   return rows;
 }
 
@@ -30174,6 +30274,7 @@ function careCardHtml(r) {
       '<div class="stu-name-main">' +
         studentAvatarHtml(stu, 'md') +
         '<h3><button type="button" class="name-btn care-nm" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button></h3>' +
+        newcomerBadgeHtml(stu) +
         absenceBadgeHtml(absenceWeeks) +
       '</div>' +
       '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
@@ -30185,6 +30286,12 @@ function careCardHtml(r) {
       (prayerTxt ? '<p class="care-prayer">🙏 ' + escapeHtml(prayerTxt) + '</p>' : (r.prayerNeed ? '<p class="care-prayer">🙏 기도 필요로 표시함</p>' : '')) +
       (content ? '<p class="care-last">💬 최근 심방 · ' + escapeHtml(content) + '</p>' : '') +
     '</div>' +
+    (isNewcomerStudent(stu)
+      ? '<div class="nw-care">' +
+          (newcomerBuddyOf(stu) ? '<p class="nw-buddy">짝꿍: <b>' + escapeHtml(newcomerBuddyOf(stu)) + '</b></p>' : '') +
+          newcomerMiniStepsHtml(stu) +
+        '</div>'
+      : '') +
     '<div class="stu-foot">' +
       '<div class="nums"><span>출석 인정 <b class="t-green">' + attendedCountOf(sun) + '</b></span><span>결석 <b class="t-red">' + sun.absent + '</b></span><span>심방 <b class="t-amber">' + r.count + '</b></span></div>' +
     '</div>' +
@@ -30420,13 +30527,17 @@ function renderVisitationCare() {
   const rows = careRows();
   const counts = careCountsOf(rows);
   if (careFilter === 'absent3' && !counts.absent3) careFilter = 'all';
-  ['all', 'need', 'prayer', 'records', 'absent3'].forEach(function (k) {
+  if (careFilter === 'newcomer' && !counts.newcomerSettling) careFilter = 'all';
+  ['all', 'need', 'prayer', 'records', 'absent3', 'newcomer'].forEach(function (k) {
     const el = document.getElementById('care-count-' + k);
     if (el) el.textContent = counts[k];
   });
   /* ⚠️ 3주+ 결석 칩 — 0명이면 조용히 숨기고, 있을 때만 보인다 */
   const absChip = document.getElementById('care-chip-absent3');
   if (absChip) absChip.classList.toggle('hidden', !(counts.absent3 > 0 || careFilter === 'absent3'));
+  /* 🌱 새가족 칩 — 정착 중인 새가족이 있을 때만 보이고, 0명이면 조용히 숨긴다 */
+  const nwChip = document.getElementById('care-chip-newcomer');
+  if (nwChip) nwChip.classList.toggle('hidden', !(counts.newcomerSettling > 0 || careFilter === 'newcomer'));
   const teacherCountEl = document.getElementById('care-count-teacher');
   if (teacherCountEl) teacherCountEl.textContent = (appState.teachers || []).length;
   const canaanReportBtn = document.getElementById('care-canaan-report-btn');
@@ -30472,6 +30583,7 @@ function renderVisitationCare() {
     if (careFilter === 'need') hint.textContent = '3주 이상 연속 결석했거나 후속 연락이 필요한 학생' + (counts.need ? ' ' + counts.need + '명만 보입니다.' : '이 없습니다.');
     else if (careFilter === 'prayer') hint.textContent = '기도제목을 적었거나 🙏 기도 필요로 표시한 학생' + (counts.prayer ? ' ' + counts.prayer + '명만 보입니다.' : '이 없습니다.');
     else if (careFilter === 'absent3') hint.textContent = '최근 3주 이상 연속 결석한 학생' + (counts.absent3 ? ' ' + counts.absent3 + '명만 보입니다.' : '이 없습니다.') + ' (실제 결석 체크 기준)';
+    else if (careFilter === 'newcomer') hint.textContent = '🌱 새가족으로 표시한 학생' + (counts.newcomer ? ' ' + counts.newcomer + '명만 보입니다.' : '이 없습니다.') + ' (카드에서 1·2·3·4주를 바로 누릅니다)';
     else hint.textContent = '이름을 누르면 출석·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기';
   }
 
@@ -30884,7 +30996,7 @@ function savePrayerRequest(e) {
 }
 
 function setCareFilter(filter) {
-  careFilter = ['all', 'need', 'prayer', 'teacher', 'records', 'absent3'].indexOf(filter) !== -1 ? filter : 'all';
+  careFilter = ['all', 'need', 'prayer', 'teacher', 'records', 'absent3', 'newcomer'].indexOf(filter) !== -1 ? filter : 'all';
   renderVisitationCare();
 }
 
@@ -30899,6 +31011,7 @@ function buildVisitationCareText() {
   lines.push('(' + getTodayString() + ' 기준 · 심방 필요 ' + counts.need + '명 / 기도제목 ' + counts.prayer + '명)');
   if (careFilter === 'need') lines.push('※ 3주 이상 연속 결석 · 후속 연락이 필요한 학생만');
   if (careFilter === 'prayer') lines.push('※ 기도제목을 적었거나 🙏 기도 필요로 표시한 학생만');
+  if (careFilter === 'newcomer') lines.push('※ 🌱 새가족으로 표시한 학생만');
   lines.push('');
   if (!rows.length) {
     lines.push('해당하는 학생이 없습니다.');
@@ -34550,43 +34663,87 @@ function printReportSheet(text) {
    — 개인신상 탭과 학생 상세 창에만 더하고, 간편 모드의 네 탭은 그대로 둔다.
    ========================================================================== */
 const NEWCOMER_STEPS = [
-  { key: 'w1', label: '1주차', desc: '환영·등록' },
-  { key: 'w2', label: '2주차', desc: '담임·반 연결' },
-  { key: 'w3', label: '3주차', desc: '첫 심방' },
-  { key: 'w4', label: '4주차', desc: '등반 준비' }
+  { key: 'w1', label: '1주차', desc: '인사·짝꿍·문자', short: '1주' },
+  { key: 'w2', label: '2주차', desc: '반 섞기', short: '2주' },
+  { key: 'w3', label: '3주차', desc: '안부 연락', short: '3주' },
+  { key: 'w4', label: '4주차', desc: '작은 역할', short: '4주' }
 ];
 let stuMemoOnly = false;
 let stuSchoolView = false;
+/* 🌱 새가족 모달 안 4주 체크의 임시 상태 — [신상카드 저장]을 누르면 학생에게 저장된다 */
+let editNewcomerSteps = [false, false, false, false];
 
-/* 학생 저장값의 newcomerSteps 를 언제나 [true/false × 4] 로 맞춘다 */
+/* 학생 저장값의 newcomerSteps 를 언제나 [true/false × 4] 로 맞춘다 — [4칸 배열]·{w1..w4} 객체 둘 다 읽는다 */
 function normalizeNewcomerSteps(src) {
-  const arr = Array.isArray(src) ? src : [];
-  return NEWCOMER_STEPS.map(function (step, i) { return arr[i] === true; });
+  if (Array.isArray(src)) return NEWCOMER_STEPS.map(function (step, i) { return src[i] === true; });
+  if (src && typeof src === 'object') return NEWCOMER_STEPS.map(function (step) { return src[step.key] === true; });
+  return NEWCOMER_STEPS.map(function () { return false; });
 }
 function newcomerStepsOf(stu) { return normalizeNewcomerSteps(stu && stu.newcomerSteps); }
 function newcomerProgress(stu) {
   const a = newcomerStepsOf(stu);
   return { done: a.filter(function (v) { return v; }).length, total: NEWCOMER_STEPS.length };
 }
-function tracksNewcomer(stu) {
-  return !!(stu && (isNewFamilyStudent(stu) || (Array.isArray(stu.newcomerSteps) && stu.newcomerSteps.length)));
+/* 🌱 새가족 배지 — isNewcomer === true 인 학생만 */
+function isNewcomerStudent(stu) { return !!(stu && stu.isNewcomer === true); }
+function newcomerBuddyOf(stu) { return String((stu && stu.newcomerBuddy) || '').trim(); }
+/* 정착 중인 새가족 = isNewcomer 이고 4주를 아직 다 채우지 못한 학생 */
+function settlingNewcomerStudents(list) {
+  return (Array.isArray(list) ? list : normalStudents()).filter(function (s) {
+    return isNewcomerStudent(s) && newcomerProgress(s).done < NEWCOMER_STEPS.length;
+  });
 }
-function newcomerStudents() {
-  return normalStudents().filter(tracksNewcomer);
+function newcomerStudents(list) {
+  return (Array.isArray(list) ? list : normalStudents()).filter(isNewcomerStudent);
+}
+function newcomerBadgeHtml(stu) {
+  if (!isNewcomerStudent(stu)) return '';
+  const p = newcomerProgress(stu);
+  if (p.done >= NEWCOMER_STEPS.length) {
+    return '<span class="nw-badge done" title="새가족 4주 정착을 마쳤습니다">🎉 정착 완료</span>';
+  }
+  return '<span class="nw-badge" title="새가족 4주 정착 ' + p.done + '/' + NEWCOMER_STEPS.length + '">🌱 새가족 ' + p.done + '/' + NEWCOMER_STEPS.length + '</span>';
+}
+/* 심방 카드 안 원터치 1·2·3·4주 미니 체크 */
+function newcomerMiniStepsHtml(stu) {
+  if (!isNewcomerStudent(stu)) return '';
+  const a = newcomerStepsOf(stu);
+  return '<div class="nw-mini" role="group" aria-label="새가족 4주 정착 체크">' +
+    NEWCOMER_STEPS.map(function (step, i) {
+      return '<button type="button" class="nw-mini-step' + (a[i] ? ' on' : '') + '" data-step="' + (i + 1) + '"' +
+        ' aria-pressed="' + (a[i] ? 'true' : 'false') + '"' +
+        ' title="' + escapeHtml(step.label + ' ' + step.desc) + '"' +
+        ' onclick="event.stopPropagation();toggleNewcomerStep(\'' + escapeHtml(stu.id) + '\',' + i + ')">' +
+        escapeHtml(step.short) + (a[i] ? ' ✓' : '') + '</button>';
+    }).join('') + '</div>';
+}
+function tracksNewcomer(stu) {
+  return !!(stu && (isNewcomerStudent(stu) || isNewFamilyStudent(stu) || (Array.isArray(stu.newcomerSteps) && stu.newcomerSteps.length)));
 }
 function newcomerStepsHtml(stu, opts) {
-  const a = newcomerStepsOf(stu);
+  const edit = !!(opts && opts.edit);
+  const a = edit ? editNewcomerSteps : newcomerStepsOf(stu);
   const compact = !!(opts && opts.compact);
   return '<div class="nc-steps' + (compact ? ' compact' : '') + '" role="group" aria-label="새가족 4주 정착 단계">' +
     NEWCOMER_STEPS.map(function (step, i) {
+      const click = edit
+        ? ('toggleEditNewcomerStep(' + i + ')')
+        : ("toggleNewcomerStep('" + escapeHtml(stu.id) + "'," + i + ')');
       return '<button type="button" class="nc-step' + (a[i] ? ' on' : '') + '" data-step="' + (i + 1) + '"' +
         ' aria-pressed="' + (a[i] ? 'true' : 'false') + '"' +
         ' title="' + escapeHtml(step.label + ' ' + step.desc) + '"' +
-        ' onclick="toggleNewcomerStep(\'' + escapeHtml(stu.id) + '\',' + i + ')">' +
+        ' onclick="' + click + '">' +
         '<b>' + escapeHtml(step.label) + '</b><span>' + escapeHtml(step.desc) + '</span>' +
         (a[i] ? '<i aria-hidden="true">✓</i>' : '') +
       '</button>';
     }).join('') + '</div>';
+}
+/* 새가족 체크를 바꾼 뒤 배지·아침 칩·심방 칩이 보이는 화면을 바로 맞춘다 */
+function refreshNewcomerViews() {
+  try { if (currentTab === 'attendance') renderAttendanceView(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'visitation') renderVisitationCare(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
 }
 function toggleNewcomerStep(studentId, index) {
   const stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); });
@@ -34597,9 +34754,11 @@ function toggleNewcomerStep(studentId, index) {
   steps[i] = !steps[i];
   stu.newcomerSteps = steps;
   saveState();
-  renderStudentsView();
-  const curId = (document.getElementById('edit-stu-id') || {}).value || '';
-  if (curId && String(curId) === String(stu.id)) renderModalNewcomerBox(stu);
+  if (currentEditingStudentId && String(currentEditingStudentId) === String(stu.id)) {
+    editNewcomerSteps = steps.slice();
+    paintEditNewcomerUI();
+  }
+  refreshNewcomerViews();
   const p = newcomerProgress(stu);
   showToast(stu.name + ' · ' + NEWCOMER_STEPS[i].label + ' ' + NEWCOMER_STEPS[i].desc + ' ' +
     (steps[i] ? '완료' : '해제') + ' (' + p.done + '/4)');
@@ -34625,20 +34784,56 @@ function renderNewcomerPanel() {
       '</div>';
     }).join('') + '</div>';
 }
-function renderModalNewcomerBox(stu) {
-  const box = document.getElementById('modal-newcomer-box');
-  if (!box) return;
-  if (!stu || !tracksNewcomer(stu)) {
-    box.classList.add('hidden');
-    box.innerHTML = '';
-    return;
+/* 🌱 새가족 모달 — 체크박스·짝꿍·4주 버튼을 학생 값으로 채운다 (신규 등록이면 빈 값) */
+function loadEditNewcomerForm(stu) {
+  const chk = document.getElementById('edit-stu-newcomer');
+  const buddy = document.getElementById('edit-stu-newcomer-buddy');
+  const stepsEl = document.getElementById('edit-stu-newcomer-steps');
+  if (!chk) return;
+  chk.checked = !!(stu && isNewcomerStudent(stu));
+  if (buddy) buddy.value = stu ? newcomerBuddyOf(stu) : '';
+  editNewcomerSteps = stu ? newcomerStepsOf(stu).slice() : [false, false, false, false];
+  if (stepsEl) stepsEl.innerHTML = newcomerStepsHtml(null, { edit: true });
+  paintEditNewcomerUI();
+}
+function onEditNewcomerToggle() { paintEditNewcomerUI(); }
+function toggleEditNewcomerStep(index) {
+  const i = Number(index);
+  if (!(i >= 0 && i < NEWCOMER_STEPS.length)) return;
+  editNewcomerSteps[i] = !editNewcomerSteps[i];
+  const id = (document.getElementById('edit-stu-id') || {}).value || '';
+  const stu = id ? (appState.students || []).find(function (s) { return String(s.id) === String(id); }) : null;
+  if (stu) {
+    stu.newcomerSteps = editNewcomerSteps.slice();
+    saveState();
+    refreshNewcomerViews();
   }
-  const p = newcomerProgress(stu);
-  box.classList.remove('hidden');
-  box.innerHTML = '<div class="nc-modal-head"><b>🌱 새가족 4주 정착 체크</b>' +
-    '<span class="nc-prog' + (p.done >= NEWCOMER_STEPS.length ? ' done' : '') + '">' + p.done + '/4 완료</span></div>' +
-    newcomerStepsHtml(stu, {}) +
-    '<p class="nc-hint">1주차 환영·등록 → 2주차 담임·반 연결 → 3주차 첫 심방 → 4주차 등반 준비. 누르면 바로 저장됩니다.</p>';
+  paintEditNewcomerUI();
+}
+function paintEditNewcomerUI() {
+  const chk = document.getElementById('edit-stu-newcomer');
+  const panel = document.getElementById('edit-stu-newcomer-panel');
+  if (!chk || !panel) return;
+  const on = !!chk.checked;
+  panel.classList.toggle('hidden', !on);
+  const stepsEl = document.getElementById('edit-stu-newcomer-steps');
+  if (stepsEl) {
+    const btns = stepsEl.querySelectorAll('.nc-step');
+    for (let i = 0; i < btns.length; i++) {
+      const a = !!editNewcomerSteps[i];
+      btns[i].classList.toggle('on', a);
+      btns[i].setAttribute('aria-pressed', a ? 'true' : 'false');
+      let mark = btns[i].querySelector('i');
+      if (a && !mark) { mark = document.createElement('i'); mark.setAttribute('aria-hidden', 'true'); mark.textContent = '✓'; btns[i].appendChild(mark); }
+      else if (!a && mark) mark.parentNode.removeChild(mark);
+    }
+  }
+  const prog = document.getElementById('edit-stu-newcomer-prog');
+  if (prog) {
+    const done = editNewcomerSteps.filter(function (v) { return v; }).length;
+    if (done >= NEWCOMER_STEPS.length) { prog.textContent = '🎉 정착 완료'; prog.className = 'nw-prog done'; }
+    else { prog.textContent = '🌱 새가족 ' + done + '/' + NEWCOMER_STEPS.length; prog.className = 'nw-prog'; }
+  }
 }
 
 /* ---------- ⑤-a ⚠️ 특이사항만 모아 보기 ---------- */
