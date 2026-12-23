@@ -6707,7 +6707,7 @@ body.large-font .nw-edit-hint{font-size:12.5px}
 body.simple-mode #pq-prayer-list{display:flex !important;}
 /* 🏠 228) 탭 단독 창(solo=1)에서도 보이지 않아야 할 것들 — 반 선택 칩·[다른 반도 보기]·광야 칩은 그대로 둔다 */
 
-/* ===== 🏠 228) 탭 단독 창 (solo=1) — 루트 홈(index.html)의 4개 타일로 들어올 때만 =====
+/* ===== 🏠 228) 탭 단독 창 (solo=1) — home.html의 4개 타일로 들어올 때만 =====
    ⚡ 238) 첫 프레임 깜빡임(FOUC) 제거 — <head>의 동기 인라인 스크립트가 본문보다 먼저 html에 solo-view·solo-tab-* 를 붙이고,
    아래 규칙은 body.solo-view 대신 html.solo-view 로도 바로 적용된다. 일반(비-solo) 화면은 html에 클래스가 없어 그대로다. */
 /* ⚡ 238) 지금까지 70이었으나 .modal(60)·#quick-vis-modal(65) 같은 모달 backdrop 아래로 들어가도록 55로 낮췄다.
@@ -6895,6 +6895,50 @@ body.edit-locked #student-detail-modal.own-profile-edit #modal-prayer-need-row i
 body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [onchange*="onEditNewcomerToggle("]{display:inline-block!important;}
 body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [onclick*="toggleNewcomerStep("],
 body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [onclick*="toggleEditNewcomerStep("]{display:inline-flex!important;}
+/* ✅ 244) 교사 일괄 출석 — 권한 없는 화면(비담임 일반 교사·다른 반 보기)에서는 일괄 출석 단추를 숨긴다 */
+body.batch-att-blocked .bulk-top,
+body.batch-att-blocked #att-bulk-present,
+body.batch-att-blocked #att-bulk-clear,
+body.batch-att-blocked #att-class-chips .classchips-acts{display:none!important;}
+body.edit-locked [onclick*="openTeacherProfileBoard("],
+body.edit-locked [onclick*="openTeacherAttendanceManage("]{display:none!important;}
+/* 🙋 245) 한번에 보기 맨 위 — 오늘 교사 출석 카드 (2026-12-24 흥국 님) */
+.tatt-card{display:flex;flex-direction:column;gap:8px;border:2px solid rgba(4,120,87,.32);border-left:5px solid #047857;border-radius:16px;background:linear-gradient(160deg,#FFFFFF 0%,#F3FBF7 62%,#FAF8F3 100%);}
+.tatt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.tatt-title{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.02em;color:#0f2747;}
+.tatt-date{display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#047857;background:#E6F4ED;border:1px solid rgba(4,120,87,.22);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tatt-body{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.tatt-who{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14.5px;color:#1B2A3A;}
+.tatt-pick-hint{margin:0;font-size:13px;font-weight:700;color:#475569;line-height:1.45;}
+.tatt-pick-select{min-height:48px;font-size:15.5px;font-weight:800;}
+.tatt-big-ic{font-size:1.25em;line-height:1;}
+.tatt-check-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:60px;padding:8px 12px;border:2.5px solid #047857;border-radius:14px;background:linear-gradient(180deg,#0E9F72 0%,#047857 100%);color:#fff;font-family:inherit;font-size:20px;font-weight:900;letter-spacing:-.02em;cursor:pointer;box-shadow:0 8px 16px -12px rgba(4,120,87,.85);-webkit-tap-highlight-color:transparent;}
+.tatt-check-btn:active{transform:scale(.99);}
+body.large-font .tatt-check-btn{font-size:23px;min-height:66px;}
+.tatt-done-btn{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:100%;min-height:60px;padding:7px 12px 6px;border:2.5px solid #d97706;border-radius:14px;background:linear-gradient(180deg,#FEF3C7 0%,#FDE68A 100%);color:#7C2D12;font-family:inherit;font-size:19.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;box-shadow:0 6px 14px -12px rgba(180,83,9,.7);-webkit-tap-highlight-color:transparent;}
+body.large-font .tatt-done-btn{font-size:22px;min-height:66px;}
+.tatt-done-sub{flex:1 0 100%;font-size:11.5px;font-weight:800;color:#92400E;text-align:center;}
+.tatt-admin-row{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed rgba(30,58,95,.2);}
+.tatt-admin-row[hidden]{display:none!important;}
+.tatt-admin-btn{flex:1 1 140px;min-height:42px;font-size:13.5px;font-weight:800;}
+/* 🗂️ 247) 교사 신상기록 카드 보드 — 지정 관리자 전용 */
+.tpb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.tpb-top .input{flex:1 1 190px;min-width:0;min-height:46px;font-size:15.5px;}
+.tpb-summary{font-size:12.5px;font-weight:800;color:#64748b;white-space:nowrap;}
+.tpb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px;}
+@media (max-width:440px){.tpb-grid{grid-template-columns:1fr;}}
+.tpb-card{display:flex;flex-direction:column;gap:5px;min-width:0;padding:11px 12px 10px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;cursor:pointer;text-align:left;box-shadow:0 2px 6px -4px rgba(15,23,42,.12);}
+.tpb-card:active{transform:scale(.99);}
+.tpb-top-row{display:flex;align-items:center;gap:9px;min-width:0;}
+.tpb-name{font-size:16px;font-weight:900;color:#0f2747;line-height:1.25;}
+.tpb-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
+.tpb-line{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.4;color:#33485C;}
+.tpb-k{flex:0 0 46px;font-weight:800;color:#6B7280;font-size:12px;}
+.tpb-v{flex:1 1 auto;min-width:0;font-weight:700;word-break:break-word;}
+.tpb-memo{white-space:pre-line;font-weight:600;}
+.tpb-contact{display:flex;gap:5px;flex-wrap:wrap;}
+.tpb-edit-hint{margin-top:2px;font-size:11.5px;font-weight:800;color:#047857;}
+.tpb-empty{padding:20px 10px;text-align:center;font-size:13.5px;color:#64748b;font-weight:700;}
 </style>
 </head>
 <body>
@@ -7117,7 +7161,7 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
           <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 카톡에 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
           <button type="button" class="btn btn-outline" id="att-lastweek-btn" onclick="openLastWeekModal()" title="지난주 출석을 이 주일로 그대로 불러옵니다">⏪ 지난주 출석 불러오기</button>
           <button class="btn btn-green" id="att-bulk-present" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>
-          <button class="btn btn-outline" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
+          <button class="btn btn-outline" id="att-bulk-clear" onclick="clearFilteredAttendance()">선택 목록 초기화</button>
           <button type="button" class="btn btn-outline" id="att-stats-btn" onclick="openStatsModal()" title="이번 달·최근 3개월·올해 출석률과 개근자를 뽑습니다">📊 출석 통계</button>
           <button type="button" class="btn btn-soft-brass admin-only" id="att-bulk-hub-btn" onclick="openBulkHub()" title="총무·부장용 일괄 처리">🧰 일괄 처리</button>
           <button type="button" class="btn btn-outline admin-only" id="dept-settings-btn" onclick="openDeptSettings()" title="부서 이름과 우리 부서가 쓰는 메뉴만 남기기">⚙️ 부서 설정</button>
@@ -7304,6 +7348,19 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
 
   <!-- ===== TAB : ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ===== -->
   <section id="section-pastor" class="tab-section hidden">
+    <!-- 🙋 245) 오늘 교사 출석 카드 — 한번에 보기 맨 위 (2026-12-24 흥국 님 "교사는 본인 출석 1번 · 관리자는 전체 관리") -->
+    <div class="panel tatt-card" id="teacher-self-att-card">
+      <div class="tatt-head">
+        <h3 class="tatt-title">🙋 오늘 교사 출석</h3>
+        <span class="tatt-date" id="tatt-date"></span>
+      </div>
+      <div id="tatt-body" class="tatt-body"></div>
+      <div class="tatt-admin-row" id="tatt-admin-row" hidden>
+        <button type="button" class="btn btn-sm btn-soft-brass tatt-admin-btn" id="tatt-admin-manage" onclick="openTeacherAttendanceManage()" title="교사 관리 탭(전체 교사 출석부)을 엽니다 — 지정 관리자 전용">📋 전체 교사 출석 관리 (<span id="tatt-admin-count">17</span>명)</button>
+        <button type="button" class="btn btn-sm btn-outline tatt-admin-btn" id="tatt-admin-profiles" onclick="openTeacherProfileBoard()" title="교사 신상기록 카드 — 지정 관리자 전용">🗂️ 교사 신상기록</button>
+      </div>
+    </div>
+
     <div class="panel pastor-hero">
       <div class="pastor-hero-txt">
         <h2 class="panel-title">⛪ 한번에 보기</h2>
@@ -7597,6 +7654,7 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
           <button class="btn btn-kakao btn-sm" id="tch-sms-btn" onclick="openBulkSmsModal('teachers')" title="교사들에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [👩‍🏫 교사 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
+          <button class="btn btn-sm btn-soft-brass" id="btn-teacher-profile-board" onclick="openTeacherProfileBoard()" title="교사 신상기록 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 보고 수정합니다 (지정 관리자 전용)">🗂️ 교사 신상기록 카드 보기</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
           <button id="btn-add-teacher" class="btn btn-sm btn-primary" onclick="openNewTeacherModal()">+ 교사 등록</button>
         </div>
@@ -10097,7 +10155,7 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
           <span>지금 팝업으로 띄우기 <small class="hint">앱을 여는 선생님 화면 가운데에도 크게 뜹니다</small></span>
           <input type="checkbox" id="qn-popup" class="check" />
         </label>
-        <p class="hint">올리면 앱의 📢 공지사항과 홈페이지 첫 화면 📢 공지사항 칸에 1분 안에 자동으로 나타납니다.</p>
+        <p class="hint">올리면 앱의 📢 공지사항과 홈페이지(home.html) 📢 공지사항 칸에 1분 안에 자동으로 나타납니다.</p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" onclick="closeQuickNoticeModal()">취소</button>
@@ -10846,6 +10904,29 @@ body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [o
       <button type="button" class="btn btn-outline" onclick="resetSundayReportText()">처음대로</button>
       <button type="button" class="btn btn-kakao" onclick="shareSundayReportKakao()">💛 카톡으로 보내기</button>
       <button type="button" class="btn btn-brass" onclick="copySundayReportAgain()">📋 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 🗂️ 교사 신상기록 카드 보드 (지정 관리자 전용 — 2026-12-24) ===== -->
+<div id="teacher-profile-board-modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>🗂️ 교사 신상기록</h3>
+        <p>이름 · 사진 · 역할 · 담당 반 · 연락처 · 생일 · 메모 — 카드를 누르면 교사 정보 수정 창이 열립니다. (지정 관리자 전용)</p>
+      </div>
+      <button class="modal-close" onclick="closeTeacherProfileBoard()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tpb-top">
+        <input type="text" id="tpb-search" class="input" oninput="renderTeacherProfileBoard()" placeholder="🔍 이름 · 담당 반 · 역할 검색" autocomplete="off" aria-label="교사 신상기록 검색" />
+        <span id="tpb-summary" class="tpb-summary"></span>
+      </div>
+      <div id="tpb-grid" class="tpb-grid"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeTeacherProfileBoard()">닫기</button>
     </div>
   </div>
 </div>
@@ -14877,6 +14958,8 @@ function renderAttendanceView() {
   if (!listEl) return;
 
   fillAttendanceChips(f);
+  /* ✅ 244) 지금 화면(반 선택·다른 반 보기·비담임)에 맞춰 일괄 출석 단추를 켜고 끈다 */
+  try { syncBatchAttendanceUI(); } catch (e) { /* 무시 */ }
 
   if (filtered.length === 0) {
     listEl.innerHTML = '';
@@ -14915,10 +14998,12 @@ function fillAttendanceChips(f) {
   const _attRoChips = (typeof attendanceTeacherScope === 'function')
     ? (attendanceTeacherScope().mode === 'class' && !!attendanceTeacherScope().other && isOtherClassViewRestricted(f.team))
     : false;
+  /* ✅ 244) 비담임 일반 교사·다른 반 보기·담당 반이 아닌 목록에는 일괄 출석·초기화 버튼을 그리지 않는다 */
+  const _attNoBulk = _attRoChips || (typeof batchAttendanceAllowedForTeam === 'function' && !batchAttendanceAllowedForTeam(f.team));
   const bulkLabel = cls ? classDisplayName(cls) + ' 일괄 출석' : '현재 목록 일괄 출석';
   const bulkBtn = document.getElementById('att-bulk-present');
   if (bulkBtn) bulkBtn.textContent = bulkLabel;
-  const acts = _attRoChips ? '' : (cls
+  const acts = _attNoBulk ? '' : (cls
     ? '<button type="button" class="btn btn-sm btn-green" onclick="markAllFilteredPresent()">' + escapeHtml(bulkLabel) + '</button>' +
       '<button type="button" class="btn btn-sm btn-outline" onclick="clearFilteredAttendance()">' + escapeHtml(classDisplayName(cls)) + ' 출결 초기화</button>'
     : '<button type="button" class="btn btn-sm btn-outline" onclick="markAllFilteredPresent()">현재 목록 일괄 출석</button>');
@@ -15185,9 +15270,13 @@ function setStudentAttendanceNote(studentId, note) {
 function markAllFilteredPresent() {
   const input = document.getElementById('attendance-date');
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
+  /* ✅ 244) 담임(자기 반)·지정 관리자만 — 비담임 일반 교사·다른 반 보기는 함수에서도 막는다 */
+  if (!batchAttendanceAllowedForTeam()) { batchAttendanceBlockedToast(); return; }
   const filtered = getFilteredAttendanceStudents();
   if (filtered.length === 0) { showToast('표시된 학생이 없습니다.', 'warning'); return; }
   if (filtered.some(function (s) { return isOtherClassRestricted(classIdOf(s)); })) { blockOtherClassEditToast(); return; }
+  const _bp = batchAttendancePermission();
+  if (_bp.scope === 'own' && filtered.some(function (s) { return String(classIdOf(s)) !== _bp.classId; })) { batchAttendanceBlockedToast(); return; }
   if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
   filtered.forEach(function (stu) {
     const prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
@@ -15201,9 +15290,13 @@ function markAllFilteredPresent() {
 function clearFilteredAttendance() {
   const input = document.getElementById('attendance-date');
   const dateStr = (input && input.value) || getCurrentOrRecentSundayString();
+  /* ✅ 244) 담임(자기 반)·지정 관리자만 — 비담임 일반 교사·다른 반 보기는 함수에서도 막는다 */
+  if (!batchAttendanceAllowedForTeam()) { batchAttendanceBlockedToast(); return; }
   const filtered = getFilteredAttendanceStudents();
   if (filtered.length === 0 || !appState.attendance[dateStr]) return;
   if (filtered.some(function (s) { return isOtherClassRestricted(classIdOf(s)); })) { blockOtherClassEditToast(); return; }
+  const _bp = batchAttendancePermission();
+  if (_bp.scope === 'own' && filtered.some(function (s) { return String(classIdOf(s)) !== _bp.classId; })) { batchAttendanceBlockedToast(); return; }
   const ids = {};
   filtered.forEach(function (stu) { ids[stu.id] = true; delete appState.attendance[dateStr][stu.id]; });
   saveState();
@@ -15672,6 +15765,56 @@ function attendanceViewIsOtherRestricted() {
     const t = document.getElementById('att-filter-team');
     return isOtherClassViewRestricted((t && t.value) ? t.value : 'ALL');
   } catch (e) { return false; }
+}
+
+/* ===== ✅ 244) 교사 일괄 출석 권한 (2026-12-24 흥국 님 "교사들도 일괄출석 기능 넣어" · "비담임은 권한없음") =====
+   · 관리자모드 · 지정자(isDesignatedEditor) · 관리자(목사·부장·총무단, teacherIsAdmin): 전체 반 허용 (기존 그대로)
+   · 교사모드 담임(담당 반 classId 있음 · 비지정): 자기 반만 허용
+   · 교사모드 비담임(담당 반 없는 일반 교사, teacherIsNonHomeroom): 권한 없음 — 단추 숨김 + 함수 차단
+   · [👀 다른 반도 보기]에서 다른 반·전체를 볼 때는 담임도 막는다 */
+function batchAttendancePermission() {
+  if (adminModeOn() || !simpleModeOn()) return { allowed: true, scope: 'all', classId: '', who: 'admin' };
+  const t = currentDeviceTeacher();
+  if (isDesignatedEditor(t)) return { allowed: true, scope: 'all', classId: '', who: 'designated' };
+  if (!t) return { allowed: false, scope: 'none', classId: '', who: 'none' };
+  if (typeof teacherIsNonHomeroom === 'function' && teacherIsNonHomeroom(t)) {
+    return { allowed: false, scope: 'none', classId: '', who: 'nonhomeroom' };
+  }
+  const my = String(t.classId || '').trim();
+  if (my) return { allowed: true, scope: 'own', classId: my, who: 'homeroom' };
+  if (teacherIsAdmin(t)) return { allowed: true, scope: 'all', classId: '', who: 'admin' };
+  return { allowed: false, scope: 'none', classId: '', who: 'none' };
+}
+function batchAttendanceAllowedForTeam(team) {
+  const bp = batchAttendancePermission();
+  if (!bp.allowed) return false;
+  const sc = (typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null;
+  let teamNow = team;
+  if ((teamNow === undefined || teamNow === null) && sc && sc.mode === 'class' && sc.cls && !sc.other) teamNow = sc.cls.id;
+  if (teamNow === undefined || teamNow === null) {
+    const sel = document.getElementById('att-filter-team');
+    teamNow = (sel && sel.value) ? String(sel.value) : 'ALL';
+  }
+  teamNow = String(teamNow).trim() || 'ALL';
+  if (sc && sc.mode === 'class' && sc.other && isOtherClassViewRestricted(teamNow)) return false;
+  if (bp.scope === 'own') return teamNow === bp.classId;
+  return true;
+}
+function batchAttendanceBlockedToast() {
+  const bp = batchAttendancePermission();
+  if (!bp.allowed) { showToast('일괄 출석은 담당 반이 있는 담임 선생님과 지정 관리자만 쓸 수 있어요.', 'warning'); return; }
+  if (bp.scope === 'own') { showToast('일괄 출석은 내 반에서만 쓸 수 있어요.', 'warning'); return; }
+  blockOtherClassEditToast();
+}
+function syncBatchAttendanceUI() {
+  const allowed = batchAttendanceAllowedForTeam();
+  try { document.body.classList.toggle('batch-att-blocked', !allowed); } catch (e) { /* 무시 */ }
+  const bpb = document.getElementById('att-bulk-present');
+  if (bpb) bpb.classList.toggle('hidden', !allowed);
+  const bcb = document.getElementById('att-bulk-clear');
+  if (bcb) bcb.classList.toggle('hidden', !allowed);
+  if (!allowed) { const top = document.querySelector('#section-attendance .bulk-top'); if (top && top.parentNode) top.parentNode.removeChild(top); }
+  return allowed;
 }
 function visitationEditBlocked(visId) {
   const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
@@ -26461,6 +26604,7 @@ function closeLastWeekModal() { closeModal('lastweek-modal'); }
 
 function openLastWeekModal() {
   if (attendanceViewIsOtherRestricted()) { blockOtherClassEditToast(); return; }   /* 🔒 227/228) 다른 반 출석은 불러오지 않는다 */
+  if (!batchAttendanceAllowedForTeam()) { batchAttendanceBlockedToast(); return; }   /* ✅ 244) 일괄 출석 권한(담임 자기 반·지정 관리자만) */
   const targetDay = currentAttendanceSunday();
   const srcDay = lastRecordedDayBefore(targetDay);
   const body = document.getElementById('lastweek-body');
@@ -26512,6 +26656,7 @@ function openLastWeekModal() {
 }
 
 function applyLastWeekAttendance(mode) {
+  if (!batchAttendanceAllowedForTeam()) { batchAttendanceBlockedToast(); return; }   /* ✅ 244) 일괄 출석 권한 */
   const plan = lastWeekPlan;
   if (!plan) { showToast('불러올 지난주 기록을 찾지 못했습니다.', 'warning'); return; }
   if (plan.ids.some(function (id) { return attendanceEditBlockedFor(id); })) { blockOtherClassEditToast(); return; }   /* 🔒 227/228) */
@@ -28136,7 +28281,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 04:20';
+const APP_BUILD = '2026-12-24 06:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32679,7 +32824,7 @@ function fillNoticeFromLatestAnnouncement() {
 /* ===== 📢 233) ⛪ 한번에 보기 [공지 올리기] — 지정된 관리자 전용 (2026-12-23) =====
    제목·내용을 적어 저장하면 기존 공지 탭(announcements)과 같은 구조로 쌓이고,
    [지금 팝업으로 띄우기]를 고르면 기존 팝업 공지(notice)도 함께 올라간다.
-   루트 홈(index.html) 의 📢 공지사항 카드가 이 두 값을 60초마다 다시 읽는다. */
+   home.html 의 📢 공지사항 카드가 이 두 값을 60초마다 다시 읽는다. */
 function openQuickNoticeModal() {
   if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const titleEl = document.getElementById('qn-title');
@@ -39240,6 +39385,8 @@ function pastorTeacherStats() {
 
 /* 이번 주일 교사 출석 원터치 — 같은 단추를 다시 누르면 해제된다(교사 관리 탭과 같은 규칙) */
 function pastorSetTeacherAttendance(teacherId, status) {
+  /* ✅ 244) 다른 선생님 출석은 지정 관리자만 — 일반 교사는 자기 출석 카드(setMyTeacherAttendanceToday)로 본인 것만 */
+  if (!isDesignatedEditor()) { showToast('다른 선생님 출석은 지정된 관리자만 바꿀 수 있어요.', 'warning'); return; }
   const t = getTeacherById(teacherId);
   if (!t) return;
   const dateStr = pastorSunday();
@@ -39425,7 +39572,7 @@ function applyLifeLinks() {
 }
 /* ==========================================================================
    📖 오늘의 말씀 · QT(qt.json) — 앱 안의 QT 카드·생명의 삶 슬림 바에 그날그날의 날짜·제목·장절 (2026-12-23)
-   · 루트 홈(index.html) 과 같은 ./qt.json(date · displayDate · title · passage)만 읽는다. 성경·묵상 전문은 저장하지 않는다.
+   · home.html 과 같은 ./qt.json(date · displayDate · title · passage)만 읽는다. 성경·묵상 전문은 저장하지 않는다.
    · qt.json 이 없거나(미니앱·오프라인) 값이 깨져 있으면 기존 정적 문구 그대로 안전하게 둔다.
    · 버튼 주소는 기존 lifeUrl 설정(applyLifeLinks)을 그대로 존중한다. */
 let __qtCardData = null;
@@ -40169,8 +40316,195 @@ function openAdminToolsThen(which) {
   switchTab('export');
 }
 
+/* ===== 🙋 245) 오늘 교사 출석 카드 — 한번에 보기 맨 위 (2026-12-24 흥국 님 "교사는 본인 출석 1번 · 관리자는 전체 관리") =====
+   · 모든 교사(담임·비담임·관리자): 이번 주일(앱 기본 주일) 본인 출석만 원터치 — teacherAttendance[주일][본인 id] = { status:'출석', note }
+   · 이미 출석이면 "✅ ○○○님 오늘 출석 완료!" — 다시 누르면 해제 확인 창
+   · 내 이름이 아직 없으면 [내 이름을 먼저 고르세요] 드롭다운 (고르면 이 기기의 내 이름으로 기억)
+   · 지정 관리자(isDesignatedEditor)에게만 [📋 전체 교사 출석 관리 (17명)] · [🗂️ 교사 신상기록] 단추 */
+function teacherSelfAttToday() { return getCurrentOrRecentSundayString(); }
+function teacherSelfAttTeacher() {
+  /* 이 기기에 저장된 본인(잠금 해제 기억 · 관리자 본인 확인 · [내 이름 고르기])만 본인으로 본다.
+     appState.lastTeacherName 은 모든 기기가 함께 쓰는 값(지금 '김흥국')이라, 이름을 고르지 않은 기기에 쓰면
+     다른 선생님 출석을 대신 찍게 되므로 쓰지 않는다 — 비어 있으면 [내 이름을 먼저 고르세요]가 뜬다. */
+  const t = currentDeviceTeacher();
+  if (t && t.id) return t;
+  return null;
+}
+function onTeacherSelfAttPick(value) {
+  const v = String(value || '').trim();
+  if (!v) return;
+  const t = getTeacherById(v);
+  if (!t) return;
+  myTeacherId = t.id;
+  writeMyTeacherId(t.id);
+  try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
+  showToast(teacherHonorName(t.name) + ' — [🙋 오늘 출석 체크!]를 누르면 이번 주일 출석이 저장됩니다.');
+}
+function setMyTeacherAttendanceToday() {
+  const t = teacherSelfAttTeacher();
+  if (!t) { showToast('내 이름을 먼저 골라 주세요.', 'warning'); return; }
+  const sunday = teacherSelfAttToday();
+  if (!appState.teacherAttendance) appState.teacherAttendance = {};
+  if (!appState.teacherAttendance[sunday]) appState.teacherAttendance[sunday] = {};
+  const prev = appState.teacherAttendance[sunday][t.id] || { status: '', note: '' };
+  appState.teacherAttendance[sunday][t.id] = { status: '출석', note: prev.note || '' };
+  saveState();
+  try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'teachers') renderTeachersView(); } catch (e) { /* 무시 */ }
+  showToast('✅ ' + teacherHonorName(t.name) + ' 오늘 출석 완료!');
+}
+function unsetMyTeacherAttendanceToday() {
+  const t = teacherSelfAttTeacher();
+  if (!t) return;
+  const sunday = teacherSelfAttToday();
+  const day = appState.teacherAttendance && appState.teacherAttendance[sunday];
+  if (!day || !day[t.id]) return;
+  const prev = day[t.id];
+  if (prev.note) day[t.id] = { status: '', note: prev.note };
+  else delete day[t.id];
+  if (!Object.keys(day).length) delete appState.teacherAttendance[sunday];
+  saveState();
+  try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'teachers') renderTeachersView(); } catch (e) { /* 무시 */ }
+  showToast(teacherHonorName(t.name) + ' 오늘 출석 체크를 해제했습니다.');
+}
+function onTeacherSelfAttDoneClick() {
+  const t = teacherSelfAttTeacher();
+  if (!t) return;
+  openConfirmModal('교사 출석 해제', teacherHonorName(t.name) + ' 오늘 출석 체크를 해제할까요?', function () {
+    unsetMyTeacherAttendanceToday();
+  });
+}
+function renderTeacherSelfAttendanceCard() {
+  const card = document.getElementById('teacher-self-att-card');
+  if (!card) return;
+  const sunday = teacherSelfAttToday();
+  const dateEl = document.getElementById('tatt-date');
+  if (dateEl) dateEl.textContent = sunday + ' (' + getKoreanDayLabel(sunday) + ') 주일';
+  /* 지정 관리자에게만 보이는 관리 줄 — 전체 교사 출석 관리 · 교사 신상기록 */
+  const des = isDesignatedEditor();
+  const adminRow = document.getElementById('tatt-admin-row');
+  if (adminRow) adminRow.hidden = !des;
+  const cntEl = document.getElementById('tatt-admin-count');
+  if (cntEl) cntEl.textContent = String((appState.teachers || []).length);
+  const body = document.getElementById('tatt-body');
+  if (!body) return;
+  const t = teacherSelfAttTeacher();
+  if (!t) {
+    const opts = (appState.teachers || []).map(function (x) {
+      return '<option value="' + escapeHtml(x.id) + '">' + escapeHtml(x.name) + ' · ' + escapeHtml(teacherRolesLabel(x) || '교사') +
+        ' · ' + escapeHtml(teacherClassLabel(x)) + '</option>';
+    }).join('');
+    body.innerHTML = '<p class="tatt-pick-hint">내 이름을 먼저 고르세요 — 고르면 바로 오늘 출석 체크를 할 수 있어요.</p>' +
+      '<select id="tatt-pick-select" class="select tatt-pick-select" onchange="onTeacherSelfAttPick(this.value)" aria-label="내 이름 고르기">' +
+      '<option value="">👩‍🏫 내 이름을 먼저 고르세요</option>' + opts + '</select>';
+    return;
+  }
+  const honor = teacherHonorName(t.name);
+  const rec = ((appState.teacherAttendance || {})[sunday] || {})[t.id] || null;
+  const st = rec ? normStatus(rec.status || '') : '';
+  const attended = (st === '출석' || st === '본당예배');
+  if (attended) {
+    body.innerHTML =
+      '<button type="button" class="tatt-done-btn" id="tatt-done-btn" onclick="onTeacherSelfAttDoneClick()" title="다시 누르면 출석 체크를 해제합니다">' +
+        '<span class="tatt-big-ic" aria-hidden="true">✅</span>' +
+        '<span class="tatt-done-txt">' + escapeHtml(honor) + ' 오늘 출석 완료!</span>' +
+        '<span class="tatt-done-sub">' + escapeHtml(st === '본당예배' ? '본당예배' : '출석') + ' · 다시 누르면 해제</span>' +
+      '</button>';
+    return;
+  }
+  body.innerHTML =
+    '<div class="tatt-who">' + teacherAvatarHtml(t, 'md') +
+      '<b>' + escapeHtml(honor) + '</b>' +
+      '<span class="badge ' + (st === '결석' ? 'b-out' : (st === '휴가' ? 'b-prayer' : 'b-count')) + '">' +
+        escapeHtml(st ? ('이번 주일 ' + st) : '이번 주일 미체크') + '</span>' +
+    '</div>' +
+    '<button type="button" class="tatt-check-btn" id="tatt-check-btn" onclick="setMyTeacherAttendanceToday()">' +
+      '<span class="tatt-big-ic" aria-hidden="true">🙋</span><span>오늘 출석 체크!</span>' +
+    '</button>';
+}
+function openTeacherAttendanceManage() {
+  if (requireDesignatedEditor()) return;   /* 🔒 지정 관리자 전용 */
+  const sunday = teacherSelfAttToday();
+  const td = document.getElementById('teacher-date');
+  if (td && td.value !== sunday) td.value = sunday;
+  try { switchTab('teachers'); } catch (e) { /* 무시 */ }
+  try { if (window.scrollTo) window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+}
+
+/* ===== 🗂️ 247) 교사 신상기록 카드 보드 — 지정 관리자(수정·삭제·관리자모드 허용자)만 (2026-12-24 흥국 님 "교사 신상기록 따로") =====
+   · appState.teachers 기존 필드만 그대로 사용 (name·photo·roles·classId·phone·birth·memo)
+   · 카드를 누르면 기존 교사 정보 수정 창(openTeacherEditModal)이 열린다
+   · 일반 교사(비지정 담임·비담임): 단추 숨김 + 함수 차단 (개인정보 보호) */
+function teacherProfileBoardMatch(t, q) {
+  if (!q) return true;
+  const hay = [String(t.name || ''), teacherHonorName(t.name), teacherRolesLabel(t), teacherClassLabel(t), String(t.memo || '')]
+    .join(' ').toLowerCase();
+  return hay.indexOf(q) !== -1;
+}
+function teacherProfileBoardCardHtml(t) {
+  const honor = teacherHonorName(t.name);
+  const cls = teacherClassRef(t);
+  const clsLabel = cls ? classDisplayLabel(cls.grade, cls.name) : '반 미지정';
+  const phoneRaw = String(t.phone || '').trim();
+  const info = splitPhoneText(phoneRaw);
+  const birth = String(t.birth || '').trim();
+  const memo = String(t.memo || '').trim();
+  const contact = info.digits
+    ? '<div class="tpb-contact">' + contactButtonsHtml(info.digits, 'mini-all', visTeacherSmsBody(t), smsDataAttrs({ kind: '교사', name: honor, vars: smsTeacherVars(t) })) + '</div>'
+    : '';
+  return '<div class="tpb-card" role="button" tabindex="0" data-teacher-id="' + escapeHtml(t.id) + '" title="눌러서 ' + escapeHtml(honor) + ' 정보 수정"' +
+      ' onclick="openTeacherEditFromProfileBoard(\'' + escapeHtml(t.id) + '\')"' +
+      ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openTeacherEditFromProfileBoard(\'' + escapeHtml(t.id) + '\');}">' +
+    '<div class="tpb-top-row">' + teacherAvatarHtml(t, 'lg') +
+      '<div><div class="tpb-name">' + escapeHtml(honor) + '</div>' +
+      '<div class="tpb-badges">' + teacherRoleBadgesHtml(t) +
+        '<span class="badge b-count">' + escapeHtml(clsLabel) + '</span>' +
+        (teacherIsAdmin(t) ? '<span class="badge b-admin">🔐 관리자</span>' : '') +
+        birthdayBadgeHtml(birth) +
+      '</div></div>' +
+    '</div>' +
+    '<div class="tpb-line"><span class="tpb-k">생일</span><span class="tpb-v">' + escapeHtml(birth || '미등록') + '</span></div>' +
+    '<div class="tpb-line"><span class="tpb-k">연락처</span><span class="tpb-v">' + escapeHtml(phoneRaw || '미등록') + '</span></div>' +
+    contact +
+    '<div class="tpb-line"><span class="tpb-k">메모</span><span class="tpb-v tpb-memo">' + escapeHtml(memo || '메모 없음') + '</span></div>' +
+    '<div class="tpb-edit-hint">✏️ 눌러서 정보 수정</div>' +
+  '</div>';
+}
+function renderTeacherProfileBoard() {
+  const box = document.getElementById('tpb-grid');
+  if (!box) return;
+  if (!isDesignatedEditor()) { box.innerHTML = ''; return; }
+  const q = String((document.getElementById('tpb-search') || {}).value || '').trim().toLowerCase();
+  const all = sortedTeachers();
+  const list = all.filter(function (t) { return teacherProfileBoardMatch(t, q); });
+  const sum = document.getElementById('tpb-summary');
+  if (sum) sum.textContent = '전체 ' + all.length + '명' + (q ? ' · 검색 ' + list.length + '명' : '');
+  if (!list.length) {
+    box.innerHTML = '<div class="tpb-empty">조건에 맞는 선생님이 없습니다. 이름 · 담당 반 · 역할로 다시 찾아보세요.</div>';
+    return;
+  }
+  box.innerHTML = list.map(teacherProfileBoardCardHtml).join('');
+}
+function openTeacherProfileBoard() {
+  if (requireDesignatedEditor()) return;   /* 🔒 지정 관리자 전용 — 개인정보 보호 */
+  const sEl = document.getElementById('tpb-search');
+  if (sEl) sEl.value = '';
+  renderTeacherProfileBoard();
+  openModal('teacher-profile-board-modal');
+}
+function closeTeacherProfileBoard() { closeModal('teacher-profile-board-modal'); }
+function openTeacherEditFromProfileBoard(id) {
+  if (requireDesignatedEditor()) return;
+  const t = getTeacherById(id);
+  if (!t) return;
+  closeTeacherProfileBoard();
+  openTeacherEditModal(id);
+}
+
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
+  try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
   try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
   try { applyLifeLinks(); } catch (e) { /* 무시 */ }
   try { loadQtCard(false); } catch (e) { /* 무시 */ }
@@ -41081,7 +41415,7 @@ function startApp() {
       if (el) clearTeacherHomeAuto();
     } catch (e) { /* 무시 */ }
   }, true);
-  /* 🏠 228) 탭 단독 창(solo=1) — 루트 홈(index.html)의 4개 타일(?tab=attendance|visitation|students|pastor&solo=1)로 들어오면
+  /* 🏠 228) 탭 단독 창(solo=1) — home.html의 4개 타일(?tab=attendance|visitation|students|pastor&solo=1)로 들어오면
      교사모드 전환·4탭·유튜브/새나 줄을 가추고 그 탭 화면만 보여 준다. 내부 탭 이동(solo 유지)은 그대로 동작.
      (solo=1이 없으면 아무 영향 없다) */
   try {
@@ -41104,6 +41438,18 @@ function startApp() {
     } else if (_qp.get('solo') === '1') {
       /* ⚡ 238) 알 수 없는 tab 값 + solo=1 → 첫 프레임 클래스를 되돌려 일반 화면으로 보여 준다 */
       try { document.documentElement.classList.remove('solo-view', 'solo-ready', 'solo-tab-attendance', 'solo-tab-visitation', 'solo-tab-students', 'solo-tab-pastor'); } catch (e) { /* 무시 */ }
+    }
+  } catch (e) { /* 무시 */ }
+  /* 🙋 245-246) 루트 홈 [🙋 교사 출석 체크하기] → ?tab=pastor&solo=1&focus=teacher-att : 오늘 교사 출석 카드를 바로 보여 준다 */
+  try {
+    const _fqp = new URLSearchParams(location.search);
+    if ((_fqp.get('focus') || '') === 'teacher-att') {
+      setTimeout(function () {
+        try {
+          const card = document.getElementById('teacher-self-att-card');
+          if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+        } catch (e) { /* 무시 */ }
+      }, 350);
     }
   } catch (e) { /* 무시 */ }
   /* 📖 오늘의 말씀 · QT(qt.json) — 앱 안의 QT 카드·슬림 바에도 그날그날의 날짜·제목·장절 */
@@ -42796,24 +43142,19 @@ setInterval(function(){
 /* 날짜줄 출석 심방 한번에 체크 */
 setInterval(function(){
  var sec=document.querySelector('#section-attendance'); if(!sec)return;
- if(sec.classList.contains('other-readonly') || (typeof isOtherClassRestrictedNow==='function' && isOtherClassRestrictedNow())){ var old=sec.querySelector('.bulk-top'); if(old) old.remove(); return; }
+ /* ✅ 244) 일괄 출석은 담임(자기 반)·지정 관리자만 — 비담임 일반 교사·다른 반 보기에서는 단추를 만들지 않는다 */
+ var _batchOk=(typeof batchAttendanceAllowedForTeam==='function') ? batchAttendanceAllowedForTeam()
+   : !(sec.classList.contains('other-readonly') || (typeof isOtherClassRestrictedNow==='function' && isOtherClassRestrictedNow()));
+ if(!_batchOk){ var old=sec.querySelector('.bulk-top'); if(old) old.remove(); return; }
  if(sec.querySelector('.bulk-top'))return;   /* 이미 만든 버튼 줄은 다시 만들지 않는다(깜빡임 방지) */
  var head=[].slice.call(sec.querySelectorAll('*')).find(function(e){return e.children.length===0&&/표시\s*\d+명/.test(e.textContent||'');});
  if(!head)return;
  var wrap=document.createElement('div');wrap.className='bulk-top';
  wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;';
- function make(label,sel,bg,bd,color){
-  var b=document.createElement('button');b.textContent=label;
-  b.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid '+bd+';border-radius:12px;background:'+bg+';color:'+color+';';
-  b.onclick=function(){
-   var rows=[].slice.call(sec.querySelectorAll('.att-row'));
-   var btns=rows.map(function(r){return r.querySelector(sel);}).filter(Boolean);
-   var allOn=btns.length&&btns.every(function(x){return x.classList.contains('on')||/✓/.test(x.textContent);});
-   btns.forEach(function(x){var on=x.classList.contains('on')||/✓/.test(x.textContent); if(allOn?on:!on)x.click();});
-  };
-  return b;
- }
- wrap.appendChild(make('✅ 출석 한번에 체크','.st-btn.present','#dcfce7','#16a34a','#14532d'));
+ (function(){ var ab=document.createElement('button'); ab.id='att-bulk-top-present'; ab.textContent='✅ 출석 한번에 체크';
+  ab.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #16a34a;border-radius:12px;background:#dcfce7;color:#14532d;';
+  ab.onclick=function(){ if(typeof markAllFilteredPresent==='function') markAllFilteredPresent(); };
+  wrap.appendChild(ab); })();
  (function(){ var vb=document.createElement('button'); vb.textContent='🙏 심방 한번에 체크';
   vb.style.cssText='height:56px;font-size:17px;font-weight:900;border:3px solid #7c3aed;border-radius:12px;background:#ede9fe;color:#5b21b6;';
   vb.onclick=function(){ if(typeof bulkQuickSmsVisitationCheck==='function') bulkQuickSmsVisitationCheck(); };
