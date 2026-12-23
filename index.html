@@ -5872,6 +5872,286 @@ body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{
   color:#ffffff !important;
 }
 .btn-chat-shortcut.life .cs-sub{color:#d1fae5 !important;opacity:1 !important;}
+
+/* ==========================================================================
+   🎨 2026-12-23 17:45 — 탭·칩 디자인 폴리시 + [📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)] 50:50 짝 줄
+   (흥국 님 "유튜브 옆에 새나" · "바란스가 안맞아서" · "전체적으로 탭 간격 모두 확인" · "요즘 트렌드 맞게")
+   · 리듬: 좌우 패딩 8px(≤401px 6px) · 칸 간격 8px(≤401px 4px) · 줄 사이 8px · 둥근 모서리 12px · 1px 보더
+   · 비활성 탭: 은은한 뉴트럴 보더(#dce3ec) + 부드러운 틴트 배경 · 활성 탭: 또렷한 채움 + 흰 글씨(금빛은 진한 갈색 글씨)
+   · 짝 줄(.ct-tabs-row): 두 칸 정확히 50:50 — 같은 높이 · 같은 둥근 모서리 · 같은 글씨 크기/굵기
+   ========================================================================== */
+:root{--tab-gap:8px;--tab-px:8px;--tab-r:12px;--tab-bd:#dce3ec}
+@media (max-width:401px){:root{--tab-gap:4px;--tab-px:6px}}
+
+/* ---------- 0) 머리말 모드 버튼 줄 — 탭 줄과 같은 좌우 패딩·같은 간격 ---------- */
+@media (max-width:719px){
+  .mast-row{padding:8px var(--tab-px) 8px !important;row-gap:8px !important}
+  .mast-row > .mast-actions{gap:var(--tab-gap) !important;margin-top:0 !important;flex-wrap:nowrap !important}
+  .mast-row > .mast-actions .btn.btn-font{padding:0 12px !important}
+}
+@media (max-width:401px){
+  .mast-row > .mast-actions .btn.btn-font{padding:0 9px !important}
+}
+
+/* ---------- 1) 교사모드 큰 탭 줄 (✅ 출석 · 🙏 심방 · 🧑 신상 · ⛪ 한번에 보기) ---------- */
+body.simple-mode nav.tabs{padding:8px 0 !important}
+body.simple-mode .tabs-inner{gap:var(--tab-gap) !important;padding:0 var(--tab-px) !important}
+body.simple-mode .tabs-inner #nav-tab-attendance,
+body.simple-mode .tabs-inner #nav-tab-visitation,
+body.simple-mode .tabs-inner #nav-tab-students,
+body.simple-mode .tabs-inner #nav-tab-pastor{
+  display:flex !important;flex:1 1 0 !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+  gap:0 !important;min-width:0 !important;min-height:45px !important;margin:0 !important;padding:4px 2px !important;
+  font-size:14.5px !important;font-weight:800 !important;line-height:1.12 !important;letter-spacing:-.035em !important;
+  white-space:nowrap !important;text-align:center !important;overflow:hidden !important;
+  border:1px solid var(--tab-bd) !important;border-radius:var(--tab-r) !important;box-shadow:0 1px 2px rgba(15,23,42,.04) !important;
+}
+body.simple-mode .tabs-inner #nav-tab-attendance .ic,
+body.simple-mode .tabs-inner #nav-tab-visitation .ic,
+body.simple-mode .tabs-inner #nav-tab-students .ic,
+body.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:15px !important;line-height:1 !important;margin-bottom:2px !important;vertical-align:0 !important}
+body.simple-mode .tabs-inner #nav-tab-attendance{color:#1d4ed8 !important;background:linear-gradient(180deg,#ffffff 0%,#eef4ff 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-visitation{color:#6d28d9 !important;background:linear-gradient(180deg,#ffffff 0%,#f4f0ff 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-students{color:#0f766e !important;background:linear-gradient(180deg,#ffffff 0%,#eefaf6 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-pastor{color:#8a5200 !important;background:linear-gradient(180deg,#ffffff 0%,#fef6e6 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-attendance.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%) !important;border:1px solid #1e40af !important;box-shadow:0 2px 6px -2px rgba(29,78,216,.45) !important}
+body.simple-mode .tabs-inner #nav-tab-visitation.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#8b5cf6 0%,#6d28d9 100%) !important;border:1px solid #5b21b6 !important;box-shadow:0 2px 6px -2px rgba(109,40,217,.45) !important}
+body.simple-mode .tabs-inner #nav-tab-students.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#14b8a6 0%,#0f766e 100%) !important;border:1px solid #0f766e !important;box-shadow:0 2px 6px -2px rgba(15,118,110,.45) !important}
+body.simple-mode .tabs-inner #nav-tab-pastor.tab-active{color:#3b2300 !important;background:linear-gradient(180deg,#fcd34d 0%,#f5b01e 100%) !important;border:1px solid #d97706 !important;box-shadow:0 2px 6px -2px rgba(217,119,6,.4) !important}
+body.large-font.simple-mode .tabs-inner #nav-tab-attendance,
+body.large-font.simple-mode .tabs-inner #nav-tab-visitation,
+body.large-font.simple-mode .tabs-inner #nav-tab-students,
+body.large-font.simple-mode .tabs-inner #nav-tab-pastor{min-height:48px !important;font-size:16px !important;padding:4px 2px !important}
+body.large-font.simple-mode .tabs-inner #nav-tab-attendance .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-visitation .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-students .ic,
+body.large-font.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:17px !important}
+@media (max-width:401px){
+  body.simple-mode .tabs-inner #nav-tab-attendance,
+  body.simple-mode .tabs-inner #nav-tab-visitation,
+  body.simple-mode .tabs-inner #nav-tab-students,
+  body.simple-mode .tabs-inner #nav-tab-pastor{font-size:14px !important;min-height:44px !important;padding:3px 1px !important;letter-spacing:-.04em !important}
+  body.simple-mode .tabs-inner #nav-tab-attendance .ic,
+  body.simple-mode .tabs-inner #nav-tab-visitation .ic,
+  body.simple-mode .tabs-inner #nav-tab-students .ic,
+  body.simple-mode .tabs-inner #nav-tab-pastor .ic{font-size:14px !important}
+  body.large-font.simple-mode .tabs-inner #nav-tab-attendance,
+  body.large-font.simple-mode .tabs-inner #nav-tab-visitation,
+  body.large-font.simple-mode .tabs-inner #nav-tab-students,
+  body.large-font.simple-mode .tabs-inner #nav-tab-pastor{font-size:15.5px !important;min-height:46px !important}
+}
+
+/* ---------- 2) 관리자모드 큰 묶음 탭 줄 (한눈에 · 출석·명단 · 재정·보고 · 사역 · 관리·설정) ---------- */
+body.admin-mode #admin-groups{gap:var(--tab-gap) !important;padding:0 var(--tab-px) !important}
+body.admin-mode #admin-groups .agrp-btn{
+  min-height:45px !important;padding:4px 2px !important;border-radius:var(--tab-r) !important;
+  border:1px solid var(--tab-bd) !important;font-size:14.5px !important;font-weight:800 !important;line-height:1.12 !important;
+  letter-spacing:-.04em !important;box-shadow:0 1px 2px rgba(15,23,42,.04) !important;overflow:hidden !important;
+}
+body.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:15px !important;line-height:1 !important;margin-bottom:2px !important}
+#agrp-overview{color:#8a5200 !important;background:linear-gradient(180deg,#ffffff 0%,#fef6e6 100%) !important;border-color:var(--tab-bd) !important}
+#agrp-attend{color:#1d4ed8 !important;background:linear-gradient(180deg,#ffffff 0%,#eef4ff 100%) !important;border-color:var(--tab-bd) !important}
+#agrp-finance{color:#0f766e !important;background:linear-gradient(180deg,#ffffff 0%,#eefaf6 100%) !important;border-color:var(--tab-bd) !important}
+#agrp-ministry{color:#6d28d9 !important;background:linear-gradient(180deg,#ffffff 0%,#f4f0ff 100%) !important;border-color:var(--tab-bd) !important}
+#agrp-manage{color:#334155 !important;background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%) !important;border-color:var(--tab-bd) !important}
+#agrp-overview.on{color:#3b2300 !important;background:linear-gradient(180deg,#fcd34d 0%,#f5b01e 100%) !important;border-color:#d97706 !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(217,119,6,.4) !important}
+#agrp-attend.on{color:#ffffff !important;background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%) !important;border-color:#1e40af !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(29,78,216,.45) !important}
+#agrp-finance.on{color:#ffffff !important;background:linear-gradient(180deg,#14b8a6 0%,#0f766e 100%) !important;border-color:#0f766e !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(15,118,110,.45) !important}
+#agrp-ministry.on{color:#ffffff !important;background:linear-gradient(180deg,#8b5cf6 0%,#6d28d9 100%) !important;border-color:#5b21b6 !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(109,40,217,.45) !important}
+#agrp-manage.on{color:#ffffff !important;background:linear-gradient(180deg,#64748b 0%,#334155 100%) !important;border-color:#1e293b !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(51,65,85,.45) !important}
+body.large-font.admin-mode #admin-groups .agrp-btn{min-height:48px !important;font-size:16px !important}
+body.large-font.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:17px !important}
+@media (max-width:401px){
+  body.admin-mode #admin-groups .agrp-btn{min-height:44px !important;font-size:13.5px !important;padding:3px 1px !important;letter-spacing:-.045em !important}
+  body.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:14px !important}
+  body.large-font.admin-mode #admin-groups .agrp-btn{min-height:48px !important;font-size:15px !important}
+  body.large-font.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:16px !important}
+}
+
+/* ---------- 3) 관리자모드 세부 탭 줄 — 1px 뉴트럴 보더 + 부드러운 틴트 알약(12px 둥근) ---------- */
+body.admin-mode nav.tabs{padding:8px 0 !important}
+body.admin-mode nav.tabs .tabs-inner{gap:var(--tab-gap) !important;padding:0 var(--tab-px) !important}
+body.admin-mode nav.tabs .tabs-inner .tab,
+body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation{
+  display:inline-flex !important;flex:0 1 auto !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;
+  gap:5px !important;min-width:0 !important;min-height:39px !important;height:auto !important;margin:0 !important;padding:6px 12px !important;
+  font-size:13.5px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:-.02em !important;
+  white-space:nowrap !important;text-align:center !important;color:#475569 !important;
+  background:#f8fafc !important;border:1px solid var(--tab-bd) !important;border-radius:var(--tab-r) !important;box-shadow:none !important;
+}
+body.admin-mode nav.tabs .tabs-inner .tab .ic,
+body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation .ic{font-size:14px !important;line-height:1 !important;vertical-align:0 !important;margin:0 !important}
+/* 활성 세부 탭 — 묶음 색에 맞춘 또렷한 틴트 + 진한 글씨 + 색 테두리 */
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner .tab.tab-active,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner #nav-tab-visitation.tab-active{color:#1e3a8a !important;background:#dbeafe !important;border-color:#7fb0f5 !important;font-weight:900 !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner .tab.tab-active{color:#115e59 !important;background:#ccfbf1 !important;border-color:#5eead4 !important;font-weight:900 !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner .tab.tab-active{color:#4c1d95 !important;background:#ede9fe !important;border-color:#b7a2f7 !important;font-weight:900 !important}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner .tab.tab-active{color:#78350f !important;background:#fef3c7 !important;border-color:#f5c451 !important;font-weight:900 !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner .tab.tab-active{color:#0f172a !important;background:#e2e8f0 !important;border-color:#94a3b8 !important;font-weight:900 !important}
+/* 🧩 탭 등록·복원 — 진한 에메랄드 강조(1px 보더·12px 둥근) */
+body.admin-mode nav.tabs .tabs-inner .tab#nav-tab-tabmanage{color:#ffffff !important;background:linear-gradient(180deg,#10b981 0%,#059669 100%) !important;border:1px solid #047857 !important;font-weight:900 !important;letter-spacing:-.03em !important;box-shadow:0 1px 3px -1px rgba(4,120,87,.45) !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner .tab#nav-tab-tabmanage.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#059669 0%,#047857 100%) !important;border-color:#065f46 !important;box-shadow:0 0 0 2px rgba(16,185,129,.25),0 2px 5px -2px rgba(6,95,70,.5) !important}
+/* 도구 칩(📊 출석 통계 · 🧰 일괄 처리 · ⚙️ 링크 수정) — 은은한 금빛 1px 보더 */
+body.admin-mode nav.tabs .tabs-inner .subtab-action{
+  display:inline-flex !important;flex:0 1 auto !important;align-items:center !important;justify-content:center !important;gap:5px !important;
+  min-height:39px !important;padding:6px 12px !important;border:1px solid #ecd9a8 !important;border-radius:var(--tab-r) !important;
+  background:#fffbeb !important;color:#8a5200 !important;font-size:13.5px !important;font-weight:800 !important;line-height:1.2 !important;
+  letter-spacing:-.02em !important;white-space:nowrap !important;box-shadow:none !important;
+}
+body.large-font.admin-mode nav.tabs .tabs-inner .tab,
+body.large-font.admin-mode nav.tabs .tabs-inner .tab.tab-core,
+body.large-font.admin-mode nav.tabs .tabs-inner .tab.tab-admin,
+body.large-font.admin-mode nav.tabs .tabs-inner #nav-tab-visitation{min-height:42px !important;font-size:15px !important;padding:7px 13px !important}
+body.large-font.admin-mode nav.tabs .tabs-inner .tab .ic,
+body.large-font.admin-mode nav.tabs .tabs-inner #nav-tab-visitation .ic{font-size:16px !important}
+body.large-font.admin-mode nav.tabs .tabs-inner .subtab-action{min-height:42px !important;font-size:15px !important;padding:7px 13px !important}
+@media (max-width:401px){
+  body.admin-mode nav.tabs .tabs-inner .tab,
+  body.admin-mode nav.tabs .tabs-inner .tab.tab-core,
+  body.admin-mode nav.tabs .tabs-inner .tab.tab-admin,
+  body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation{font-size:13.5px !important;padding:6px 10px !important;min-height:38px !important}
+  body.admin-mode nav.tabs .tabs-inner .tab .ic,
+  body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation .ic{font-size:13px !important}
+  body.admin-mode nav.tabs .tabs-inner .subtab-action{font-size:13.5px !important;padding:6px 10px !important;min-height:38px !important}
+  body.large-font.admin-mode nav.tabs .tabs-inner .tab,
+  body.large-font.admin-mode nav.tabs .tabs-inner .tab.tab-core,
+  body.large-font.admin-mode nav.tabs .tabs-inner .tab.tab-admin,
+  body.large-font.admin-mode nav.tabs .tabs-inner #nav-tab-visitation{font-size:15px !important;padding:7px 10px !important;min-height:42px !important}
+  body.large-font.admin-mode nav.tabs .tabs-inner .tab .ic,
+  body.large-font.admin-mode nav.tabs .tabs-inner #nav-tab-visitation .ic{font-size:16px !important}
+  body.large-font.admin-mode nav.tabs .tabs-inner .subtab-action{font-size:15px !important;min-height:42px !important;padding:7px 10px !important}
+}
+
+/* ---------- 4) [⛪ 한눈에] — [⛪ 한번에 보기] + [📖 생명의 삶(새나)] 정확히 50:50 한 줄 ---------- */
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #nav-tab-pastor{order:1 !important;flex:1 1 calc(50% - (var(--tab-gap) / 2)) !important;justify-content:center !important;min-height:39px !important}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #admin-life-tab{
+  display:inline-flex !important;order:2 !important;flex:1 1 calc(50% - (var(--tab-gap) / 2)) !important;flex-direction:row !important;
+  align-items:center !important;justify-content:center !important;gap:5px !important;min-width:0 !important;
+  min-height:39px !important;height:auto !important;margin:0 !important;padding:6px 12px !important;box-sizing:border-box !important;
+  font-size:13.5px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:-.02em !important;
+  white-space:nowrap !important;text-align:center !important;text-decoration:none !important;
+  color:#ffffff !important;background:linear-gradient(90deg,#059669 0%,#047857 100%) !important;
+  border:1px solid #065f46 !important;border-radius:var(--tab-r) !important;box-shadow:0 1px 4px -1px rgba(6,95,70,.45) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #admin-life-tab .ic{font-size:14px !important;line-height:1 !important;margin:0 !important}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner .ct-tabs-row{order:3 !important}
+body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #nav-tab-pastor,
+body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #admin-life-tab{min-height:42px !important;font-size:15px !important;padding:7px 13px !important}
+@media (max-width:401px){
+  body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #nav-tab-pastor,
+  body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #admin-life-tab{font-size:13.5px !important;min-height:38px !important;padding:6px 10px !important}
+  body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #nav-tab-pastor,
+  body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner #admin-life-tab{font-size:15px !important;min-height:42px !important;padding:7px 10px !important}
+}
+
+/* ---------- 5) 짝 줄 — [📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)] 정확히 50:50 (두 모드 공통) ---------- */
+body.simple-mode .tabs-inner .ct-tabs-row,
+body.admin-mode .tabs-inner .ct-tabs-row{
+  grid-column:1 / -1 !important;display:flex !important;flex-wrap:nowrap !important;align-items:stretch !important;
+  gap:var(--tab-gap) !important;width:100% !important;min-width:0 !important;box-sizing:border-box !important;
+  margin:0 !important;padding:0 !important;
+}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="many"],
+body.admin-mode .tabs-inner .ct-tabs-row[data-ct-count="many"]{flex-wrap:wrap !important}
+/* 칸 수별 너비 — 1개 100% · 2개 정확히 50:50 · 3개 이상은 두 칸씩 줄바꿈 (앞선 규칙보다 뒤에서 덮어쓴다) */
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="1"] .tab.tab-custom,
+body.admin-mode .tabs-inner .ct-tabs-row[data-ct-count="1"] .tab.tab-custom{flex:1 1 100% !important;max-width:100% !important}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="2"] .tab.tab-custom,
+body.admin-mode .tabs-inner .ct-tabs-row[data-ct-count="2"] .tab.tab-custom{flex:1 1 0 !important;max-width:none !important}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] .tab.tab-custom,
+body.admin-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] .tab.tab-custom{flex:1 1 calc(50% - (var(--tab-gap) / 2)) !important;max-width:none !important}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] > #ct-life-chip,
+body.admin-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] > #ct-life-chip{flex:1 1 calc(50% - (var(--tab-gap) / 2)) !important;max-width:none !important}
+
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] > *,
+body.admin-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] > *{flex:1 1 calc(50% - (var(--tab-gap) / 2)) !important}
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip{
+  display:flex !important;flex:1 1 0 !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;
+  gap:6px !important;min-width:0 !important;width:auto !important;min-height:40px !important;height:40px !important;max-height:40px !important;
+  margin:0 !important;padding:0 12px !important;box-sizing:border-box !important;overflow:hidden !important;
+  border:1px solid #cfe6d9 !important;border-radius:var(--tab-r) !important;
+  font-size:14px !important;font-weight:800 !important;line-height:1 !important;letter-spacing:-.03em !important;
+  white-space:nowrap !important;text-align:center !important;text-decoration:none !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom{color:#0f5132 !important;background:linear-gradient(180deg,#ffffff 0%,#effaf4 100%) !important}
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip{color:#ffffff !important;background:linear-gradient(90deg,#059669 0%,#047857 100%) !important;border-color:#065f46 !important;box-shadow:0 2px 6px -2px rgba(6,95,70,.45) !important}
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic,
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic{font-size:15px !important;line-height:1 !important;margin:0 !important;flex:0 0 auto !important}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-lb,
+body.admin-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-lb,
+body.simple-mode .tabs-inner .ct-tabs-row #ct-life-chip .ct-lb,
+body.admin-mode .tabs-inner .ct-tabs-row #ct-life-chip .ct-lb{flex:0 1 auto !important;min-width:0 !important;font:inherit !important;letter-spacing:inherit !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-go,
+body.admin-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-go{display:none !important}
+body.large-font.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+body.large-font.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+body.large-font.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.large-font.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip{min-height:44px !important;height:44px !important;max-height:44px !important;font-size:15.5px !important;padding:0 12px !important}
+body.large-font.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+body.large-font.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+body.large-font.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic,
+body.large-font.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic{font-size:17px !important}
+@media (max-width:401px){
+  body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+  body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+  body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+  body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip{min-height:38px !important;height:38px !important;max-height:38px !important;font-size:13.5px !important;padding:0 8px !important;gap:5px !important;letter-spacing:-.04em !important}
+  body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+  body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+  body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic,
+  body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic{font-size:14px !important}
+  body.large-font.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+  body.large-font.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+  body.large-font.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+  body.large-font.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip{min-height:42px !important;height:42px !important;max-height:42px !important;font-size:14.5px !important;padding:0 8px !important}
+  body.large-font.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+  body.large-font.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom .ic,
+  body.large-font.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic,
+  body.large-font.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip .ic{font-size:16px !important}
+}
+/* 숨김 클래스가 내 display 보다 항상 이기도록 (탭 숨김·묶음 숨김·도구 숨김) */
+body.admin-mode nav.tabs .tabs-inner .tab.grp-hidden,
+body.admin-mode nav.tabs .tabs-inner .tab.set-hidden,
+body.admin-mode nav.tabs .tabs-inner .tab.dept-hidden,
+body.admin-mode nav.tabs .tabs-inner .tab.ct-hidden,
+body.simple-mode nav.tabs .tabs-inner .tab.grp-hidden,
+body.simple-mode nav.tabs .tabs-inner .tab.set-hidden,
+body.simple-mode nav.tabs .tabs-inner .tab.dept-hidden,
+body.simple-mode nav.tabs .tabs-inner .tab.ct-hidden,
+body.simple-mode nav.tabs .tabs-inner .ct-tabs-row > .tab.tab-custom.ct-hidden,
+body.admin-mode nav.tabs .tabs-inner .ct-tabs-row > .tab.tab-custom.ct-hidden{display:none !important}
+body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation.grp-hidden,
+body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation.set-hidden,
+body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation.dept-hidden,
+body.admin-mode nav.tabs .tabs-inner #nav-tab-visitation.ct-hidden,
+body.simple-mode nav.tabs .tabs-inner #nav-tab-visitation.grp-hidden,
+body.simple-mode nav.tabs .tabs-inner #nav-tab-visitation.set-hidden,
+body.simple-mode nav.tabs .tabs-inner #nav-tab-visitation.dept-hidden,
+body.simple-mode nav.tabs .tabs-inner #nav-tab-visitation.ct-hidden{display:none !important}
+body.admin-mode nav.tabs .tabs-inner .subtab-action.set-hidden{display:none !important}
+body.admin-mode #admin-groups .agrp-btn.set-hidden{display:none !important}
+/* 짝 줄이 있으면 아래 중복 링크는 숨긴다 (없으면 기존 슬림 바·툴줄 단추 그대로) */
+body.simple-mode.ct-row-paired #teacher-life-bar-wrap{display:none !important}
+body.simple-mode .mast-tools{display:none !important}
+body.admin-mode.ct-row-paired #btn-life-link{display:none !important}
+
+/* ---------- 6) 교사모드 생명의 삶 슬림 바(짝 줄이 없을 때만) — 좌우 정렬·둥근 모서리 통일 ---------- */
+body.simple-mode #teacher-life-bar-wrap{padding:0 0 8px !important}
+#teacher-life-bar{width:calc(100% - (var(--tab-px) * 2)) !important;border-radius:var(--tab-r) !important}
+
+/* ---------- 7) 보조 버튼줄·검색 — 탭 줄과 같은 좌우 패딩(8px/6px)·간격(8px/4px) ---------- */
+.mast-tools{padding:8px 0 !important}
+.mast-tool-row{padding:0 var(--tab-px) !important;gap:var(--tab-gap) !important}
+.mast-tools .qsearch-wrap{padding:0 var(--tab-px) 8px !important}
+
 </style>
 </head>
 <body>
@@ -10506,6 +10786,8 @@ function applyAdminGroup() {
   }
   /* [⛪ 한눈에] 묶음일 때만 탭 줄이 [⛪ 한번에 보기]·[📖 생명의 삶(새나)] 두 칸이 되고, 상단 툴줄의 중복 링크를 숨긴다 */
   if (document.body) document.body.classList.toggle('agrp-overview', !!(admin && adminGroup === 'overview'));
+  /* 사용자 정의 탭 짝 줄(.ct-tabs-row)은 고른 묶음에 맞춰 다시 그린다 (한눈에에서는 [📖 생명의 삶]을 [⛪ 한번에 보기] 옆에 두므로 짝 줄에 넣지 않는다) */
+  if (admin) { try { applyCustomTabs(); } catch (e) { /* 무시 */ } }
   const bar = document.getElementById('admin-groups');
   if (bar) {
     if (bar.getAttribute('data-built') !== '1') {
@@ -10533,6 +10815,8 @@ function applyAdminGroup() {
     btn.classList.toggle('grp-hidden', !!(admin && ((grp && grp !== adminGroup) || settingsHide)));
   });
   renderAdminGroupActions();
+  /* 짝 줄(.ct-tabs-row)은 도구 칩(📊 출석 통계·🧰 일괄 처리·⚙️ 링크 수정) 뒤, 맨 아래 줄에 온다 */
+  try { const _cr = document.querySelector('.tabs-inner .ct-tabs-row'); if (_cr && _cr.parentNode) _cr.parentNode.appendChild(_cr); } catch (e) { /* 무시 */ }
   /* 🎨 관리자모드 2단 세부 탭도 교사모드 4탭처럼 둥근 카드 — 보이는 탭·도구 수에 맞춰 균등 그리드 열 수를 정한다 */
   try {
     const innerGrid = document.querySelector('.tabs-inner');
@@ -10629,9 +10913,10 @@ function applyTabOrder() {
     const btn = document.getElementById('nav-tab-' + id);
     if (btn && btn.parentNode === inner) inner.appendChild(btn);
   });
-  /* 탭 순서 목록에 없는 새 탭(🧩 탭 표시/숨김)은 맨 뒤로 */
+  /* 탭 순서 목록에 없는 새 탭(🧩 탭 표시/숨김)은 맨 뒤로 — 사용자 정의 탭·짝 줄(📖 생명의 삶)은 제외 */
   Array.prototype.forEach.call(Array.prototype.slice.call(inner.children), function (el) {
     if (!el || el.nodeType !== 1 || !el.classList || !el.classList.contains('tab')) return;
+    if (el.classList.contains('tab-custom') || el.id === 'ct-life-chip') return;
     const id = String(el.id || '').replace('nav-tab-', '');
     if (TAB_ORDER_DEFAULT.indexOf(id) === -1) inner.appendChild(el);
   });
@@ -10646,9 +10931,8 @@ function applyTabOrder() {
   /* ➕ 탭 등록·복원 — 사용자 정의 탭은 늘 맨 뒤에 둔다(위쪽 핵심 탭 순서는 그대로)
      교사모드에서는 4탭 아래 슬림 바 줄(.ct-tabs-row) 안으로, 관리자모드에서는 탭 줄 맨 뒤로 */
   const ctRow = inner.querySelector('.ct-tabs-row');
-  const _ctAdmin = adminModeOn();
   Array.prototype.forEach.call(inner.querySelectorAll('.tab.tab-custom'), function (el) {
-    if (ctRow && !_ctAdmin) ctRow.appendChild(el); else inner.appendChild(el);
+    if (ctRow) ctRow.appendChild(el); else inner.appendChild(el);
   });
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
@@ -26004,7 +26288,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 12:15';
+const APP_BUILD = '2026-12-23 17:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -35832,19 +36116,26 @@ function applyCustomTabs() {
   });
   const oldRow = inner.querySelector('.ct-tabs-row');
   if (oldRow && oldRow.parentNode) oldRow.parentNode.removeChild(oldRow);
-  /* 교사모드 — 핵심 4탭 아래 '전체 폭 슬림 바' 한 줄(.ct-tabs-row)에 담는다 (2026-12-23 흥국 님 "교사모드 는 이렇게")
-     · 1개면 100% 전체 폭 · 2개면 50/50 · 3개 이상이면 줄바꿈 칩 줄 · 관리자모드에서는 기존처럼 칩으로 나란히 */
+  /* ➕ 2026-12-23 17:45 (흥국 님 "유튜브 옆에 새나") — 사용자 정의 탭 + [📖 생명의 삶(새나)]을 한 줄 '짝 줄'(.ct-tabs-row)에 나란히
+     · 교사모드: 핵심 4탭 아래 줄 — [📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)] 정확히 50:50 (같은 높이·같은 둥근 모서리)
+     · 관리자모드: 고른 묶음의 세부 탭 아래 줄 — 같은 50:50 짝 줄, 상단 툴줄의 중복 [📖 생명의 삶]은 숨긴다
+     · [⛪ 한눈에] 묶음에서는 [📖 생명의 삶]이 이미 [⛪ 한번에 보기] 옆에 있으므로 짝 줄에는 사용자 정의 탭만(1개면 100%)
+     · 사용자 정의 탭이 없으면 짝 줄을 만들지 않는다 (교사모드 슬림 바 #teacher-life-bar · 관리자모드 툴줄 #btn-life-link 그대로) */
   const visibleCount = tabs.filter(function (t) { return customTabWorksInMode(t, admin); }).length;
+  const inOverview = admin && adminGroup === 'overview';
+  const pairLife = visibleCount > 0 && !inOverview;
+  const cellCount = visibleCount + (pairLife ? 1 : 0);
   let host = inner;
   let ctRow = null;
-  if (!admin && visibleCount > 0) {
+  if (cellCount > 0) {
     ctRow = document.createElement('div');
     ctRow.className = 'ct-tabs-row';
     ctRow.id = 'custom-tabs-row';
-    ctRow.setAttribute('data-ct-count', visibleCount === 1 ? '1' : (visibleCount === 2 ? '2' : 'many'));
+    ctRow.setAttribute('data-ct-count', cellCount === 1 ? '1' : (cellCount === 2 ? '2' : 'many'));
     inner.appendChild(ctRow);
     host = ctRow;
   }
+  try { document.body.classList.toggle('ct-row-paired', !!pairLife); } catch (e) { /* 무시 */ }
   tabs.forEach(function (t) {
     const el = document.createElement(t.url ? 'a' : 'button');
     el.className = 'tab tab-custom';
@@ -35872,6 +36163,22 @@ function applyCustomTabs() {
     el.classList.remove('grp-hidden');
     host.appendChild(el);
   });
+  /* 📖 생명의 삶(새나) — 사용자 정의 탭 바로 오른쪽 칸 (href 는 applyLifeLinks 가 ⚙️ 링크 수정 4번째 칸 lifeUrl 로 계속 맞춘다) */
+  if (pairLife) {
+    const lifeEl = document.createElement('a');
+    lifeEl.id = 'ct-life-chip';
+    lifeEl.className = 'tab ct-life-chip';
+    lifeEl.setAttribute('href', (typeof lifeUrlOf === 'function') ? lifeUrlOf() : 'https://share.google/Lq63RUwit9Qzhp1ST');
+    lifeEl.setAttribute('target', '_blank');
+    lifeEl.setAttribute('rel', 'noopener noreferrer');
+    lifeEl.title = '생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다';
+    const ico = document.createElement('span');
+    ico.className = 'ic'; ico.setAttribute('aria-hidden', 'true'); ico.textContent = '📖';
+    const lb = document.createElement('span');
+    lb.className = 'ct-lb'; lb.textContent = '생명의 삶(새나)';
+    lifeEl.appendChild(ico); lifeEl.appendChild(lb);
+    host.appendChild(lifeEl);
+  }
 }
 /* 안내 내용만 있는 탭을 눌렀을 때 — 보기 좋은 안내 모달(textContent 로만 넣어 HTML 로 해석하지 않는다) */
 function openCustomTab(id) {
@@ -37401,7 +37708,7 @@ function lifeUrlOf() {
 }
 function applyLifeLinks() {
   const url = lifeUrlOf();
-  ['teacher-life-bar', 'admin-life-tab', 'btn-life-link', 'pq-life', 'aq-life', 'chat-link-life'].forEach(function (id) {
+  ['teacher-life-bar', 'admin-life-tab', 'btn-life-link', 'pq-life', 'aq-life', 'chat-link-life', 'ct-life-chip'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.setAttribute('href', url);
   });
