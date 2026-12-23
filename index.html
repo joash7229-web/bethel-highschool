@@ -6659,6 +6659,12 @@ body.solo-view .mast-tools,
 body.solo-view #notice-strip,
 body.solo-view #week-events-strip,
 body.solo-view #poll-strip{display:none !important;}
+/* 📢 235) solo=1 — [← 홈으로] 슬림 바 바로 아래에 본문이 바로 뜨도록 상단에 끼어드는 띠 전부 숨김
+   (중요공지·주일행사/교사회의 브리핑 · 이번 주 알림 · 간편 화면 안내 · 새 기기 승인 대기) — 2026-12-23 */
+body.solo-view .briefs,
+body.solo-view #weekly-alert-banner,
+body.solo-view #simple-hint,
+body.solo-view #device-approval-banner{display:none !important;}
 body.solo-view main.main{padding-top:10px !important;}
 </style>
 <style id="edit-lock-style">
@@ -6666,6 +6672,12 @@ body.solo-view main.main{padding-top:10px !important;}
    body.edit-locked = 지정자가 아닌 교사(교사모드·solo=1). 자기 반 출석·심방 체크·기도제목 적기만 남기고
    추가·수정·삭제 단추는 숨긴다. 함수 쪽은 requireDesignatedEditor() 가 한 번 더 막는다. */
 body.edit-locked .designated-only{display:none!important;}
+/* 📢 233) ⛪ 한번에 보기 [공지 올리기] — 지정된 관리자에게만 보인다 (2026-12-23) */
+#pq-notice-publish{display:none;}
+body.designated-editor:not(.edit-locked) #pq-notice-publish{display:flex;}
+body.edit-locked [onclick*="openQuickNoticeModal("],
+body.edit-locked [onclick*="saveQuickNoticeForm("]{display:none!important;}
+#quick-notice-modal{z-index:76;}
 body.edit-locked .ql-edit-btn{display:none!important;}
 body.edit-locked #att-class-info-banner .classbar-acts,
 body.edit-locked .scope-own-acts{display:none!important;}
@@ -7240,6 +7252,7 @@ body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
         <button type="button" class="pq-btn" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
+        <button type="button" class="pq-btn aq-notice designated-only" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
       </div>
       <div class="home-add-row">
         <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
@@ -9922,6 +9935,54 @@ body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
       <button type="button" class="btn btn-outline" id="rsvp-refresh-btn" onclick="rsvpReload()">🔄 새로 고침</button>
       <button type="button" class="btn btn-primary" onclick="rsvpCopyLink(rsvpPanelId)">📲 응답 링크 복사</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== 📢 공지 올리기 (⛪ 한번에 보기 · 지정된 관리자 전용 · 2026-12-23) ===== -->
+<div id="quick-notice-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="quick-notice-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="quick-notice-title">📢 공지 올리기</h3>
+        <p>제목과 내용을 적어 올리면 앱 공지와 홈페이지 📢 공지사항에 바로 나타납니다.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeQuickNoticeModal()" aria-label="닫기">✕</button>
+    </div>
+    <form id="quick-notice-form" onsubmit="saveQuickNoticeForm(event)" novalidate>
+      <div class="modal-body">
+        <div class="field">
+          <label class="label" for="qn-title">제목 <span class="req">*</span></label>
+          <input type="text" id="qn-title" class="input" maxlength="80" autocomplete="off" placeholder="예: 이번 주 성탄전야 예배 안내" />
+        </div>
+        <div class="field">
+          <label class="label" for="qn-content">내용 <span class="req">*</span></label>
+          <textarea id="qn-content" class="textarea" rows="5" placeholder="예배 시간·장소, 준비물, 모이는 곳 등을 적어 주세요."></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="qn-category">분류</label>
+          <select id="qn-category" class="select">
+            <option value="필독/긴급">필독/긴급</option>
+            <option value="출결/행정">출결/행정</option>
+            <option value="행사안내">행사안내</option>
+            <option value="교사공지">교사공지</option>
+            <option value="일반">일반</option>
+          </select>
+        </div>
+        <label class="switch-row" for="qn-pinned">
+          <span>중요 공지로 상단 고정</span>
+          <input type="checkbox" id="qn-pinned" class="check" checked />
+        </label>
+        <label class="switch-row" for="qn-popup">
+          <span>지금 팝업으로 띄우기 <small class="hint">앱을 여는 선생님 화면 가운데에도 크게 뜹니다</small></span>
+          <input type="checkbox" id="qn-popup" class="check" />
+        </label>
+        <p class="hint">올리면 앱의 📢 공지사항과 홈페이지(home.html) 📢 공지사항 칸에 1분 안에 자동으로 나타납니다.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeQuickNoticeModal()">취소</button>
+        <button type="submit" class="btn btn-red" id="qn-save-btn">📢 공지 올리기</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -25636,6 +25697,7 @@ function applyEditLockUI() {
   if (!document.body) return;
   const locked = editLockActive();
   document.body.classList.toggle('edit-locked', locked);
+  document.body.classList.toggle('designated-editor', !locked);
   /* 학생 개인신상 카드 — 잠긴 교사에게는 읽기 전용(입력칸 잠금·저장/삭제 단추 숨김) */
   const pf = document.getElementById('student-profile-form');
   if (pf) {
@@ -27734,7 +27796,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 22:50';
+const APP_BUILD = '2026-12-23 23:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32187,6 +32249,90 @@ function fillNoticeFromLatestAnnouncement() {
   if (titleEl) titleEl.value = String(latest.title || '');
   if (bodyEl) bodyEl.value = String(latest.content || '');
   showToast('공지 탭의 최근 공지를 불러왔습니다. 내용을 확인하고 [📢 공지 띄우기]를 눌러 주세요.');
+}
+
+/* ===== 📢 233) ⛪ 한번에 보기 [공지 올리기] — 지정된 관리자 전용 (2026-12-23) =====
+   제목·내용을 적어 저장하면 기존 공지 탭(announcements)과 같은 구조로 쌓이고,
+   [지금 팝업으로 띄우기]를 고르면 기존 팝업 공지(notice)도 함께 올라간다.
+   home.html 의 📢 공지사항 카드가 이 두 값을 60초마다 다시 읽는다. */
+function openQuickNoticeModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  const titleEl = document.getElementById('qn-title');
+  const contentEl = document.getElementById('qn-content');
+  const catEl = document.getElementById('qn-category');
+  const pinEl = document.getElementById('qn-pinned');
+  const popEl = document.getElementById('qn-popup');
+  if (titleEl) titleEl.value = '';
+  if (contentEl) contentEl.value = '';
+  if (catEl) catEl.value = '필독/긴급';
+  if (pinEl) pinEl.checked = true;
+  if (popEl) popEl.checked = false;
+  openModal('quick-notice-modal');
+  try { if (titleEl) titleEl.focus(); } catch (e) { /* 무시 */ }
+}
+
+function closeQuickNoticeModal() {
+  closeModal('quick-notice-modal');
+}
+
+function saveQuickNoticeForm(e) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (e && e.preventDefault) e.preventDefault();
+  const titleEl = document.getElementById('qn-title');
+  const contentEl = document.getElementById('qn-content');
+  const title = String(titleEl ? titleEl.value : '').trim();
+  const content = String(contentEl ? contentEl.value : '').trim();
+  if (!title) {
+    showToast('공지 제목을 적어 주세요.', 'error');
+    try { if (titleEl) titleEl.focus(); } catch (e1) { /* 무시 */ }
+    return;
+  }
+  if (!content) {
+    showToast('공지 내용을 적어 주세요.', 'error');
+    try { if (contentEl) contentEl.focus(); } catch (e2) { /* 무시 */ }
+    return;
+  }
+  const who = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  const author = String(appState.lastTeacherName || (who && who.name) || '담당교사').trim();
+  const catEl = document.getElementById('qn-category');
+  const category = String((catEl && catEl.value) || '일반');
+  const pinEl = document.getElementById('qn-pinned');
+  const pinned = !!(pinEl && pinEl.checked);
+  const popEl = document.getElementById('qn-popup');
+  const withPopup = !!(popEl && popEl.checked);
+  const now = Date.now();
+
+  /* 1) 공지사항 — 공지 탭 saveAnnouncementForm 과 100% 같은 구조 */
+  if (!Array.isArray(appState.announcements)) appState.announcements = [];
+  appState.announcements.unshift({
+    id: 'not_' + now,
+    checked: false,
+    category: category,
+    target: '전체',
+    author: author,
+    date: getTodayString(),
+    title: title,
+    content: content,
+    pinned: pinned
+  });
+
+  /* 2) 지금 팝업으로 띄우기 — 팝업 공지 publishNoticeFromForm 과 100% 같은 구조 */
+  let popupOn = false;
+  if (withPopup) {
+    const nid = 'ntc_' + now;
+    appState.notice = { id: nid, title: title, body: content, active: true, updatedAt: now };
+    popupOn = true;
+    try { writeDismissedNoticeId(nid); } catch (e3) { /* 무시 */ }
+    try { NOTICE_POPUP_SEEN[nid] = true; } catch (e4) { /* 무시 */ }
+  }
+
+  saveState();
+  try { closeQuickNoticeModal(); } catch (e5) { /* 무시 */ }
+  try { renderAnnouncementsView(); } catch (e6) { /* 무시 */ }
+  try { updateNoticeStrip(); } catch (e7) { /* 무시 */ }
+  showToast(popupOn
+    ? '📢 공지사항과 팝업 공지를 올렸습니다. 홈페이지 공지사항에도 곧 나타납니다.'
+    : '📢 공지사항에 올렸습니다. 홈페이지 공지사항에도 곧 나타납니다.');
 }
 
 /* 📅 이번 주 행사 한 줄 알림 — 관리모드 OFF(일반 교사용)에서도 다가오는 행사를 미리 알린다 */

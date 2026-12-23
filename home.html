@@ -499,20 +499,21 @@
   .quick:active{transform:scale(.985);}
   .quick-ic{
     flex:none;
-    width:27px;
-    height:27px;
-    border-radius:8px;
+    width:30px;
+    height:30px;
+    border-radius:9px;
     background:var(--qtint);
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:16px;
+    font-size:18px;
     line-height:1;
   }
+  /* 📢 236) "글씨가 작아" — 자주 쓰는 바로가기 4개 글씨를 뚜렷하게 키우고(16.5~18.5px) 아이콘도 균형 있게 */
   .quick-label{
-    font-size:clamp(13px,3.55vw,14.5px);
+    font-size:clamp(16.5px,4.4vw,18.5px);
     font-weight:800;
-    line-height:1.25;
+    line-height:1.2;
     letter-spacing:-.02em;
     color:var(--ink);
     white-space:nowrap;
@@ -549,6 +550,43 @@
   .footer .f-name{font-weight:800;color:var(--gold-soft);}
   .footer .f-admin{color:var(--gold-soft);text-decoration:underline;text-underline-offset:2px;opacity:.82;}
 
+  /* ───────── 📱 234) 실제 삼성 브라우저 가시 높이(412×720 · 360×660)에서도 스크롤 없이 한 화면 ─────────
+     히어로(로고 배지) + QT + 4타일 + 공지사항 + 바로가기 4개 + 푸터가 다 들어오도록 세로 여백·간격만 컴팩트하게. */
+  @media (max-height: 760px){
+    .hero-inner{padding:8px 16px 7px;}
+    .hero-brand{gap:11px;}
+    .hero-logo{width:48px;height:48px;border-radius:13px;padding:5px;}
+    .hero-rule{margin-bottom:3px;}
+    .hero-church{font-size:13.5px;}
+    .hero-title{font-size:30px;}
+    .hero-welcome{margin-top:1px;font-size:11.5px;line-height:1.32;}
+    .wrap{gap:5px;padding:5px 12px;}
+    .qt{padding:5px 10px;border-radius:15px;}
+    .qt-line{margin-top:1px;}
+    .qt-title{font-size:16px;}
+    .qt-btn{min-height:36px;margin-top:2px;padding:4px 8px;font-size:14.5px;}
+    .sec-head{margin-bottom:3px;}
+    .app-grid{gap:5px;}
+    .app-tile{min-height:80px;padding:5px 8px 4px;}
+    .app-tile-ic{width:29px;height:29px;font-size:17px;border-radius:10px;}
+    .app-tile-name{font-size:16.5px;}
+    .notice-card{min-height:56px;padding:5px 9px 5px 12px;}
+    .quick-grid{gap:5px;}
+    .quick{min-height:43px;padding:4px 8px;}
+    .quick-ic{width:28px;height:28px;font-size:17px;}
+    .footer{min-height:36px;padding:4px 12px calc(4px + env(safe-area-inset-bottom, 0px));font-size:10.5px;}
+  }
+  @media (max-height: 680px){
+    .hero-inner{padding:6px 16px 5px;}
+    .hero-logo{width:44px;height:44px;}
+    .hero-title{font-size:28px;}
+    .wrap{gap:4px;padding:4px 12px;}
+    .qt{padding:4px 10px;}
+    .qt-btn{min-height:34px;}
+    .app-tile{min-height:76px;}
+    .quick{min-height:41px;}
+    .footer{min-height:34px;}
+  }
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;}
   }
