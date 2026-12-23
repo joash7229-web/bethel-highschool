@@ -6758,9 +6758,9 @@ body.edit-locked .offer-form-card{display:none!important;}
 body.edit-locked #meeting-new-note{display:none!important;}
 body.edit-locked #vis-prayer-need-row,
 body.edit-locked #modal-prayer-need-row{display:none!important;}
-body.edit-locked #student-profile-form input,
-body.edit-locked #student-profile-form select,
-body.edit-locked #student-profile-form textarea{background:#f1f5f9!important;opacity:.88;}
+body.edit-locked #student-detail-modal:not(.own-profile-edit) #student-profile-form input,
+body.edit-locked #student-detail-modal:not(.own-profile-edit) #student-profile-form select,
+body.edit-locked #student-detail-modal:not(.own-profile-edit) #student-profile-form textarea{background:#f1f5f9!important;opacity:.88;}
 body.edit-locked [onclick*="openNewStudentModal("],
 body.edit-locked [onclick*="openQuickProfileModal("],
 body.edit-locked [onclick*="openQuickLinksModal("],
@@ -6873,6 +6873,24 @@ body.edit-locked [onchange*="toggleEventDone("],
 body.edit-locked [onchange*="toggleVisPrayerNeed("],
 body.edit-locked [onchange*="toggleDetailPrayerNeed("],
 body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
+/* ✏️ 241) 담당교사 자기 반 학생(2026-12-24 흥국 님 "자기반 신상은 담당교사가 수정할수 있어요" · "기도제목 쓰기등")
+   · body.edit-locked 이면서 상세 창이 .own-profile-edit 일 때만 신상카드 입력·저장·사진·새가족·기도제목·기도 필요를 연다.
+   · 학생 삭제·반 이동 단추(.designated-only)·학년/소속 반 드롭다운·+ 학생 등록·신상 빠른 입력은 계속 잠금. */
+#modal-prayer-write.mpw{display:flex;flex-direction:column;gap:6px;padding:6px 0 2px;}
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form input,
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form select,
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form textarea{background:var(--surface)!important;opacity:1;}
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form #edit-stu-grade,
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form #edit-stu-team{background:#f1f5f9!important;opacity:.88;}
+body.edit-locked #student-detail-modal.own-profile-edit #btn-save-student,
+body.edit-locked #student-detail-modal.own-profile-edit #btn-stu-photo-pick{display:inline-flex!important;}
+body.edit-locked #student-detail-modal.own-profile-edit #btn-stu-photo-delete:not(.hidden){display:inline-flex!important;}
+body.edit-locked #student-detail-modal.own-profile-edit #modal-prayer-need-row,
+body.edit-locked #student-detail-modal.own-profile-edit #modal-prayer-card .mh-head{display:flex!important;}
+body.edit-locked #student-detail-modal.own-profile-edit #modal-prayer-need-row input[type="checkbox"],
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [onchange*="onEditNewcomerToggle("]{display:inline-block!important;}
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [onclick*="toggleNewcomerStep("],
+body.edit-locked #student-detail-modal.own-profile-edit #student-profile-form [onclick*="toggleEditNewcomerStep("]{display:inline-flex!important;}
 </style>
 </head>
 <body>
@@ -8907,6 +8925,7 @@ body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
         </div>
         <div class="ed-body">
           <p class="ed-desc">체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있습니다. 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크·기도제목 적기는 계속 가능).</p>
+          <p class="ed-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b></p>
           <div class="ed-owner-row" id="edit-delete-owner">
             <span class="ed-owner-name" id="edit-delete-owner-name">김흥국 부장님</span>
             <span class="ed-owner-badge">본인 · 항상 허용</span>
@@ -9468,12 +9487,19 @@ body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
             <span>이 학생을 🙏 기도 필요로 표시</span>
             <input type="checkbox" id="modal-prayer-need" class="check" onchange="toggleDetailPrayerNeed(this.checked)" />
           </label>
+          <!-- ✏️ 241) 담당교사 자기 반 학생 · 지정자 — 상세 창에서 기도제목 쓰기 (저장하면 심방 기록 목록 위에 모인다) -->
+          <div id="modal-prayer-write" class="mpw hidden">
+            <label class="label" for="modal-prayer-text">🙏 기도제목 쓰기 <span class="label-note">저장하면 이 학생 기도제목으로 모입니다</span></label>
+            <textarea id="modal-prayer-text" class="textarea" rows="2" maxlength="500" placeholder="예: 시험 기간 건강, 가족 구원"></textarea>
+            <button type="button" id="btn-modal-prayer-save" class="btn btn-sm btn-primary" onclick="saveModalStudentPrayer()">🙏 기도제목 저장</button>
+          </div>
         </section>
 
         <section class="mh-card" id="modal-visitation-section">
           <div class="mh-head">
             <h4>💬 심방 기록 <span id="modal-vis-count" class="badge b-count">0건</span></h4>
             <span class="mh-sub">최근 순</span>
+            <button type="button" id="btn-modal-quick-vis" class="btn btn-sm btn-soft-brass hidden" onclick="openQuickVis(currentEditingStudentId)">🙏 심방 기록 추가</button>
           </div>
           <form id="modal-visitation-form" class="mh-form" onsubmit="handleModalVisitationSubmit(event)">
             <div class="mh-form-title" id="modal-vis-form-title">+ 심방 기록 추가</div>
@@ -14388,7 +14414,7 @@ function renderNewFamilyPanel() {
 }
 
 function openStudentMoveModal(studentId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireDesignatedStudentDelete()) return;   /* 🔒 228 · ✏️ 241) 반 이동은 지정자만 */
   /* 2026-12-18 흥국 님 : "반 이동은 관리자모드에서만" — 교사모드에서는 열리지 않는다 */
   if (!adminModeOn()) { showToast('반 이동은 관리자모드에서만 할 수 있습니다. 머리말의 [관리자모드]를 눌러 주세요.', 'warning'); return; }
   const stu = appState.students.find(function (s) { return s.id === studentId; });
@@ -14462,7 +14488,7 @@ function openNewFamilyMoveModal(studentId) { openStudentMoveModal(studentId); }
 function closeNewFamilyMoveModal() { closeModal('nf-move-modal'); }
 
 function handleNewFamilyMoveSubmit(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireDesignatedStudentDelete()) return;   /* 🔒 228 · ✏️ 241) 반 이동은 지정자만 */
   if (e && e.preventDefault) e.preventDefault();
   const idEl = document.getElementById('nf-move-student-id');
   const targetEl = document.getElementById('nf-move-target');
@@ -16376,7 +16402,7 @@ function studentCardHtml(stu) {
 }
 
 function confirmDeleteStudentById(studentId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireDesignatedStudentDelete()) return;   /* 🔒 228 · ✏️ 241) 삭제는 지정자만 */
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
   if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
@@ -23596,13 +23622,13 @@ function refreshStudentPhotoField() {
 }
 
 function pickStudentPhotoFile() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireStudentProfileEditor(currentEditingStudent())) return;   /* 🔒 228 · ✏️ 241) 담당교사 자기 반 학생 사진 허용 */
   const input = document.getElementById('edit-stu-photo-input');
   if (input) input.click();
 }
 
 function onStudentPhotoPicked(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireStudentProfileEditor(currentEditingStudent())) return;   /* 🔒 228 · ✏️ 241) 담당교사 자기 반 학생 사진 허용 */
   const input = e && e.target ? e.target : document.getElementById('edit-stu-photo-input');
   const file = input && input.files && input.files[0] ? input.files[0] : null;
   if (input) { try { input.value = ''; } catch (err) { /* 같은 사진을 다시 골라도 되게 비운다 */ } }
@@ -23622,7 +23648,7 @@ function onStudentPhotoPicked(e) {
 }
 
 function removeStudentPhoto() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireStudentProfileEditor(currentEditingStudent())) return;   /* 🔒 228 · ✏️ 241) 담당교사 자기 반 학생 사진 허용 */
   pendingStudentPhoto = '';
   refreshStudentPhotoField();
   showToast('사진을 뺐습니다. [신상카드 저장]을 누르면 적용됩니다.');
@@ -23933,7 +23959,7 @@ function deletePhotoFromZoom() {
 function openNewStudentModal() {
   if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const _dlgNew = document.getElementById('student-detail-modal');
-  if (_dlgNew) _dlgNew.classList.remove('other-readonly');
+  if (_dlgNew) { _dlgNew.classList.remove('other-readonly'); _dlgNew.classList.remove('own-profile-edit'); }
   const _roNew = document.getElementById('modal-other-readonly');
   if (_roNew) { _roNew.classList.add('hidden'); _roNew.innerHTML = ''; }
   currentEditingStudentId = null;
@@ -24037,7 +24063,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
   /* 🔒 227) 다른 반 학생 — 신상(이름·사진·생일·연락처)과 기도제목만 읽기 전용으로 보여 준다 */
   const _otherRO = isOtherClassRestricted(classIdOf(stu));
   const _dlgRO = document.getElementById('student-detail-modal');
-  if (_dlgRO) _dlgRO.classList.toggle('other-readonly', _otherRO);
+  if (_dlgRO) { _dlgRO.classList.toggle('other-readonly', _otherRO); if (_otherRO) _dlgRO.classList.remove('own-profile-edit'); }
   const _roBox = document.getElementById('modal-other-readonly');
   if (_roBox) {
     if (_otherRO) { _roBox.classList.remove('hidden'); _roBox.innerHTML = otherClassStudentDetailHtml(stu); }
@@ -24045,6 +24071,8 @@ function openStudentDetailModal(studentId, initialSubtab) {
   }
   if (_otherRO) {
     currentEditingStudentId = studentId;
+    const _idRO = document.getElementById('edit-stu-id');
+    if (_idRO) _idRO.value = studentId;   /* ✏️ 241) 읽기 전용 학생 id 를 신상 폼에도 맞춰 둔다 */
     const _avRO = document.getElementById('modal-stu-avatar');
     if (_avRO) {
       _avRO.classList.remove('hidden');
@@ -24281,6 +24309,8 @@ function renderModalAttendanceSection(studentId) {
 
 function closeStudentDetailModal() {
   closeModal('student-detail-modal');
+  const _dlgClose = document.getElementById('student-detail-modal');
+  if (_dlgClose) _dlgClose.classList.remove('own-profile-edit');
   currentEditingStudentId = null;
   /* 이 창 위에 띄운 [📜 심방 기록 모아보기]·[🙏 기도제목 모아보기] 창이 뒤에 열려 있으면 새 기록을 바로 반영한다 */
   try {
@@ -24306,12 +24336,18 @@ function switchModalSubtab(subtab) {
 }
 
 function saveStudentProfile(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
+  /* 🔒 227 · ✏️ 241) 다른 반 학생 읽기 전용 창에서는 신상 저장 자체를 막는다 */
+  const _dlgSave = document.getElementById('student-detail-modal');
+  if (_dlgSave && _dlgSave.classList.contains('other-readonly')) { blockOtherClassEditToast(); return; }
   const id = document.getElementById('edit-stu-id').value;
+  const _editStu = id ? (appState.students || []).find(function (s) { return s.id === id; }) : null;
   if (id) {
-    const _editStu = (appState.students || []).find(function (s) { return s.id === id; });
+    /* ✏️ 241) 지정자 · 담당교사(자기 반 학생)만 신상 저장. 다른 반·그 밖의 교사는 차단 */
     if (_editStu && isOtherClassRestricted(classIdOf(_editStu))) { blockOtherClassEditToast(); return; }
+    if (!_editStu || !canEditStudentProfile(_editStu)) { blockEditLockToast(); return; }
+  } else if (requireDesignatedEditor()) {
+    return;   /* 🔒 228) + 학생 등록은 지정자만 */
   }
   /* 보호자 연락처는 번호만 저장하고, 번호 칸에 붙어 온 관계 문구는 관계 칸에 함께 담는다 */
   const parentParsed = splitParentPhone(document.getElementById('edit-stu-parent').value);
@@ -24344,6 +24380,13 @@ function saveStudentProfile(e) {
   if (!payload.name) { showToast('이름을 입력해 주세요.', 'error'); return; }
   if (!payload.team) { showToast('소속 반을 골라 주세요.', 'error'); return; }
   if (pendingStudentPhoto) payload.photo = pendingStudentPhoto;
+  /* ✏️ 241) 담당교사는 자기 반 학생의 반·학년을 바꿀 수 없다 (반 이동은 지정된 관리자만) */
+  if (id && _editStu && !isDesignatedEditor()) {
+    if (String(payload.grade) !== String(_editStu.grade) || String(payload.team) !== String(_editStu.team)) {
+      blockStudentDeleteOrMoveToast();
+      return;
+    }
+  }
 
   if (id) {
     const idx = appState.students.findIndex(function (s) { return s.id === id; });
@@ -24378,7 +24421,7 @@ function saveStudentProfile(e) {
 }
 
 function deleteCurrentStudent() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireDesignatedStudentDelete()) return;   /* 🔒 228 · ✏️ 241) 삭제는 지정자만 */
   if (!currentEditingStudentId) return;
   confirmDeleteStudentById(currentEditingStudentId);
 }
@@ -25911,19 +25954,69 @@ function requireDesignatedEditor() {
   blockEditLockToast();
   return true;
 }
+/* ✏️ 241) 2026-12-24 흥국 님 "자기반 신상은 담당교사가 수정할수 있어요" · "기도제목 쓰기등"
+   · 지정자(isDesignatedEditor)는 모든 학생 수정·삭제 (기존 그대로).
+   · 담당교사(일반 담임·비지정 관리자 포함)는 currentDeviceTeacher().classId 가 그 학생 반(classIdOf)과 같은
+     '자기 반 학생'일 때만 신상을 수정하고 기도제목·기도 필요·심방 기록을 쓸 수 있다.
+   · 학생 삭제·반 이동·+ 학생 등록·다른 반 학생 수정은 지정자 전용(그대로). */
+function canEditStudentProfile(student) {
+  if (!student) return false;
+  if (isDesignatedEditor()) return true;
+  const t = currentDeviceTeacher();
+  if (!t) return false;
+  const my = String(t.classId || '').trim();
+  if (!my) return false;
+  const sid = String(classIdOf(student) || '').trim();
+  return !!sid && sid === my;
+}
+function currentEditingStudent() {
+  let id = '';
+  try { id = currentEditingStudentId || ((document.getElementById('edit-stu-id') || {}).value || ''); } catch (e) { /* 무시 */ }
+  id = String(id || '').trim();
+  if (!id) return null;
+  return (appState.students || []).filter(function (s) { return String(s.id) === String(id); })[0] || null;
+}
+function blockStudentDeleteOrMoveToast() { showToast('학생 삭제·반 이동은 지정된 관리자만 할 수 있어요.', 'warning'); }
+function requireDesignatedStudentDelete() {
+  if (isDesignatedEditor()) return false;
+  blockStudentDeleteOrMoveToast();
+  return true;
+}
+function requireStudentProfileEditor(student) {
+  const stu = student || currentEditingStudent();
+  if (canEditStudentProfile(stu)) return false;
+  if (!isDesignatedEditor()) {
+    if (stu && isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast();
+    else blockEditLockToast();
+  }
+  return true;
+}
 function applyEditLockUI() {
   if (!document.body) return;
   const locked = editLockActive();
   document.body.classList.toggle('edit-locked', locked);
   document.body.classList.toggle('designated-editor', !locked);
-  /* 학생 개인신상 카드 — 잠긴 교사에게는 읽기 전용(입력칸 잠금·저장/삭제 단추 숨김) */
+  const stu = currentEditingStudent();
+  const dlg = document.getElementById('student-detail-modal');
+  const own = !!(dlg && locked && stu && canEditStudentProfile(stu));
+  if (dlg) dlg.classList.toggle('own-profile-edit', own);
+  /* 학생 개인신상 카드 — 잠긴 교사에게는 읽기 전용(입력칸 잠금·저장/삭제 단추 숨김).
+     ✏️ 241) 자기 반 학생(.own-profile-edit)이면 학년·소속 반(반 이동)만 잠그고 나머지는 연다. */
   const pf = document.getElementById('student-profile-form');
   if (pf) {
     Array.prototype.forEach.call(pf.querySelectorAll('input, select, textarea'), function (el) {
-      if (el && el.type === 'hidden') return;
-      try { el.disabled = locked; } catch (e) { /* 무시 */ }
+      if (!el || el.type === 'hidden') return;
+      let dis = locked;
+      if (own) dis = (el.id === 'edit-stu-grade' || el.id === 'edit-stu-team');
+      try { el.disabled = dis; } catch (e) { /* 무시 */ }
     });
   }
+  /* ✏️ 241) 상세 창 기도제목 쓰기·[🙏 심방 기록 추가]는 지금 학생 신상을 수정할 수 있는 사람(지정자·담당교사)에게만 */
+  const canThis = !!(stu && canEditStudentProfile(stu));
+  const mpw = document.getElementById('modal-prayer-write');
+  if (mpw) mpw.classList.toggle('hidden', !canThis);
+  const mqv = document.getElementById('btn-modal-quick-vis');
+  if (mqv) mqv.classList.toggle('hidden', !canThis);
 }
 
 /* 'open' = 제한 꺼짐 · 'admin' = 지정 관리자 · 'deny' = 지정되지 않은 일반 교사 · 'unknown' = 아직 본인 미확인 */
@@ -28014,7 +28107,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 03:25';
+const APP_BUILD = '2026-12-24 03:52';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -31046,7 +31139,6 @@ function toggleVisPrayerNeed(on) {
 }
 
 function toggleQuickVisPrayerNeed(on) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const isTeacher = ((document.getElementById('qv-target-type') || {}).value === 'teacher');
   const id = isTeacher ? ((document.getElementById('qv-teacher-id') || {}).value || '')
     : ((document.getElementById('qv-student-id') || {}).value || '');
@@ -31054,6 +31146,14 @@ function toggleQuickVisPrayerNeed(on) {
   const person = isTeacher ? getTeacherById(id)
     : (appState.students || []).filter(function (s) { return String(s.id) === String(id); })[0];
   if (!person) return;
+  /* 🔒 228 · ✏️ 241) 학생은 자기 반 담당교사도 🙏 기도 필요 표시 가능 · 교사는 지정자만 */
+  if (isTeacher) {
+    if (requireDesignatedEditor()) { try { syncPrayerNeedChecks(); } catch (e) { /* 무시 */ } return; }
+  } else if (!canEditStudentProfile(person)) {
+    try { syncPrayerNeedChecks(); } catch (e) { /* 무시 */ }
+    if (isOtherClassRestricted(classIdOf(person))) blockOtherClassEditToast(); else blockEditLockToast();
+    return;
+  }
   setPrayerNeedFlag(isTeacher ? 'teacher' : 'student', id, on);
   refreshCareAfterPrayerNeed();
   if (isTeacher && currentTeacherDetailId === id) renderTeacherDetailBody(person);
@@ -31061,15 +31161,58 @@ function toggleQuickVisPrayerNeed(on) {
 }
 
 function toggleDetailPrayerNeed(on) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const id = currentEditingStudentId;
   if (!id) return;
   const stu = (appState.students || []).filter(function (s) { return String(s.id) === String(id); })[0];
   if (!stu) return;
-  if (isOtherClassRestricted(classIdOf(stu))) { blockOtherClassEditToast(); return; }
+  /* 🔒 228 · ✏️ 241) 지정자 · 담당교사(자기 반 학생)는 🙏 기도 필요 표시 가능 */
+  if (!canEditStudentProfile(stu)) {
+    try { syncPrayerNeedChecks(); } catch (e) { /* 무시 */ }
+    if (isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast(); else blockEditLockToast();
+    return;
+  }
   setPrayerNeedFlag('student', id, on);
   refreshCareAfterPrayerNeed();
   showToast(on ? stu.name + ' 학생을 🙏 기도 필요로 표시했습니다.' : stu.name + ' 학생의 🙏 기도 필요 표시를 풀었습니다.');
+}
+
+/* ✏️ 241) 학생 상세 창 — 🙏 기도제목 쓰기/저장 (지정자 · 담당교사 자기 반 학생)
+   [🙏 기도제목 적기]에서 그 학생을 골라 적은 것과 같은 prayerRequests 에 kind:'student' 로 모은다. */
+function saveModalStudentPrayer() {
+  const stu = currentEditingStudent();
+  const el = document.getElementById('modal-prayer-text');
+  if (!stu) return;
+  if (!canEditStudentProfile(stu)) {
+    if (isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast(); else blockEditLockToast();
+    return;
+  }
+  const prayer = String(el ? el.value : '').trim().slice(0, 500);
+  if (!prayer) { showToast('기도제목을 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
+  const t = currentDeviceTeacher();
+  const teacherName = (t && t.name) || (typeof myTeacher === 'function' && myTeacher() && myTeacher().name) || appState.lastTeacherName || '담당 선생님';
+  const cls = getClassInfo(stu.grade, stu.team);
+  if (!Array.isArray(appState.prayerRequests)) appState.prayerRequests = [];
+  const rec = {
+    id: 'prq_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    teacherId: t ? String(t.id) : '', teacherName: String(teacherName),
+    kind: 'student', classId: cls && cls.id ? String(cls.id) : '',
+    classLabel: cls ? classDisplayLabel(cls.grade, classShortLabel(cls)) : '',
+    studentId: String(stu.id), studentName: String(stu.name || ''),
+    date: getTodayString(), prayer: prayer, createdAt: Date.now()
+  };
+  appState.prayerRequests.push(rec);
+  if (!saveStateVerified()) {
+    appState.prayerRequests.pop();
+    showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error');
+    return;
+  }
+  appState.lastTeacherName = String(teacherName);
+  saveState();
+  if (el) el.value = '';
+  try { renderModalVisitations(stu.id); } catch (e) { /* 무시 */ }
+  try { refreshCareAfterPrayerNeed(); } catch (e) { /* 무시 */ }
+  try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
+  showToast('🙏 ' + stu.name + ' 학생의 기도제목을 저장했습니다.');
 }
 
 /* 열린 창마다 지금 표시를 체크박스에 그대로 보여 준다 */
@@ -35964,9 +36107,9 @@ function refreshNewcomerViews() {
   try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
 }
 function toggleNewcomerStep(studentId, index) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); });
   if (!stu) return false;
+  if (requireStudentProfileEditor(stu)) return;   /* 🔒 228 · ✏️ 241) 담당교사 자기 반 학생 허용 */
   const i = Number(index);
   if (!(i >= 0 && i < NEWCOMER_STEPS.length)) return false;
   const steps = newcomerStepsOf(stu);
@@ -36017,7 +36160,7 @@ function loadEditNewcomerForm(stu) {
 }
 function onEditNewcomerToggle() { paintEditNewcomerUI(); }
 function toggleEditNewcomerStep(index) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireStudentProfileEditor(currentEditingStudent())) return;   /* 🔒 228 · ✏️ 241) 담당교사 자기 반 학생 허용 */
   const i = Number(index);
   if (!(i >= 0 && i < NEWCOMER_STEPS.length)) return;
   editNewcomerSteps[i] = !editNewcomerSteps[i];
@@ -37343,6 +37486,15 @@ function saveQuickVis() {
   saveState();
   closeQuickVis();
   try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+  /* ✏️ 241) 상세 창 위에서 적은 경우 그 창의 심방 기록·기록 요약을 바로 다시 그린다 */
+  try {
+    if (currentEditingStudentId && String(currentEditingStudentId) === String(stu.id)
+        && document.getElementById('student-detail-modal').classList.contains('open')) {
+      renderModalVisitations(stu.id);
+      renderModalAttendanceSummary(stu.id);
+      syncPrayerNeedChecks();
+    }
+  } catch (e) { /* 무시 */ }
   renderAttendanceView();
   if (currentTab === 'visitation') renderVisitationView();
   if (currentTab === 'pastor') renderPastorView();
