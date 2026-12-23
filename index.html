@@ -4377,6 +4377,9 @@ body.large-font #pq-chat .ic{font-size:24px}
 body.simple-mode #mast-tool-row{display:none!important}
 body.simple-mode #week-events-strip{display:none!important}
 body.simple-mode #att-pastor-comments{display:none!important}
+/* 💬 전체 교사 방 바 표시·숨김 — 관리·설정 › 🧩 탭 등록·복원 › 💬 전체 교사 방 (2026-12-23) */
+body.chatbar-hidden #att-pastor-comments{display:none!important}
+body.chatbar-hidden #chat-shortcuts{display:none!important}
 body.simple-mode #att-sort-bar{display:none!important}
 body.simple-mode #att-mybar{margin-top:0}
 body.simple-mode .tab{font-size:15.5px;min-height:56px;padding:12px 4px}
@@ -5708,6 +5711,39 @@ body.admin-mode .tabs-inner .tab.dept-hidden,
 body.admin-mode .tabs-inner .tab.grp-hidden,
 body.admin-mode .tabs-inner .tab.ct-hidden{display:none !important}
 body.admin-mode .tabs-inner .subtab-action.set-hidden{display:none !important}
+
+/* ==========================================================================
+   ➕ 2026-12-23 (흥국 님 "교사모드 는 이렇게") — 교사모드 사용자 정의 탭을 4탭 아래 '전체 폭 슬림 바'로
+   · 교사모드 핵심 4탭(출석·심방·신상·한번에 보기)은 그대로 한 줄 4등분
+   · 사용자 정의 탭(.ct-tabs-row 안)은 4탭 아래 별도 줄 — 높이 39px(큰 글씨 44px) 슬림 바,
+     가로 배치 [아이콘 + 전체 이름 ......... ›], 바로 아래 📖 생명의 삶(새나) 슬림 바와 같은 결
+   · 1개면 가로 100% 전체 폭 · 2개면 50/50 · 3개 이상이면 줄바꿈되는 칩 줄(data-ct-count)
+   · 관리자모드에서는 기존처럼 슬림 칩으로 나란히(ct-tabs-row 없음 · ct-go 숨김)
+   ========================================================================== */
+.tab.tab-custom .ct-go{display:none}
+body.simple-mode .tabs-inner .ct-tabs-row{grid-column:1 / -1 !important;display:flex;flex-wrap:wrap;gap:5px !important;min-width:0 !important;width:100%}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="1"] .tab.tab-custom{flex:1 1 100% !important}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="2"] .tab.tab-custom{flex:1 1 calc(50% - 3px) !important}
+body.simple-mode .tabs-inner .ct-tabs-row[data-ct-count="many"] .tab.tab-custom{flex:0 1 auto !important;max-width:100% !important}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom{
+  flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:6px !important;
+  min-height:39px !important;margin:0 !important;padding:4px 12px !important;
+  font-size:14px !important;font-weight:800 !important;line-height:1.2 !important;letter-spacing:-.02em !important;text-align:left !important;
+  border-width:1.5px !important;border-radius:12px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85) !important;
+  background:linear-gradient(180deg,#ffffff 0%,#ecfdf5 100%) !important;color:#0f5132 !important;border-color:#9adcb4 !important;
+}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ic{font-size:16px !important;line-height:1 !important;margin:0 !important;flex:0 0 auto !important}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-lb{flex:1 1 auto !important;min-width:0 !important;max-width:100% !important;font-size:inherit !important;font-weight:inherit !important;letter-spacing:inherit !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-go{display:inline-block !important;flex:0 0 auto !important;margin-left:auto !important;font-size:18px !important;font-weight:900 !important;line-height:1 !important;color:#15803d !important}
+body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom.ct-hidden{display:none !important}
+body.large-font.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom{min-height:44px !important;font-size:16px !important;padding:5px 13px !important}
+body.large-font.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ic{font-size:18px !important}
+@media (max-width:401px){
+  body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom{font-size:13.5px !important;padding:4px 10px !important;min-height:38px !important;letter-spacing:-.03em !important}
+  body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ic{font-size:15px !important}
+  body.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom .ct-go{font-size:16px !important}
+  body.large-font.simple-mode .tabs-inner .ct-tabs-row .tab.tab-custom{font-size:15px !important;min-height:42px !important}
+}
 
 /* ===== ⚙️ 2026-12-23 링크 수정 — 인스타·네이버 카페·카카오톡 연결 주소 팝업 ===== */
 .ql-edit-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:8px 12px;border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;color:#0f766e;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06);-webkit-tap-highlight-color:transparent}
@@ -10122,6 +10158,11 @@ const SETTINGS_TAB_ITEMS = [
    · hiddenTabs 는 한 배열이라 교사모드 탭(pastor 등)과 같은 ID 는 양쪽이 함께 꺼지고 켜진다. */
 const SETTINGS_SUBTAB_ITEMS = [
   { key: 'pastor', group: 'overview', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭과 함께 바뀜 · 전체 현황·교사 빠른 실행' },
+  /* 💬 전체 교사 방 — 화면 맨 위 '전체 교사 방 (대화 열기)' 바 표시·숨김
+     (2026-12-23 흥국 님 "교사들 방 바로가기 체크는 안보여" → "탭 등록·복원에 켜고 끄기 체크 추가")
+     끄면 출석 화면 맨 위 막대(#att-pastor-comments)와 교사방 바로가기 배너(#chat-shortcuts)를 숨긴다.
+     대화 자료(pastorComments 등)는 건드리지 않는다. */
+  { key: 'chatBar', group: 'overview', ic: '💬', name: '전체 교사 방', desc: '화면 맨 위 전체 교사 방(대화 열기) 바 표시·숨김 · 대화 자료는 그대로' },
   /* 💬 교사방(chat)은 2026-12-23 흥국 님 "그럼 교사방은 필요 없을듯 뭘 할것이 없네" —
      앱 기본 숨김 메뉴이고 실제 대화는 카카오톡 오픈채팅방에서 하므로 탭 등록·복원 목록에서 뺀다.
      (messages/chat 자료와 화면 코드는 그대로 둔다) */
@@ -10174,6 +10215,10 @@ function settingsSubTabItemsOf(groupId) {
     for (let i = 0; i < SETTINGS_SUBTAB_ITEMS.length; i++) {
       if (SETTINGS_SUBTAB_ITEMS[i].key === id && SETTINGS_SUBTAB_ITEMS[i].group === gid) { out.push(SETTINGS_SUBTAB_ITEMS[i]); return; }
     }
+  });
+  /* 탭이 아닌 '화면 요소' 설정(예: 💬 전체 교사 방 바)은 묶음의 작은 탭 목록 끝에 붙인다 */
+  SETTINGS_SUBTAB_ITEMS.forEach(function (it) {
+    if (it.group === gid && out.indexOf(it) === -1) out.push(it);
   });
   return out;
 }
@@ -10494,8 +10539,13 @@ function applyTabOrder() {
       if (btn && btn.parentNode === inner) inner.appendChild(btn);
     });
   }
-  /* ➕ 탭 등록·복원 — 사용자 정의 탭은 늘 맨 뒤에 둔다(위쪽 핵심 탭 순서는 그대로) */
-  Array.prototype.forEach.call(inner.querySelectorAll('.tab.tab-custom'), function (el) { inner.appendChild(el); });
+  /* ➕ 탭 등록·복원 — 사용자 정의 탭은 늘 맨 뒤에 둔다(위쪽 핵심 탭 순서는 그대로)
+     교사모드에서는 4탭 아래 슬림 바 줄(.ct-tabs-row) 안으로, 관리자모드에서는 탭 줄 맨 뒤로 */
+  const ctRow = inner.querySelector('.ct-tabs-row');
+  const _ctAdmin = adminModeOn();
+  Array.prototype.forEach.call(inner.querySelectorAll('.tab.tab-custom'), function (el) {
+    if (ctRow && !_ctAdmin) ctRow.appendChild(el); else inner.appendChild(el);
+  });
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
 }
 
@@ -25847,7 +25897,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 10:50';
+const APP_BUILD = '2026-12-23 11:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -35213,6 +35263,11 @@ function applySettingsHiddenTabs() {
     btn.classList.toggle('set-hidden', hide);
     if (hide) btn.setAttribute('aria-hidden', 'true'); else btn.removeAttribute('aria-hidden');
   });
+  /* 💬 전체 교사 방(대화 열기) 바 — 꺼 두면 출석 화면 맨 위 막대(#att-pastor-comments)와
+     교사방 바로가기 배너(#chat-shortcuts)를 실제로 숨긴다. 대화 자료는 그대로 남는다. */
+  try {
+    document.body.classList.toggle('chatbar-hidden', hidden.indexOf('chatBar') !== -1);
+  } catch (e) { /* 무시 */ }
   /* ➕ 탭 등록·복원 — 사용자 정의 탭을 지금 모드에 맞게 탭 줄에 다시 그린다 */
   try { applyCustomTabs(); } catch (e) { /* 무시 */ }
   try { enforceVisibleCurrentTab(); } catch (e) { /* 무시 */ }
@@ -35474,6 +35529,12 @@ function toggleSettingsTab(key) {
   const cur = settingsHiddenTabs();
   const isHidden = cur.indexOf(item.key) !== -1;
   const next = isHidden ? cur.filter(function (k) { return k !== item.key; }) : cur.concat([item.key]);
+  if (item.key === 'chatBar') {
+    saveSettingsHiddenTabs(next, isHidden
+      ? '🙌 "전체 교사 방" 바를 다시 보이게 했습니다.'
+      : '🙈 "전체 교사 방(대화 열기)" 바를 숨겼습니다. 대화 자료는 그대로 남아 있습니다.');
+    return;
+  }
   saveSettingsHiddenTabs(next, isHidden
     ? '🙌 "' + item.name + '" 탭을 다시 보이게 했습니다.'
     : '🙈 "' + item.name + '" 탭을 숨겼습니다(삭제). 자료는 그대로 남아 있습니다.');
@@ -35625,6 +35686,21 @@ function applyCustomTabs() {
   Array.prototype.forEach.call(inner.querySelectorAll('.tab.tab-custom'), function (el) {
     if (el.parentNode) el.parentNode.removeChild(el);
   });
+  const oldRow = inner.querySelector('.ct-tabs-row');
+  if (oldRow && oldRow.parentNode) oldRow.parentNode.removeChild(oldRow);
+  /* 교사모드 — 핵심 4탭 아래 '전체 폭 슬림 바' 한 줄(.ct-tabs-row)에 담는다 (2026-12-23 흥국 님 "교사모드 는 이렇게")
+     · 1개면 100% 전체 폭 · 2개면 50/50 · 3개 이상이면 줄바꿈 칩 줄 · 관리자모드에서는 기존처럼 칩으로 나란히 */
+  const visibleCount = tabs.filter(function (t) { return customTabWorksInMode(t, admin); }).length;
+  let host = inner;
+  let ctRow = null;
+  if (!admin && visibleCount > 0) {
+    ctRow = document.createElement('div');
+    ctRow.className = 'ct-tabs-row';
+    ctRow.id = 'custom-tabs-row';
+    ctRow.setAttribute('data-ct-count', visibleCount === 1 ? '1' : (visibleCount === 2 ? '2' : 'many'));
+    inner.appendChild(ctRow);
+    host = ctRow;
+  }
   tabs.forEach(function (t) {
     const el = document.createElement(t.url ? 'a' : 'button');
     el.className = 'tab tab-custom';
@@ -35645,10 +35721,12 @@ function applyCustomTabs() {
     ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = t.icon;
     const lb = document.createElement('span');
     lb.className = 'ct-lb'; lb.textContent = t.label;
-    el.appendChild(ic); el.appendChild(lb);
+    const go = document.createElement('span');
+    go.className = 'ct-go'; go.setAttribute('aria-hidden', 'true'); go.textContent = '›';
+    el.appendChild(ic); el.appendChild(lb); el.appendChild(go);
     if (!customTabWorksInMode(t, admin)) el.classList.add('ct-hidden');
     el.classList.remove('grp-hidden');
-    inner.appendChild(el);
+    host.appendChild(el);
   });
 }
 /* 안내 내용만 있는 탭을 눌렀을 때 — 보기 좋은 안내 모달(textContent 로만 넣어 HTML 로 해석하지 않는다) */
