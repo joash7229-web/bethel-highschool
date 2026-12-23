@@ -166,22 +166,47 @@
     line-height:1.25;
     white-space:nowrap;
   }
-  .qt-ref{
-    font-size:clamp(11px,3vw,12px);
+  .qt-date{
+    display:inline-flex;
+    align-items:center;
+    padding:1px 8px;
+    border-radius:999px;
+    border:1px solid rgba(184,134,11,.28);
+    background:#FBF2DA;
+    color:#8A6508;
+    font-size:clamp(10.5px,2.85vw,11.5px);
     font-weight:800;
-    color:var(--emerald-deep);
-    line-height:1.25;
+    letter-spacing:-.005em;
+    line-height:1.3;
     white-space:nowrap;
   }
-  .qt-quote{
-    margin:1px 0 0;
-    font-size:clamp(13px,3.35vw,13.8px);
-    font-weight:700;
-    line-height:1.26;
+  .qt-line{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    column-gap:7px;
+    row-gap:0;
+    margin:clamp(2px,0.45dvh,4px) 0 0;
+  }
+  .qt-title{
+    margin:0;
+    font-size:clamp(15px,4.15vw,17.5px);
+    font-weight:800;
+    line-height:1.25;
     color:var(--ink);
     letter-spacing:-.02em;
   }
-  .qt-quote .q-mark{color:var(--gold);font-weight:800;}
+  .qt-passage{
+    margin:0;
+    font-size:clamp(11px,3.05vw,12.5px);
+    font-weight:800;
+    line-height:1.25;
+    color:var(--emerald-deep);
+    letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .qt-date,.qt-title,.qt-passage{transition:opacity .18s ease;}
+  .qt-updating .qt-date,.qt-updating .qt-title,.qt-updating .qt-passage{opacity:.3;}
   .qt-btn{
     display:flex;
     align-items:center;
@@ -407,15 +432,18 @@
 
   <main class="wrap">
 
-    <!-- 오늘의 말씀 · QT 슬림 카드 -->
-    <section class="qt" aria-label="오늘의 말씀과 QT">
+    <!-- 오늘의 말씀 · QT 슬림 카드 (매일 05:00 자동 갱신되는 qt.json 을 열 때마다 새로 읽음) -->
+    <section class="qt" id="qt-card" aria-label="오늘의 말씀과 QT" data-qt-date="2026-12-23">
       <div class="qt-top">
         <span class="qt-label">오늘의 말씀 · QT</span>
-        <span class="qt-ref">요한복음 1:9</span>
+        <span class="qt-date" id="qt-date">12.23 (수)</span>
       </div>
-      <p class="qt-quote"><span class="q-mark" aria-hidden="true">“</span>참 빛 곧 세상에 와서 각 사람에게 비추는 빛이 있었나니<span class="q-mark" aria-hidden="true">”</span></p>
-      <a class="qt-btn" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다">
-        <span>📖 생명의 삶(새나) 바로 열기</span><span class="arrow" aria-hidden="true">›</span>
+      <div class="qt-line">
+        <p class="qt-title" id="qt-title">미리 보는 평화</p>
+        <p class="qt-passage" id="qt-passage">이사야 11:1-9</p>
+      </div>
+      <a class="qt-btn" id="qt-btn" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 새나(새벽나라) 오늘의 QT — 공식 사이트를 새 창으로 엽니다">
+        <span>📖 새나(오늘의 QT) 바로 열기</span><span class="arrow" aria-hidden="true">›</span>
       </a>
     </section>
 
@@ -480,6 +508,41 @@
   <footer class="footer">
     <p><span class="f-name">벧엘감리교회 고등부</span> · 홈 화면에 추가해 앱처럼 쓰세요</p>
   </footer>
+
+  <script>
+  /* 오늘의 QT — qt.json(매일 05:00 자동 갱신)을 페이지가 열릴 때마다 새로 읽어 부드럽게 갱신 */
+  (function () {
+    var card = document.getElementById('qt-card');
+    if (!card || typeof fetch !== 'function') return;
+    var dateEl = document.getElementById('qt-date');
+    var titleEl = document.getElementById('qt-title');
+    var passageEl = document.getElementById('qt-passage');
+    var btnEl = document.getElementById('qt-btn');
+    var QT_URL_RE = /^https:\/\/www\.duranno\.com\/sena\/qt\.asp(?:\?.*)?$/;
+    function clean(v) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''; }
+    function apply(qt) {
+      if (!qt || typeof qt !== 'object') return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(qt.date || '')) return;
+      var dateText = clean(qt.displayDate), title = clean(qt.title), passage = clean(qt.passage);
+      if (!dateText || !title || !passage) return;
+      if (QT_URL_RE.test(qt.url || '')) btnEl.href = qt.url;
+      card.setAttribute('data-qt-date', qt.date);
+      var changed = dateEl.textContent.trim() !== dateText || titleEl.textContent.trim() !== title || passageEl.textContent.trim() !== passage;
+      if (!changed) return;
+      card.classList.add('qt-updating');
+      window.setTimeout(function () {
+        dateEl.textContent = dateText;
+        titleEl.textContent = title;
+        passageEl.textContent = passage;
+        card.classList.remove('qt-updating');
+      }, 180);
+    }
+    fetch('./qt.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(apply)
+      .catch(function () { /* 오프라인·파일이 없을 때는 정적 기본값 유지 */ });
+  })();
+  </script>
 
 </body>
 </html>
