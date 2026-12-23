@@ -2782,37 +2782,34 @@ body.large-font .nh-card-head b{font-size:18px}
 body.large-font .nh-desc{font-size:14px}
 body.large-font .nh-opt{font-size:17px;min-height:64px}
 body.large-font .nh-hidden-note{font-size:14px}
-/* 👤 2026-12-23 선생님별 첫 화면 개별 지정 — section-tabmanage › 선생님 목록 카드
-   · 선생님마다 [자동] [출석] [한번에 보기] 세 가지 큰 버튼(높이 46px·큰 글씨 52px)
-   · 선택된 버튼은 기존 탭 색(출석=파랑 · 한번에 보기=금빛 · 자동=슬레이트)으로 뚜렷하게 */
-.th-card{margin:8px 0 6px;border:2px solid #123a78;border-radius:16px;background:linear-gradient(180deg,#eef4ff 0%,#ffffff 70%);padding:12px 12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0;box-shadow:0 2px 8px -4px rgba(22,65,148,.35)}
-.th-card-head{display:flex;flex-direction:column;gap:3px}
-.th-card-head b{font-size:16px;font-weight:900;color:var(--strong);letter-spacing:-.02em;line-height:1.3}
-.th-desc{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
-.th-desc b{color:#164194;font-weight:900}
-.th-list{display:flex;flex-direction:column;gap:7px;min-width:0}
-.th-row{display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border:1.5px solid #c9d6e6;border-radius:13px;background:#ffffff;min-width:0}
-.th-who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.th-name{font-size:15px;font-weight:900;color:var(--strong);letter-spacing:-.02em;line-height:1.25;word-break:keep-all}
-.th-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
-.th-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:900;border-radius:8px;padding:2px 6px;line-height:1.3;white-space:nowrap;border:1px solid #c5d0df;background:#e8eef8;color:#334155}
-.th-badge.cls{background:#e1f7f3;color:#0b5f56;border-color:#8fd4c8}
-.th-badge.non{background:#fff3cf;color:#7a4300;border-color:#e6b84e}
-.th-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
-.th-opt{min-height:46px;padding:6px 2px;border:1.5px solid #b9c8dd;border-radius:12px;background:#ffffff;font-family:inherit;font-size:13.5px;font-weight:900;color:#334155;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.th-opt:active{transform:scale(.985)}
-.th-opt.th-auto.on{border-color:#475569;background:#e2e8f0;color:#0f172a;box-shadow:0 0 0 2px rgba(71,85,105,.2)}
-.th-opt.th-att.on{border-color:#123a78;background:linear-gradient(180deg,#2f6fd6,#164194);color:#ffffff;box-shadow:0 0 0 2px rgba(47,111,214,.22)}
-.th-opt.th-ov.on{border-color:#c98200;background:linear-gradient(180deg,#fcd34d,#f0a51a);color:#3b2300;box-shadow:0 0 0 2px rgba(232,180,74,.28)}
-body.large-font .th-card-head b{font-size:18px}
-body.large-font .th-desc{font-size:14px}
-body.large-font .th-name{font-size:17px}
-body.large-font .th-opt{font-size:15px;min-height:52px}
+/* 🔐 2026-12-23 관리자모드 지정 — section-tabmanage › 접고 펴는 카드 (기본 접힘)
+   · 2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달 안 체크리스트를 이 화면으로 옮겼다
+   · 머리(제목+요약)를 누르면 접기/펼치기 · 헤더 요약 "총 N명 · 관리자 M명"
+   · 각 줄 체크박스 + 이름 + 직분 + (직분 자동 / 지정됨) — 부장·목사·총무단(총무·기획·서기·회계) = 직분 자동 */
+.ad-card{margin:8px 0 6px;border:2px solid #4c2a99;border-radius:16px;background:linear-gradient(180deg,#f3eeff 0%,#ffffff 70%);padding:0;display:flex;flex-direction:column;gap:0;min-width:0;box-shadow:0 2px 8px -4px rgba(76,42,153,.35);overflow:hidden}
+.ad-card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;width:100%;padding:12px 12px 12px;border:0;border-radius:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+.ad-card.open .ad-card-head{border-bottom:1.5px solid #ddd3f5}
+.ad-head-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.ad-card-head b{font-size:16px;font-weight:900;color:var(--strong);letter-spacing:-.02em;line-height:1.3;word-break:keep-all}
+.ad-sub{font-size:12px;font-weight:800;color:#4c2a99}
+.ad-summary{font-size:12.5px;font-weight:800;color:#4c2a99;line-height:1.35;word-break:keep-all}
+.ad-toggle-label{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1.5px solid #4c2a99;border-radius:999px;background:#ffffff;font-size:12px;font-weight:900;color:#4c2a99;white-space:nowrap;line-height:1.2}
+.ad-card.open .ad-toggle-label{background:#4c2a99;color:#ffffff}
+.ad-body{display:flex;flex-direction:column;gap:9px;padding:11px 12px 14px;min-width:0}
+.ad-body.hidden{display:none}
+.ad-desc{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.ad-desc b{color:#4c2a99;font-weight:900}
+body.large-font .ad-card-head b{font-size:18px}
+body.large-font .ad-sub{font-size:13px}
+body.large-font .ad-summary{font-size:14px}
+body.large-font .ad-toggle-label{font-size:13.5px}
+body.large-font .ad-desc{font-size:14px}
+body.large-font .dept-admin-item{font-size:14px;padding:9px 9px}
+body.large-font .dept-admin-item .da-role{font-size:12px}
+body.large-font .dept-admin-item .da-auto{font-size:11.5px}
 @media (max-width:401px){
-  .th-card{padding:11px 10px 12px}
-  .th-row{padding:8px 8px 9px}
-  .th-opt{font-size:13px;letter-spacing:-.04em}
-  body.large-font .th-opt{font-size:14.5px}
+  .ad-card-head{padding:11px 10px 11px}
+  .ad-body{padding:10px 10px 12px}
 }
 body.large-font .tm-row{min-height:66px}
 body.large-font .tm-row .tm-name{font-size:18px}
@@ -7748,13 +7745,27 @@ body.large-font .ql-hint{font-size:13px}
         <p class="nh-now" id="nh-now"></p>
       </div>
 
-      <!-- 👤 선생님별 첫 화면 개별 지정 카드 (2026-12-23 흥국 님 "선생님 한분 한분은 지정할수 있도록") -->
-      <div class="th-card" id="teacher-home-card">
-        <div class="th-card-head">
-          <b>👤 선생님별 첫 화면 개별 지정</b>
-          <p class="th-desc">개별 지정이 있으면 전체 기본 규칙보다 우선 적용됩니다. <b>자동</b>은 위 규칙(담임·총무단=출석, 비담임=위 설정)을 따릅니다.</p>
+      <!-- 🔐 관리자모드 지정 카드 (2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달 안 체크리스트를 이 화면으로 · 접고 펴기) -->
+      <div class="ad-card" id="admin-designate-card">
+        <button type="button" class="ad-card-head" id="admin-designate-toggle" aria-expanded="false" aria-controls="admin-designate-body" onclick="toggleAdminDesignateCard()">
+          <span class="ad-head-txt">
+            <b>🔐 관리자모드 지정 <span class="ad-sub">(직분 자동 포함)</span></b>
+            <span class="ad-summary" id="admin-designate-summary">총 0명 · 관리자 0명</span>
+          </span>
+          <span class="ad-toggle-label" id="admin-designate-toggle-label">▼ 펼치기</span>
+        </button>
+        <div class="ad-body hidden" id="admin-designate-body">
+          <p class="ad-desc">체크 한 번으로 관리자모드를 허용하거나 해제합니다. <b>부장·목사</b> 직분과 <b>총무단(총무·기획·서기·회계)</b> 선생님은 지정이 없어도 <b>직분 자동</b>으로 허용됩니다. 담임이 아닌 교사(찬양단·새가족·보조 등)는 첫 화면이 ⛪ 한번에 보기로 열립니다.</p>
+          <label class="sec-toggle" for="dept-restrict-admin-toggle">
+            <input type="checkbox" class="check" id="dept-restrict-admin-toggle" onchange="onRestrictAdminModeToggleChanged(this.checked)" />
+            <span><b>🔐 지정 관리자만 관리자모드 허용</b><small id="dept-restrict-admin-hint">지금 꺼져 있습니다. 모든 선생님이 [관리자모드]를 볼 수 있습니다.</small></span>
+          </label>
+          <div class="field">
+            <span class="label">지금 지정된 관리자 <span id="dept-admin-count" class="badge b-teacher">0명</span></span>
+            <div id="dept-admin-list" class="dept-admin-list"></div>
+            <p class="hint" id="dept-admin-hint">체크 한 번으로 관리자모드를 허용하거나 해제합니다. 부장·목사 직분과 총무단(총무·기획·서기·회계)은 지정이 없으면 기본으로 허용됩니다.</p>
+          </div>
         </div>
-        <div id="teacher-home-list" class="th-list"></div>
       </div>
 
       <!-- ➕ 새 탭 등록 카드 — 사용자 정의 탭(링크 또는 안내 메모) -->
@@ -7874,20 +7885,12 @@ body.large-font .ql-hint{font-size:13px}
         </div>
         <p class="hint" id="dept-name-hint">머리말 제목과 카톡 공유 머리말에 함께 쓰입니다. (예: [벧엘교회 초등부])</p>
       </div>
-      <div class="dept-card" id="dept-admin-card">
+      <div class="dept-card" id="dept-admin-moved-note">
         <div class="dept-menu-head">
-          <b>🔐 지정 관리자만 관리자모드 허용</b>
-          <span>켜 두면 지정된 관리자로 확인된 기기에서만 [관리자모드] 단추가 보이고 열립니다. 일반 교사 화면에서는 [관리자모드]가 숨겨지고 교사모드만 보입니다.</span>
+          <b>🔐 관리자모드 지정</b>
+          <span>관리자모드를 쓸 선생님 지정(체크리스트)은 <b>관리·설정 → 🧩 탭 등록·복원</b> 화면의 <b>🔐 관리자모드 지정</b> 카드로 옮겼습니다. 같은 자료를 그대로 쓰니 어느 쪽에서 바꿔도 함께 반영됩니다.</span>
         </div>
-        <label class="sec-toggle" for="dept-restrict-admin-toggle">
-          <input type="checkbox" class="check" id="dept-restrict-admin-toggle" onchange="onRestrictAdminModeToggleChanged(this.checked)" />
-          <span><b>🔐 지정 관리자만 관리자모드 허용</b><small id="dept-restrict-admin-hint">지금 켜져 있습니다. 지정된 관리자만 관리자모드를 볼 수 있습니다.</small></span>
-        </label>
-        <div class="field">
-          <span class="label">지금 지정된 관리자 <span id="dept-admin-count" class="badge b-teacher">0명</span></span>
-          <div id="dept-admin-list" class="dept-admin-list"></div>
-          <p class="hint" id="dept-admin-hint">체크 한 번으로 관리자모드를 허용하거나 해제합니다. 부장·목사 직분은 지정이 없으면 기본으로 허용됩니다.</p>
-        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="jumpToAdminDesignateCard()">🧩 탭 등록·복원 › 🔐 관리자모드 지정 열기</button>
       </div>
       <div class="dept-card">
         <div class="dept-menu-head">
@@ -10119,7 +10122,9 @@ const SETTINGS_TAB_ITEMS = [
    · hiddenTabs 는 한 배열이라 교사모드 탭(pastor 등)과 같은 ID 는 양쪽이 함께 꺼지고 켜진다. */
 const SETTINGS_SUBTAB_ITEMS = [
   { key: 'pastor', group: 'overview', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭과 함께 바뀜 · 전체 현황·교사 빠른 실행' },
-  { key: 'chat', group: 'overview', ic: '💬', name: '교사방', desc: '앱 기본 숨김 메뉴 · 켜져 있어도 화면에는 나오지 않음' },
+  /* 💬 교사방(chat)은 2026-12-23 흥국 님 "그럼 교사방은 필요 없을듯 뭘 할것이 없네" —
+     앱 기본 숨김 메뉴이고 실제 대화는 카카오톡 오픈채팅방에서 하므로 탭 등록·복원 목록에서 뺀다.
+     (messages/chat 자료와 화면 코드는 그대로 둔다) */
   { key: 'attendance', group: 'attend', ic: '✅', name: '주일 출석', desc: '항상 보임 · 출석 체크', locked: true },
   { key: 'visitation', group: 'attend', ic: '🙏', name: '심방', desc: '항상 보임 · 학생 심방 기록', locked: true },
   { key: 'students', group: 'attend', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 학생 신상 카드', locked: true },
@@ -25842,7 +25847,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 10:30';
+const APP_BUILD = '2026-12-23 10:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27327,7 +27332,8 @@ function normalizeNonHomeroomHomeTab(value) {
   const k = String(value == null ? '' : value).trim();
   return k === 'attendance' ? 'attendance' : NON_HOMEROOM_HOME_DEFAULT;
 }
-/* 👤 선생님별 첫 화면 개별 지정 — appState.settings.teacherHomeTabs = { [teacherId]: 'overview' | 'attendance' }
+/* 👤 선생님별 첫 화면 개별 지정 — appState.settings.teacherHomeTabs = { [teacherId]: 'attendance' | 'overview' | 'admin' }
+   · 'attendance' = 교사모드(✅ 출석) · 'overview' = 한눈보기(⛪ 한번에 보기) · 'admin' = 관리모드(관리자모드)
    값이 없거나 'auto' 인 선생님은 기존 규칙(비담임=nonHomeroomHomeTab, 그 외=출석)을 따른다.
    'auto' 로 되돌릴 때는 키를 지운다. */
 function normalizeTeacherHomeTabs(raw) {
@@ -27337,7 +27343,7 @@ function normalizeTeacherHomeTabs(raw) {
     const key = String(id == null ? '' : id).trim().slice(0, 80);
     if (!key) return;
     const v = String(src[id] == null ? '' : src[id]).trim();
-    if (v === 'overview' || v === 'attendance') out[key] = v;
+    if (v === 'overview' || v === 'attendance' || v === 'admin') out[key] = v;
   });
   return out;
 }
@@ -27414,7 +27420,7 @@ function teacherHomeTabFor(t) {
   const id = String(t.id || '');
   if (!id) return '';
   const v = settingsTeacherHomeTabs()[id];
-  return (v === 'overview' || v === 'attendance') ? v : '';
+  return (v === 'overview' || v === 'attendance' || v === 'admin') ? v : '';
 }
 /* 담임이 아닌 일반 교사(찬양단·새가족·보조 등)인가
    · 담당 반(classId·assignedClass)이 있거나 직분에 '담임교사'가 있으면 담임 → 대상 아님
@@ -27435,15 +27441,27 @@ function teacherIsNonHomeroom(t) {
 let teacherHomeAutoTab = '';
 let teacherHomeAutoPending = false;
 function clearTeacherHomeAuto() { teacherHomeAutoPending = false; teacherHomeAutoTab = ''; }
-/* 지금 설정·신원 기준으로 이 선생님에게 첫 화면으로 보여 줄 탭.
-   우선순위 : ① 한번에 보기가 숨겨져 있으면 무조건 ✅ 출석(안전 fallback)
-              ② 선생님별 개별 지정(settings.teacherHomeTabs[teacher.id])이 있으면 그 값
-              ③ 없으면 기존 규칙 — 비담임 교사(teacherIsNonHomeroom)는 nonHomeroomHomeTab, 그 외는 ✅ 출석. */
+/* 개별 지정 '관리모드'(admin)를 열 수 있는지 — 기존 관리자모드 본인 확인 흐름을 존중한다.
+   'enter' = 바로 관리자모드 · 'auth' = 본인 확인 창 필요(미확인) · 'deny' = 지정 관리자가 아니라 막힘 */
+function teacherHomeAdminEntry() {
+  try {
+    const st = adminAccessState();
+    if (st === 'open' || st === 'admin') return 'enter';
+    if (st === 'unknown') return 'auth';
+  } catch (e) { /* 무시 */ }
+  return 'deny';
+}
+/* 지금 설정·신원 기준으로 이 선생님에게 첫 화면으로 보여 줄 값.
+   우선순위 : ① 선생님별 개별 지정 '관리모드'(admin) → 관리자모드로 진입 (hiddenTabs 상관없이 · 권한 없으면 ✅ 출석)
+              ② 한번에 보기가 숨겨져 있으면 무조건 ✅ 출석(안전 fallback)
+              ③ 개별 지정 '한눈보기'(overview) → 교사모드 ⛪ 한번에 보기 · '교사모드'(attendance) → ✅ 출석
+              ④ 없으면 기존 규칙 — 비담임 교사(teacherIsNonHomeroom)는 nonHomeroomHomeTab, 그 외는 ✅ 출석. */
 function desiredTeacherHomeTab() {
   if (adminModeOn()) return 'attendance';
-  if (isSettingsTabHidden('pastor') || isTabHidden('pastor')) return 'attendance';
   const t = currentDeviceTeacher();
   const own = teacherHomeTabFor(t);
+  if (own === 'admin') return teacherHomeAdminEntry() === 'deny' ? 'attendance' : 'admin';
+  if (isSettingsTabHidden('pastor') || isTabHidden('pastor')) return 'attendance';
   if (own === 'overview') return SIMPLE_TABS.indexOf('pastor') === -1 ? 'attendance' : 'pastor';
   if (own === 'attendance') return 'attendance';
   if (!teacherIsNonHomeroom(t)) return 'attendance';
@@ -27451,26 +27469,49 @@ function desiredTeacherHomeTab() {
   if (SIMPLE_TABS.indexOf('pastor') === -1) return 'attendance';
   return 'pastor';
 }
+/* 첫 화면에 '관리모드' 지정을 반영한다 — 가능하면 관리자모드로, 본인 확인이 필요하면 기존 확인 창을 띄운다.
+   (지정 관리자가 아니어서 막힌 경우에는 관리자모드로 올리지 않는다) */
+function enterTeacherHomeAdminMode() {
+  const act = teacherHomeAdminEntry();
+  if (act === 'enter') {
+    try { setAdminMode(true); } catch (e) { /* 무시 */ }
+    return true;
+  }
+  if (act === 'auth') {
+    try { requestAdminModeEntry(); } catch (e) { /* 무시 */ }
+    return true;
+  }
+  return false;
+}
 /* 앱을 처음 열었을 때(또는 새로고침) 한 번만 — 이 선생님의 첫 화면 설정(개별 지정 → 비담임 규칙)에 따라
-   ⛪ 한번에 보기로 연다. 미식별 기기·담임·관리자 역할은 개별 지정이 없으면 기존처럼 ✅ 출석 그대로 둔다. */
+   ⛪ 한번에 보기로 열거나 관리자모드로 들어간다. 미식별 기기·담임·관리자 역할은 개별 지정이 없으면 기존처럼 ✅ 출석 그대로 둔다. */
 function applyTeacherInitialHomeTab() {
   if (adminModeOn()) return;
   const want = desiredTeacherHomeTab();
   teacherHomeAutoTab = 'attendance';
   teacherHomeAutoPending = true;
+  if (want === 'admin') {
+    const moved = enterTeacherHomeAdminMode();
+    if (moved) clearTeacherHomeAuto();
+    return;
+  }
   if (want === 'pastor' && currentTab === 'attendance') {
     switchTab('pastor');
     teacherHomeAutoTab = 'pastor';
   }
 }
 /* 서버 설정을 처음 받아 온 뒤 — 사용자가 아직 탭을 누르지 않았고 자동으로 연 탭에 그대로 있으면
-   서버의 nonHomeroomHomeTab·hiddenTabs 값에 맞춰 한 번 더 맞춘다 (새 기기에서 기본값으로 먼저 연 경우). */
+   서버의 nonHomeroomHomeTab·hiddenTabs·teacherHomeTabs 값에 맞춰 한 번 더 맞춘다 (새 기기에서 기본값으로 먼저 연 경우). */
 function reevaluateTeacherInitialHomeTab() {
   if (!teacherHomeAutoPending) return;
   if (adminModeOn()) { clearTeacherHomeAuto(); return; }
   if (currentTab !== teacherHomeAutoTab) { clearTeacherHomeAuto(); return; }
   const want = desiredTeacherHomeTab();
   if (want === teacherHomeAutoTab) return;
+  if (want === 'admin') {
+    if (enterTeacherHomeAdminMode()) clearTeacherHomeAuto();
+    return;
+  }
   teacherHomeAutoTab = want;
   switchTab(want);
 }
@@ -34890,8 +34931,27 @@ function renderDeptSettings() {
   renderDeptTabGrid();
 }
 
-/* 🔐 지정 관리자만 관리자모드 허용 — 스위치 + 지금 지정된 관리자 목록(체크로 바로 지정·해제) */
-function renderDeptAdminSection() {
+/* 🔐 관리자 직분 자동 — 직분만으로 관리자모드가 허용되는 이유를 돌려준다.
+   · 총무단(총무·기획·서기·회계) — 2026-12-23 흥국 님 "총무단(총무·기획·서기·회계)"
+   · 관리자 직분(부장·목사·전도사·장로)
+   · 담당 반이 없는 교사(기존 규칙 teacherIsAdmin 그대로) */
+function teacherAdminAutoReason(t) {
+  if (!t || typeof t !== 'object') return '';
+  if (typeof t.isAdmin === 'boolean') return '';
+  const roles = teacherRolesOf(t);
+  for (let i = 0; i < roles.length; i++) {
+    if (/총무|기획|서기|회계/.test(String(roles[i] || ''))) return '총무단';
+  }
+  for (let i = 0; i < roles.length; i++) {
+    if (/부장|목사|전도사|장로/.test(String(roles[i] || ''))) return '직분';
+  }
+  if (!String(t.classId || '').trim() && teacherIsAdmin(t)) return '반 미배정';
+  return '';
+}
+/* 🔐 지정 관리자만 관리자모드 허용 — 스위치 + 지금 지정된 관리자 목록(체크로 바로 지정·해제)
+   2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달에서 관리·설정 › 🧩 탭 등록·복원의
+   🔐 관리자모드 지정 카드로 옮겼다. 데이터(isAdmin)는 그대로 함께 쓴다. */
+function renderAdminDesignateSection() {
   const toggle = document.getElementById('dept-restrict-admin-toggle');
   const on = adminRestrictOn();
   if (toggle) toggle.checked = on;
@@ -34905,7 +34965,11 @@ function renderDeptAdminSection() {
   const cnt = document.getElementById('dept-admin-count');
   const teachers = sortedTeachers();
   const admins = teachers.filter(teacherIsAdmin);
+  const designated = admins.filter(function (t) { return typeof t.isAdmin === 'boolean'; }).length;
+  const autoCount = admins.length - designated;
   if (cnt) cnt.textContent = admins.length + '명';
+  const sumEl = document.getElementById('admin-designate-summary');
+  if (sumEl) sumEl.textContent = '총 ' + teachers.length + '명 · 관리자 ' + admins.length + '명 · 직분 자동 ' + autoCount + '명';
   if (!list) return;
   if (!teachers.length) {
     list.innerHTML = '<div class="hint">등록된 선생님이 없습니다. [교사 관리]에서 먼저 선생님을 등록해 주세요.</div>';
@@ -34914,16 +34978,22 @@ function renderDeptAdminSection() {
   list.innerHTML = teachers.map(function (t) {
     const isOn = teacherIsAdmin(t);
     const auto = typeof t.isAdmin !== 'boolean' && isOn;
+    const reason = auto ? teacherAdminAutoReason(t) : '';
+    const badge = auto ? ('직분 자동' + (reason === '총무단' ? ' · 총무단' : '')) : '지정됨';
     const rid = 'dept-admin-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-    return '<label class="dept-admin-item' + (isOn ? ' on' : '') + '" for="' + escapeHtml(rid) + '">' +
+    return '<label class="dept-admin-item' + (isOn ? ' on' : '') + '" for="' + escapeHtml(rid) + '"' +
+      ' data-teacher-id="' + escapeHtml(t.id) + '" data-admin-kind="' + (isOn ? (auto ? 'auto' : 'designated') : 'none') + '"' +
+      (reason ? ' data-auto-reason="' + escapeHtml(reason) + '"' : '') + '>' +
       '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
       (isOn ? ' checked' : '') + ' onchange="onDeptAdminCheckChanged(this)" />' +
       '<span class="da-name">' + escapeHtml(t.name) + '</span>' +
       '<span class="da-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
-      (isOn ? '<span class="da-auto">' + (auto ? '직분 자동' : '지정됨') + '</span>' : '') +
+      (isOn ? '<span class="da-auto">' + badge + '</span>' : '') +
       '</label>';
   }).join('');
 }
+/* 예전 이름 — 부서 설정 모달·동기화(refreshDeviceSettings)에서 부르면 그대로 동작하게 */
+function renderDeptAdminSection() { return renderAdminDesignateSection(); }
 
 function setTeacherAdminFlag(teacherId, on) {
   const t = getTeacherById(teacherId);
@@ -35297,7 +35367,7 @@ function renderSettingsTabPanel() {
   const tList = document.getElementById('tabmanage-teacher-list');
   const aList = document.getElementById('tabmanage-admin-list');
   try { renderNonHomeroomHomeCard(); } catch (e) { /* 무시 */ }
-  try { renderTeacherHomeCard(); } catch (e) { /* 무시 */ }
+  try { renderAdminDesignateCard(); } catch (e) { /* 무시 */ }
   if (!tList && !aList) return;
   const teacherHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'teacher'; }).map(settingsTabRowHtml).join('');
   const adminHtml = settingsAdminGroupRowsHtml();
@@ -35352,67 +35422,43 @@ function setNonHomeroomHomeTab(value) {
   } catch (e) { /* 무시 */ }
 }
 
-/* ---------- 👤 선생님별 첫 화면 개별 지정 카드 ---------- */
-/* 선생님 한 줄 — 이름·역할·담당 반 배지 + 큰 3버튼 [자동] [출석] [한번에 보기] */
-function teacherHomeRowHtml(t) {
-  const id = String(t.id || '');
-  const idAttr = escapeHtml(id);
-  const cur = settingsTeacherHomeTabs()[id] || 'auto';
-  const role = teacherRolesLabel(t) || '교사';
-  const clsLabel = (t.classId && teacherClassRef(t)) ? teacherClassLabel(t) : '';
-  const non = teacherIsNonHomeroom(t);
-  function btn(val, cls, label) {
-    const on = cur === val;
-    return '<button type="button" class="th-opt ' + cls + (on ? ' on' : '') + '" id="th-btn-' + idAttr + '-' + val + '" data-th-id="' + idAttr + '" data-th-val="' + val + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="setTeacherHomeTab(\'' + idAttr + '\',\'' + val + '\')">' + label + '</button>';
-  }
-  return '<div class="th-row" id="th-row-' + idAttr + '" data-teacher-id="' + idAttr + '">' +
-    '<div class="th-who"><span class="th-name">' + escapeHtml(t.name || '이름 미등록') + '</span>' +
-      '<span class="th-badges"><span class="th-badge">' + escapeHtml(role) + '</span>' +
-        (clsLabel ? '<span class="th-badge cls">' + escapeHtml(clsLabel) + '</span>' : '') +
-        (non ? '<span class="th-badge non">비담임</span>' : '') +
-      '</span></div>' +
-    '<div class="th-opts" role="group" aria-label="' + escapeHtml(t.name || '선생님') + ' 첫 화면 선택">' +
-      btn('auto', 'th-auto', '자동') + btn('attendance', 'th-att', '출석') + btn('overview', 'th-ov', '한번에 보기') +
-    '</div>' +
-  '</div>';
+/* ---------- 🔐 관리자모드 지정 카드 (접고 펴기 · 기본 접힘) ----------
+   2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달 안 체크리스트를 이 화면으로 옮겼다.
+   (선생님별 첫 화면 개별 지정 카드는 흥국 님 "그럼 이것은 필요없어"로 화면에서 뺐다.
+    appState.settings.teacherHomeTabs 자료와 첫 화면 읽기 규칙은 다른 기기 호환을 위해 그대로 둔다.) */
+let adminDesignateCardOpen = false;   /* 기본은 접힘 — 머리를 누르면 펼치고 다시 누르면 접는다 */
+function applyAdminDesignateCardOpen() {
+  const card = document.getElementById('admin-designate-card');
+  if (!card) return;
+  card.classList.toggle('open', adminDesignateCardOpen);
+  const body = document.getElementById('admin-designate-body');
+  if (body) body.classList.toggle('hidden', !adminDesignateCardOpen);
+  const btn = document.getElementById('admin-designate-toggle');
+  if (btn) btn.setAttribute('aria-expanded', adminDesignateCardOpen ? 'true' : 'false');
+  const label = document.getElementById('admin-designate-toggle-label');
+  if (label) label.textContent = adminDesignateCardOpen ? '▲ 접기' : '▼ 펼치기';
 }
-function renderTeacherHomeCard() {
-  const listEl = document.getElementById('teacher-home-list');
-  if (!listEl) return;
-  const teachers = (typeof sortedTeachers === 'function') ? sortedTeachers() : ((appState && Array.isArray(appState.teachers)) ? appState.teachers : []);
-  const html = teachers.map(teacherHomeRowHtml).join('');
-  const sig = html + '|' + teachers.length;
-  if (listEl.getAttribute('data-sig') !== sig) { listEl.innerHTML = html; listEl.setAttribute('data-sig', sig); }
+function toggleAdminDesignateCard() {
+  adminDesignateCardOpen = !adminDesignateCardOpen;
+  applyAdminDesignateCardOpen();
+  if (adminDesignateCardOpen) { try { renderAdminDesignateSection(); } catch (e) { /* 무시 */ } }
 }
-/* [자동] [출석] [한번에 보기] — appState.settings.teacherHomeTabs 만 바꾸고 그 칸만 PATCH 로 보낸다.
-   'auto' 로 되돌리면 그 선생님 키를 지운다(전체가 비면 {} → Firebase 가 키를 지운다). */
-function setTeacherHomeTab(teacherId, value) {
-  ensureStateExtras();
-  const id = String(teacherId == null ? '' : teacherId).trim();
-  const t = getTeacherById(id);
-  if (!t) return;
-  const want = String(value == null ? 'auto' : value).trim();
-  const nextVal = (want === 'overview' || want === 'attendance') ? want : '';
-  const map = settingsTeacherHomeTabs();
-  const before = map[id] || 'auto';
-  const after = nextVal || 'auto';
-  if (after === before) { try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ } return; }
-  if (nextVal) map[id] = nextVal; else delete map[id];
-  settingsOf().teacherHomeTabs = normalizeTeacherHomeTabs(map);
-  try { saveState(); } catch (e) { /* 무시 */ }
-  try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
-  const who = t.name || '선생님';
-  showToast(after === 'overview' ? '👤 ' + who + ' 첫 화면을 [⛪ 한번에 보기]로 지정했습니다.'
-    : (after === 'attendance' ? '👤 ' + who + ' 첫 화면을 [✅ 출석]으로 지정했습니다.'
-      : '👤 ' + who + ' 첫 화면을 [자동]으로 되돌렸습니다.'));
-  try {
-    if (typeof deviceDbWrite === 'function') {
-      deviceDbWrite('/settings.json', { teacherHomeTabs: settingsTeacherHomeTabs() }).catch(function () {
-        showToast('인터넷 연결이 닿지 않아 이 기기 화면에만 적용했습니다. 연결된 뒤 다시 눌러 주면 다른 선생님 화면에도 반영됩니다.', 'warning');
-      });
-    }
-  } catch (e) { /* 무시 */ }
-  try { if (typeof reevaluateTeacherInitialHomeTab === 'function') reevaluateTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
+function renderAdminDesignateCard() {
+  applyAdminDesignateCardOpen();
+  try { renderAdminDesignateSection(); } catch (e) { /* 무시 */ }
+}
+/* ⚙️ 부서 설정 모달의 안내 단추 — 관리·설정 › 🧩 탭 등록·복원의 🔐 관리자모드 지정 카드를 펼쳐 보여 준다 */
+function jumpToAdminDesignateCard() {
+  try { closeDeptSettings(); } catch (e) { /* 무시 */ }
+  try { selectAdminGroup('manage'); switchTab('tabmanage'); } catch (e) { /* 무시 */ }
+  adminDesignateCardOpen = true;
+  try { renderAdminDesignateCard(); } catch (e) { /* 무시 */ }
+  setTimeout(function () {
+    try {
+      const el = document.getElementById('admin-designate-card');
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { /* 무시 */ }
+  }, 140);
 }
 
 /* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게.
