@@ -365,12 +365,23 @@ var BethelSync = (function () {
     if (!isObj(remoteSettings) && typeof normalizeTeacherHomeTabs === 'function') {
       out.teacherHomeTabs = normalizeTeacherHomeTabs(local.teacherHomeTabs);
     }
+    /* ✏️ 239) 수정·삭제 권한 지정 — 서버 settings.editDeleteAllowed(교사 이름·ID 배열)를 따른다.
+       서버에 이 칸이 없으면 미설정(= 관리자 전원 허용, 하위 호환)으로 본다.
+       settings 자체가 아직 없는 서버(예전 저장값)일 때만 이 폰 값을 그대로 둔다. */
+    if (!isObj(remoteSettings) && typeof normalizeEditDeleteAllowed === 'function') {
+      out.editDeleteAllowed = normalizeEditDeleteAllowed(local.editDeleteAllowed);
+    }
     return out;
   }
   /* teacherHomeTabs 지도 비교용 서명 — 키 순서와 무관하게 같은지 본다 */
   function teacherHomeTabsSig(settings) {
     var m = (settings && isObj(settings.teacherHomeTabs)) ? settings.teacherHomeTabs : {};
     return Object.keys(m).sort().map(function (k) { return k + ':' + m[k]; }).join('|');
+  }
+  /* ✏️ 239) editDeleteAllowed 비교용 서명 — 없으면 '' (미설정) */
+  function editDeleteAllowedSig(settings) {
+    var a = (settings && Array.isArray(settings.editDeleteAllowed)) ? settings.editDeleteAllowed : [];
+    return a.map(function (v) { return String(v == null ? '' : v); }).join('|');
   }
 
   /* ------------------------------ 서버 ↔ 화면 ------------------------------ */
@@ -826,6 +837,9 @@ var BethelSync = (function () {
     /* 👤 선생님별 첫 화면 개별 지정(teacherHomeTabs)만 바뀐 경우도 화면에 반영한다 */
     var currentTeacherTabs = teacherHomeTabsSig(appState && appState.settings);
     var candidateTeacherTabs = teacherHomeTabsSig(candidate && candidate.settings);
+    /* ✏️ 239) 수정·삭제 권한 지정(editDeleteAllowed)만 바뀐 경우도 화면에 반영한다 */
+    var currentEdAllow = editDeleteAllowedSig(appState && appState.settings);
+    var candidateEdAllow = editDeleteAllowedSig(candidate && candidate.settings);
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -833,7 +847,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome && currentTeacherTabs === candidateTeacherTabs) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome && currentTeacherTabs === candidateTeacherTabs && currentEdAllow === candidateEdAllow) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;

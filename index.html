@@ -2846,6 +2846,39 @@ body.large-font .tm-row .tm-switch{font-size:14.5px;min-width:72px}
 .dept-admin-item .da-role{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dept-admin-item .da-auto{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--brass);white-space:nowrap}
 .tch-admin-toggle{margin-top:2px}
+/* ✏️ 239) 2026-12-24 수정·삭제 권한 지정 카드 — 🔐 관리자모드 지정 카드 바로 아래
+   · 흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록"
+   · 김흥국 부장님 = 본인 · 항상 허용(고정 배지) · 나머지 관리자 6명 = 큰 체크(수정·삭제 허용 ↔ 보기 전용) */
+.ed-card{margin:8px 0 6px;border:2px solid #0a6f63;border-radius:16px;background:linear-gradient(180deg,#e7f5f1 0%,#ffffff 70%);padding:0;display:flex;flex-direction:column;min-width:0;box-shadow:0 2px 8px -4px rgba(10,111,99,.35);overflow:hidden}
+.ed-card-head{display:flex;flex-direction:column;gap:3px;padding:12px 12px 10px;border-bottom:1.5px solid #c9e6de;min-width:0}
+.ed-card-head b{font-size:16px;font-weight:900;color:var(--strong);letter-spacing:-.02em;line-height:1.3;word-break:keep-all}
+.ed-sub{font-size:12px;font-weight:800;color:#0a6f63}
+.ed-summary{font-size:12.5px;font-weight:800;color:#0a6f63;line-height:1.35;word-break:keep-all}
+.ed-body{display:flex;flex-direction:column;gap:8px;padding:11px 12px 14px;min-width:0}
+.ed-desc{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;word-break:keep-all}
+.ed-desc b{color:#0a6f63;font-weight:900}
+.ed-owner-row{display:flex;align-items:center;gap:8px;min-height:50px;padding:8px 11px;border:1.5px solid #c9a227;border-radius:12px;background:linear-gradient(180deg,#fff8e1,#fdeec2);font-size:14.5px;font-weight:900;color:#4a3200;min-width:0}
+.ed-owner-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-owner-badge{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#ffffff;background:#8a5a00;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ed-list{display:grid;grid-template-columns:1fr;gap:7px}
+.ed-item{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:14px;font-weight:800;color:var(--strong);min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ed-item.on{border-color:#0a6f63;background:#e6f5f1}
+.ed-item .check{width:24px;height:24px;flex:0 0 auto}
+.ed-item .ed-name{flex:0 0 auto;white-space:nowrap;font-size:14.5px;font-weight:900}
+.ed-item .ed-role{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-item .ed-state{flex:0 0 auto;font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px;white-space:nowrap;color:#7a1d12;background:#fde8e4;border:1px solid #f0b3a9}
+.ed-item.on .ed-state{color:#ffffff;background:#0a6f63;border-color:#075a50}
+.ed-item.locked{opacity:.72}
+.ed-hint{margin:0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.ed-hint.lock{color:#8a4b00;font-weight:900}
+body.large-font .ed-card-head b{font-size:18px}
+body.large-font .ed-sub{font-size:13px}
+body.large-font .ed-summary{font-size:14px}
+body.large-font .ed-desc{font-size:14px}
+body.large-font .ed-item{min-height:58px}
+body.large-font .ed-item .ed-name{font-size:16px}
+body.large-font .ed-item .ed-state{font-size:12px}
+@media (max-width:401px){.ed-card-head{padding:11px 10px 9px}.ed-body{padding:10px 10px 12px}}
 
 /* 🧰 일괄 처리 창 */
 /* 🧰 일괄 처리 창 안 🏜️ 출석 C → 광야 일괄 이동 상자 */
@@ -6374,7 +6407,7 @@ body.large-font .mcard-bday{font-size:14px}
 
 /* ---------- 2) 📊 출석 온도계 — 온도계 구슬 · 유리관 눈금(25·50·75%) · 구간별 색 수은주 ----------
    (2026-12-23 흥국 님 "출석이률에 따라 온도 계지로") */
-.att-gauge{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 12px;border:1px solid #e6dcc6;border-radius:14px;background:linear-gradient(180deg,#ffffff 0%,#fbf8f0 100%);box-shadow:var(--shadow)}
+.att-gauge{display:flex;flex-wrap:wrap;align-items:center;gap:9px;row-gap:6px;min-width:0;padding:8px 12px;border:1px solid #e6dcc6;border-radius:14px;background:linear-gradient(180deg,#ffffff 0%,#fbf8f0 100%);box-shadow:var(--shadow)}
 .att-gauge-bulb{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#2563eb;border:2px solid #ffffff;box-shadow:0 0 0 1.5px #c7d2e0,0 2px 6px rgba(37,99,235,.32);box-sizing:border-box;transition:background .4s ease,box-shadow .4s ease}
 .att-gauge-track{position:relative;flex:1 1 auto;min-width:0;height:12px;border-radius:999px;background:#e8ecf2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,23,42,.14),inset 0 0 0 1px #cfd8e4}
 .att-gauge-fill{position:relative;z-index:1;display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#60a5fa 0%,#2563eb 100%);box-shadow:0 0 6px rgba(37,99,235,.3);transition:width .55s ease,background .4s ease,box-shadow .4s ease}
@@ -6393,6 +6426,25 @@ body.large-font .att-gauge-emoji{font-size:17px}
   .att-gauge-bulb{width:18px;height:18px}
   .att-gauge-pct{font-size:14px;min-width:60px}
   body.large-font .att-gauge-pct{font-size:16.5px;min-width:70px}
+}
+/* 🎉 239) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 폭죽" — 100% 전원 출석 축하 배지 + 가벼운 폭죽 */
+.att-gauge-perfect{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);border:1.5px solid #d97706;color:#7c2d12;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px -4px rgba(217,119,6,.55);animation:att-perfect-pop .45s cubic-bezier(.2,1.4,.4,1)}
+.att-gauge-perfect.hidden{display:none}
+@keyframes att-perfect-pop{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+body.large-font .att-gauge-perfect{font-size:16px;min-height:40px}
+#att-perfect-confetti{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+#att-perfect-confetti .apc-bit{position:absolute;top:0;left:0;display:block;width:9px;height:14px;border-radius:2px;opacity:0;will-change:transform,opacity;animation:apc-burst 2.3s cubic-bezier(.18,.62,.42,1) forwards}
+#att-perfect-confetti .apc-bit.apc-round{border-radius:50%;width:10px;height:10px}
+@keyframes apc-burst{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(.5);opacity:0}
+  8%{opacity:1}
+  32%{transform:translate3d(var(--dx1,0px), var(--dy1,-40px), 0) rotate(var(--rot1,0deg)) scale(1.05);opacity:1}
+  72%{opacity:1}
+  100%{transform:translate3d(var(--dx,0px), var(--dy,200px), 0) rotate(var(--rot,360deg)) scale(.9);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .att-gauge-perfect{animation:none}
+  #att-perfect-confetti{display:none}
 }
 
 /* ---------- 3) ✨ 오늘의 말씀 · QT 카드 — 부드러운 세이지/크림 틴트 ---------- */
@@ -7206,6 +7258,7 @@ body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
         <span class="att-gauge-tick t75" aria-hidden="true"></span>
       </div>
       <b class="att-gauge-pct" id="att-gauge-pct"><span id="att-gauge-emoji" class="att-gauge-emoji">❄️</span><span id="att-gauge-num">0.0%</span></b>
+      <span id="att-gauge-perfect" class="att-gauge-perfect hidden" aria-live="polite">🎉 100% 전원 출석!</span>
     </div>
 
     <div class="panel panel-flush">
@@ -8843,6 +8896,23 @@ body.edit-locked [onchange*="onEditNewcomerToggle("]{display:none!important;}
             <div id="dept-admin-list" class="dept-admin-list"></div>
             <p class="hint" id="dept-admin-hint">체크 한 번으로 관리자모드를 허용하거나 해제합니다. 부장·목사 직분과 총무단(총무·기획·서기·회계)은 지정이 없으면 기본으로 허용됩니다.</p>
           </div>
+        </div>
+      </div>
+
+      <!-- ✏️ 수정·삭제 권한 지정 카드 (2026-12-24 흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록") -->
+      <div class="ed-card" id="edit-delete-card">
+        <div class="ed-card-head">
+          <b>✏️ 수정·삭제 권한 지정 <span class="ed-sub">(관리자 7명 중 선택)</span></b>
+          <span class="ed-summary" id="edit-delete-summary">수정·삭제 가능 0명 / 보기 전용 관리자 0명</span>
+        </div>
+        <div class="ed-body">
+          <p class="ed-desc">체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있습니다. 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크·기도제목 적기는 계속 가능).</p>
+          <div class="ed-owner-row" id="edit-delete-owner">
+            <span class="ed-owner-name" id="edit-delete-owner-name">김흥국 부장님</span>
+            <span class="ed-owner-badge">본인 · 항상 허용</span>
+          </div>
+          <div id="edit-delete-list" class="ed-list"></div>
+          <p class="ed-hint" id="edit-delete-hint"></p>
         </div>
       </div>
 
@@ -13401,10 +13471,93 @@ function setGaugeState(pct) {
   }
   return st;
 }
-function updateAttendanceGauge(rate) {
+/* 🎉 239) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 포축" — 100% 전원 출석 축하 배지·폭죽
+   · 총원 > 0 && 출석 === 총원(100%) 이면 온도계 아래에 "🎉 100% 전원 출석!" 배지
+   · 99% 이하 → 100% 로 바뀔 때(또는 같은 반·날짜 기준 100% 최초 1회) 가벼운 꽃가루 폭죽을 약 2.5초 터뜨리고 자동으로 지운다
+   · 외부 라이브러리 0 · pointer-events:none(클릭 방해 0) · prefers-reduced-motion 존중 · 같은 100% 상태에서 리렌더·스크롤 반복 없음 */
+let attPerfectShownKey = '';
+let attPerfectConfettiTimer = null;
+function attendancePerfectKey(dateStr, snap) {
+  const teamEl = document.getElementById('att-filter-team');
+  const team = teamEl ? String(teamEl.value || 'ALL') : 'ALL';
+  return String(dateStr || '') + '|' + team + '|' + String(snap && snap.total) + '|' + String(snap && snap.attended);
+}
+function celebrateAttendancePerfect(gaugeEl) {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   /* 움직임 줄이기 — 배지만 */
+    const old = document.getElementById('att-perfect-confetti');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (attPerfectConfettiTimer) { clearTimeout(attPerfectConfettiTimer); attPerfectConfettiTimer = null; }
+    const layer = document.createElement('div');
+    layer.id = 'att-perfect-confetti';
+    layer.setAttribute('aria-hidden', 'true');
+    const vw = window.innerWidth || 412, vh = window.innerHeight || 800;
+    let cx = vw / 2;
+    let cy = Math.round(vh * 0.36);
+    try {
+      const r = gaugeEl && gaugeEl.getBoundingClientRect ? gaugeEl.getBoundingClientRect() : null;
+      /* 온도계가 지금 화면 안에 보이면 그 자리에서, 스크롤돼 화면 밖이면 보이는 화면 가운데에서 터뜨린다 */
+      if (r && r.width > 0 && r.top >= -10 && r.top <= vh - 80) { cx = r.left + r.width / 2; cy = r.top + Math.min(r.height / 2, 36); }
+    } catch (e) { /* 무시 */ }
+    cx = Math.max(48, Math.min(vw - 48, cx));
+    cy = Math.max(90, Math.min(Math.round(vh * 0.55), cy));
+    const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308', '#fb7185', '#34d399'];
+    const shapes = ['', ' apc-round'];
+    for (let i = 0; i < 36; i++) {
+      const bit = document.createElement('i');
+      bit.className = 'apc-bit' + shapes[i % shapes.length];
+      const left = Math.round(cx - 6 + (Math.random() * 12 - 6));
+      const top = Math.round(cy - 8 + (Math.random() * 16 - 8));
+      const dx = Math.round((Math.random() * 2 - 1) * (70 + Math.random() * 130));
+      const dy = Math.round(170 + Math.random() * 230);
+      const rot = Math.round((Math.random() * 2 - 1) * 720);
+      const dur = (1.8 + Math.random() * 0.6).toFixed(2) + 's';
+      const delay = (Math.random() * 0.14).toFixed(2) + 's';
+      bit.style.left = left + 'px';
+      bit.style.top = top + 'px';
+      bit.style.background = colors[i % colors.length];
+      bit.style.setProperty('--dx', dx + 'px');
+      bit.style.setProperty('--dy', dy + 'px');
+      bit.style.setProperty('--rot', rot + 'deg');
+      bit.style.setProperty('--dx1', Math.round(dx * 0.58) + 'px');
+      bit.style.setProperty('--dy1', Math.round(dy * -0.24 - 28) + 'px');
+      bit.style.setProperty('--rot1', Math.round(rot * 0.38) + 'deg');
+      bit.style.animationDuration = dur;
+      bit.style.animationDelay = delay;
+      layer.appendChild(bit);
+    }
+    document.body.appendChild(layer);
+    attPerfectConfettiTimer = setTimeout(function () {
+      const el = document.getElementById('att-perfect-confetti');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      attPerfectConfettiTimer = null;
+    }, 2700);
+  } catch (e) { /* 폭죽이 실패해도 숫자·배지는 그대로 */ }
+}
+function updateAttendanceGauge(rate, snap, dateStr) {
   const fill = document.getElementById('att-gauge-fill');
   const num = Math.max(0, Math.min(100, Number(rate) || 0)).toFixed(1) + '%';
   setGaugeState(rate);
+  /* 🎉 239) 100% 전원 출석 배지·폭죽 */
+  try {
+    const wrap = document.getElementById('att-rate-gauge');
+    const badge = document.getElementById('att-gauge-perfect');
+    const perfect = !!(snap && Number(snap.total) > 0 && Number(snap.attended) === Number(snap.total));
+    if (badge) badge.classList.toggle('hidden', !perfect);
+    if (wrap) wrap.setAttribute('data-perfect', perfect ? '1' : '0');
+    if (perfect) {
+      if (wrap) wrap.setAttribute('aria-label', '주일 출석률 ' + num + ' — 100% 전원 출석!');
+      const key = attendancePerfectKey(dateStr, snap);
+      const visible = !!(wrap && wrap.getBoundingClientRect && wrap.getBoundingClientRect().width > 0 &&
+        (typeof currentTab === 'undefined' || currentTab === 'attendance'));
+      if (visible && attPerfectShownKey !== key) {
+        attPerfectShownKey = key;
+        celebrateAttendancePerfect(wrap);
+      }
+    } else {
+      attPerfectShownKey = '';
+    }
+  } catch (e) { /* 무시 */ }
   if (!fill) return;
   if (fill.getAttribute('data-w') === num) return;
   fill.setAttribute('data-w', num);
@@ -14580,7 +14733,7 @@ function refreshAttendanceStatsUI(dateStr) {
   set('att-stat-line-text', '총원 ' + snap.total + ' · 출석 ' + snap.attended + ' · 결석 ' + snap.absent + ' · 본당 ' + snap.worship + ' · ' + snap.rate + '%');
   const bar = document.getElementById('stat-rate-bar');
   if (bar) bar.style.width = snap.rate + '%';
-  updateAttendanceGauge(snap.rate);
+  updateAttendanceGauge(snap.rate, snap, dateStr);
 }
 
 function renderAttendanceView() {
@@ -14660,7 +14813,7 @@ function renderAttendanceView() {
   set('stat-rate', rate + '%');
   const bar = document.getElementById('stat-rate-bar');
   if (bar) bar.style.width = rate + '%';
-  try { updateAttendanceGauge(rate); } catch (e) { /* 무시 */ }
+  try { updateAttendanceGauge(rate, _snap, dateStr); } catch (e) { /* 무시 */ }
   set('att-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명' +
     (sortModeForTab('attendance') !== 'reg' ? ' · ' + sortModeLabel(sortModeForTab('attendance')) : ''));
 
@@ -25701,11 +25854,55 @@ function adminRestrictOn() { return settingsOf().restrictAdminMode !== false; }
    지정자가 아니면(일반 교사·미확인 기기) 자기 반 출석·심방 체크, 심방 내용 작성, 기도제목 적기만 허용하고
    학생 등록·수정·삭제, 반 이동, ⚙️ 링크 수정, 교사회의록·행사·주보·공지·투표·헌금·회계·교사 명단 추가·수정·삭제는
    화면에서 숨기고(body.edit-locked CSS) 함수에서도 막는다. */
+/* ✏️ 239) 2026-12-24 흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록"
+   · 관리자 7명(김흥국 본인 + 관리자모드 지정·직분 자동 6명) 중에서
+     settings.editDeleteAllowed 에 든 사람만 수정·삭제를 허용한다.
+   · auth: 김흥국 본인은 항상 허용 · 설정이 미설정(null)이면 예전처럼 관리자 전원 허용
+   · 지정에서 빠진 관리자는 관리자모드 입장·전체 반 열람은 그대로(teacherIsAdmin),
+     isDesignatedEditor() 만 false 가 되어 body.edit-locked + requireDesignatedEditor() 로 수정·삭제가 잠긴다 */
+function teacherIsOwner(t) { return !!(t && /김흥국/.test(String(t.name || ''))); }
+function teacherPlainName(name) {
+  return String(name == null ? '' : name).replace(/\s+/g, ' ').trim()
+    .replace(/\s*(?:선생님|부장님|목사님|전도사님|집사님|권사님|장로님|선생|목사|전도사|집사|권사|장로|님)$/g, '').trim();
+}
+function editDeleteAllowedList() {
+  try { return normalizeEditDeleteAllowed(settingsOf().editDeleteAllowed); } catch (e) { return null; }
+}
+function editDeleteAllowedMatches(t, list) {
+  if (!t || !Array.isArray(list)) return false;
+  const id = String(t.id || '').trim();
+  const name = String(t.name || '').trim();
+  const plain = teacherPlainName(name);
+  const honor = teacherHonorName(name);
+  return list.some(function (e) {
+    const s = String(e == null ? '' : e).replace(/\s+/g, ' ').trim();
+    if (!s) return false;
+    if (s === id || s === name || s === honor || s === plain) return true;
+    if (plain && teacherPlainName(s) === plain) return true;
+    return false;
+  });
+}
+/* 수정·삭제 권한을 받는 관리자(김흥국 본인 제외 — 현재 기준 6명) */
+function editDeleteAdminTeachers() {
+  let teaches = [];
+  try { teaches = sortedTeachers(); } catch (e) { teaches = (appState && appState.teachers) || []; }
+  return teaches.filter(function (t) { return teacherIsAdmin(t) && !teacherIsOwner(t); });
+}
+/* 지정 체크 한 번으로 저장할 배열 — 하나도 남지 않으면 본인 표시를 남겨 '본인만 허용' 상태를 지킨다(Firebase 가 빈 배열을 지움) */
+function editDeleteOwnerMarker() {
+  let teaches = [];
+  try { teaches = sortedTeachers(); } catch (e) { teaches = (appState && appState.teachers) || []; }
+  const owner = teaches.filter(teacherIsOwner)[0];
+  return owner ? (teacherPlainName(owner.name) || '김흥국') : '김흥국';
+}
 function isDesignatedEditor(t) {
   const who = (t === undefined) ? currentDeviceTeacher() : t;
   if (!who) return false;
-  if (/김흥국/.test(String(who.name || ''))) return true;   /* 흥국 님 본인 */
-  return teacherIsAdmin(who);                                /* isAdmin 지정 + 직분 자동(목사·부장·총무단) */
+  if (teacherIsOwner(who)) return true;   /* 흥국 님 본인 — 항상 */
+  if (!teacherIsAdmin(who)) return false; /* 관리자모드 허용 대상이 아니면 예전처럼 잠금 */
+  const list = editDeleteAllowedList();
+  if (!list) return true;                 /* ✏️ 239) 미설정 = 예전과 동일하게 관리자 전원 허용 (하위 호환) */
+  return editDeleteAllowedMatches(who, list);
 }
 function editLockActive() { return !isDesignatedEditor(); }
 function blockEditLockToast() { showToast('수정·삭제는 지정된 관리자만 할 수 있어요.', 'warning'); }
@@ -27817,7 +28014,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 23:48';
+const APP_BUILD = '2026-12-24 03:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -29328,6 +29525,20 @@ function normalizeTeacherHomeTabs(raw) {
   });
   return out;
 }
+/* ✏️ 239) 수정·삭제 권한 지정 — appState.settings.editDeleteAllowed (교사 이름·ID 배열)
+   · 2026-12-24 흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록"
+   · 미설정(undefined·null·빈 배열) = 예전과 동일하게 관리자 7명 전원 수정·삭제 허용 (하위 호환)
+   · 배열이 저장되면 = 김흥국 본인 + 그 배열에 든 관리자만 수정·삭제 가능,
+     나머지 관리자는 관리자모드 입장·전체 반 열람은 그대로, 수정·삭제만 잠김(edit-locked) */
+function normalizeEditDeleteAllowed(raw) {
+  if (!Array.isArray(raw)) return null;
+  const out = [];
+  raw.forEach(function (v) {
+    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (s && out.indexOf(s) === -1) out.push(s);
+  });
+  return out.length ? out : null;   /* 빈 배열은 Firebase 가 지우므로 '미설정'(전원 허용)과 같게 본다 */
+}
 function normalizeSettings(raw) {
   const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
   const flag = src.requireDeviceApproval;
@@ -29335,6 +29546,8 @@ function normalizeSettings(raw) {
   return {
     requireDeviceApproval: typeof flag === 'boolean' ? flag : DEVICE_APPROVAL_REQUIRED_DEFAULT,
     restrictAdminMode: typeof restrict === 'boolean' ? restrict : RESTRICT_ADMIN_MODE_DEFAULT,
+    /* ✏️ 239) 수정·삭제 권한 지정 — 미설정(null)이면 관리자 전원 허용(하위 호환) */
+    editDeleteAllowed: normalizeEditDeleteAllowed(src.editDeleteAllowed),
     /* 🧩 탭 등록·복원 — 기본값은 빈 배열(모든 탭 보임). 규칙에 맞게 정리한다 */
     hiddenTabs: normalizeSettingsHiddenTabs(src.hiddenTabs),
     /* ➕ 탭 등록·복원 — 사용자 정의 탭(기본값 빈 배열). 규칙에 맞게 정리한다 */
@@ -29693,6 +29906,16 @@ function refreshDeviceGate(initial) {
     }
     if (remoteSettings && typeof remoteSettings === 'object' && typeof remoteSettings.restrictAdminMode === 'boolean') {
       settingsOf().restrictAdminMode = remoteSettings.restrictAdminMode;
+    }
+    if (remoteSettings && typeof remoteSettings === 'object') {
+      /* ✏️ 239) 수정·삭제 권한 지정 — 서버 settings.editDeleteAllowed (없으면 미설정 = 관리자 전원 허용) */
+      const beforeEd = JSON.stringify(settingsOf().editDeleteAllowed);
+      settingsOf().editDeleteAllowed = normalizeEditDeleteAllowed(remoteSettings.editDeleteAllowed);
+      if (beforeEd !== JSON.stringify(settingsOf().editDeleteAllowed)) {
+        try { saveState(); } catch (e) { /* 무시 */ }
+        try { applyEditLockUI(); } catch (e) { /* 무시 */ }
+        try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+      }
     }
     const mine = normalizeDeviceApprovalRecord(id, remoteMine);
     if (mine) deviceApprovalsOf()[id] = mine;
@@ -30077,8 +30300,17 @@ function refreshDeviceSettings() {
         try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
         try { if (typeof reevaluateTeacherInitialHomeTab === 'function') reevaluateTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
       }
+      /* ✏️ 239) 수정·삭제 권한 지정 — 다른 기기에서 바꾼 값도 받아 온다 (없으면 미설정 = 관리자 전원 허용) */
+      const beforeEd = JSON.stringify(settingsOf().editDeleteAllowed);
+      settingsOf().editDeleteAllowed = normalizeEditDeleteAllowed(s.editDeleteAllowed);
+      if (beforeEd !== JSON.stringify(settingsOf().editDeleteAllowed)) {
+        try { saveState(); } catch (e) { /* 무시 */ }
+        try { applyEditLockUI(); } catch (e) { /* 무시 */ }
+        try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+      }
       try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
       try { renderDeptAdminSection(); } catch (e) { /* 무시 */ }
+      try { renderEditDeleteSection(); } catch (e) { /* 무시 */ }
     }
     renderDeviceApprovalPanel();
   }, function () { /* 서버에 못 닿아도 지금 값 그대로 */ });
@@ -37246,11 +37478,13 @@ function renderAdminDesignateSection() {
     const reason = auto ? teacherAdminAutoReason(t) : '';
     const badge = auto ? ('직분 자동' + (reason === '총무단' ? ' · 총무단' : '')) : '지정됨';
     const rid = 'dept-admin-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+    /* 🔒 239) 수정·삭제가 잠긴 관리자(지정에서 빠진 관리자)는 이 체크도 바꿀 수 없다 — 보기만 */
+    const lockChk = editLockActive();
     return '<label class="dept-admin-item' + (isOn ? ' on' : '') + '" for="' + escapeHtml(rid) + '"' +
       ' data-teacher-id="' + escapeHtml(t.id) + '" data-admin-kind="' + (isOn ? (auto ? 'auto' : 'designated') : 'none') + '"' +
       (reason ? ' data-auto-reason="' + escapeHtml(reason) + '"' : '') + '>' +
       '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
-      (isOn ? ' checked' : '') + ' onchange="onDeptAdminCheckChanged(this)" />' +
+      (isOn ? ' checked' : '') + (lockChk ? ' disabled' : '') + ' onchange="onDeptAdminCheckChanged(this)" />' +
       '<span class="da-name">' + escapeHtml(t.name) + '</span>' +
       '<span class="da-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
       (isOn ? '<span class="da-auto">' + badge + '</span>' : '') +
@@ -37269,7 +37503,7 @@ function setTeacherAdminFlag(teacherId, on) {
 }
 
 function onDeptAdminCheckChanged(checkbox) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireDesignatedEditor()) { if (checkbox) checkbox.checked = !checkbox.checked; return; }   /* 🔒 228 */
   if (!checkbox) return;
   const id = String(checkbox.getAttribute('data-teacher-id') || '');
   const t = setTeacherAdminFlag(id, checkbox.checked);
@@ -37304,6 +37538,100 @@ function onRestrictAdminModeToggleChanged(checked) {
     try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
     showToast('설정을 서버에 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.', 'warning');
   });
+}
+
+/* ---------- ✏️ 239) 수정·삭제 권한 지정 카드 (2026-12-24) ----------
+   흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록"
+   🔐 관리자모드 지정 카드 바로 아래 · 김흥국 본인은 '본인 · 항상 허용' 고정 배지,
+   나머지 관리자(동적 · 현재 6명) 각각에 큰 체크박스(수정·삭제 허용 ↔ 보기 전용).
+   이 설정을 바꾸는 것은 김흥국 부장님(본인)만 가능하다(다른 관리자가 자기 권한을 켜지 못하게). */
+function renderEditDeleteSection() {
+  const listEl = document.getElementById('edit-delete-list');
+  const sumEl = document.getElementById('edit-delete-summary');
+  const hintEl = document.getElementById('edit-delete-hint');
+  if (!listEl && !sumEl) return;
+  const iAmOwner = teacherIsOwner(currentDeviceTeacher());
+  const admins = editDeleteAdminTeachers();
+  const allowed = editDeleteAllowedList();   /* null = 미설정(전원 허용) */
+  const ownerNameEl = document.getElementById('edit-delete-owner-name');
+  if (ownerNameEl) {
+    let allT = [];
+    try { allT = sortedTeachers(); } catch (e) { allT = (appState && appState.teachers) || []; }
+    const ownerT = allT.filter(teacherIsOwner)[0];
+    ownerNameEl.textContent = ownerT ? teacherHonorName(ownerT.name) : '김흥국 부장님';
+  }
+  const matchCount = admins.filter(function (t) { return !allowed || editDeleteAllowedMatches(t, allowed); }).length;
+  const totalAllowed = matchCount + 1;      /* + 김흥국 본인 */
+  const viewOnly = admins.length - matchCount;
+  if (sumEl) sumEl.textContent = '수정·삭제 가능 ' + totalAllowed + '명 / 보기 전용 관리자 ' + viewOnly + '명';
+  if (listEl) {
+    listEl.innerHTML = admins.map(function (t) {
+      const on = !allowed || editDeleteAllowedMatches(t, allowed);
+      const rid = 'ed-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+      return '<label class="ed-item' + (on ? ' on' : '') + (iAmOwner ? '' : ' locked') + '" for="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
+        '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
+        (on ? ' checked' : '') + (iAmOwner ? '' : ' disabled') + ' onchange="onEditDeleteAllowedChanged(this)" />' +
+        '<span class="ed-name">' + escapeHtml(teacherHonorName(t.name)) + '</span>' +
+        '<span class="ed-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
+        '<span class="ed-state">' + (on ? '수정·삭제 허용' : '보기 전용') + '</span>' +
+        '</label>';
+    }).join('');
+    if (!admins.length) listEl.innerHTML = '<div class="hint">관리자로 지정된 선생님이 아직 없습니다.</div>';
+  }
+  if (hintEl) {
+    hintEl.classList.toggle('lock', !iAmOwner);
+    if (!iAmOwner) hintEl.textContent = '🔒 수정·삭제 권한 지정은 김흥국 부장님(본인)만 바꿀 수 있습니다.';
+    else if (!allowed) hintEl.textContent = '지금은 기본값입니다 — 관리자 ' + totalAllowed + '명 전원이 수정·삭제할 수 있습니다. 체크를 빼면 그분부터 바로 잠깁니다.';
+    else hintEl.textContent = '지금은 지정한 관리자만 수정·삭제할 수 있습니다. 체크를 모두 풀면 김흥국 부장님(본인)만 수정·삭제합니다.';
+  }
+}
+function onEditDeleteAllowedChanged(checkbox) {
+  if (!checkbox) return;
+  if (!teacherIsOwner(currentDeviceTeacher())) {   /* ✏️ 239) 김흥국 본인만 */
+    try { renderEditDeleteSection(); } catch (e) { /* 무시 */ }
+    showToast('수정·삭제 권한 지정은 김흥국 부장님(본인)만 바꿀 수 있습니다.', 'warning');
+    return;
+  }
+  const id = String(checkbox.getAttribute('data-teacher-id') || '');
+  const t = getTeacherById(id);
+  if (!t) { try { renderEditDeleteSection(); } catch (e) { /* 무시 */ } return; }
+  const admins = editDeleteAdminTeachers();
+  const cur = editDeleteAllowedList();
+  let ids = admins.filter(function (x) { return !cur || editDeleteAllowedMatches(x, cur); })
+                 .map(function (x) { return x.id; });
+  ids = ids.filter(function (x) { return x !== t.id; });
+  if (checkbox.checked) ids.push(t.id);
+  let next = ids.slice();
+  if (!next.length) next = [editDeleteOwnerMarker()];   /* 본인만 허용 — Firebase 가 빈 배열을 지우므로 표시를 남긴다 */
+  saveEditDeleteAllowed(next, checkbox.checked
+    ? '✏️ ' + teacherHonorName(t.name) + ' — 수정·삭제 허용으로 바꿨습니다.'
+    : '✏️ ' + teacherHonorName(t.name) + ' — 보기 전용으로 바꿨습니다(관리자모드 열람은 그대로).');
+}
+function saveEditDeleteAllowed(next, message) {
+  if (!teacherIsOwner(currentDeviceTeacher())) {
+    showToast('수정·삭제 권한 지정은 김흥국 부장님(본인)만 바꿀 수 있습니다.', 'warning');
+    return;
+  }
+  ensureStateExtras();
+  const before = JSON.stringify(editDeleteAllowedList());
+  const norm = normalizeEditDeleteAllowed(next);
+  settingsOf().editDeleteAllowed = norm;
+  try { saveState(); } catch (e) { /* 무시 */ }
+  try { applyEditLockUI(); } catch (e) { /* 무시 */ }
+  try { renderEditDeleteSection(); } catch (e) { /* 무시 */ }
+  try { syncAdminAccessUI(); } catch (e) { /* 무시 */ }
+  if (message) showToast(message);
+  try {
+    if (typeof deviceDbWrite === 'function') {
+      deviceDbWrite('/settings.json', { editDeleteAllowed: norm }).then(function () { /* 저장됨 */ }, function () {
+        settingsOf().editDeleteAllowed = JSON.parse(before);
+        try { saveState(); } catch (e) { /* 무시 */ }
+        try { renderEditDeleteSection(); } catch (e) { /* 무시 */ }
+        try { applyEditLockUI(); } catch (e) { /* 무시 */ }
+        showToast('설정을 서버에 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.', 'warning');
+      });
+    }
+  } catch (e) { /* 무시 */ }
 }
 
 /* 메뉴 체크 목록 + 순서 — 주일 출석은 [필수]로 잠겨 있고, ▲ ▼ 로 탭 순서를 바꾼다 */
@@ -37640,6 +37968,7 @@ function renderSettingsTabPanel() {
   const aList = document.getElementById('tabmanage-admin-list');
   try { renderNonHomeroomHomeCard(); } catch (e) { /* 무시 */ }
   try { renderAdminDesignateCard(); } catch (e) { /* 무시 */ }
+  try { renderEditDeleteSection(); } catch (e) { /* 무시 — ✏️ 239) 수정·삭제 권한 지정 카드 */ }
   if (!tList && !aList) return;
   const teacherHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'teacher'; }).map(settingsTabRowHtml).join('');
   const adminHtml = settingsAdminGroupRowsHtml();
@@ -37719,6 +38048,7 @@ function toggleAdminDesignateCard() {
 function renderAdminDesignateCard() {
   applyAdminDesignateCardOpen();
   try { renderAdminDesignateSection(); } catch (e) { /* 무시 */ }
+  try { renderEditDeleteSection(); } catch (e) { /* 무시 — ✏️ 239) 수정·삭제 권한 지정 카드 */ }
 }
 /* ⚙️ 부서 설정 모달의 안내 단추 — 관리·설정 › 🧩 탭 등록·복원의 🔐 관리자모드 지정 카드를 펼쳐 보여 준다 */
 function jumpToAdminDesignateCard() {
@@ -41000,12 +41330,23 @@ var BethelSync = (function () {
     if (!isObj(remoteSettings) && typeof normalizeTeacherHomeTabs === 'function') {
       out.teacherHomeTabs = normalizeTeacherHomeTabs(local.teacherHomeTabs);
     }
+    /* ✏️ 239) 수정·삭제 권한 지정 — 서버 settings.editDeleteAllowed(교사 이름·ID 배열)를 따른다.
+       서버에 이 칸이 없으면 미설정(= 관리자 전원 허용, 하위 호환)으로 본다.
+       settings 자체가 아직 없는 서버(예전 저장값)일 때만 이 폰 값을 그대로 둔다. */
+    if (!isObj(remoteSettings) && typeof normalizeEditDeleteAllowed === 'function') {
+      out.editDeleteAllowed = normalizeEditDeleteAllowed(local.editDeleteAllowed);
+    }
     return out;
   }
   /* teacherHomeTabs 지도 비교용 서명 — 키 순서와 무관하게 같은지 본다 */
   function teacherHomeTabsSig(settings) {
     var m = (settings && isObj(settings.teacherHomeTabs)) ? settings.teacherHomeTabs : {};
     return Object.keys(m).sort().map(function (k) { return k + ':' + m[k]; }).join('|');
+  }
+  /* ✏️ 239) editDeleteAllowed 비교용 서명 — 없으면 '' (미설정) */
+  function editDeleteAllowedSig(settings) {
+    var a = (settings && Array.isArray(settings.editDeleteAllowed)) ? settings.editDeleteAllowed : [];
+    return a.map(function (v) { return String(v == null ? '' : v); }).join('|');
   }
 
   /* ------------------------------ 서버 ↔ 화면 ------------------------------ */
@@ -41461,6 +41802,9 @@ var BethelSync = (function () {
     /* 👤 선생님별 첫 화면 개별 지정(teacherHomeTabs)만 바뀐 경우도 화면에 반영한다 */
     var currentTeacherTabs = teacherHomeTabsSig(appState && appState.settings);
     var candidateTeacherTabs = teacherHomeTabsSig(candidate && candidate.settings);
+    /* ✏️ 239) 수정·삭제 권한 지정(editDeleteAllowed)만 바뀐 경우도 화면에 반영한다 */
+    var currentEdAllow = editDeleteAllowedSig(appState && appState.settings);
+    var candidateEdAllow = editDeleteAllowedSig(candidate && candidate.settings);
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -41468,7 +41812,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome && currentTeacherTabs === candidateTeacherTabs) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome && currentTeacherTabs === candidateTeacherTabs && currentEdAllow === candidateEdAllow) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;
