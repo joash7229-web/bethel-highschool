@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""미니앱 원본 → 웹 주소판(index.html) 만들기.
+"""미니앱 원본 → 웹 주소판 전체 앱(app.html) 만들기.
+
+   🏠 242) 루트 주소(/)는 새 한 화면 홈(index.html)이 차지하고, 전체 앱은 app.html 에 쓴다.
+   (예전에는 전체 앱을 index.html 에 썼으니 이 스크립트를 돌려도 포털 홈을 덮어쓰지 않는다.)
 
 미니앱(church-sunday-admin)을 고친 뒤 이 스크립트를 돌리면 웹 주소판이 같은 내용으로 다시 만들어지고,
 흥국 님 저장값(tools/seed-state.json)이 그 화면의 **기본값**으로 함께 들어간다.
@@ -30,7 +33,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 WORKSPACE = os.path.dirname(os.path.dirname(SITE))
-HTML = os.path.join(SITE, "index.html")
+HTML = os.path.join(SITE, "app.html")
 SEED_JSON = os.path.join(HERE, "seed-state.json")
 CODE_JS = os.path.join(HERE, "web-seed-code.js")
 SYNC_JS = os.path.join(HERE, "firebase-sync.js")
@@ -225,6 +228,7 @@ def apply_auto_refresh(html):
 ICONS_START = "<!-- ICONS:BEGIN -->"
 ICONS_END = "<!-- ICONS:END -->"
 SITE_ICON_FILES = ["favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "manifest.json"]
+SITE_ICON_VERSION = "?v=20261224"
 
 
 def apply_site_icons(html):
@@ -235,22 +239,19 @@ def apply_site_icons(html):
         raise SystemExit("웹 주소판 만들기 실패 — 아이콘 묶음(ICONS:BEGIN/END) 자리를 찾지 못했습니다.")
     j += len(ICONS_END)
     block = html[i:j]
-    svg_line = ""
-    for line in block.split("\n"):
-        if 'rel="icon" type="image/svg+xml"' in line:
-            svg_line = line
-            break
     missing = [f for f in SITE_ICON_FILES if not os.path.exists(os.path.join(SITE, f))]
     if missing:
         raise SystemExit("웹 주소판 만들기 실패 — work/bethel-site 에 아이콘 파일이 없습니다: " + ", ".join(missing))
+    # 🏠 242) 최강고등부 공식 로고로 바뀐 아이콘이 브라우저 캐시에 남지 않도록 ?v=20261224 를 붙인다.
+    #           인라인 SVG favicon(data URI)은 넣지 않고 PNG 아이콘 하나로 통일한다.
+    v = SITE_ICON_VERSION
     new_block = "\n".join([
         '<!-- ICONS:BEGIN (웹 주소판 : 홈 화면 아이콘은 같은 폴더의 아이콘 파일을 가리킨다) -->',
-        svg_line,
-        '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />',
-        '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />',
-        '<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />',
-        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />',
-        '<link rel="manifest" href="manifest.json" />',
+        '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png' + v + '" />',
+        '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png' + v + '" />',
+        '<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png' + v + '" />',
+        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png' + v + '" />',
+        '<link rel="manifest" href="manifest.json' + v + '" />',
         ICONS_END,
     ])
     return html[:i] + new_block + html[j:]
@@ -304,9 +305,12 @@ def main():
     # 8) 홈 화면 아이콘 — 웹 주소판은 같은 폴더의 아이콘 파일을 가리킨다
     html = apply_site_icons(html)
 
+    # 9) 🏠 242) 전체 앱(app.html)의 [← 홈으로] 슬림 바 링크는 루트 홈(/)으로 (루트 = 새 한 화면 홈)
+    html = html.replace('id="solo-home-link" href="./home.html"', 'id="solo-home-link" href="./"')
+
     with open(HTML, "w", encoding="utf-8") as f:
         f.write(html)
-    print("index.html 생성 완료 (%d bytes)" % len(html))
+    print("app.html 생성 완료 (%d bytes)" % len(html))
 
     subprocess.run([sys.executable, os.path.join(HERE, "bake-seed.py")], check=True)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""웹 배포용 기본값( seed-state.json )을 index.html 안의 <script id="seed-state"> 블록에 채운다.
+"""웹 배포용 기본값( seed-state.json )을 app.html 안의 <script id="seed-state"> 블록에 채운다.
 
 사용법:
-    python3 tools/bake-seed.py                 # tools/seed-state.json → index.html
+    python3 tools/bake-seed.py                 # tools/seed-state.json → app.html
     python3 tools/bake-seed.py --from-state    # 미니앱 저장값을 새로 읽어 seed-state.json 을 갱신한 뒤 채운다
 
 흥국 님 앱 저장값이 바뀌면 --from-state 로 다시 구워 올리면 된다.
@@ -16,7 +16,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 WORKSPACE = os.path.dirname(os.path.dirname(SITE))
-HTML = os.path.join(SITE, "index.html")
+HTML = os.path.join(SITE, "app.html")
 SEED_JSON = os.path.join(HERE, "seed-state.json")
 MINI_APP_ID = "43a78296-655d-4ad4-8ed8-f1d9338b28c2"
 STATE_KEY = "attendance_pastoral_app_v5_sunday"
@@ -118,12 +118,12 @@ def main():
     pattern = re.compile(
         r'(<script type="application/json" id="seed-state">)(.*?)(</script>)', re.S)
     if not pattern.search(html):
-        raise SystemExit('index.html 에 <script type="application/json" id="seed-state"> 블록이 없습니다.')
+        raise SystemExit('app.html 에 <script type="application/json" id="seed-state"> 블록이 없습니다.')
 
     html = pattern.sub(lambda m: m.group(1) + payload + m.group(3), html, count=1)
     with open(HTML, "w", encoding="utf-8") as f:
         f.write(html)
-    print("index.html 기본값 채움: %d bytes · 학생 %d명 · 교사 %d명 · 헌금 %d건" % (
+    print("app.html 기본값 채움: %d bytes · 학생 %d명 · 교사 %d명 · 헌금 %d건" % (
         len(payload), len(seed.get("students") or []), len(seed.get("teachers") or []),
         len(seed.get("offerings") or [])))
 

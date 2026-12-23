@@ -1,6 +1,6 @@
 import json, re, quickjs, sys
 
-h = open('/workspace/work/bethel-site/index.html', encoding='utf-8').read()
+h = open('/workspace/work/bethel-site/app.html', encoding='utf-8').read()
 script = re.findall(r'<script>([\s\S]*?)</script>', h)[0]
 seed = re.search(r'<script type="application/json" id="seed-state">([\s\S]*?)</script>', h).group(1)
 MARK = 'bethel_web_seed_applied_v2'

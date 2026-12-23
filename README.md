@@ -33,7 +33,7 @@ Realtime Database 의 `규칙` 탭이 잠금 상태(`.read`/`.write` 거부)면 
 
 ## 미니앱 원본과 다른 점
 
-`index.html` 은 `mini-apps/church-sunday-admin/index.html` 을 바탕으로 만들어집니다. 다른 곳은 여섯 가지뿐입니다.
+`app.html` 은 `mini-apps/church-sunday-admin/index.html` 을 바탕으로 만들어집니다. (루트 `index.html` 은 새 한 화면 홈 포털이고, 전체 앱은 `app.html` 입니다.) 다른 곳은 여섯 가지뿐입니다.
 
 1. `noindex` 메타 태그 (검색 노출 방지)
 2. `<script type="application/json" id="seed-state">` 기본값 블록
@@ -49,11 +49,11 @@ Realtime Database 의 `규칙` 탭이 잠금 상태(`.read`/`.write` 거부)면 
 ```bash
 # 미니앱을 고쳤다면: 웹 주소판을 같은 내용으로 다시 만들고(기본값·실시간 공유 포함) 올린다
 cd work/bethel-site
-python3 tools/rebuild-site.py            # 미니앱 원본 → index.html (기본값 다시 채움 + 실시간 공유 코드 삽입)
+python3 tools/rebuild-site.py            # 미니앱 원본 → app.html (기본값 다시 채움 + 실시간 공유 코드 삽입)
 git add -A && git commit -m "..." && git push
 
 # 미니앱 화면은 그대로 두고 저장 데이터만 새로 구울 때
-python3 tools/bake-seed.py --from-state  # 미니앱 저장값 → seed-state.json → index.html
+python3 tools/bake-seed.py --from-state  # 미니앱 저장값 → seed-state.json → app.html
 ```
 
 ## 동작 확인
