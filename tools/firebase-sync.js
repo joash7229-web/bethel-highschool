@@ -23,7 +23,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs',
-    'polls', 'pastorComments', 'classNotes', 'tabOrder', 'mediaGallery', 'prayerRequests'];
+    'polls', 'classNotes', 'tabOrder', 'mediaGallery', 'prayerRequests'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
@@ -238,7 +238,7 @@ var BethelSync = (function () {
 
   var GUARD_ARRAY_FIELDS = ['students', 'teachers', 'visitations', 'teacherVisitations', 'events', 'bulletins',
     'announcements', 'meetings', 'offerings', 'evangelism', 'ledger', 'duty', 'mediaGallery', 'polls',
-    'prayerRequests', 'pastorComments', 'classNotes', 'classes'];
+    'prayerRequests', 'classNotes', 'classes'];
 
   function filledStudentInfo(stu) {
     if (!isObj(stu)) return 0;
@@ -404,7 +404,6 @@ var BethelSync = (function () {
       carryovers: normalizeCarryovers(remote.carryovers),
       reportNotes: normalizeReportNotes(remote.reportNotes),
       polls: normalizePolls(remote.polls),
-      pastorComments: normalizePastorComments(remote.pastorComments),
       classNotes: normalizeClassNotes(remote.classNotes),
       tabOrder: normalizeTabOrder(remote.tabOrder),
       mediaGallery: normalizeMediaGallery(remote.mediaGallery),
@@ -455,7 +454,6 @@ var BethelSync = (function () {
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
-      else if (t === 'chat') { if (typeof renderChatTab === 'function') renderChatTab(); }
       else if (t === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
       else if (t === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
       else if (t === 'bulletins') renderBulletinsView();

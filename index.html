@@ -5304,13 +5304,9 @@ body.large-font #pq-life .life-go{font-size:14px;padding:7px 12px}
 #section-attendance .att-name{font-size:30px !important;line-height:1.2 !important;}
 #section-attendance .att-row .stu-avatar{width:56px !important;height:56px !important;font-size:20px !important;font-weight:900 !important;}
 
-/* 탭 3가지 조화롭게 심방 다른 색 */
-#nav-tab-attendance{background:#dbeafe !important;border-color:#1d4ed8 !important;}
-#nav-tab-visitation{background:#ede9fe !important;border-color:#7c3aed !important;color:#5b21b6 !important;}
-#nav-tab-students{background:#dcfce7 !important;border-color:#15803d !important;}
-#nav-tab-attendance.active,#nav-tab-attendance.on{background:#1d4ed8 !important;color:#fff !important;}
-#nav-tab-visitation.active,#nav-tab-visitation.on{background:#7c3aed !important;color:#fff !important;}
-#nav-tab-students.active,#nav-tab-students.on{background:#15803d !important;color:#fff !important;}
+/* 탭 색 규칙은 아래 217) 탭 테두리선·대비 블록에서 한 곳으로 정리했다 (2026-12-23)
+   — 예전 ID 셀렉터(#nav-tab-attendance 등) !important 규칙이 관리자모드 활성 '출석' 세부 탭의
+     진한 파랑 채움을 연한 하늘색으로 덮어 흰 글씨가 안 보이던 문제를 없앴다. */
 
 /* 출석 결석 심방 네모 안에 */
 #section-attendance .att-row{box-sizing:border-box !important;overflow:hidden !important;}
@@ -6324,6 +6320,9 @@ body.large-font.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data
    ========================================================================== */
 /* ---------- 1) 🌅 주일 아침 인사 카드 — 기본 컴팩트(2줄) · [펼치기]로 자세히 ---------- */
 #morning-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px 12px;border:1px solid #d8e5c9;border-radius:16px;background:linear-gradient(135deg,#f7faef 0%,#fdf9ec 100%);box-shadow:0 2px 10px -6px rgba(60,90,40,.35);box-sizing:border-box}
+/* 펼쳤을 때는 위쪽에 날짜·[접기]만 — 인사 문구와 요약 칩은 아래 상세 영역에만 한 번 보인다 (2026-12-23 흥국 님 "둘중 한개만") */
+#morning-card.open .mcard-hi{display:none!important}
+#morning-card.open .mcard-chips{display:none!important}
 .mcard-row{display:flex;align-items:center;gap:8px;min-width:0}
 .mcard-sun{flex:0 0 auto;font-size:21px;line-height:1}
 .mcard-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -6368,18 +6367,27 @@ body.large-font .mcard-bday{font-size:14px}
   body.large-font .mchip{font-size:13px}
 }
 
-/* ---------- 2) 📊 출석 온도계 · 진행바 — 부드럽게 차오르는 출석률 게이지 ---------- */
-.att-gauge{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
-.att-gauge-track{position:relative;flex:1 1 auto;min-width:0;height:10px;border-radius:999px;background:#e4ecf5;overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
-.att-gauge-fill{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#10b981 0%,#22a7f0 55%,#3b82f6 100%);box-shadow:0 0 6px rgba(59,130,246,.35);transition:width .55s cubic-bezier(.22,1,.36,1)}
-.att-gauge-pct{flex:0 0 auto;min-width:54px;text-align:right;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#1e3a8a;font-variant-numeric:tabular-nums;line-height:1.1}
+/* ---------- 2) 📊 출석 온도계 — 온도계 구슬 · 유리관 눈금(25·50·75%) · 구간별 색 수은주 ----------
+   (2026-12-23 흥국 님 "출석이률에 따라 온도 계지로") */
+.att-gauge{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 12px;border:1px solid #e6dcc6;border-radius:14px;background:linear-gradient(180deg,#ffffff 0%,#fbf8f0 100%);box-shadow:var(--shadow)}
+.att-gauge-bulb{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#2563eb;border:2px solid #ffffff;box-shadow:0 0 0 1.5px #c7d2e0,0 2px 6px rgba(37,99,235,.32);box-sizing:border-box;transition:background .4s ease,box-shadow .4s ease}
+.att-gauge-track{position:relative;flex:1 1 auto;min-width:0;height:12px;border-radius:999px;background:#e8ecf2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,23,42,.14),inset 0 0 0 1px #cfd8e4}
+.att-gauge-fill{position:relative;z-index:1;display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#60a5fa 0%,#2563eb 100%);box-shadow:0 0 6px rgba(37,99,235,.3);transition:width .55s ease,background .4s ease,box-shadow .4s ease}
+.att-gauge-tick{position:absolute;top:0;bottom:0;z-index:2;width:2px;border-radius:2px;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(30,58,95,.16);pointer-events:none}
+.att-gauge-tick.t25{left:25%}
+.att-gauge-tick.t50{left:50%}
+.att-gauge-tick.t75{left:75%}
+.att-gauge-pct{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;min-width:66px;text-align:right;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#1d4ed8;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;transition:color .4s ease}
+.att-gauge-emoji{font-size:15px;line-height:1}
 body.large-font .att-gauge{padding:10px 13px}
-body.large-font .att-gauge-track{height:12px}
-body.large-font .att-gauge-pct{font-size:17.5px;min-width:62px}
+body.large-font .att-gauge-track{height:14px}
+body.large-font .att-gauge-pct{font-size:17.5px;min-width:76px}
+body.large-font .att-gauge-emoji{font-size:17px}
 @media (max-width:401px){
-  .att-gauge{padding:7px 10px;gap:8px}
-  .att-gauge-pct{font-size:14px;min-width:48px}
-  body.large-font .att-gauge-pct{font-size:16.5px;min-width:56px}
+  .att-gauge{padding:7px 10px;gap:7px}
+  .att-gauge-bulb{width:18px;height:18px}
+  .att-gauge-pct{font-size:14px;min-width:60px}
+  body.large-font .att-gauge-pct{font-size:16.5px;min-width:70px}
 }
 
 /* ---------- 3) ✨ 오늘의 말씀 · QT 카드 — 부드러운 세이지/크림 틴트 ---------- */
@@ -6404,6 +6412,135 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
   body.large-font .qt-title{font-size:16px}
   body.large-font .qt-go{font-size:13px;min-height:36px;padding:6px 10px}
 }
+
+/* ==========================================================================
+   🧱✨ 217) 2026-12-23 — 탭 테두리선으로 또렷하게 구분 · 활성 '출석' 대비 수정 ·
+        '한국 부흥하는 교회' 스타일 (고등부만) — 따뜻한 아이보리 바탕 +
+        딥 네이비(#1e3a5f/#1e3a8a) · 따뜻한 에메랄드(#047857/#059669) · 샴페인 골드(#b45309/#fef3c7/#d97706)
+   ========================================================================== */
+
+/* ---------- 0) 스타일 팔레트 ---------- */
+:root{
+  --bg:#f6f2e8;
+  --surface:#fffdf7;
+  --surface-2:#faf6ec;
+  --surface-3:#f1ebdb;
+  --line:#e8e0cd;
+  --line-2:#d6ccb5;
+  --head-bg:#fffdf7;
+  --head-fg:#1b2c44;
+  --head-muted:#5f6b7c;
+  --primary-bg:#1e3a5f;
+  --brand-blue:#1e3a5f;
+  --brass:#1e3a5f;
+  --brass-2:#1e3a5f;
+  --brass-bg:#eef3f8;
+  --green:#047857;
+  --amber:#b45309;
+  --sky:#1e3a5f;
+  --violet:#4c3d8f;
+  --worship:#3f4d86;
+  --shadow:0 1px 2px rgba(30,58,95,.05),0 10px 24px -18px rgba(30,58,95,.30);
+  --shadow-pop:0 20px 52px -22px rgba(30,58,95,.38);
+  --tab-bd:#d9d0bc;
+}
+html,body{background-color:#f6f2e8 !important}
+body{color:#1b2739}
+/* ---- 상단 헤더 : 아이보리 바탕 · 딥 네이비 제목 · 네이비→에메랄드→골드 띠 ---- */
+.masthead{background:linear-gradient(180deg,#fffdf7 0%,#fbf7ec 100%) !important;border-bottom:1px solid #e3d9c2 !important;box-shadow:0 2px 10px -6px rgba(30,58,95,.18) !important}
+.masthead::after{background:linear-gradient(90deg,#1e3a5f 0%,#047857 58%,#d97706 100%) !important;height:3px !important}
+.seal{background:linear-gradient(155deg,#1e3a5f 0%,#16304e 100%) !important;color:#fef3c7 !important;border:1px solid #d9b25f !important;box-shadow:0 4px 10px -6px rgba(30,58,95,.55) !important}
+.brand-txt h1{color:#1e3a5f !important;letter-spacing:-.02em !important}
+.brand-txt p{color:#66717f !important}
+.mode-switch{background:#f3eee1 !important;border-color:#d9cfb8 !important}
+#btn-mode-teacher{background:linear-gradient(180deg,#059669 0%,#047857 100%) !important;color:#ffffff !important;border:1px solid #065f46 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(4,120,87,.25) !important}
+#btn-mode-admin{background:#fef3c7 !important;color:#78350f !important}
+.mast-actions .btn.btn-font{background:linear-gradient(180deg,#fef3c7 0%,#fde9b0 100%) !important;color:#78350f !important;border:1px solid #d9a441 !important}
+body.large-font .mast-actions .btn.btn-font{background:#b45309 !important;border-color:#92400e !important;color:#ffffff !important}
+/* ---- 카드 · 패널 : 따뜻한 흰 바탕 · 단정한 16px 모서리 · 은은한 네이비 그림자 ---- */
+.panel{background:#fffdf8 !important;border:1px solid #e8e0cd !important;border-radius:16px !important;box-shadow:0 1px 2px rgba(30,58,95,.05),0 12px 26px -20px rgba(30,58,95,.30) !important}
+.panel-head{border-bottom-color:#efe8d8 !important}
+.panel-title,.pastor-sec-title{color:#1e3a5f}
+#att-stat-line{background:#fbf7ec !important;border-color:#e3d9c2 !important}
+/* ---- 보조 버튼줄 — 밝은 노랑 대신 은은한 샴페인 골드 ---- */
+.mast-tool-row .btn.btn-prayer-write{background:linear-gradient(180deg,#fef3c7 0%,#f6d98c 100%) !important;color:#78350f !important;border:1px solid #d9a441 !important;box-shadow:0 2px 0 rgba(180,83,9,.22) !important}
+.mast-tool-row .btn.btn-ghost{background:#fffdf7 !important;border-color:#d9cfb8 !important;color:#1e3a5f !important}
+
+/* ---------- 1) 교사모드 4탭 — 비활성: 연한 배경 + 계열별 1.5px 또렷한 테두리 · 활성: 진한 채움 + 2px 테두리 ---------- */
+body.simple-mode .tabs-inner #nav-tab-attendance:not(.tab-active){border:1.5px solid #3b82f6 !important;color:#1e3a8a !important;background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-visitation:not(.tab-active){border:1.5px solid #8b5cf6 !important;color:#4c3d8f !important;background:linear-gradient(180deg,#ffffff 0%,#f1edff 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-students:not(.tab-active){border:1.5px solid #10b981 !important;color:#065f46 !important;background:linear-gradient(180deg,#ffffff 0%,#e7f8f1 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-pastor:not(.tab-active){border:1.5px solid #d97706 !important;color:#78350f !important;background:linear-gradient(180deg,#fffdf5 0%,#fdf0d2 100%) !important}
+body.simple-mode .tabs-inner #nav-tab-attendance.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#1e3a8a 0%,#1e3a5f 100%) !important;border:2px solid #14274a !important;box-shadow:0 3px 9px -3px rgba(30,58,95,.55) !important}
+body.simple-mode .tabs-inner #nav-tab-visitation.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#5b4a9e 0%,#43377a 100%) !important;border:2px solid #2f2558 !important;box-shadow:0 3px 9px -3px rgba(67,55,122,.5) !important}
+body.simple-mode .tabs-inner #nav-tab-students.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#059669 0%,#047857 100%) !important;border:2px solid #065f46 !important;box-shadow:0 3px 9px -3px rgba(4,120,87,.5) !important}
+body.simple-mode .tabs-inner #nav-tab-pastor.tab-active{color:#451a03 !important;background:linear-gradient(180deg,#fcd34d 0%,#f0a51a 100%) !important;border:2px solid #b45309 !important;box-shadow:0 3px 9px -3px rgba(180,83,9,.45) !important}
+
+/* ---------- 2) 관리자모드 큰 묶음 4탭 (한눈에 · 출석·명단 · 사역 · 관리·설정 + 재정·보고) ---------- */
+body.admin-mode #admin-groups .agrp-btn:not(.on){border-width:1.5px !important;border-style:solid !important}
+body.admin-mode #admin-groups #agrp-overview:not(.on){border:1.5px solid #d97706 !important;color:#78350f !important;background:linear-gradient(180deg,#fffdf5 0%,#fdf0d2 100%) !important}
+body.admin-mode #admin-groups #agrp-attend:not(.on){border:1.5px solid #3b82f6 !important;color:#1e3a8a !important;background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%) !important}
+body.admin-mode #admin-groups #agrp-finance:not(.on){border:1.5px solid #10b981 !important;color:#065f46 !important;background:linear-gradient(180deg,#ffffff 0%,#e7f8f1 100%) !important}
+body.admin-mode #admin-groups #agrp-ministry:not(.on){border:1.5px solid #8b5cf6 !important;color:#4c3d8f !important;background:linear-gradient(180deg,#ffffff 0%,#f1edff 100%) !important}
+body.admin-mode #admin-groups #agrp-manage:not(.on){border:1.5px solid #94a3b8 !important;color:#1e293b !important;background:linear-gradient(180deg,#ffffff 0%,#eef2f6 100%) !important}
+body.admin-mode #admin-groups #agrp-overview.on{color:#451a03 !important;background:linear-gradient(180deg,#fcd34d 0%,#f0a51a 100%) !important;border:2px solid #b45309 !important;font-weight:900 !important;box-shadow:0 3px 9px -3px rgba(180,83,9,.45) !important}
+body.admin-mode #admin-groups #agrp-attend.on{color:#ffffff !important;background:linear-gradient(180deg,#1e3a8a 0%,#1e3a5f 100%) !important;border:2px solid #14274a !important;font-weight:900 !important;box-shadow:0 3px 9px -3px rgba(30,58,95,.55) !important}
+body.admin-mode #admin-groups #agrp-finance.on{color:#ffffff !important;background:linear-gradient(180deg,#059669 0%,#047857 100%) !important;border:2px solid #065f46 !important;font-weight:900 !important;box-shadow:0 3px 9px -3px rgba(4,120,87,.5) !important}
+body.admin-mode #admin-groups #agrp-ministry.on{color:#ffffff !important;background:linear-gradient(180deg,#5b4a9e 0%,#43377a 100%) !important;border:2px solid #2f2558 !important;font-weight:900 !important;box-shadow:0 3px 9px -3px rgba(67,55,122,.5) !important}
+body.admin-mode #admin-groups #agrp-manage.on{color:#ffffff !important;background:linear-gradient(180deg,#475569 0%,#1e293b 100%) !important;border:2px solid #0f172a !important;font-weight:900 !important;box-shadow:0 3px 9px -3px rgba(15,23,42,.5) !important}
+
+/* ---------- 3) 관리자모드 세부 탭 — 비활성: 연한 계열 배경 + 1.5px 계열 테두리 · 활성: 진한 채움 + 2px 테두리 + 순백 ---------- */
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab:not(.tab-active),
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation:not(.tab-active){border-width:1.5px !important;border-style:solid !important}
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > .tab:not(.tab-active),
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > #nav-tab-visitation:not(.tab-active){border-color:#3b82f6 !important;background:#eff5ff !important;color:#1e3a8a !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner > .tab:not(.tab-active){border-color:#10b981 !important;background:#ecfdf5 !important;color:#065f46 !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > .tab:not(.tab-active){border-color:#8b5cf6 !important;background:#f4f1ff !important;color:#4c3d8f !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner > .tab:not(.tab-active){border-color:#94a3b8 !important;background:#f4f6f9 !important;color:#1e293b !important}
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner .tab.tab-active,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner #nav-tab-visitation.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#1e3a8a 0%,#1e3a5f 100%) !important;border:2px solid #14274a !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(30,58,95,.55) !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner .tab.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#059669 0%,#047857 100%) !important;border:2px solid #065f46 !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(4,120,87,.5) !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner .tab.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#5b4a9e 0%,#43377a 100%) !important;border:2px solid #2f2558 !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(67,55,122,.5) !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner .tab.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#475569 0%,#1e293b 100%) !important;border:2px solid #0f172a !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(15,23,42,.5) !important}
+/* 도구 칩(📊 출석 통계 · 🧰 일괄 처리 · ⚙️ 링크 수정) — 금빛 1.5px 테두리 */
+body.admin-mode nav.tabs .tabs-inner > .subtab-action{border:1.5px solid #e2b04a !important;background:#fffbeb !important;color:#78350f !important;font-weight:800 !important}
+/* 🧩 탭 등록·복원 — 늘 진한 에메랄드 + 2px 테두리 */
+body.admin-mode nav.tabs .tabs-inner .tab#nav-tab-tabmanage{border:2px solid #047857 !important;color:#ffffff !important;background:linear-gradient(180deg,#0e8578 0%,#075a50 100%) !important;font-weight:900 !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner .tab#nav-tab-tabmanage.tab-active{border:2px solid #022c26 !important;background:linear-gradient(180deg,#0a6f63 0%,#033c34 100%) !important;box-shadow:0 0 0 2px rgba(16,185,129,.34),0 2px 7px -2px rgba(3,60,52,.6) !important}
+
+/* ---------- 4) [⛪ 한눈에] 묶음 — 생명의 삶(전체 폭) · 한번에 보기 | 유튜브(50:50) ---------- */
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor:not(.tab-active){border:1.5px solid #d97706 !important;color:#78350f !important;background:linear-gradient(180deg,#fffdf5 0%,#fdf0d2 100%) !important}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor.tab-active{color:#451a03 !important;background:linear-gradient(180deg,#fcd34d 0%,#f0a51a 100%) !important;border:2px solid #b45309 !important;font-weight:900 !important;box-shadow:0 2px 6px -2px rgba(180,83,9,.45) !important}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab{color:#ffffff !important;background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border:2px solid #065f46 !important;font-weight:800 !important;box-shadow:0 2px 6px -2px rgba(6,95,70,.5) !important}
+
+/* ---------- 5) 짝 줄 — [📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)] ---------- */
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active),
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active){border:2px solid #34d399 !important;color:#065f46 !important;background:linear-gradient(180deg,#ffffff 0%,#effaf4 100%) !important;font-weight:800 !important}
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom.tab-active,
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom.tab-active{color:#ffffff !important;background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border:2px solid #064e3b !important;font-weight:800 !important}
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip{color:#ffffff !important;background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border:2px solid #065f46 !important;font-weight:800 !important;box-shadow:0 2px 6px -2px rgba(6,95,70,.5) !important}
+#teacher-life-bar{border:2px solid #065f46 !important}
+
+/* ---------- ⚠️ 3주 이상 연속 결석 배지 · 칩 (2026-12-23 흥국 님 "3주연속 결석시") ----------
+   실제 '결석'으로 체크된 주일만 연속으로 센다 · N>0일 때만 보이고 0명이면 숨김 */
+.streak-badge{background:linear-gradient(180deg,#fb7185 0%,#e11d48 100%) !important;color:#ffffff !important;border:1px solid #be123c !important;font-weight:800 !important;padding:1px 8px !important;box-shadow:0 1px 2px rgba(190,18,60,.25) !important}
+.stu-name .streak-badge,.stu-name-main .streak-badge{font-size:10.5px !important;font-weight:800 !important;color:#ffffff !important;white-space:nowrap !important;flex:0 0 auto !important;text-align:left !important}
+body.large-font .stu-name .streak-badge,body.large-font .stu-name-main .streak-badge{font-size:12px !important;padding:2px 9px !important}
+.mchip.abs{border-color:#fb7185 !important;background:#fff1f2 !important;color:#be123c !important;font-weight:900 !important}
+.care-chip.absent{border-color:rgba(225,29,72,.5) !important;background:#fff1f2 !important;color:#be123c !important}
+.care-chip.absent b{color:#be123c !important}
+.care-chip.absent.on{background:#e11d48 !important;border-color:#be123c !important;color:#ffffff !important}
+.care-chip.absent.on b{color:#ffffff !important}
+.care-chip.hidden{display:none !important}
+/* ⚠️ 3주 연속 결석 배지가 이름 옆에 붙어도 이름이 꺾이지 않게 (2026-12-23) */
+.stu-name-main{flex-wrap:nowrap !important}
+.stu-name-main h3{white-space:nowrap !important;flex:0 0 auto !important}
+.stu-name > span{min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}
+.stu-name .streak-badge{font-size:10px !important;padding:1px 6px !important;letter-spacing:-.02em !important}
+body.large-font .stu-name .streak-badge{font-size:11.5px !important;padding:2px 8px !important}
+.att-name .name-btn .streak-badge{margin-left:5px !important;vertical-align:middle !important}
+body.simple-mode .att-name .name-btn{white-space:nowrap !important}
 
 </style>
 </head>
@@ -6447,9 +6584,6 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
       </button>
       <button id="nav-tab-officers" data-simple="0" onclick="switchTab('officers')" class="tab tab-core"><span class="ic">👑</span> <span class="tab-lbl"><span class="tab-long">학생 </span>임원</span>
         <span id="badge-total-officers" class="tab-badge hidden">0</span>
-      </button>
-      <button id="nav-tab-chat" data-simple="1" onclick="switchTab('chat')" class="tab tab-core" title="💬 교사방 — 전체 교사 방·반별 방에서 나누는 대화"><span class="ic">💬</span> 교사방
-        <span id="badge-chat-unread" class="tab-badge hidden">0</span>
       </button>
       <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin"><span class="ic">🧑‍🏫</span> 교사 관리
         <span id="badge-total-teachers" class="tab-badge">0</span>
@@ -6597,9 +6731,6 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
       <div class="mcard-chips" id="mcard-chips"></div>
       <div class="mcard-more hidden" id="mcard-more"></div>
     </div>
-
-    <!-- 💬 목사님 코멘트 — 전체 교사·내 반(또는 지금 보는 반) 대상 코멘트가 있을 때만 맨 위에 뜬다 -->
-    <div id="att-pastor-comments" class="hidden" aria-live="polite"></div>
 
     <!-- 🏫 교사모드에서는 담임 교사 자기 반 출석부만 (관리자모드는 전체) -->
     <div id="att-teacher-scope" class="att-scope-banner hidden" role="status" aria-live="polite"></div>
@@ -6784,10 +6915,16 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
       <span class="sl-more">자세히 ▾</span>
     </button>
 
-    <!-- 📊 출석 온도계 — 출석률이 바뀔 때마다 바가 부드럽게 차오른다 -->
+    <!-- 📊 출석 온도계 — 왼쪽 구슬 + 가운데 유리관(눈금 25·50·75%) + 오른쪽 이모지·출석률 (2026-12-23) -->
     <div id="att-rate-gauge" class="att-gauge" role="img" aria-label="주일 출석률 0.0%">
-      <div class="att-gauge-track"><i id="att-gauge-fill" class="att-gauge-fill"></i></div>
-      <b class="att-gauge-pct" id="att-gauge-pct">0.0%</b>
+      <span id="att-gauge-bulb" class="att-gauge-bulb" aria-hidden="true"></span>
+      <div class="att-gauge-track">
+        <i id="att-gauge-fill" class="att-gauge-fill"></i>
+        <span class="att-gauge-tick t25" aria-hidden="true"></span>
+        <span class="att-gauge-tick t50" aria-hidden="true"></span>
+        <span class="att-gauge-tick t75" aria-hidden="true"></span>
+      </div>
+      <b class="att-gauge-pct" id="att-gauge-pct"><span id="att-gauge-emoji" class="att-gauge-emoji">❄️</span><span id="att-gauge-num">0.0%</span></b>
     </div>
 
     <div class="panel panel-flush">
@@ -6807,28 +6944,6 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
       </div>
     </div>
 
-  </section>
-
-  <!-- ===== TAB : 💬 교사방 — 전체 교사 방·반별 방 (교사모드·관리자모드 모두 · 출석 화면 상단·한눈에 채팅과 같은 pastorComments) ===== -->
-  <section id="section-chat" class="tab-section hidden">
-    <div class="panel chat-tab-panel">
-      <div class="chat-tab-head">
-        <div class="chat-tab-head-txt">
-          <h2 class="chat-tab-title">💬 교사방</h2>
-          <p class="chat-tab-sub">전체 교사 방과 반별 방에서 선생님들과 나누는 대화입니다. 여러 줄 노트로 적고, 말풍선의 ✏️ 수정 · 🗑️ 삭제로 고치거나 지울 수 있어요.</p>
-        </div>
-      </div>
-      <!-- 📌 교사 자주 쓰는 바로가기 — 인스타 · 네이버 카페 · 생명의 삶 (교사모드·관리자모드 모두) -->
-      <div class="chat-shortcuts" id="chat-shortcuts" role="group" aria-label="교사 자주 쓰는 바로가기">
-        <a class="btn btn-chat-shortcut kakao" id="chat-link-kakao" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="전체 교사 카카오톡 방으로 바로 갑니다 (https://open.kakao.com/o/gX2C0v2i)"><span class="cs-main"><span class="ic">💬</span> 카톡방</span><span class="cs-sub">전체 교사방</span></a>
-        <button type="button" class="btn btn-chat-shortcut" onclick="setKakaoRoomShortcut(true)" title="카톡방 초대 링크를 바꾸거나 처음 넣습니다"><span class="cs-main">⚙️ 링크 설정</span><span class="cs-sub">카톡방 주소</span></button>
-        <a class="btn btn-chat-shortcut insta" id="chat-link-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener" title="고등부 인스타그램 — 안드로이드에서는 인스타 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">📸</span> 인스타</span><span class="cs-sub" id="chat-link-insta-label">@bethel_youthz</span></a>
-        <a class="btn btn-chat-shortcut cafe" id="chat-link-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener" title="고등부 네이버 카페 — 안드로이드에서는 네이버 카페 앱으로 바로 엽니다"><span class="cs-main"><span class="ic">☕</span> 네이버 카페</span><span class="cs-sub" id="chat-link-cafe-label">bedelyouth.cafe</span></a>
-        <a class="btn btn-chat-shortcut life" id="chat-link-life" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="cs-main"><span class="ic">📖</span> 생명의 삶(새나)</span><span class="cs-sub">오늘의 QT</span></a>
-        <a class="btn btn-chat-shortcut homepage" id="chat-link-home" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="cs-main"><span class="ic">⛪</span> 교회 홈페이지</span><span class="cs-sub">bedel.or.kr</span></a>
-      </div>
-      <div id="chat-tab-body"></div>
-    </div>
   </section>
 
   <!-- ===== TAB : ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ===== -->
@@ -6875,7 +6990,6 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
         <button type="button" class="pq-btn" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
         <button type="button" class="pq-btn" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
         <button type="button" class="pq-btn" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" id="pq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
       </div>
@@ -6904,7 +7018,6 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
         <button type="button" class="pq-btn" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
         <button type="button" class="pq-btn" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
         <button type="button" class="pq-btn" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" id="aq-chat" onclick="switchTab('chat')"><span class="ic">💬</span><b>교사방</b></button>
         <button type="button" class="pq-btn" id="aq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
         <button type="button" class="pq-btn" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
         <a class="pq-btn life" id="aq-life" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="ic">📖</span><b>생명의 삶(새나)</b></a>
@@ -6970,22 +7083,6 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
       </div>
     </div>
 
-    <!-- ④ 💬 반별 선생님께 한마디 — 목사님이 반(또는 전체 교사)에 코멘트를 보내면 그 반 선생님 화면 위에 뜬다 -->
-    <div class="pastor-sec" id="pastor-comment-sec">
-      <div class="pastor-sec-head">
-        <h3 class="pastor-sec-title">💬 반별 선생님께 한마디</h3>
-        <span class="pastor-sec-sub">반을 골라 보내면 그 반 선생님 [출석 화면] 맨 위에 떠요.</span>
-      </div>
-      <div class="pcom-compose">
-        <div class="pcom-targets" id="pastor-comment-targets" role="group" aria-label="코멘트 받을 반 고르기"></div>
-        <div class="pcom-inputrow">
-          <textarea id="pastor-comment-input" class="input pcom-input" rows="2" placeholder="전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)" maxlength="500" autocomplete="off" oninput="autoGrowChatField(this, 220)" onkeydown="onPastorCommentKey(event)" aria-label="목사님 코멘트 노트 — 여러 줄로 적을 수 있습니다"></textarea>
-          <button type="button" class="btn btn-primary pcom-send" id="pastor-comment-send" onclick="sendPastorComment()">전송</button>
-        </div>
-        <p class="pcom-tip">여러 줄로 적을 수 있어요 · 줄을 바꾸려면 Enter, 보내기는 Ctrl+Enter (휴대폰은 [전송] 버튼)</p>
-      </div>
-      <div id="pastor-comment-list" class="pcom-list chat-msgs" aria-live="polite" aria-label="반별 선생님과의 대화"></div>
-    </div>
   </section>
 
   <!-- ===== TAB 2 : 개인신상 카드 ===== -->
@@ -7367,6 +7464,8 @@ body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
       <div id="care-filters" class="care-filters" role="group" aria-label="심방 목록 고르기">
         <button type="button" class="care-chip on" data-care="all" onclick="setCareFilter('all')">전체 <b id="care-count-all">0</b></button>
         <button type="button" class="care-chip need" data-care="need" onclick="setCareFilter('need')">심방 필요 <b id="care-count-need">0</b></button>
+        <!-- ⚠️ 3주 이상 연속 결석 — N>0일 때만 눈에 띄게, 0명이면 숨김 (2026-12-23 흥국 님 "3주연속 결석시") -->
+        <button type="button" class="care-chip absent hidden" id="care-chip-absent3" data-care="absent3" onclick="setCareFilter('absent3')" title="최근 3주 이상 연속 결석한 학생만 보기">⚠️ 3주+ 결석 <b id="care-count-absent3">0</b></button>
         <button type="button" class="care-chip" data-care="prayer" onclick="setCareFilter('prayer')">기도제목 있음 <b id="care-count-prayer">0</b></button>
         <button type="button" class="care-chip records" data-care="records" onclick="setCareFilter('records')" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 기록만 모아보기 <b id="care-count-records">0</b></button>
         <button type="button" class="care-chip teacher" data-care="teacher" onclick="setCareFilter('teacher')">👩‍🏫 교사 <b id="care-count-teacher">0</b></button>
@@ -10825,11 +10924,7 @@ const SETTINGS_TAB_ITEMS = [
 const SETTINGS_SUBTAB_ITEMS = [
   /* ⛪ 한번에 보기 — 2026-12-23 흥국 님 "두개 있네" → "빼" : 교사모드 탭 쪽 스위치(SETTINGS_TAB_ITEMS) 하나만 남기고
      관리자모드 큰 묶음 [한눈에] 아래 중복 행은 뺐다(같은 hiddenTabs 'pastor' 키로 함께 움직인다). */
-  /* 💬 전체 교사 방 — 화면 맨 위 '전체 교사 방 (대화 열기)' 바 표시·숨김
-     (2026-12-23 흥국 님 "교사들 방 바로가기 체크는 안보여" → "탭 등록·복원에 켜고 끄기 체크 추가")
-     끄면 출석 화면 맨 위 막대(#att-pastor-comments)와 교사방 바로가기 배너(#chat-shortcuts)를 숨긴다.
-     대화 자료(pastorComments 등)는 건드리지 않는다. */
-  { key: 'chatBar', group: 'overview', ic: '💬', name: '전체 교사 방', desc: '화면 맨 위 전체 교사 방(대화 열기) 바 표시·숨김 · 대화 자료는 그대로' },
+  /* 💬 전체 교사 방(chatBar) 항목은 2026-12-23 흥국 님 "교사방 완전히 삭제"로 뺐다. */
   /* 💬 교사방(chat)은 2026-12-23 흥국 님 "그럼 교사방은 필요 없을듯 뭘 할것이 없네" —
      앱 기본 숨김 메뉴이고 실제 대화는 카카오톡 오픈채팅방에서 하므로 탭 등록·복원 목록에서 뺀다.
      (messages/chat 자료와 화면 코드는 그대로 둔다) */
@@ -12223,7 +12318,6 @@ function buildSeedState(deletedEvents) {
     carryovers: normalizeCarryovers(src.carryovers),
     reportNotes: normalizeReportNotes(src.reportNotes),
     polls: normalizePolls(src.polls),
-    pastorComments: normalizePastorComments(src.pastorComments),
     classNotes: normalizeClassNotes(src.classNotes),
     tabOrder: normalizeTabOrder(src.tabOrder),
     mediaGallery: normalizeMediaGallery(src.mediaGallery),
@@ -12263,7 +12357,6 @@ function buildFactoryState(deletedEvents) {
     carryovers: {},
     reportNotes: {},
     polls: [],
-    pastorComments: [],
     classNotes: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
     mediaGallery: [],
@@ -12440,7 +12533,6 @@ function loadState() {
           carryovers: normalizeCarryovers(parsed.carryovers),
           reportNotes: normalizeReportNotes(parsed.reportNotes),
           polls: normalizePolls(parsed.polls),
-          pastorComments: normalizePastorComments(parsed.pastorComments),
           classNotes: normalizeClassNotes(parsed.classNotes),
           tabOrder: normalizeTabOrder(parsed.tabOrder),
           mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
@@ -12801,21 +12893,6 @@ function updateGlobalBadges() {
     else nBadge.classList.add('hidden');
   }
 
-  /* 💬 교사방 탭 — 아직 확인하지 않은 새 메시지 건수 */
-  try {
-    const cBadge = document.getElementById('badge-chat-unread');
-    if (cBadge) {
-      let un = 0;
-      if (adminModeOn()) {
-        pastorCommentTargetList().forEach(function (r) { un += pastorChatUnseenCount(r.id); });
-      } else {
-        attChatRooms().forEach(function (r) { un += attChatUnreadCount(r.id); });
-      }
-      if (un > 0) { cBadge.textContent = un > 99 ? '99+' : String(un); cBadge.classList.remove('hidden'); }
-      else cBadge.classList.add('hidden');
-    }
-  } catch (e) { /* 무시 */ }
-
   /* 🔐 새 기기 승인 대기 알림 */
   try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
 }
@@ -12871,6 +12948,13 @@ function renderMorningCard() {
     if (!evs.length) h += '<span class="mchip none">다가오는 행사 없음</span>';
     h += '<button type="button" class="mchip bd" onclick="openBirthdayModal()" title="생일 달력 열기">🎂 이달 생일 ' + monthList.length + '명' +
       (todayList.length ? ' · 오늘 ' + todayList.length + '명' : '') + '</button>';
+    /* ⚠️ 3주 연속 결석 — 있을 때만 눈에 띄게, 탭하면 그 학생들만 심방 목록으로 (2026-12-23 흥국 님 "3주연속 결석시") */
+    try {
+      const absToday = absenceStudents(null, currentAttendanceSunday());
+      if (absToday.length) {
+        h += '<button type="button" class="mchip abs" onclick="jumpToAbsenceStudents()" title="최근 3주 이상 연속 결석한 학생만 심방 목록으로 보기">⚠️ 3주+ 결석 ' + absToday.length + '명</button>';
+      }
+    } catch (e) { /* 무시 */ }
     if (chips.innerHTML !== h) chips.innerHTML = h;
   }
 
@@ -12908,23 +12992,60 @@ function renderMorningCard() {
   }
   card.classList.toggle('open', open);
 }
-/* 📊 출석 온도계 — 출석률 바를 부드럽게 차오르게 */
+/* 📊 출석 온도계 — 출석률 구간별 색·이모지 + 온도계 구슬·수은주 (2026-12-23 흥국 님 "출석이률에 따라 온도 계지로")
+   ❄️ 0~29.9% 파랑 · 🌤️ 30~59.9% 초록 · 🔥 60~79.9% 주황 · ❤‍🔥 80~100% 빨강 */
+const ATT_GAUGE_STAGES = [
+  { max: 29.999, emoji: '❄️', from: '#60a5fa', to: '#2563eb', bulb: '#2563eb', text: '#1d4ed8', glow: 'rgba(37,99,235,.32)' },
+  { max: 59.999, emoji: '🌤️', from: '#34d399', to: '#059669', bulb: '#059669', text: '#047857', glow: 'rgba(5,150,105,.32)' },
+  { max: 79.999, emoji: '🔥', from: '#fbbf24', to: '#ea580c', bulb: '#ea580c', text: '#c2410c', glow: 'rgba(234,88,12,.34)' },
+  { max: 100.001, emoji: '❤️‍🔥', from: '#fb7185', to: '#dc2626', bulb: '#dc2626', text: '#b91c1c', glow: 'rgba(220,38,38,.34)' }
+];
+function gaugeStageOf(pct) {
+  const v = Math.max(0, Math.min(100, Number(pct) || 0));
+  for (let i = 0; i < ATT_GAUGE_STAGES.length; i++) if (v <= ATT_GAUGE_STAGES[i].max) return ATT_GAUGE_STAGES[i];
+  return ATT_GAUGE_STAGES[ATT_GAUGE_STAGES.length - 1];
+}
+/* 구슬 색 · 수은주 색 · 이모지 · % 숫자를 한 번에 맞춘다 (출석 버튼을 누르면 곧바로 이 함수가 불린다) */
+function setGaugeState(pct) {
+  const v = Math.max(0, Math.min(100, Number(pct) || 0));
+  const st = gaugeStageOf(v);
+  const w = v.toFixed(1) + '%';
+  const wrap = document.getElementById('att-rate-gauge');
+  const bulb = document.getElementById('att-gauge-bulb');
+  const fill = document.getElementById('att-gauge-fill');
+  const pctEl = document.getElementById('att-gauge-pct');
+  const emoji = document.getElementById('att-gauge-emoji');
+  const num = document.getElementById('att-gauge-num');
+  if (pctEl) pctEl.style.color = st.text;
+  if (emoji) emoji.textContent = st.emoji;
+  if (num) num.textContent = w;
+  if (bulb) {
+    bulb.style.background = st.bulb;
+    bulb.style.boxShadow = '0 0 0 1.5px #c7d2e0, 0 2px 6px ' + st.glow;
+  }
+  if (fill) {
+    fill.style.background = 'linear-gradient(90deg,' + st.from + ' 0%,' + st.to + ' 100%)';
+    fill.style.boxShadow = '0 0 6px ' + st.glow;
+  }
+  if (wrap) {
+    wrap.setAttribute('aria-label', '주일 출석률 ' + w + ' (' + st.emoji + ')');
+    wrap.setAttribute('data-stage', st.emoji);
+  }
+  return st;
+}
 function updateAttendanceGauge(rate) {
   const fill = document.getElementById('att-gauge-fill');
-  const pct = document.getElementById('att-gauge-pct');
-  const wrap = document.getElementById('att-rate-gauge');
-  const w = rate + '%';
-  if (pct) pct.textContent = w;
-  if (wrap) wrap.setAttribute('aria-label', '주일 출석률 ' + w);
+  const num = Math.max(0, Math.min(100, Number(rate) || 0)).toFixed(1) + '%';
+  setGaugeState(rate);
   if (!fill) return;
-  if (fill.getAttribute('data-w') === w) return;
-  fill.setAttribute('data-w', w);
+  if (fill.getAttribute('data-w') === num) return;
+  fill.setAttribute('data-w', num);
   if (!fill.getAttribute('data-init')) {
     fill.setAttribute('data-init', '1');
     fill.style.width = '0%';
-    setTimeout(function () { fill.style.width = w; }, 70);
+    setTimeout(function () { fill.style.width = num; }, 70);
   } else {
-    fill.style.width = w;
+    fill.style.width = num;
   }
 }
 
@@ -13006,7 +13127,6 @@ function switchTab(tabName) {
   if (tabName === 'ledger') renderLedgerView();
   if (tabName === 'duty') renderDutyView();
   if (tabName === 'report') renderReportTab();
-  if (tabName === 'chat') renderChatTab();
   if (tabName === 'export') {
     const d = document.getElementById('attendance-date');
     const label = document.getElementById('export-date-label');
@@ -13468,6 +13588,14 @@ function toggleAbsenceFilter() {
   showToast(attAbsenceOnly
     ? '3주 이상 연속 결석 학생만 보고 있습니다. 칩을 다시 누르면 전체로 돌아갑니다.'
     : '전체 명단으로 돌아왔습니다.');
+}
+
+/* 🌅 아침 인사 카드의 [⚠️ 3주+ 결석 N명] 칩 — 심방 탭에서 3주 이상 연속 결석 학생만 필터로 연결 (2026-12-23) */
+function jumpToAbsenceStudents() {
+  try { careFilter = 'absent3'; } catch (e) { /* 무시 */ }
+  switchTab('visitation');
+  try { if (typeof renderVisitationCare === 'function') renderVisitationCare(); } catch (e) { /* 무시 */ }
+  showToast('최근 3주 이상 연속 결석한 학생만 보고 있습니다. [전체]를 누르면 돌아갑니다.');
 }
 
 /* ------------------------------ TAB 1 : 출석 ------------------------------ */
@@ -14372,6 +14500,7 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
           escapeHtml(stu.name) +
           '<span class="sex ' + (stu.gender === '여' ? 'sex-f' : 'sex-m') + '">(' + stu.gender + ')</span>' +
           (hasFollowup ? '<span class="dot-follow" title="후속 심방 필요"></span>' : '') +
+          absenceBadgeHtml(studentAbsenceStreak(stu.id)) +
         '</button>' +
         '<span class="att-sub">출석 인정 <b class="t-green">' + attendedCountOf(sun) + '</b> · 결석 <b class="t-red">' + sun.absent + '</b> · 심방 <b>' + visCount + '</b></span>' +
         officerBadgeHtml(stu) +
@@ -14379,7 +14508,6 @@ function attendanceRowHtml(stu, idx, dayRecords, dateStr) {
         evangelismBadgeHtml(stu.id) +
         newFamilyBadgeHtml(stu) +
         occasionalBadgeHtml(stu) +
-        absenceBadgeHtml(studentAbsenceStreak(stu.id)) +
         birthdayBadgeHtml(stu.birth) +
       '</div>' +
       '<div class="att-status"><div class="st-row">' +
@@ -15337,11 +15465,12 @@ function studentCardHtml(stu) {
       '<div class="stu-name-main">' +
         studentAvatarHtml(stu, 'md') +
         '<h3><button type="button" class="name-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button></h3>' +
+        absenceBadgeHtml(absenceWeeks) +
       '</div>' +
       '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
     '</div>' +
-    (isNewFamilyStudent(stu) || isOccasionalStudent(stu) || birthdayBadgeHtml(stu.birth) || absenceWeeks >= ABSENCE_ALERT_WEEKS || !!evangelismBadgeText(stu.id)
-      ? '<div class="stu-flags">' + absenceBadgeHtml(absenceWeeks) + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + birthdayBadgeHtml(stu.birth) + evangelismBadgeHtml(stu.id) + '</div>'
+    (isNewFamilyStudent(stu) || isOccasionalStudent(stu) || birthdayBadgeHtml(stu.birth) || !!evangelismBadgeText(stu.id)
+      ? '<div class="stu-flags">' + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + birthdayBadgeHtml(stu.birth) + evangelismBadgeHtml(stu.id) + '</div>'
       : '') +
     '<div class="stu-meta">' +
       studentContactLineHtml('본인', stu.phone, stu.id, 'student', stu) +
@@ -18339,7 +18468,6 @@ function saveCafeUrl() {
   appState.cafeUrl = raw;
   if (!saveStateVerified()) { showToast('카페 주소를 저장하지 못했습니다.', 'error'); return; }
   renderMediaPane();
-  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
   showToast(raw ? '☕ 네이버 카페 주소를 저장했습니다.' : '카페 주소를 비웠습니다. 우리 고등부 기본 카페로 열립니다.');
 }
 /* ---------- 📸 이미지·인스타 화면 ---------- */
@@ -18386,7 +18514,6 @@ function saveInstaProfile() {
   appState.instaProfile = raw;
   if (!saveStateVerified()) { showToast('계정을 저장하지 못했습니다.', 'error'); return; }
   renderMediaPane();
-  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
   const h = instaHandleOf(raw || DEFAULT_INSTA_PROFILE);
   showToast(raw
     ? (h ? '📸 우리 인스타 계정을 저장했습니다: @' + h : '저장했습니다. 주소 모양을 한 번 확인해 주세요.')
@@ -24767,7 +24894,6 @@ function renderMyBar() {
   if (openBtn) openBtn.classList.toggle('hidden', !(cls && !active));
   if (allBtn) allBtn.classList.toggle('hidden', !active);
   if (forgetBtn) forgetBtn.classList.toggle('hidden', !t);
-  try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
 }
 
 /* 담당 반 필터만 그 반으로 맞춘다 */
@@ -26747,7 +26873,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 18:20';
+const APP_BUILD = '2026-12-23 19:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -28295,7 +28421,6 @@ function ensureStateExtras() {
   appState.deviceApprovals = normalizeDeviceApprovals(appState.deviceApprovals);
   appState.polls = normalizePolls(appState.polls);
   appState.tabOrder = normalizeTabOrder(appState.tabOrder);
-  appState.pastorComments = normalizePastorComments(appState.pastorComments);
   appState.mediaGallery = normalizeMediaGallery(appState.mediaGallery);
   appState.instaProfile = normalizeInstaProfile(appState.instaProfile);
   appState.cafeUrl = normalizeCafeUrl(appState.cafeUrl);
@@ -29814,6 +29939,7 @@ function careCountsOf(rows) {
     all: rows.length,
     need: rows.filter(function (r) { return r.need; }).length,
     prayer: rows.filter(function (r) { return !!r.prayer || !!r.prayerNeed; }).length,
+    absent3: rows.filter(function (r) { return (Number(r.weeks) || 0) >= ABSENCE_ALERT_WEEKS; }).length,
     records: rows.reduce(function (n, r) { return n + (Number(r.count) || 0); }, 0)
   };
 }
@@ -29822,6 +29948,8 @@ function filteredCareRows(rows) {
   if (careFilter === 'need') return rows.filter(function (r) { return r.need; });
   /* 기도제목 글을 적은 학생 + 교사가 🙏 기도 필요로 표시한 학생을 함께 보여 준다 */
   if (careFilter === 'prayer') return rows.filter(function (r) { return !!r.prayer || !!r.prayerNeed; });
+  /* ⚠️ 3주 이상 연속 결석 — 실제로 '결석'으로 체크된 주일만 연속으로 센다 (r.weeks) */
+  if (careFilter === 'absent3') return rows.filter(function (r) { return (Number(r.weeks) || 0) >= ABSENCE_ALERT_WEEKS; });
   return rows;
 }
 
@@ -30033,7 +30161,7 @@ function careCardHtml(r) {
   const content = r.last && String(r.last.content || '').trim() ? String(r.last.content).trim() : '';
   const prayerTxt = r.prayer ? String(r.prayer).trim() : '';
   const flags = (r.need ? '<span class="badge b-warn" title="' + escapeHtml((r.reasons || []).join(' · ')) + '">심방 필요</span>' : '') +
-    newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + absenceBadgeHtml(absenceWeeks) +
+    newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) +
     (r.prayerNeed ? '<span class="badge b-prayer" title="교사가 🙏 기도 필요로 표시한 학생">🙏 기도 필요</span>' : '');
   return '<div class="care-card care-stu ' + tone + '" data-student-id="' + escapeHtml(stu.id) + '">' +
     '<div class="stu-top">' +
@@ -30046,6 +30174,7 @@ function careCardHtml(r) {
       '<div class="stu-name-main">' +
         studentAvatarHtml(stu, 'md') +
         '<h3><button type="button" class="name-btn care-nm" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button></h3>' +
+        absenceBadgeHtml(absenceWeeks) +
       '</div>' +
       '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
     '</div>' +
@@ -30290,10 +30419,14 @@ function renderVisitationCare() {
 
   const rows = careRows();
   const counts = careCountsOf(rows);
-  ['all', 'need', 'prayer', 'records'].forEach(function (k) {
+  if (careFilter === 'absent3' && !counts.absent3) careFilter = 'all';
+  ['all', 'need', 'prayer', 'records', 'absent3'].forEach(function (k) {
     const el = document.getElementById('care-count-' + k);
     if (el) el.textContent = counts[k];
   });
+  /* ⚠️ 3주+ 결석 칩 — 0명이면 조용히 숨기고, 있을 때만 보인다 */
+  const absChip = document.getElementById('care-chip-absent3');
+  if (absChip) absChip.classList.toggle('hidden', !(counts.absent3 > 0 || careFilter === 'absent3'));
   const teacherCountEl = document.getElementById('care-count-teacher');
   if (teacherCountEl) teacherCountEl.textContent = (appState.teachers || []).length;
   const canaanReportBtn = document.getElementById('care-canaan-report-btn');
@@ -30338,6 +30471,7 @@ function renderVisitationCare() {
   if (hint) {
     if (careFilter === 'need') hint.textContent = '3주 이상 연속 결석했거나 후속 연락이 필요한 학생' + (counts.need ? ' ' + counts.need + '명만 보입니다.' : '이 없습니다.');
     else if (careFilter === 'prayer') hint.textContent = '기도제목을 적었거나 🙏 기도 필요로 표시한 학생' + (counts.prayer ? ' ' + counts.prayer + '명만 보입니다.' : '이 없습니다.');
+    else if (careFilter === 'absent3') hint.textContent = '최근 3주 이상 연속 결석한 학생' + (counts.absent3 ? ' ' + counts.absent3 + '명만 보입니다.' : '이 없습니다.') + ' (실제 결석 체크 기준)';
     else hint.textContent = '이름을 누르면 출석·심방 기록이 열립니다 · [➕ 심방]으로 바로 적기';
   }
 
@@ -30750,7 +30884,7 @@ function savePrayerRequest(e) {
 }
 
 function setCareFilter(filter) {
-  careFilter = ['all', 'need', 'prayer', 'teacher', 'records'].indexOf(filter) !== -1 ? filter : 'all';
+  careFilter = ['all', 'need', 'prayer', 'teacher', 'records', 'absent3'].indexOf(filter) !== -1 ? filter : 'all';
   renderVisitationCare();
 }
 
@@ -35369,7 +35503,6 @@ function applyAdminMode(on) {
     const grpNow = adminGroupOfTab(currentTab);
     if (grpNow) adminGroup = grpNow;
   }
-  try { if (currentTab === 'chat') renderChatTab(); } catch (e) { /* 무시 */ }
   try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncCanaanRoomForAdminMode(); } catch (e) { /* 무시 */ }
@@ -36150,11 +36283,6 @@ function applySettingsHiddenTabs() {
     btn.classList.toggle('set-hidden', hide);
     if (hide) btn.setAttribute('aria-hidden', 'true'); else btn.removeAttribute('aria-hidden');
   });
-  /* 💬 전체 교사 방(대화 열기) 바 — 꺼 두면 출석 화면 맨 위 막대(#att-pastor-comments)와
-     교사방 바로가기 배너(#chat-shortcuts)를 실제로 숨긴다. 대화 자료는 그대로 남는다. */
-  try {
-    document.body.classList.toggle('chatbar-hidden', hidden.indexOf('chatBar') !== -1);
-  } catch (e) { /* 무시 */ }
   /* ➕ 탭 등록·복원 — 사용자 정의 탭을 지금 모드에 맞게 탭 줄에 다시 그린다 */
   try { applyCustomTabs(); } catch (e) { /* 무시 */ }
   try { enforceVisibleCurrentTab(); } catch (e) { /* 무시 */ }
@@ -36416,12 +36544,6 @@ function toggleSettingsTab(key) {
   const cur = settingsHiddenTabs();
   const isHidden = cur.indexOf(item.key) !== -1;
   const next = isHidden ? cur.filter(function (k) { return k !== item.key; }) : cur.concat([item.key]);
-  if (item.key === 'chatBar') {
-    saveSettingsHiddenTabs(next, isHidden
-      ? '🙌 "전체 교사 방" 바를 다시 보이게 했습니다.'
-      : '🙈 "전체 교사 방(대화 열기)" 바를 숨겼습니다. 대화 자료는 그대로 남아 있습니다.');
-    return;
-  }
   saveSettingsHiddenTabs(next, isHidden
     ? '🙌 "' + item.name + '" 탭을 다시 보이게 했습니다.'
     : '🙈 "' + item.name + '" 탭을 숨겼습니다(삭제). 자료는 그대로 남아 있습니다.');
@@ -37501,80 +37623,10 @@ function renderPastorTeachers() {
   listEl.innerHTML = ts.list.map(function (t) { return pastorTeacherRowHtml(t, ts.day[t.id], ts.sunday); }).join('');
 }
 
-/* ---------------------- 💬 목사님 ↔ 반별 교사 코멘트(채팅) ----------------------
-   appState.pastorComments = [{ id, target:'all'|classId, text, author, authorId, date, createdAt,
-                                readBy:{확인한교사키:시각}, replies:[{ id, author, authorId, text, at }] }]
-   · 목사님(관리자모드 → ⛪ 한눈에 맨 아래)이 반을 골라 보낸다.
-   · 교사(교사모드 출석 화면 맨 위)는 전체 교사 대상 · 내 반(또는 지금 보는 반) 대상 코멘트를 보고 ✓ 확인 · 답글을 단다. */
-let pastorCommentTarget = 'all';
-/* ✏️ 말풍선 고치기 — 지금 열어 둔 편집 칸의 메시지('c:<id>' 원글 · 'r:<id>' 답글)와 적는 중인 글 */
-let chatEditKey = '';
-let chatEditDraft = '';
-
-function normalizePastorComments(list) {
-  if (!Array.isArray(list)) return [];
-  const out = [];
-  list.forEach(function (c) {
-    if (!c || typeof c !== 'object') return;
-    const text = String(c.text || '').trim();
-    if (!text) return;
-    const readBy = {};
-    if (c.readBy && typeof c.readBy === 'object' && !Array.isArray(c.readBy)) {
-      Object.keys(c.readBy).forEach(function (k) { if (c.readBy[k]) readBy[k] = Number(c.readBy[k]) || 1; });
-    }
-    const replies = [];
-    if (Array.isArray(c.replies)) {
-      c.replies.forEach(function (r) {
-        if (!r || typeof r !== 'object') return;
-        const rt = String(r.text || '').trim();
-        if (!rt) return;
-        replies.push({ id: String(r.id || ('pcr_' + Math.random().toString(36).slice(2, 8))), author: String(r.author || '선생님'),
-          authorId: String(r.authorId || ''), text: rt, at: Number(r.at) || 0,
-          key: String(r.key || ''), fromTeacher: r.fromTeacher ? true : false, editedAt: Number(r.editedAt) || 0 });
-      });
-    }
-    out.push({
-      id: String(c.id || ('pcm_' + Math.random().toString(36).slice(2, 8))),
-      target: String(c.target || 'all'),
-      text: text,
-      author: String(c.author || '목사님'),
-      authorId: String(c.authorId || ''),
-      date: String(c.date || getTodayString()),
-      createdAt: Number(c.createdAt) || 0,
-      readBy: readBy,
-      replies: replies,
-      fromTeacher: c.fromTeacher ? true : false,
-      key: String(c.key || ''),
-      adminSeenAt: Number(c.adminSeenAt) || 0,
-      editedAt: Number(c.editedAt) || 0
-    });
-  });
-  return out;
-}
-function pastorCommentsList() {
-  if (!Array.isArray(appState.pastorComments)) appState.pastorComments = normalizePastorComments(appState.pastorComments);
-  return appState.pastorComments;
-}
-function pastorCommentTargetLabel(target) {
-  const t = String(target || 'all');
-  if (t === 'all') return '전체 교사';
-  if (isCanaanClassId(t)) return '🏜️ 광야';
-  const cls = getClassById(t);
-  return cls ? classDisplayName(cls) : '알 수 없는 반';
-}
-function pastorCommentTargetList() {
-  const out = [{ id: 'all', label: '전체 교사' }];
-  (appState.classes || []).forEach(function (c) { if (c && c.id) out.push({ id: c.id, label: classDisplayName(c) }); });
-  out.push({ id: CANAAN_CLASS_ID, label: '🏜️ 광야' });
-  return out;
-}
-function pastorCommentAuthorName() {
-  const t = myTeacher();
-  if (t && t.name) return teacherHonorName(t.name) || t.name;
-  const n = String(appState.lastTeacherName || '').trim();
-  if (n) return teacherHonorName(n) || n;
-  return '목사님';
-}
+/* ---------------------- 🗑️ 교사방(전체 교사 방) 삭제 — 2026-12-23 ----------------------
+   흥국 님 "교사방 완전히 삭제 데이더도 카톡으로" — 출석 화면 위 '전체 교사 방' 카드와
+   교사방 탭·반별 방 대화·확인/전송 버튼을 모두 뺐다. 실제 대화는 카카오톡 오픈채팅방으로 한다.
+   (반별 양방향 노트 classNotes 는 그대로 — 아래에서 쓰는 내 확인키 두 개만 남긴다) */
 function pastorCommentMeKey() {
   const t = myTeacher();
   if (t && t.id) return 't:' + t.id;
@@ -37589,494 +37641,6 @@ function pastorCommentMeName() {
   if (n) return teacherHonorName(n) || n;
   return '선생님';
 }
-function pastorCommentTimeLabel(ts) {
-  const d = new Date(Number(ts) || 0);
-  if (isNaN(d.getTime()) || !Number(ts)) return '';
-  const hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
-  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hh + ':' + mm;
-}
-function pastorCommentsSorted() {
-  return pastorCommentsList().slice().sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
-}
-function pickPastorCommentTarget(target) {
-  const key = String(target == null ? '' : target);
-  const ok = pastorCommentTargetList().some(function (x) { return x.id === key; });
-  pastorCommentTarget = ok ? key : 'all';
-  renderPastorComments();
-  const inp = document.getElementById('pastor-comment-input');
-  if (inp) {
-    inp.placeholder = pastorCommentTarget === 'all'
-      ? '전체 교사에게 한마디 (예: 이번 주 수고 많으셨어요!)'
-      : pastorCommentTargetLabel(pastorCommentTarget) + ' 선생님께 한마디 (예: 이번 주 반 아이들 잘 부탁드려요!)';
-  }
-}
-function pastorRoomLabel(room) {
-  const t = String(room || 'all');
-  if (t === 'all') return '전체 교사 방';
-  if (isCanaanClassId(t)) return '광야 방';
-  const cls = getClassById(t);
-  return cls ? classDisplayName(cls) + ' 방' : '알 수 없는 방';
-}
-/* 이 방의 선생님 메시지 중 목사님이 아직 안 본 건수 (방 칩의 새 메시지 배지) */
-function pastorChatUnseenCount(room) {
-  let n = 0;
-  pastorCommentsList().forEach(function (c) {
-    if (String(c.target || 'all') !== String(room)) return;
-    const seenAt = Number(c.adminSeenAt) || 0;
-    if (c.fromTeacher && (Number(c.createdAt) || 0) > seenAt) n++;
-    (c.replies || []).forEach(function (r) { if ((Number(r.at) || 0) > seenAt) n++; });
-  });
-  return n;
-}
-function markPastorRoomSeen(room) {
-  let changed = false;
-  const now = Date.now();
-  pastorCommentsList().forEach(function (c) {
-    if (String(c.target || 'all') !== String(room)) return;
-    const seenAt = Number(c.adminSeenAt) || 0;
-    let hasNew = (c.fromTeacher && (Number(c.createdAt) || 0) > seenAt);
-    (c.replies || []).forEach(function (r) { if ((Number(r.at) || 0) > seenAt) hasNew = true; });
-    if (hasNew) { c.adminSeenAt = now; changed = true; }
-  });
-  if (changed) { try { saveState(); } catch (e) { /* 무시 */ } }
-}
-/* 방 하나의 대화 전체 — 목사님 코멘트 + 답글 + 선생님이 먼저 건 메시지를 시간순으로 합친다 */
-function pastorChatMsgList(room) {
-  const out = [];
-  pastorCommentsList().forEach(function (c) {
-    if (String(c.target || 'all') !== String(room)) return;
-    out.push({ key: 'c:' + c.id, msgId: c.id, commentId: c.id, author: c.author || '목사님', authorId: c.authorId || '',
-      text: c.text, at: Number(c.createdAt) || 0, isPastor: !c.fromTeacher, isTop: true, editedAt: Number(c.editedAt) || 0,
-      readBy: c.readBy || {}, checkCount: Object.keys(c.readBy || {}).length });
-    (c.replies || []).forEach(function (r) {
-      out.push({ key: 'r:' + r.id, msgId: r.id, commentId: c.id, author: r.author || '선생님', authorId: r.authorId || '',
-        text: r.text, at: Number(r.at) || 0, isPastor: false, isTop: false, replyKey: r.key || '', editedAt: Number(r.editedAt) || 0 });
-    });
-  });
-  out.sort(function (a, b) { return (a.at - b.at) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); });
-  return out;
-}
-function teacherRoleOf(authorId) {
-  const id = String(authorId || '');
-  const t = (appState.teachers || []).find(function (x) { return String(x.id) === id; });
-  if (t) {
-    const roles = Array.isArray(t.roles) ? t.roles.filter(Boolean) : [];
-    if (roles.length) return roles.join(' · ');
-    return '교사';
-  }
-  return '교사';
-}
-function autoGrowChatField(el, maxH) {
-  /* 노트형 textarea — 적은 만큼 높아지고, maxH 에서 멈춰 그 안에서 굴러간다 */
-  if (!el || !el.style) return;
-  try {
-    const max = Number(maxH) || 200;
-    const border = Math.max(0, (el.offsetHeight || 0) - (el.clientHeight || 0));
-    el.style.height = 'auto';
-    const need = (el.scrollHeight || 0) + border;
-    el.style.height = Math.max(0, Math.min(need, max)) + 'px';
-    el.style.overflowY = need > max ? 'auto' : 'hidden';
-  } catch (e) { /* 무시 */ }
-}
-function chatMsgEditKey(m) {
-  return (m && m.isTop) ? ('c:' + m.commentId) : ('r:' + (m ? m.msgId : ''));
-}
-function chatBubbleHtml(m, mine, extraFoot) {
-  const when = pastorCommentTimeLabel(m.at);
-  const who = m.isPastor ? '목사님' : teacherRoleOf(m.authorId);
-  const key = chatMsgEditKey(m);
-  const editing = !!chatEditKey && chatEditKey === key;
-  const head = '<div class="chat-who">' + (mine ? '' : '<b>' + escapeHtml(m.author) + '</b><span>' + escapeHtml(who) + '</span>') +
-      (when ? '<em>' + escapeHtml(when) + '</em>' : '') +
-      (m.editedAt ? '<em>✏️ 수정됨</em>' : '') + '</div>';
-  if (editing) {
-    return '<div class="chat-msg ' + (mine ? 'me' : 'you') + ' chat-msg-editing" data-msg-id="' + escapeHtml(m.msgId) + '" data-comment-id="' + escapeHtml(m.commentId) + '">' +
-      head +
-      '<div class="chat-edit-box">' +
-        '<textarea class="chat-edit-area" rows="3" maxlength="500" aria-label="메시지 고치기" oninput="onChatEditInput(this)" onkeydown="onChatEditKey(event)">' + escapeHtml(chatEditDraft) + '</textarea>' +
-        '<div class="chat-edit-btns">' +
-          '<button type="button" class="btn btn-primary chat-edit-save" onclick="saveChatEdit()">저장</button>' +
-          '<button type="button" class="btn chat-edit-cancel" onclick="cancelChatEdit()">취소</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-  }
-  return '<div class="chat-msg ' + (mine ? 'me' : 'you') + '" data-msg-id="' + escapeHtml(m.msgId) + '" data-comment-id="' + escapeHtml(m.commentId) + '">' +
-    head +
-    '<div class="chat-bubble">' + escapeHtml(m.text) + '</div>' +
-    (extraFoot ? '<div class="chat-msg-foot">' + extraFoot + '</div>' : '') +
-  '</div>';
-}
-/* 말풍선 아래 [✏️ 수정] · [🗑️ 삭제] — 관리자모드·교사모드 둘 다 같은 단추를 쓴다 */
-function chatFootHtml(m, adminView) {
-  const parts = [];
-  if (adminView && m.isTop && m.isPastor) {
-    parts.push('<span class="pcom-check" data-role="check-count">✓ ' + m.checkCount + '명 확인</span>');
-  }
-  parts.push('<button type="button" class="btn btn-sm chat-edit-btn pcom-edit-btn" data-role="edit-btn" onclick="startChatEdit(\'' + escapeHtml(m.commentId) + '\', \'' + escapeHtml(m.msgId) + '\', ' + (m.isTop ? 'true' : 'false') + ')">✏️ 수정</button>');
-  if (m.isTop && m.isPastor) {
-    parts.push('<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn chat-del-btn" data-role="del-btn" onclick="deletePastorComment(\'' + escapeHtml(m.commentId) + '\')">🗑️ 삭제</button>');
-  } else {
-    parts.push('<button type="button" class="btn btn-sm btn-soft-red pcom-del-btn chat-del-btn" data-role="del-btn" onclick="deletePastorReplyMsg(\'' + escapeHtml(m.commentId) + '\', \'' + escapeHtml(m.msgId) + '\')">🗑️ 삭제</button>');
-  }
-  return parts.join('');
-}
-function autoGrowChatEditAreas(root) {
-  try {
-    const areas = (root || document).querySelectorAll('.chat-edit-area');
-    for (let i = 0; i < areas.length; i++) autoGrowChatField(areas[i], 200);
-  } catch (e) { /* 무시 */ }
-}
-function renderChatViews() {
-  try { renderPastorComments(); } catch (e) { /* 무시 */ }
-  try { renderAttPastorComments(); } catch (e) { /* 무시 */ }
-  try { renderChatTab(); } catch (e) { /* 무시 */ }
-}
-function focusChatEditArea() {
-  if (!chatEditKey) return;
-  setTimeout(function () {
-    try {
-      const areas = document.querySelectorAll('.chat-edit-area');
-      for (let i = 0; i < areas.length; i++) {
-        const a = areas[i];
-        if (a.offsetParent === null) continue;
-        try { a.focus(); const n = a.value.length; a.setSelectionRange(n, n); } catch (e) { /* 무시 */ }
-        autoGrowChatField(a, 200);
-        break;
-      }
-    } catch (e) { /* 무시 */ }
-  }, 0);
-}
-function startChatEdit(commentId, msgId, isTop) {
-  const key = isTop ? ('c:' + commentId) : ('r:' + msgId);
-  let text = null;
-  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(commentId); });
-  if (c) {
-    if (isTop) text = c.text;
-    else { const r = (c.replies || []).find(function (x) { return String(x.id) === String(msgId); }); if (r) text = r.text; }
-  }
-  if (text == null) return;
-  chatEditKey = key;
-  chatEditDraft = String(text);
-  renderChatViews();
-  focusChatEditArea();
-}
-function onChatEditInput(el) {
-  chatEditDraft = String(el && el.value != null ? el.value : '');
-  autoGrowChatField(el, 200);
-}
-function onChatEditKey(e) {
-  if (!e) return;
-  if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); cancelChatEdit(); return; }
-  /* 노트 칸 — Enter 는 줄바꿈, 저장은 Ctrl(⌘)+Enter */
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); saveChatEdit(); }
-}
-function cancelChatEdit() {
-  if (!chatEditKey) return;
-  chatEditKey = '';
-  chatEditDraft = '';
-  renderChatViews();
-}
-function saveChatEdit() {
-  if (!chatEditKey) return;
-  const wantKey = chatEditKey;
-  const text = String(chatEditDraft == null ? '' : chatEditDraft).trim();
-  if (!text) { showToast('고칠 내용을 적어 주세요.', 'warning'); return; }
-  if (text.length > 500) { showToast('메시지는 500자까지 적을 수 있습니다.', 'warning'); return; }
-  let found = false;
-  pastorCommentsList().forEach(function (c) {
-    if (wantKey === ('c:' + c.id)) { c.text = text; c.editedAt = Date.now(); found = true; }
-    (c.replies || []).forEach(function (r) {
-      if (wantKey === ('r:' + r.id)) { r.text = text; r.editedAt = Date.now(); found = true; }
-    });
-  });
-  if (!found) { chatEditKey = ''; chatEditDraft = ''; renderChatViews(); return; }
-  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
-  chatEditKey = '';
-  chatEditDraft = '';
-  renderChatViews();
-  showToast('✏️ 메시지를 고쳤습니다.');
-}
-function renderPastorCommentTargets() {
-  const box = document.getElementById('pastor-comment-targets');
-  if (!box) return;
-  box.innerHTML = pastorCommentTargetList().map(function (x) {
-    const on = pastorCommentTarget === x.id;
-    const n = pastorChatUnseenCount(x.id);
-    return '<button type="button" class="pcom-target' + (on ? ' on' : '') + '" data-target="' + escapeHtml(x.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickPastorCommentTarget(\'' + escapeHtml(x.id) + '\')">' + escapeHtml(x.label) +
-      (n > 0 ? '<span class="pcom-new-badge" data-role="new-badge">' + n + '</span>' : '') + '</button>';
-  }).join('');
-}
-function renderPastorComments() {
-  /* 💬 반별 선생님께 한마디(한눈에 안의 목사님 코멘트 방)는 관리자모드 [⛪ 한눈에]에서만 — 교사모드 한번에 보기에서는 감췄다 */
-  if (!adminModeOn()) return;
-  const listEl = document.getElementById('pastor-comment-list');
-  if (!listEl) return;
-  const room = pastorCommentTarget || 'all';
-  markPastorRoomSeen(room);
-  renderPastorCommentTargets();
-  const msgs = pastorChatMsgList(room);
-  if (!msgs.length) {
-    listEl.innerHTML = '<p class="chat-empty">아직 ‘' + escapeHtml(pastorRoomLabel(room)) + '’에 대화가 없습니다.<br>아래에 한마디 적어 보내 보세요.</p>';
-    return;
-  }
-  listEl.innerHTML = msgs.map(function (m) {
-    return chatBubbleHtml(m, m.isPastor, chatFootHtml(m, true));
-  }).join('');
-  autoGrowChatEditAreas(listEl);
-  if (!chatEditKey) { try { listEl.scrollTop = listEl.scrollHeight; } catch (e) { /* 무시 */ } }
-}
-function deletePastorReplyMsg(commentId, replyId) {
-  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(commentId); });
-  if (!c) return;
-  let target = null, text = '', isTopTeacher = false;
-  if (String(c.id) === String(replyId) && c.fromTeacher) { target = 'top'; text = c.text; }
-  else { target = (c.replies || []).find(function (r) { return String(r.id) === String(replyId); }); if (target) text = target.text; }
-  if (!target) return;
-  const cut = String(text || '').slice(0, 50) + (String(text || '').length > 50 ? '…' : '');
-  openConfirmModal('메시지 삭제', '이 메시지를 지울까요?\n\n「' + cut + '」', function () {
-    if (target === 'top') appState.pastorComments = pastorCommentsList().filter(function (x) { return String(x.id) !== String(commentId); });
-    else c.replies = (c.replies || []).filter(function (r) { return String(r.id) !== String(replyId); });
-    if (chatEditKey === ('c:' + commentId) || chatEditKey === ('r:' + replyId)) { chatEditKey = ''; chatEditDraft = ''; }
-    saveState();
-    renderChatViews();
-    showToast('메시지를 지웠습니다.');
-  });
-}
-function sendPastorComment() {
-  const el = document.getElementById('pastor-comment-input');
-  if (!el) return;
-  const text = String(el.value || '').trim();
-  if (!text) { showToast('보낼 코멘트를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
-  if (text.length > 500) { showToast('코멘트는 500자까지 적을 수 있습니다.', 'warning'); return; }
-  const t = myTeacher();
-  const list = pastorCommentsList();
-  const target = pastorCommentTarget || 'all';
-  list.push({
-    id: 'pcm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-    target: target, text: text, author: pastorCommentAuthorName(), authorId: t ? t.id : '',
-    date: getTodayString(), createdAt: Date.now(), readBy: {}, replies: []
-  });
-  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
-  el.value = '';
-  autoGrowChatField(el, 220);
-  renderChatViews();
-  showToast('💬 ' + pastorRoomLabel(target) + '에 보냈습니다.');
-}
-function onPastorCommentKey(e) {
-  /* 노트 칸(textarea)이라 Enter 는 줄바꿈 — 보내기는 Ctrl(⌘)+Enter */
-  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendPastorComment(); }
-}
-function deletePastorComment(id) {
-  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
-  if (!c) return;
-  const cut = String(c.text).slice(0, 60) + (String(c.text).length > 60 ? '…' : '');
-  openConfirmModal('코멘트 삭제', '이 코멘트를 지울까요?\n\n「' + cut + '」\n지우면 선생님 화면에서도 사라집니다.', function () {
-    appState.pastorComments = pastorCommentsList().filter(function (x) { return String(x.id) !== String(id); });
-    if (chatEditKey === ('c:' + id) || chatEditKey.indexOf('r:') === 0) { chatEditKey = ''; chatEditDraft = ''; }
-    saveState();
-    renderChatViews();
-    showToast('코멘트를 지웠습니다.');
-  });
-}
-
-/* 교사가 볼 채팅방 — [💬 전체 교사 방] + [내 반 방](담임 반 · 지금 보고 있는 반) */
-let attChatRoom = 'all';
-let attChatOpen = true;
-let attChatPicked = false;      /* 빈 채팅방을 사용자가 직접 펼쳤는지 */
-function attChatRooms() {
-  const out = [{ id: 'all', label: '💬 전체 교사 방' }];
-  const mt = myTeacher();
-  const myCls = myTeacherClassOf(mt);
-  if (myCls && myCls.id) out.push({ id: myCls.id, label: '💬 ' + classDisplayName(myCls) + ' 방' });
-  if (!myCls && mt && mt.name) {
-    (appState.classes || []).forEach(function (c) {
-      if (c && c.teacher && String(c.teacher).trim() === String(mt.name).trim() && !out.some(function (x) { return x.id === c.id; })) {
-        out.push({ id: c.id, label: '💬 ' + classDisplayName(c) + ' 방' });
-      }
-    });
-  }
-  const teamSel = document.getElementById('att-filter-team');
-  const cur = teamSel ? String(teamSel.value || 'ALL') : 'ALL';
-  if (cur && cur !== 'ALL' && !out.some(function (x) { return x.id === cur; })) {
-    out.push({ id: cur, label: '💬 ' + pastorRoomLabel(cur) });
-  }
-  return out;
-}
-function pickAttChatRoom(id) {
-  attChatRoom = String(id || 'all');
-  renderAttPastorComments();
-}
-function toggleAttChat() {
-  attChatOpen = !attChatOpen;
-  if (attChatOpen) attChatPicked = true;
-  renderAttPastorComments();
-}
-function attChatUnreadCount(room) {
-  const meKey = pastorCommentMeKey();
-  let n = 0;
-  pastorCommentsList().forEach(function (c) {
-    if (String(c.target || 'all') !== String(room)) return;
-    if (c.fromTeacher) return;      /* 선생님이 쓴 메시지는 확인 대상이 아니다 */
-    if (!(c.readBy && c.readBy[meKey])) n++;
-  });
-  return n;
-}
-function renderAttPastorComments() {
-  const box = document.getElementById('att-pastor-comments');
-  if (!box) return;
-  box.classList.remove('hidden');
-  const rooms = attChatRooms();
-  if (!rooms.some(function (r) { return r.id === attChatRoom; })) attChatRoom = rooms[0].id;
-  const room = attChatRoom;
-  const meKey = pastorCommentMeKey();
-  const myTid = String(myTeacherId || '');
-  const myName = pastorCommentMeName();
-  const msgs = pastorChatMsgList(room);
-  const unread = attChatUnreadCount(room);
-  const roomTxt = pastorRoomLabel(room);
-  /* 대화가 하나도 없을 때는 얇은 한 줄 막대만 — 출석 화면을 가리지 않는다 */
-  const anyCnt = rooms.reduce(function (n, r) { return n + pastorChatMsgList(r.id).length; }, 0);
-  const openNow = attChatOpen && (anyCnt > 0 || attChatPicked);
-  const isMine = function (m) {
-    if (m.isPastor) return false;
-    if (m.authorId && myTid && String(m.authorId) === myTid) return true;
-    if (m.replyKey && m.replyKey === meKey) return true;
-    return String(m.author || '') === myName;
-  };
-  const chats = msgs.length
-    ? msgs.map(function (m) { return chatBubbleHtml(m, isMine(m), chatFootHtml(m, false)); }).join('')
-    : '<p class="chat-empty">아직 ‘' + escapeHtml(roomTxt) + '’에 대화가 없습니다.<br>목사님께 먼저 한마디 건네 보세요.</p>';
-  box.innerHTML =
-    '<div class="pcom-box-head"><span>💬 ' + escapeHtml(roomTxt) + '</span><span class="pcom-box-count">' + msgs.length + '건</span>' +
-      '<button type="button" class="btn btn-outline att-chat-toggle" id="att-chat-toggle" onclick="toggleAttChat()">' + (openNow ? '접기 ▴' : (anyCnt > 0 ? '펼치기 ▾' : '대화 열기 ▾')) + '</button></div>' +
-    (openNow ? '<div class="att-chat-rooms" role="group" aria-label="채팅방 고르기">' +
-      rooms.map(function (r) {
-        const un = attChatUnreadCount(r.id);
-        return '<button type="button" class="att-chat-room' + (r.id === room ? ' on' : '') + '" data-room="' + escapeHtml(r.id) + '" aria-pressed="' + (r.id === room ? 'true' : 'false') + '" onclick="pickAttChatRoom(\'' + escapeHtml(r.id) + '\')">' + escapeHtml(r.label) + (un > 0 ? '<span class="n">' + un + '</span>' : '') + '</button>';
-      }).join('') +
-    '</div>' : '') +
-    (openNow
-      ? '<div class="chat-msgs chat-teacher" id="att-chat-msgs" role="log" aria-label="' + escapeHtml(roomTxt) + ' 대화">' + chats + '</div>' +
-        '<div class="att-chat-foot">' +
-          '<textarea class="att-chat-input" id="att-chat-input" rows="3" placeholder="‘' + escapeHtml(roomTxt) + '’에 한마디… (여러 줄로 적을 수 있어요)" maxlength="500" oninput="autoGrowChatField(this, 200)" onkeydown="onAttChatKey(event)" aria-label="' + escapeHtml(roomTxt) + '에 보낼 메시지 — 여러 줄로 적을 수 있습니다"></textarea>' +
-          '<div class="att-chat-btns">' +
-            '<button type="button" class="btn btn-outline att-chat-confirm' + (unread ? '' : ' on') + '" id="att-chat-confirm" data-room="' + escapeHtml(room) + '" onclick="confirmAttChatRoom()">' + (unread ? '✓ 확인 (' + unread + ')' : '✓ 확인함') + '</button>' +
-            '<button type="button" class="btn btn-primary att-chat-send" id="att-chat-send" onclick="sendAttChat()">전송</button>' +
-          '</div>' +
-        '</div>'
-      : '');
-  const msgsEl = document.getElementById('att-chat-msgs');
-  if (msgsEl && !chatEditKey) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
-  autoGrowChatField(document.getElementById('att-chat-input'), 200);
-  autoGrowChatEditAreas(box);
-}
-/* ✓ 확인 — 지금 방의 목사님 코멘트를 모두 확인으로 표시한다 */
-function confirmAttChatRoom() {
-  const room = attChatRoom || 'all';
-  const meKey = pastorCommentMeKey();
-  let n = 0;
-  const now = Date.now();
-  pastorCommentsList().forEach(function (c) {
-    if (String(c.target || 'all') !== String(room)) return;
-    if (c.fromTeacher) return;
-    if (!c.readBy || typeof c.readBy !== 'object') c.readBy = {};
-    if (!c.readBy[meKey]) { c.readBy[meKey] = now; n++; }
-  });
-  if (!n) { showToast('이미 모두 ✓ 확인했습니다.'); return; }
-  if (!saveState()) return;
-  renderChatViews();
-  showToast('✓ ' + pastorRoomLabel(room) + ' 코멘트 ' + n + '건을 확인했습니다.');
-}
-/* 바로 답장 보내기 — 교사가 방에 메시지를 건넨다 (말풍선에 함께 쌓인다) */
-function sendAttChat() {
-  const el = document.getElementById('att-chat-input');
-  if (!el) return;
-  const text = String(el.value || '').trim();
-  if (!text) { showToast('보낼 메시지를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
-  if (text.length > 500) { showToast('메시지는 500자까지 적을 수 있습니다.', 'warning'); return; }
-  const room = attChatRoom || 'all';
-  pastorCommentsList().push({
-    id: 'pcm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-    target: room, text: text, author: pastorCommentMeName(), authorId: String(myTeacherId || ''),
-    date: getTodayString(), createdAt: Date.now(), readBy: {}, replies: [],
-    fromTeacher: true, key: pastorCommentMeKey()
-  });
-  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
-  renderChatViews();
-  showToast('💬 ' + pastorRoomLabel(room) + '에 보냈습니다.');
-}
-function onAttChatKey(e) {
-  /* 노트 칸(textarea)이라 Enter 는 줄바꿈 — 보내기는 Ctrl(⌘)+Enter, 휴대폰은 [전송] 버튼 */
-  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendAttChat(); }
-}
-function pastorCommentsForTeacher() {
-  const rooms = attChatRooms().map(function (r) { return r.id; });
-  return pastorCommentsList().filter(function (c) { return rooms.indexOf(String(c.target || 'all')) !== -1; })
-    .sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
-}
-function confirmPastorComment(id) {
-  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
-  if (!c) return;
-  if (!c.readBy || typeof c.readBy !== 'object') c.readBy = {};
-  const key = pastorCommentMeKey();
-  if (c.readBy[key]) { showToast('이미 ✓ 확인한 코멘트입니다.'); return; }
-  c.readBy[key] = Date.now();
-  if (!saveState()) return;
-  renderChatViews();
-  showToast('✓ 확인했습니다. 목사님 화면에 ' + Object.keys(c.readBy).length + '명 확인으로 보입니다.');
-}
-function sendPastorReply(id) {
-  const c = pastorCommentsList().find(function (x) { return String(x.id) === String(id); });
-  if (!c) return;
-  const el = document.getElementById('pcom-reply-' + id);
-  const text = String(el ? el.value : '').trim();
-  if (!text) { showToast('답글을 적어 주세요.', 'warning'); if (el) { try { el.focus(); } catch (e) { /* 무시 */ } } return; }
-  if (text.length > 200) { showToast('답글은 200자까지 적을 수 있습니다.', 'warning'); return; }
-  if (!Array.isArray(c.replies)) c.replies = [];
-  c.replies.push({ id: 'pcr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-    author: pastorCommentMeName(), authorId: myTeacherId || '', text: text, at: Date.now() });
-  if (!saveState()) return;
-  renderChatViews();
-  showToast('답글을 보냈습니다.');
-}
-function onPastorReplyKey(e, id) {
-  /* 노트 칸(textarea) — Enter 는 줄바꿈, 보내기는 Ctrl(⌘)+Enter */
-  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendPastorReply(id); }
-}
-
-/* ---------------------- 💬 교사방 탭 — 전체 교사 방·반별 방 (넓은 화면) ----------------------
-   교사모드·관리자모드 모두 같은 pastorComments 를 쓰므로 출석 화면 상단·한눈에 채팅·여기 세군데가 실시간으로 함께 바뀐다. */
-let chatTabRoom = 'all';
-function chatTabRooms() {
-  if (adminModeOn()) {
-    const out = [{ id: 'all', label: '💬 전체 교사 방' }];
-    (appState.classes || []).forEach(function (c) { if (c && c.id) out.push({ id: c.id, label: '💬 ' + classDisplayName(c) + ' 방' }); });
-    out.push({ id: CANAAN_CLASS_ID, label: '💬 광야 방' });
-    return out;
-  }
-  return attChatRooms();
-}
-function pickChatTabRoom(id) {
-  chatTabRoom = String(id || 'all');
-  renderChatTab();
-}
-function chatMsgIsMine(m) {
-  if (!m || m.isPastor) return false;
-  const myTid = String(myTeacherId || '');
-  const meKey = pastorCommentMeKey();
-  const myName = pastorCommentMeName();
-  if (m.authorId && myTid && String(m.authorId) === myTid) return true;
-  if (m.replyKey && m.replyKey === meKey) return true;
-  return String(m.author || '') === myName;
-}
-function chatShortcutCafeLabel() {
-  const eff = cafeUrlOf(normalizeCafeUrl(appState.cafeUrl)) || cafeDefaultUrl();
-  const s = String(eff || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const m = s.match(/cafe\.naver\.com\/([^\/?#]+)/i) || s.match(/naver\.me\/([^\/?#]+)/i);
-  return m ? m[1] : (s || 'bedelyouth.cafe');
-}
-/* 📌 💬 교사방 상단 바로가기 — 인스타·네이버 카페(앱 바로 열기 포함)·생명의 삶(sena) 링크를 최신 계정·주소로 맞춘다 */
 
 /* 💬 전체 교사 카톡방 바로가기 — 2026-12-22 흥국 님 "채팅방은 https://open.kakao.com/o/gX2C0v2i 열리게"
    기본 주소를 이 링크로 두고, 저장값이 없거나 옛 주소(예전 키·open.kakao.com/ 루트)면 이 기본 주소를 연다. */
@@ -38094,40 +37658,6 @@ function kakaoRoomUrl(){
     if (s) return s;
   }catch(e){ /* 무시 */ }
   return KAKAO_ROOM_DEFAULT_URL;
-}
-function setKakaoRoomShortcut(force){
-  const cur=kakaoRoomUrl();
-  const v=window.prompt('전체 교사 카톡방 초대 링크를 붙여넣어 주세요.\n카톡방에서 [메뉴 → 초대하기 → 링크 복사]로 얻을 수 있어요.', cur||KAKAO_ROOM_DEFAULT_URL);
-  if(v===null) return '';
-  const url=normalizeKakaoRoomUrl(String(v).trim());
-  if(!url){ if(typeof showToast==='function') showToast('카카오톡 초대 링크가 아닌 것 같아요. open.kakao.com 주소를 넣어 주세요.','error'); return ''; }
-  try{localStorage.setItem(KAKAO_ROOM_KEY,url);}catch(e){}
-  try{ if(typeof appState!=='undefined' && appState){ appState.kakaoRoomUrl=url; if(typeof saveState==='function') saveState(); } }catch(e){}
-  try{var kk=document.getElementById('chat-link-kakao'); if(kk) kk.setAttribute('href', url);}catch(e){}
-  if(typeof showToast==='function') showToast('카톡방 링크를 저장했어요.');
-  return url;
-}
-function openKakaoRoomShortcut(){
-  const url = kakaoRoomUrl() || KAKAO_ROOM_DEFAULT_URL;
-  window.open(url,'_blank','noopener,noreferrer');
-}
-function renderChatShortcuts() {
-  const insta = document.getElementById('chat-link-insta');
-  if (insta) insta.setAttribute('href', instaOpenHref());
-  const il = document.getElementById('chat-link-insta-label');
-  if (il) il.textContent = instaProfileLabel() || '@bethel_youthz';
-  const cafe = document.getElementById('chat-link-cafe');
-  if (cafe) cafe.setAttribute('href', cafeOpenHref());
-  const cl = document.getElementById('chat-link-cafe-label');
-  if (cl) cl.textContent = chatShortcutCafeLabel();
-  const life = document.getElementById('chat-link-life');
-  if (life) life.setAttribute('href', lifeUrlOf());
-  /* ⛪ 교회 홈페이지 — 늘 https://www.bedel.or.kr/ 새 창 (2026-12-21 흥국 님 요청) */
-  const home = document.getElementById('chat-link-home');
-  if (home) home.setAttribute('href', 'https://www.bedel.or.kr/');
-  /* 💬 카톡방 — 2026-12-22 흥국 님 "채팅방은 https://open.kakao.com/o/gX2C0v2i 열리게" (기본 주소 / 저장한 링크) */
-  const kakao = document.getElementById('chat-link-kakao');
-  if (kakao) kakao.setAttribute('href', kakaoRoomUrl());
 }
 /* ==========================================================================
    ⚙️ 링크 수정 — 한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소 (2026-12-23)
@@ -38332,7 +37862,6 @@ function applyQuickLinkValue(kind, value) {
 function afterQuickLinkSaved(kind, value) {
   applyQuickLinkButtons();
   try { if (typeof renderMediaPane === 'function') renderMediaPane(); } catch (e) { /* 무시 */ }
-  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
   const d = QUICK_LINK_KINDS[kind] || {};
   showToast(value
     ? ('📎 ' + (d.label || '주소') + '를 저장했습니다. 모든 선생님 화면에 바로 반영됩니다.')
@@ -38368,7 +37897,6 @@ function saveAllQuickLinks() {
   refreshQuickLinksPreview();
   applyQuickLinkButtons();
   try { if (typeof renderMediaPane === 'function') renderMediaPane(); } catch (e) { /* 무시 */ }
-  try { renderChatShortcuts(); } catch (e) { /* 무시 */ }
   showToast('📎 인스타·네이버 카페·카카오톡·생명의 삶(QT) 주소를 저장했습니다. 모든 선생님 화면에 바로 반영됩니다.');
   return true;
 }
@@ -38384,88 +37912,6 @@ function applyQuickLinkButtons() {
   const cc = document.getElementById('chat-link-cafe'); if (cc) cc.setAttribute('href', cafeHref);
   const ck = document.getElementById('chat-link-kakao'); if (ck) ck.setAttribute('href', kakaoHref);
   try { applyLifeLinks(); } catch (e) { /* 무시 */ }
-}
-
-function renderChatTab() {
-  const body = document.getElementById('chat-tab-body');
-  if (!body) return;
-  try { renderChatShortcuts(); } catch (e) { /* 바로가기 링크를 못 맞춰도 채팅은 그대로 */ }
-  const rooms = chatTabRooms();
-  if (!rooms.some(function (r) { return r.id === chatTabRoom; })) chatTabRoom = rooms[0].id;
-  const room = chatTabRoom;
-  const admin = adminModeOn();
-  /* 관리자모드 — 지금 연 방의 새 메시지는 바로 확인한 것으로 표시한다(예전 반별 한마디 창과 같은 동작) */
-  if (admin) { try { markPastorRoomSeen(room); } catch (e) { /* 무시 */ } }
-  const msgs = pastorChatMsgList(room);
-  const unread = admin ? 0 : attChatUnreadCount(room);
-  const roomTxt = pastorRoomLabel(room);
-  const mineOf = function (m) { return admin ? !!m.isPastor : chatMsgIsMine(m); };
-  const chats = msgs.length
-    ? msgs.map(function (m) { return chatBubbleHtml(m, mineOf(m), chatFootHtml(m, admin)); }).join('')
-    : '<p class="chat-empty">아직 ‘' + escapeHtml(roomTxt) + '’에 대화가 없습니다.<br>아래 노트에 첫 인사를 적어 보내 보세요.</p>';
-  body.innerHTML =
-    '<div class="chat-tab-rooms" role="group" aria-label="채팅방 고르기">' +
-      rooms.map(function (r) {
-        const un = admin ? pastorChatUnseenCount(r.id) : attChatUnreadCount(r.id);
-        return '<button type="button" class="att-chat-room' + (r.id === room ? ' on' : '') + '" data-room="' + escapeHtml(r.id) + '" aria-pressed="' + (r.id === room ? 'true' : 'false') + '" onclick="pickChatTabRoom(\'' + escapeHtml(r.id) + '\')">' + escapeHtml(r.label) + (un > 0 ? '<span class="n">' + un + '</span>' : '') + '</button>';
-      }).join('') +
-    '</div>' +
-    '<div class="chat-msgs chat-teacher chat-wide" id="chat-tab-msgs" role="log" aria-label="' + escapeHtml(roomTxt) + ' 대화">' + chats + '</div>' +
-    '<div class="att-chat-foot chat-tab-foot">' +
-      '<textarea class="att-chat-input" id="chat-tab-input" rows="3" placeholder="‘' + escapeHtml(roomTxt) + '’에 한마디… (여러 줄로 적을 수 있어요)" maxlength="500" oninput="autoGrowChatField(this, 220)" onkeydown="onChatTabKey(event)" aria-label="' + escapeHtml(roomTxt) + '에 보낼 메시지 — 여러 줄로 적을 수 있습니다"></textarea>' +
-      '<div class="att-chat-btns">' +
-        (!admin ? '<button type="button" class="btn btn-outline att-chat-confirm' + (unread ? '' : ' on') + '" id="chat-tab-confirm" data-room="' + escapeHtml(room) + '" onclick="confirmChatTabRoom()">' + (unread ? '✓ 확인 (' + unread + ')' : '✓ 확인함') + '</button>' : '') +
-        '<button type="button" class="btn btn-primary att-chat-send" id="chat-tab-send" onclick="sendChatTab()">전송</button>' +
-      '</div>' +
-    '</div>';
-  const msgsEl = document.getElementById('chat-tab-msgs');
-  if (msgsEl && !chatEditKey) { try { msgsEl.scrollTop = msgsEl.scrollHeight; } catch (e) { /* 무시 */ } }
-  autoGrowChatField(document.getElementById('chat-tab-input'), 220);
-  autoGrowChatEditAreas(body);
-}
-function onChatTabKey(e) {
-  /* 노트 칸(textarea) — Enter 는 줄바꿈, 보내기는 Ctrl(⌘)+Enter, 휴대폰은 [전송] 버튼 */
-  if (e && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { if (e.preventDefault) e.preventDefault(); sendChatTab(); }
-}
-function sendChatTab() {
-  const el = document.getElementById('chat-tab-input');
-  if (!el) return;
-  const text = String(el.value || '').trim();
-  if (!text) { showToast('보낼 메시지를 적어 주세요.', 'warning'); try { el.focus(); } catch (e) { /* 무시 */ } return; }
-  if (text.length > 500) { showToast('메시지는 500자까지 적을 수 있습니다.', 'warning'); return; }
-  const room = chatTabRoom || 'all';
-  const base = { id: 'pcm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-    target: room, text: text, date: getTodayString(), createdAt: Date.now(), readBy: {}, replies: [] };
-  if (adminModeOn()) {
-    const t = myTeacher();
-    base.author = pastorCommentAuthorName();
-    base.authorId = t ? t.id : '';
-  } else {
-    base.author = pastorCommentMeName();
-    base.authorId = String(myTeacherId || '');
-    base.fromTeacher = true;
-    base.key = pastorCommentMeKey();
-  }
-  pastorCommentsList().push(base);
-  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
-  renderChatViews();
-  showToast('💬 ' + pastorRoomLabel(room) + '에 보냈습니다.');
-}
-function confirmChatTabRoom() {
-  const room = chatTabRoom || 'all';
-  const meKey = pastorCommentMeKey();
-  let n = 0;
-  const now = Date.now();
-  pastorCommentsList().forEach(function (c) {
-    if (String(c.target || 'all') !== String(room)) return;
-    if (c.fromTeacher) return;
-    if (!c.readBy || typeof c.readBy !== 'object') c.readBy = {};
-    if (!c.readBy[meKey]) { c.readBy[meKey] = now; n++; }
-  });
-  if (!n) { showToast('이미 모두 ✓ 확인했습니다.'); return; }
-  if (!saveState()) return;
-  renderChatViews();
-  showToast('✓ ' + pastorRoomLabel(room) + ' 코멘트 ' + n + '건을 확인했습니다.');
 }
 
 /* ---------------------- 💌 반별 선생님께 한마디 ----------------------
@@ -39879,7 +39325,7 @@ var BethelSync = (function () {
 
   var ARRAY_FIELDS = ['classes', 'students', 'visitations', 'teacherVisitations', 'events', 'announcements',
     'teachers', 'meetings', 'offerings', 'evangelism', 'bulletins', 'ledger', 'duty', 'deletedEvents', 'hiddenTabs',
-    'polls', 'pastorComments', 'classNotes', 'tabOrder', 'mediaGallery', 'prayerRequests'];
+    'polls', 'classNotes', 'tabOrder', 'mediaGallery', 'prayerRequests'];
   var OBJECT_FIELDS = ['attendance', 'teacherAttendance', 'reportNotes', 'security', 'budgets', 'budgetPlans', 'carryovers'];
   /* 값이 없을 수 있는 칸 — 서버에 없으면 null 로 두어 빈 값을 올리지 않는다 */
   var NULLABLE_OBJECT_FIELDS = ['notice'];
@@ -40094,7 +39540,7 @@ var BethelSync = (function () {
 
   var GUARD_ARRAY_FIELDS = ['students', 'teachers', 'visitations', 'teacherVisitations', 'events', 'bulletins',
     'announcements', 'meetings', 'offerings', 'evangelism', 'ledger', 'duty', 'mediaGallery', 'polls',
-    'prayerRequests', 'pastorComments', 'classNotes', 'classes'];
+    'prayerRequests', 'classNotes', 'classes'];
 
   function filledStudentInfo(stu) {
     if (!isObj(stu)) return 0;
@@ -40260,7 +39706,6 @@ var BethelSync = (function () {
       carryovers: normalizeCarryovers(remote.carryovers),
       reportNotes: normalizeReportNotes(remote.reportNotes),
       polls: normalizePolls(remote.polls),
-      pastorComments: normalizePastorComments(remote.pastorComments),
       classNotes: normalizeClassNotes(remote.classNotes),
       tabOrder: normalizeTabOrder(remote.tabOrder),
       mediaGallery: normalizeMediaGallery(remote.mediaGallery),
@@ -40311,7 +39756,6 @@ var BethelSync = (function () {
     var t = currentTab;
     try {
       if (t === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
-      else if (t === 'chat') { if (typeof renderChatTab === 'function') renderChatTab(); }
       else if (t === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
       else if (t === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
       else if (t === 'bulletins') renderBulletinsView();

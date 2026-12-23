@@ -61,7 +61,6 @@ MARK_CONST_ADD = ("\n/* 웹 주소판 : 이 폰에서 흥국 님 저장값을 �
                   "/* v2 : 학생 임원 5명(회장·부회장·총무·서기·부장)을 이미 쓰던 폰에도 한 번 채우려고 표식을 올렸다 */")
 
 LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
-          pastorComments: normalizePastorComments(parsed.pastorComments),
           classNotes: normalizeClassNotes(parsed.classNotes),
           tabOrder: normalizeTabOrder(parsed.tabOrder),
           mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
@@ -80,7 +79,6 @@ LOAD_SAVED_OLD = """          polls: normalizePolls(parsed.polls),
       }
     TenPlaceholder"""
 LOAD_SAVED_NEW = """          polls: normalizePolls(parsed.polls),
-          pastorComments: normalizePastorComments(parsed.pastorComments),
           classNotes: normalizeClassNotes(parsed.classNotes),
           tabOrder: normalizeTabOrder(parsed.tabOrder),
           mediaGallery: normalizeMediaGallery(parsed.mediaGallery),
@@ -126,7 +124,6 @@ FRESH_OLD = """  const freshDeleted = readDeletedEventsKey();
     carryovers: {},
     reportNotes: {},
     polls: [],
-    pastorComments: [],
     classNotes: [],
     tabOrder: TAB_ORDER_DEFAULT.slice(),
     mediaGallery: [],
