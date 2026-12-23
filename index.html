@@ -6152,6 +6152,259 @@ body.simple-mode #teacher-life-bar-wrap{padding:0 0 8px !important}
 .mast-tool-row{padding:0 var(--tab-px) !important;gap:var(--tab-gap) !important}
 .mast-tools .qsearch-wrap{padding:0 var(--tab-px) 8px !important}
 
+
+/* ==========================================================================
+   📐✨ 2026-12-23 18:15 — 215) 관리자모드 세부 탭 줄 가로 100% 균등 정렬 + 모든 탭·칩 글씨 선명하게
+   (흥국 님 "여기가 안맞아" · "탭 글씨 선명하게")
+   · 세부 탭 줄(출석·명단 / 사역 / 관리·설정 / 재정·보고)을 12칸 그리드로 바꾸고
+     JS 가 보이는 항목마다 --ac-span(12/n)을 넣는다 — 한 줄이면 n등분(3개=3등분),
+     5개면 3+2·6개면 3+3 처럼 줄마다 좌우 끝까지 꽉 차게. 위 4등분 줄·아래 50:50 짝 줄과 좌우 끝 1px까지 맞는다.
+   · [⛪ 한눈에] 묶음은 1fr 1fr 그리드(한번에 보기 | 생명의 삶) + 짝 줄 전체 폭 — 360px 에서도 한 줄 50:50.
+   · 비활성 탭 글씨 = 계열별 짙은 잉크(900), 활성 탭 = 진한 채움 + 순백(금빛은 진한 갈색 #451a03)
+   ========================================================================== */
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner{
+  display:grid !important;
+  grid-template-columns:repeat(12,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  justify-content:stretch !important;
+  gap:var(--tab-gap) !important;
+  padding:0 var(--tab-px) !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .subtab-action{
+  grid-column:span var(--ac-span, 12) !important;
+  flex:none !important;
+  width:auto !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+}
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .ct-tabs-row{
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  max-width:none !important;
+}
+/* [⛪ 한눈에] — 정확히 2줄: 1줄째 [📖 생명의 삶(새나)] 전체 폭 · 2줄째 [⛪ 한번에 보기] | [📺 벧엘교회 유튜브] 50:50 (흥국 님 "이두개를 세나 밑에 한줄로") */
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:var(--tab-gap) !important;
+  padding:0 var(--tab-px) !important;
+  align-items:stretch !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab{
+  grid-column:1 / -1 !important;grid-row:1 !important;
+  width:auto !important;max-width:none !important;min-width:0 !important;margin:0 !important;flex:none !important;
+  min-height:40px !important;font-size:14px !important;font-weight:800 !important;letter-spacing:-.02em !important;box-sizing:border-box !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor{
+  grid-column:1 !important;grid-row:2 !important;
+  width:auto !important;max-width:none !important;min-width:0 !important;margin:0 !important;flex:none !important;
+  min-height:40px !important;font-size:14px !important;font-weight:800 !important;letter-spacing:-.02em !important;box-sizing:border-box !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > .ct-tabs-row[data-ct-count="1"]{
+  grid-column:2 !important;grid-row:2 !important;
+  width:100% !important;align-self:stretch !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > .ct-tabs-row[data-ct-count="2"],
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > .ct-tabs-row[data-ct-count="many"]{
+  grid-column:1 / -1 !important;grid-row:3 !important;width:100% !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"].ov-ct-none .tabs-inner > #nav-tab-pastor{grid-column:1 / -1 !important}
+body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab,
+body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor{min-height:44px !important;font-size:15.5px !important}
+@media (max-width:401px){
+  body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab,
+  body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor{min-height:38px !important;font-size:13.5px !important}
+  body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab,
+  body.large-font.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor{min-height:42px !important;font-size:14.5px !important}
+}
+
+/* ---------- ✨ 글씨 선명도·명도 대비 (비활성 = 짙은 잉크 / 활성 = 진한 채움 + 순백) ---------- */
+/* 교사모드 4탭 — 비활성 */
+body.simple-mode .tabs-inner #nav-tab-attendance{color:#1e3a8a !important}
+body.simple-mode .tabs-inner #nav-tab-visitation{color:#5b21b6 !important}
+body.simple-mode .tabs-inner #nav-tab-students{color:#115e59 !important}
+body.simple-mode .tabs-inner #nav-tab-pastor{color:#78350f !important}
+body.simple-mode .tabs-inner #nav-tab-attendance,
+body.simple-mode .tabs-inner #nav-tab-visitation,
+body.simple-mode .tabs-inner #nav-tab-students,
+body.simple-mode .tabs-inner #nav-tab-pastor{font-weight:800 !important;letter-spacing:-.02em !important}
+/* 교사모드 4탭 — 활성 (진한 채움 + 순백 / 금빛은 진한 갈색) */
+body.simple-mode .tabs-inner #nav-tab-attendance.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#1d4ed8 0%,#1e3a8a 100%) !important;border:1px solid #1e3a8a !important;box-shadow:0 2px 6px -2px rgba(30,58,138,.5) !important}
+body.simple-mode .tabs-inner #nav-tab-visitation.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#6d28d9 0%,#5b21b6 100%) !important;border:1px solid #4c1d95 !important;box-shadow:0 2px 6px -2px rgba(91,33,182,.5) !important}
+body.simple-mode .tabs-inner #nav-tab-students.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#0f766e 0%,#115e59 100%) !important;border:1px solid #115e59 !important;box-shadow:0 2px 6px -2px rgba(17,94,89,.5) !important}
+body.simple-mode .tabs-inner #nav-tab-pastor.tab-active{color:#451a03 !important;background:linear-gradient(180deg,#fcd34d 0%,#f5b01e 100%) !important;border:1px solid #b45309 !important;box-shadow:0 2px 6px -2px rgba(180,83,9,.4) !important}
+
+/* 관리자모드 큰 묶음 4탭 — 비활성 */
+#agrp-overview{color:#78350f !important}
+#agrp-attend{color:#1e3a8a !important}
+#agrp-finance{color:#115e59 !important}
+#agrp-ministry{color:#5b21b6 !important}
+#agrp-manage{color:#1e293b !important}
+body.admin-mode #admin-groups .agrp-btn{font-weight:800 !important;letter-spacing:-.02em !important}
+/* 관리자모드 큰 묶음 4탭 — 활성 */
+#agrp-overview.on{color:#451a03 !important;background:linear-gradient(180deg,#fcd34d 0%,#f5b01e 100%) !important;border-color:#b45309 !important;font-weight:800 !important}
+#agrp-attend.on{color:#ffffff !important;background:linear-gradient(180deg,#1d4ed8 0%,#1e3a8a 100%) !important;border-color:#1e3a8a !important;font-weight:800 !important}
+#agrp-finance.on{color:#ffffff !important;background:linear-gradient(180deg,#0f766e 0%,#115e59 100%) !important;border-color:#115e59 !important;font-weight:800 !important}
+#agrp-ministry.on{color:#ffffff !important;background:linear-gradient(180deg,#6d28d9 0%,#5b21b6 100%) !important;border-color:#4c1d95 !important;font-weight:800 !important}
+#agrp-manage.on{color:#ffffff !important;background:linear-gradient(180deg,#475569 0%,#1e293b 100%) !important;border-color:#0f172a !important;font-weight:800 !important}
+
+/* 관리자모드 세부 탭 — 비활성: 계열별 짙은 잉크 */
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation{color:#1e293b !important;font-weight:800 !important;letter-spacing:-.02em !important}
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > .tab,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > #nav-tab-visitation{color:#1e3a8a !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner > .tab{color:#115e59 !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > .tab{color:#5b21b6 !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner > .tab{color:#1e293b !important}
+/* 관리자모드 세부 탭 — 활성: 진한 채움 + 순백 */
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner .tab.tab-active,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner #nav-tab-visitation.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#1d4ed8 0%,#1e3a8a 100%) !important;border-color:#1e3a8a !important;font-weight:800 !important;box-shadow:0 2px 5px -2px rgba(30,58,138,.5) !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner .tab.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#0f766e 0%,#115e59 100%) !important;border-color:#115e59 !important;font-weight:800 !important;box-shadow:0 2px 5px -2px rgba(17,94,89,.5) !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner .tab.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#6d28d9 0%,#5b21b6 100%) !important;border-color:#4c1d95 !important;font-weight:800 !important;box-shadow:0 2px 5px -2px rgba(91,33,182,.5) !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner .tab.tab-active{color:#ffffff !important;background:linear-gradient(180deg,#475569 0%,#1e293b 100%) !important;border-color:#0f172a !important;font-weight:800 !important;box-shadow:0 2px 5px -2px rgba(15,23,42,.5) !important}
+/* 도구 칩(📊 출석 통계 · 🧰 일괄 처리 · ⚙️ 링크 수정) — 진한 금빛 잉크 */
+body.admin-mode nav.tabs .tabs-inner > .subtab-action{color:#78350f !important;font-weight:800 !important;letter-spacing:-.02em !important;background:#fffbeb !important;border:1px solid #e2b04a !important}
+
+/* 짝 줄([📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)]) — 글씨 선명하게 */
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom,
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom{color:#065f46 !important;font-weight:800 !important}
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip{color:#ffffff !important;background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border-color:#065f46 !important;font-weight:800 !important}
+body.admin-mode nav.tabs[data-agrp="overview"] #admin-life-tab{background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border-color:#065f46 !important;color:#ffffff !important;font-weight:800 !important}
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom.tab-active{color:#ffffff !important;background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border-color:#065f46 !important}
+/* 관리자모드 큰 묶음 줄 — 보이는 묶음 수만큼 가로 100% 균등 분할 */
+body.admin-mode #admin-groups{grid-template-columns:repeat(var(--agrp-cols,5),minmax(0,1fr)) !important;align-items:stretch !important;width:100% !important;box-sizing:border-box !important}
+body.admin-mode #admin-groups .agrp-btn{width:auto !important;max-width:none !important;min-width:0 !important;box-sizing:border-box !important}
+
+/* 좁은 칸(4등분·360 큰글씨)에서 긴 이름이 1~2px 넘치지 않게 — 세부 탭 좌우 여백을 살짝 줄인다 */
+body.admin-mode nav.tabs .tabs-inner > .tab,
+body.admin-mode nav.tabs .tabs-inner > .tab.tab-core,
+body.admin-mode nav.tabs .tabs-inner > .tab.tab-admin,
+body.admin-mode nav.tabs .tabs-inner > #nav-tab-visitation{padding-left:8px !important;padding-right:8px !important}
+body.large-font.admin-mode nav.tabs .tabs-inner > .tab,
+body.large-font.admin-mode nav.tabs .tabs-inner > .tab.tab-core,
+body.large-font.admin-mode nav.tabs .tabs-inner > .tab.tab-admin,
+body.large-font.admin-mode nav.tabs .tabs-inner > #nav-tab-visitation{padding-left:10px !important;padding-right:10px !important}
+@media (max-width:401px){
+  body.large-font.admin-mode nav.tabs .tabs-inner > .tab,
+  body.large-font.admin-mode nav.tabs .tabs-inner > .tab.tab-core,
+  body.large-font.admin-mode nav.tabs .tabs-inner > .tab.tab-admin,
+  body.large-font.admin-mode nav.tabs .tabs-inner > #nav-tab-visitation{padding-left:5px !important;padding-right:5px !important;gap:4px !important;font-size:14px !important;letter-spacing:-.04em !important}
+  body.large-font.admin-mode nav.tabs .tabs-inner > .tab .ic{font-size:15px !important}
+  body.large-font.simple-mode .tabs-inner #nav-tab-attendance,
+  body.large-font.simple-mode .tabs-inner #nav-tab-visitation,
+  body.large-font.simple-mode .tabs-inner #nav-tab-students,
+  body.large-font.simple-mode .tabs-inner #nav-tab-pastor{font-size:14.5px !important;letter-spacing:-.04em !important}
+}
+/* 4등분(재정·보고 등) — 칸이 좁으면 이름이 넘치지 않게 조금 더 촘촘히 */
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .tab,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .tab.tab-core,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .tab.tab-admin,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > #nav-tab-visitation{padding-left:6px !important;padding-right:6px !important;gap:3px !important;font-size:13px !important;letter-spacing:-.03em !important}
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .subtab-action{padding-left:6px !important;padding-right:6px !important;font-size:13px !important}
+body.large-font.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .tab,
+body.large-font.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .tab.tab-core,
+body.large-font.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > .tab.tab-admin,
+body.large-font.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner[data-acols="4"] > #nav-tab-visitation{font-size:14px !important}
+/* 생명의 삶 슬림 바·툴줄 단추도 더 진하게 */
+#teacher-life-bar{background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important}
+.mast-tool-row .btn.btn-life-link{background:linear-gradient(90deg,#047857 0%,#065f46 100%) !important;border-color:#065f46 !important}
+
+/* ==========================================================================
+   🌅📊✨ 2026-12-23 18:20 — 216) 주일 아침 인사 카드 · 출석 온도계 · 오늘의 말씀(QT) 카드
+   (흥국 님 "기발한 디자인 3종 모두 반영" — 테마 3종 스위치는 제외)
+   ========================================================================== */
+/* ---------- 1) 🌅 주일 아침 인사 카드 — 기본 컴팩트(2줄) · [펼치기]로 자세히 ---------- */
+#morning-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px 12px;border:1px solid #d8e5c9;border-radius:16px;background:linear-gradient(135deg,#f7faef 0%,#fdf9ec 100%);box-shadow:0 2px 10px -6px rgba(60,90,40,.35);box-sizing:border-box}
+.mcard-row{display:flex;align-items:center;gap:8px;min-width:0}
+.mcard-sun{flex:0 0 auto;font-size:21px;line-height:1}
+.mcard-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mcard-date{font-size:15px;font-weight:900;color:#1f3d2b;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard-hi{font-size:12px;font-weight:700;color:#4d6b4f;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard-toggle{flex:0 0 auto;min-height:32px;padding:4px 11px;border:1px solid #a8c894;border-radius:999px;background:#ffffff;color:#166534;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mcard-toggle:active{transform:scale(.97)}
+.mcard-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;max-width:100%;min-width:0;padding:3px 10px;border:1px solid #e2b04a;border-radius:999px;background:#fffbeb;color:#78350f;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mchip:active{transform:scale(.97)}
+.mchip .dday{flex:0 0 auto;font-weight:900;color:#b45309}
+.mchip .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mchip.ev{border-color:#e7c477;background:#fff8e1;color:#78350f}
+.mchip.bd{border-color:#f3b8c8;background:#fff1f5;color:#9d174d}
+.mchip.none{border-color:#d8e5c9;background:#ffffff;color:#3f5a43;cursor:default}
+.mcard-more{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed #cfe0c0;min-width:0}
+.mcard-more.hidden{display:none}
+.mcard-hi-big{font-size:14px;font-weight:800;color:#1f3d2b;letter-spacing:-.02em;line-height:1.35}
+.mcard-sub-h{font-size:11.5px;font-weight:800;color:#3f5a43;letter-spacing:.01em;margin-top:2px}
+.mcard-row-item{display:flex;align-items:center;gap:7px;width:100%;min-width:0;padding:7px 10px;border:1px solid #e5ddc4;border-radius:11px;background:#ffffff;font-family:inherit;text-align:left;cursor:pointer}
+.mcard-row-item .dday{flex:0 0 auto;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11.5px;font-weight:900}
+.mcard-row-item .t{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard-row-item .s{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#475569;white-space:nowrap}
+.mcard-bdays{display:flex;flex-wrap:wrap;gap:6px}
+.mcard-bday{display:inline-flex;align-items:center;padding:4px 10px;border:1px solid #f3b8c8;border-radius:999px;background:#fff1f5;color:#9d174d;font-size:12.5px;font-weight:800}
+.mcard-bday.today{background:#9d174d;border-color:#831843;color:#ffffff}
+.mcard-empty{margin:0;font-size:12px;font-weight:700;color:#3f5a43}
+.mcard-bdbtn{align-self:flex-start;min-height:34px;padding:5px 12px;border:1px solid #f3b8c8;border-radius:10px;background:#fff1f5;color:#9d174d;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+body.large-font .mcard-date{font-size:17px}
+body.large-font .mcard-hi{font-size:14px}
+body.large-font .mcard-toggle{font-size:14px;min-height:36px;padding:5px 12px}
+body.large-font .mchip{font-size:13.5px;min-height:34px;padding:4px 11px}
+body.large-font .mcard-hi-big{font-size:16px}
+body.large-font .mcard-row-item .t{font-size:15px}
+body.large-font .mcard-bday{font-size:14px}
+@media (max-width:401px){
+  #morning-card{padding:9px 10px;border-radius:14px;gap:7px}
+  .mcard-date{font-size:14.5px}
+  .mcard-hi{font-size:11.5px}
+  .mchip{font-size:11.5px;padding:3px 8px;min-height:28px}
+  body.large-font .mcard-date{font-size:16px}
+  body.large-font .mchip{font-size:13px}
+}
+
+/* ---------- 2) 📊 출석 온도계 · 진행바 — 부드럽게 차오르는 출석률 게이지 ---------- */
+.att-gauge{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.att-gauge-track{position:relative;flex:1 1 auto;min-width:0;height:10px;border-radius:999px;background:#e4ecf5;overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.att-gauge-fill{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#10b981 0%,#22a7f0 55%,#3b82f6 100%);box-shadow:0 0 6px rgba(59,130,246,.35);transition:width .55s cubic-bezier(.22,1,.36,1)}
+.att-gauge-pct{flex:0 0 auto;min-width:54px;text-align:right;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#1e3a8a;font-variant-numeric:tabular-nums;line-height:1.1}
+body.large-font .att-gauge{padding:10px 13px}
+body.large-font .att-gauge-track{height:12px}
+body.large-font .att-gauge-pct{font-size:17.5px;min-width:62px}
+@media (max-width:401px){
+  .att-gauge{padding:7px 10px;gap:8px}
+  .att-gauge-pct{font-size:14px;min-width:48px}
+  body.large-font .att-gauge-pct{font-size:16.5px;min-width:56px}
+}
+
+/* ---------- 3) ✨ 오늘의 말씀 · QT 카드 — 부드러운 세이지/크림 틴트 ---------- */
+.qt-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 16px;border:1.5px solid #cfe0c0;border-radius:18px;background:linear-gradient(135deg,#f4f8ec 0%,#fdf7e8 100%);box-shadow:0 4px 14px -8px rgba(60,90,40,.45);text-decoration:none;color:#1f3d2b;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.qt-card:active{transform:scale(.995);filter:brightness(.985)}
+.qt-ic{flex:0 0 auto;font-size:26px;line-height:1}
+.qt-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qt-title{font-size:17px;font-weight:900;letter-spacing:-.03em;line-height:1.24;color:#1f3d2b;word-break:keep-all}
+.qt-nw{white-space:nowrap}
+.qt-sub{font-size:12px;font-weight:700;color:#4d6b4f;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt-go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,#047857 0%,#065f46 100%);color:#ffffff;font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+body.large-font .qt-card{padding:16px 18px}
+body.large-font .qt-title{font-size:20px}
+body.large-font .qt-sub{font-size:14px}
+body.large-font .qt-go{font-size:15px;min-height:42px;padding:7px 14px}
+@media (max-width:401px){
+  .qt-card{padding:12px 12px;gap:10px;border-radius:16px}
+  .qt-ic{font-size:22px}
+  .qt-title{font-size:15px}
+  .qt-sub{font-size:11px}
+  .qt-go{font-size:12.5px;min-height:34px;padding:5px 10px}
+  body.large-font .qt-title{font-size:16px}
+  body.large-font .qt-go{font-size:13px;min-height:36px;padding:6px 10px}
+}
+
 </style>
 </head>
 <body>
@@ -6330,6 +6583,20 @@ body.simple-mode #teacher-life-bar-wrap{padding:0 0 8px !important}
 
   <!-- ===== TAB 1 : 주일 출석부 ===== -->
   <section id="section-attendance" class="tab-section">
+
+    <!-- 🌅 주일 아침 인사 카드 — 오늘 날짜·요일 · 다가오는 행사 D-day 1~2개 · 이달/오늘 생일 학생 수 (접기/펴기) -->
+    <div id="morning-card" class="mcard" aria-label="주일 아침 인사 카드">
+      <div class="mcard-row">
+        <span class="mcard-sun" aria-hidden="true">🌅</span>
+        <div class="mcard-txt">
+          <div class="mcard-date" id="mcard-date">오늘</div>
+          <div class="mcard-hi" id="mcard-hi">좋은 하루 되세요</div>
+        </div>
+        <button type="button" class="mcard-toggle" id="mcard-toggle" onclick="toggleMorningCard()" aria-expanded="false" aria-controls="mcard-more">펼치기 ▾</button>
+      </div>
+      <div class="mcard-chips" id="mcard-chips"></div>
+      <div class="mcard-more hidden" id="mcard-more"></div>
+    </div>
 
     <!-- 💬 목사님 코멘트 — 전체 교사·내 반(또는 지금 보는 반) 대상 코멘트가 있을 때만 맨 위에 뜬다 -->
     <div id="att-pastor-comments" class="hidden" aria-live="polite"></div>
@@ -6517,6 +6784,12 @@ body.simple-mode #teacher-life-bar-wrap{padding:0 0 8px !important}
       <span class="sl-more">자세히 ▾</span>
     </button>
 
+    <!-- 📊 출석 온도계 — 출석률이 바뀔 때마다 바가 부드럽게 차오른다 -->
+    <div id="att-rate-gauge" class="att-gauge" role="img" aria-label="주일 출석률 0.0%">
+      <div class="att-gauge-track"><i id="att-gauge-fill" class="att-gauge-fill"></i></div>
+      <b class="att-gauge-pct" id="att-gauge-pct">0.0%</b>
+    </div>
+
     <div class="panel panel-flush">
       <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (한 번 누르면 그 순서로) -->
       <div id="att-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
@@ -6570,6 +6843,16 @@ body.simple-mode #teacher-life-bar-wrap{padding:0 0 8px !important}
         <button type="button" class="btn btn-sm btn-outline" id="pastor-refresh-btn" onclick="renderPastorView()">🔄 새로고침</button>
       </div>
     </div>
+
+    <!-- ✨ 오늘의 말씀 · QT 카드 — 생명의 삶(새나)로 바로 연결 (href 는 applyLifeLinks 가 lifeUrl 로 맞춘다) -->
+    <a id="qt-card" class="qt-card" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다">
+      <span class="qt-ic" aria-hidden="true">📖</span>
+      <span class="qt-txt">
+        <span class="qt-title"><span class="qt-nw">오늘의 말씀 ·</span> <span class="qt-nw">생명의 삶(새나)</span></span>
+        <span class="qt-sub">매일 아침 묵상 · 오늘의 QT</span>
+      </span>
+      <span class="qt-go">QT 보러가기 ›</span>
+    </a>
 
     <!-- ⓪ ⚡ 교사 빠른 실행 — 교사모드에서도 이 화면 하나로 선생님들이 할 일을 바로 시작한다 -->
     <div class="pastor-sec" id="pastor-quick-sec">
@@ -10806,6 +11089,12 @@ function applyAdminGroup() {
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    /* 📐 215) 꺼 둔 묶음을 뺀 보이는 개수만큼 가로 100% 균등 분할 (5개 중 1개를 꺼도 빈 칸 없이 4등분) */
+    let visGrp = 0;
+    Array.prototype.forEach.call(bar.querySelectorAll('.agrp-btn'), function (b) {
+      if (!b.classList.contains('set-hidden')) visGrp += 1;
+    });
+    if (visGrp > 0) bar.style.setProperty('--agrp-cols', String(visGrp));
   }
   /* 관리자모드에서는 고른 묶음의 세부 탭만 2단에 보인다 (교사모드는 6탭 그대로) */
   Array.prototype.forEach.call(document.querySelectorAll('.tabs-inner .tab'), function (btn) {
@@ -10826,19 +11115,44 @@ function applyAdminGroup() {
       else navGrid.removeAttribute('data-agrp');
     }
     if (innerGrid) {
-      let visItems = 0;
+      const visEls = [];
       Array.prototype.forEach.call(innerGrid.children, function (el) {
         if (!el || el.nodeType !== 1) return;
         if (!el.classList.contains('tab') && !el.classList.contains('subtab-action')) return;
-        if (el.classList.contains('grp-hidden') || el.classList.contains('dept-hidden') || el.classList.contains('set-hidden') || el.classList.contains('ct-hidden')) return;
-        if (getComputedStyle(el).display === 'none') return;
-        visItems += 1;
+        if (el.classList.contains('grp-hidden') || el.classList.contains('dept-hidden') || el.classList.contains('set-hidden') || el.classList.contains('ct-hidden')) { el.style.removeProperty('--ac-span'); return; }
+        if (getComputedStyle(el).display === 'none') { el.style.removeProperty('--ac-span'); return; }
+        visEls.push(el);
       });
+      const visItems = visEls.length;
       let cols = 4;
       if (visItems > 0 && visItems <= 4) cols = visItems;
       else if (visItems === 5) cols = 5;
       else if (visItems > 5) cols = Math.ceil(visItems / 2);
       innerGrid.style.setProperty('--admin-tab-cols', String(cols));
+      innerGrid.setAttribute('data-acols', String(visItems));
+      /* 📐 215) 세부 탭 줄 가로 100% 균등 분배 — 12칸 그리드에 항목마다 --ac-span(12/n)을 넣는다.
+         한 줄(1~4개)은 n등분 · 5개는 3+2 · 6개는 3+3 · 7개는 4+3 · 8개 이상은 4개씩.
+         [⛪ 한눈에] 묶음은 [한번에 보기]+[생명의 삶] 1fr 1fr 그리드 그대로라 건드리지 않는다. */
+      const equalRows = !!(admin && adminGroup && adminGroup !== 'overview');
+      const spans = [];
+      if (equalRows && visItems > 0) {
+        if (visItems <= 4) { for (let i = 0; i < visItems; i++) spans.push(12 / visItems); }
+        else if (visItems <= 6) { visEls.forEach(function (_, i) { spans.push(i < 3 ? 4 : (visItems === 5 ? 6 : 4)); }); }
+        else if (visItems === 7) { visEls.forEach(function (_, i) { spans.push(i < 4 ? 3 : 4); }); }
+        else { visEls.forEach(function () { spans.push(3); }); }
+      }
+      visEls.forEach(function (el, i) {
+        if (i < spans.length) el.style.setProperty('--ac-span', String(spans[i]));
+        else el.style.removeProperty('--ac-span');
+      });
+      /* [⛪ 한눈에] 2줄 배치 — 2줄째 [⛪ 한번에 보기] | [사용자 정의 탭] 50:50. 사용자 정의 탭이 없으면 [한번에 보기]가 전체 폭 */
+      if (navGrid) {
+        let ctVis = 0;
+        Array.prototype.forEach.call(innerGrid.querySelectorAll('.ct-tabs-row > .tab.tab-custom'), function (el) {
+          if (!el.classList.contains('ct-hidden') && getComputedStyle(el).display !== 'none') ctVis += 1;
+        });
+        navGrid.classList.toggle('ov-ct-none', !(ctVis > 0));
+      }
     }
   } catch (e) { /* 무시 */ }
   /* 고른 묶음에 세부 탭이 하나뿐이고 도구도 없으면(⛪ 한눈에) 2단 줄을 접고 바로 본문을 보여 준다 */
@@ -12505,6 +12819,114 @@ function updateGlobalBadges() {
   try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
 }
 
+/* ==========================================================================
+   🌅 215) 주일 아침 인사 카드 · 📊 출석 온도계 · ✨ 오늘의 말씀(QT) 카드
+   ========================================================================== */
+const MORNING_OPEN_KEY = 'bethel_morning_card_open_v1';
+function morningCardOpen() { try { return localStorage.getItem(MORNING_OPEN_KEY) === '1'; } catch (e) { return false; } }
+function toggleMorningCard() {
+  try { localStorage.setItem(MORNING_OPEN_KEY, morningCardOpen() ? '0' : '1'); } catch (e) { /* 무시 */ }
+  renderMorningCard();
+}
+/* 오늘부터 가장 가까운 미완료 행사 1~2개 (events 실시간 연동) */
+function morningUpcomingEvents(max) {
+  const today = getTodayString();
+  return (appState.events || []).filter(function (ev) {
+    const d = String(ev.date || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && !isEventDone(ev);
+  }).sort(function (a, b) {
+    return String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''));
+  }).slice(0, max || 2);
+}
+function morningGreetingText(dow) {
+  if (dow === 0) return '주일 아침이에요. 오늘 함께 예배해요 🌿';
+  if (dow === 6) return '내일은 주일이에요. 마음의 준비를 해 보세요 🌿';
+  return '오늘도 평안한 하루 되세요 🌿';
+}
+function renderMorningCard() {
+  const card = document.getElementById('morning-card');
+  if (!card) return;
+  const now = new Date();
+  const today = getTodayString();
+  const dow = now.getDay();
+  const dateEl = document.getElementById('mcard-date');
+  const hiEl = document.getElementById('mcard-hi');
+  if (dateEl) dateEl.textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 (' + getKoreanDayLabel(today) + ')' + (dow === 0 ? ' · 주일' : '');
+  if (hiEl) hiEl.textContent = morningGreetingText(dow);
+
+  const evs = morningUpcomingEvents(2);
+  const entries = birthdayEntriesOf(studentBirthdayItems());
+  const monthList = thisMonthBirthdays(entries);
+  const todayList = entries.filter(function (e) { return e.info.isToday; });
+
+  const chips = document.getElementById('mcard-chips');
+  if (chips) {
+    let h = '';
+    evs.forEach(function (ev) {
+      h += '<button type="button" class="mchip ev" onclick="openWeeklyAlertEvent(\'' + escapeHtml(ev.id) + '\')" title="행사 열기">' +
+        '<span class="dday">' + escapeHtml(dDayLabel(ev.date)) + '</span>' +
+        '<span class="t">' + escapeHtml(ev.title || '행사') + '</span></button>';
+    });
+    if (!evs.length) h += '<span class="mchip none">다가오는 행사 없음</span>';
+    h += '<button type="button" class="mchip bd" onclick="openBirthdayModal()" title="생일 달력 열기">🎂 이달 생일 ' + monthList.length + '명' +
+      (todayList.length ? ' · 오늘 ' + todayList.length + '명' : '') + '</button>';
+    if (chips.innerHTML !== h) chips.innerHTML = h;
+  }
+
+  const more = document.getElementById('mcard-more');
+  const open = morningCardOpen();
+  if (more) {
+    if (open) {
+      let h = '<div class="mcard-hi-big">' + escapeHtml(morningGreetingText(dow)) + '</div>';
+      h += '<div class="mcard-sub-h">다가오는 행사</div>';
+      if (evs.length) {
+        evs.forEach(function (ev) {
+          h += '<button type="button" class="mcard-row-item" onclick="openWeeklyAlertEvent(\'' + escapeHtml(ev.id) + '\')">' +
+            '<span class="dday">' + escapeHtml(dDayLabel(ev.date)) + '</span>' +
+            '<span class="t">' + escapeHtml(ev.title || '행사') + '</span>' +
+            '<span class="s">' + escapeHtml(shortDateLabel(ev.date)) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span></button>';
+        });
+      } else h += '<p class="mcard-empty">가까운 행사가 없습니다.</p>';
+      h += '<div class="mcard-sub-h">생일</div>';
+      if (monthList.length) {
+        h += '<div class="mcard-bdays">' + monthList.map(function (e) {
+          return '<span class="mcard-bday' + (e.info.isToday ? ' today' : '') + '">' + escapeHtml(e.name) + ' ' + e.info.month + '/' + e.info.day + (e.info.isToday ? ' 🎂' : '') + '</span>';
+        }).join('') + '</div>';
+      } else h += '<p class="mcard-empty">이번 달 생일 학생이 없습니다.</p>';
+      h += '<button type="button" class="mcard-bdbtn" onclick="openBirthdayModal()">🎂 생일 달력 보기 ›</button>';
+      more.innerHTML = h;
+      more.classList.remove('hidden');
+    } else {
+      more.classList.add('hidden');
+    }
+  }
+  const tg = document.getElementById('mcard-toggle');
+  if (tg) {
+    tg.textContent = open ? '접기 ▴' : '펼치기 ▾';
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  card.classList.toggle('open', open);
+}
+/* 📊 출석 온도계 — 출석률 바를 부드럽게 차오르게 */
+function updateAttendanceGauge(rate) {
+  const fill = document.getElementById('att-gauge-fill');
+  const pct = document.getElementById('att-gauge-pct');
+  const wrap = document.getElementById('att-rate-gauge');
+  const w = rate + '%';
+  if (pct) pct.textContent = w;
+  if (wrap) wrap.setAttribute('aria-label', '주일 출석률 ' + w);
+  if (!fill) return;
+  if (fill.getAttribute('data-w') === w) return;
+  fill.setAttribute('data-w', w);
+  if (!fill.getAttribute('data-init')) {
+    fill.setAttribute('data-init', '1');
+    fill.style.width = '0%';
+    setTimeout(function () { fill.style.width = w; }, 70);
+  } else {
+    fill.style.width = w;
+  }
+}
+
 function updateGlobalBriefingBar() {
   const pinned = appState.announcements.filter(function (a) { return a.pinned; });
   const noticeEl = document.getElementById('briefing-notice-content');
@@ -12541,6 +12963,7 @@ function updateGlobalBriefingBar() {
   /* 🔔 이번 주 알림 배너(다가오는 행사 D-day · 3주+ 결석)도 함께 맞춘다 */
   try { updateNoticeStrip(); } catch (e) { /* 무시 */ }
   try { renderWeeklyAlertBanner(); } catch (e) { /* 무시 */ }
+  try { renderMorningCard(); } catch (e) { /* 무시 */ }
   try { renderPollStrip(); } catch (e) { /* 무시 */ }
 }
 
@@ -13599,6 +14022,51 @@ function sortStudentsForView(list, opts) {
   return arr;
 }
 
+/* 📊 215) 출석 통계 스냅샷 — 요약 줄·온도계·통계 카드가 같은 숫자를 쓰도록 한 곳에서 센다.
+   (3주+ 결석만 보기 중이면 그 학생들 기준 · 🏡 가끔 출석 학생은 통계에서 뺀다) */
+function attendanceStatSnapshot(dateStr, basePoolArg, absenceFlaggedArg) {
+  const dayRecords = appState.attendance[dateStr] || {};
+  let basePool = basePoolArg;
+  let absenceFlagged = absenceFlaggedArg;
+  if (!basePool) {
+    const f = readAttendanceFilters();
+    basePool = attendancePoolForFilters(f).filter(function (stu) { return matchesFilters(stu, f); });
+  }
+  if (!absenceFlagged) absenceFlagged = absenceStudents(basePool, dateStr);
+  const statBasePool = basePool.filter(function (s) { return !isOccasionalStudent(s); });
+  const statPool = attAbsenceOnly ? absenceFlagged.map(function (it) { return it.student; }) : statBasePool;
+  let present = 0, worship = 0, absent = 0, unchecked = 0;
+  statPool.forEach(function (s) {
+    const rec = dayRecords[s.id];
+    const st = rec && normStatus(rec.status);
+    if (st === '출석') present++;
+    else if (st === '본당예배') worship++;
+    else if (st === '결석') absent++;
+    else unchecked++;  /* 예전 '온라인/사유' 저장값도 미체크로 보아 다시 체크하게 한다 */
+  });
+  const total = statPool.length;
+  /* 출석 인정 = '결석·온라인·미체크'를 빼고 출석·본당예배만 센다. */
+  const attended = present + worship;
+  return { total: total, present: present, worship: worship, absent: absent, unchecked: unchecked, attended: attended,
+    rate: total > 0 ? ((attended / total) * 100).toFixed(1) : '0.0' };
+}
+/* 출석 버튼을 누른 직후 — 요약 줄·통계 카드·온도계를 그 자리에서 바로 맞춘다 */
+function refreshAttendanceStatsUI(dateStr) {
+  const snap = attendanceStatSnapshot(dateStr);
+  const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('stat-total', snap.total + '명');
+  set('stat-unchecked', '미체크 ' + snap.unchecked + '명');
+  set('stat-present', snap.attended + '명');
+  set('stat-present-sub', '출석 ' + snap.present + ' · 본당 ' + snap.worship);
+  set('stat-worship', snap.worship + '명');
+  set('stat-absent', snap.absent + '명');
+  set('stat-rate', snap.rate + '%');
+  set('att-stat-line-text', '총원 ' + snap.total + ' · 출석 ' + snap.attended + ' · 결석 ' + snap.absent + ' · 본당 ' + snap.worship + ' · ' + snap.rate + '%');
+  const bar = document.getElementById('stat-rate-bar');
+  if (bar) bar.style.width = snap.rate + '%';
+  updateAttendanceGauge(snap.rate);
+}
+
 function renderAttendanceView() {
   /* ✅ 교사모드 담임은 자기 반만 · 미확인·비관리자는 안내만 (관리자모드·총무단은 전체) */
   const attScope = (typeof syncAttendanceTeacherScope === 'function') ? syncAttendanceTeacherScope() : { mode: 'admin' };
@@ -13651,23 +14119,10 @@ function renderAttendanceView() {
     absenceChip.classList.toggle('on', attAbsenceOnly);
   }
 
-  let present = 0, worship = 0, absent = 0, unchecked = 0;
-  /* 3주+ 결석만 보기 중이면 통계도 그 학생들 기준 — 🏡 가끔 출석 학생은 통계에서 뺀다 */
-  const statBasePool = basePool.filter(function (s) { return !isOccasionalStudent(s); });
-  const statPool = attAbsenceOnly ? absenceFlagged.map(function (it) { return it.student; }) : statBasePool;
-  statPool.forEach(function (s) {
-    const rec = dayRecords[s.id];
-    const st = rec && normStatus(rec.status);
-    if (st === '출석') present++;
-    else if (st === '본당예배') worship++;
-    else if (st === '결석') absent++;
-    else unchecked++;  /* 예전 '온라인/사유' 저장값도 미체크로 보아 다시 체크하게 한다 */
-  });
-
-  const total = statPool.length;
-  /* 출석 인정 = '결석·온라인·미체크'를 빼고 출석·본당예배만 센다. */
-  const attended = present + worship;
-  const rate = total > 0 ? ((attended / total) * 100).toFixed(1) : '0.0';
+  /* 📊 215) 요약 줄·온도계·통계 카드가 같은 숫자를 쓰도록 한 곳에서 센다 (attendanceStatSnapshot) */
+  const _snap = attendanceStatSnapshot(dateStr, basePool, absenceFlagged);
+  const present = _snap.present, worship = _snap.worship, absent = _snap.absent, unchecked = _snap.unchecked;
+  const total = _snap.total, attended = _snap.attended, rate = _snap.rate;
 
   const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
   set('stat-total', total + '명');
@@ -13683,6 +14138,7 @@ function renderAttendanceView() {
   set('stat-rate', rate + '%');
   const bar = document.getElementById('stat-rate-bar');
   if (bar) bar.style.width = rate + '%';
+  try { updateAttendanceGauge(rate); } catch (e) { /* 무시 */ }
   set('att-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명' +
     (sortModeForTab('attendance') !== 'reg' ? ' · ' + sortModeLabel(sortModeForTab('attendance')) : ''));
 
@@ -13955,6 +14411,8 @@ function setStudentAttendance(studentId, status) {
       .replace(/출석 인정 <b class="t-green">\d+<\/b>/,'출석 인정 <b class="t-green">'+attendedCountOf(sun)+'</b>')
       .replace(/결석 <b class="t-red">\d+<\/b>/,'결석 <b class="t-red">'+sun.absent+'</b>');
   }}
+  /* 📊 215) 출석 버튼을 누르는 즉시 요약 줄·온도계 바가 실시간으로 차오르게 */
+  try { refreshAttendanceStatsUI(dateStr); } catch (e) { /* 무시 */ }
 }
 
 function setStudentAttendanceNote(studentId, note) {
@@ -26288,7 +26746,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 17:45';
+const APP_BUILD = '2026-12-23 18:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -37708,7 +38166,7 @@ function lifeUrlOf() {
 }
 function applyLifeLinks() {
   const url = lifeUrlOf();
-  ['teacher-life-bar', 'admin-life-tab', 'btn-life-link', 'pq-life', 'aq-life', 'chat-link-life', 'ct-life-chip'].forEach(function (id) {
+  ['teacher-life-bar', 'admin-life-tab', 'btn-life-link', 'pq-life', 'aq-life', 'chat-link-life', 'ct-life-chip', 'qt-card'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.setAttribute('href', url);
   });
@@ -38469,6 +38927,7 @@ function openAdminToolsThen(which) {
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
+  try { applyLifeLinks(); } catch (e) { /* 무시 */ }
   const admin = adminModeOn();
   /* 오른쪽 위 기준일 배지 — 두 모드 모두 지금 주일 기준으로 맞춘다 */
   const dateEl = document.getElementById('pastor-date-label');
@@ -39898,16 +40357,18 @@ var BethelSync = (function () {
   }
 
   /* ------------------------------ 상태 표시 ------------------------------ */
+  /* 2026-12-23 18:15 — 밝은 흰 바탕(mast-tool-row)에서도 또렷하게 보이도록 진한 글씨 + 연한 민트/파란/주황 배경으로
+     (흥국 님 캡처 : 연한 민트 배경 위 흰 글씨가 거의 안 보이던 '🟢 공유 중' 배지) */
   var PILL_CSS = [
-    '.bethel-sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;',
-    'letter-spacing:-.2px;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);',
-    'background:rgba(255,255,255,.1);color:#dbe3f0;cursor:pointer;white-space:nowrap;line-height:1.2;',
+    '.bethel-sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;',
+    'letter-spacing:-.2px;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;',
+    'background:#f1f5f9;color:#334155;cursor:pointer;white-space:nowrap;line-height:1.2;',
     'font-family:inherit;-webkit-tap-highlight-color:transparent}',
-    '.bethel-sync-pill.live{background:rgba(72,187,128,.2);border-color:rgba(110,214,160,.55);color:#c7f2da}',
-    '.bethel-sync-pill.saving{background:rgba(120,158,246,.22);border-color:rgba(150,180,255,.6);color:#dbe6ff}',
-    '.bethel-sync-pill.offline{background:rgba(226,158,60,.22);border-color:rgba(240,183,101,.6);color:#ffe0b0}',
-    '.bethel-sync-pill.connecting{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#cfd8e8}',
-    '@media (max-width:519px){.bethel-sync-pill{font-size:10px;padding:4px 6px;letter-spacing:-.3px}}'
+    '.bethel-sync-pill.live{background:#d1fae5;border-color:#5ec98f;color:#065f46;font-weight:800}',
+    '.bethel-sync-pill.saving{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;font-weight:800}',
+    '.bethel-sync-pill.offline{background:#ffedd5;border-color:#fdba74;color:#9a3412;font-weight:800}',
+    '.bethel-sync-pill.connecting{background:#f1f5f9;border-color:#cbd5e1;color:#475569;font-weight:800}',
+    '@media (max-width:519px){.bethel-sync-pill{font-size:10.5px;padding:4px 7px;letter-spacing:-.2px}}'
   ].join('');
 
   function timeLabel(ts) {

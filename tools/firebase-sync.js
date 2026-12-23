@@ -502,16 +502,18 @@ var BethelSync = (function () {
   }
 
   /* ------------------------------ 상태 표시 ------------------------------ */
+  /* 2026-12-23 18:15 — 밝은 흰 바탕(mast-tool-row)에서도 또렷하게 보이도록 진한 글씨 + 연한 민트/파란/주황 배경으로
+     (흥국 님 캡처 : 연한 민트 배경 위 흰 글씨가 거의 안 보이던 '🟢 공유 중' 배지) */
   var PILL_CSS = [
-    '.bethel-sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;',
-    'letter-spacing:-.2px;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);',
-    'background:rgba(255,255,255,.1);color:#dbe3f0;cursor:pointer;white-space:nowrap;line-height:1.2;',
+    '.bethel-sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;',
+    'letter-spacing:-.2px;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;',
+    'background:#f1f5f9;color:#334155;cursor:pointer;white-space:nowrap;line-height:1.2;',
     'font-family:inherit;-webkit-tap-highlight-color:transparent}',
-    '.bethel-sync-pill.live{background:rgba(72,187,128,.2);border-color:rgba(110,214,160,.55);color:#c7f2da}',
-    '.bethel-sync-pill.saving{background:rgba(120,158,246,.22);border-color:rgba(150,180,255,.6);color:#dbe6ff}',
-    '.bethel-sync-pill.offline{background:rgba(226,158,60,.22);border-color:rgba(240,183,101,.6);color:#ffe0b0}',
-    '.bethel-sync-pill.connecting{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#cfd8e8}',
-    '@media (max-width:519px){.bethel-sync-pill{font-size:10px;padding:4px 6px;letter-spacing:-.3px}}'
+    '.bethel-sync-pill.live{background:#d1fae5;border-color:#5ec98f;color:#065f46;font-weight:800}',
+    '.bethel-sync-pill.saving{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;font-weight:800}',
+    '.bethel-sync-pill.offline{background:#ffedd5;border-color:#fdba74;color:#9a3412;font-weight:800}',
+    '.bethel-sync-pill.connecting{background:#f1f5f9;border-color:#cbd5e1;color:#475569;font-weight:800}',
+    '@media (max-width:519px){.bethel-sync-pill{font-size:10.5px;padding:4px 7px;letter-spacing:-.2px}}'
   ].join('');
 
   function timeLabel(ts) {
