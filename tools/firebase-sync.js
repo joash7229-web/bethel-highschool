@@ -354,6 +354,11 @@ var BethelSync = (function () {
     if (!isObj(remoteSettings) && typeof normalizeSettingsCustomTabs === 'function') {
       out.customTabs = normalizeSettingsCustomTabs(local.customTabs);
     }
+    /* 👀 비담임 교사 첫 화면 — 서버 settings 에 값이 있으면 그대로 따르고(없으면 기본 'overview'),
+       settings 자체가 아직 없는 서버(예전 저장값)일 때만 이 폰 값을 그대로 둔다. */
+    if (!isObj(remoteSettings) && typeof normalizeNonHomeroomHomeTab === 'function') {
+      out.nonHomeroomHomeTab = normalizeNonHomeroomHomeTab(local.nonHomeroomHomeTab);
+    }
     return out;
   }
 
@@ -474,6 +479,8 @@ var BethelSync = (function () {
       applyingRemote = false;
     }
     renderAll();
+    /* 👀 비담임 교사 첫 화면 — 사용자가 아직 탭을 누르지 않았으면 서버의 nonHomeroomHomeTab·hiddenTabs 에 맞춰 맞춘다 */
+    try { if (typeof reevaluateTeacherInitialHomeTab === 'function') reevaluateTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
     /* 🔒🌐 서버가 명시적으로 켠 잠금(security.lock: true)·새 기기 승인(settings.requireDeviceApproval: true)을
        자료를 받아 온 직후 확인한다 — 기본값은 둘 다 꺼짐(2026-12-22). */
     try { if (typeof enforceRemoteAccess === 'function') enforceRemoteAccess(); } catch (e) { /* 무시 */ }
@@ -799,6 +806,9 @@ var BethelSync = (function () {
     var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
     var currentCustomTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.customTabs)) ? appState.settings.customTabs : []);
     var candidateCustomTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.customTabs)) ? candidate.settings.customTabs : []);
+    /* 👀 비담임 교사 첫 화면 설정(nonHomeroomHomeTab)만 바뀐 경우도 화면에 반영한다 */
+    var currentNhHome = (appState && appState.settings) ? String(appState.settings.nonHomeroomHomeTab || '') : '';
+    var candidateNhHome = (candidate && candidate.settings) ? String(candidate.settings.nonHomeroomHomeTab || '') : '';
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -806,7 +816,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;

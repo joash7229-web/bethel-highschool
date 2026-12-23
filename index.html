@@ -2762,6 +2762,26 @@ body.simple-mode .admin-move{display:none!important}
 .tm-reset{width:100%;min-height:52px;font-size:15px;font-weight:900;margin-top:8px}
 .tm-reset:disabled{opacity:.5}
 .tm-dept-btn{width:100%;min-height:44px;margin-top:7px}
+/* 👀 비담임 교사 첫 화면 설정 카드 (2026-12-23 — 흥국 님 "설정에서 모두 관리") */
+.nh-card{margin:8px 0 6px;border:2px solid #e8b44a;border-radius:16px;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 60%);padding:12px 12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0;box-shadow:0 2px 8px -4px rgba(146,101,0,.35)}
+.nh-card-head{display:flex;flex-direction:column;gap:3px}
+.nh-card-head b{font-size:16px;font-weight:900;color:var(--strong);letter-spacing:-.02em;line-height:1.3}
+.nh-card-head b .nh-sub{font-size:12px;font-weight:800;color:#8a4b00}
+.nh-desc{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.nh-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nh-opt{min-height:58px;padding:8px 6px;border:2px solid #b9c8dd;border-radius:14px;background:#ffffff;font-family:inherit;font-size:15px;font-weight:900;color:var(--strong);cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;line-height:1.25;white-space:nowrap}
+.nh-opt:active{transform:scale(.985)}
+.nh-opt .nh-rec{display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;color:#8a4b00;background:#fde68a;border:1px solid #e8b44a;border-radius:999px;padding:1px 7px;line-height:1.4}
+.nh-opt.on{border-color:#c98200;background:linear-gradient(180deg,#fcd34d,#f0a51a);color:#3b2300;box-shadow:0 0 0 2px rgba(232,180,74,.28)}
+.nh-opt.on .nh-rec{background:#ffffff;border-color:#c98200;color:#7c3f00}
+.nh-opt#nh-opt-attendance.on{border-color:#123a78;background:linear-gradient(180deg,#2f6fd6,#164194);color:#ffffff;box-shadow:0 0 0 2px rgba(47,111,214,.22)}
+.nh-hidden-note{margin:0;padding:8px 10px;border-radius:11px;background:#fff5f4;border:1px solid #f0aaa2;font-size:12px;font-weight:800;color:#b42318;line-height:1.45;word-break:keep-all}
+.nh-hidden-note.hidden{display:none}
+.nh-now{margin:0;font-size:12px;font-weight:800;color:#334155;line-height:1.4}
+body.large-font .nh-card-head b{font-size:18px}
+body.large-font .nh-desc{font-size:14px}
+body.large-font .nh-opt{font-size:17px;min-height:64px}
+body.large-font .nh-hidden-note{font-size:14px}
 body.large-font .tm-row{min-height:66px}
 body.large-font .tm-row .tm-name{font-size:18px}
 body.large-font .tm-row .tm-desc{font-size:13px}
@@ -7673,6 +7693,20 @@ body.large-font .ql-hint{font-size:13px}
       <div class="tm-guide">
         <span class="tm-guide-on">✅ 켜짐 = 화면에 보임</span>
         <span class="tm-guide-off">🙈 꺼짐 = 숨김(삭제)</span>
+      </div>
+
+      <!-- 👀 비담임 교사 첫 화면 설정 카드 (2026-12-23 흥국 님 "설정에서 모두 관리") -->
+      <div class="nh-card" id="nh-home-card">
+        <div class="nh-card-head">
+          <b>👀 비담임 교사 첫 화면 <span class="nh-sub">(찬양단·기획·보조 등)</span></b>
+          <p class="nh-desc">담임이 아닌 선생님이 교사모드를 열 때 먼저 보여 줄 화면입니다. 바뀐 설정은 모든 선생님 화면에 바로 반영됩니다.</p>
+        </div>
+        <div class="nh-opts" role="radiogroup" aria-label="비담임 교사 첫 화면 선택">
+          <button type="button" class="nh-opt" id="nh-opt-overview" role="radio" aria-checked="true" onclick="setNonHomeroomHomeTab('overview')">⛪ 한번에 보기 <span class="nh-rec">추천</span></button>
+          <button type="button" class="nh-opt" id="nh-opt-attendance" role="radio" aria-checked="false" onclick="setNonHomeroomHomeTab('attendance')">✅ 출석</button>
+        </div>
+        <p class="nh-hidden-note hidden" id="nh-hidden-note">🙈 지금 <b>⛪ 한번에 보기</b>가 숨김 상태라 비담임 선생님도 <b>✅ 출석</b>으로 열립니다.</p>
+        <p class="nh-now" id="nh-now"></p>
       </div>
 
       <!-- ➕ 새 탭 등록 카드 — 사용자 정의 탭(링크 또는 안내 메모) -->
@@ -25760,7 +25794,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 07:05';
+const APP_BUILD = '2026-12-23 09:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27238,6 +27272,13 @@ let deviceAdminPollTimer = null;
 let deviceRequestRecord = null;   /* 이 폰이 보낸 요청(이름·메모·보낸 때) */
 
 /* ---------- 저장값 모양 ---------- */
+/* 👀 비담임 교사 첫 화면 — 담임이 아닌 선생님이 교사모드를 처음 열 때 먼저 보여 줄 화면.
+   'overview' = ⛪ 한번에 보기(기본) · 'attendance' = ✅ 출석 */
+const NON_HOMEROOM_HOME_DEFAULT = 'overview';
+function normalizeNonHomeroomHomeTab(value) {
+  const k = String(value == null ? '' : value).trim();
+  return k === 'attendance' ? 'attendance' : NON_HOMEROOM_HOME_DEFAULT;
+}
 function normalizeSettings(raw) {
   const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
   const flag = src.requireDeviceApproval;
@@ -27248,7 +27289,9 @@ function normalizeSettings(raw) {
     /* 🧩 탭 등록·복원 — 기본값은 빈 배열(모든 탭 보임). 규칙에 맞게 정리한다 */
     hiddenTabs: normalizeSettingsHiddenTabs(src.hiddenTabs),
     /* ➕ 탭 등록·복원 — 사용자 정의 탭(기본값 빈 배열). 규칙에 맞게 정리한다 */
-    customTabs: normalizeSettingsCustomTabs(src.customTabs)
+    customTabs: normalizeSettingsCustomTabs(src.customTabs),
+    /* 👀 비담임 교사 첫 화면 — 기본값 'overview'(⛪ 한번에 보기) */
+    nonHomeroomHomeTab: normalizeNonHomeroomHomeTab(src.nonHomeroomHomeTab)
   };
 }
 function normalizeDeviceApprovalRecord(id, rec) {
@@ -27297,6 +27340,62 @@ function isSettingsTabHidden(key) {
   const k = String(key == null ? '' : key);
   if (!k) return false;
   return settingsHiddenTabs().indexOf(k) !== -1;
+}
+/* 👀 비담임 교사 첫 화면 — appState.settings.nonHomeroomHomeTab ('overview' | 'attendance') */
+function settingsNonHomeroomHomeTab() { return normalizeNonHomeroomHomeTab(settingsOf().nonHomeroomHomeTab); }
+/* 담임이 아닌 일반 교사(찬양단·새가족·기획·서기·회계·보조 등)인가
+   · 담당 반(classId·assignedClass)이 있거나 직분에 '담임교사'가 있으면 담임 → 대상 아님
+   · isAdmin === true 이거나 부장·목사·총무·관리자 역할은 기존 동작 유지 → 대상 아님 */
+function teacherIsNonHomeroom(t) {
+  if (!t || typeof t !== 'object') return false;
+  if (String(t.classId || '').trim() || String(t.assignedClass || '').trim()) return false;
+  const roles = teacherRolesOf(t);
+  if (roles.indexOf('담임교사') !== -1) return false;
+  if (t.isAdmin === true) return false;
+  for (let i = 0; i < roles.length; i++) {
+    if (/부장|목사|총무|관리자|행정|장로/.test(String(roles[i] || ''))) return false;
+  }
+  return true;
+}
+/* 이번에 앱을 열 때 자동으로 골라 준 첫 탭 — 사용자가 직접 다른 탭을 누르면 잠금을 푼다 */
+let teacherHomeAutoTab = '';
+let teacherHomeAutoPending = false;
+function clearTeacherHomeAuto() { teacherHomeAutoPending = false; teacherHomeAutoTab = ''; }
+/* 지금 설정·신원 기준으로 비담임 선생님에게 첫 화면으로 보여 줄 탭.
+   한번에 보기가 숨김(settings.hiddenTabs) 또는 예전 숨김(appState.hiddenTabs)이면 ✅ 출석으로 fallback. */
+function desiredTeacherHomeTab() {
+  if (adminModeOn()) return 'attendance';
+  const t = currentDeviceTeacher();
+  if (!teacherIsNonHomeroom(t)) return 'attendance';
+  if (settingsNonHomeroomHomeTab() !== 'overview') return 'attendance';
+  if (isSettingsTabHidden('pastor') || isTabHidden('pastor')) return 'attendance';
+  if (SIMPLE_TABS.indexOf('pastor') === -1) return 'attendance';
+  return 'pastor';
+}
+/* 앱을 처음 열었을 때(또는 새로고침) 한 번만 — 비담임 선생님이면 설정에 따라 ⛪ 한번에 보기로 연다.
+   미식별 기기·담임·관리자 역할은 기존처럼 ✅ 출석 그대로 둔다. */
+function applyTeacherInitialHomeTab() {
+  if (adminModeOn()) return;
+  const t = currentDeviceTeacher();
+  if (!teacherIsNonHomeroom(t)) return;
+  const want = desiredTeacherHomeTab();
+  teacherHomeAutoTab = 'attendance';
+  teacherHomeAutoPending = true;
+  if (want === 'pastor' && currentTab === 'attendance') {
+    switchTab('pastor');
+    teacherHomeAutoTab = 'pastor';
+  }
+}
+/* 서버 설정을 처음 받아 온 뒤 — 사용자가 아직 탭을 누르지 않았고 자동으로 연 탭에 그대로 있으면
+   서버의 nonHomeroomHomeTab·hiddenTabs 값에 맞춰 한 번 더 맞춘다 (새 기기에서 기본값으로 먼저 연 경우). */
+function reevaluateTeacherInitialHomeTab() {
+  if (!teacherHomeAutoPending) return;
+  if (adminModeOn()) { clearTeacherHomeAuto(); return; }
+  if (currentTab !== teacherHomeAutoTab) { clearTeacherHomeAuto(); return; }
+  const want = desiredTeacherHomeTab();
+  if (want === teacherHomeAutoTab) return;
+  teacherHomeAutoTab = want;
+  switchTab(want);
 }
 function deviceApprovalsOf() { ensureStateExtras(); return appState.deviceApprovals; }
 function deviceApprovalRequired() { return settingsOf().requireDeviceApproval === true; }
@@ -27855,6 +27954,15 @@ function refreshDeviceSettings() {
           try { saveState(); } catch (e) { /* 무시 */ }
           try { applyCustomTabs(); } catch (e) { /* 무시 */ }
           try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+          try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+        }
+      }
+      /* 👀 비담임 교사 첫 화면 — 다른 기기에서 바꾼 설정도 받아 온다 */
+      if (typeof s.nonHomeroomHomeTab === 'string') {
+        const beforeNh = settingsNonHomeroomHomeTab();
+        settingsOf().nonHomeroomHomeTab = normalizeNonHomeroomHomeTab(s.nonHomeroomHomeTab);
+        if (beforeNh !== settingsNonHomeroomHomeTab()) {
+          try { saveState(); } catch (e) { /* 무시 */ }
           try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
         }
       }
@@ -34956,22 +35064,17 @@ function applySettingsHiddenTabs() {
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
   try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
 }
-/* 교사모드에서 지금 보이는 첫 교사 탭 (탭 줄 순서 그대로) */
+/* 교사모드에서 지금 보이는 첫 교사 탭 — 화면에 보이는 순서(출석·심방·신상·한번에 보기) 그대로.
+   DOM 순서는 applyTabOrder 로 바뀌어 있을 수 있어(set-visitation 이 먼저일 수 있음) 화면에 보이는지로 확인한다. */
 function firstVisibleTeacherTab() {
-  const inner = document.querySelector('.tabs-inner');
-  if (inner) {
-    for (let i = 0; i < inner.children.length; i++) {
-      const el = inner.children[i];
-      if (!el || el.nodeType !== 1 || !el.classList || !el.classList.contains('tab')) continue;
-      const id = String(el.id || '').replace('nav-tab-', '');
-      if (SETTINGS_TEACHER_TAB_IDS.indexOf(id) === -1) continue;
-      if (el.classList.contains('set-hidden') || el.classList.contains('dept-hidden')) continue;
-      return id;
-    }
-  }
   for (let j = 0; j < SETTINGS_TEACHER_TAB_IDS.length; j++) {
     const id = SETTINGS_TEACHER_TAB_IDS[j];
-    if (!isSettingsTabHidden(id) && !isTabHidden(id)) return id;
+    const btn = document.getElementById('nav-tab-' + id);
+    if (!btn) continue;
+    if (btn.classList.contains('set-hidden') || btn.classList.contains('dept-hidden') || btn.classList.contains('grp-hidden')) continue;
+    if (isSettingsTabHidden(id) || isTabHidden(id)) continue;
+    const r = btn.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && getComputedStyle(btn).display !== 'none') return id;
   }
   return 'attendance';
 }
@@ -35107,6 +35210,7 @@ function renderCustomTabsList() {
 function renderSettingsTabPanel() {
   const tList = document.getElementById('tabmanage-teacher-list');
   const aList = document.getElementById('tabmanage-admin-list');
+  try { renderNonHomeroomHomeCard(); } catch (e) { /* 무시 */ }
   if (!tList && !aList) return;
   const teacherHtml = SETTINGS_TAB_ITEMS.filter(function (t) { return t.group === 'teacher'; }).map(settingsTabRowHtml).join('');
   const adminHtml = settingsAdminGroupRowsHtml();
@@ -35124,6 +35228,43 @@ function renderSettingsTabPanel() {
   if (resetBtn) resetBtn.disabled = hidden.length === 0;
   try { renderCustomTabsList(); } catch (e) { /* 무시 */ }
 }
+/* ---------- 👀 비담임 교사 첫 화면 설정 카드 ---------- */
+function renderNonHomeroomHomeCard() {
+  const ov = document.getElementById('nh-opt-overview');
+  const at = document.getElementById('nh-opt-attendance');
+  if (!ov && !at) return;
+  const pref = settingsNonHomeroomHomeTab();
+  const overviewOn = pref === 'overview';
+  if (ov) { ov.classList.toggle('on', overviewOn); ov.setAttribute('aria-checked', overviewOn ? 'true' : 'false'); ov.setAttribute('aria-pressed', overviewOn ? 'true' : 'false'); }
+  if (at) { at.classList.toggle('on', !overviewOn); at.setAttribute('aria-checked', !overviewOn ? 'true' : 'false'); at.setAttribute('aria-pressed', !overviewOn ? 'true' : 'false'); }
+  const note = document.getElementById('nh-hidden-note');
+  if (note) note.classList.toggle('hidden', !isSettingsTabHidden('pastor'));
+  const now = document.getElementById('nh-now');
+  if (now) {
+    const effective = (pref === 'overview' && !isSettingsTabHidden('pastor')) ? '⛪ 한번에 보기' : '✅ 출석';
+    now.textContent = '지금 설정: ' + effective + ' — 담임·미확인 기기는 그대로 ✅ 출석으로 열립니다.';
+  }
+}
+function setNonHomeroomHomeTab(value) {
+  ensureStateExtras();
+  const next = normalizeNonHomeroomHomeTab(value);
+  const before = settingsNonHomeroomHomeTab();
+  if (next === before) { renderSettingsTabPanel(); return; }
+  settingsOf().nonHomeroomHomeTab = next;
+  try { saveState(); } catch (e) { /* 무시 */ }
+  try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+  showToast(next === 'overview'
+    ? '⛪ 비담임 교사 첫 화면을 [한번에 보기]로 바꿨습니다.'
+    : '✅ 비담임 교사 첫 화면을 [출석]으로 바꿨습니다.');
+  try {
+    if (typeof deviceDbWrite === 'function') {
+      deviceDbWrite('/settings.json', { nonHomeroomHomeTab: next }).catch(function () {
+        showToast('인터넷 연결이 닿지 않아 이 기기 화면에만 적용했습니다. 연결된 뒤 다시 눌러 주면 다른 선생님 화면에도 반영됩니다.', 'warning');
+      });
+    }
+  } catch (e) { /* 무시 */ }
+}
+
 /* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게.
    출석·심방·신상·관리·설정·탭 등록·복원은 잠겨 있어(locked) 눌러도 숨겨지지 않는다 */
 function toggleSettingsTab(key) {
@@ -38439,6 +38580,16 @@ function startApp() {
   try { syncHomeAddButtons(); } catch (e) { /* 무시 */ }
   /* ⚙️ 부서 설정(부서 이름·꺼 둔 메뉴)을 화면에 반영한다 */
   applyDeptConfig();
+  /* 👀 비담임 교사 첫 화면 — 처음 열 때 한 번만 설정(nonHomeroomHomeTab)에 따라 ⛪ 한번에 보기로 연다 */
+  try { applyTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
+  /* 사용자가 탭을 직접 누르면 첫 화면 자동 맞춤을 멈춘다 */
+  document.addEventListener('click', function (ev) {
+    if (!teacherHomeAutoPending) return;
+    try {
+      const el = ev.target && ev.target.closest ? ev.target.closest('.tab, [onclick*="switchTab("], [onclick*="selectAdminGroup("], [onclick*="setAdminMode("]') : null;
+      if (el) clearTeacherHomeAuto();
+    } catch (e) { /* 무시 */ }
+  }, true);
   initMeetingNoteEditor();
   /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
@@ -38830,6 +38981,11 @@ var BethelSync = (function () {
     if (!isObj(remoteSettings) && typeof normalizeSettingsCustomTabs === 'function') {
       out.customTabs = normalizeSettingsCustomTabs(local.customTabs);
     }
+    /* 👀 비담임 교사 첫 화면 — 서버 settings 에 값이 있으면 그대로 따르고(없으면 기본 'overview'),
+       settings 자체가 아직 없는 서버(예전 저장값)일 때만 이 폰 값을 그대로 둔다. */
+    if (!isObj(remoteSettings) && typeof normalizeNonHomeroomHomeTab === 'function') {
+      out.nonHomeroomHomeTab = normalizeNonHomeroomHomeTab(local.nonHomeroomHomeTab);
+    }
     return out;
   }
 
@@ -38950,6 +39106,8 @@ var BethelSync = (function () {
       applyingRemote = false;
     }
     renderAll();
+    /* 👀 비담임 교사 첫 화면 — 사용자가 아직 탭을 누르지 않았으면 서버의 nonHomeroomHomeTab·hiddenTabs 에 맞춰 맞춘다 */
+    try { if (typeof reevaluateTeacherInitialHomeTab === 'function') reevaluateTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
     /* 🔒🌐 서버가 명시적으로 켠 잠금(security.lock: true)·새 기기 승인(settings.requireDeviceApproval: true)을
        자료를 받아 온 직후 확인한다 — 기본값은 둘 다 꺼짐(2026-12-22). */
     try { if (typeof enforceRemoteAccess === 'function') enforceRemoteAccess(); } catch (e) { /* 무시 */ }
@@ -39275,6 +39433,9 @@ var BethelSync = (function () {
     var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
     var currentCustomTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.customTabs)) ? appState.settings.customTabs : []);
     var candidateCustomTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.customTabs)) ? candidate.settings.customTabs : []);
+    /* 👀 비담임 교사 첫 화면 설정(nonHomeroomHomeTab)만 바뀐 경우도 화면에 반영한다 */
+    var currentNhHome = (appState && appState.settings) ? String(appState.settings.nonHomeroomHomeTab || '') : '';
+    var candidateNhHome = (candidate && candidate.settings) ? String(candidate.settings.nonHomeroomHomeTab || '') : '';
     var oldRemote = JSON.stringify(remoteSnapshot);
     remoteSnapshot = clone(remote);
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
@@ -39282,7 +39443,7 @@ var BethelSync = (function () {
     pendingPushAfterPull = false;
     saveSnapshot();
 
-    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs) {
+    if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome) {
       setStatus('live');
       if (pending && Object.keys(pending).length) schedulePush();
       return;
