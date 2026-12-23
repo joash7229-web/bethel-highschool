@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1E3A5F" />
+<meta name="description" content="벧엘감리교회 고등부 홈페이지 — 오늘의 말씀, 고등부 앱 바로가기, 자주 쓰는 바로가기" />
+<title>벧엘감리교회 고등부</title>
+<!-- 벧엘감리교회 고등부 포털 — 한 화면(스크롤 없음) 홈 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root{
+    --navy:#1E3A5F;
+    --navy-deep:#142B47;
+    --emerald:#047857;
+    --emerald-deep:#036147;
+    --emerald-tint:#E6F4ED;
+    --ivory:#FAF8F3;
+    --gold:#B8860B;
+    --gold-bright:#E3C06A;
+    --gold-soft:#F1D38A;
+    --ink:#1B2A3A;
+    --muted:#4A5A6B;
+    --line:rgba(30,58,95,.14);
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px;}
+
+  /* ───────── 슬림 히어로 헤더 ───────── */
+  .hero{
+    position:relative;
+    flex:none;
+    overflow:hidden;
+    color:#fff;
+    background:
+      radial-gradient(95% 85% at 92% 0%, rgba(184,134,11,.30) 0%, rgba(184,134,11,0) 48%),
+      radial-gradient(85% 90% at 0% 100%, rgba(4,120,87,.32) 0%, rgba(4,120,87,0) 56%),
+      linear-gradient(155deg,#162E4D 0%, #1E3A5F 52%, #234A74 100%);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    right:6px;
+    top:-72px;
+    width:170px;
+    height:170px;
+    border-radius:50%;
+    border:1px solid rgba(241,211,138,.22);
+    box-shadow:0 0 0 28px rgba(241,211,138,.045);
+    pointer-events:none;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:3px;
+    background:linear-gradient(90deg, rgba(184,134,11,0) 0%, var(--gold) 22%, var(--gold-bright) 50%, var(--gold) 78%, rgba(184,134,11,0) 100%);
+  }
+  .hero-inner{
+    position:relative;
+    max-width:520px;
+    margin:0 auto;
+    padding:clamp(11px,1.7dvh,15px) 18px clamp(10px,1.45dvh,13px);
+  }
+  .hero-rule{
+    width:38px;
+    height:3px;
+    border-radius:3px;
+    background:linear-gradient(90deg,var(--gold-bright),var(--gold));
+    margin-bottom:clamp(4px,0.75dvh,6px);
+  }
+  .hero-church{
+    margin:0;
+    font-size:clamp(14px,3.6vw,15.5px);
+    font-weight:700;
+    letter-spacing:.04em;
+    color:var(--gold-soft);
+    line-height:1.28;
+  }
+  .hero-title{
+    margin:0;
+    font-size:clamp(33px,8.9vw,40px);
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1.08;
+    color:#fff;
+  }
+  .hero-welcome{
+    margin:2px 0 0;
+    font-size:clamp(12.5px,3.2vw,13.5px);
+    font-weight:500;
+    line-height:1.4;
+    color:#DCE7F2;
+    letter-spacing:-.005em;
+    white-space:nowrap;
+  }
+
+  /* ───────── 본문 ───────── */
+  .wrap{
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:clamp(10px,2.2dvh,22px);
+    padding:clamp(7px,1.1dvh,10px) 12px;
+  }
+  @media (min-width:521px){
+    .wrap{padding-left:0;padding-right:0;}
+  }
+
+  /* 오늘의 말씀 · QT 슬림 카드 */
+  .qt{
+    position:relative;
+    overflow:hidden;
+    padding:clamp(6px,0.85dvh,8px) 11px clamp(6px,0.9dvh,9px);
+    border-radius:17px;
+    border:1.5px solid rgba(4,120,87,.24);
+    background:linear-gradient(158deg,#FFFFFF 0%, #F5FBF8 44%, #FAF8F3 100%);
+    box-shadow:0 12px 26px -22px rgba(4,120,87,.6);
+  }
+  .qt::before{
+    content:"";
+    position:absolute;
+    left:0; right:0; top:0;
+    height:4px;
+    background:linear-gradient(90deg, var(--emerald) 0%, #0E9F72 52%, var(--gold) 100%);
+  }
+  .qt-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .qt-label{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:1.5px 8px;
+    border-radius:999px;
+    background:var(--emerald-tint);
+    color:var(--emerald-deep);
+    font-size:clamp(10.5px,2.85vw,11.5px);
+    font-weight:800;
+    letter-spacing:.01em;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .qt-ref{
+    font-size:clamp(11px,3vw,12px);
+    font-weight:800;
+    color:var(--emerald-deep);
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .qt-quote{
+    margin:1px 0 0;
+    font-size:clamp(13px,3.35vw,13.8px);
+    font-weight:700;
+    line-height:1.26;
+    color:var(--ink);
+    letter-spacing:-.02em;
+  }
+  .qt-quote .q-mark{color:var(--gold);font-weight:800;}
+  .qt-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    width:100%;
+    min-height:42px;
+    margin-top:clamp(3px,0.6dvh,5px);
+    padding:5px 10px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#047857 0%, #036147 100%);
+    color:#fff;
+    text-decoration:none;
+    font-size:clamp(14px,3.9vw,16px);
+    font-weight:800;
+    letter-spacing:-.015em;
+    line-height:1.2;
+    white-space:nowrap;
+    box-shadow:0 10px 18px -14px rgba(4,120,87,.8);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .qt-btn:hover{filter:brightness(1.07);}
+  .qt-btn:active{transform:scale(.985);}
+  .qt-btn .arrow{font-size:1.25em;line-height:1;opacity:.9;transform:translateY(-1px);}
+
+  /* 섹션 머리글 */
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+    margin:0 2px clamp(4px,0.75dvh,6px);
+  }
+  .sec-title{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:0;
+    font-size:clamp(14px,3.75vw,16px);
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:var(--navy);
+    line-height:1.3;
+  }
+  .sec-title::before{
+    content:"";
+    flex:none;
+    width:4px;
+    height:1.12em;
+    border-radius:2px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  }
+  .sec-sub{
+    font-size:clamp(10.5px,2.85vw,12px);
+    font-weight:600;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+
+  /* 고등부 바로 들어가기 2×2 큰 타일 */
+  .apps,.quicks{display:flex;flex-direction:column;}
+  .app-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    grid-auto-rows:1fr;
+    gap:clamp(8px,1.2dvh,10px);
+  }
+  .app-tile{
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    min-height:clamp(132px, 17.4dvh, 144px);
+    padding:clamp(10px,1.5dvh,14px) 8px clamp(8px,1.2dvh,11px);
+    border-radius:18px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    text-decoration:none;
+    box-shadow:0 10px 22px -20px rgba(30,58,95,.5);
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .app-tile::before{
+    content:"";
+    position:absolute;
+    left:0; right:0; top:0;
+    height:5px;
+    background:var(--tc);
+  }
+  .app-tile:hover{border-color:color-mix(in srgb, var(--tc) 42%, transparent);box-shadow:0 16px 28px -20px rgba(30,58,95,.55);}
+  .app-tile:active{transform:scale(.988);}
+  .app-tile--att{--tc:linear-gradient(90deg,#047857,#0E9F72);--ttint:#E4F4ED;--tcd:#036147;}
+  .app-tile--visit{--tc:linear-gradient(90deg,#B8860B,#E3C06A);--ttint:#FBF2DA;--tcd:#8A6508;}
+  .app-tile--student{--tc:linear-gradient(90deg,#1E3A5F,#3C6390);--ttint:#E9F0F8;--tcd:#1E3A5F;}
+  .app-tile--all{--tc:linear-gradient(90deg,#142B47,#036147);--ttint:#EDE4D3;--tcd:#142B47;}
+  .app-tile-ic{
+    flex:none;
+    width:clamp(40px, 5.7dvh, 48px);
+    height:clamp(40px, 5.7dvh, 48px);
+    border-radius:13px;
+    background:var(--ttint);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(23px,3.2dvh,27px);
+    line-height:1;
+  }
+  .app-tile-name{
+    margin:2px 0 0;
+    font-size:clamp(19px,5.2vw,22px);
+    font-weight:800;
+    line-height:1.2;
+    letter-spacing:-.02em;
+    color:var(--navy);
+    text-align:center;
+    white-space:nowrap;
+  }
+  .app-tile-tags{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    column-gap:3px;
+    font-size:clamp(11px,2.95vw,12.5px);
+    font-weight:600;
+    line-height:1.35;
+    letter-spacing:-.015em;
+    color:var(--muted);
+    text-align:center;
+    white-space:nowrap;
+  }
+
+  /* 자주 쓰는 바로가기 슬림 2×2 */
+  .quick-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:clamp(5px,0.9dvh,8px);
+  }
+  .quick{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:clamp(46px,6.1dvh,54px);
+    padding:6px 8px;
+    border-radius:14px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    text-decoration:none;
+    box-shadow:0 8px 18px -18px rgba(30,58,95,.5);
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .quick:hover{border-color:rgba(30,58,95,.3);box-shadow:0 14px 24px -20px rgba(30,58,95,.55);}
+  .quick:active{transform:scale(.985);}
+  .quick-ic{
+    flex:none;
+    width:27px;
+    height:27px;
+    border-radius:8px;
+    background:var(--qtint);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    line-height:1;
+  }
+  .quick-label{
+    font-size:clamp(13px,3.55vw,14.5px);
+    font-weight:800;
+    line-height:1.25;
+    letter-spacing:-.02em;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .quick--yt{--qtint:#FDECEC;}
+  .quick--home{--qtint:#E9F0F8;}
+  .quick--insta{--qtint:#F3E8FF;}
+  .quick--chat{--qtint:#FBF2DA;}
+
+  /* ───────── 슬림 푸터 ───────── */
+  .footer{
+    position:relative;
+    flex:none;
+    min-height:clamp(44px,5.6dvh,48px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+    text-align:center;
+    color:#E6EEF7;
+    background:linear-gradient(160deg,#162E4D 0%, #1E3A5F 60%, #234A74 100%);
+    font-size:clamp(10.5px,2.85vw,11.5px);
+    font-weight:500;
+    line-height:1.42;
+  }
+  .footer::before{
+    content:"";
+    position:absolute;
+    left:0; right:0; top:0;
+    height:2px;
+    background:linear-gradient(90deg, rgba(184,134,11,0) 0%, var(--gold) 22%, var(--gold-bright) 50%, var(--gold) 78%, rgba(184,134,11,0) 100%);
+  }
+  .footer p{margin:0;}
+  .footer .f-name{font-weight:800;color:var(--gold-soft);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-rule" aria-hidden="true"></div>
+      <p class="hero-church">벧엘감리교회</p>
+      <h1 class="hero-title">고등부</h1>
+      <p class="hero-welcome">말씀으로 자라고 사랑으로 섬기는 공동체</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- 오늘의 말씀 · QT 슬림 카드 -->
+    <section class="qt" aria-label="오늘의 말씀과 QT">
+      <div class="qt-top">
+        <span class="qt-label">오늘의 말씀 · QT</span>
+        <span class="qt-ref">요한복음 1:9</span>
+      </div>
+      <p class="qt-quote"><span class="q-mark" aria-hidden="true">“</span>참 빛 곧 세상에 와서 각 사람에게 비추는 빛이 있었나니<span class="q-mark" aria-hidden="true">”</span></p>
+      <a class="qt-btn" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다">
+        <span>📖 생명의 삶(새나) 바로 열기</span><span class="arrow" aria-hidden="true">›</span>
+      </a>
+    </section>
+
+    <!-- 고등부 바로 들어가기 -->
+    <section class="apps" aria-labelledby="apps-title">
+      <div class="sec-head">
+        <h2 class="sec-title" id="apps-title">고등부 바로 들어가기</h2>
+        <span class="sec-sub">누르면 바로 열려요</span>
+      </div>
+      <div class="app-grid">
+        <a class="app-tile app-tile--att" href="https://joash7229-web.github.io/bethel-highschool/?tab=attendance" target="_blank" rel="noopener noreferrer" title="고등부 출석 체크 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+          <span class="app-tile-ic" aria-hidden="true">✅</span>
+          <span class="app-tile-name">출석 체크</span>
+          <span class="app-tile-tags">출석 · 결석 · 온도계</span>
+        </a>
+        <a class="app-tile app-tile--visit" href="https://joash7229-web.github.io/bethel-highschool/?tab=visitation" target="_blank" rel="noopener noreferrer" title="고등부 심방 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+          <span class="app-tile-ic" aria-hidden="true">💌</span>
+          <span class="app-tile-name">심방</span>
+          <span class="app-tile-tags">3주+ 결석 · 새가족</span>
+        </a>
+        <a class="app-tile app-tile--student" href="https://joash7229-web.github.io/bethel-highschool/?tab=students" target="_blank" rel="noopener noreferrer" title="고등부 학생 신상 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+          <span class="app-tile-ic" aria-hidden="true">👤</span>
+          <span class="app-tile-name">학생 신상</span>
+          <span class="app-tile-tags">연락처 · 생일 · 기도제목</span>
+        </a>
+        <a class="app-tile app-tile--all" href="https://joash7229-web.github.io/bethel-highschool/?tab=pastor" target="_blank" rel="noopener noreferrer" title="고등부 한번에 보기 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+          <span class="app-tile-ic" aria-hidden="true">⛪</span>
+          <span class="app-tile-name">한번에 보기</span>
+          <span class="app-tile-tags">주보 · 행사 · 통계</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 자주 쓰는 바로가기 -->
+    <section class="quicks" aria-labelledby="quicks-title">
+      <div class="sec-head">
+        <h2 class="sec-title" id="quicks-title">자주 쓰는 바로가기</h2>
+        <span class="sec-sub">한 번 눌러 바로 열려요</span>
+      </div>
+      <div class="quick-grid">
+        <a class="quick quick--yt" href="https://youtube.com/@bedelchurch" target="_blank" rel="noopener noreferrer" title="벧엘교회 유튜브 채널 — 새 창으로 엽니다">
+          <span class="quick-ic" aria-hidden="true">📺</span>
+          <span class="quick-label">유튜브</span>
+        </a>
+        <a class="quick quick--home" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다">
+          <span class="quick-ic" aria-hidden="true">🌐</span>
+          <span class="quick-label">홈페이지</span>
+        </a>
+        <a class="quick quick--insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener noreferrer" title="벧엘교회 고등부 인스타그램(@bethel_youthz) — 새 창으로 엽니다">
+          <span class="quick-ic" aria-hidden="true">📸</span>
+          <span class="quick-label">인스타</span>
+        </a>
+        <a class="quick quick--chat" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="고등부 교사 카톡방 — 새 창으로 엽니다">
+          <span class="quick-ic" aria-hidden="true">💬</span>
+          <span class="quick-label">카톡방</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p><span class="f-name">벧엘감리교회 고등부</span> · 홈 화면에 추가해 앱처럼 쓰세요</p>
+  </footer>
+
+</body>
+</html>

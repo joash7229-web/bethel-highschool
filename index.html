@@ -26968,7 +26968,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 20:30';
+const APP_BUILD = '2026-12-23 22:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -39451,6 +39451,19 @@ function startApp() {
   applyDeptConfig();
   /* 👀 비담임 교사 첫 화면 — 처음 열 때 한 번만 설정(nonHomeroomHomeTab)에 따라 ⛪ 한번에 보기로 연다 */
   try { applyTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
+  /* 🔗 홈 화면 바로가기(?tab=attendance|visitation|students|pastor) — 부팅 직후 한 번만 그 탭으로 */
+  try {
+    const reqTab = new URLSearchParams(location.search).get('tab');
+    const allowed = ['attendance', 'visitation', 'students', 'pastor'];
+    if (reqTab && allowed.includes(reqTab) && typeof switchTab === 'function') {
+      const btn = document.getElementById('nav-tab-' + reqTab);
+      if (btn && !btn.classList.contains('set-hidden') && !btn.classList.contains('dept-hidden')) {
+        switchTab(reqTab);
+        /* 비담임 첫 화면 자동 맞춤이 뒤이어 이 탭을 덮어쓰지 않게 — 사용자가 고른 탭으로 본다 */
+        if (typeof clearTeacherHomeAuto === 'function') clearTeacherHomeAuto();
+      }
+    }
+  } catch (e) {}
   /* 사용자가 탭을 직접 누르면 첫 화면 자동 맞춤을 멈춘다 */
   document.addEventListener('click', function (ev) {
     if (!teacherHomeAutoPending) return;
