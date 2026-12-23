@@ -7698,7 +7698,7 @@ body.large-font .ql-hint{font-size:13px}
       <!-- 👀 비담임 교사 첫 화면 설정 카드 (2026-12-23 흥국 님 "설정에서 모두 관리") -->
       <div class="nh-card" id="nh-home-card">
         <div class="nh-card-head">
-          <b>👀 비담임 교사 첫 화면 <span class="nh-sub">(찬양단·기획·보조 등)</span></b>
+          <b>👀 비담임 교사 첫 화면 <span class="nh-sub">(찬양단·새가족·보조 등)</span></b>
           <p class="nh-desc">담임이 아닌 선생님이 교사모드를 열 때 먼저 보여 줄 화면입니다. 바뀐 설정은 모든 선생님 화면에 바로 반영됩니다.</p>
         </div>
         <div class="nh-opts" role="radiogroup" aria-label="비담임 교사 첫 화면 선택">
@@ -25794,7 +25794,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-23 09:00';
+const APP_BUILD = '2026-12-23 10:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -27343,9 +27343,10 @@ function isSettingsTabHidden(key) {
 }
 /* 👀 비담임 교사 첫 화면 — appState.settings.nonHomeroomHomeTab ('overview' | 'attendance') */
 function settingsNonHomeroomHomeTab() { return normalizeNonHomeroomHomeTab(settingsOf().nonHomeroomHomeTab); }
-/* 담임이 아닌 일반 교사(찬양단·새가족·기획·서기·회계·보조 등)인가
+/* 담임이 아닌 일반 교사(찬양단·새가족·보조 등)인가
    · 담당 반(classId·assignedClass)이 있거나 직분에 '담임교사'가 있으면 담임 → 대상 아님
-   · isAdmin === true 이거나 부장·목사·총무·관리자 역할은 기존 동작 유지 → 대상 아님 */
+   · isAdmin === true 이거나 부장·목사·관리자 역할은 기존 동작 유지 → 대상 아님
+   · 총무단(총무·기획·서기·회계 — 2026-12-23 흥국 님 "총무단 총무, 기획, 서기, 회계")도 제외 → ✅ 출석/관리자모드 기존 동작 */
 function teacherIsNonHomeroom(t) {
   if (!t || typeof t !== 'object') return false;
   if (String(t.classId || '').trim() || String(t.assignedClass || '').trim()) return false;
@@ -27353,7 +27354,7 @@ function teacherIsNonHomeroom(t) {
   if (roles.indexOf('담임교사') !== -1) return false;
   if (t.isAdmin === true) return false;
   for (let i = 0; i < roles.length; i++) {
-    if (/부장|목사|총무|관리자|행정|장로/.test(String(roles[i] || ''))) return false;
+    if (/부장|목사|총무|기획|서기|회계|관리자|행정|장로/.test(String(roles[i] || ''))) return false;
   }
   return true;
 }
