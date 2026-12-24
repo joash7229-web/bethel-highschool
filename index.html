@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#1E3A5F" />
+<meta name="theme-color" content="#3B82C4" />
 <meta name="description" content="벧엘감리교회 고등부 홈페이지 — 오늘의 말씀, 고등부 앱 바로가기, 자주 쓰는 바로가기" />
 <title>벧엘감리교회 고등부</title>
-<!-- 🏠 242) 루트(/) = 새 한 화면 홈. 예전 딥링크(/?tab=…&solo=1 등)로 들어오면 첫 프레임 전에 전체 앱(app.html)으로 그대로 넘긴다 -->
+<!-- 260) 청소년 감성 밝은 모던 미리보기 — 새나(sena) 블루 + 아쿠아 민트 팔레트 -->
+<!-- 루트(/) = 새 한 화면 홈. 예전 딥링크(/?tab=...&solo=1 등)로 들어오면 첫 프레임 전에 전체 앱(app.html)으로 그대로 넘긴다 -->
 <script>
 (function(){try{var q=new URLSearchParams(location.search);if(!(q.has('tab')||q.has('solo')||q.has('mode')||q.has('view')||q.has('admin')))return;location.replace('./app.html'+location.search+location.hash);}catch(e){}})();
 </script>
@@ -18,18 +19,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
   :root{
-    --navy:#1E3A5F;
-    --navy-deep:#142B47;
-    --emerald:#047857;
-    --emerald-deep:#036147;
-    --emerald-tint:#E6F4ED;
-    --ivory:#FAF8F3;
-    --gold:#B8860B;
-    --gold-bright:#E3C06A;
-    --gold-soft:#F1D38A;
-    --ink:#1B2A3A;
-    --muted:#4A5A6B;
-    --line:rgba(30,58,95,.14);
+    --sena-blue:#3B82C4;
+    --sena-blue-deep:#2D74B3;
+    --aqua:#27AEB3;
+    --aqua-deep:#1E9599;
+    --aqua-ink:#1D9499;
+    --aqua-tint:#E6F7F7;
+    --coral:#F06560;
+    --coral-deep:#E0524D;
+    --ink:#17324D;
+    --muted:#65808F;
+    --line:#DCEEEF;
+    --bg-top:#EFF6F8;
+    --bg-mid:#F5F9FA;
   }
   *,*::before,*::after{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
@@ -39,7 +41,7 @@
     min-height:100dvh;
     display:flex;
     flex-direction:column;
-    background:var(--ivory);
+    background:linear-gradient(180deg,var(--bg-top) 0%, var(--bg-mid) 42%, #FFFFFF 100%);
     color:var(--ink);
     font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif;
     font-size:16px;
@@ -50,83 +52,71 @@
     -webkit-font-smoothing:antialiased;
   }
   a{color:inherit;}
-  a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px;}
+  a:focus-visible{outline:3px solid var(--aqua);outline-offset:2px;border-radius:12px;}
+  .ic{display:inline-flex; align-items:center; justify-content:center; flex:none;}
+  .ic svg{display:block; width:100%; height:100%;}
 
-  /* ───────── 슬림 히어로 헤더 ───────── */
+  /* ───────── 새나 블루 → 아쿠아 민트 라이트 헤더 ───────── */
   .hero{
     position:relative;
     flex:none;
     overflow:hidden;
     color:#fff;
     background:
-      radial-gradient(95% 85% at 92% 0%, rgba(184,134,11,.30) 0%, rgba(184,134,11,0) 48%),
-      radial-gradient(85% 90% at 0% 100%, rgba(4,120,87,.32) 0%, rgba(4,120,87,0) 56%),
-      linear-gradient(155deg,#162E4D 0%, #1E3A5F 52%, #234A74 100%);
+      radial-gradient(120% 150% at 100% 0%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(110deg,#3B82C4 0%, #4897C8 55%, #68C2C4 100%);
+    box-shadow:0 8px 20px -14px rgba(59,130,196,.55);
   }
   .hero::before{
     content:"";
     position:absolute;
-    right:6px;
-    top:-72px;
-    width:170px;
-    height:170px;
+    right:-34px;
+    top:-60px;
+    width:150px;
+    height:150px;
     border-radius:50%;
-    border:1px solid rgba(241,211,138,.22);
-    box-shadow:0 0 0 28px rgba(241,211,138,.045);
+    background:rgba(255,255,255,.10);
+    box-shadow:0 0 0 22px rgba(255,255,255,.05);
     pointer-events:none;
-  }
-  .hero::after{
-    content:"";
-    position:absolute;
-    left:0; right:0; bottom:0;
-    height:3px;
-    background:linear-gradient(90deg, rgba(184,134,11,0) 0%, var(--gold) 22%, var(--gold-bright) 50%, var(--gold) 78%, rgba(184,134,11,0) 100%);
   }
   .hero-inner{
     position:relative;
     max-width:520px;
     margin:0 auto;
-    padding:clamp(9px,1.4dvh,13px) 18px clamp(9px,1.25dvh,12px);
+    padding:clamp(8px,1.3dvh,12px) 18px clamp(8px,1.2dvh,11px);
   }
-  /* 앞에 공식 3×3 마크 로고 배지 (흰 둥근 사각형 · 글자 없는 마크 전용) */
+  /* 공식 3×3 마크 로고 배지 (화이트 둥근 사각형) */
   .hero-brand{display:flex; align-items:center; gap:12px; min-width:0;}
   .hero-logo{
-    flex:none; width:56px; height:56px; border-radius:14px; background:#fff;
-    display:flex; align-items:center; justify-content:center; padding:6px;
-    box-shadow:0 6px 14px rgba(0,0,0,.24), 0 0 0 1px rgba(255,255,255,.35);
+    flex:none; width:48px; height:48px; border-radius:14px; background:#fff;
+    display:flex; align-items:center; justify-content:center; padding:5px;
+    box-shadow:0 6px 14px rgba(23,80,130,.22), 0 0 0 1px rgba(255,255,255,.55);
     overflow:hidden;
   }
   .hero-logo img{display:block; width:100%; height:100%; object-fit:contain;}
   .hero-brand-txt{min-width:0;}
-  .hero-rule{
-    width:38px;
-    height:3px;
-    border-radius:3px;
-    background:linear-gradient(90deg,var(--gold-bright),var(--gold));
-    margin-bottom:clamp(4px,0.75dvh,6px);
-  }
-  .hero-church{
-    margin:0;
-    font-size:clamp(15.5px,4.1vw,17px);
-    font-weight:700;
-    letter-spacing:.04em;
-    color:var(--gold-soft);
-    line-height:1.28;
-  }
   .hero-title{
     margin:0;
-    font-size:clamp(36px,9.5vw,44px);
+    font-size:clamp(22px,6vw,26px);
     font-weight:800;
-    letter-spacing:-.02em;
-    line-height:1.06;
+    letter-spacing:-.03em;
+    line-height:1.14;
     color:#fff;
+    white-space:nowrap;
+  }
+  .hero-church{
+    font-size:.8em;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:rgba(255,255,255,.95);
+    margin-right:3px;
   }
   .hero-welcome{
     margin:2px 0 0;
-    font-size:clamp(13.5px,3.5vw,15px);
+    font-size:clamp(12.5px,3.4vw,13.5px);
     font-weight:500;
-    line-height:1.35;
-    color:#DCE7F2;
+    line-height:1.32;
+    color:rgba(255,255,255,.92);
     letter-spacing:-.005em;
     white-space:nowrap;
   }
@@ -147,22 +137,22 @@
     .wrap{padding-left:0;padding-right:0;}
   }
 
-  /* 오늘의 말씀 · QT 슬림 카드 */
+  /* 오늘의 말씀 · QT 카드 */
   .qt{
     position:relative;
     overflow:hidden;
     padding:clamp(6px,0.85dvh,8px) 11px clamp(6px,0.9dvh,9px);
     border-radius:17px;
-    border:1.5px solid rgba(4,120,87,.24);
-    background:linear-gradient(158deg,#FFFFFF 0%, #F5FBF8 44%, #FAF8F3 100%);
-    box-shadow:0 12px 26px -22px rgba(4,120,87,.6);
+    border:1px solid var(--line);
+    background:#FFFFFF;
+    box-shadow:0 12px 26px -22px rgba(45,92,130,.55);
   }
   .qt::before{
     content:"";
     position:absolute;
     left:0; right:0; top:0;
     height:4px;
-    background:linear-gradient(90deg, var(--emerald) 0%, #0E9F72 52%, var(--gold) 100%);
+    background:linear-gradient(90deg,#5FC5C9 0%, #8FDAD6 52%, #B9ECE8 100%);
   }
   .qt-top{
     display:flex;
@@ -174,10 +164,10 @@
     display:inline-flex;
     align-items:center;
     gap:4px;
-    padding:1.5px 8px;
+    padding:1.5px 9px;
     border-radius:999px;
-    background:var(--emerald-tint);
-    color:var(--emerald-deep);
+    background:var(--aqua-tint);
+    color:var(--aqua-ink);
     font-size:clamp(12px,3.2vw,13px);
     font-weight:800;
     letter-spacing:.01em;
@@ -187,11 +177,11 @@
   .qt-date{
     display:inline-flex;
     align-items:center;
-    padding:1px 8px;
+    padding:1px 9px;
     border-radius:999px;
-    border:1px solid rgba(184,134,11,.28);
-    background:#FBF2DA;
-    color:#8A6508;
+    border:1px solid #CDEEF0;
+    background:#F4FCFC;
+    color:#26A9AD;
     font-size:clamp(12px,3.2vw,13px);
     font-weight:800;
     letter-spacing:-.005em;
@@ -219,7 +209,7 @@
     font-size:clamp(12.5px,3.4vw,14px);
     font-weight:800;
     line-height:1.25;
-    color:var(--emerald-deep);
+    color:var(--aqua-deep);
     letter-spacing:-.01em;
     white-space:nowrap;
   }
@@ -237,13 +227,13 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:5px;
+    gap:6px;
     width:100%;
     min-width:0;
     min-height:44px;
     padding:4px 8px;
     border-radius:12px;
-    background:linear-gradient(135deg,#047857 0%, #036147 100%);
+    background:linear-gradient(135deg,#27AEB3 0%, #1E9599 100%);
     color:#fff;
     text-decoration:none;
     font-size:clamp(15px,3.9vw,17px);
@@ -251,14 +241,15 @@
     letter-spacing:-.015em;
     line-height:1.2;
     white-space:nowrap;
-    box-shadow:0 10px 18px -14px rgba(4,120,87,.8);
+    box-shadow:0 10px 18px -13px rgba(39,174,179,.75);
     transition:transform .15s ease, filter .15s ease;
   }
+  .qt-btn svg{width:18px; height:18px;}
   .qt-btn--yt{
-    background:linear-gradient(135deg,#D93025 0%, #A51D16 100%);
-    box-shadow:0 10px 18px -14px rgba(165,29,22,.8);
+    background:linear-gradient(135deg,#F06560 0%, #E0524D 100%);
+    box-shadow:0 10px 18px -13px rgba(224,82,77,.75);
   }
-  .qt-btn:hover{filter:brightness(1.07);}
+  .qt-btn:hover{filter:brightness(1.06);}
   .qt-btn:active{transform:scale(.985);}
 
   /* 섹션 머리글 */
@@ -277,16 +268,16 @@
     font-size:clamp(16px,4.3vw,18px);
     font-weight:800;
     letter-spacing:-.02em;
-    color:var(--navy);
+    color:var(--ink);
     line-height:1.3;
   }
   .sec-title::before{
     content:"";
     flex:none;
     width:4px;
-    height:1.12em;
+    height:1.1em;
     border-radius:2px;
-    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    background:linear-gradient(180deg,#68C2C4,#27AEB3);
   }
   .sec-sub{
     font-size:clamp(12px,3.15vw,13.5px);
@@ -295,7 +286,7 @@
     white-space:nowrap;
   }
 
-  /* 고등부 바로 들어가기 2×2 큰 타일 */
+  /* 고등부 바로 들어가기 2×2 타일 */
   .apps,.quicks{display:flex;flex-direction:column;}
   .app-grid{
     display:grid;
@@ -314,44 +305,37 @@
     min-height:clamp(84px, 10.4dvh, 98px);
     padding:clamp(6px,0.8dvh,8px) 8px clamp(5px,0.7dvh,7px);
     border-radius:16px;
-    border:1.5px solid var(--line);
-    background:#fff;
+    border:1px solid var(--line);
+    background:#FFFFFF;
     text-decoration:none;
-    box-shadow:0 10px 22px -20px rgba(30,58,95,.5);
+    box-shadow:0 10px 22px -20px rgba(45,92,130,.38);
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .app-tile::before{
-    content:"";
-    position:absolute;
-    left:0; right:0; top:0;
-    height:4px;
-    background:var(--tc);
-  }
-  .app-tile:hover{border-color:color-mix(in srgb, var(--tc) 42%, transparent);box-shadow:0 16px 28px -20px rgba(30,58,95,.55);}
+  .app-tile:hover{border-color:var(--thov);box-shadow:0 16px 28px -20px var(--tsh);}
   .app-tile:active{transform:scale(.988);}
-  .app-tile--att{--tc:linear-gradient(90deg,#047857,#0E9F72);--ttint:#E4F4ED;--tcd:#036147;}
-  .app-tile--visit{--tc:linear-gradient(90deg,#B8860B,#E3C06A);--ttint:#FBF2DA;--tcd:#8A6508;}
-  .app-tile--student{--tc:linear-gradient(90deg,#1E3A5F,#3C6390);--ttint:#E9F0F8;--tcd:#1E3A5F;}
-  .app-tile--all{--tc:linear-gradient(90deg,#142B47,#036147);--ttint:#EDE4D3;--tcd:#142B47;}
+  .app-tile--att{--ttint:#EBF4FC;--tcd:#3B82C4;--thov:rgba(59,130,196,.42);--tsh:rgba(59,130,196,.32);}
+  .app-tile--visit{--ttint:#FFF0EF;--tcd:#E8635A;--thov:rgba(232,99,90,.40);--tsh:rgba(232,99,90,.28);}
+  .app-tile--student{--ttint:#E6F7F7;--tcd:#22A6AB;--thov:rgba(34,166,171,.42);--tsh:rgba(34,166,171,.30);}
+  .app-tile--all{--ttint:#EEF2FF;--tcd:#4F6BD9;--thov:rgba(79,107,217,.42);--tsh:rgba(79,107,217,.30);}
   .app-tile-ic{
     flex:none;
     width:clamp(32px, 4.4dvh, 38px);
     height:clamp(32px, 4.4dvh, 38px);
     border-radius:11px;
     background:var(--ttint);
+    color:var(--tcd);
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:clamp(20px,2.8dvh,23px);
-    line-height:1;
   }
+  .app-tile-ic svg{width:62%; height:62%;}
   .app-tile-name{
     margin:1px 0 0;
     font-size:clamp(20px,5.4vw,22.5px);
     font-weight:800;
     line-height:1.18;
     letter-spacing:-.02em;
-    color:var(--navy);
+    color:var(--ink);
     text-align:center;
     white-space:nowrap;
   }
@@ -370,9 +354,7 @@
     white-space:nowrap;
   }
 
-  /* 🙋 246→248) 교사 출석 체크하기 가로 단추는 루트 홈에서 뺐다 — 교사 출석은 '한번에 보기' 맨 위 카드에만 둔다 (2026-12-24 흥국 님 "교사 출석 주일만 필요 한번에 거기에 넣어") */
-
-  /* ───────── 📢 공지사항 ───────── */
+  /* ───────── 공지사항 ───────── */
   .notices{display:flex;flex-direction:column;}
   .notice-card{
     position:relative;
@@ -383,9 +365,9 @@
     min-height:clamp(56px,6.8dvh,64px);
     padding:clamp(6px,0.75dvh,8px) 10px clamp(6px,0.75dvh,8px) 13px;
     border-radius:16px;
-    border:1.5px solid rgba(184,134,11,.34);
-    background:linear-gradient(135deg,#FFFDF8 0%, #FAF8F3 52%, #F1F8F4 100%);
-    box-shadow:0 10px 22px -20px rgba(30,58,95,.5);
+    border:1px solid var(--line);
+    background:#FFFFFF;
+    box-shadow:0 10px 22px -20px rgba(45,92,130,.38);
     font:inherit;
     color:inherit;
     text-align:left;
@@ -393,33 +375,26 @@
     overflow:hidden;
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .notice-card::before{
-    content:"";
-    position:absolute;
-    left:0; top:0; bottom:0;
-    width:4px;
-    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
-  }
-  .notice-card:hover{border-color:rgba(184,134,11,.6);box-shadow:0 14px 24px -20px rgba(30,58,95,.55);}
+  .notice-card:hover{border-color:rgba(34,166,171,.45);box-shadow:0 14px 24px -20px rgba(45,92,130,.42);}
   .notice-card:active{transform:scale(.988);}
   .notice-col{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
   .notice-meta{display:flex; align-items:center; gap:5px; min-width:0;}
   .notice-chip{
-    flex:none; display:inline-flex; align-items:center; padding:0 6px; border-radius:999px;
-    background:#FBF2DA; color:#8A6508; border:1px solid rgba(184,134,11,.25);
+    flex:none; display:inline-flex; align-items:center; padding:0 7px; border-radius:999px;
+    background:var(--aqua-tint); color:var(--aqua-ink); border:1px solid rgba(34,166,171,.22);
     font-size:clamp(11.5px,3.0vw,12.5px); font-weight:800; line-height:1.55; letter-spacing:.005em; white-space:nowrap;
   }
-  .notice-chip--urgent{background:#FDECEC; color:#B91C1C; border-color:rgba(220,38,38,.22);}
-  .notice-chip--admin{background:#FBF2DA; color:#8A6508; border-color:rgba(180,83,9,.24);}
-  .notice-chip--event{background:#EFEAF8; color:#5B4A86; border-color:rgba(91,74,134,.22);}
-  .notice-chip--teacher{background:#E4F4ED; color:#036147; border-color:rgba(4,120,87,.22);}
-  .notice-chip--etc{background:#EEF2F6; color:#4A5A6B; border-color:rgba(30,58,95,.14);}
-  .notice-chip--live{background:#E4F4ED; color:#036147; border-color:rgba(4,120,87,.24);}
-  .notice-date{flex:none; font-size:clamp(12px,3.1vw,13px); font-weight:700; color:var(--muted); white-space:nowrap;}
+  .notice-chip--urgent{background:#FDECEC; color:#D1495B; border-color:rgba(209,73,91,.22);}
+  .notice-chip--admin{background:#EBF4FC; color:#2F74B5; border-color:rgba(59,130,196,.24);}
+  .notice-chip--event{background:#EEF2FF; color:#4F6BD9; border-color:rgba(79,107,217,.22);}
+  .notice-chip--teacher{background:#E6F7F7; color:#1D9499; border-color:rgba(34,166,171,.24);}
+  .notice-chip--etc{background:#F1F5F9; color:#5E7788; border-color:rgba(94,119,136,.18);}
+  .notice-chip--live{background:#E6F7F7; color:#1D9499; border-color:rgba(34,166,171,.26);}
+  .notice-date{flex:none; font-size:clamp(12px,3.1vw,13px); font-weight:700; color:#26A9AD; white-space:nowrap;}
   .notice-more{flex:none; font-size:clamp(12px,3.1vw,13px); font-weight:700; color:var(--muted); white-space:nowrap;}
   .notice-line{
     display:block; margin:0;
-    font-size:clamp(16px,4.25vw,17.5px); font-weight:800; line-height:1.3; letter-spacing:-.02em; color:var(--navy);
+    font-size:clamp(16px,4.25vw,17.5px); font-weight:800; line-height:1.3; letter-spacing:-.02em; color:var(--ink);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .notice-preview{
@@ -427,28 +402,28 @@
     font-size:clamp(13.5px,3.5vw,14.5px); font-weight:600; line-height:1.32; letter-spacing:-.01em; color:var(--muted);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .notice-preview.is-error{color:#9A3412;}
+  .notice-preview.is-error{color:#B45309;}
   .notice-arrow{
-    flex:none; width:26px; height:26px; border-radius:50%;
+    flex:none; width:30px; height:30px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(150deg,var(--navy) 0%,var(--navy-deep) 100%); color:var(--gold-soft);
-    font-size:18px; font-weight:700; line-height:1; padding-bottom:2px;
+    background:var(--aqua-tint); color:#229AA0;
   }
+  .notice-arrow svg{width:17px; height:17px; stroke-width:2.4;}
 
   /* 공지사항 전체 보기 모달 */
   body.notice-open{overflow:hidden;}
   .notice-modal{
     position:fixed; inset:0; z-index:1000; display:none;
     align-items:flex-end; justify-content:center;
-    background:rgba(13,27,45,.56);
+    background:rgba(18,42,66,.46);
     -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
   }
   .notice-modal.open{display:flex;}
   .notice-modal-box{
     width:100%; max-width:480px; max-height:86dvh;
     display:flex; flex-direction:column; overflow:hidden;
-    background:var(--ivory); border-radius:22px 22px 0 0;
-    box-shadow:0 -18px 50px -20px rgba(10,24,40,.6);
+    background:#F4F8F9; border-radius:22px 22px 0 0;
+    box-shadow:0 -18px 50px -20px rgba(18,42,66,.5);
     animation:notice-up .22s ease;
   }
   @media (min-width:521px){
@@ -459,21 +434,18 @@
   .notice-modal-head{
     position:relative; flex:none; display:flex; align-items:center; gap:8px;
     padding:13px 12px 12px 16px; color:#fff;
-    background:
-      radial-gradient(90% 120% at 100% 0%, rgba(184,134,11,.28) 0%, rgba(184,134,11,0) 55%),
-      linear-gradient(155deg,#162E4D 0%, #1E3A5F 55%, #234A74 100%);
-  }
-  .notice-modal-head::after{
-    content:""; position:absolute; left:0; right:0; bottom:0; height:2px;
-    background:linear-gradient(90deg, rgba(184,134,11,0) 0%, var(--gold) 26%, var(--gold-bright) 50%, var(--gold) 74%, rgba(184,134,11,0) 100%);
+    background:linear-gradient(110deg,#3B82C4 0%, #4897C8 55%, #68C2C4 100%);
   }
   .notice-modal-title{margin:0; display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; letter-spacing:-.02em;}
-  .notice-modal-count{font-size:11.5px; font-weight:700; color:var(--gold-soft);}
+  .notice-modal-title svg{width:19px; height:19px;}
+  .notice-modal-count{font-size:11.5px; font-weight:700; color:rgba(255,255,255,.88);}
   .notice-modal-close{
     margin-left:auto; flex:none; width:34px; height:34px; border-radius:50%;
-    border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff;
-    font-size:16px; line-height:1; cursor:pointer;
+    border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1; cursor:pointer;
   }
+  .notice-modal-close svg{width:16px; height:16px;}
   .notice-modal-close:active{transform:scale(.95);}
   .notice-modal-list{
     flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
@@ -481,18 +453,18 @@
     display:flex; flex-direction:column; gap:9px;
   }
   .notice-item{
-    background:#fff; border:1.5px solid var(--line); border-radius:15px;
-    padding:11px 13px 12px; box-shadow:0 8px 18px -18px rgba(30,58,95,.5);
+    background:#fff; border:1px solid var(--line); border-radius:15px;
+    padding:11px 13px 12px; box-shadow:0 8px 18px -18px rgba(45,92,130,.38);
   }
-  .notice-item.is-pinned{border-color:rgba(184,134,11,.42); background:linear-gradient(135deg,#FFFDF7 0%,#FFFFFF 70%);}
+  .notice-item.is-pinned{border-color:rgba(34,166,171,.42); background:linear-gradient(135deg,#F4FCFC 0%,#FFFFFF 70%);}
   .notice-item-top{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:5px;}
   .notice-item-date{font-size:11px; font-weight:700; color:var(--muted); margin-left:1px;}
-  .notice-item-title{margin:0 0 3px; font-size:15.5px; font-weight:800; line-height:1.35; letter-spacing:-.02em; color:var(--navy);}
-  .notice-item-body{margin:0; font-size:13.5px; font-weight:500; line-height:1.58; color:#33485C; white-space:pre-line;}
+  .notice-item-title{margin:0 0 3px; font-size:15.5px; font-weight:800; line-height:1.35; letter-spacing:-.02em; color:var(--ink);}
+  .notice-item-body{margin:0; font-size:13.5px; font-weight:500; line-height:1.58; color:#38536A; white-space:pre-line;}
   .notice-empty{padding:26px 12px; text-align:center; font-size:13.5px; font-weight:600; line-height:1.6; color:var(--muted);}
-  .notice-empty.is-error{color:#9A3412;}
+  .notice-empty.is-error{color:#B45309;}
 
-  /* 자주 쓰는 바로가기 슬림 2×2 */
+  /* 자주 쓰는 바로가기 2×2 */
   .quick-grid{
     display:grid;
     grid-template-columns:repeat(2, minmax(0,1fr));
@@ -506,13 +478,13 @@
     min-height:clamp(44px,5.6dvh,50px);
     padding:5px 8px;
     border-radius:14px;
-    border:1.5px solid var(--line);
-    background:#fff;
+    border:1px solid var(--line);
+    background:#FFFFFF;
     text-decoration:none;
-    box-shadow:0 8px 18px -18px rgba(30,58,95,.5);
+    box-shadow:0 8px 18px -18px rgba(45,92,130,.38);
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .quick:hover{border-color:rgba(30,58,95,.3);box-shadow:0 14px 24px -20px rgba(30,58,95,.55);}
+  .quick:hover{border-color:var(--qhov);box-shadow:0 14px 24px -20px rgba(45,92,130,.42);}
   .quick:active{transform:scale(.985);}
   .quick-ic{
     flex:none;
@@ -520,65 +492,53 @@
     height:32px;
     border-radius:9px;
     background:var(--qtint);
+    color:var(--qcd);
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:20px;
-    line-height:1;
   }
-  /* 📢 236) "글씨가 작아" — 자주 쓰는 바로가기 4개 글씨를 뚜렷하게 키우고(19~20px) 아이콘도 균형 있게 */
+  .quick-ic svg{width:62%; height:62%;}
   .quick-label{
-    font-size:clamp(19px,5vw,20px);
+    font-size:clamp(16.5px,4.6vw,17.5px);
     font-weight:800;
     line-height:1.2;
     letter-spacing:-.02em;
     color:var(--ink);
     white-space:nowrap;
   }
-  .quick--yt{--qtint:#FDECEC;}
-  .quick--home{--qtint:#E9F0F8;}
-  .quick--insta{--qtint:#F3E8FF;}
-  .quick--chat{--qtint:#FBF2DA;}
+  .quick--yt{--qtint:#FFF0EF;--qcd:#E0453E;--qhov:rgba(224,69,62,.36);}
+  .quick--home{--qtint:#EBF4FC;--qcd:#3B82C4;--qhov:rgba(59,130,196,.40);}
+  .quick--insta{--qtint:#F1ECFF;--qcd:#6D5BD0;--qhov:rgba(109,91,208,.38);}
+  .quick--chat{--qtint:#FFF6DF;--qcd:#C0841A;--qhov:rgba(192,132,26,.38);}
 
-  /* ───────── 슬림 푸터 ───────── */
+  /* ───────── 푸터 (밝은 화이트 바탕 + 얇은 구분선) ───────── */
   .footer{
     position:relative;
     flex:none;
-    min-height:clamp(44px,5.6dvh,48px);
+    min-height:clamp(40px,5.2dvh,46px);
     display:flex;
     align-items:center;
     justify-content:center;
     padding:6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
     text-align:center;
-    color:#E6EEF7;
-    background:linear-gradient(160deg,#162E4D 0%, #1E3A5F 60%, #234A74 100%);
+    color:var(--muted);
+    background:transparent;
+    border-top:1px solid #E1EEF0;
     font-size:clamp(12.5px,3.25vw,13.5px);
     font-weight:500;
     line-height:1.42;
   }
-  .footer::before{
-    content:"";
-    position:absolute;
-    left:0; right:0; top:0;
-    height:2px;
-    background:linear-gradient(90deg, rgba(184,134,11,0) 0%, var(--gold) 22%, var(--gold-bright) 50%, var(--gold) 78%, rgba(184,134,11,0) 100%);
-  }
   .footer p{margin:0;}
-  .footer .f-name{font-weight:800;color:var(--gold-soft);}
-  .footer .f-admin{color:var(--gold-soft);text-decoration:underline;text-underline-offset:2px;opacity:.82;}
+  .footer .f-name{font-weight:800;color:#234F78;}
+  .footer .f-admin{color:#2D74B3;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
 
-  /* ───────── 📱 234) 실제 삼성 브라우저 가시 높이(412×720 · 360×660)에서도 스크롤 없이 한 화면 ─────────
-     히어로(로고 배지) + QT + 4타일 + 공지사항 + 바로가기 4개 + 푸터가 다 들어오도록 세로 여백·간격만 컴팩트하게.
-     📢 240) 2026-12-24 흥국 님 "전체적으로 글씨가 너무 작아 이화면 안에서 조화롭게 키워" —
-     카드 안쪽 여백·간격을 더 줄이고 그만큼 글씨를 키웠다(한 화면 유지). */
+  /* 412×720 · 360×660 실제 가시 높이에서도 한 화면(스크롤 0) */
   @media (max-height: 760px){
     .hero-inner{padding:6px 16px 5px;}
     .hero-brand{gap:10px;}
-    .hero-logo{width:46px;height:46px;border-radius:12px;padding:5px;}
-    .hero-rule{margin-bottom:2px;}
-    .hero-church{font-size:15px;}
-    .hero-title{font-size:33px;}
-    .hero-welcome{margin-top:1px;font-size:13px;line-height:1.25;}
+    .hero-logo{width:44px;height:44px;border-radius:12px;padding:5px;}
+    .hero-title{font-size:23px;}
+    .hero-welcome{margin-top:1px;font-size:12.5px;line-height:1.25;}
     .wrap{gap:6px;padding:4px 12px;}
     .qt{padding:4px 10px;border-radius:15px;}
     .qt-label,.qt-date{font-size:12.5px;}
@@ -586,12 +546,13 @@
     .qt-title{font-size:18px;}
     .qt-passage{font-size:13.5px;}
     .qt-btn{min-height:38px;padding:3px 8px;font-size:15.5px;}
+    .qt-btn svg{width:16px;height:16px;}
     .sec-head{margin-bottom:2px;}
     .sec-title{font-size:17px;}
     .sec-sub{font-size:12.5px;}
     .app-grid{gap:5px;}
     .app-tile{min-height:86px;padding:4px 8px 3px;}
-    .app-tile-ic{width:31px;height:31px;font-size:19px;border-radius:10px;}
+    .app-tile-ic{width:31px;height:31px;border-radius:10px;}
     .app-tile-name{font-size:19.5px;}
     .app-tile-tags{font-size:13px;}
     .notice-card{min-height:58px;padding:3px 9px 3px 12px;}
@@ -599,19 +560,18 @@
     .notice-date,.notice-more{font-size:12px;}
     .notice-line{font-size:16.5px;}
     .notice-preview{font-size:13.5px;}
-    .notice-arrow{width:28px;height:28px;font-size:19px;}
+    .notice-arrow{width:28px;height:28px;}
     .quick-grid{gap:5px;}
     .quick{min-height:45px;padding:3px 8px;}
-    .quick-ic{width:28px;height:28px;font-size:18px;}
-    .quick-label{font-size:19.5px;}
+    .quick-ic{width:29px;height:29px;}
+    .quick-label{font-size:17px;}
     .footer{min-height:36px;padding:3px 12px calc(3px + env(safe-area-inset-bottom, 0px));font-size:12.5px;}
   }
   @media (max-height: 680px){
     .hero-inner{padding:5px 16px 4px;}
-    .hero-logo{width:42px;height:42px;}
-    .hero-church{font-size:14.5px;}
-    .hero-title{font-size:31px;}
-    .hero-welcome{font-size:12.5px;}
+    .hero-logo{width:40px;height:40px;}
+    .hero-title{font-size:22px;}
+    .hero-welcome{font-size:12px;}
     .wrap{gap:4px;padding:3px 12px;}
     .qt{padding:3px 10px;}
     .qt-label,.qt-date{font-size:11.5px;}
@@ -620,21 +580,21 @@
     .qt-btn{min-height:36px;font-size:15px;}
     .sec-title{font-size:16.5px;}
     .sec-sub{font-size:12px;}
-    .app-tile{min-height:82px;padding:3px 8px 2px;}
-    .app-tile-ic{width:28px;height:28px;font-size:17px;}
+    .sec-head{margin-bottom:1px;}
+    .app-tile{min-height:78px;padding:3px 8px 2px;}
+    .app-tile-ic{width:28px;height:28px;}
     .app-tile-name{font-size:19px;}
     .app-tile-tags{font-size:12.5px;}
-    .app-tile{min-height:76px;}
-    .sec-head{margin-bottom:1px;}
     .notice-card{min-height:51px;}
     .notice-chip{font-size:11.5px;}
     .notice-date,.notice-more{font-size:11.5px;}
     .notice-line{font-size:16px;}
     .notice-preview{font-size:13px;}
+    .notice-arrow{width:26px;height:26px;}
     .quick{min-height:42px;}
-    .quick-ic{width:26px;height:26px;font-size:17px;}
-    .quick-label{font-size:19px;}
-    .footer{min-height:34px;font-size:12.5px;}
+    .quick-ic{width:27px;height:27px;}
+    .quick-label{font-size:16.5px;}
+    .footer{min-height:34px;font-size:12px;}
   }
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;}
@@ -646,20 +606,18 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-brand">
-        <span class="hero-logo" aria-hidden="true"><img src="bedel-mark.png" alt="" width="56" height="56" /></span>
+        <span class="hero-logo" aria-hidden="true"><img src="bedel-mark.png" alt="" width="48" height="48" /></span>
         <div class="hero-brand-txt">
-          <div class="hero-rule" aria-hidden="true"></div>
-          <p class="hero-church">벧엘감리교회</p>
-          <h1 class="hero-title">고등부</h1>
+          <h1 class="hero-title"><span class="hero-church">벧엘감리교회</span> 고등부</h1>
+          <p class="hero-welcome">말씀으로 자라고 사랑으로 섬기는 공동체</p>
         </div>
       </div>
-      <p class="hero-welcome">말씀으로 자라고 사랑으로 섬기는 공동체</p>
     </div>
   </header>
 
   <main class="wrap">
 
-    <!-- 오늘의 말씀 · QT 슬림 카드 (매일 05:00 자동 갱신되는 qt.json 을 열 때마다 새로 읽음) -->
+    <!-- 오늘의 말씀 · QT 카드 (매일 05:00 자동 갱신되는 qt.json 을 열 때마다 새로 읽음) -->
     <section class="qt" id="qt-card" aria-label="오늘의 말씀과 QT" data-qt-date="2026-12-24">
       <div class="qt-top">
         <span class="qt-label">오늘의 말씀 · QT</span>
@@ -671,10 +629,12 @@
       </div>
       <div class="qt-btns" id="qt-btns">
         <a class="qt-btn" id="qt-btn" href="https://www.duranno.com/sena/qt.asp" target="_blank" rel="noopener noreferrer" title="두란노 새나(새벽나라) 오늘의 QT — 공식 사이트를 새 창으로 엽니다">
-          <span>📖 말씀 읽기</span>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
+          <span>말씀 읽기</span>
         </a>
         <a class="qt-btn qt-btn--yt" id="qt-yt-btn" href="https://youtu.be/SblJVH_y3Ac" target="_blank" rel="noopener noreferrer" title="CGN 새벽나라 오늘의 QT 영상 — 유튜브를 새 창으로 엽니다">
-          <span>▶️ 영상 보기</span>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg></span>
+          <span>영상 보기</span>
         </a>
       </div>
     </section>
@@ -687,32 +647,32 @@
       </div>
       <div class="app-grid">
         <a class="app-tile app-tile--att" href="./app.html?tab=attendance&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 출석 체크 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true">✅</span>
+          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
           <span class="app-tile-name">출석 체크</span>
           <span class="app-tile-tags">출석 · 결석 · 온도계</span>
         </a>
         <a class="app-tile app-tile--visit" href="./app.html?tab=visitation&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 심방 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true">💌</span>
+          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
           <span class="app-tile-name">심방</span>
           <span class="app-tile-tags">3주+ 결석 · 새가족</span>
         </a>
         <a class="app-tile app-tile--student" href="./app.html?tab=students&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 학생 신상 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true">👤</span>
+          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7.5" r="4"/></svg></span>
           <span class="app-tile-name">학생 신상</span>
           <span class="app-tile-tags">연락처 · 생일 · 기도제목</span>
         </a>
         <a class="app-tile app-tile--all" href="./app.html?tab=pastor&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 한번에 보기 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true">⛪</span>
+          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg></span>
           <span class="app-tile-name">한번에 보기</span>
           <span class="app-tile-tags">주보 · 행사 · 통계</span>
         </a>
       </div>
     </section>
 
-    <!-- 📢 공지사항 — 앱의 최신 공지(실시간 읽기 전용)를 한눈에 보여 주고, 누르면 전체 보기 모달 -->
+    <!-- 공지사항 — 앱의 최신 공지(실시간 읽기 전용)를 한눈에 보여 주고, 누르면 전체 보기 모달 -->
     <section class="notices" aria-labelledby="notice-title">
       <div class="sec-head">
-        <h2 class="sec-title" id="notice-title">📢 공지사항</h2>
+        <h2 class="sec-title" id="notice-title">공지사항</h2>
         <span class="sec-sub">누르면 전체 보기</span>
       </div>
       <button type="button" class="notice-card" id="notice-card" aria-haspopup="dialog" aria-controls="notice-modal" aria-label="공지사항 불러오는 중">
@@ -725,7 +685,7 @@
           <span class="notice-line" id="notice-line">공지사항을 불러오는 중…</span>
           <span class="notice-preview" id="notice-preview">잠시만 기다려 주세요</span>
         </span>
-        <span class="notice-arrow" aria-hidden="true">›</span>
+        <span class="notice-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
     </section>
 
@@ -737,19 +697,19 @@
       </div>
       <div class="quick-grid">
         <a class="quick quick--yt" href="https://youtube.com/@bedelchurch" target="_blank" rel="noopener noreferrer" title="벧엘교회 유튜브 채널 — 새 창으로 엽니다">
-          <span class="quick-ic" aria-hidden="true">📺</span>
+          <span class="quick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></span>
           <span class="quick-label">유튜브</span>
         </a>
         <a class="quick quick--home" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다">
-          <span class="quick-ic" aria-hidden="true">🌐</span>
+          <span class="quick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
           <span class="quick-label">홈페이지</span>
         </a>
         <a class="quick quick--insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener noreferrer" title="벧엘교회 고등부 인스타그램(@bethel_youthz) — 새 창으로 엽니다">
-          <span class="quick-ic" aria-hidden="true">📸</span>
+          <span class="quick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
           <span class="quick-label">인스타</span>
         </a>
         <a class="quick quick--chat" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="고등부 교사 카톡방 — 새 창으로 엽니다">
-          <span class="quick-ic" aria-hidden="true">💬</span>
+          <span class="quick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
           <span class="quick-label">카톡방</span>
         </a>
       </div>
@@ -761,12 +721,12 @@
     <p><span class="f-name">벧엘감리교회 고등부</span> · 홈 화면에 추가해 앱처럼 쓰세요 · <a class="f-admin" href="./app.html" target="_blank" rel="noopener noreferrer" title="관리자용 전체 앱 열기">관리자</a></p>
   </footer>
 
-  <!-- 📢 공지사항 전체 보기 모달 -->
+  <!-- 공지사항 전체 보기 모달 -->
   <div class="notice-modal" id="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-modal-title" aria-hidden="true">
     <div class="notice-modal-box">
       <div class="notice-modal-head">
-        <h3 class="notice-modal-title" id="notice-modal-title">📢 공지사항 <span class="notice-modal-count" id="notice-modal-count"></span></h3>
-        <button type="button" class="notice-modal-close" id="notice-modal-close" aria-label="공지사항 닫기">✕</button>
+        <h3 class="notice-modal-title" id="notice-modal-title"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span> 공지사항 <span class="notice-modal-count" id="notice-modal-count"></span></h3>
+        <button type="button" class="notice-modal-close" id="notice-modal-close" aria-label="공지사항 닫기"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
       </div>
       <div class="notice-modal-list" id="notice-modal-list"></div>
     </div>
@@ -824,7 +784,7 @@
   </script>
 
   <script>
-  /* 📢 공지사항 — 앱과 같은 Firebase RTDB(bethel_state)의 notice · announcements 를 읽기 전용 GET 으로만 읽어 표시 */
+  /* 공지사항 — 앱과 같은 Firebase RTDB(bethel_state)의 notice · announcements 를 읽기 전용 GET 으로만 읽어 표시 */
   (function () {
     var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
     var card = document.getElementById('notice-card');
