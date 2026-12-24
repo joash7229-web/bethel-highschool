@@ -7088,6 +7088,241 @@ html.solo-view #solo-home-bar a:active{background:rgba(255,255,255,.28) !importa
 /* 🙏 기도제목 적기 — 새나 아쿠아 틸 */
 #pq-prayer-write,#aq-prayer-write{background:linear-gradient(180deg,#2FB9BE 0%,#1D9499 100%) !important;border-color:#16868C !important;color:#FFFFFF !important;box-shadow:0 4px 12px -9px rgba(29,148,153,.55) !important}
 
+/* ==========================================================================
+   ✨ 264) 2026-12-25 흥국 님 — "탭 글씨가 더 크고 탭 구분 선명하게" · "탭 색이 다르면"
+   · "학생 교사 한사람 한사람 구분 라인도 잘 보이게" · "학생 신상 간편 보기"
+   ========================================================================== */
+:root{
+  --tb-att:#2E74B8; --tb-att-bg:#EEF5FC; --tb-att-ink:#1B578F; --tb-att-deep:#1F549B;
+  --tb-vis:#D65E5A; --tb-vis-bg:#FDF1F0; --tb-vis-ink:#A8403C; --tb-vis-deep:#A8403C;
+  --tb-stu:#1D9499; --tb-stu-bg:#ECF8F8; --tb-stu-ink:#12777C; --tb-stu-deep:#12777C;
+  --tb-all:#5B6FC7; --tb-all-bg:#F1F3FC; --tb-all-ink:#4453A0; --tb-all-deep:#3E4F9C;
+  --tb-row:#82AEB8;
+}
+
+/* ---------- 1) 교사모드 상단 4탭 — 글씨 확대 · 탭별 고유 색 · 2px 컬러 테두리 ---------- */
+body.simple-mode .tabs-inner{grid-template-columns:minmax(0,.9fr) minmax(0,.86fr) minmax(0,.86fr) minmax(0,1.38fr) !important}
+body.simple-mode .tabs-inner > #nav-tab-attendance{grid-column:1 !important}
+body.simple-mode .tabs-inner > #nav-tab-visitation{grid-column:2 !important}
+body.simple-mode .tabs-inner > #nav-tab-students{grid-column:3 !important}
+body.simple-mode .tabs-inner > #nav-tab-pastor{grid-column:4 !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab,
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab,
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab,
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab{
+  min-height:58px !important; padding:6px 3px !important;
+  font-size:16.5px !important; font-weight:800 !important; line-height:1.14 !important; letter-spacing:-.04em !important;
+  border-width:2px !important; border-style:solid !important; border-radius:13px !important;
+  outline:0 !important; outline-offset:0 !important; transform:none !important;
+}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab .ic,
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab .ic,
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab .ic,
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab .ic{font-size:21px !important; line-height:1 !important; margin-bottom:1px !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab:not(.tab-active){color:var(--tb-att-ink) !important; background:linear-gradient(180deg,#FFFFFF 0%,var(--tb-att-bg) 100%) !important; border:2px solid var(--tb-att) !important; box-shadow:0 2px 6px -4px rgba(46,116,184,.45) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab:not(.tab-active){color:var(--tb-vis-ink) !important; background:linear-gradient(180deg,#FFFFFF 0%,var(--tb-vis-bg) 100%) !important; border:2px solid var(--tb-vis) !important; box-shadow:0 2px 6px -4px rgba(214,94,90,.45) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab:not(.tab-active){color:var(--tb-stu-ink) !important; background:linear-gradient(180deg,#FFFFFF 0%,var(--tb-stu-bg) 100%) !important; border:2px solid var(--tb-stu) !important; box-shadow:0 2px 6px -4px rgba(29,148,153,.45) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab:not(.tab-active){color:var(--tb-all-ink) !important; background:linear-gradient(180deg,#FFFFFF 0%,var(--tb-all-bg) 100%) !important; border:2px solid var(--tb-all) !important; box-shadow:0 2px 6px -4px rgba(91,111,199,.45) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#3F87C9 0%,#2E74B8 55%,#2565A0 100%) !important; border:2px solid var(--tb-att-deep) !important; box-shadow:0 4px 12px -5px rgba(46,116,184,.6), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#E0817D 0%,#D65E5A 55%,#C04C48 100%) !important; border:2px solid var(--tb-vis-deep) !important; box-shadow:0 4px 12px -5px rgba(214,94,90,.55), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#2CB6BB 0%,#1D9499 55%,#167F84 100%) !important; border:2px solid var(--tb-stu-deep) !important; box-shadow:0 4px 12px -5px rgba(29,148,153,.55), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#7385DB 0%,#5B6FC7 55%,#4A5CB6 100%) !important; border:2px solid var(--tb-all-deep) !important; box-shadow:0 4px 12px -5px rgba(91,111,199,.55), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab,
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab,
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab,
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab{font-size:18px !important; min-height:62px !important; padding:7px 3px !important}
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab .ic,
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab .ic,
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab .ic,
+body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab .ic{font-size:23px !important}
+@media (max-width:401px){
+  body.simple-mode .tabs-inner{gap:4px !important; padding:0 6px !important}
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab,
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab,
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab,
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab{font-size:16px !important; min-height:54px !important; padding:5px 2px !important; letter-spacing:-.045em !important}
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab .ic,
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab .ic,
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab .ic,
+  body.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab .ic{font-size:19px !important}
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab,
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab,
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab,
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab{font-size:17px !important; min-height:58px !important}
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-attendance.tab .ic,
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-visitation.tab .ic,
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-students.tab .ic,
+  body.large-font.simple-mode nav.tabs .tabs-inner > #nav-tab-pastor.tab .ic{font-size:21px !important}
+}
+
+/* ---------- 2) 관리자모드 큰 그룹 탭 (5묶음) — 2px 고유 색 테두리 · 큰 글씨 · 선택 시 진한 채움 ---------- */
+body.admin-mode #admin-groups{display:flex !important; flex-wrap:nowrap !important; align-items:stretch !important; gap:5px !important; padding:6px 8px 4px !important; width:100% !important; box-sizing:border-box !important}
+body.admin-mode #admin-groups .agrp-btn{flex:1 1 0 !important; min-width:0 !important; min-height:50px !important; padding:4px 1px !important; border-width:2px !important; border-style:solid !important; border-radius:13px !important; font-size:15.5px !important; font-weight:800 !important; letter-spacing:-.045em !important; line-height:1.12 !important; box-shadow:0 2px 5px -3px rgba(23,50,77,.2) !important; overflow:hidden !important}
+body.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:17px !important; line-height:1 !important; margin-bottom:1px !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-overview{flex-grow:.84 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-attend{flex-grow:1.05 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-finance{flex-grow:1.05 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-ministry{flex-grow:.7 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-manage{flex-grow:1.05 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-overview:not(.on){color:#4453A0 !important; background:linear-gradient(180deg,#FFFFFF 0%,#F1F3FC 100%) !important; border:2px solid #5B6FC7 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-attend:not(.on){color:#1B578F !important; background:linear-gradient(180deg,#FFFFFF 0%,#EEF5FC 100%) !important; border:2px solid #2E74B8 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-finance:not(.on){color:#12777C !important; background:linear-gradient(180deg,#FFFFFF 0%,#ECF8F8 100%) !important; border:2px solid #1D9499 !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-ministry:not(.on){color:#A8403C !important; background:linear-gradient(180deg,#FFFFFF 0%,#FDF1F0 100%) !important; border:2px solid #D65E5A !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-manage:not(.on){color:#3E5568 !important; background:linear-gradient(180deg,#FFFFFF 0%,#EEF3F5 100%) !important; border:2px solid #5F7A8C !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-overview.on{color:#FFFFFF !important; background:linear-gradient(180deg,#7385DB 0%,#5B6FC7 55%,#4A5CB6 100%) !important; border:2px solid #3E4F9C !important; font-weight:900 !important; box-shadow:0 4px 12px -5px rgba(91,111,199,.55), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-attend.on{color:#FFFFFF !important; background:linear-gradient(180deg,#3F87C9 0%,#2E74B8 55%,#2565A0 100%) !important; border:2px solid #1F549B !important; font-weight:900 !important; box-shadow:0 4px 12px -5px rgba(46,116,184,.6), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-finance.on{color:#FFFFFF !important; background:linear-gradient(180deg,#2CB6BB 0%,#1D9499 55%,#167F84 100%) !important; border:2px solid #12777C !important; font-weight:900 !important; box-shadow:0 4px 12px -5px rgba(29,148,153,.55), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-ministry.on{color:#FFFFFF !important; background:linear-gradient(180deg,#E0817D 0%,#D65E5A 55%,#C04C48 100%) !important; border:2px solid #A8403C !important; font-weight:900 !important; box-shadow:0 4px 12px -5px rgba(214,94,90,.55), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+body.admin-mode #admin-groups .agrp-btn#agrp-manage.on{color:#FFFFFF !important; background:linear-gradient(180deg,#7A8EA0 0%,#5F7A8C 55%,#4A6275 100%) !important; border:2px solid #34495A !important; font-weight:900 !important; box-shadow:0 4px 12px -5px rgba(52,73,90,.5), inset 0 -3px 0 rgba(0,0,0,.16) !important}
+@media (max-width:401px){
+  body.admin-mode #admin-groups{gap:4px !important; padding:5px 6px 3px !important}
+  body.admin-mode #admin-groups .agrp-btn{min-height:47px !important; font-size:14.5px !important; letter-spacing:-.055em !important; padding:4px 0 !important}
+  body.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:15.5px !important}
+  body.large-font.admin-mode #admin-groups .agrp-btn{font-size:15.5px !important; min-height:52px !important}
+  body.large-font.admin-mode #admin-groups .agrp-btn .agrp-ic{font-size:16.5px !important}
+}
+
+/* ---------- 3) 관리자모드 세부 탭 — 2px 선명 테두리 · 글씨 확대 · 그룹별 고유 색 ---------- */
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-core,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-admin,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin{
+  min-height:42px !important; height:auto !important; padding:6px 9px !important;
+  font-size:15px !important; font-weight:800 !important; letter-spacing:-.03em !important; line-height:1.2 !important;
+  border-width:2px !important; border-style:solid !important; border-color:#8FB6BE !important; border-radius:12px !important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F1F9F9 100%) !important; color:#26495C !important;
+  box-shadow:0 1px 4px -2px rgba(23,50,77,.22) !important; outline:0 !important; outline-offset:0 !important; transform:none !important;
+}
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-core .ic,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-admin .ic,
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin .ic{font-size:16px !important; line-height:1 !important; margin:0 !important}
+/* 재정·보고 4탭 — 긴 이름 '총무 보고서'가 잘리지 않게 칸 너비(헌금2·회계2·보고서4·통계4 = 12칸)와 글씨를 맞춘다 */
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-offerings,
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-ledger{--ac-span:2 !important; font-size:15px !important; padding:6px 4px !important; gap:3px !important; letter-spacing:-.04em !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-report{--ac-span:4 !important; font-size:15px !important; padding:6px 6px !important; letter-spacing:-.04em !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-act-stats{--ac-span:4 !important; font-size:14px !important; padding:6px 6px !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-offerings .ic,
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-ledger .ic{font-size:14px !important}
+/* 출석·명단 4탭은 이름이 짧아 4등분에서도 크게 */
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner[data-acols="4"] > .tab.tab-core,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner[data-acols="4"] > .tab.tab-admin,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner[data-acols="4"] > #nav-tab-visitation.tab.tab-admin{font-size:15.5px !important; padding:6px 8px !important; letter-spacing:-.03em !important}
+/* 그룹별 색 — 비활성: 연한 고유 배경 + 고유 테두리 */
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > .tab.tab-core:not(.tab-active),
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > .tab.tab-admin:not(.tab-active),
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > #nav-tab-visitation.tab.tab-admin:not(.tab-active){color:#1B578F !important; background:linear-gradient(180deg,#FFFFFF 0%,#EEF5FC 100%) !important; border:2px solid #2E74B8 !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner > .tab.tab-core:not(.tab-active),
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner > .tab.tab-admin:not(.tab-active){color:#12777C !important; background:linear-gradient(180deg,#FFFFFF 0%,#ECF8F8 100%) !important; border:2px solid #1D9499 !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > .tab.tab-core:not(.tab-active),
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > .tab.tab-admin:not(.tab-active){color:#A8403C !important; background:linear-gradient(180deg,#FFFFFF 0%,#FDF1F0 100%) !important; border:2px solid #D65E5A !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner > .tab.tab-core:not(.tab-active),
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner > .tab.tab-admin:not(.tab-active){color:#3E5568 !important; background:linear-gradient(180deg,#FFFFFF 0%,#EEF3F5 100%) !important; border:2px solid #5F7A8C !important}
+/* 그룹별 색 — 활성: 진한 고유 색 채움 + 흰 굵은 글씨 + 하단 강조선 */
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > .tab.tab-core.tab-active,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > .tab.tab-admin.tab-active,
+body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner > #nav-tab-visitation.tab.tab-admin.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#3F87C9 0%,#2E74B8 55%,#2565A0 100%) !important; border:2px solid #1F549B !important; box-shadow:0 3px 9px -4px rgba(46,116,184,.55), inset 0 -3px 0 rgba(0,0,0,.15) !important}
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner > .tab.tab-core.tab-active,
+body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner > .tab.tab-admin.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#2CB6BB 0%,#1D9499 55%,#167F84 100%) !important; border:2px solid #12777C !important; box-shadow:0 3px 9px -4px rgba(29,148,153,.55), inset 0 -3px 0 rgba(0,0,0,.15) !important}
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > .tab.tab-core.tab-active,
+body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > .tab.tab-admin.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#E0817D 0%,#D65E5A 55%,#C04C48 100%) !important; border:2px solid #A8403C !important; box-shadow:0 3px 9px -4px rgba(214,94,90,.55), inset 0 -3px 0 rgba(0,0,0,.15) !important}
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner > .tab.tab-core.tab-active,
+body.admin-mode nav.tabs[data-agrp="manage"] .tabs-inner > .tab.tab-admin.tab-active{color:#FFFFFF !important; background:linear-gradient(180deg,#7A8EA0 0%,#5F7A8C 55%,#4A6275 100%) !important; border:2px solid #34495A !important; box-shadow:0 3px 9px -4px rgba(52,73,90,.5), inset 0 -3px 0 rgba(0,0,0,.15) !important}
+/* 도구 칩(📊 출석 통계 · 🧰 일괄 처리 · ⚙️ 링크 수정) — 2px 아쿠아 테두리 */
+body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .subtab-action{min-height:42px !important; border-width:2px !important; border-style:solid !important; border-color:#27AEB3 !important; border-radius:12px !important; background:linear-gradient(180deg,#F1FBFB 0%,#E1F4F5 100%) !important; color:#12777C !important; font-weight:800 !important; box-shadow:0 1px 4px -2px rgba(23,50,77,.2) !important}
+body.admin-mode nav.tabs .tabs-inner[data-acols="4"] > .subtab-action{padding-left:5px !important; padding-right:5px !important; font-size:12.5px !important; letter-spacing:-.04em !important}
+@media (max-width:401px){
+  body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-core,
+  body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-admin,
+  body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin{font-size:13.5px !important; padding:6px 6px !important; min-height:40px !important}
+  body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-offerings,
+  body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-ledger{font-size:13px !important; padding:6px 3px !important; gap:2px !important}
+  body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-tab-report{font-size:15px !important; padding:6px 5px !important}
+  body.admin-mode nav.tabs[data-agrp="finance"] .tabs-inner[data-acols="4"] > #nav-act-stats{font-size:13px !important; padding:6px 4px !important}
+  /* 360px · 사역 [교사회의록 0] — 배지까지 한 줄에 잘리지 않게 조금 조밀하게 */
+  body.admin-mode nav.tabs[data-agrp="ministry"] .tabs-inner > #nav-tab-meetings{font-size:13px !important; padding:6px 4px !important}
+  body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner[data-acols="4"] > .tab.tab-core,
+  body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner[data-acols="4"] > .tab.tab-admin,
+  body.admin-mode nav.tabs[data-agrp="attend"] .tabs-inner[data-acols="4"] > #nav-tab-visitation.tab.tab-admin{font-size:15px !important; padding:6px 6px !important}
+  body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-core .ic,
+  body.admin-mode nav.tabs:not([data-agrp="overview"]) .tabs-inner > .tab.tab-admin .ic{font-size:15px !important}
+}
+
+/* ---------- 4) 반 선택 칩(전체 반 · 1-1~3-3 · 광야) — 더 크고 선명하게 ---------- */
+.classchip{border:1.5px solid #8FB9C2 !important; background:linear-gradient(180deg,#FFFFFF 0%,#F3FAFA 100%) !important; color:#2F5361 !important; font-weight:800 !important}
+.classchip .cnt{display:inline-flex; align-items:center; justify-content:center; min-width:22px; padding:0 6px; height:22px; border-radius:999px; background:#E1F1F3; color:#12777C; font-size:12.5px; font-weight:900; opacity:1 !important}
+.classchip.on{background:linear-gradient(180deg,#3F87C9 0%,#2E74B8 100%) !important; border-color:#1F549B !important; color:#FFFFFF !important; box-shadow:0 3px 10px -5px rgba(46,116,184,.55) !important}
+.classchip.on .cnt{background:rgba(255,255,255,.26); color:#FFFFFF}
+.classchip.canaan{border-color:#7FB0DC; color:#1B578F}
+.classchip.canaan.on{background:linear-gradient(180deg,#4A8CCB 0%,#2E6AA8 100%) !important; border-color:#1F549B !important}
+.classchip.nf.on{background:linear-gradient(180deg,#3F87C9 0%,#2E74B8 100%) !important; border-color:#1F549B !important}
+
+/* ---------- 5) 학생·교사 한 사람 한 사람 구분선 선명하게 ---------- */
+.stu-card{border:2px solid var(--tb-row) !important; border-radius:14px !important; background:#FFFFFF !important; box-shadow:0 2px 6px rgba(23,50,77,.09) !important}
+.stu-grid{gap:10px !important}
+.care-card{border:2px solid var(--tb-row) !important; border-radius:14px !important; background:#FFFFFF !important; box-shadow:0 2px 6px rgba(23,50,77,.09) !important; margin-bottom:10px !important}
+#section-attendance .att-row{border:2px solid var(--tb-row) !important; border-left-width:5px !important; border-radius:14px !important; background:#FFFFFF !important; box-shadow:0 2px 6px rgba(23,50,77,.09) !important; margin:0 0 10px !important}
+#section-attendance .att-row:nth-child(even){background:#F5FBFC !important}
+#section-attendance .att-row.st-present{border-left-color:#16A34A !important}
+#section-attendance .att-row.st-absent{border-left-color:#DC4C4C !important}
+#section-attendance .att-row.st-excused{border-left-color:#2E74B8 !important}
+#section-attendance .att-row.st-worship{border-left-color:#7C6BD0 !important}
+#section-attendance .att-row.other-readonly,#section-attendance .att-row.other-readonly:nth-child(even){border-color:#9CC8E8 !important; border-left-color:#2E74B8 !important; background:#F2F9FF !important}
+.tch-row{border:2px solid var(--tb-row) !important; border-left-width:5px !important; border-radius:14px !important; background:#FFFFFF !important; box-shadow:0 2px 6px rgba(23,50,77,.09) !important; margin-bottom:10px !important; padding:12px !important}
+.tch-row:nth-child(even){background:#F5FBFC !important}
+.tch-row.st-present{border-left-color:#16A34A !important}
+.tch-row.st-absent{border-left-color:#DC4C4C !important}
+.tch-row.st-worship{border-left-color:#7C6BD0 !important}
+.tch-row.st-vacation{border-left-color:#8A7CC0 !important}
+.tch-row.st-vacation-hint{border-left-color:#A7B8C4 !important}
+#section-teachers .tch-row{border-color:var(--tb-row) !important}
+/* 교사 신상 카드 보드 */
+.tpb-card{border:2px solid var(--tb-row) !important; border-radius:14px !important; background:#FFFFFF !important; box-shadow:0 2px 6px rgba(23,50,77,.09) !important}
+.tpb-grid{gap:10px !important}
+
+/* ---------- 6) 목사님·관리자 학생 신상 간편 보기 — 검색 바 · 반 칩 · 한눈에 카드 ---------- */
+.stu-quick-bar{margin:0 0 10px; padding:10px 11px; background:#FFFFFF; border:1.5px solid #9CC6CE; border-radius:16px; box-shadow:0 2px 8px rgba(32,74,102,.08); display:flex; flex-direction:column; gap:8px}
+.stu-quick-bar.hidden{display:none !important}
+.stu-qb-row{display:flex; align-items:center; gap:7px}
+.stu-qb-search{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; height:46px; padding:0 8px 0 11px; border:2px solid #2E74B8; border-radius:13px; background:#F8FCFD}
+.stu-qb-ico{flex:none; font-size:17px; line-height:1}
+.stu-qb-input{flex:1 1 auto; min-width:0; height:42px; border:0; background:transparent; color:#17324D; font-family:inherit; font-size:16.5px; font-weight:700; outline:none; padding:0}
+.stu-qb-input::placeholder{color:#7C96A5; font-weight:600}
+.stu-qb-clear{flex:none; width:34px; height:34px; border-radius:50%; border:0; background:#DFEEF1; color:#2F5361; font-size:15px; font-weight:900; cursor:pointer; line-height:1}
+.stu-qb-clear[hidden]{display:none !important}
+.stu-qb-filterbtn{flex:none; width:46px; height:46px; border-radius:13px; border:2px solid #9CC6CE; background:#F1FAFA; color:#12777C; font-size:18px; cursor:pointer}
+.stu-qb-filterbtn[aria-expanded="true"]{background:#1D9499; border-color:#12777C; color:#FFFFFF}
+.stu-qb-chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.stu-qb-chips::-webkit-scrollbar{display:none}
+.qchip{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:6px 12px; border:1.5px solid #8FB9C2; border-radius:999px; background:linear-gradient(180deg,#FFFFFF 0%,#F3FAFA 100%); color:#2F5361; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+.qchip .qcnt{display:inline-flex; align-items:center; justify-content:center; min-width:22px; padding:0 6px; height:22px; border-radius:999px; background:#E1F1F3; color:#12777C; font-size:12.5px; font-weight:900}
+.qchip.on{background:linear-gradient(180deg,#3F87C9 0%,#2E74B8 100%); border-color:#1F549B; color:#FFFFFF; box-shadow:0 3px 9px -5px rgba(46,116,184,.55)}
+.qchip.on .qcnt{background:rgba(255,255,255,.26); color:#FFFFFF}
+.qchip.canaan{border-color:#7FB0DC; color:#1B578F}
+.qchip.canaan.on{background:linear-gradient(180deg,#4A8CCB 0%,#2E6AA8 100%); border-color:#1F549B}
+.stu-qb-sum{font-size:13px; font-weight:800; color:#3B5566; line-height:1.3}
+.stu-qb-sum b{color:#1B578F}
+#section-students.stu-quick-scope > .panel .filters{display:none !important}
+#section-students.stu-quick-scope.stu-show-filters > .panel .filters{display:grid !important}
+/* 카드 — 생일·학교 한 줄 + 기도제목/특이사항 박스 + 큰 전화·문자 단추 */
+.stu-glance-sub{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:-2px 2px 0; font-size:14px; font-weight:700; color:#35566A; line-height:1.35}
+.stu-glance-sub-i{display:inline-flex; align-items:center; gap:3px; white-space:nowrap}
+.stu-glance-dot{color:#8FB2BE; font-weight:900}
+.stu-glance-box{display:flex; flex-direction:column; gap:5px; padding:9px 11px; border:1.5px solid #BFE0E4; border-radius:12px; background:linear-gradient(180deg,#F4FBFB 0%,#EEF8F9 100%)}
+.stu-glance-line{display:flex; align-items:flex-start; gap:7px; font-size:14.5px; line-height:1.45; color:#17324D}
+.stu-glance-line .sg-k{flex:0 0 auto; font-size:12.5px; font-weight:900; color:#12777C; white-space:nowrap; padding-top:2px}
+.stu-glance-line .sg-v{flex:1 1 auto; min-width:0; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; display:flex; flex-direction:column; gap:3px}
+.stu-glance-prayer{display:block; font-weight:700; color:#17324D}
+.stu-glance-prayer .sg-date{display:inline-block; margin-right:4px; padding:0 6px; border-radius:999px; background:#D8EEF0; color:#12777C; font-size:11.5px; font-weight:900}
+.stu-card .stu-meta{border-color:#CDE4E8 !important; background:#F7FCFC !important}
+.stu-card .stu-meta .cbtn,.stu-card .cbtn.cbtn-mini{min-height:42px !important; padding:7px 11px !important; font-size:15px !important; font-weight:800 !important; border-radius:10px !important}
+body.large-font .stu-quick-bar .stu-qb-input{font-size:19px}
+body.large-font .qchip{font-size:16.5px}
+body.large-font .stu-glance-line{font-size:16px}
+/* solo=1 단독 창 상단 [← 홈으로] 바 — 바탕은 새나 블루 그대로 두고, 맨 아래 4px 띠만 지금 열린 탭의 고유 색 포인트로 이어 준다 */
+html.solo-view.solo-tab-attendance #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,74,102,.35), inset 0 -4px 0 0 #A9CFF2 !important}
+html.solo-view.solo-tab-visitation #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,74,102,.35), inset 0 -4px 0 0 #F2B9B5 !important}
+html.solo-view.solo-tab-students #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,74,102,.35), inset 0 -4px 0 0 #A8E2E3 !important}
+html.solo-view.solo-tab-pastor #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,74,102,.35), inset 0 -4px 0 0 #BCC6F1 !important}
+
 </style>
 </head>
 <body>
@@ -7645,6 +7880,20 @@ html.solo-view #solo-home-bar a:active{background:rgba(255,255,255,.28) !importa
     <!-- 🏫 교사모드에서는 담임 교사 자기 반 학생만 (관리자모드는 전체) -->
     <div id="stu-teacher-scope" class="stu-scope-banner hidden" role="status" aria-live="polite"></div>
 
+    <!-- ✨ 264) 목사님·관리자 학생 신상 간편 보기 — 큰 검색창 + 반 선택 칩(전체·1-1~3-3·광야) -->
+    <div id="stu-quick-bar" class="stu-quick-bar hidden" role="search" aria-label="학생 신상 간편 검색">
+      <div class="stu-qb-row">
+        <div class="stu-qb-search">
+          <span class="stu-qb-ico" aria-hidden="true">🔍</span>
+          <input id="stu-quick-search" class="stu-qb-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이름 · 학교 · 전화 검색" aria-label="학생 이름·학교·전화 검색" oninput="onStudentQuickSearchInput(this.value)" />
+          <button type="button" id="stu-quick-clear" class="stu-qb-clear" onclick="clearStudentQuickSearch()" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <button type="button" id="stu-quick-filter-toggle" class="stu-qb-filterbtn" onclick="toggleStudentQuickFilters()" aria-expanded="false" title="학년·출석구분·성별 상세 필터 보기" aria-label="상세 필터">⚙️</button>
+      </div>
+      <div id="stu-quick-chips" class="stu-qb-chips" role="group" aria-label="반 선택"></div>
+      <div id="stu-quick-sum" class="stu-qb-sum" role="status" aria-live="polite"></div>
+    </div>
+
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -7690,7 +7939,7 @@ html.solo-view #solo-home-bar a:active{background:rgba(255,255,255,.28) !importa
             <option value="남">남학생</option>
           </select>
         </div>
-        <div class="field span2"><input type="text" id="stu-search" class="input" oninput="renderStudentsView()" placeholder="이름·연락처·반·메모 검색" /></div>
+        <div class="field span2"><input type="text" id="stu-search" class="input" oninput="onStudentFilterSearchInput(this.value)" placeholder="이름·학교·전화·반·메모 검색" autocomplete="off" /></div>
       </div>
     </div>
 
@@ -14058,7 +14307,8 @@ function populateTeamFilterSelect(prefix, opts) {
   /* 🧑 신상·심방 — 교사모드에서는 '전체 반' 없이 반 하나를 골라서만 본다 (2026-12-21 흥국 님 "전체는 안뜨고 반 지정해서 볼수 있도록")
      · 관리자모드는 지금처럼 '전체 반'을 그대로 둔다. 처음 열면 첫 번째 반(예: 3학년 1반)이 자동 지정된다. */
   let noAll = !!(opts && opts.noAll);
-  if (!noAll && prefix === 'stu' && typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()) noAll = true;
+  if (!noAll && prefix === 'stu' && typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()
+      && !(typeof studentQuickScopeOn === 'function' && studentQuickScopeOn())) noAll = true;
   const grades = grade === 'ALL' ? GRADE_ORDER : [grade];
   let html = noAll ? '' : '<option value="ALL">전체 반</option>';
   const availIds = [];
@@ -14226,13 +14476,16 @@ function setClassChip(scope, classId) {
   /* 🏫 교사모드 신상·심방 — 담임은 기본 자기 반만, [👀 다른 반도 보기]를 켠 동안에는 정규 8개 반 칩을
      누를 수 있다. 미식별·비담임(open)도 열어 준다. (교사모드에서는 '전체' 없이 반 하나만 본다) */
   const _stuTeacherOne = scope === 'stu' && typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn();
+  /* ✨ 264) 목사님·관리자 간편 보기에서는 '전체' 칩을 그대로 쓴다 */
+  const _stuQuickNow = (scope === 'stu' && typeof studentQuickScopeOn === 'function') ? studentQuickScopeOn() : false;
+  const _stuOneForced = _stuTeacherOne && !_stuQuickNow;
   if (scope === 'stu') {
     const _dsc = teacherModeDirectoryScope();
     const _dirOk = _dsc.mode === 'admin' || _dsc.mode === 'all' || _dsc.mode === 'open'
       || (_dsc.mode === 'class' && !!_dsc.other);
     if (!_dirOk) { renderStudentsView(); return; }
-    /* 교사모드에서 '전체'를 골라도 전체로 펼치지 않고 첫 번째 반을 고른다 */
-    if (_stuTeacherOne && wantId === 'ALL') wantId = '';
+    /* 교사모드에서 '전체'를 골라도 전체로 펼치지 않고 첫 번째 반을 고른다 (목사님·관리자 간편 보기는 전체 허용) */
+    if (_stuOneForced && wantId === 'ALL') wantId = '';
   }
   /* ✅ 교사모드 출석 — 담임은 기본 자기 반만, [👀 다른 반도 보기]를 켠 동안에는 다른 반·
      전체 반을 고를 수 있다. 미식별·비담임(open)도 열어 준다. */
@@ -14267,13 +14520,13 @@ function setClassChip(scope, classId) {
   const cls = wantId && wantId !== 'ALL' ? getClassById(wantId) : null;
   const canaanCls = isCanaanClass(cls);
   const already = !!cls && teamSel && teamSel.value === cls.id;
-  const nextVal = (cls && (!already || _stuTeacherOne)) ? cls.id : 'ALL';
+  const nextVal = (cls && (!already || _stuOneForced)) ? cls.id : 'ALL';
   if (gradeSel) gradeSel.value = (cls && !already && !canaanCls) ? cls.grade : 'ALL';
   if (teamSel) teamSel.value = 'ALL';   /* 광야 선택을 새로 고를 때만 목록에 광야이 들어간다 */
   populateTeamFilterSelect(prefix, { canaan: nextVal === CANAAN_CLASS_ID });
   if (teamSel) {
     if (nextVal && nextVal !== 'ALL') teamSel.value = nextVal;
-    else if (!_stuTeacherOne) teamSel.value = 'ALL';
+    else if (!_stuOneForced) teamSel.value = 'ALL';
     /* 교사모드 신상·심방에서 '전체' 대신이면 populate 가 골라 둔 첫 번째 반을 그대로 둔다 */
   }
   if (prefix === 'att') { updateAttendanceClassBanner(); renderAttendanceView(); }
@@ -16638,19 +16891,171 @@ function renderTeacherScopeBanner(scope, viewOtherRestrictedArg) {
   }
 }
 
+/* ==========================================================================
+   ✨ 264) 2026-12-25 — 목사님·관리자가 한눈에 보는 학생 신상 간편 보기
+   · 상단 검색 바(이름·학교·전화) + 반 선택 칩(전체 · 1-1~3-3 · 광야)
+   · 한눈에 카드: 사진·이름·반·생일·학교 + 본인/보호자 전화·문자 + 기도제목·특이사항
+   ========================================================================== */
+function studentQuickScopeOn() {
+  try {
+    if (adminModeOn()) return true;
+    const sc = teacherModeDirectoryScope();
+    return sc.mode === 'all' || sc.mode === 'open';
+  } catch (e) { return false; }
+}
+function quickClassLabelOf(cls) {
+  if (!cls) return '';
+  if (isCanaanClass(cls)) return '광야';
+  if (cls.grade === NEW_FAMILY_GRADE || cls.id === NEW_FAMILY_CLASS_ID) return '새가족';
+  const g = String(cls.grade || '').match(/(\d+)/);
+  const c = String(cls.name || '').match(/(\d+)/);
+  if (g && c) return g[1] + '-' + c[1];
+  return classDisplayName(cls);
+}
+function quickOrderedClasses() {
+  const gradeNo = { '1학년': 1, '2학년': 2, '3학년': 3 };
+  function gOrder(c) {
+    if (!c) return 9;
+    if (c.grade === NEW_FAMILY_GRADE || c.id === NEW_FAMILY_CLASS_ID) return 9;
+    return gradeNo[c.grade] || 5;
+  }
+  return (appState.classes || []).filter(function (c) { return !isCanaanClass(c); }).slice().sort(function (a, b) {
+    const ga = gOrder(a), gb = gOrder(b);
+    if (ga !== gb) return ga - gb;
+    const na = parseInt(a.name, 10) || 99, nb = parseInt(b.name, 10) || 99;
+    if (na !== nb) return na - nb;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+}
+function studentQuickBarHtml(activeTeam) {
+  const active = activeTeam && activeTeam !== 'ALL' ? activeTeam : 'ALL';
+  const withCanaan = canaanRoomAllowed();
+  const total = normalStudents().length + (withCanaan ? canaanStudents().length : 0);
+  function chip(id, label, count, on, tone) {
+    return '<button type="button" class="qchip' + (on ? ' on' : '') + (tone ? ' ' + tone : '') +
+      '" data-class-id="' + escapeHtml(id) + '" data-scope="stu" aria-pressed="' + (on ? 'true' : 'false') +
+      '" onclick="setClassChip(\'stu\',\'' + String(id).replace(/'/g, "\\'") + '\')">' + escapeHtml(label) +
+      '<span class="qcnt">' + count + '</span></button>';
+  }
+  let html = chip('ALL', '전체', total, active === 'ALL', '');
+  quickOrderedClasses().forEach(function (c) {
+    html += chip(c.id, quickClassLabelOf(c), studentsInClass(c.id).length, active === c.id, '');
+  });
+  if (withCanaan) html += chip(CANAAN_CLASS_ID, '광야', canaanStudents().length, active === CANAAN_CLASS_ID, 'canaan');
+  return html;
+}
+function renderStudentQuickBar(quickOn, f, count) {
+  const bar = document.getElementById('stu-quick-bar');
+  const sec = document.getElementById('section-students');
+  if (bar) bar.classList.toggle('hidden', !quickOn);
+  if (sec) sec.classList.toggle('stu-quick-scope', !!quickOn);
+  if (!quickOn) { if (sec) sec.classList.remove('stu-show-filters'); return; }
+  const box = document.getElementById('stu-quick-chips');
+  if (box) box.innerHTML = studentQuickBarHtml(f.team);
+  const sum = document.getElementById('stu-quick-sum');
+  if (sum) {
+    const cls = (f.team && f.team !== 'ALL' && f.team !== CANAAN_CLASS_ID) ? getClassById(f.team) : null;
+    const where = (f.team === 'ALL') ? '전체' : (f.team === CANAAN_CLASS_ID ? '광야' : (cls ? classDisplayName(cls) : '전체'));
+    let txt = escapeHtml(where) + ' · <b>' + count + '명</b>';
+    if (f.keyword) txt += ' · ' + escapeHtml(String(f.keyword)) + ' 검색';
+    sum.innerHTML = txt;
+  }
+  const kb = document.getElementById('stu-quick-filter-toggle');
+  if (kb) kb.setAttribute('aria-expanded', (sec && sec.classList.contains('stu-show-filters')) ? 'true' : 'false');
+}
+function syncStudentQuickInputs(keyword) {
+  const qi = document.getElementById('stu-quick-search');
+  if (qi && document.activeElement !== qi) qi.value = keyword || '';
+  const c = document.getElementById('stu-quick-clear');
+  if (c) c.hidden = !String(keyword || '').length;
+}
+function onStudentQuickSearchInput(v) {
+  const k = document.getElementById('stu-search');
+  if (k) k.value = v;
+  const c = document.getElementById('stu-quick-clear');
+  if (c) c.hidden = !String(v || '').length;
+  renderStudentsView();
+}
+function onStudentFilterSearchInput(v) {
+  const qi = document.getElementById('stu-quick-search');
+  if (qi && document.activeElement !== qi) qi.value = v;
+  const c = document.getElementById('stu-quick-clear');
+  if (c) c.hidden = !String(v || '').length;
+  renderStudentsView();
+}
+function clearStudentQuickSearch() {
+  const qi = document.getElementById('stu-quick-search');
+  if (qi) { qi.value = ''; try { qi.focus(); } catch (e) { /* 무시 */ } }
+  const k = document.getElementById('stu-search');
+  if (k) k.value = '';
+  const c = document.getElementById('stu-quick-clear');
+  if (c) c.hidden = true;
+  renderStudentsView();
+}
+function toggleStudentQuickFilters() {
+  const sec = document.getElementById('section-students');
+  if (!sec) return;
+  const on = !sec.classList.contains('stu-show-filters');
+  sec.classList.toggle('stu-show-filters', on);
+  const btn = document.getElementById('stu-quick-filter-toggle');
+  if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+function studentCardSubLineHtml(stu, cls) {
+  const bits = [];
+  const birth = String((stu && stu.birth) || '').trim();
+  if (birth) {
+    let bt = birth;
+    try { bt = otherClassBirthText(stu); } catch (e) { /* 무시 */ }
+    bits.push('<span class="stu-glance-sub-i"><span class="sg-ic" aria-hidden="true">🎂</span> ' + escapeHtml(bt) + '</span>');
+  }
+  const school = String((stu && stu.school) || '').trim();
+  if (school) bits.push('<span class="stu-glance-sub-i"><span class="sg-ic" aria-hidden="true">🏫</span> ' + escapeHtml(school) + '</span>');
+  if (!bits.length) return '';
+  return '<div class="stu-glance-sub">' + bits.join('<span class="stu-glance-dot" aria-hidden="true">·</span>') + '</div>';
+}
+function studentCardGlanceBoxHtml(stu) {
+  let items = [];
+  try { items = otherClassPrayerItemsOf(stu.id).slice(0, 2); } catch (e) { items = []; }
+  const memo = String((stu && stu.memo) || '').trim();
+  const need = !!(stu && stu.prayerNeed);
+  if (!items.length && !memo && !need) return '';
+  let html = '<div class="stu-glance-box">';
+  if (items.length || need) {
+    html += '<div class="stu-glance-line"><span class="sg-k">🙏 기도제목</span><span class="sg-v">';
+    if (items.length) {
+      html += items.map(function (it) {
+        return '<span class="stu-glance-prayer">' + (it.date ? '<span class="sg-date">' + escapeHtml(String(it.date).slice(5)) + '</span>' : '') + escapeHtml(it.prayer) + '</span>';
+      }).join('');
+    } else {
+      html += '<span class="stu-glance-prayer">기도 필요로 표시된 학생입니다.</span>';
+    }
+    html += '</span></div>';
+  }
+  if (memo) {
+    html += '<div class="stu-glance-line"><span class="sg-k">📝 특이사항</span><span class="sg-v">' + escapeHtml(memo) + '</span></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
 function renderStudentsView() {
   const scope = teacherModeDirectoryScope();
   const isOther = scope.mode === 'class' && !!scope.other;
   const isOwnOnly = scope.mode === 'class' && !isOther;
   const isOpen = scope.mode === 'open';
+  const _stuQuick = (typeof studentQuickScopeOn === 'function') ? studentQuickScopeOn() : false;
   const g = document.getElementById('stu-filter-grade');
   const t = document.getElementById('stu-filter-team');
   const l = document.getElementById('stu-filter-level');
   const s = document.getElementById('stu-filter-gender');
   const k = document.getElementById('stu-search');
-  /* 🧑 신상·심방 — 교사모드에서는 '전체 반' 없이 반 하나만 본다. 비어 있으면 첫 번째 반을 자동 지정 */
-  const _stuNoAllNow = (typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()) && !isOwnOnly;
+  /* 🧑 신상·심방 — 교사모드에서는 '전체 반' 없이 반 하나만 본다. 비어 있으면 첫 번째 반을 자동 지정
+     ✨ 264) 목사님·관리자 간편 보기(_stuQuick)에서는 '전체'를 그대로 허용한다 */
+  const _stuNoAllNow = (typeof simpleModeOn === 'function' && simpleModeOn() && !adminModeOn()) && !isOwnOnly && !_stuQuick;
   if (_stuNoAllNow && t && (!t.value || t.value === 'ALL')) {
+    try { populateTeamFilterSelect('stu'); } catch (e) { /* 무시 */ }
+  }
+  if (_stuQuick && t && !t.value) {
     try { populateTeamFilterSelect('stu'); } catch (e) { /* 무시 */ }
   }
   /* 🏫 [다른 반도 보기]에서는 1~3학년 정규 8개 반만 — 학년 목록의 '새가족반' 칸을 잠시 숨긴다 */
@@ -16666,6 +17071,9 @@ function renderStudentsView() {
     gender: s ? s.value : 'ALL',
     keyword: k ? String(k.value || '').trim().toLowerCase() : ''
   };
+  try { syncStudentQuickInputs(k ? String(k.value || '') : ''); } catch (e) { /* 무시 */ }
+  /* ✨ 264) 검색어는 이름뿐 아니라 학교·전화·보호자·메모·반까지 — matchesFilters 의 이름 전용 keyword 검사를 빼고 아래 hay 검사로만 거른다 */
+  const fNoKw = Object.assign({}, f, { keyword: '' });
   /* 🔒 227) 다른 반 보기 — 일반 담임이 자기 반이 아닌 반을 보면 읽기 전용(신상·기도제목만) */
   const viewOtherRestricted = isOther && isOtherClassViewRestricted(f.team);
   renderTeacherScopeBanner(scope, viewOtherRestricted);
@@ -16695,7 +17103,7 @@ function renderStudentsView() {
     const _pool = isOther ? regularStudentsOnly() : normalStudents();
     filteredBase = _pool.filter(function (stu) {
       if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
-      if (!matchesFilters(stu, f)) return false;
+      if (!matchesFilters(stu, fNoKw)) return false;
       if (f.keyword) {
         const cls = getClassInfo(stu.grade, stu.team);
         const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.parentName || '') + ' ' + (stu.school || '') + ' ' +
@@ -16710,7 +17118,7 @@ function renderStudentsView() {
     if (canaanRoomAllowed() && (!f.team || f.team === 'ALL')) _pool = _pool.concat(canaanStudents());
     filteredBase = _pool.filter(function (stu) {
       if (stuMemoOnly && !String(stu.memo || '').trim()) return false;
-      if (!matchesFilters(stu, f)) return false;
+      if (!matchesFilters(stu, fNoKw)) return false;
       if (f.keyword) {
         const cls = getClassInfo(stu.grade, stu.team);
         const hay = (stu.name + ' ' + (stu.phone || '') + ' ' + (stu.parentPhone || '') + ' ' + (stu.parentName || '') + ' ' + (stu.school || '') + ' ' +
@@ -16725,10 +17133,13 @@ function renderStudentsView() {
   renderSortBars();
   try { renderClassNotes(); } catch (e) { /* 반별 코멘트를 못 그려도 학생 명단은 그대로 */ }
 
-  /* 반별 필터 칩 — 관리자모드·관리자(목사·부장·총무)·[다른 반도 보기] 담임·미식별(open)에게 보인다.
-     자기 반만 보는 기본 화면에서는 칩을 두지 않고 안내 배지로 알린다 */
+  /* ✨ 264) 목사님·관리자 간편 보기 — 상단 검색 바 + 반 선택 칩(전체 · 1-1~3-3 · 광야) + 결과 수 */
+  try { renderStudentQuickBar(_stuQuick, f, filtered.length); } catch (e) { /* 무시 */ }
+  /* 반별 필터 칩 — [다른 반도 보기] 담임에게 보인다. 자기 반만 보는 기본 화면에서는 칩을 두지 않고 안내 배지로 알린다 */
   const chipBox = document.getElementById('stu-class-chips');
-  if (scope.mode === 'admin' || scope.mode === 'all' || isOther || isOpen) {
+  if (_stuQuick) {
+    if (chipBox) { chipBox.innerHTML = ''; chipBox.classList.add('hidden'); }
+  } else if (scope.mode === 'admin' || scope.mode === 'all' || isOther || isOpen) {
     if (chipBox) chipBox.classList.remove('hidden');
     fillChipBar('stu-class-chips', 'stu', f.team, {
       title: isOther ? '다른 반 신상·심방 · 반별 원터치 (🏜️ 광야 제외)' : '개인신상 · 반별 원터치',
@@ -16917,14 +17328,17 @@ function studentCardHtml(stu) {
       '</div>' +
       '<span>' + (cls.teacher ? '담당 ' + escapeHtml(cls.teacher) : '') + '</span>' +
     '</div>' +
+    /* ✨ 264) 한눈에 카드 — 생년월일·학교(있는 것만) */
+    studentCardSubLineHtml(stu, cls) +
     (isNewFamilyStudent(stu) || isOccasionalStudent(stu) || birthdayBadgeHtml(stu.birth) || !!evangelismBadgeText(stu.id)
       ? '<div class="stu-flags">' + newFamilyBadgeHtml(stu) + occasionalBadgeHtml(stu) + birthdayBadgeHtml(stu.birth) + evangelismBadgeHtml(stu.id) + '</div>'
       : '') +
     '<div class="stu-meta">' +
       studentContactLineHtml('본인', stu.phone, stu.id, 'student', stu) +
       studentContactLineHtml(studentParentLabel(stu), studentParentPhone(stu), stu.id, 'parent', stu) +
-      (stu.memo ? '<p>' + escapeHtml(stu.memo) + '</p>' : '') +
     '</div>' +
+    /* ✨ 264) 기도제목·특이사항·메모 — 있는 것만 연한 박스로 바로 읽게 */
+    studentCardGlanceBoxHtml(stu) +
     /* 🙏 신상 카드에서도 심방 탭과 같은 한 번 누르기 심방 체크 — 전화·문자·대면 */
     quickVisCheckButtonsHtml(stu.id) +
     '<div class="stu-foot">' +
@@ -28727,7 +29141,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-24 14:45';
+const APP_BUILD = '2026-12-25 04:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
