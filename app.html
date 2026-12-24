@@ -7323,20 +7323,155 @@ html.solo-view.solo-tab-visitation #solo-home-bar{box-shadow:0 2px 8px -4px rgba
 html.solo-view.solo-tab-students #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,74,102,.35), inset 0 -4px 0 0 #A8E2E3 !important}
 html.solo-view.solo-tab-pastor #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,74,102,.35), inset 0 -4px 0 0 #BCC6F1 !important}
 
+/* ==========================================================================
+   🧹✨ 265) 2026-12-25 흥국 님 —
+   ① 심방 탭 중복 [+ 심방 기록] 한 줄 목록 제거(JS) · ② 신상 검색창 이중 테두리 제거 + "이름으로 검색" + 반 칩 줄바꿈
+   ③ 학생·심방 카드 글씨 균형 확대 · ④ 이름 사각 테두리 제거 + 카드 좌우 라인 정렬
+   ⑤ app.html 전역 글씨 한 단계 상향(균형) · ⑥ [🏠 홈으로] sticky + 우하단 플로팅 🏠 홈
+   ========================================================================== */
+
+/* ---------- 1) 큰 카드 좌우 라인 정렬 + 이름 글씨 자체를 감싸는 네모 테두리 제거 ---------- */
+.att-row,.stu-card,.care-card,.tch-row,.tpb-card{box-sizing:border-box !important; width:100% !important; max-width:100% !important; min-width:0 !important; overflow:hidden}
+#section-attendance .name-btn,#section-attendance .att-name .name-btn,
+.tch-row .name-btn,.tch-row .tch-name .name-btn,
+.stu-card .name-btn,.care-card .name-btn,.care-card .care-nm,
+.care-card.care-stu .stu-name h3 .care-nm{
+  border:0 !important; border-radius:0 !important; outline:0 !important; box-shadow:none !important;
+  background:transparent !important; padding:0 !important;
+}
+
+/* ---------- 2) 학생 신상 간편 검색 바 — 단일 테두리 · 반 칩 자동 줄바꿈 ---------- */
+#stu-quick-search.stu-qb-input,.stu-qb-input{
+  border:0 !important; outline:none !important; box-shadow:none !important; background:transparent !important;
+  border-radius:0 !important; padding:0 4px !important; height:42px !important; min-height:42px !important;
+  color:#17324D !important; font-size:17px !important; font-weight:700 !important; min-width:0; flex:1 1 auto;
+}
+#stu-quick-search.stu-qb-input:focus{border:0 !important; outline:none !important; box-shadow:none !important; background:transparent !important}
+.stu-qb-search{gap:2px; padding:0 8px 0 12px}
+.stu-qb-ico{font-size:18px}
+.stu-qb-chips{flex-wrap:wrap !important; overflow:visible !important; gap:6px !important; padding-bottom:0 !important; scrollbar-width:auto}
+.stu-qb-chips::-webkit-scrollbar{display:block}
+.qchip{min-height:34px !important; padding:5px 10px !important; font-size:14px !important; gap:4px !important}
+.qchip .qcnt{min-width:20px; height:20px; font-size:12.5px !important; padding:0 5px}
+body.large-font .qchip{font-size:15.5px !important}
+.stu-qb-sum{font-size:15px !important}
+.stu-qb-sum b{font-size:15px !important}
+
+/* ---------- 3) 학생 신상·심방 카드 글씨 균형 확대 ---------- */
+.stu-card .stu-top .badge,.care-card.care-stu .stu-top .badge{font-size:15px !important; font-weight:800 !important; padding:2px 9px !important}
+.stu-card .stu-top b,.care-card.care-stu .stu-top b{font-size:15.5px !important; font-weight:800 !important; color:#1F3B57 !important}
+.stu-card .stu-name h3,.stu-card .stu-name h3 .name-btn,.care-card.care-stu .stu-name h3,.care-card.care-stu .stu-name h3 .care-nm{font-size:24px !important; font-weight:900 !important; line-height:1.22 !important; letter-spacing:-.3px !important}
+.stu-card .stu-name > span,.care-card.care-stu .stu-name > span{font-size:15.5px !important; font-weight:800 !important; color:#1B578F !important; flex:0 1 auto; white-space:normal; word-break:keep-all}
+body.large-font .stu-card .stu-name h3,body.large-font .stu-card .stu-name h3 .name-btn,body.large-font .care-card.care-stu .stu-name h3 .care-nm{font-size:27px !important}
+body.large-font .stu-card .stu-name > span,body.large-font .care-card.care-stu .stu-name > span{font-size:17px !important}
+
+.stu-card .stu-glance-sub,.care-card .stu-glance-sub{font-size:16.5px !important; font-weight:800 !important; color:#2F5361 !important; line-height:1.4 !important; gap:5px 7px}
+.stu-card .stu-meta .r > span:first-child,.care-card .stu-meta .r > span:first-child{font-size:15px !important; font-weight:800 !important; color:#35566A !important}
+.stu-card .contact-num,.stu-card .stu-contact-val,.stu-card .stu-meta .r.stu-contact-r .stu-contact-val > b,
+.care-card .contact-num,.care-card .stu-contact-val,.care-card .stu-meta .r.stu-contact-r .stu-contact-val > b{font-size:18.5px !important; font-weight:900 !important; color:#0f172a !important; line-height:1.25 !important}
+.stu-card .contact-missing,.care-card .contact-missing{font-size:17px !important; font-weight:800 !important; color:#64748b !important}
+.stu-card .stu-meta .cbtn,.stu-card .stu-meta .cbtn.cbtn-mini,
+.care-card .stu-meta .cbtn,.care-card .stu-meta .cbtn.cbtn-mini{font-size:16px !important; font-weight:800 !important; min-height:44px !important; padding:8px 12px !important; border-radius:10px !important; gap:4px !important}
+.stu-card .stu-meta .cbtn .ic,.care-card .stu-meta .cbtn .ic{font-size:16px !important}
+.stu-card .stu-glance-box,.care-card .stu-glance-box{padding:10px 12px; gap:6px}
+.stu-card .stu-glance-line,.care-card .stu-glance-line{font-size:16.5px !important; line-height:1.45 !important; font-weight:700 !important}
+.stu-card .stu-glance-line .sg-k,.care-card .stu-glance-line .sg-k{font-size:14.5px !important; padding-top:2px}
+.stu-card .stu-glance-prayer,.care-card .stu-glance-prayer{font-weight:800 !important}
+.stu-card .stu-glance-prayer .sg-date,.care-card .stu-glance-prayer .sg-date{font-size:13px !important}
+.care-card.care-stu .stu-meta .care-prayer,.care-card.care-stu .stu-meta .care-last{font-size:16px !important; line-height:1.45 !important; font-weight:700 !important}
+.stu-card .stu-foot .nums,.care-card.care-stu .stu-foot .nums{font-size:15.5px !important; font-weight:700 !important}
+.stu-card .stu-foot .btn,.stu-card .stu-act-edit,.stu-card .stu-act-visit{font-size:16px !important; font-weight:800 !important; min-height:44px !important; padding:9px 13px !important; border-radius:10px !important}
+.care-card.care-stu .care-acts .btn{font-size:16.5px !important; min-height:46px !important; padding:10px 8px !important; border-radius:10px !important}
+.care-card.care-stu .care-meta{font-size:14.5px !important; font-weight:800 !important}
+.care-card .care-check{font-size:15.5px !important; min-height:46px !important}
+@media (max-width:380px){
+  .stu-card .contact-num,.stu-card .stu-contact-val,.stu-card .stu-meta .r.stu-contact-r .stu-contact-val > b,
+  .care-card .contact-num,.care-card .stu-contact-val,.care-card .stu-meta .r.stu-contact-r .stu-contact-val > b{font-size:17.5px !important}
+  .stu-card .stu-meta .cbtn,.stu-card .stu-meta .cbtn.cbtn-mini,.care-card .stu-meta .cbtn,.care-card .stu-meta .cbtn.cbtn-mini{font-size:15px !important; padding:7px 9px !important; min-height:42px !important; gap:3px !important}
+  .stu-card .stu-name > span,.care-card.care-stu .stu-name > span{font-size:14.5px !important}
+  .care-card.care-stu .care-acts .btn{font-size:15.5px !important}
+}
+
+/* ---------- 4) app.html 전역 글씨 한 단계 상향 — 제목 > 본문·버튼 > 보조 배지 위계 ---------- */
+body{font-size:17px !important; line-height:1.48 !important}
+.btn{font-size:16px !important}
+.btn-sm{font-size:15px !important}
+.input,.select,.textarea{font-size:16.5px !important}
+.hint,.cap,.sub,.desc,.meta,.small{font-size:15px !important; line-height:1.5 !important}
+table{font-size:16px !important}
+.panel-title{font-size:22px !important}
+.panel-sub{font-size:15px !important; line-height:1.5 !important}
+.pastor-sec-title{font-size:19.5px !important}
+.pastor-sec-sub{font-size:14.5px !important}
+.modal-head h3{font-size:19px !important}
+.badge{font-size:13.5px !important; line-height:1.55 !important; padding:2px 7px !important}
+.pq-btn,.pq-btn b{font-size:16.5px !important}
+.cn-title{font-size:19.5px !important}
+.cn-sub{font-size:14px !important; line-height:1.5 !important}
+.cn-dir{font-size:14px !important}
+.cn-note .cn-text{font-size:15.5px !important; line-height:1.55 !important}
+.cn-input{font-size:16.5px !important}
+.cn-send{font-size:16.5px !important; min-height:44px !important}
+.vis-sum-head b{font-size:15.5px !important}
+.vis-sum-head span{font-size:13.5px !important}
+.vis-sum-cell span{font-size:13px !important}
+.vis-sum-cell b{font-size:21px !important}
+.vis-class-line{font-size:15px !important}
+.vis-class-line b{font-size:15.5px !important}
+.vis-class-line .mt{font-size:13.5px !important}
+.care-title{font-size:17px !important}
+.care-hint{font-size:14.5px !important; line-height:1.5 !important}
+.care-meta{font-size:14px !important}
+.care-acts .btn{font-size:16.5px !important}
+.att-cls .badge{font-size:14.5px !important}
+.att-cls b{font-size:16px !important}
+.att-teacher{font-size:15px !important}
+.att-name .name-btn,body.simple-mode .att-name .name-btn{font-size:24px !important}
+.sex{font-size:15px !important}
+.att-sub{font-size:16px !important}
+.att-row .st-btn{font-size:17px !important}
+#att-bulk-top-present,#att-bulk-top-visit{font-size:16.5px !important; letter-spacing:-.04em; white-space:nowrap; padding-left:2px !important; padding-right:2px !important}
+.att-memo .input{font-size:16.5px !important}
+.tch-row .tch-name .name-btn{font-size:22px !important}
+.tch-row .tch-name span,.tch-row .tch-name span b{font-size:14px !important}
+.tch-row .cbtn{font-size:15px !important; min-height:42px !important; padding:7px 10px !important}
+
+/* ---------- 5) [🏠 홈으로] — solo 상단 sticky · 일반 화면 머리말 링크 · 우하단 플로팅 홈 ---------- */
+html.solo-view #solo-home-bar{position:sticky !important; top:0 !important; z-index:55 !important; padding:8px 12px; padding-top:calc(8px + env(safe-area-inset-top,0px))}
+html.solo-view #solo-home-bar a{display:inline-flex !important; align-items:center; justify-content:center; gap:6px; min-height:44px !important; padding:0 18px !important; border-radius:999px !important; background:#FFFFFF !important; color:#1D5C96 !important; border:2px solid #FFFFFF !important; font-size:16.5px !important; font-weight:900 !important; letter-spacing:-.02em; text-decoration:none !important; box-shadow:0 4px 12px rgba(8,30,58,.32) !important}
+html.solo-view #solo-home-bar a:active{background:#E8F2FF !important; transform:scale(.98)}
+html.solo-view #solo-home-bar .shb-ic{font-size:18px; line-height:1}
+a.brand-home-link{text-decoration:none !important; color:inherit !important; cursor:pointer}
+a.brand-home-link:active{opacity:.85}
+.mast-home-link{display:inline-flex !important; align-items:center; gap:4px; min-height:34px; padding:5px 11px !important; border-radius:10px !important; background:#FFFFFF !important; color:#1D5C96 !important; border:1.5px solid #8CC3E8 !important; font-size:14px !important; font-weight:800 !important; text-decoration:none; white-space:nowrap; box-shadow:0 1px 2px rgba(24,56,92,.12)}
+.mast-home-link .ic{font-size:15px; line-height:1}
+.mast-home-link:active{background:#EAF4FF !important}
+#home-fab{position:fixed !important; right:14px !important; bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important; z-index:50; display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:46px; padding:0 14px; border-radius:999px; background:#2E74B8; color:#FFFFFF; border:2px solid #FFFFFF; font-family:inherit; font-size:16px; font-weight:800; letter-spacing:-.02em; line-height:1; text-decoration:none; white-space:nowrap; box-shadow:0 6px 18px rgba(24,56,92,.28); -webkit-tap-highlight-color:transparent}
+#home-fab .fab-ic{font-size:17px; line-height:1}
+#home-fab:active{transform:scale(.96); background:#1F549B}
+body.lock-on #home-fab{display:none !important}
+main.main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important}
+/* sticky 상단 홈 바가 동작하도록 — overflow-x: hidden 은 body 를 스크롤 상자로 만들어 sticky 를 막는다. clip 은 넘침만 잘라 sticky 를 살린다 */
+html.solo-view,html.solo-view body{overflow-x:clip !important}
+@media (max-width:380px){
+  #att-bulk-top-present,#att-bulk-top-visit{font-size:15px !important; letter-spacing:-.05em}
+}
+
 </style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-home-link" href="./">← 홈으로</a></div>
+<div id="solo-home-bar"><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a></div>
+<a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
   <div class="mast-row">
-    <div class="brand">
+    <a class="brand brand-home-link" id="mast-home-link" href="./" onclick="return appHomeNavClick(event)" title="홈 화면으로">
       <span class="seal">주일</span>
       <div class="brand-txt">
         <h1 id="brand-title" data-dept-name>벧엘교회 고등부</h1>
         <p>주일 출석 · 신상 · 심방 · 교사 · 행사 · 공지 통합 관리</p>
       </div>
-    </div>
+    </a>
     <div class="mast-actions">
       <button type="button" class="btn btn-sm btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
@@ -7399,6 +7534,7 @@ html.solo-view.solo-tab-pastor #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,
      스크롤하면 자연스럽게 위로 올라가서, 관리모드에서도 본문 첫 줄이 고정 머리말에 가려지지 않는다. -->
 <div class="mast-tools" id="mast-tools">
   <div class="mast-tool-row" id="mast-tool-row">
+    <a class="btn btn-sm mast-home-link" id="mast-tool-home-link" href="./" onclick="return appHomeNavClick(event)" title="홈 화면으로"><span class="ic" aria-hidden="true">🏠</span> 홈으로</a>
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
     <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
@@ -7885,7 +8021,7 @@ html.solo-view.solo-tab-pastor #solo-home-bar{box-shadow:0 2px 8px -4px rgba(32,
       <div class="stu-qb-row">
         <div class="stu-qb-search">
           <span class="stu-qb-ico" aria-hidden="true">🔍</span>
-          <input id="stu-quick-search" class="stu-qb-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이름 · 학교 · 전화 검색" aria-label="학생 이름·학교·전화 검색" oninput="onStudentQuickSearchInput(this.value)" />
+          <input id="stu-quick-search" class="stu-qb-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이름으로 검색" aria-label="학생 이름으로 검색" oninput="onStudentQuickSearchInput(this.value)" />
           <button type="button" id="stu-quick-clear" class="stu-qb-clear" onclick="clearStudentQuickSearch()" aria-label="검색어 지우기" hidden>✕</button>
         </div>
         <button type="button" id="stu-quick-filter-toggle" class="stu-qb-filterbtn" onclick="toggleStudentQuickFilters()" aria-expanded="false" title="학년·출석구분·성별 상세 필터 보기" aria-label="상세 필터">⚙️</button>
@@ -16896,6 +17032,19 @@ function renderTeacherScopeBanner(scope, viewOtherRestrictedArg) {
    · 상단 검색 바(이름·학교·전화) + 반 선택 칩(전체 · 1-1~3-3 · 광야)
    · 한눈에 카드: 사진·이름·반·생일·학교 + 본인/보호자 전화·문자 + 기도제목·특이사항
    ========================================================================== */
+/* 🏠 265) 홈으로 가기 — 웹 주소(http/https)에서는 index.html 로 이동,
+   file:·앱 밖(단독 HTML 등)에서는 이동하지 않고 토스트로 안내한다. */
+function appHomeNavClick(ev) {
+  try {
+    var p = location.protocol;
+    if (p !== 'http:' && p !== 'https:') {
+      if (ev) { ev.preventDefault(); }
+      try { showToast('홈 화면은 웹 주소(https)에서 열 수 있어요.'); } catch (e2) { /* 무시 */ }
+      return false;
+    }
+  } catch (e) { /* 무시 */ }
+  return true;
+}
 function studentQuickScopeOn() {
   try {
     if (adminModeOn()) return true;
@@ -17522,20 +17671,9 @@ function renderVisitationSummary() {
     return String(lastBy[a.id] || '').localeCompare(String(lastBy[b.id] || ''));
   });
 
-  html += '<div class="vis-quick">' + rows.map(function (s) {
-    const follow = manualVisitations().some(function (v) { return v.studentId === s.id && v.followup; });
-    const last = lastBy[s.id] ? lastBy[s.id].split('|') : null;
-    return '<div class="vis-quick-row">' +
-      '<button type="button" class="name-btn nm-btn" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + s.id + '\')">' + escapeHtml(s.name) + '</button>' +
-      '<span class="badge ' + levelBadge(s.level) + '">' + escapeHtml(levelLabel(s.level)) + '</span>' +
-      '<span class="mt">' + (last ? '최근 ' + escapeHtml(last[0].slice(5)) + ' ' + escapeHtml(last[1]) : '심방 기록 없음') + '</span>' +
-      (countBy[s.id] ? '<span class="badge b-count">' + monthLabel + ' ' + countBy[s.id] + '건</span>' : '') +
-      (follow ? '<span class="badge b-warn">후속 필요</span>' : '') +
-      '<button type="button" class="btn btn-sm btn-soft-brass" onclick="quickVisitFor(\'' + s.id + '\')">+ 심방 기록</button>' +
-    '</div>';
-  }).join('') + '</div>' +
-  /* 💌 이 반 심방 기록 목록 바로 아래에 그 반 선생님께 코멘트 카드를 컴팩트하게 붙인다 */
-  '<div class="vis-class-note-slot" data-class-id="' + escapeHtml(cls.id) + '"></div>';
+  /* 🧹 265) 중복 한 줄 [+ 심방 기록] 목록 제거 — 학생별 [+ 심방 기록] 버튼은 바로 위 큰 학생 카드(#care-list)에만 둔다.
+     이 반 선생님께 남기는 코멘트 노트 자리는 그대로 둔다. */
+  html += '<div class="vis-class-note-slot" data-class-id="' + escapeHtml(cls.id) + '"></div>';
   box.innerHTML = html;
 }
 
@@ -29141,7 +29279,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 04:50';
+const APP_BUILD = '2026-12-25 06:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
