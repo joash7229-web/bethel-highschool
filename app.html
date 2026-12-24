@@ -7678,6 +7678,86 @@ body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-acti
   #pastor-quick-actions .pq-btn.pq-link,#pastor-admin-quick-actions .pq-btn.pq-link{padding-left:4px !important; padding-right:4px !important}
 }
 
+
+/* ==========================================================================
+   🔠🧹 269) 2026-12-25 흥국 님 —
+   ① ⚡ 한번에 보기 버튼 글씨·아이콘 꽉 차게: 기본 20.5px(360 18.5) · 굵기 900 · 높이 60(360 56) · 간격 7px
+      긴 라벨 19.5px(360 17.5) · 교사 쪽지함 18.5px(360 17) · 가로 전체 폭 [고등부 전체 심방] 22px(360 20)
+   ② 🙏 심방 학생 카드 하단 [심방 기록] 버튼 1개 가로 전체 폭 (0건 '+ 심방 기록' / N건 '📝 심방 기록·보기 (N)')
+   ③ 📜 전체 심방 기록 🔍 이름으로 검색 — 가로 전체 폭
+   ④ 반 선택 칩 (출석·심방·신상·고등부 전체 심방) — 이름 16.5px(360 15) · 숫자 15px(360 14.5) · 높이 46(360 44)
+   ========================================================================== */
+
+/* ---------- 001) ⚡ 한번에 보기 빠른 실행 — 글씨·아이콘 크게 꽉 차게 ---------- */
+#pastor-quick-actions .pq-btn,#pastor-admin-quick-actions .pq-btn{
+  min-height:60px !important; padding:8px 8px !important; gap:7px !important;
+  font-size:var(--pq-fs,20.5px) !important; font-weight:900 !important; letter-spacing:-.01em !important;
+}
+#pastor-quick-actions .pq-btn b,#pastor-admin-quick-actions .pq-btn b{
+  font-size:var(--pq-fs,20.5px) !important; font-weight:900 !important; letter-spacing:-.01em !important;
+}
+#pastor-quick-actions .pq-btn .ic,#pastor-admin-quick-actions .pq-btn .ic{font-size:var(--pq-ic,24px) !important}
+/* 긴 라벨 — 한 줄 유지하며 살짝 조정: 학생 신상·심방 · 교사 출석 (N) · 교사·반 설정 19.5px / 📬 교사 쪽지함 18.5px */
+#pastor-quick-actions #pq-teacher-att,#pastor-admin-quick-actions #aq-teacher-att,
+#pastor-quick-actions #pq-students,#pastor-admin-quick-actions #aq-students,
+#pastor-quick-actions #pq-class-manage,#pastor-admin-quick-actions #aq-class-manage{
+  --pq-fs:19.5px; --pq-fs-s:17.5px; --pq-fs-l:20.5px; --pq-fs-l-s:18.5px; --pq-ic:22px; --pq-ic-s:20px; --pq-ic-l:23px;
+}
+#pastor-quick-actions #pq-pastor-inbox,#pastor-admin-quick-actions #aq-pastor-inbox{
+  --pq-fs:18.5px; --pq-fs-s:17px; --pq-fs-l:19.5px; --pq-fs-l-s:18px; --pq-ic:22px; --pq-ic-s:20px; --pq-ic-l:23px;
+}
+/* ③ 가로 전체 폭 [🙏 고등부 전체 심방] — 22px */
+#pastor-quick-actions #pq-all-visitation,#pastor-admin-quick-actions #aq-all-visitation{
+  --pq-fs:22px; --pq-fs-s:20px; --pq-fs-l:23px; --pq-fs-l-s:21px; --pq-ic:26px; --pq-ic-s:23px; --pq-ic-l:27px;
+}
+body.large-font #pastor-quick-actions .pq-btn,body.large-font #pastor-quick-actions .pq-btn b,
+body.large-font #pastor-admin-quick-actions .pq-btn,body.large-font #pastor-admin-quick-actions .pq-btn b{font-size:var(--pq-fs-l,21.5px) !important}
+body.large-font #pastor-quick-actions .pq-btn .ic,body.large-font #pastor-admin-quick-actions .pq-btn .ic{font-size:var(--pq-ic-l,25px) !important}
+@media (max-width:401px){
+  #pastor-quick-actions .pq-btn[data-cat],#pastor-admin-quick-actions .pq-btn[data-cat],
+  #pastor-quick-actions .pq-btn.pq-link,#pastor-admin-quick-actions .pq-btn.pq-link{
+    min-height:56px !important; padding:7px 6px !important; gap:6px !important; font-size:var(--pq-fs-s,18.5px) !important;
+  }
+  #pastor-quick-actions .pq-btn[data-cat] b,#pastor-admin-quick-actions .pq-btn[data-cat] b,
+  #pastor-quick-actions .pq-btn.pq-link b,#pastor-admin-quick-actions .pq-btn.pq-link b{font-size:var(--pq-fs-s,18.5px) !important}
+  #pastor-quick-actions .pq-btn[data-cat] .ic,#pastor-admin-quick-actions .pq-btn[data-cat] .ic,
+  #pastor-quick-actions .pq-btn.pq-link .ic,#pastor-admin-quick-actions .pq-btn.pq-link .ic{font-size:var(--pq-ic-s,21px) !important}
+  body.large-font #pastor-quick-actions .pq-btn[data-cat],body.large-font #pastor-quick-actions .pq-btn[data-cat] b,
+  body.large-font #pastor-admin-quick-actions .pq-btn[data-cat],body.large-font #pastor-admin-quick-actions .pq-btn[data-cat] b{font-size:var(--pq-fs-l-s,19.5px) !important}
+}
+
+/* ---------- ② 🙏 심방 학생 카드 — [심방 기록] 버튼 1개 가로 전체 폭 ---------- */
+.care-card.care-stu .care-acts{gap:0 !important}
+.care-card.care-stu .care-acts .care-vis-open{
+  flex:1 1 100% !important; width:100% !important; min-height:50px !important; padding:10px 8px !important;
+  font-size:17.5px !important; font-weight:900 !important; letter-spacing:-.01em !important;
+}
+.care-card.care-stu .care-acts .care-vis-open .ic{font-size:18px !important}
+@media (max-width:401px){
+  .care-card.care-stu .care-acts .care-vis-open{min-height:48px !important; font-size:16.5px !important}
+}
+
+/* ---------- ③ 📜 전체 심방 기록 — 🔍 이름으로 검색 가로 전체 폭 ---------- */
+#vis-timeline-wrap .filters .field.span-all{grid-column:1 / -1 !important}
+#vis-timeline-wrap .filters .field.span-all .uni-search{width:100% !important}
+
+/* ---------- ④ 반 선택 칩 (출석·심방·신상·고등부 전체 심방) — 이름·숫자 크게 ---------- */
+.classchips-row .classchip,.stu-qb-chiprow .qchip,.av-chiprow .av-chip{
+  min-height:46px !important; padding:6px 8px !important; gap:6px !important;
+  font-size:16.5px !important; font-weight:900 !important; white-space:nowrap !important; letter-spacing:-.01em !important;
+}
+.classchip .cnt,.qchip .qcnt{min-width:26px !important; height:24px !important; padding:0 7px !important; font-size:15px !important; font-weight:900 !important}
+.av-chiprow .av-chip b{font-size:15px !important; font-weight:900 !important}
+body.large-font .classchips-row .classchip,body.large-font .stu-qb-chiprow .qchip,body.large-font .av-chiprow .av-chip{font-size:18px !important}
+body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av-chiprow .av-chip b{font-size:16px !important}
+@media (max-width:401px){
+  .classchips-row .classchip,.stu-qb-chiprow .qchip,.av-chiprow .av-chip{min-height:44px !important; padding:6px 6px !important; gap:5px !important; font-size:15px !important}
+  .classchip .cnt,.qchip .qcnt{min-width:24px !important; height:22px !important; padding:0 6px !important; font-size:14.5px !important}
+  .av-chiprow .av-chip b{font-size:14.5px !important}
+  body.large-font .classchips-row .classchip,body.large-font .stu-qb-chiprow .qchip,body.large-font .av-chiprow .av-chip{font-size:16.5px !important}
+  body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av-chiprow .av-chip b{font-size:15.5px !important}
+}
+
 </style>
 </head>
 <body>
@@ -8133,7 +8213,7 @@ body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-acti
         <button type="button" class="pq-btn" data-cat="prayer" data-cat="prayer" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
         <button type="button" class="pq-btn designated-only" data-cat="notice" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
         <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님 온 글 (<span id="pq-inbox-count">0</span>)</b></button>
+        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)"><span class="ic">📬</span><b>교사 쪽지함 (<span id="pq-inbox-count">0</span>)</b></button>
         <button type="button" class="pq-btn" data-cat="sched" data-cat="sched" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
         <button type="button" class="pq-btn" data-cat="sched" data-cat="prayer" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
         <button type="button" class="pq-btn" data-cat="meeting" data-cat="sched" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
@@ -8174,7 +8254,7 @@ body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-acti
         <button type="button" class="pq-btn designated-only" data-cat="notice" data-cat="notice" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
         <button type="button" class="pq-btn" data-cat="notice" data-cat="notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic">📢</span><b>공지 관리</b></button>
         <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님 온 글 (<span id="aq-inbox-count">0</span>)</b></button>
+        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)"><span class="ic">📬</span><b>교사 쪽지함 (<span id="aq-inbox-count">0</span>)</b></button>
         <button type="button" class="pq-btn" data-cat="sched" data-cat="sched" id="aq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
         <button type="button" class="pq-btn" data-cat="sched" data-cat="prayer" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
         <button type="button" class="pq-btn" data-cat="meeting" data-cat="sched" id="aq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
@@ -8638,7 +8718,7 @@ body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-acti
       <p class="pw-msg-title">💌 목사님께 한마디 <span class="pw-msg-sub">비공개 · 본인과 목사님만</span></p>
       <div class="pw-msg-acts">
         <button type="button" class="btn btn-sm btn-soft-brass" id="vis-pm-send-btn" onclick="openPastorMsgModal()">💌 목사님께 한마디 보내기</button>
-        <button type="button" class="btn btn-sm btn-outline" id="vis-pm-inbox-btn" onclick="openPastorInboxModal()" style="display:none">📬 선생님들께 온 글 (<span id="vis-pm-inbox-count">0</span>)</button>
+        <button type="button" class="btn btn-sm btn-outline" id="vis-pm-inbox-btn" onclick="openPastorInboxModal()" style="display:none">📬 교사 쪽지함 (<span id="vis-pm-inbox-count">0</span>)</button>
       </div>
       <div id="vis-pm-msg-list" class="pw-msg-list"></div>
     </div>
@@ -8695,7 +8775,7 @@ body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-acti
               <option value="FOLLOWUP_ONLY">후속 조치 필요만</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field span-all">
             <div class="uni-search" role="search">
               <span class="uni-search-ic" aria-hidden="true">🔍</span>
               <input type="text" id="vis-search" class="uni-search-input" inputmode="search" enterkeyhint="search" autocomplete="off" oninput="uniSearchSync('vis-search'); renderVisitationView()" placeholder="이름으로 검색" aria-label="심방 검색 — 학생·선생님·전화·내용" />
@@ -11756,8 +11836,8 @@ body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-acti
   <div class="modal-box narrow">
     <div class="modal-head">
       <div style="min-width:0">
-        <h3 id="pastor-inbox-title">📬 선생님들께 온 글</h3>
-        <p>선생님들이 목사님께 보낸 비공개 쪽지와 8개 반 🙏 교사가 목사님께 노트를 최신순으로 한 번에 봅니다. (목사님·지정 관리자 전용)</p>
+        <h3 id="pastor-inbox-title">📬 교사 쪽지함</h3>
+        <p>선생님들이 목사님께 보낸 비공개 쪽지와 8개 반 🙏 교사가 목사님께 노트를 최신순으로 한 번에 봅니다. (목사님·부장·총무 3분 전용)</p>
       </div>
       <button type="button" class="modal-close" onclick="closePastorInboxModal()" aria-label="닫기">✕</button>
     </div>
@@ -29631,7 +29711,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 08:05';
+const APP_BUILD = '2026-12-25 08:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -33069,9 +33149,12 @@ function careCardHtml(r) {
     '</div>' +
     '<div class="care-meta">' + meta + '</div>' +
     quickVisCheckButtonsHtml(stu.id) +
+    /* 🧹 269) 2026-12-25 흥국 님 "같이 있어야 하냐" → 버튼 1개로 통합.
+       기록 0건: [+ 심방 기록] · 1건 이상: [📝 심방 기록·보기 (N)] — 누르면 #quick-vis-modal 에서 지난 심방 기록(최근 5건) 확인 + 새 기록 작성을 한 번에 */
     '<div class="care-acts">' +
-      '<button type="button" class="btn btn-soft-red" title="이 학생의 심방 기록 창을 바로 엽니다" onclick="quickVisitFor(\'' + stu.id + '\')"><span class="lbl"><span class="ic">➕</span> 심방 기록</span></button>' +
-      '<button type="button" class="btn btn-soft" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">기록 보기</button>' +
+      (Number(r.count) > 0
+        ? '<button type="button" class="btn btn-soft-red care-vis-open" data-vis-count="' + Number(r.count) + '" title="지난 심방 기록을 보고 새 심방 기록도 바로 적습니다" onclick="quickVisitFor(\'' + stu.id + '\')"><span class="lbl"><span class="ic">📝</span> 심방 기록·보기 (' + Number(r.count) + ')</span></button>'
+        : '<button type="button" class="btn btn-soft-red care-vis-open" data-vis-count="0" title="이 학생의 심방 기록 창을 바로 엽니다 — 지난 기록 확인 + 새 기록 작성" onclick="quickVisitFor(\'' + stu.id + '\')"><span class="lbl">+ 심방 기록</span></button>') +
     '</div>' +
   '</div>';
 }
@@ -42028,6 +42111,20 @@ function requirePastorWordManager() {
   showToast('목사님 한마디는 이병문 목사님과 지정된 관리자만 작성·관리할 수 있어요.', 'warning');
   return true;
 }
+
+/* 📬 269) 2026-12-25 흥국 님 "이것은 목사님과 부장,총무만 보게" — 📬 교사 쪽지함은 목사·부장·총무 직책 3분만.
+   일반 교사·다른 지정 관리자·미인증 기기(선생님 미선택)에서는 버튼을 숨기고 여는 함수도 막는다. */
+function canOpenTeacherInbox() {
+  const t = currentDeviceTeacher();
+  if (!t) return false;
+  if (isPastorTeacher(t)) return true;
+  return teacherRolesOf(t).some(function (r) { return /목사|부장|총무/.test(String(r == null ? '' : r)); });
+}
+function requireTeacherInboxAccess() {
+  if (canOpenTeacherInbox()) return false;
+  showToast('📬 교사 쪽지함은 목사님·부장·총무만 볼 수 있습니다.', 'warning');
+  return true;
+}
 function pastorMeKey() {
   const t = currentDeviceTeacher();
   if (t && t.id) return String(t.id);
@@ -42127,7 +42224,7 @@ function sendPastorMessage() {
   showToast('💌 목사님께 한마디를 보냈습니다.');
 }
 function openPastorInboxModal() {
-  if (requirePastorWordManager()) return;
+  if (requireTeacherInboxAccess()) return;   /* 📬 269) 목사·부장·총무만 */
   renderPastorInbox();
   openModal('pastor-inbox-modal');
 }
@@ -42171,8 +42268,8 @@ function pastorInboxItems() {
 function renderPastorInbox() {
   const box = document.getElementById('pm-inbox-list');
   if (!box) return;
-  /* 🔒 249) 목사님·지정 관리자만 — 다른 교사가 함수를 직접 불러도 받은 글을 그리지 않는다 */
-  if (!canManagePastorWord()) { box.innerHTML = ''; return; }
+  /* 🔒 269) 목사·부장·총무만 — 다른 교사가 함수를 직접 불러도 받은 글을 그리지 않는다 */
+  if (!canOpenTeacherInbox()) { box.innerHTML = ''; return; }
   const list = pastorInboxItems();
   if (!list.length) { box.innerHTML = '<p class="pw-empty">아직 선생님들이 보낸 글이 없습니다.</p>'; return; }
   box.innerHTML = list.map(function (it) {
@@ -42223,6 +42320,7 @@ function pastorMsgItemHtml(m, showStatus) {
 function renderPastorWordCard() {
   const pw = pastorWordOf();
   const canManage = canManagePastorWord();
+  const canInbox = canOpenTeacherInbox();   /* 📬 269) 교사 쪽지함 — 목사·부장·총무만 */
   const myKey = pastorMeKey();
   const hasText = pastorWordHasText(pw);
   const myMsgs = sortedPastorMessages((pw.messages || []).filter(function (m) { return m.fromKey === myKey; }));
@@ -42253,34 +42351,34 @@ function renderPastorWordCard() {
     if (amenCount) amenCount.textContent = String(Object.keys(pw.amens).length);
     if (!canManage) closePastorWordEditor();
     const inboxBtn = document.getElementById('pw-inbox-btn');
-    if (inboxBtn) inboxBtn.style.display = canManage ? '' : 'none';
+    if (inboxBtn) inboxBtn.style.display = canInbox ? '' : 'none';
     const inboxCount = document.getElementById('pw-inbox-count');
     if (inboxCount) inboxCount.textContent = String(pastorInboxCount());
     const msgList = document.getElementById('pw-msg-list');
     if (msgList) {
       /* 일반 교사에게는 본인이 보낸 쪽지만 (다른 선생님 쪽지는 절대 보이지 않게) */
-      const own = canManage ? [] : myMsgs;
+      const own = canInbox ? [] : myMsgs;
       msgList.innerHTML = own.map(function (m) { return pastorMsgItemHtml(m, true); }).join('');
       msgList.style.display = own.length ? '' : 'none';
     }
     const msgEmpty = document.getElementById('pw-msg-empty');
-    if (msgEmpty) msgEmpty.style.display = (!canManage && !myMsgs.length) ? '' : 'none';
+    if (msgEmpty) msgEmpty.style.display = (!canInbox && !myMsgs.length) ? '' : 'none';
   }
   /* ② 심방 탭 쪽지 패널 */
   const visInbox = document.getElementById('vis-pm-inbox-btn');
-  if (visInbox) visInbox.style.display = canManage ? '' : 'none';
+  if (visInbox) visInbox.style.display = canInbox ? '' : 'none';
   const visCnt = document.getElementById('vis-pm-inbox-count');
   if (visCnt) visCnt.textContent = String(pastorInboxCount());
   const visList = document.getElementById('vis-pm-msg-list');
   if (visList) {
-    const ownVis = canManage ? [] : myMsgs;
+    const ownVis = canInbox ? [] : myMsgs;
     visList.innerHTML = ownVis.map(function (m) { return pastorMsgItemHtml(m, true); }).join('');
     visList.style.display = ownVis.length ? '' : 'none';
   }
-  /* ②-1) 📬 250) 한번에 보기 빠른 실행 그리드의 조용한 [📬 선생님들께 온 글 (N)] 버튼 — 목사님·지정 관리자에게만 */
+  /* ②-1) 📬 269) 한번에 보기 빠른 실행 [📬 교사 쪽지함 (N)] 버튼 — 목사·부장·총무 3분에게만 */
   [['pq-pastor-inbox', 'pq-inbox-count'], ['aq-pastor-inbox', 'aq-inbox-count']].forEach(function (pair) {
     const btn = document.getElementById(pair[0]);
-    if (btn) btn.style.display = canManage ? '' : 'none';
+    if (btn) btn.style.display = canInbox ? '' : 'none';
     const cnt = document.getElementById(pair[1]);
     if (cnt) cnt.textContent = String(pastorInboxCount());
   });
