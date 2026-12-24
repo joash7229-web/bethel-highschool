@@ -17035,14 +17035,13 @@ function renderTeacherScopeBanner(scope, viewOtherRestrictedArg) {
 /* 🏠 265) 홈으로 가기 — 웹 주소(http/https)에서는 index.html 로 이동,
    file:·앱 밖(단독 HTML 등)에서는 이동하지 않고 토스트로 안내한다. */
 function appHomeNavClick(ev) {
-  try {
-    var p = location.protocol;
-    if (p !== 'http:' && p !== 'https:') {
-      if (ev) { ev.preventDefault(); }
-      try { showToast('홈 화면은 웹 주소(https)에서 열 수 있어요.'); } catch (e2) { /* 무시 */ }
-      return false;
-    }
-  } catch (e) { /* 무시 */ }
+  var okWeb = false;
+  try { var p = location.protocol; okWeb = (p === 'http:' || p === 'https:'); } catch (e) { okWeb = false; }
+  if (!okWeb) {
+    try { if (ev) ev.preventDefault(); } catch (e1) { /* 무시 */ }
+    try { showToast('홈 화면은 웹 주소(https)에서 열 수 있어요.'); } catch (e2) { /* 무시 */ }
+    return false;
+  }
   return true;
 }
 function studentQuickScopeOn() {
