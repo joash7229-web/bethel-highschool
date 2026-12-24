@@ -7583,6 +7583,101 @@ body.large-font .av-chiprow .av-chip{min-height:44px !important}
 /* 교사 신상 검색창 */
 .tpb-top .uni-search{flex:1 1 190px}
 
+
+/* ==========================================================================
+   ✨ 268) 2026-12-25 흥국 님 "이동 하고 비슷한 키워드 끼리 모아 주세요 / 탭 색을 강조" + "기도,생일이 키워드가 같아(짝을 제대로)" —
+   ⛪ 한번에 보기 2열 빠른 실행을 키워드가 100% 같은 것끼리만 짝지어 다시 배열하고 카테고리마다 고유 색을 준다.
+    ① 출석 #2E74B8 · ② 신상 #1D9499 · ③ 심방 #4F5FBD(가로 전체 폭 단독 1줄) · ④ 기도 #6D4DC7(바이올렛)
+    ⑤ 공지 #D94F4F · ⑥ 소통 #2B8DC9 · ⑦ 일정·축하 #D97706 · ⑧ 회의·결정 #476496
+    ⑨ 재정 #168A55 · ⑩ 조직 #9A2FA0(퍼플) · ⑪ 소식 #A2337A(주보) + ☕ 네이버 카페(브랜드 초록)
+    ⑫ 외부 링크(📸 인스타 브랜드 보라→자홍 · 💬 카카오톡 브랜드 노랑)
+   핵심 위쪽(출석·신상·심방)과 [🙏 기도제목 적기]는 진한 색 채움 + 흰 글씨,
+   나머지는 2.5px 선명한 컬러 테두리 + 파스텔 틴트 배경 + 진한 같은 색 글씨 (글씨 대비 4.5:1 이상).
+   ========================================================================== */
+#pastor-quick-actions,#pastor-admin-quick-actions{gap:8px !important}
+#pastor-quick-actions .pq-btn,#pastor-admin-quick-actions .pq-btn{
+  border-width:2.5px !important; border-style:solid !important; letter-spacing:-.025em;
+}
+/* ① 출석 — 진한 블루 채움 + 흰 글씨 */
+#pastor-quick-actions .pq-btn[data-cat="att"],#pastor-admin-quick-actions .pq-btn[data-cat="att"]{
+  background:linear-gradient(180deg,#2F78BE 0%,#23629E 100%) !important; border-color:#1E5894 !important; color:#FFFFFF !important;
+  box-shadow:0 3px 10px -6px rgba(31,88,148,.60) !important;
+}
+/* ② 신상 — 진한 아쿠아 틸 채움 + 흰 글씨 */
+#pastor-quick-actions .pq-btn[data-cat="stu"],#pastor-admin-quick-actions .pq-btn[data-cat="stu"]{
+  background:linear-gradient(180deg,#157C81 0%,#10686C 100%) !important; border-color:#0E6367 !important; color:#FFFFFF !important;
+  box-shadow:0 3px 10px -6px rgba(16,104,108,.60) !important;
+}
+/* ③ 심방 — 진한 인디고 채움 + 흰 글씨, 가로 전체 폭 단독 1줄 (pq-span · grid-column 1/-1) */
+#pastor-quick-actions .pq-btn[data-cat="visit"],#pastor-admin-quick-actions .pq-btn[data-cat="visit"]{
+  background:linear-gradient(180deg,#5566C6 0%,#4050B0 100%) !important; border-color:#3B4AA6 !important; color:#FFFFFF !important;
+  box-shadow:0 3px 10px -6px rgba(64,80,176,.60) !important;
+}
+/* ④ 기도 — 바이올렛 (기도제목 적기는 진한 채움, 기도제목 보기는 틴트) */
+#pastor-quick-actions .pq-btn[data-cat="prayer"],#pastor-admin-quick-actions .pq-btn[data-cat="prayer"]{
+  background:#EFEBFA !important; border-color:#6D4DC7 !important; color:#4B2F99 !important;
+  box-shadow:0 2px 6px -4px rgba(109,77,199,.32) !important;
+}
+#pastor-quick-actions .pq-btn#pq-prayer-write,#pastor-admin-quick-actions .pq-btn#aq-prayer-write{
+  background:linear-gradient(180deg,#7C5CD8 0%,#5E40B8 100%) !important; border-color:#5739AE !important; color:#FFFFFF !important;
+  box-shadow:0 3px 10px -6px rgba(94,64,184,.60) !important;
+}
+/* ⑤ 공지 — 선명한 코랄 레드 */
+#pastor-quick-actions .pq-btn[data-cat="notice"],#pastor-admin-quick-actions .pq-btn[data-cat="notice"]{
+  background:#FDECEC !important; border-color:#D94F4F !important; color:#A32626 !important;
+  box-shadow:0 2px 6px -4px rgba(217,79,79,.30) !important;
+}
+/* ⑥ 소통 — 선명한 스카이 블루 */
+#pastor-quick-actions .pq-btn[data-cat="comm"],#pastor-admin-quick-actions .pq-btn[data-cat="comm"]{
+  background:#E6F3FB !important; border-color:#2B8DC9 !important; color:#17608F !important;
+  box-shadow:0 2px 6px -4px rgba(43,141,201,.30) !important;
+}
+/* ⑦ 일정·축하 — 선명한 앰버 오렌지 (행사 · 생일) */
+#pastor-quick-actions .pq-btn[data-cat="sched"],#pastor-admin-quick-actions .pq-btn[data-cat="sched"]{
+  background:#FEF2E0 !important; border-color:#D97706 !important; color:#8A4B04 !important;
+  box-shadow:0 2px 6px -4px rgba(217,119,6,.30) !important;
+}
+/* ⑧ 회의·결정 — 선명한 슬레이트 블루 (교사회의록 · 투표) */
+#pastor-quick-actions .pq-btn[data-cat="meeting"],#pastor-admin-quick-actions .pq-btn[data-cat="meeting"]{
+  background:#EAEFF7 !important; border-color:#476496 !important; color:#2F476F !important;
+  box-shadow:0 2px 6px -4px rgba(71,100,150,.30) !important;
+}
+/* ⑨ 재정 — 선명한 에메랄드 그린 */
+#pastor-quick-actions .pq-btn[data-cat="fin"],#pastor-admin-quick-actions .pq-btn[data-cat="fin"]{
+  background:#E4F5EC !important; border-color:#168A55 !important; color:#0C5F3A !important;
+  box-shadow:0 2px 6px -4px rgba(22,138,85,.30) !important;
+}
+/* ⑩ 조직 — 선명한 퍼플 (임원 · 교사·반 설정) */
+#pastor-quick-actions .pq-btn[data-cat="org"],#pastor-admin-quick-actions .pq-btn[data-cat="org"]{
+  background:#F8EAF9 !important; border-color:#9A2FA0 !important; color:#6E1F74 !important;
+  box-shadow:0 2px 6px -4px rgba(154,47,160,.30) !important;
+}
+/* ⑪ 소식 — 딥 플럼 (주보) */
+#pastor-quick-actions .pq-btn[data-cat="news"],#pastor-admin-quick-actions .pq-btn[data-cat="news"]{
+  background:#FBEAF4 !important; border-color:#A2337A !important; color:#7A2059 !important;
+  box-shadow:0 2px 6px -4px rgba(162,51,122,.30) !important;
+}
+/* ⑫ 외부 링크 — 각 브랜드 컬러 강조 (☕ 네이버 카페는 ⑪ 소식 줄) */
+#pastor-quick-actions .pq-btn.pq-link,#pastor-admin-quick-actions .pq-btn.pq-link{text-decoration:none !important}
+#pastor-quick-actions .pq-btn.pq-link-ins,#pastor-admin-quick-actions .pq-btn.pq-link-ins{
+  background:linear-gradient(135deg,#7B2FBE 0%,#9630A5 52%,#B62F86 100%) !important; border-color:#6B27A8 !important; color:#FFFFFF !important;
+  box-shadow:0 3px 10px -6px rgba(123,47,190,.60) !important;
+}
+#pastor-quick-actions .pq-btn.pq-link-cafe,#pastor-admin-quick-actions .pq-btn.pq-link-cafe{
+  background:#E8F9EF !important; border-color:#03A64A !important; color:#04653A !important;
+  box-shadow:0 2px 6px -4px rgba(3,166,74,.35) !important;
+}
+#pastor-quick-actions .pq-btn.pq-link-kakao,#pastor-admin-quick-actions .pq-btn.pq-link-kakao{
+  background:#FEE500 !important; border-color:#D4B106 !important; color:#3B1F00 !important;
+  box-shadow:0 2px 6px -4px rgba(180,140,0,.40) !important;
+}
+/* 교사모드(simple-mode)에서도 [📖 기도제목 보기]는 보인다 (267 전에는 옛 스크립트가 inline !important 로 켜 두었다) */
+body.simple-mode #pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-quick-actions .pq-btn#pq-prayer-list,#pastor-admin-quick-actions .pq-btn#aq-prayer-list{display:flex !important}
+@media (max-width:401px){
+  #pastor-quick-actions .pq-btn[data-cat],#pastor-admin-quick-actions .pq-btn[data-cat],
+  #pastor-quick-actions .pq-btn.pq-link,#pastor-admin-quick-actions .pq-btn.pq-link{padding-left:4px !important; padding-right:4px !important}
+}
+
 </style>
 </head>
 <body>
@@ -8025,25 +8120,27 @@ body.large-font .av-chiprow .av-chip{min-height:44px !important}
         <button type="button" class="btn btn-sm ql-edit-btn" id="pq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
       </div>
       <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
-        <!-- 🧹 266) 2026-12-25 흥국 님 "생명의 삶(새나)은 홈에 말씀·영상이 다 있어 중복" — 빠른 실행 그리드의 [생명의 삶(새나)] 버튼 제거 (교사모드 상단 슬림 바·qt-card 는 그대로) -->
-        <button type="button" class="pq-btn primary" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
-        <button type="button" class="pq-btn allvis" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
-        <button type="button" class="pq-btn teal" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
-        <button type="button" class="pq-btn birthday" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
-        <button type="button" class="pq-btn" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
-        <button type="button" class="pq-btn" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
-        <button type="button" class="pq-btn" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
-        <button type="button" class="pq-btn" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
-        <button type="button" class="pq-btn" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
-        <button type="button" class="pq-btn" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
-        <button type="button" class="pq-btn" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
-        <button type="button" class="pq-btn" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
-        <button type="button" class="pq-btn" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <button type="button" class="pq-btn aq-teacher-att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="pq-teacher-att-count">17</span>)</b></button>
-        <button type="button" class="pq-btn aq-teacher-profiles" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
-        <button type="button" class="pq-btn aq-notice designated-only" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
-        <button type="button" class="pq-btn pq-quiet" id="pq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님 온 글 (<span id="pq-inbox-count">0</span>)</b></button>
+        <!-- ✨ 268) 2026-12-25 흥국 님 — 관리자모드와 같은 키워드 순서로 보이는 버튼만 자동으로 모인다:
+             ① 출석 → ② 신상 → ③ 심방(전체 심방) → ④ 기도(적기·보기) → ⑤ 공지 → ⑥ 소통 → ⑦ 일정·축하(행사·생일)
+             → ⑧ 회의·결정(교사회의록·투표) → ⑨ 재정(헌금) → ⑩ 조직(임원) → ⑪ 소식(주보·네이버 카페) → ⑫ 외부 링크(인스타·카카오톡) -->
+        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
+        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="pq-teacher-att-count">17</span>)</b></button>
+        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
+        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
+        <button type="button" class="pq-btn" data-cat="visit" data-cat="vis" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
+        <button type="button" class="pq-btn" data-cat="visit" data-cat="vis" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
+        <button type="button" class="pq-btn" data-cat="prayer" data-cat="vis" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
+        <button type="button" class="pq-btn" data-cat="prayer" data-cat="prayer" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
+        <button type="button" class="pq-btn designated-only" data-cat="notice" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
+        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
+        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님 온 글 (<span id="pq-inbox-count">0</span>)</b></button>
+        <button type="button" class="pq-btn" data-cat="sched" data-cat="sched" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
+        <button type="button" class="pq-btn" data-cat="sched" data-cat="prayer" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
+        <button type="button" class="pq-btn" data-cat="meeting" data-cat="sched" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
+        <button type="button" class="pq-btn" data-cat="meeting" data-cat="part" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
+        <button type="button" class="pq-btn" data-cat="fin" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
+        <button type="button" class="pq-btn" data-cat="org" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
+        <button type="button" class="pq-btn" data-cat="news" data-cat="part" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
       </div>
       <div class="home-add-row">
         <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
@@ -8056,34 +8153,37 @@ body.large-font .av-chiprow .av-chip{min-height:44px !important}
         <h3 class="pastor-sec-title">⚡ 관리자 빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
         <span class="aq-head-btns">
+          <!-- 🧹 268) 2026-12-25 흥국 님 "삭제" — ⚙️ 관리 설정 옆의 중복 [⚙️ 링크 수정] 버튼 제거(링크 수정은 ⚙️ 관리 설정 한눈에 모달 맨 위 타일로 그대로) -->
           <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 수정·삭제 권한 지정 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기">⚙️ 관리 설정</button>
-          <button type="button" class="btn btn-sm ql-edit-btn" id="aq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
         </span>
       </div>
       <div id="pastor-admin-quick-actions" class="pastor-quick-grid" role="group" aria-label="관리자 빠른 실행">
-        <button type="button" class="pq-btn primary" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
-        <button type="button" class="pq-btn teal" id="aq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
-        <button type="button" class="pq-btn birthday" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
-        <button type="button" class="pq-btn" id="aq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
-        <button type="button" class="pq-btn" id="aq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
-        <button type="button" class="pq-btn" id="aq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
-        <button type="button" class="pq-btn allvis" id="aq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
-        <button type="button" class="pq-btn" id="aq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
-        <button type="button" class="pq-btn aq-teacher-profiles" id="aq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
-        <button type="button" class="pq-btn aq-notice designated-only" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
-        <button type="button" class="pq-btn" id="aq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
-        <button type="button" class="pq-btn" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
-        <button type="button" class="pq-btn" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
-        <button type="button" class="pq-btn" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" id="aq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
-        <button type="button" class="pq-btn" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <!-- 🧹 266) 2026-12-25 흥국 님 — 빠른 실행 그리드의 중복 [생명의 삶(새나)] 버튼 제거 (관리자모드 한눈에 맨 위 생명의 삶 탭·qt-card 는 그대로) -->
-        <button type="button" class="pq-btn aq-fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic">📒</span><b>회계 장부</b></button>
-        <button type="button" class="pq-btn aq-people" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic">🧑‍🏫</span><b>교사·반 설정</b></button>
-        <!-- 🧹 266) 2026-12-25 흥국 님 "한군데서" — 중복 [부서 설정·백업] 버튼 제거. [⚙️ 관리 설정] 모달 안에서만 연다 -->
-        <button type="button" class="pq-btn aq-teacher-att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="aq-teacher-att-count">17</span>)</b></button>
-        <button type="button" class="pq-btn aq-notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic">📢</span><b>공지 관리</b></button>
-        <button type="button" class="pq-btn pq-quiet" id="aq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님들께 온 글 (<span id="aq-inbox-count">0</span>)</b></button>
+        <!-- ✨ 268) 2026-12-25 흥국 님 "이동 하고 비슷한 키워드 끼리 모아 주세요 / 탭 색을 강조" + "기도,생일이 키워드가 같아"(짝을 제대로) — 키워드 100% 일치 2열 짝 순서:
+             ① 출석(✅ 출석 체크 · 📋 교사 출석) ② 신상(🧑 학생 신상·심방 · 🗂️ 교사 신상) ③ 심방(🙏 고등부 전체 심방 — 가로 전체 폭 단독 1줄)
+             ④ 기도(🙏 기도제목 적기 · 📖 기도제목 보기) ⑤ 공지(📢 공지 올리기 · 📢 공지 관리) ⑥ 소통(📨 단체문자 · 📬 선생님 온 글)
+             ⑦ 일정·축하(📅 행사 · 🎂 생일) ⑧ 회의·결정(📝 교사회의록 · 🗳️ 투표) ⑨ 재정(💰 헌금 · 📒 회계 장부) ⑩ 조직(👑 임원 · 🧑‍🏫 교사·반 설정)
+             ⑪ 소식·외부 링크(📰 주보 · ☕ 네이버 카페 — 스크립트가 주보 바로 뒤에 붙인다) ⑫ 외부 링크(📸 인스타 · 💬 카카오톡 — 맨 끝)
+             색은 아래 ⑦ 268 CSS(data-cat). 홀수 카테고리(③ 심방 등) 버튼은 pq-span 으로 가로 전체 폭 -->
+        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
+        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="aq-teacher-att-count">17</span>)</b></button>
+        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="aq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
+        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="aq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
+        <button type="button" class="pq-btn" data-cat="visit" data-cat="vis" id="aq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
+        <button type="button" class="pq-btn" data-cat="prayer" data-cat="vis" id="aq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
+        <button type="button" class="pq-btn" data-cat="prayer" data-cat="prayer" id="aq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
+        <button type="button" class="pq-btn designated-only" data-cat="notice" data-cat="notice" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
+        <button type="button" class="pq-btn" data-cat="notice" data-cat="notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic">📢</span><b>공지 관리</b></button>
+        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
+        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (이병문 목사님·지정 관리자 전용)"><span class="ic">📬</span><b>선생님 온 글 (<span id="aq-inbox-count">0</span>)</b></button>
+        <button type="button" class="pq-btn" data-cat="sched" data-cat="sched" id="aq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
+        <button type="button" class="pq-btn" data-cat="sched" data-cat="prayer" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
+        <button type="button" class="pq-btn" data-cat="meeting" data-cat="sched" id="aq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
+        <button type="button" class="pq-btn" data-cat="meeting" data-cat="part" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
+        <button type="button" class="pq-btn" data-cat="fin" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
+        <button type="button" class="pq-btn" data-cat="fin" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic">📒</span><b>회계 장부</b></button>
+        <button type="button" class="pq-btn" data-cat="org" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
+        <button type="button" class="pq-btn" data-cat="org" data-cat="org" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic">🧑‍🏫</span><b>교사·반 설정</b></button>
+        <button type="button" class="pq-btn" data-cat="news" data-cat="part" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
       </div>
       <div class="home-add-row">
         <button type="button" class="home-add-btn" id="aq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
@@ -17260,12 +17360,23 @@ function appHomeNavClick(ev) {
 /* 🧭 266) 한번에 보기 빠른 실행 — 화면에 '보이는' 버튼이 홀수로 끝나면 마지막 버튼을 가로 전체 폭으로 채운다.
    (CSS :last-child:nth-child(odd) 는 display:none 인 버튼까지 세어 칸이 비므로, 보이는 것만 센다) */
 function applyQuickGridSpan() {
+  /* ✨ 267) 카테고리(data-cat)별로 보이는 버튼을 세어, 그 카테고리에서 보이는 버튼 수가 홀수면 마지막 버튼을 가로 전체 폭으로 채운다.
+     (2개면 두 칸 짝, 1개만 보이거나 3개면 마지막 1개가 전체 폭 → 다른 카테고리 버튼과 짝이 섞이지 않는다) */
   ['pastor-quick-actions', 'pastor-admin-quick-actions'].forEach(function (id) {
     var grid = document.getElementById(id);
     if (!grid) return;
     var kids = Array.prototype.filter.call(grid.children, function (el) { return getComputedStyle(el).display !== 'none'; });
-    var last = (kids.length && (kids.length % 2) === 1) ? kids[kids.length - 1] : null;
-    kids.forEach(function (el) { el.classList.toggle('pq-span', el === last); });
+    var total = {}, shown = {};
+    kids.forEach(function (el) {
+      var c = el.getAttribute('data-cat') || ('_' + el.id);
+      total[c] = (total[c] || 0) + 1;
+    });
+    kids.forEach(function (el) {
+      var c = el.getAttribute('data-cat') || ('_' + el.id);
+      shown[c] = (shown[c] || 0) + 1;
+      var isLast = shown[c] === total[c];
+      el.classList.toggle('pq-span', isLast && (total[c] % 2) === 1);
+    });
   });
 }
 setInterval(applyQuickGridSpan, 700);
@@ -29520,7 +29631,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 07:15';
+const APP_BUILD = '2026-12-25 08:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -44722,67 +44833,37 @@ setInterval(function(){
 </script>
 
 <script>
-/* 기도제목 보기 적기 바로 밑 */
+/* ✨ 268) 외부 링크 3버튼 — ⚙️ 링크 수정에서 저장한 주소를 실시간으로 따라가고, 키워드 짝에 맞게 둔다:
+   ☕ 네이버 카페는 [📰 주보] 바로 뒤(⑪ 소식·외부 링크 줄), 📸 인스타 → 💬 카카오톡은 그리드 맨 끝(⑫ 외부 링크 줄)에 인스타 → 카카오톡 순서로.
+   색은 268 CSS(.pq-link-ins / .pq-link-cafe / .pq-link-kakao)가 각 브랜드 컬러로 맡는다. */
 setInterval(function(){
- [['pq-prayer-write','pq-prayer-list'],['aq-prayer-write','aq-prayer-list']].forEach(function(pair){
-  var w=document.getElementById(pair[0]), l=document.getElementById(pair[1]);
-  if(!w||!l)return;
-  if(l.style.getPropertyValue('display')!=='flex'||l.style.getPropertyPriority('display')!=='important')l.style.setProperty('display','flex','important');
-  if(w.nextElementSibling!==l)w.after(l);
- });
-},700);
-</script>
-
-<script>
-/* 인스타 카페 바로가기 빠른실행 — ⚙️ 링크 수정에서 저장한 주소를 실시간으로 따라간다 (2026-12-23) */
-setInterval(function(){
- if(typeof instaOpenHref!=='function'||typeof cafeOpenHref!=='function')return;
  [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
   var grid=document.getElementById(pair[0]); if(!grid)return;
-  var a=document.getElementById(pair[1]+'-insta'), c=document.getElementById(pair[1]+'-cafe');
-  if(!a){ a=document.createElement('a');a.className='pq-btn';a.id=pair[1]+'-insta';a.target='_blank';a.rel='noopener';
+  var a=document.getElementById(pair[1]+'-insta'), c=document.getElementById(pair[1]+'-cafe'), k=document.getElementById(pair[1]+'-kakao');
+  if(!a && typeof instaOpenHref==='function'){ a=document.createElement('a');a.className='pq-btn pq-link pq-link-ins';a.id=pair[1]+'-insta';a.target='_blank';a.rel='noopener';a.setAttribute('data-cat','link');
     a.innerHTML='<span class="ic">📸</span><b>인스타</b>'; grid.appendChild(a); }
-  if(!c){ c=document.createElement('a');c.className='pq-btn';c.id=pair[1]+'-cafe';c.target='_blank';c.rel='noopener';
+  if(!c && typeof cafeOpenHref==='function'){ c=document.createElement('a');c.className='pq-btn pq-link pq-link-cafe';c.id=pair[1]+'-cafe';c.target='_blank';c.rel='noopener';c.setAttribute('data-cat','news');
     c.innerHTML='<span class="ic">☕</span><b>네이버 카페</b>'; grid.appendChild(c); }
-  var ih=instaOpenHref(), ch=cafeOpenHref();
-  if(a.getAttribute('href')!==ih)a.setAttribute('href', ih);
-  if(c.getAttribute('href')!==ch)c.setAttribute('href', ch);
- });
-},700);
-</script>
-
-<script>
-/* 인스타 카페 맨 위 보기 쉽게 */
-setInterval(function(){
- [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
-  var grid=document.getElementById(pair[0]), a=document.getElementById(pair[1]+'-insta'), c=document.getElementById(pair[1]+'-cafe');
-  if(!grid||!a||!c)return;
-  [a,c].forEach(function(el){if(el.getAttribute('data-pq-style')==='1')return;el.setAttribute('data-pq-style','1');
-   el.style.setProperty('display','flex','important');
-   el.style.background='#fff7ed';el.style.border='3px solid #ea580c';el.style.fontWeight='900';});
-  if(grid.firstElementChild!==a){grid.prepend(c);grid.prepend(a);}
- });
-},700);
-</script>
-
-<script>
-/* 카카오톡 바로가기 맨 위 */
-setInterval(function(){
- [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
-  var grid=document.getElementById(pair[0]); if(!grid)return;
-  var k=document.getElementById(pair[1]+'-kakao');
-  if(!k){k=document.createElement('a');k.id=pair[1]+'-kakao';
-   k.className='pq-btn';k.target='_blank';k.rel='noopener noreferrer';
-   k.href=(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i';
-   k.style.color='#0f172a';k.style.textDecoration='none';
-   k.innerHTML='<span class="ic">💬</span><b>카카오톡</b>';
-   grid.appendChild(k);}
-  else if(k.tagName==='A'){k.setAttribute('href',(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i');}
-  if(k.getAttribute('data-kk-style')!=='1'){k.setAttribute('data-kk-style','1');
-   k.style.setProperty('display','flex','important');
-   k.style.background='#fef9c3';k.style.border='3px solid #eab308';k.style.fontWeight='900';}
-  var c=document.getElementById(pair[1]+'-cafe');
-  if(c&&c.nextElementSibling!==k)c.after(k);
+  if(!k){ k=document.createElement('a');k.id=pair[1]+'-kakao';k.className='pq-btn pq-link pq-link-kakao';k.target='_blank';k.rel='noopener noreferrer';k.setAttribute('data-cat','link');
+    k.href=(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i';
+    k.innerHTML='<span class="ic">💬</span><b>카카오톡</b>'; grid.appendChild(k); }
+  else if(k.tagName==='A'){ k.setAttribute('href',(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i'); }
+  if(a && typeof instaOpenHref==='function'){ var ih=instaOpenHref(); if(a.getAttribute('href')!==ih)a.setAttribute('href', ih); }
+  if(c && typeof cafeOpenHref==='function'){ var ch=cafeOpenHref(); if(c.getAttribute('href')!==ch)c.setAttribute('href', ch); }
+  [a,c,k].forEach(function(el){ if(!el)return;
+   if(el.getAttribute('data-pq-style')!=='1'){ el.setAttribute('data-pq-style','1'); el.style.setProperty('display','flex','important'); }
+   el.classList.add('pq-link');
+  });
+  if(a) a.setAttribute('data-cat','link');
+  if(k) k.setAttribute('data-cat','link');
+  if(c) c.setAttribute('data-cat','news');
+  /* ☕ 네이버 카페 → [📰 주보] 바로 뒤 */
+  var bul=document.getElementById(pair[1]+'-bulletin');
+  if(c && bul && bul.parentElement===grid && bul.nextElementSibling!==c){ bul.after(c); }
+  /* 📸 인스타 → 💬 카카오톡 → 그리드 맨 끝 두 칸 */
+  if(a && k){ var kids=grid.children, n=kids.length;
+   if(!(n>=2 && kids[n-2]===a && kids[n-1]===k)){ grid.appendChild(a); grid.appendChild(k); }
+  }
  });
 },700);
 </script>
