@@ -1639,19 +1639,28 @@
       toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1800);
     }
 
+    /* 🔧 282) 캐시가 한 번 차면 새로 추가된 교사가 [내 이름] 목록에 영영 안 뜨던 버그 수정 —
+       캐시는 즉시(0ms) 그려 주되 return 하지 않고, 항상 fetch(no-store)로 최신 교사 명부를 받아 갱신한다 */
+    var teachersFetchSeq = 0;
     function loadTeachers(done) {
-      if (teachers.length) { if (done) done(); return; }
-      if (typeof fetch !== 'function') { if (done) done(); return; }
+      var had = teachers.length > 0;
+      if (had && done) done();
+      if (typeof fetch !== 'function') { if (!had && done) done(); return; }
+      var seq = ++teachersFetchSeq;
       fetch(DB + '/teachers.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
         .then(function (list) {
-          teachers = normalizeTeacherList(list);
-          cacheWriteTeachers(teachers);
-          renderChip();
-          if (modal.classList.contains('open')) renderList();
+          if (seq !== teachersFetchSeq) return;   /* 더 늦게 시작한 요청이 있으면 이 응답은 버린다 */
+          var fresh = normalizeTeacherList(list);
+          if (fresh.length) {
+            teachers = fresh;
+            cacheWriteTeachers(teachers);
+            renderChip();
+            if (modal.classList.contains('open')) renderList();
+          }
           if (done) done();
         })
-        .catch(function () { if (done) done(); });
+        .catch(function () { if (seq === teachersFetchSeq && done) done(); });
     }
     function loadClasses() {
       if (classesList.length || typeof fetch !== 'function') return;
