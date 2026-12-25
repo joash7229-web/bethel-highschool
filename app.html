@@ -35,7 +35,7 @@
 <!-- ⚡ 238) 탭 단독 창(solo=1) 첫 프레임 깜빡임(FOUC) 제거 — 본문 CSS·본문 스크립트보다 먼저 실행되어
      html에 solo-view 와 solo-tab-* 를 붙인다. solo=1 이 아니면 아무것도 바꾸지 않는다. -->
 <script>
-(function(){try{var _q=new URLSearchParams(location.search);var _c=document.documentElement.classList;if(_q.get('open')==='guide')_c.add('solo-guide');if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';if(['attendance','visitation','students','pastor'].indexOf(_t)<0)_t='pastor';_c.add('solo-view');_c.add('solo-tab-'+_t);}catch(e){}})();
+(function(){try{var _q=new URLSearchParams(location.search);var _c=document.documentElement.classList;if(_q.get('open')==='guide')_c.add('solo-guide');if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';var _base=['attendance','visitation','students','pastor'];var _ov=['attendance','visitation','students','events','meetings','offerings','officers','bulletins','announcements','ledger','teachers'];var _from=_q.get('from')==='pastor';if(_base.indexOf(_t)<0&&!(_from&&_ov.indexOf(_t)>=0))_t='pastor';_c.add('solo-view');_c.add('solo-tab-'+_t);if(_from&&_ov.indexOf(_t)>=0&&_t!=='pastor')_c.add('overview-room');}catch(e){}})();
 </script>
 <style>
 /* ===== 벧엘교회 고등부 — 주일 출석·심방 수첩 (자체 완결형 스타일) ===== */
@@ -6895,7 +6895,15 @@ html.solo-view:not(.solo-ready) .tab-section{display:none !important;}
 html.solo-view:not(.solo-ready).solo-tab-attendance #section-attendance,
 html.solo-view:not(.solo-ready).solo-tab-visitation #section-visitation,
 html.solo-view:not(.solo-ready).solo-tab-students #section-students,
-html.solo-view:not(.solo-ready).solo-tab-pastor #section-pastor{display:flex !important;}
+html.solo-view:not(.solo-ready).solo-tab-pastor #section-pastor,
+html.solo-view:not(.solo-ready).solo-tab-events #section-events,
+html.solo-view:not(.solo-ready).solo-tab-meetings #section-meetings,
+html.solo-view:not(.solo-ready).solo-tab-offerings #section-offerings,
+html.solo-view:not(.solo-ready).solo-tab-officers #section-officers,
+html.solo-view:not(.solo-ready).solo-tab-bulletins #section-bulletins,
+html.solo-view:not(.solo-ready).solo-tab-announcements #section-announcements,
+html.solo-view:not(.solo-ready).solo-tab-ledger #section-ledger,
+html.solo-view:not(.solo-ready).solo-tab-teachers #section-teachers{display:flex !important;}
 </style>
 <style id="edit-lock-style">
 /* ===== 🔒 228) 수정·삭제·관리자모드 지정자 전용 잠금 (2026-12-23 흥국 님 "모든것 수정 삭제는 나와 지정한 사람만 할거야") =====
@@ -8157,10 +8165,159 @@ body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-si
   .tch-contact-only-card .tch-contact .cbtn{font-size:14px !important; padding:6px 10px !important}
 }
 </style>
+<style id="build-274">
+/* ==========================================================================
+   🔒📱 274) 2026-12-25 흥국 님
+   ① "한눈에 보기 에서 홈 버튼 누르기 전까지는 그 방에서 계속 볼수 있도록"
+      — 한번에 보기에서 들어간 방에서는 상단 왼쪽에 [← 한번에 보기] 버튼
+   ② "반 옆에 인원수 표시가 있으니 모르는 사람은 뭘까 할듯" → "사람모양 숫자"
+      — 반 선택 버튼의 맨 숫자를 [단색 사람 실루엣 SVG + 숫자] 연한 알약 배지로
+   ③ "글씨는 크게 사각라인 선명하게" — 한번에 보기 빠른 실행 글씨·사각 격자선 강화
+   ========================================================================== */
+
+/* ---------- ① [← 한번에 보기] 버튼 + 오른쪽 위 [✕] 닫기 (solo 상단 바 · 일반 화면) ---------- */
+#solo-back-overview{display:none !important}
+html.solo-view #solo-home-bar #solo-back-overview{display:none !important}
+html.solo-view #solo-home-bar{gap:8px !important;flex-wrap:nowrap !important}
+html.solo-view.overview-room #solo-home-bar #solo-back-overview{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:6px !important;
+  background:#FFFFFF !important; color:#1D5C96 !important; border:2px solid #FFFFFF !important;
+}
+html.solo-view.overview-room #solo-home-bar #solo-home-link{display:none !important}
+html.solo-view.overview-room #solo-home-bar a{white-space:nowrap !important}
+#room-close-btn{display:none !important}
+html.solo-view.overview-room #solo-home-bar #room-close-btn{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important;
+  margin-left:auto !important; min-height:40px !important; padding:7px 13px !important; flex:0 0 auto !important;
+  border-radius:999px !important; background:#F1F5F9 !important; border:1.5px solid #9FC0C8 !important;
+  color:#1E293B !important; font-size:15px !important; font-weight:800 !important; line-height:1.2 !important; cursor:pointer; box-shadow:none !important;
+}
+#room-close-btn:active{transform:scale(.96); background:#E2E8F0 !important}
+#room-close-float{display:none !important}
+html.solo-view #room-close-float{display:none !important}
+html.overview-room:not(.solo-view) #room-close-float{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important;
+  position:fixed !important; top:calc(var(--mast-h, 120px) + 8px) !important; right:10px !important; z-index:45 !important;
+  min-height:38px !important; padding:7px 13px !important; border-radius:999px !important; background:#F1F5F9 !important; border:1.5px solid #9FC0C8 !important;
+  color:#1E293B !important; font-size:15px !important; font-weight:800 !important; line-height:1.2 !important; text-decoration:none !important;
+  box-shadow:0 2px 8px -4px rgba(23,50,77,.35);
+}
+.mast-overview-back{display:none !important}
+html.overview-room:not(.solo-view) .mast-overview-back{
+  display:inline-flex !important; align-items:center !important; gap:4px !important; min-height:34px; padding:5px 11px !important;
+  border-radius:10px !important; background:#FFFFFF !important; color:#1D5C96 !important; border:1.5px solid #8CC3E8 !important;
+  font-size:14px !important; font-weight:800 !important; text-decoration:none !important;
+}
+@media (max-width:380px){
+  html.solo-view.overview-room #solo-home-bar a{font-size:15px !important; padding:0 13px !important}
+}
+
+/* ---------- ② 반 선택 버튼 인원수 — 사람모양 실루엣 + 숫자 알약 배지 ---------- */
+.classchip .cnt, .qchip .qcnt, .av-chiprow .av-chip b{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:3px !important;
+  min-width:0 !important; height:24px !important; padding:0 6px 0 5px !important; border-radius:999px !important;
+  background:#EFF5F7 !important; color:#3B5568 !important; border:1px solid #D3E2E7 !important;
+  box-sizing:border-box !important; line-height:1 !important; white-space:nowrap !important;
+}
+.classchip .cnt svg, .qchip .qcnt svg, .av-chiprow .av-chip b svg{
+  width:11.5px !important; height:11.5px !important; flex:0 0 auto !important; display:block !important; color:inherit !important;
+}
+.classchip.on .cnt, .qchip.on .qcnt, .av-chip.on b{
+  background:rgba(255,255,255,.22) !important; color:#FFFFFF !important; border-color:rgba(255,255,255,.35) !important;
+}
+.classchip.nf.on .cnt{background:rgba(255,255,255,.22) !important; color:#FFFFFF !important}
+.classchip.canaan.on .cnt{background:rgba(255,255,255,.22) !important; color:#FFFFFF !important}
+.av-chip.canaan.on b{background:rgba(255,255,255,.22) !important; color:#FFFFFF !important}
+body.large-font .classchip .cnt, body.large-font .qchip .qcnt, body.large-font .av-chiprow .av-chip b{font-size:16px !important; height:26px !important}
+@media (max-width:401px){
+  .classchip .cnt, .qchip .qcnt, .av-chiprow .av-chip b{height:22px !important; padding:0 5px 0 4px !important; gap:2px !important; font-size:14.5px !important}
+  .classchip .cnt svg, .qchip .qcnt svg, .av-chiprow .av-chip b svg{width:10.5px !important; height:10.5px !important}
+}
+
+/* ---------- ③ 한번에 보기 빠른 실행 — 글씨 크게 · 사각 라인 선명하게 (sena 톤 유지) ---------- */
+#pastor-quick-actions .pqm-title, #pastor-admin-quick-actions .pqm-title, .pqm-title{
+  font-size:16px !important; font-weight:800 !important; color:#1E3A4C !important; letter-spacing:-.01em !important; line-height:1.25 !important;
+}
+body.large-font .pqm-title{font-size:17.5px !important}
+.pqm-card{border:1.5px solid #9FC0C8 !important}
+body #pastor-quick-actions.pqm .pqm-list, body #pastor-admin-quick-actions.pqm .pqm-list, .pqm-list{
+  gap:1.5px !important; background:#AFCBD2 !important; border:1.5px solid #AFCBD2 !important;
+}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-pastor-inbox,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-pastor-inbox{
+  font-size:18px !important; font-weight:800 !important; color:#0F172A !important;
+}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn b,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn b{
+  font-size:18px !important; font-weight:800 !important; color:#0F172A !important;
+}
+body.large-font #pastor-quick-actions.pqm .pqm-list .pq-btn, body.large-font #pastor-quick-actions.pqm .pqm-list .pq-btn b,
+body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn, body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn b{font-size:20px !important}
+@media (max-width:400px){
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn,
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn b,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn b{font-size:16px !important}
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn{gap:6px !important; padding:8px 8px 8px 10px !important}
+}
+/* 바로가기 칩 — 글씨 17.5px · #0F172A · 1.5px 선명 테두리 · 2열 배치(마지막 전체 폭) */
+.pqm-short{border:1.5px solid #9FC0C8 !important; background:#FFFFFF !important; flex:1 1 calc(50% - 4px) !important; min-height:48px !important; padding:8px 8px !important}
+.pqm-short b, .pqm-short{font-size:17.5px !important; font-weight:800 !important; color:#0F172A !important}
+.pqm-short b{color:#0F172A !important}
+.pqm-short .ic svg{width:19px !important; height:19px !important}
+.pqm-short:last-child:nth-child(odd){flex:1 1 100% !important}
+@media (max-width:400px){ .pqm-short b, .pqm-short{font-size:17px !important} }
+
+/* ---------- ④ 단체문자 — 누구나 · 반 선택 칩 + 학생/보호자 구분 칩 크고 선명하게 ---------- */
+.bulk-sms-scope .chip{min-height:42px !important; font-size:14.5px !important; font-weight:800 !important; padding:7px 12px !important}
+.bulk-sms-who .chip{min-height:40px !important; font-size:14.5px !important; font-weight:800 !important; padding:7px 12px !important}
+.bulk-sms-class-chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
+.bsms-class-chip{min-height:40px; padding:6px 12px; border-radius:999px; border:1.5px solid #CBD5E1; background:#FFFFFF; color:#334155; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap}
+.bsms-class-chip.on{background:#2E74B8; border-color:#2E74B8; color:#FFFFFF}
+.bsms-class-chip.canaan{border-color:#9FC0C8}
+.bsms-class-chip.canaan.on{background:#1D9499; border-color:#1D9499}
+.bsms-class-chip:active{transform:scale(.98)}
+#bulk-sms-modal .bulk-count{font-weight:800; color:#1E3A4C}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !important}
+
+/* ---------- ⑤ 반별 출석 현황 카드 (2열) — 글씨 시원하게 ---------- */
+.acs-card{padding:8px 9px !important; gap:3px !important}
+.acs-name{font-size:clamp(15.5px, 4.25vw, 17.5px) !important; font-weight:800 !important}
+.acs-rate{font-size:clamp(16.5px, 4.5vw, 18.5px) !important; font-weight:800 !important}
+.acs-crown{font-size:clamp(12.5px, 3.4vw, 14px) !important; font-weight:800 !important; padding:2px 6px !important}
+.acs-line{font-size:15.5px !important; font-weight:800 !important; color:#1E293B !important}
+.acs-line .p{font-size:inherit !important; font-weight:900 !important}
+.acs-line .tot{color:#475569 !important; font-weight:700 !important}
+.acs-sub{font-size:14.5px !important; font-weight:700 !important; color:#334155 !important}
+.acs-sub .l,.acs-sub .a,.acs-sub .o,.acs-sub .w{font-weight:900 !important}
+.acs-risk{font-size:13.5px !important; color:#B91C1C !important}
+.acs-hint{font-size:13.5px !important; color:#475569 !important; line-height:1.55 !important}
+.acs-excl{font-size:12px !important; padding:1px 6px !important}
+.acs-head b{font-size:15px !important}
+.acs-head .acs-date,.acs-head .acs-total{font-size:12.5px !important; color:#475569 !important}
+.acs-head .acs-total{color:#8a5a00 !important; font-weight:800 !important}
+
+/* ---------- ⑥ 전체 안쪽 탭(app.html) 작은 글씨 바닥선 상향 — 보조 13.5px · 라벨/배지 14px ---------- */
+.hint, .label-note, .pastor-sec-sub, .panel-note, .modal-head p, .ev-actionbar-hint,
+.gv-status, .bulk-sub, .qempty, .qsec-n, .ev-list-note, .field-note {
+  font-size:13.5px !important; color:#475569 !important; line-height:1.5 !important;
+}
+.label, .badge, .tab-badge, .acs-excl, .ev-subtab .cnt, .sorter-chip, .ev-actionbar-hint {
+  font-size:14px !important;
+}
+.badge, .label { color:#334155 !important; }
+
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a></div>
+<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button></div>
+<a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
 <a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
   <div class="mast-row">
@@ -8233,6 +8390,7 @@ body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-si
      스크롤하면 자연스럽게 위로 올라가서, 관리모드에서도 본문 첫 줄이 고정 머리말에 가려지지 않는다. -->
 <div class="mast-tools" id="mast-tools">
   <div class="mast-tool-row" id="mast-tool-row">
+    <a class="btn btn-sm mast-overview-back" id="mast-back-overview" href="#" onclick="return backToOverviewClick(event)" title="한번에 보기로 돌아가기"><span class="ic" aria-hidden="true">←</span> 한번에 보기</a>
     <a class="btn btn-sm mast-home-link" id="mast-tool-home-link" href="./" onclick="return appHomeNavClick(event)" title="홈 화면으로"><span class="ic" aria-hidden="true">🏠</span> 홈으로</a>
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
     <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
@@ -8639,12 +8797,12 @@ body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-si
         <section class="pqm-card" aria-label="재정·조직·자료">
           <h4 class="pqm-title">재정 · 조직 · 자료</h4>
           <div class="pqm-grid pqm-list">
+<button type="button" class="pq-btn" data-cat="comm" id="pq-bulk-sms" onclick="openBulkSmsModal()" title="단체문자 — 반을 골라 학생·보호자에게 같은 안내를 문자로 한 번에 보냅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="pq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 교사 확인 뒤 이 앱 안에서 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
 <button type="button" class="pq-btn designated-only" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
-<button type="button" class="pq-btn" data-cat="comm" id="pq-pastor-inbox" onclick="openPastorInboxModal()" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)" style="display:none"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><b>교사 쪽지함 (<span id="pq-inbox-count">0</span>)</b></button>
           </div>
         </section>
         <section class="pqm-card pqm-card-short" aria-label="바로가기">
@@ -8704,7 +8862,6 @@ body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-si
 <button type="button" class="pq-btn designated-only" data-cat="notice" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
 <button type="button" class="pq-btn" data-cat="notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><b>공지 관리</b></button>
 <button type="button" class="pq-btn" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
-<button type="button" class="pq-btn" data-cat="comm" id="aq-pastor-inbox" onclick="openPastorInboxModal()" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)" style="display:none"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><b>교사 쪽지함 (<span id="aq-inbox-count">0</span>)</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg></span><b>회계 장부</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
@@ -9356,7 +9513,6 @@ body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-si
     <div class="ev-subtabs" id="ev-subtabs" role="group" aria-label="행사 탭 안 화면 선택">
       <button type="button" class="ev-subtab on" id="ev-subtab-events" onclick="setEventSubTab('events')" aria-pressed="true">📅 행사</button>
       <button type="button" class="ev-subtab" id="ev-subtab-polls" onclick="setEventSubTab('polls')" aria-pressed="false">🗳️ 교사 투표 <span class="cnt hidden" id="ev-subtab-polls-count">0</span></button>
-      <button type="button" class="ev-subtab" id="ev-subtab-media" onclick="setEventSubTab('media')" aria-pressed="false">📸 이미지·인스타 <span class="cnt hidden" id="ev-subtab-media-count">0</span></button>
     </div>
     <div id="ev-pane-events">
     <div id="ev-bulletin-shortcut" class="ev-bulletin-shortcut hidden">
@@ -10491,6 +10647,7 @@ body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-si
       <div class="bulk-target" id="bulk-sms-class-row" style="display:none">
         <select class="select" id="bulk-sms-class" onchange="onBulkSmsClassChange()" aria-label="학년·반 고르기"></select>
       </div>
+      <div class="bulk-sms-class-chips" id="bulk-sms-class-chips" role="group" aria-label="반 고르기" style="display:none"></div>
       <div class="bulk-sms-scope bulk-sms-who" id="bulk-sms-who-row" role="group" aria-label="학년·반 안에서 누구에게 보낼지 고르기" style="display:none">
         <button type="button" class="chip" id="bulk-sms-who-student" onclick="setBulkSmsWho('student')">🎓 학생</button>
         <button type="button" class="chip" id="bulk-sms-who-parent" onclick="setBulkSmsWho('parent')">👨‍👩‍👧 학부모</button>
@@ -14849,8 +15006,37 @@ function noticeCatClass(c) {
 }
 
 /* ------------------------------ 공통 UI ------------------------------ */
-function openModal(id) { const m = document.getElementById(id); if (m) m.classList.add('open'); }
-function closeModal(id) { const m = document.getElementById(id); if (m) m.classList.remove('open'); }
+function openModal(id) {
+  const m = document.getElementById(id); if (!m) return;
+  const wasOpen = m.classList.contains('open');
+  m.classList.add('open');
+  /* 🔙 274) 모달을 열면 history 한 단계를 쌓는다 — 휴대폰 뒤로가기로는 모달만 닫히게
+     (저절로 뜨는 공지 팝업 notice-popup-modal 은 사용자가 연 것이 아니므로 history 에 쌓지 않는다) */
+  try {
+    if (!wasOpen && id !== 'notice-popup-modal') {
+      window.__modalHistStack = window.__modalHistStack || [];
+      const st = window.__modalHistStack;
+      const at = st.indexOf(id);
+      if (at !== -1) st.splice(at, 1);
+      st.push(id);
+      if (!(history.state && history.state.bethelModal === id)) {
+        history.pushState({ bethelModal: id }, '', location.href);
+      }
+    }
+  } catch (e) { /* 무시 */ }
+}
+function closeModal(id) {
+  const m = document.getElementById(id); if (m) m.classList.remove('open');
+  try {
+    const st = window.__modalHistStack || [];
+    const at = st.lastIndexOf(id);
+    if (at !== -1) st.splice(at, 1);
+    if (!window.__modalHistFromPop && history.state && history.state.bethelModal === id) {
+      window.__modalHistBackPending = true;
+      history.back();
+    }
+  } catch (e) { /* 무시 */ }
+}
 
 function showToast(message, type) {
   const container = document.getElementById('toast-container');
@@ -15358,12 +15544,140 @@ function updateGlobalBriefingBar() {
   try { renderPollStrip(); } catch (e) { /* 무시 */ }
 }
 
+/* ==========================================================================
+   🔒 274) 2026-12-25 흥국 님 "한눈에 보기 에서 홈 버튼 누르기 전까지는 그 방에서 계속 볼수 있도록"
+   · 한번에 보기(⛪ pastor)에서 연 방(탭)을 sessionStorage + 주소(?tab=…&from=pastor)에 기억한다.
+   · 새로고침·실시간 동기화·새 판 자동 반영(auto-refresh 는 주소를 그대로 이어 간다)에도 그 방 그대로.
+   · 상단 [← 한번에 보기] 로 한번에 보기로 돌아오거나, 🏠 홈 버튼을 누르면 기억을 비운다.
+   ========================================================================== */
+const OVERVIEW_ROOM_KEY = 'bethel_last_room_from_overview';
+const OVERVIEW_ROOM_TABS = ['attendance', 'visitation', 'students', 'events', 'meetings', 'offerings', 'officers', 'bulletins', 'announcements', 'ledger', 'teachers'];
+let overviewRoomActive = false;
+let overviewRoomTab = '';
+let overviewRoomSub = '';
+let overviewLaunchPending = false;
+let overviewRoomPushed = false;      /* 방에 들어갈 때 history 한 단계를 쌓았는지 */
+let overviewRoomPushPending = false;
+
+function readOverviewRoomMemory() {
+  try {
+    const raw = sessionStorage.getItem(OVERVIEW_ROOM_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return null;
+    const tab = String(o.tab || '');
+    if (OVERVIEW_ROOM_TABS.indexOf(tab) === -1 || tab === 'pastor') return null;
+    return { tab: tab, sub: String(o.sub || '') };
+  } catch (e) { return null; }
+}
+function writeOverviewRoomMemory(tab, sub) {
+  try {
+    if (tab) sessionStorage.setItem(OVERVIEW_ROOM_KEY, JSON.stringify({ tab: tab, sub: sub || '', at: Date.now() }));
+    else sessionStorage.removeItem(OVERVIEW_ROOM_KEY);
+  } catch (e) { /* 무시 */ }
+}
+function setOverviewRoomMarker(on) {
+  try { document.documentElement.classList.toggle('overview-room', !!on); } catch (e) { /* 무시 */ }
+  try { document.body.classList.toggle('overview-room', !!on); } catch (e) { /* 무시 */ }
+}
+/* 🏠 홈 버튼(상단·플로팅·머리말)을 누를 때 — 기억을 비우고 홈으로 나간다 */
+function forgetOverviewRoomMemory() {
+  overviewRoomActive = false; overviewRoomTab = ''; overviewRoomSub = '';
+  writeOverviewRoomMemory('', '');
+  setOverviewRoomMarker(false);
+}
+/* 주소의 tab / from=pastor / sub 를 지금 방에 맞춘다 (solo=1 같은 다른 값은 건드리지 않는다)
+   push=true 면 새 history 단계를 쌓는다 (한번에 보기 → 방으로 들어가는 첫 순간) */
+function syncOverviewRoomUrl(tab, sub, push) {
+  try {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    const u = new URL(location.href);
+    if (tab) {
+      u.searchParams.set('tab', tab);
+      u.searchParams.set('from', 'pastor');
+      if (sub) u.searchParams.set('sub', sub); else u.searchParams.delete('sub');
+      u.searchParams.delete('open'); u.searchParams.delete('focus');
+    } else {
+      u.searchParams.delete('from');
+      u.searchParams.delete('sub');
+      if (u.searchParams.get('solo') === '1' || u.searchParams.has('tab')) u.searchParams.set('tab', 'pastor');
+    }
+    const qs = u.searchParams.toString();
+    const url = u.pathname + (qs ? '?' + qs : '') + u.hash;
+    const st = tab ? { bethelRoom: tab, bethelSub: sub || '' } : null;
+    if (push) history.pushState(st, '', url); else history.replaceState(st, '', url);
+  } catch (e) { /* 무시 */ }
+}
+/* 상단 [← 한번에 보기] · [✕ 닫기] · 뒤로가기 — 한번에 보기로 돌아간다 (홈으로 나가지 않는다) */
+function returnToOverview(fromPop) {
+  const wasPushed = overviewRoomPushed;
+  try { switchTab('pastor'); } catch (e) { /* 무시 */ }
+  try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+  overviewRoomPushed = false;
+  if (!fromPop && wasPushed) { try { history.back(); } catch (e) { /* 무시 */ } }
+}
+function backToOverviewClick(ev) {
+  try { if (ev) ev.preventDefault(); } catch (e) { /* 무시 */ }
+  returnToOverview(false);
+  return false;
+}
+/* 한번에 보기 안의 버튼(빠른 실행 등)을 누른 순간을 표시 — 이어서 일어나는 switchTab 이 '방으로 들어감'으로 기억된다 */
+function markOverviewLaunchFromEvent(ev) {
+  try {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    const el = t.closest('#section-pastor [onclick], #section-pastor a[href]');
+    if (!el) return;
+    const href = String(el.getAttribute('href') || '');
+    if (href && !/^#/.test(href)) return;                     /* 바깥 새 창 링크는 방이 아니다 */
+    const oc = String(el.getAttribute('onclick') || '');
+    if (!/switchTab\(|^open|^pastor|^startNew/.test(oc)) return;
+    overviewLaunchPending = true;
+    setTimeout(function () { overviewLaunchPending = false; }, 0);
+  } catch (e) { /* 무시 */ }
+}
+document.addEventListener('click', markOverviewLaunchFromEvent, true);
+/* 🔙 274) 휴대폰·브라우저 뒤로가기 — 한 단계씩: 열린 모달만 닫기 → 한번에 보기로 복귀 → (한번에 보기에서) 홈으로 */
+window.addEventListener('popstate', function () {
+  try {
+    if (window.__modalHistBackPending) { window.__modalHistBackPending = false; return; }
+    const openModals = document.querySelectorAll('.modal.open');
+    if (openModals.length) {
+      const top = openModals[openModals.length - 1];
+      const st = window.__modalHistStack || [];
+      const at = st.lastIndexOf(top.id);
+      if (at !== -1) st.splice(at, 1);
+      window.__modalHistFromPop = true;
+      try {
+        if (top.id === 'guide-viewer-modal') closeGuideViewer();
+        else closeModal(top.id);
+      } finally { window.__modalHistFromPop = false; }
+      return;
+    }
+    if (overviewRoomActive) { returnToOverview(true); return; }
+  } catch (e) { /* 무시 */ }
+});
+
 function switchTab(tabName) {
   /* 꺼 둔 메뉴는 열지 않는다 — 그런 이름으로 들어와도 주일 출석으로 간다 */
   if (tabName && tabName !== 'attendance' && isTabHidden(tabName)) tabName = 'attendance';
   /* 🧩 탭 표시/숨김(삭제)으로 꺼 둔 탭은 열지 않는다 — 지금 모드에서 보이는 첫 탭으로 간다 */
   if (tabName && isSettingsTabHidden(tabName)) {
     tabName = adminModeOn() ? ((firstVisibleAdminTarget(adminGroup) || {}).tab || 'attendance') : firstVisibleTeacherTab();
+  }
+  /* 🔒 274) 한번에 보기에서 연 방 기억 — 한번에 보기로 돌아오면 기억을 비운다 */
+  const _ovWasActive = overviewRoomActive;
+  const _ovLaunched = overviewLaunchPending;
+  overviewLaunchPending = false;
+  if (tabName === 'pastor') {
+    if (overviewRoomActive) { overviewRoomActive = false; overviewRoomTab = ''; overviewRoomSub = ''; writeOverviewRoomMemory('', ''); }
+    setOverviewRoomMarker(false);
+  } else if (_ovLaunched || overviewRoomActive) {
+    const _ovWasInRoom = overviewRoomActive;
+    overviewRoomActive = true; overviewRoomTab = String(tabName || ''); overviewRoomSub = '';
+    writeOverviewRoomMemory(overviewRoomTab, '');
+    setOverviewRoomMarker(true);
+    if (!_ovWasInRoom) overviewRoomPushPending = true;   /* 한번에 보기에서 방으로 들어가는 첫 순간 — history 한 단계 쌓기 */
   }
   currentTab = tabName;
   /* 🏫 담임 교사는 ✅ 출석 · 🧑 신상·심방 탭에 들어올 때마다 기본으로 자기 반 화면부터 (2026-12-21) */
@@ -15429,6 +15743,13 @@ function switchTab(tabName) {
       window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
     }
   }
+  /* 🔒 274) 한번에 보기에서 연 방이면 주소(?tab=…&from=pastor)를 맞춘다 */
+  try {
+    if (overviewRoomActive) {
+      if (overviewRoomPushPending) { overviewRoomPushPending = false; overviewRoomPushed = true; syncOverviewRoomUrl(overviewRoomTab, overviewRoomSub, true); }
+      else syncOverviewRoomUrl(overviewRoomTab, overviewRoomSub, false);
+    } else if (_ovWasActive) syncOverviewRoomUrl('', '', false);
+  } catch (e) { /* 무시 */ }
   syncMastheadHeight();
 }
 
@@ -15590,11 +15911,14 @@ function updateAttendanceClassBanner() {
 }
 
 /* ------------------------------ 반별 원터치 칩 ------------------------------ */
+/* 🔢 274) "반 옆에 인원수 표시가 있으니 모르는 사람은 뭘까 할듯" → "사람모양 숫자"
+   반 선택 버튼의 맨 숫자를 [단색 사람 실루엣 SVG + 숫자] 연한 알약 배지로 보여 준다. */
+const CLASS_CNT_USER_SVG = '<svg class="cnt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 function classChipBtnHtml(scope, classId, label, count, on, isNf, tone) {
   return '<button type="button" class="classchip' + (on ? ' on' : '') + (isNf ? ' nf' : '') + (tone ? ' ' + tone : '') +
     '" data-class-id="' + escapeHtml(classId) + '" data-scope="' + scope + '" onclick="setClassChip(\'' + scope + '\',\'' +
     String(classId).replace(/'/g, "\\'") + '\')">' + escapeHtml(label) +
-    '<span class="cnt">' + count + '</span></button>';
+    '<span class="cnt">' + CLASS_CNT_USER_SVG + count + '</span></button>';
 }
 
 /* 칩 바 안쪽 HTML. scope: att(주일 출석) · stu(개인신상) · vis(심방) */
@@ -18285,6 +18609,8 @@ function renderTeacherScopeBanner(scope, viewOtherRestrictedArg) {
 /* 🏠 265) 홈으로 가기 — 웹 주소(http/https)에서는 index.html 로 이동,
    file:·앱 밖(단독 HTML 등)에서는 이동하지 않고 토스트로 안내한다. */
 function appHomeNavClick(ev) {
+  /* 🔒 274) 🏠 홈 버튼을 누르면 한번에 보기에서 연 방 기억을 비운다 */
+  try { forgetOverviewRoomMemory(); } catch (e0) { /* 무시 */ }
   var okWeb = false;
   try { var p = location.protocol; okWeb = (p === 'http:' || p === 'https:'); } catch (e) { okWeb = false; }
   if (!okWeb) {
@@ -18353,7 +18679,7 @@ function studentQuickBarHtml(activeTeam) {
     return '<button type="button" class="qchip' + (on ? ' on' : '') + (tone ? ' ' + tone : '') +
       '" data-class-id="' + escapeHtml(id) + '" data-scope="stu" aria-pressed="' + (on ? 'true' : 'false') +
       '" onclick="setClassChip(\'stu\',\'' + String(id).replace(/'/g, "\\'") + '\')">' + escapeHtml(label) +
-      '<span class="qcnt">' + count + '</span></button>';
+      '<span class="qcnt">' + CLASS_CNT_USER_SVG + count + '</span></button>';
   }
   /* 🧭 266) 반 칩 균형 그리드 — 첫 줄 [전체 · 새가족 · 광야], 그다음 학년별로 한 줄씩(1학년 → 2학년 → 3학년).
      각 줄은 그 줄의 버튼 수만큼 똑같이 나눈다: 3개면 3등분 · 2개면 2등분(광야가 없으면 전체·새가족 2등분). */
@@ -21365,6 +21691,14 @@ function setEventSubTab(which) {
   applyEventSubTabUI();
   if (eventSubTab === 'polls') pollStartAutoRefresh();
   else pollStopAutoRefresh();
+  /* 🔒 274) 한번에 보기에서 연 행사 방 — 투표 서브탭까지 기억한다 */
+  try {
+    if (overviewRoomActive && currentTab === 'events') {
+      overviewRoomSub = eventSubTab === 'polls' ? 'polls' : '';
+      writeOverviewRoomMemory('events', overviewRoomSub);
+      syncOverviewRoomUrl('events', overviewRoomSub, false);
+    }
+  } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
 }
 
@@ -27528,15 +27862,19 @@ function homeGuideStepsHtml(steps, lead, tip) {
 function openHomeScreenGuide() {
   try { syncHomeAddButtons(); } catch (e) { /* 무시 */ }
   if (homeScreenStandalone()) {
-    showToast('이미 홈 화면 앱으로 열고 있습니다.');
+    showToast('이미 홈 화면에 설치되어 있어요!');
     return;
   }
   const env = homeAddDeviceInfo();
-  /* 🤖 안드로이드 — 브라우저가 설치 창을 열어 줄 수 있으면 바로 띄운다 */
+  /* 🤖 안드로이드 — 브라우저가 설치 창을 열어 줄 수 있으면 바로 띄운다.
+     설치 창을 못 여는 경우(무반응·오류)에는 아래 3단계 안내 모달로 이어진다. */
   if (env.isAndroid && deferredHomeInstallPrompt && !env.inKakao) {
-    doHomeScreenInstall();
-    return;
+    if (doHomeScreenInstall()) return;
   }
+  openHomeAddGuideModal();
+}
+function openHomeAddGuideModal() {
+  const env = homeAddDeviceInfo();
   const bodyEl = document.getElementById('home-add-body');
   const subEl = document.getElementById('home-add-sub');
   const titleEl = document.getElementById('home-add-title');
@@ -27597,15 +27935,22 @@ function openHomeScreenGuide() {
 }
 function doHomeScreenInstall() {
   const p = deferredHomeInstallPrompt;
-  if (!p || typeof p.prompt !== 'function') return false;
+  if (!p || typeof p.prompt !== 'function') { deferredHomeInstallPrompt = null; return false; }
+  let ret;
+  try { ret = p.prompt(); } catch (e) { deferredHomeInstallPrompt = null; return false; }
   deferredHomeInstallPrompt = null;
   try {
-    p.prompt();
-    if (p.userChoice && typeof p.userChoice.then === 'function') {
-      p.userChoice.then(function () { try { closeModal('home-add-modal'); } catch (e) { /* 무시 */ } });
+    const wait = (p.userChoice && typeof p.userChoice.then === 'function') ? p.userChoice : ret;
+    if (wait && typeof wait.then === 'function') {
+      wait.then(function () {
+        try { closeModal('home-add-modal'); } catch (e) { /* 무시 */ }
+      }).catch(function () {
+        /* 설치 창을 열지 못했으면 3단계 안내 모달로 */
+        try { openHomeAddGuideModal(); } catch (e2) { /* 무시 */ }
+      });
     }
-    return true;
-  } catch (e) { return false; }
+  } catch (e) { /* 무시 */ }
+  return true;
 }
 function openShareGuideModal() { openModal('share-guide-modal'); }
 function closeShareGuideModal() { closeModal('share-guide-modal'); }
@@ -30807,7 +31152,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 20:35';
+const APP_BUILD = '2026-12-25 21:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32029,7 +32374,7 @@ function guideRestoreLocal() {
 function openGuideViewer() {
   const modal = document.getElementById('guide-viewer-modal');
   if (!modal) return;
-  modal.classList.add('open');
+  openModal('guide-viewer-modal');
   const authMsg = document.getElementById('guide-auth-msg');
   const main = document.getElementById('guide-main');
   const adminBox = document.getElementById('guide-admin-box');
@@ -32055,7 +32400,18 @@ function openGuideViewer() {
 }
 function closeGuideViewer() {
   const modal = document.getElementById('guide-viewer-modal');
-  if (modal) modal.classList.remove('open');
+  try { closeModal('guide-viewer-modal'); } catch (e) { if (modal) modal.classList.remove('open'); }
+  /* 📖 274) 홈에서 바로 연 교사 지침서(?solo=1&open=guide)를 닫으면 빈 흰 화면 대신 홈으로 돌아간다.
+     한번에 보기에서 연 경우에는 모달만 닫으면 아래 화면이 그대로 보인다. */
+  try {
+    const q = new URLSearchParams(location.search);
+    const fromHomeGuide = (q.get('open') === 'guide');
+    try { document.documentElement.classList.remove('solo-guide'); } catch (e2) { /* 무시 */ }
+    if (fromHomeGuide) {
+      if (location.protocol === 'http:' || location.protocol === 'https:') { location.replace('./index.html'); return; }
+      return;
+    }
+  } catch (e) { /* 무시 */ }
 }
 function _guideFileToDataUrl(file) {
   return new Promise(function (resolve) {
@@ -43257,7 +43613,7 @@ function renderAllVisitationModal() {
      반 이름은 칸이 좁아도 잘리지 않게 '3-1' 처럼 짧게(아래 반 머리에는 '3학년 1반' 전체 이름 그대로). */
   function avChipBtn(d) {
     const on = filt === d.id;
-    return '<button type="button" class="av-chip' + (d.canaan ? ' canaan' : '') + (on ? ' on' : '') + '" data-class-id="' + escapeHtml(d.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickAllVisitationFilter(\'' + escapeHtml(d.id) + '\')">' + escapeHtml(d.label) + ' <b>' + d.n + '</b></button>';
+    return '<button type="button" class="av-chip' + (d.canaan ? ' canaan' : '') + (on ? ' on' : '') + '" data-class-id="' + escapeHtml(d.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickAllVisitationFilter(\'' + escapeHtml(d.id) + '\')">' + escapeHtml(d.label) + ' <b>' + CLASS_CNT_USER_SVG + d.n + '</b></button>';
   }
   function avChipRow(items) {
     if (!items.length) return '';
@@ -44072,6 +44428,32 @@ function renderBulkSmsClassOptions() {
   if (canaanRoomAllowed()) html += '<option value="class:' + CANAAN_CLASS_ID + '">' + CANAAN_CHIP_LABEL + '</option>';
   sel.innerHTML = html;
   sel.value = 'all';
+  /* 🏫 274) 반 선택 칩 — 전체 · 새가족 · 1-1~3-3 · (관리자·부장·총무는) 광야 — 한 번에 누른다 */
+  const chipBox = document.getElementById('bulk-sms-class-chips');
+  if (chipBox) {
+    const list = quickOrderedClasses().filter(function (c) { return c.grade !== NEW_FAMILY_GRADE && c.id !== NEW_FAMILY_CLASS_ID; });
+    const nf = (appState.classes || []).filter(function (c) { return c.grade === NEW_FAMILY_GRADE || c.id === NEW_FAMILY_CLASS_ID; })[0];
+    let ch = '<button type="button" class="bsms-class-chip on" data-sms-class="all" onclick="pickBulkSmsClassChip(\'all\')">전체</button>';
+    if (nf) ch += '<button type="button" class="bsms-class-chip" data-sms-class="class:' + escapeHtml(nf.id) + '" onclick="pickBulkSmsClassChip(\'class:' + escapeHtml(nf.id) + '\')">새가족</button>';
+    list.forEach(function (c) {
+      ch += '<button type="button" class="bsms-class-chip" data-sms-class="class:' + escapeHtml(c.id) + '" onclick="pickBulkSmsClassChip(\'class:' + escapeHtml(c.id) + '\')">' + escapeHtml(quickClassLabelOf(c)) + '</button>';
+    });
+    if (canaanRoomAllowed()) ch += '<button type="button" class="bsms-class-chip canaan" data-sms-class="class:' + CANAAN_CLASS_ID + '" onclick="pickBulkSmsClassChip(\'class:' + CANAAN_CLASS_ID + '\')">🏜️ 광야</button>';
+    chipBox.innerHTML = ch;
+  }
+}
+
+function pickBulkSmsClassChip(value) {
+  const v = String(value || 'all');
+  const sel = document.getElementById('bulk-sms-class');
+  if (sel) {
+    let ok = false;
+    for (let i = 0; i < sel.options.length; i++) { if (sel.options[i].value === v) { ok = true; break; } }
+    if (ok) sel.value = v;
+  }
+  bulkSmsClassPick = v;
+  resetBulkSmsPicks();
+  renderBulkSms();
 }
 
 function bulkSmsInClassPick(s) {
@@ -44196,6 +44578,15 @@ function renderBulkSms() {
   });
   const classRow = document.getElementById('bulk-sms-class-row');
   if (classRow) classRow.style.display = bulkSmsScope === 'class' ? '' : 'none';
+  const chipsBox = document.getElementById('bulk-sms-class-chips');
+  if (chipsBox) {
+    chipsBox.style.display = bulkSmsScope === 'class' ? '' : 'none';
+    Array.prototype.forEach.call(chipsBox.querySelectorAll('.bsms-class-chip'), function (b) {
+      b.classList.toggle('on', String(b.getAttribute('data-sms-class')) === String(bulkSmsClassPick || 'all'));
+    });
+  }
+  const selNow = document.getElementById('bulk-sms-class');
+  if (selNow && bulkSmsScope === 'class') selNow.value = bulkSmsClassPick || 'all';
   const whoRow = document.getElementById('bulk-sms-who-row');
   if (whoRow) whoRow.style.display = bulkSmsScope === 'class' ? '' : 'none';
   [['student', 'bulk-sms-who-student'], ['parent', 'bulk-sms-who-parent'], ['both', 'bulk-sms-who-both']].forEach(function (pair) {
@@ -44900,11 +45291,33 @@ function startApp() {
   try {
     const _qp = new URLSearchParams(location.search);
     const _soloAllowed = ['attendance', 'visitation', 'students', 'pastor'];
-    const _soloTab = _qp.get('tab') || 'pastor';
-    if (_qp.get('solo') === '1' && _soloAllowed.includes(_soloTab)) {
+    const _fromPastor = _qp.get('from') === 'pastor';
+    const _rawTab = String(_qp.get('tab') || '');
+    /* 🔒 274) 한번에 보기에서 연 방(?tab=events&from=pastor)이면 그 방을 그대로 기억한다 */
+    const _ovTab = (_fromPastor && _rawTab && _rawTab !== 'pastor' && OVERVIEW_ROOM_TABS.indexOf(_rawTab) !== -1) ? _rawTab : '';
+    let _soloTab = _rawTab || 'pastor';
+    if (!_ovTab && _soloAllowed.indexOf(_soloTab) === -1) _soloTab = 'pastor';
+    /* 🔒 274) solo=1 인데 주소에 tab 이 없으면(간소해진 주소) 기억해 둔 방이 있을 때만 그 방으로 */
+    let _memRoom = null;
+    if (_qp.get('solo') === '1' && !_rawTab && !_qp.get('open') && !_fromPastor) {
+      _memRoom = readOverviewRoomMemory();
+      if (_memRoom) _soloTab = _memRoom.tab;
+    }
+    if (_qp.get('solo') === '1' && (_soloAllowed.indexOf(_soloTab) !== -1 || _ovTab || _memRoom)) {
       const _pbtn = document.getElementById('nav-tab-' + _soloTab);
       if (_pbtn && !_pbtn.classList.contains('set-hidden') && !_pbtn.classList.contains('dept-hidden')) {
+        if (_ovTab || _memRoom) {
+          overviewRoomActive = true;
+          overviewRoomTab = _soloTab;
+          overviewRoomSub = String(_qp.get('sub') || (_memRoom ? _memRoom.sub : '') || '');
+          writeOverviewRoomMemory(overviewRoomTab, overviewRoomSub);
+          setOverviewRoomMarker(true);
+          try { overviewRoomPushed = !!(history.state && history.state.bethelRoom); } catch (e0) { /* 무시 */ }
+        }
         switchTab(_soloTab);
+        if (overviewRoomActive && overviewRoomTab === 'events' && overviewRoomSub === 'polls') {
+          try { setEventSubTab('polls'); } catch (e) { /* 무시 */ }
+        }
         if (typeof clearTeacherHomeAuto === 'function') clearTeacherHomeAuto();
         document.body.classList.add('solo-view');
         /* ⚡ 238) <head>가 첫 프레임에 붙인 html.solo-view·solo-tab-* 를 그대로 이어 가고, 지금부터는 .hidden 클래스로 탭을 오간다 */
@@ -44917,6 +45330,24 @@ function startApp() {
     } else if (_qp.get('solo') === '1') {
       /* ⚡ 238) 알 수 없는 tab 값 + solo=1 → 첫 프레임 클래스를 되돌려 일반 화면으로 보여 준다 */
       try { document.documentElement.classList.remove('solo-view', 'solo-ready', 'solo-tab-attendance', 'solo-tab-visitation', 'solo-tab-students', 'solo-tab-pastor'); } catch (e) { /* 무시 */ }
+    }
+    /* 🔒 274) solo=1 이고 명시적인 tab(예: ?tab=pastor&solo=1 · 홈 타일)으로 새로 들어오면 기억을 비운다 */
+    if (_qp.get('solo') === '1' && _rawTab && !_ovTab) {
+      forgetOverviewRoomMemory();
+    }
+    /* 🔒 274) 일반 화면(관리자 전체 앱, solo 없음)에서도 from=pastor 방 주소면 그 방을 그대로 연다 */
+    if (_qp.get('solo') !== '1' && _ovTab) {
+      overviewRoomActive = true;
+      overviewRoomTab = _ovTab;
+      overviewRoomSub = String(_qp.get('sub') || '');
+      writeOverviewRoomMemory(overviewRoomTab, overviewRoomSub);
+      setOverviewRoomMarker(true);
+      try { overviewRoomPushed = !!(history.state && history.state.bethelRoom); } catch (e0) { /* 무시 */ }
+      switchTab(_ovTab);
+      if (_ovTab === 'events' && overviewRoomSub === 'polls') {
+        try { setEventSubTab('polls'); } catch (e) { /* 무시 */ }
+      }
+      if (typeof clearTeacherHomeAuto === 'function') clearTeacherHomeAuto();
     }
   } catch (e) { /* 무시 */ }
   /* 🙋 245-246) 루트 홈 [🙋 교사 출석 체크하기] → ?tab=pastor&solo=1&focus=teacher-att : 오늘 교사 출석 카드를 바로 보여 준다 */
