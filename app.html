@@ -35,7 +35,7 @@
 <!-- ⚡ 238) 탭 단독 창(solo=1) 첫 프레임 깜빡임(FOUC) 제거 — 본문 CSS·본문 스크립트보다 먼저 실행되어
      html에 solo-view 와 solo-tab-* 를 붙인다. solo=1 이 아니면 아무것도 바꾸지 않는다. -->
 <script>
-(function(){try{var _q=new URLSearchParams(location.search);if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';if(['attendance','visitation','students','pastor'].indexOf(_t)<0)_t='pastor';var _c=document.documentElement.classList;_c.add('solo-view');_c.add('solo-tab-'+_t);}catch(e){}})();
+(function(){try{var _q=new URLSearchParams(location.search);var _c=document.documentElement.classList;if(_q.get('open')==='guide')_c.add('solo-guide');if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';if(['attendance','visitation','students','pastor'].indexOf(_t)<0)_t='pastor';_c.add('solo-view');_c.add('solo-tab-'+_t);}catch(e){}})();
 </script>
 <style>
 /* ===== 벧엘교회 고등부 — 주일 출석·심방 수첩 (자체 완결형 스타일) ===== */
@@ -358,6 +358,120 @@ button{font-family:inherit}
 .acs-sub .w{color:var(--worship)}
 .acs-risk{font-size:9.5px;font-weight:800;color:var(--red);line-height:1.3;word-break:keep-all}
 .acs-hint{font-size:10.5px;color:var(--muted);line-height:1.45}
+
+/* 👑 271) 반별 100% 출석 왕관 — 골드 배지·연말 최우수반 순위 패널 (2026-12-25) */
+.acs-top .acs-name{flex:1 1 auto;min-width:0}
+.acs-crown{flex:0 0 auto;display:inline-flex;align-items:center;gap:1px;padding:1px 5px;border-radius:999px;border:1px solid #e0b34a;background:#fff7d6;color:#7a4d00;font-size:10.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+.acs-crown.zero{border-color:var(--line);background:transparent;color:var(--faint);font-weight:700}
+.crown-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;border:1px solid #e0b34a;background:linear-gradient(180deg,#fff8dc 0%,#fdeab0 100%);color:#7a4d00;font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap;flex:0 0 auto}
+.crown-pill.zero{background:var(--surface);border-color:var(--line-2);color:var(--muted)}
+.crown-pill.hidden{display:none}
+.crown-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 11px;display:flex;flex-direction:column;gap:7px}
+.crown-panel.hidden{display:none}
+.crown-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.crown-head b{font-size:13.5px;font-weight:800;color:var(--strong)}
+.crown-head small{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.35;word-break:keep-all}
+.crown-list{display:flex;flex-direction:column;gap:5px}
+.crown-item{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:hidden;min-width:0}
+.crown-item.top3{border-color:#e6c15b;background:linear-gradient(180deg,#fffdf3 0%,#fff7dc 100%)}
+.crown-item.open{border-color:#d9a419}
+.crown-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0;min-height:44px;padding:6px 8px;border:0;background:transparent;font-family:inherit;color:var(--text);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.crown-medal{flex:0 0 auto;width:24px;text-align:center;font-size:16px;line-height:1;font-weight:900}
+.crown-medal.num{font-size:11.5px;color:var(--muted)}
+.crown-who{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.crown-who b{font-size:12.5px;font-weight:800;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crown-who small{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crown-n{flex:0 0 auto;font-size:12px;font-weight:800;color:#7a4d00;background:#fff3c4;border:1px solid #e6c15b;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.crown-n.zero{color:var(--faint);background:transparent;border-color:var(--line);font-weight:700}
+.crown-rate{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--brass);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crown-caret{flex:0 0 auto;font-size:10px;color:var(--muted)}
+.crown-dates{padding:0 9px 8px 38px;font-size:11.5px;font-weight:700;color:var(--text);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.crown-dates .d{display:inline-block;margin:2px 4px 0 0;padding:1px 7px;border-radius:999px;background:#fff;border:1px solid #e6c15b;color:#7a4d00;font-weight:800;white-space:nowrap}
+.crown-dates.none{color:var(--muted);font-weight:700}
+.crown-empty{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;padding:8px 9px;border:1px dashed var(--line-2);border-radius:10px;background:var(--surface-2);word-break:keep-all}
+body.large-font .crown-head b{font-size:15.5px}
+body.large-font .crown-head small{font-size:12px}
+body.large-font .crown-who b{font-size:14px}
+body.large-font .crown-who small{font-size:11.5px}
+body.large-font .crown-n{font-size:13.5px}
+body.large-font .crown-rate{font-size:12.5px}
+body.large-font .crown-dates,body.large-font .crown-empty{font-size:13px}
+
+/* ---------- 📖 271) 새나 교사 지침서 뷰어 (이 기기 안에서만 — 외부·Firebase 업로드 0건) ---------- */
+html.solo-guide main.main,
+html.solo-guide .masthead,
+html.solo-guide .tabs{display:none!important}
+html.solo-guide body{overflow:hidden}
+#guide-viewer-modal .modal-box.gv-box{max-width:820px;max-height:calc(100dvh - 16px)}
+#guide-viewer-modal .modal-body.gv-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gv-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.gv-tools input[type="file"]{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.gv-tools .gv-pick{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border-radius:12px;background:#164194;color:#fff;font-size:14.5px;font-weight:900;line-height:1.2;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.gv-tools .gv-pick:active{transform:scale(.985);filter:brightness(.96)}
+.gv-tools .gv-official{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap;text-decoration:none;box-sizing:border-box}
+.gv-status{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.gv-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gv-nav.hidden{display:none!important}
+.gv-count{font-size:13px;font-weight:900;color:var(--strong);margin:0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gv-nav .btn{white-space:nowrap;min-height:40px}
+.gv-nav .btn:disabled{opacity:.4}
+.gv-nav .gv-clear{margin-left:auto}
+.gv-pages{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gv-page{position:relative;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;min-width:0}
+.gv-page.active{outline:3px solid #3B82C4;outline-offset:-1px}
+.gv-page img{display:block;width:100%;max-width:100%;height:auto;background:#fff}
+.gv-page .pdf-page-n{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.62);color:#fff;font-size:11px;font-weight:800;line-height:1.3;pointer-events:none}
+.gv-empty{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.6;padding:20px 12px;text-align:center;border:1px dashed var(--line-2);border-radius:12px;background:var(--surface-2);word-break:keep-all}
+.gv-empty small{display:block;margin-top:4px;font-size:11px;color:var(--faint)}
+.gv-note{font-size:11px;font-weight:700;color:var(--faint);line-height:1.45;word-break:keep-all}
+body.large-font .gv-status,body.large-font .gv-empty{font-size:14px}
+body.large-font .gv-count{font-size:15px}
+
+/* 👑 271) 왕관 순위 패널 접기/펼치기 — 교사모드는 간결한 TOP3 카드로 접혀 있다 */
+.crown-head .crown-toggle{margin-left:auto;padding:4px 9px;font-size:11px;flex:0 0 auto;white-space:nowrap}
+.crown-top3{font-size:12px;font-weight:800;color:#7a4d00;line-height:1.55;word-break:keep-all;background:linear-gradient(180deg,#fffdf3 0%,#fff7dc 100%);border:1px solid #e6c15b;border-radius:10px;padding:7px 9px}
+body.large-font .crown-top3{font-size:13.5px}
+
+/* 🔍 271) 한번에 보기 맨 위 빠른 검색 — 기존 통합 검색(qsearch)과 같은 모양·드롭다운 */
+.pastor-qsearch{position:relative;margin:0 0 10px;min-width:0}
+.pastor-qsearch .qsearch-row{background:var(--surface);border:1.5px solid var(--line-2);border-radius:12px;padding:9px 11px}
+#pastor-search-input{flex:1 1 auto;min-width:0;border:0;background:none;color:var(--text);font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.3;outline:none;padding:0;-webkit-appearance:none;appearance:none;width:100%}
+#pastor-search-input::placeholder{color:var(--head-muted);font-weight:600}
+#pastor-search-input::-webkit-search-cancel-button{display:none}
+body #pastor-search-input:focus{background:transparent !important; border:0 !important; box-shadow:none !important; outline:none !important}
+.pastor-qsearch .qsearch-ico{font-size:15px}
+.pastor-qsearch .qsearch-panel{left:0;right:0;top:calc(100% - 3px);z-index:47}
+.pastor-qsearch .qempty{padding:12px 10px;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5;text-align:center;word-break:keep-all}
+/* 🔍 271) 학생 신상 검색 드롭다운 — 검색창 바로 아래에 통합 검색과 같은 모양(qres)으로 겹쳐 뜬다 */
+.stu-qb-row{position:relative}
+.stu-quick-panel{left:0;right:0;top:calc(100% + 4px);z-index:47}
+.stu-quick-panel .qres-name{font-size:14.5px}
+.stu-quick-panel .qres-meta{font-size:11.5px}
+.stu-quick-panel .qempty{padding:12px 10px;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5;text-align:center;word-break:keep-all}
+
+#guide-viewer-modal input[type="file"]{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#guide-viewer-modal .gv-notice{font-size:11.5px;font-weight:800;color:#9a3b00;background:#fff7e6;border:1px solid #f5c06b;border-radius:9px;padding:5px 8px;line-height:1.4;margin-top:4px;word-break:keep-all}
+.gv-auth{font-size:13.5px;font-weight:800;color:#7c2d12;background:#fff7e6;border:1.5px solid #f5c06b;border-radius:12px;padding:16px 12px;text-align:center;line-height:1.6;word-break:keep-all}
+.gv-auth.hidden{display:none!important}
+.gv-auth small{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#92400e}
+#guide-main.hidden{display:none!important}
+.gv-topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gv-month{flex:1 1 160px;min-width:0;font-size:12.5px;min-height:38px;padding:7px 9px}
+.gv-month.hidden{display:none!important}
+.gv-tools .gv-dl{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,#27AEB3 0%,#1E9599 100%);color:#fff;font-size:13.5px;font-weight:900;line-height:1.2;white-space:nowrap;text-decoration:none;box-sizing:border-box;box-shadow:0 10px 18px -13px rgba(39,174,179,.75)}
+.gv-tools .gv-dl.has-pdf{background:linear-gradient(135deg,#3B82C4 0%,#2D74B3 100%);box-shadow:0 10px 18px -13px rgba(59,130,196,.75)}
+.gv-dl-note{font-size:11px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.gv-admin-box{border:1px dashed #c7d2e0;border-radius:12px;padding:8px 9px;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);min-width:0}
+.gv-admin-box.hidden{display:none!important}
+.gv-admin-title{font-size:12.5px;font-weight:900;color:var(--strong);line-height:1.3}
+.gv-admin-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.gv-admin-row .input{flex:1 1 120px;min-width:0;min-height:40px;font-size:12.5px}
+.gv-admin-row .gv-upload{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border-radius:11px;background:#475569;color:#fff;font-size:12.5px;font-weight:900;line-height:1.2;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.gv-local-box{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.gv-local-box .gv-pick{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border-radius:11px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;box-sizing:border-box}
+.gv-local-box .gv-clear{flex:0 1 auto;white-space:nowrap;min-height:42px;font-size:12px}
+.gv-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gv-nav .gv-count{margin:0 0 0 auto}
 .vis-quick{display:flex;flex-direction:column;gap:4px}
 .vis-quick-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:11.5px}
 .vis-quick-row .nm{font-weight:800;color:var(--strong)}
@@ -6440,20 +6554,28 @@ body.large-font .att-gauge-emoji{font-size:17px}
   body.large-font .att-gauge-pct{font-size:16.5px;min-width:70px}
 }
 /* 🎉 239 · 243) 2026-12-24 흥국 님 "출석 100프로 될때 온도와 함께 폭죽" — 100% 전원 출석 축하 배지(누르면 폭죽 다시) + 두 번 연속 폭죽 */
-.att-gauge-perfect{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);border:1.5px solid #d97706;color:#7c2d12;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px -4px rgba(217,119,6,.55);animation:att-perfect-pop .45s cubic-bezier(.2,1.4,.4,1);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.att-gauge-perfect{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;min-height:36px;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);border:1.5px solid #d97706;color:#7c2d12;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px -4px rgba(217,119,6,.55);animation:att-perfect-pop .45s cubic-bezier(.2,1.4,.4,1);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .att-gauge-perfect:active{transform:scale(.97);filter:brightness(.97)}
 .att-gauge-perfect.hidden{display:none}
+.att-gauge-perfect .apc-crown{font-size:12px;font-weight:900;letter-spacing:-.02em;color:#92400e;line-height:1.2;white-space:nowrap}
+.att-gauge-perfect .apc-crown:empty{display:none}
 @keyframes att-perfect-pop{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 body.large-font .att-gauge-perfect{font-size:16px;min-height:40px}
-#att-perfect-confetti{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
-#att-perfect-confetti .apc-bit{position:absolute;top:0;left:0;display:block;width:9px;height:14px;border-radius:2px;opacity:0;will-change:transform,opacity;animation:apc-burst 2.3s cubic-bezier(.18,.62,.42,1) forwards}
-#att-perfect-confetti .apc-bit.apc-round{border-radius:50%;width:10px;height:10px}
-@keyframes apc-burst{
-  0%{transform:translate3d(0,0,0) rotate(0deg) scale(.5);opacity:0}
-  8%{opacity:1}
-  32%{transform:translate3d(var(--dx1,0px), var(--dy1,-40px), 0) rotate(var(--rot1,0deg)) scale(1.05);opacity:1}
-  72%{opacity:1}
-  100%{transform:translate3d(var(--dx,0px), var(--dy,200px), 0) rotate(var(--rot,360deg)) scale(.9);opacity:0}
+/* 🎆 271) 2026-12-25 흥국 님 "폭죽이 약해" — 화면 가득 6.8초 축제 폭죽(canvas) + 중앙 대형 축하 배너 */
+#att-perfect-confetti{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+#att-perfect-confetti .apc-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#att-perfect-confetti .apc-banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:max-content;max-width:calc(100vw - 24px);padding:12px 20px;border-radius:20px;background:linear-gradient(135deg,#fff7d1 0%,#ffe27a 45%,#ffc93c 100%);border:2.5px solid #d99a0b;box-shadow:0 18px 40px -14px rgba(146,64,14,.6),0 0 0 5px rgba(255,255,255,.55);font-family:inherit;text-align:center;pointer-events:none;will-change:transform,opacity;animation:apc-banner-bounce 3s cubic-bezier(.22,1.2,.36,1) forwards}
+#att-perfect-confetti .apc-banner-main{font-size:clamp(19px,5.3vw,24px);font-weight:900;color:#7a2e00;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}
+#att-perfect-confetti .apc-banner-sub{font-size:clamp(16px,4.5vw,21px);font-weight:900;color:#9a3b00;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+#att-perfect-confetti .apc-banner-count{font-size:clamp(12px,3.3vw,14px);font-weight:800;color:#7a2e00;opacity:.92;line-height:1.25;white-space:nowrap}
+@keyframes apc-banner-bounce{
+  0%{transform:translate(-50%,-50%) scale(.4);opacity:0}
+  10%{transform:translate(-50%,-58%) scale(1.14);opacity:1}
+  22%{transform:translate(-50%,-50%) scale(.95)}
+  36%{transform:translate(-50%,-58%) scale(1.05)}
+  50%{transform:translate(-50%,-51%) scale(1)}
+  78%{transform:translate(-50%,-52%) scale(1);opacity:1}
+  100%{transform:translate(-50%,-66%) scale(.9);opacity:0}
 }
 @media (prefers-reduced-motion: reduce){
   .att-gauge-perfect{animation:none}
@@ -6692,6 +6814,7 @@ body.large-font .nw-edit-hint{font-size:12.5px}
 #section-students.other-readonly .panel-head .btn-primary{display:none !important;}
 #section-attendance.other-readonly .att-bulk,
 #section-attendance.other-readonly #att-class-summary,
+#section-attendance.other-readonly #att-crown-rank,
 #section-attendance.other-readonly .stat-grid,
 #section-attendance.other-readonly #att-stat-line,
 #section-attendance.other-readonly #att-rate-gauge,
@@ -7763,6 +7886,56 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
 #vis-timeline-wrap.vis-mine-only .filters .field{grid-column:1 / -1 !important}
 
 </style>
+<style>
+/* 🎨 271) 2026-12-25 흥국 님 "너무 화려하다 모던한" — 한번에 보기 빠른 실행 색 다이어트 (모던 sena)
+   · 핵심 5개만 차분한 단색 채움 + 흰 글씨: 출석 #2E74B8 · 신상 #1D9499 · 고등부 전체 심방 #3B82C4
+   · 나머지 전부(기도·공지·소통·일정·회의·재정·조직·소식·외부 링크): 흰 바탕 #FFFFFF + 1.5px 테두리 #CFE0E4 + 다크 슬레이트 글씨 #1E293B + 은은한 그림자
+   · 글씨 크기(20px/22px · 360 18.5px)와 키워드별 2열 순서는 그대로 */
+body #pastor-quick-actions .pq-btn,body #pastor-admin-quick-actions .pq-btn{
+  border-width:1.5px !important; border-style:solid !important; border-color:#CFE0E4 !important;
+  background:#FFFFFF !important; color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05), 0 2px 6px -4px rgba(15,23,42,.10) !important;
+}
+body #pastor-quick-actions .pq-btn[data-cat="att"],body #pastor-admin-quick-actions .pq-btn[data-cat="att"]{
+  background:#2E74B8 !important; border-color:#2E74B8 !important; color:#FFFFFF !important;
+  box-shadow:0 2px 8px -5px rgba(46,116,184,.55) !important;
+}
+body #pastor-quick-actions .pq-btn[data-cat="stu"],body #pastor-admin-quick-actions .pq-btn[data-cat="stu"]{
+  background:#1D9499 !important; border-color:#1D9499 !important; color:#FFFFFF !important;
+  box-shadow:0 2px 8px -5px rgba(29,148,153,.55) !important;
+}
+body #pastor-quick-actions .pq-btn[data-cat="visit"],body #pastor-admin-quick-actions .pq-btn[data-cat="visit"]{
+  background:#3B82C4 !important; border-color:#3B82C4 !important; color:#FFFFFF !important;
+  box-shadow:0 2px 8px -5px rgba(59,130,196,.55) !important;
+}
+body #pastor-quick-actions .pq-btn[data-cat="prayer"],body #pastor-admin-quick-actions .pq-btn[data-cat="prayer"],
+body #pastor-quick-actions .pq-btn[data-cat="notice"],body #pastor-admin-quick-actions .pq-btn[data-cat="notice"],
+body #pastor-quick-actions .pq-btn[data-cat="comm"],body #pastor-admin-quick-actions .pq-btn[data-cat="comm"],
+body #pastor-quick-actions .pq-btn[data-cat="sched"],body #pastor-admin-quick-actions .pq-btn[data-cat="sched"],
+body #pastor-quick-actions .pq-btn[data-cat="meeting"],body #pastor-admin-quick-actions .pq-btn[data-cat="meeting"],
+body #pastor-quick-actions .pq-btn[data-cat="fin"],body #pastor-admin-quick-actions .pq-btn[data-cat="fin"],
+body #pastor-quick-actions .pq-btn[data-cat="org"],body #pastor-admin-quick-actions .pq-btn[data-cat="org"],
+body #pastor-quick-actions .pq-btn[data-cat="news"],body #pastor-admin-quick-actions .pq-btn[data-cat="news"],
+body #pastor-quick-actions .pq-btn[data-cat="link"],body #pastor-admin-quick-actions .pq-btn[data-cat="link"],
+body #pastor-quick-actions .pq-btn[data-cat="part"],body #pastor-admin-quick-actions .pq-btn[data-cat="part"],
+body #pastor-quick-actions .pq-btn#pq-prayer-write,body #pastor-admin-quick-actions .pq-btn#aq-prayer-write,
+body #pastor-quick-actions .pq-btn.pq-link,body #pastor-admin-quick-actions .pq-btn.pq-link,
+body #pastor-quick-actions .pq-btn.pq-link-ins,body #pastor-admin-quick-actions .pq-btn.pq-link-ins,
+body #pastor-quick-actions .pq-btn.pq-link-cafe,body #pastor-admin-quick-actions .pq-btn.pq-link-cafe,
+body #pastor-quick-actions .pq-btn.pq-link-kakao,body #pastor-admin-quick-actions .pq-btn.pq-link-kakao,
+body #pastor-quick-actions .pq-btn.aq-fin,body #pastor-admin-quick-actions .pq-btn.aq-fin,
+body #pastor-quick-actions .pq-btn.aq-people,body #pastor-admin-quick-actions .pq-btn.aq-people,
+body #pastor-quick-actions .pq-btn.aq-tools,body #pastor-admin-quick-actions .pq-btn.aq-tools,
+body #pastor-quick-actions .pq-btn.aq-notice,body #pastor-admin-quick-actions .pq-btn.aq-notice,
+body #pastor-quick-actions .pq-btn.aq-teacher-att,body #pastor-admin-quick-actions .pq-btn.aq-teacher-att,
+body #pastor-quick-actions .pq-btn.aq-teacher-profiles,body #pastor-admin-quick-actions .pq-btn.aq-teacher-profiles,
+body #pastor-quick-actions .pq-btn.pq-quiet,body #pastor-admin-quick-actions .pq-btn.pq-quiet,
+body #pastor-quick-actions .pq-btn.life,body #pastor-admin-quick-actions .pq-btn.life,
+body #pastor-quick-actions .pq-btn.birthday,body #pastor-admin-quick-actions .pq-btn.birthday{
+  background:#FFFFFF !important; border-color:#CFE0E4 !important; color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05), 0 2px 6px -4px rgba(15,23,42,.10) !important;
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -8085,6 +8258,7 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
         <div class="classbar-line">
           <strong id="att-banner-classname">전체 학년 · 전체 반</strong>
           <span id="att-banner-teacher" class="badge b-teacher">담당 선생님 미지정</span>
+          <span id="att-banner-crown" class="crown-pill hidden">👑 올해 0개</span>
         </div>
         <p id="att-banner-sub">학년과 반을 선택하면 그 반 이름과 담당 선생님이 여기에 표시됩니다.</p>
       </div>
@@ -8099,6 +8273,9 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
 
     <!-- 반별 출석 현황 (누르면 그 반만 보기) -->
     <div id="att-class-summary" class="acs-panel"></div>
+
+    <!-- 👑 271) 올해 최우수반 왕관 순위 — 주일 100% 출석 달성 시 👑 +1 (출석 기록에서 매번 자동 계산) -->
+    <div id="att-crown-rank" class="crown-panel hidden"></div>
 
     <!-- 새가족반 4주 등반 현황 (새가족반을 고르면 표시) -->
     <div id="newfamily-panel" class="nf-panel hidden"></div>
@@ -8152,7 +8329,7 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
         <span class="att-gauge-tick t75" aria-hidden="true"></span>
       </div>
       <b class="att-gauge-pct" id="att-gauge-pct"><span id="att-gauge-emoji" class="att-gauge-emoji">❄️</span><span id="att-gauge-num">0.0%</span></b>
-      <button type="button" id="att-gauge-perfect" class="att-gauge-perfect hidden" aria-live="polite" onclick="replayAttendancePerfectConfetti()" title="누르면 축하 폭죽이 다시 터집니다">🎉 100% 전원 출석!</button>
+      <button type="button" id="att-gauge-perfect" class="att-gauge-perfect hidden" aria-live="polite" onclick="replayAttendancePerfectConfetti()" title="누르면 축하 폭죽이 다시 터집니다"><span id="att-perfect-main">🎉 100% 전원 출석!</span><span id="att-perfect-crown" class="apc-crown"></span></button>
     </div>
 
     <div class="panel panel-flush">
@@ -8197,6 +8374,16 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
     </div>
 
     <!-- ⓪ ⚡ 교사 빠른 실행 — 교사모드에서도 이 화면 하나로 선생님들이 할 일을 바로 시작한다 -->
+    <!-- 🔍 271) 한번에 보기 맨 위 — 학생·교사·연락처·직책 빠른 검색 (기존 통합 검색과 같은 드롭다운) -->
+    <div class="pastor-qsearch" id="pastor-search">
+      <div class="qsearch-row">
+        <span class="qsearch-ico" aria-hidden="true">🔍</span>
+        <input type="text" id="pastor-search-input" class="qsearch-input" placeholder="학생·교사·연락처·직책 빠른 검색" autocomplete="off" aria-label="한번에 보기 빠른 검색" oninput="onPastorSearchInput()" onfocus="onPastorSearchFocus()" onkeydown="onPastorSearchKey(event)" />
+        <button type="button" id="pastor-search-clear" class="qsearch-clear hidden" onclick="clearPastorSearch()" aria-label="검색 지우기" title="검색 지우기">✕</button>
+      </div>
+      <div id="pastor-search-panel" class="qsearch-panel hidden" aria-label="검색 결과"></div>
+    </div>
+
     <div class="pastor-sec" id="pastor-quick-sec">
       <div class="pastor-sec-head">
         <h3 class="pastor-sec-title">⚡ 교사 빠른 실행</h3>
@@ -8343,6 +8530,8 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
           <button type="button" id="stu-quick-clear" class="stu-qb-clear" onclick="clearStudentQuickSearch()" aria-label="검색어 지우기" hidden>✕</button>
         </div>
         <button type="button" id="stu-quick-filter-toggle" class="stu-qb-filterbtn" onclick="toggleStudentQuickFilters()" aria-expanded="false" title="학년·출석구분·성별 상세 필터 보기" aria-label="상세 필터">⚙️</button>
+        <!-- 🔍 271) 학생 신상 검색 드롭다운 — 검색창 바로 아래에 결과 (통합 검색과 같은 qres 모양) -->
+        <div id="stu-quick-panel" class="qsearch-panel stu-quick-panel hidden" aria-label="학생 검색 결과"></div>
       </div>
       <div id="stu-quick-chips" class="stu-qb-chips" role="group" aria-label="반 선택"></div>
       <div id="stu-quick-sum" class="stu-qb-sum" role="status" aria-live="polite"></div>
@@ -10104,6 +10293,57 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
 </div>
 
 <!-- ===== ➕ 심방 한 줄 빠른 기록 ===== -->
+<!-- ===== 📖 271) 새나(새벽나라) 교사 지침서 뷰어 — 교사 내부 열람용 =====
+     · 교사로 확인된 기기(currentDeviceTeacher)만 열람 · 출처: 두란노 새벽나라 (외부 공유/유출 금지)
+     · 쪽 그림은 Firebase 별도 노드 bethel_guides/{YYYY-MM} 에서 읽어만 온다 (공개 GitHub 저장소에 이미지 파일 0건)
+     · [📤 새 월호 PDF 올리기]는 지정 관리자만 · [📄 내 폰의 PDF로 보기]는 이 기기(IndexedDB)에만 보관 -->
+<div id="guide-viewer-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="guide-viewer-title">
+  <div class="modal-box gv-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="guide-viewer-title">📖 새나 교사 지침서</h3>
+        <p class="gv-notice" id="guide-notice">우리 교회 교사 내부 열람용 · 외부 공유/유출 금지 (출처: 두란노 새벽나라)</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeGuideViewer()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body gv-body">
+      <div class="gv-auth hidden" id="guide-auth-msg">🔒 교사 이름을 먼저 선택해 주세요.<br>교사로 확인된 기기에서만 지침서를 열람할 수 있습니다.<small>홈으로 돌아가 [내 반 바로 열기]에서 선생님 이름을 고른 뒤 다시 열어 주세요.</small></div>
+      <div id="guide-main">
+        <div class="gv-topbar">
+          <select id="guide-month-select" class="select gv-month" onchange="onGuideMonthChange(this.value)" aria-label="지침서 월호 고르기" hidden></select>
+          <span class="gv-count" id="guide-count">0 / 0쪽</span>
+        </div>
+        <div class="gv-tools">
+          <a class="gv-dl" id="guide-download-link" href="https://www.duranno.com/sena/magazine.asp?cat=322&amp;pG=1" target="_blank" rel="noopener noreferrer" title="두란노 공식 페이지에서 원본 PDF를 받으세요 (두란노 로그인 후 열람)">📥 PDF 내려받기</a>
+          <a class="gv-official" id="guide-official-link" href="https://www.duranno.com/sena/magazine.asp?cat=322&amp;pG=1" target="_blank" rel="noopener noreferrer" title="두란노 공식 새나 지침서 — 두란노 로그인 후 열람합니다. 새 창으로 열립니다">🔗 두란노 공식 지침서 받기</a>
+        </div>
+        <div class="gv-dl-note" id="guide-dl-note">원본 PDF는 [🔗 두란노 공식 지침서 받기]에서 두란노 로그인 후 내려받을 수 있습니다.</div>
+        <div class="gv-status" id="guide-status" aria-live="polite">지침서를 불러오는 중…</div>
+        <div class="gv-nav hidden" id="guide-nav">
+          <button type="button" class="btn btn-sm btn-outline" id="guide-prev" onclick="guideStep(-1)">‹ 이전</button>
+          <button type="button" class="btn btn-sm btn-outline" id="guide-next" onclick="guideStep(1)">다음 ›</button>
+        </div>
+        <div class="gv-pages" id="guide-pages"></div>
+        <div class="gv-admin-box hidden" id="guide-admin-box">
+          <b class="gv-admin-title">📤 새 월호 PDF 올리기 (관리자 전용)</b>
+          <div class="gv-admin-row">
+            <input type="text" id="guide-month-input" class="input" placeholder="월호 예: 2027-01" aria-label="올릴 월호 (예: 2027-01)" autocomplete="off" />
+            <label class="gv-upload" for="guide-upload-input">📤 PDF 고르기 → 쪽 그림으로 올리기</label>
+            <input type="file" id="guide-upload-input" accept="application/pdf,.pdf" onchange="onGuideUploadPicked(this)" aria-label="올릴 지침서 PDF 고르기" />
+          </div>
+          <div class="gv-dl-note">PDF를 고르면 이 기기에서 쪽 그림(JPEG)으로 바꿔 Firebase bethel_guides/{월호}에 저장합니다. 공개 홈페이지(GitHub)에는 올리지 않습니다.</div>
+        </div>
+        <div class="gv-local-box">
+          <label class="gv-pick" for="guide-pdf-input">📄 내 폰의 PDF로 보기</label>
+          <input type="file" id="guide-pdf-input" accept="application/pdf,.pdf" onchange="onGuidePdfPicked(this)" aria-label="내 폰의 교사 지침서 PDF 고르기" />
+          <button type="button" class="btn btn-sm btn-outline gv-clear" id="guide-clear" onclick="clearGuideViewer()" title="이 기기에 보관해 둔 내 폰 PDF를 지웁니다">🗑 내 폰 보관 지우기</button>
+        </div>
+        <div class="gv-note">이 지침서는 교사 확인 뒤에만 열리며 공개 홈페이지·검색에는 올라가지 않습니다. 내 폰으로 고른 PDF는 이 기기(IndexedDB)에만 보관됩니다.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="quick-vis-modal" class="modal">
   <div class="modal-box narrow">
     <div class="modal-head">
@@ -14547,79 +14787,214 @@ function attendancePerfectKey(dateStr, snap) {
   const team = teamEl ? String(teamEl.value || 'ALL') : 'ALL';
   return String(dateStr || '') + '|' + team + '|' + String(snap && snap.total) + '|' + String(snap && snap.attended);
 }
-function celebrateAttendancePerfect(gaugeEl) {
+let attPerfectFx = null;
+function cancelAttendancePerfectFx() {
   try {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   /* 움직임 줄이기 — 배지만 */
+    if (attPerfectFx) {
+      if (attPerfectFx.raf) cancelAnimationFrame(attPerfectFx.raf);
+      if (attPerfectFx.layer && attPerfectFx.layer.parentNode) attPerfectFx.layer.parentNode.removeChild(attPerfectFx.layer);
+    }
+  } catch (e) { /* 무시 */ }
+  attPerfectFx = null;
+  try {
     const old = document.getElementById('att-perfect-confetti');
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (attPerfectConfettiTimer) { clearTimeout(attPerfectConfettiTimer); attPerfectConfettiTimer = null; }
-    if (attPerfectConfettiBurstTimer) { clearTimeout(attPerfectConfettiBurstTimer); attPerfectConfettiBurstTimer = null; }
+  } catch (e2) { /* 무시 */ }
+}
+function celebrateAttendancePerfect(gaugeEl, crownInfo) {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   /* 움직임 줄이기 — 배지만 */
+    cancelAttendancePerfectFx();
     const layer = document.createElement('div');
     layer.id = 'att-perfect-confetti';
     layer.setAttribute('aria-hidden', 'true');
+    const banner = document.createElement('div');
+    banner.className = 'apc-banner';
+    banner.innerHTML = '<span class="apc-banner-main">👑 100% 전원 출석!</span>' +
+      '<span class="apc-banner-sub">왕관 +1개 획득!</span>' +
+      (crownInfo && crownInfo.count ? '<span class="apc-banner-count">' + escapeHtml(crownInfo.label || '') + ' · 올해 누적 👑 ' + crownInfo.count + '개</span>' : '');
+    layer.appendChild(banner);
     document.body.appendChild(layer);
-    const vw = window.innerWidth || 412, vh = window.innerHeight || 800;
-    let cx = vw / 2;
-    let cy = Math.round(vh * 0.36);
-    try {
-      const r = gaugeEl && gaugeEl.getBoundingClientRect ? gaugeEl.getBoundingClientRect() : null;
-      /* 온도계가 지금 화면 안에 보이면 그 자리에서, 스크롤돼 화면 밖이면 보이는 화면 가운데에서 터뜨린다 */
-      if (r && r.width > 0 && r.top >= -10 && r.top <= vh - 80) { cx = r.left + r.width / 2; cy = r.top + Math.min(r.height / 2, 36); }
-    } catch (e) { /* 무시 */ }
-    cx = Math.max(48, Math.min(vw - 48, cx));
-    cy = Math.max(90, Math.min(Math.round(vh * 0.55), cy));
-    const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308', '#fb7185', '#34d399'];
-    const shapes = ['', ' apc-round'];
-    function spawnBurst(bx, by, count, spread, durBase) {
-      try {
-        if (!layer.parentNode) return;
-        bx = Math.max(24, Math.min(vw - 24, bx));
-        for (let i = 0; i < count; i++) {
-          const bit = document.createElement('i');
-          bit.className = 'apc-bit' + shapes[i % shapes.length];
-          const left = Math.round(bx - 6 + (Math.random() * 12 - 6));
-          const top = Math.round(by - 8 + (Math.random() * 16 - 8));
-          const dx = Math.round((Math.random() * 2 - 1) * (70 + Math.random() * spread));
-          const dy = Math.round(170 + Math.random() * 230);
-          const rot = Math.round((Math.random() * 2 - 1) * 720);
-          const dur = (durBase + Math.random() * 0.5).toFixed(2) + 's';
-          const delay = (Math.random() * 0.14).toFixed(2) + 's';
-          bit.style.left = left + 'px';
-          bit.style.top = top + 'px';
-          bit.style.background = colors[i % colors.length];
-          bit.style.setProperty('--dx', dx + 'px');
-          bit.style.setProperty('--dy', dy + 'px');
-          bit.style.setProperty('--rot', rot + 'deg');
-          bit.style.setProperty('--dx1', Math.round(dx * 0.58) + 'px');
-          bit.style.setProperty('--dy1', Math.round(dy * -0.24 - 28) + 'px');
-          bit.style.setProperty('--rot1', Math.round(rot * 0.38) + 'deg');
-          bit.style.animationDuration = dur;
-          bit.style.animationDelay = delay;
-          layer.appendChild(bit);
-        }
-      } catch (e) { /* 무시 */ }
+    const rect = layer.getBoundingClientRect ? layer.getBoundingClientRect() : null;
+    const vw = Math.max(280, Math.round((rect && rect.width) || window.innerWidth || 412));
+    const vh = Math.max(380, Math.round((rect && rect.height) || window.innerHeight || 800));
+    const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+    const canvas = document.createElement('canvas');
+    canvas.className = 'apc-canvas';
+    canvas.width = Math.max(1, Math.round(vw * dpr));
+    canvas.height = Math.max(1, Math.round(vh * dpr));
+    layer.appendChild(canvas);
+    const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+    if (!ctx) { if (layer.parentNode) layer.parentNode.removeChild(layer); return; }
+    ctx.scale(dpr, dpr);
+
+    const RAINBOW = ['#f43f5e', '#fb7185', '#f59e0b', '#fbbf24', '#10b981', '#34d399', '#3b82f6', '#38bdf8', '#a855f7', '#e879f9', '#facc15'];
+    const GOLD = ['#ffd34d', '#fbbf24', '#f59e0b', '#fde68a', '#ffe9a8', '#ffc107'];
+    const GLYPHS = ['👑', '✨', '🎉'];
+    const sp = [];        /* 스파크 — 꼬리 달린 방사형 입자 */
+    const gl = [];        /* 👑✨🎉 — 천천히 떨어지며 반짝이는 파티클 */
+    const rockets = [];   /* 날아가서 터지는 로켓 */
+    const queue = [];     /* 시간표(초) */
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function addSpark(x, y, vx, vy, color, life, size) {
+      sp.push({ x: x, y: y, vx: vx, vy: vy, color: color, life: life, max: life, size: size });
     }
-    /* 🎊 243) 0초 첫 팡(가운데) + 1.8초 둘째 팡(좌우에서) → 약 5.2초에 자동 정리 */
-    spawnBurst(cx, cy, 36, 130, 1.9);
-    attPerfectConfettiBurstTimer = setTimeout(function () {
-      attPerfectConfettiBurstTimer = null;
-      const by = Math.min(Math.round(vh * 0.55), Math.max(150, cy + 20));
-      spawnBurst(Math.round(vw * 0.18), by, 20, 150, 2.5);
-      spawnBurst(Math.round(vw * 0.82), by, 20, 150, 2.5);
-    }, 1800);
-    attPerfectConfettiTimer = setTimeout(function () {
-      const el = document.getElementById('att-perfect-confetti');
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-      attPerfectConfettiTimer = null;
-      attPerfectConfettiBurstTimer = null;
-    }, 5200);
+    function addGlyph(x, y, vx, vy, ch, size, life) {
+      gl.push({ x: x, y: y, vx: vx, vy: vy, ch: ch, size: size, life: life, max: life,
+        rot: rnd(-0.9, 0.9), vr: rnd(-1.1, 1.1), ph: rnd(0, 6.28) });
+    }
+    /* 방사형 폭발 — count 개 스파크를 360° 고르게(조금씩 무작위) + 👑/✨/🎉 */
+    function burst(x, y, count, power, colors, opt) {
+      opt = opt || {};
+      x = Math.max(10, Math.min(vw - 10, x));
+      y = Math.max(10, Math.min(vh - 10, y));
+      const baseAngle = rnd(0, 6.28);
+      for (let i = 0; i < count; i++) {
+        const a = baseAngle + (i / count) * 6.2832 + rnd(-0.09, 0.09);
+        const roll = Math.random();
+        const speed = (roll < 0.16 ? rnd(1.0, 1.32) : rnd(0.28, 0.98)) * power;
+        addSpark(x, y, Math.cos(a) * speed, Math.sin(a) * speed - (opt.lift || 0),
+          pick(colors), rnd(0.95, 1.95), rnd(1.5, 3.4));
+      }
+      const n = opt.glyphs || 5;
+      for (let j = 0; j < n; j++) {
+        const a = -Math.PI / 2 + rnd(-1.15, 1.15);
+        const s = rnd(100, 290) * (power / 460);
+        addGlyph(x, y, Math.cos(a) * s, Math.sin(a) * s, pick(GLYPHS), rnd(17, 27), rnd(2.3, 3.4));
+      }
+    }
+    /* 로켓 — 아래에서 목표 지점까지 포물선으로 날아간 뒤 터진다 */
+    function launchRocket(tx, ty, power, colors, count, glyphs) {
+      rockets.push({ sx: Math.max(24, Math.min(vw - 24, tx + rnd(-vw * 0.18, vw * 0.18))), sy: vh + 8,
+        tx: tx, ty: ty, power: power, colors: colors, count: count, glyphs: glyphs || 4,
+        t: 0, dur: rnd(0.5, 0.62) });
+    }
+    /* ── 시간표: 0초 중앙·좌·우 동시 대형 폭발 → 1~5초 0.7초 간격 로켓 7발 → 5.5초 피날레 대형 골드 버스트 ── */
+    queue.push({ t: 0, fn: function () {
+      burst(vw * 0.5, Math.round(vh * 0.34), 150, 560, RAINBOW, { glyphs: 8 });
+      burst(vw * 0.16, Math.round(vh * 0.46), 110, 470, GOLD, { glyphs: 6 });
+      burst(vw * 0.84, Math.round(vh * 0.46), 110, 470, RAINBOW, { glyphs: 6 });
+    } });
+    const rocketPlan = [
+      [0.9, vw * 0.26, vh * 0.30, 430, GOLD], [1.55, vw * 0.74, vh * 0.27, 430, RAINBOW],
+      [2.2, vw * 0.50, vh * 0.20, 450, GOLD], [2.85, vw * 0.13, vh * 0.50, 420, RAINBOW],
+      [3.5, vw * 0.87, vh * 0.48, 420, GOLD], [4.15, vw * 0.35, vh * 0.40, 430, RAINBOW],
+      [4.8, vw * 0.65, vh * 0.42, 430, GOLD]
+    ];
+    rocketPlan.forEach(function (p) {
+      queue.push({ t: p[0], fn: function () { launchRocket(p[1], p[2], p[3], p[4], 86, 5); } });
+    });
+    queue.push({ t: 5.5, fn: function () {
+      burst(vw * 0.5, vh * 0.30, 220, 640, GOLD, { glyphs: 12 });
+      burst(vw * 0.18, vh * 0.40, 130, 520, RAINBOW, { glyphs: 6 });
+      burst(vw * 0.82, vh * 0.40, 130, 520, GOLD, { glyphs: 6 });
+    } });
+    queue.sort(function (a, b) { return a.t - b.t; });
+    const DURATION = 6800;   /* 약 6.8초 뒤 canvas·배너 정리 */
+
+    let lastT = performance.now();
+    const startT = lastT;
+    function frame(now) {
+      if (!layer.parentNode) { attPerfectFx = null; return; }
+      const elapsed = (now - startT) / 1000;
+      let dt = (now - lastT) / 1000;
+      lastT = now;
+      if (dt > 0.05) dt = 0.05;
+      if (dt < 0) dt = 0;
+      while (queue.length && queue[0].t <= elapsed) { try { queue.shift().fn(); } catch (eQ) { /* 무시 */ } }
+
+      for (let i = sp.length - 1; i >= 0; i--) {
+        const p = sp[i];
+        p.life -= dt;
+        if (p.life <= 0) { sp.splice(i, 1); continue; }
+        p.vy += 420 * dt;
+        const drag = Math.exp(-1.6 * dt);
+        p.vx *= drag; p.vy *= drag;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+      for (let i = gl.length - 1; i >= 0; i--) {
+        const g = gl[i];
+        g.life -= dt;
+        if (g.life <= 0) { gl.splice(i, 1); continue; }
+        g.vy = Math.min(92, g.vy + 46 * dt);
+        g.vx *= Math.exp(-1.8 * dt);
+        g.x += (g.vx + Math.sin(elapsed * 3.1 + g.ph) * 16) * dt;
+        g.y += g.vy * dt;
+        g.rot += g.vr * dt;
+      }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.t += dt;
+        if (r.t >= r.dur) {
+          burst(r.tx, r.ty, r.count, r.power, r.colors, { glyphs: r.glyphs });
+          rockets.splice(i, 1);
+        }
+      }
+
+      ctx.clearRect(0, 0, vw, vh);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < sp.length; i++) {
+        const p = sp[i];
+        const a = Math.max(0, Math.min(1, p.life / p.max));
+        const tx = p.x - p.vx * 0.055, ty = p.y - p.vy * 0.055;
+        ctx.globalAlpha = a * 0.3;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size * 3.2;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.globalAlpha = a;
+        ctx.lineWidth = p.size;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.globalAlpha = a * 0.95;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.7, p.size * 0.5), 0, 6.2832); ctx.fill();
+      }
+      for (let i = 0; i < rockets.length; i++) {
+        const r = rockets[i];
+        const u = Math.min(1, r.t / r.dur);
+        const e = 1 - Math.pow(1 - u, 2);
+        const x = r.sx + (r.tx - r.sx) * e;
+        const y = r.sy + (r.ty - r.sy) * e - Math.sin(u * Math.PI) * 60;
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = '#fff3b0';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x, y + 26); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#ffd34d';
+        ctx.beginPath(); ctx.arc(x, y, 3.6, 0, 6.2832); ctx.fill();
+      }
+      for (let i = 0; i < gl.length; i++) {
+        const g = gl[i];
+        const a = Math.min(1, g.life / 0.6) * Math.min(1, (g.max - g.life) / 0.25 + 0.15);
+        const tw = 0.55 + 0.45 * Math.abs(Math.sin(elapsed * 6.5 + g.ph));
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(g.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, a * tw));
+        ctx.font = g.size + 'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(g.ch, 0, 0);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed >= DURATION / 1000) {
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+        attPerfectFx = null;
+        return;
+      }
+      if (attPerfectFx) attPerfectFx.raf = requestAnimationFrame(frame);
+    }
+    attPerfectFx = { layer: layer, raf: requestAnimationFrame(frame), canvas: canvas };
   } catch (e) { /* 폭죽이 실패해도 숫자·배지는 그대로 */ }
 }
 /* 🧨 243) 노란 [🎉 100% 전원 출석!] 배지를 누를 때마다 폭죽을 다시 터뜨린다 */
 function replayAttendancePerfectConfetti() {
   try {
     const wrap = document.getElementById('att-rate-gauge');
-    celebrateAttendancePerfect(wrap);
+    let crownInfo = null;
+    try { crownInfo = attendanceCrownForSelection(currentAttendanceSunday()); } catch (eC) { crownInfo = null; }
+    celebrateAttendancePerfect(wrap, crownInfo);
   } catch (e) { /* 무시 */ }
 }
 function updateAttendanceGauge(rate, snap, dateStr) {
@@ -14634,16 +15009,23 @@ function updateAttendanceGauge(rate, snap, dateStr) {
     if (badge) badge.classList.toggle('hidden', !perfect);
     if (wrap) wrap.setAttribute('data-perfect', perfect ? '1' : '0');
     if (perfect) {
-      if (wrap) wrap.setAttribute('aria-label', '주일 출석률 ' + num + ' — 100% 전원 출석!');
+      let crownInfo = null;
+      try { crownInfo = (typeof attendanceCrownForSelection === 'function') ? attendanceCrownForSelection(dateStr) : null; } catch (eC) { crownInfo = null; }
+      const crownSpan = document.getElementById('att-perfect-crown');
+      if (crownSpan) crownSpan.textContent = crownInfo ? ('👑 왕관 +1개! (올해 누적 ' + crownInfo.count + '개)') : '';
+      if (wrap) wrap.setAttribute('aria-label', '주일 출석률 ' + num + ' — 100% 전원 출석!' + (crownInfo ? ' 왕관 +1개' : ''));
       const key = attendancePerfectKey(dateStr, snap);
       const visible = !!(wrap && wrap.getBoundingClientRect && wrap.getBoundingClientRect().width > 0 &&
         (typeof currentTab === 'undefined' || currentTab === 'attendance'));
       if (visible && attPerfectShownKey !== key) {
         attPerfectShownKey = key;
-        celebrateAttendancePerfect(wrap);
+        celebrateAttendancePerfect(wrap, crownInfo);
       }
     } else {
       attPerfectShownKey = '';
+      const crownSpan0 = document.getElementById('att-perfect-crown');
+      if (crownSpan0) crownSpan0.textContent = '';
+      cancelAttendancePerfectFx();
     }
   } catch (e) { /* 무시 */ }
   if (!fill) return;
@@ -14857,17 +15239,19 @@ function updateAttendanceClassBanner() {
   const nameEl = document.getElementById('att-banner-classname');
   const teacherEl = document.getElementById('att-banner-teacher');
   const subEl = document.getElementById('att-banner-sub');
+  const crownEl = document.getElementById('att-banner-crown');
   if (!nameEl || !teacherEl || !subEl) return;
 
   const grade = gradeSel ? gradeSel.value : 'ALL';
   const team = teamSel ? teamSel.value : 'ALL';
+  const _attDateEl = document.getElementById('attendance-date');
+  const bannerDateStr = (_attDateEl && _attDateEl.value) || getCurrentOrRecentSundayString();
 
   if (team && team !== 'ALL') {
     const cls = getClassById(team);
     if (cls && isCanaanClass(cls)) {
       /* 🏜️ 광야 방 상단 — 이 방을 직접 골랐을 때만 별도 요약을 보여 준다 */
-      const dayEl = document.getElementById('attendance-date');
-      const dayStr = (dayEl && dayEl.value) || getCurrentOrRecentSundayString();
+      const dayStr = bannerDateStr;
       const dayRec = (appState.attendance && appState.attendance[dayStr]) || {};
       const list = canaanStudents();
       let cPresent = 0, cWorship = 0, cAbsent = 0, cUnchecked = 0;
@@ -14886,6 +15270,7 @@ function updateAttendanceClassBanner() {
         (cWorship ? ' (본당 ' + cWorship + ')' : '') + ' · 결석 ' + cAbsent + '명' +
         (cUnchecked ? ' · 미체크 ' + cUnchecked + '명' : '') +
         ' · 이 방 학생은 전체 출석률·보고서·통계에서 빠집니다.';
+      if (crownEl) crownEl.classList.add('hidden');
       updateClassLeaderBars();
       return;
     }
@@ -14900,6 +15285,19 @@ function updateAttendanceClassBanner() {
         teacherEl.textContent = '담당 선생님 미지정';
       }
       subEl.textContent = '이 반 학생 ' + n + '명 · 반 이름과 담당 선생님은 [반이름·교사 변경]에서 언제든 고칠 수 있습니다.';
+      /* 👑 271) 이 반의 올해 왕관 개수 — 출석 기록에서 자동 계산 */
+      if (crownEl) {
+        const _cr = attendanceCrownRanking(bannerDateStr);
+        const _crow = attendanceCrownRowOf(_cr, cls.id);
+        if (_crow) {
+          crownEl.textContent = '👑 올해 ' + _crow.count + '개';
+          crownEl.className = 'crown-pill' + (_crow.count ? '' : ' zero');
+          crownEl.title = _cr.year + '년 주일 출석 100% 달성 ' + _crow.count + '회';
+          crownEl.classList.remove('hidden');
+        } else {
+          crownEl.classList.add('hidden');
+        }
+      }
       updateClassLeaderBars();
       return;
     }
@@ -14909,6 +15307,7 @@ function updateAttendanceClassBanner() {
   teacherEl.className = 'badge b-count';
   teacherEl.textContent = '반을 고르면 담당 선생님이 보입니다';
   subEl.textContent = '학생 ' + (grade === 'ALL' ? normalStudents().length : gradeTotal(grade)) + '명 · 학년과 반을 고르면 그 반 이름과 담당 선생님이 여기에 나타납니다.';
+  if (crownEl) crownEl.classList.add('hidden');
   updateClassLeaderBars();
 }
 
@@ -15875,6 +16274,14 @@ function refreshAttendanceStatsUI(dateStr) {
   set('att-stat-line-text', '총원 ' + snap.total + ' · 출석 ' + snap.attended + ' · 결석 ' + snap.absent + ' · 본당 ' + snap.worship + ' · ' + snap.rate + '%');
   const bar = document.getElementById('stat-rate-bar');
   if (bar) bar.style.width = snap.rate + '%';
+  /* 👑 271) 출석 버튼 한 번으로 100%가 됐을 때도 반 배너·반별 현황·왕관 순위가 바로 맞춰지게 */
+  try {
+    if (!attendanceViewIsOtherRestricted()) {
+      updateAttendanceClassBanner();
+      renderAttendanceClassSummary(dateStr);
+      renderAttendanceCrownRank(dateStr);
+    }
+  } catch (eCrownRefresh) { /* 무시 */ }
   updateAttendanceGauge(snap.rate, snap, dateStr);
 }
 
@@ -15907,11 +16314,13 @@ function renderAttendanceView() {
     paintAbsenceAlert('att-absence-alert', [], { dateStr: dateStr });
     const absenceChip0 = document.getElementById('att-absence-chip');
     if (absenceChip0) absenceChip0.classList.add('hidden');
+    const crownBox0 = document.getElementById('att-crown-rank');
+    if (crownBox0) { crownBox0.innerHTML = ''; crownBox0.classList.add('hidden'); }
     return;
   }
   updateAttendanceClassBanner();
   renderNewFamilyPanel();
-  if (!attOtherRestricted) renderAttendanceClassSummary(dateStr);
+  if (!attOtherRestricted) { renderAttendanceClassSummary(dateStr); renderAttendanceCrownRank(dateStr); }
   renderMyBar();
   if (!attOtherRestricted) renderBirthdayWeekBanner(dateStr);
   renderSortBars();
@@ -16060,9 +16469,11 @@ function renderAttendanceClassSummary(dateStr) {
   const day = dateStr || (dateInput && dateInput.value) || getCurrentOrRecentSundayString();
   const f = readAttendanceFilters();
   const classes = appState.classes || [];
+  const crownRank = attendanceCrownRanking(day);
   let totalAll = 0, attendedAll = 0;
   const cards = classes.map(function (cls) {
     const c = attendanceClassCounts(cls, day);
+    const crow = attendanceCrownRowOf(crownRank, cls.id);
     totalAll += c.total;
     attendedAll += (c.present + c.worship);
     const label = classDisplayLabel(cls.grade, classShortLabel(cls));
@@ -16072,9 +16483,12 @@ function renderAttendanceClassSummary(dateStr) {
       ' data-total="' + c.total + '" data-present="' + c.present + '"' +
       ' data-absent="' + c.absent + '" data-online="' + c.online + '" data-worship="' + c.worship + '"' +
       ' data-attended="' + c.attended + '" data-rate="' + c.rate + '" data-risk="' + c.risk + '"' +
-      ' aria-label="' + escapeHtml(label) + ' 출석 인정 ' + c.attended + '명, 출석률 ' + c.rate + '%, 누르면 이 반을 고릅니다"' +
+      (crow ? ' data-crown="' + crow.count + '"' : '') +
+      ' aria-label="' + escapeHtml(label) + ' 출석 인정 ' + c.attended + '명, 출석률 ' + c.rate + '%,' + (crow ? ' 올해 왕관 ' + crow.count + '개,' : '') + ' 누르면 이 반을 고릅니다"' +
       ' onclick="selectAttendanceClass(\'' + cls.id + '\')">' +
-      '<span class="acs-top"><span class="acs-name">' + escapeHtml(label) + '</span><span class="acs-rate">' + c.rate + '%</span></span>' +
+      '<span class="acs-top"><span class="acs-name">' + escapeHtml(label) + '</span>' +
+      (crow ? '<span class="acs-crown' + (crow.count ? '' : ' zero') + '" title="' + crownRank.year + '년 주일 100% 출석 달성 ' + crow.count + '회">👑 ' + crow.count + '</span>' : '') +
+      '<span class="acs-rate">' + c.rate + '%</span></span>' +
       '<span class="acs-line">출석 인정 <b class="p">' + c.attended + '</b> / ' + c.total + '명</span>' +
       '<span class="acs-sub">출석 ' + c.present + ' · 본당 <b class="w">' + c.worship + '</b></span>' +
       '<span class="acs-sub">결석 <b class="a">' + c.absent + '</b> · 미체크 ' + c.unchecked + '</span>' +
@@ -16117,6 +16531,143 @@ function renderAttendanceClassSummary(dateStr) {
       (adminModeOn() ? ' · 🏜️ 광야은 현황만 보여 주고 통계(전체 %·보고서·출석 통계)에는 넣지 않습니다.' : '') + '</p>';
   }
   box.innerHTML = html;
+}
+
+/* ------------------------------ 👑 271) 반별 100% 출석 왕관 누적 ------------------------------ */
+/* 주일 출석 100% = 그 반 학생(가끔 출석 제외) 전원이 '출석 인정'(출석·본당예배).
+   온도계·100% 폭죽(attendanceStatSnapshot)·반별 출석 현황(attendanceClassCounts)과 같은 기준·같은 함수를 쓴다.
+   별도 저장값 없이 appState.attendance 에서 매번 그대로 계산한다(라이브 DB 쓰기 0). */
+function crownYearOf(dateStr) {
+  const m = String(dateStr == null ? '' : dateStr).match(/^(\d{4})-/);
+  return m ? parseInt(m[1], 10) : (new Date().getFullYear());
+}
+function crownSundayDates(year) {
+  const att = (appState && appState.attendance) || {};
+  return Object.keys(att).filter(function (d) {
+    return isSundayDate(d) && crownYearOf(d) === year;
+  }).sort();
+}
+function attendanceCrownRanking(dateStr) {
+  const year = crownYearOf(dateStr || currentAttendanceSunday());
+  const sundays = crownSundayDates(year);
+  const rows = [];
+  (appState.classes || []).forEach(function (cls, idx) {
+    if (isCanaanClass(cls)) return;               /* 🏜️ 광야 제외 */
+    const base = studentsInClass(cls.id).filter(function (s) { return !isOccasionalStudent(s); });
+    if (!base.length) return;                      /* 인원 0명인 반(빈 새가족반)은 집계 제외 */
+    const dates = [];
+    let sum = 0, weeks = 0;
+    sundays.forEach(function (d) {
+      const c = attendanceClassCounts(cls, d);
+      if (!c.total) return;                        /* 그 주에 인원이 없던 반은 그 주 제외 */
+      weeks += 1;
+      sum += (c.attended * 100 / c.total);
+      if (c.attended === c.total) dates.push(d);   /* 인원 ≥ 1 · 전원 출석 인정 = 👑 +1 */
+    });
+    rows.push({
+      id: cls.id, cls: cls, index: idx,
+      label: classDisplayLabel(cls.grade, classShortLabel(cls)),
+      teacher: String(cls.teacher || '').trim(),
+      count: dates.length, dates: dates, weeks: weeks,
+      avgRate: weeks ? (sum / weeks) : 0
+    });
+  });
+  rows.sort(function (a, b) {
+    if (b.count !== a.count) return b.count - a.count;                 /* 1순위 👑 개수 내림차순 */
+    if (Math.abs(b.avgRate - a.avgRate) > 1e-9) return b.avgRate - a.avgRate;   /* 2순위 연간 평균 출석률 */
+    const cmp = String(a.label).localeCompare(String(b.label), 'ko', { numeric: true });   /* 3순위 반 이름 */
+    if (cmp) return cmp;
+    return a.index - b.index;
+  });
+  rows.forEach(function (r, i) { r.rank = i + 1; });
+  return { year: year, sundays: sundays, rows: rows,
+    totalCrowns: rows.reduce(function (n, r) { return n + r.count; }, 0) };
+}
+function attendanceCrownRowOf(ranking, classId) {
+  if (!ranking || !classId) return null;
+  for (let i = 0; i < ranking.rows.length; i++) if (ranking.rows[i].id === classId) return ranking.rows[i];
+  return null;
+}
+/* 지금 출석 화면에서 고른 반이 그 주일 100%를 달성했으면 { cls, label, count, year, date } 반환 */
+function attendanceCrownForSelection(dateStr) {
+  const teamEl = document.getElementById('att-filter-team');
+  const team = teamEl ? String(teamEl.value || 'ALL') : 'ALL';
+  if (!team || team === 'ALL' || team === CANAAN_CLASS_ID) return null;
+  const cls = getClassById(team);
+  if (!cls || isCanaanClass(cls)) return null;
+  const day = sundayRefOf(dateStr || currentAttendanceSunday());
+  const c = attendanceClassCounts(cls, day);
+  if (!c.total || c.attended !== c.total) return null;
+  const rank = attendanceCrownRanking(day);
+  const row = attendanceCrownRowOf(rank, cls.id);
+  if (!row) return null;
+  return { cls: cls, label: row.label, count: row.count, year: rank.year, date: day };
+}
+
+let attCrownOpenId = '';
+function crownDateLabel(d) {
+  const p = String(d).split('-');
+  return (p[1] ? String(parseInt(p[1], 10)) : '') + '/' + (p[2] ? String(parseInt(p[2], 10)) : '');
+}
+function toggleAttendanceCrownDetail(classId) {
+  attCrownOpenId = (attCrownOpenId === String(classId || '')) ? '' : String(classId || '');
+  renderAttendanceCrownRank(currentAttendanceSunday());
+}
+let attCrownPanelOpen = null;   /* null = 자동(관리자모드는 펼침 · 교사모드는 간결 TOP3 카드로 접힘) */
+function attendanceCrownPanelExpanded() {
+  if (attCrownPanelOpen === null) return adminModeOn();
+  return !!attCrownPanelOpen;
+}
+function toggleAttendanceCrownPanel() {
+  attCrownPanelOpen = !attendanceCrownPanelExpanded();
+  renderAttendanceCrownRank(currentAttendanceSunday());
+}
+function crownTop3LineHtml(rows) {
+  const medals = ['🥇', '🥈', '🥉'];
+  return rows.slice(0, 3).map(function (r, i) {
+    return (medals[i] || '') + ' ' + escapeHtml(r.label) + ' 👑 ' + r.count + '개';
+  }).join(' · ');
+}
+function renderAttendanceCrownRank(dateStr) {
+  const box = document.getElementById('att-crown-rank');
+  if (!box) return;
+  const day = dateStr || currentAttendanceSunday();
+  const rank = attendanceCrownRanking(day);
+  const medals = ['🥇', '🥈', '🥉'];
+  const expanded = attendanceCrownPanelExpanded();
+  const hasCrowns = rank.totalCrowns > 0;
+  let html = '<div class="crown-head"><b>👑 ' + rank.year + '년 최우수반 왕관 순위</b>' +
+    '<small>주일 출석 100% 달성 시 👑 +1 · 동점은 연간 출석률 순</small>' +
+    (hasCrowns ? '<button type="button" class="btn btn-sm btn-outline crown-toggle" id="att-crown-toggle" aria-expanded="' + (expanded ? 'true' : 'false') + '" onclick="toggleAttendanceCrownPanel()">' + (expanded ? '접기 ▴' : '펼치기 ▾') + '</button>' : '') +
+    '</div>';
+  if (!hasCrowns) {
+    html += '<div class="crown-empty">아직 100% 달성 기록이 없습니다. 첫 왕관의 주인공이 되어 보세요! 👑</div>';
+  } else if (!expanded) {
+    html += '<div class="crown-top3">' + crownTop3LineHtml(rank.rows) + '</div>';
+  } else {
+    html += '<div class="crown-list">' + rank.rows.map(function (r) {
+      const top3 = r.rank <= 3;
+      const medal = top3 ? medals[r.rank - 1] : String(r.rank);
+      const open = attCrownOpenId === r.id;
+      const datesHtml = r.dates.length
+        ? r.dates.map(function (d) { return '<span class="d">' + crownDateLabel(d) + '</span>'; }).join('')
+        : '아직 100% 달성 기록이 없습니다.';
+      return '<div class="crown-item' + (top3 ? ' top3' : '') + (open ? ' open' : '') + '" data-class-id="' + escapeHtml(r.id) + '" data-crown="' + r.count + '" data-rank="' + r.rank + '">' +
+        '<button type="button" class="crown-row" aria-expanded="' + (open ? 'true' : 'false') + '" onclick="toggleAttendanceCrownDetail(\'' + r.id + '\')">' +
+          '<span class="crown-medal' + (top3 ? '' : ' num') + '">' + medal + '</span>' +
+          '<span class="crown-who"><b>' + escapeHtml(r.label) + '</b>' +
+            (r.teacher ? '<small>' + escapeHtml(r.teacher) + '</small>' : '') + '</span>' +
+          '<span class="crown-n' + (r.count ? '' : ' zero') + '">👑 ' + r.count + '개</span>' +
+          '<span class="crown-rate">' + (r.weeks ? r.avgRate.toFixed(1) + '%' : '—') + '</span>' +
+          '<span class="crown-caret" aria-hidden="true">' + (open ? '▴' : '▾') + '</span>' +
+        '</button>' +
+        (open ? '<div class="crown-dates' + (r.dates.length ? '' : ' none') + '">' +
+          (r.dates.length ? ('100% 달성 주일 (' + r.dates.length + '회) · ' + datesHtml) : datesHtml) + '</div>' : '') +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  box.innerHTML = html;
+  box.classList.remove('hidden');
 }
 
 /* 반별 현황 카드를 누를 때 그 반을 고른다 */
@@ -17546,6 +18097,29 @@ function studentQuickBarHtml(activeTeam) {
   }
   return rowHtml(topChips) + gradeRows.map(function (r) { return rowHtml(r.items); }).join('');
 }
+/* 🔍 271) 학생 신상 검색 드롭다운 — 검색창 바로 아래에 '학생 N건' 결과를 겹쳐 띄운다 (화면은 그대로) */
+function hideStudentQuickPanel() {
+  const panel = document.getElementById('stu-quick-panel');
+  if (!panel) return;
+  panel.innerHTML = '';
+  panel.classList.add('hidden');
+}
+function renderStudentQuickDropdown(f, list) {
+  const panel = document.getElementById('stu-quick-panel');
+  const bar = document.getElementById('stu-quick-bar');
+  if (!panel || !bar) return;
+  const q = String((f && f.keyword) || '').trim();
+  if (!q || bar.classList.contains('hidden')) { panel.innerHTML = ''; panel.classList.add('hidden'); return; }
+  const rows = (list || []).slice(0, 8).map(studentSearchRowHtml);
+  if (!rows.length) {
+    panel.innerHTML = '<div class="qempty">‘' + escapeHtml(q) + '’에 맞는 학생이 없습니다.<br>이름·전화·보호자·반으로 다시 찾아보세요.</div>';
+    panel.classList.remove('hidden');
+    return;
+  }
+  panel.innerHTML = '<div class="qsec"><div class="qsec-head"><span class="qsec-t">학생</span><span class="qsec-n">' + list.length + '건</span></div>' +
+    rows.join('') + '</div>';
+  panel.classList.remove('hidden');
+}
 function renderStudentQuickBar(quickOn, f, count) {
   const bar = document.getElementById('stu-quick-bar');
   const sec = document.getElementById('section-students');
@@ -17737,6 +18311,7 @@ function renderStudentsView() {
 
   /* ✨ 264) 목사님·관리자 간편 보기 — 상단 검색 바 + 반 선택 칩(전체 · 1-1~3-3 · 광야) + 결과 수 */
   try { renderStudentQuickBar(_stuQuick, f, filtered.length); } catch (e) { /* 무시 */ }
+  try { renderStudentQuickDropdown(f, filtered); } catch (e) { /* 무시 */ }
   /* 반별 필터 칩 — [다른 반도 보기] 담임에게 보인다. 자기 반만 보는 기본 화면에서는 칩을 두지 않고 안내 배지로 알린다 */
   const chipBox = document.getElementById('stu-class-chips');
   if (_stuQuick) {
@@ -22945,25 +23520,28 @@ function searchSectionHtml(label, rows, total, kind, moreText) {
     '</div>' + rows.join('') + '</div>';
 }
 
+/* 🔍 271) 학생 한 줄 결과 — 통합 검색 드롭다운과 학생 신상 검색 드롭다운이 같은 모양을 쓴다 */
+function studentSearchRowHtml(s) {
+  const cls = getClassInfo(s.grade, s.team);
+  const bits = [];
+  if (classShortLabel(cls) !== s.grade) bits.push(classShortLabel(cls));
+  if (cls.teacher) bits.push('담당 ' + cls.teacher);
+  const acts = searchContactButtonsHtml(s);
+  return '<div class="qres" role="button" tabindex="0" data-kind="student" data-id="' + s.id +
+    '" onclick="pickSearchStudent(\'' + s.id + '\')">' +
+    '<div class="qres-main">' +
+      studentAvatarHtml(s, 'xs') +
+      '<span class="badge ' + gradeBadge(s.grade) + '">' + escapeHtml(s.grade) + '</span>' +
+      '<b class="qres-name">' + escapeHtml(s.name) + '</b>' +
+      officerBadgeHtml(s) +
+      (bits.length ? '<span class="qres-meta">' + escapeHtml(bits.join(' · ')) + '</span>' : '') +
+    '</div>' +
+    (acts ? '<div class="qres-acts">' + acts + '</div>' : '') +
+  '</div>';
+}
+
 function globalSearchPanelHtml(res) {
-  const stuRows = res.students.slice(0, GLOBAL_SEARCH_MAX).map(function (s) {
-    const cls = getClassInfo(s.grade, s.team);
-    const bits = [];
-    if (classShortLabel(cls) !== s.grade) bits.push(classShortLabel(cls));
-    if (cls.teacher) bits.push('담당 ' + cls.teacher);
-    const acts = searchContactButtonsHtml(s);
-    return '<div class="qres" role="button" tabindex="0" data-kind="student" data-id="' + s.id +
-      '" onclick="pickSearchStudent(\'' + s.id + '\')">' +
-      '<div class="qres-main">' +
-        studentAvatarHtml(s, 'xs') +
-        '<span class="badge ' + gradeBadge(s.grade) + '">' + escapeHtml(s.grade) + '</span>' +
-        '<b class="qres-name">' + escapeHtml(s.name) + '</b>' +
-        officerBadgeHtml(s) +
-        (bits.length ? '<span class="qres-meta">' + escapeHtml(bits.join(' · ')) + '</span>' : '') +
-      '</div>' +
-      (acts ? '<div class="qres-acts">' + acts + '</div>' : '') +
-    '</div>';
-  });
+  const stuRows = res.students.slice(0, GLOBAL_SEARCH_MAX).map(studentSearchRowHtml);
 
   const tchRows = res.teachers.slice(0, GLOBAL_SEARCH_MAX).map(function (t) {
     const phone = splitPhoneText(t.phone);
@@ -23078,6 +23656,50 @@ function renderGlobalSearchPanel() {
   panel.classList.remove('hidden');
 }
 
+/* 🔍 271) 한번에 보기 맨 위 빠른 검색 — 통합 검색(globalSearchMatches·globalSearchPanelHtml)을 그대로 쓴다 */
+function renderPastorSearchPanel() {
+  const input = document.getElementById('pastor-search-input');
+  const panel = document.getElementById('pastor-search-panel');
+  const clearBtn = document.getElementById('pastor-search-clear');
+  if (!input || !panel) return;
+  const q = String(input.value || '').trim();
+  if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+  if (!q) { panel.innerHTML = ''; panel.classList.add('hidden'); return; }
+  const res = globalSearchMatches(q);
+  const html = globalSearchPanelHtml(res);
+  panel.innerHTML = html || '<div class="qempty">‘' + escapeHtml(q) + '’에 맞는 결과가 없습니다.<br>이름·번호 뒷자리·직책·반 이름으로 다시 찾아보세요.</div>';
+  panel.classList.remove('hidden');
+}
+function onPastorSearchInput() { renderPastorSearchPanel(); }
+function onPastorSearchFocus() {
+  const i = document.getElementById('pastor-search-input');
+  if (i && String(i.value || '').trim()) renderPastorSearchPanel();
+}
+function onPastorSearchKey(e) {
+  if (!e) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    const panel = document.getElementById('pastor-search-panel');
+    if (panel && !panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+    clearPastorSearch();
+    return;
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const first = document.querySelector('#pastor-search-panel .qres');
+    if (first) first.click();
+  }
+}
+function clearPastorSearch() {
+  const input = document.getElementById('pastor-search-input');
+  if (input) input.value = '';
+  const panel = document.getElementById('pastor-search-panel');
+  if (panel) { panel.innerHTML = ''; panel.classList.add('hidden'); }
+  const c = document.getElementById('pastor-search-clear');
+  if (c) c.classList.add('hidden');
+  if (input && input.focus) { try { input.focus(); } catch (e) { /* 무시 */ } }
+}
+
 function onGlobalSearchInput() { renderGlobalSearchPanel(); }
 
 function onGlobalSearchFocus() {
@@ -23102,6 +23724,8 @@ function onGlobalSearchKey(e) {
 function hideGlobalSearchPanel() {
   const panel = document.getElementById('global-search-panel');
   if (panel) panel.classList.add('hidden');
+  const pp = document.getElementById('pastor-search-panel');
+  if (pp) pp.classList.add('hidden');
 }
 
 function clearGlobalSearch() {
@@ -23115,9 +23739,17 @@ function clearGlobalSearch() {
 }
 
 function onDocumentClickForSearch(e) {
-  const wrap = document.getElementById('qsearch-wrap');
-  if (!wrap || !e || !e.target) return;
-  if (!wrap.contains(e.target)) hideGlobalSearchPanel();
+  if (e && e.target) {
+    const wrap = document.getElementById('qsearch-wrap');
+    if (wrap && !wrap.contains(e.target)) hideGlobalSearchPanel();
+    const sqb = document.getElementById('stu-quick-bar');
+    if (sqb && !sqb.contains(e.target) && typeof hideStudentQuickPanel === 'function') hideStudentQuickPanel();
+    const psr = document.getElementById('pastor-search');
+    if (psr && !psr.contains(e.target)) {
+      const pp = document.getElementById('pastor-search-panel');
+      if (pp) pp.classList.add('hidden');
+    }
+  }
 }
 
 /* 결과가 많은 갈래는 그 탭을 열고 검색어를 옮겨 준다 */
@@ -23155,7 +23787,11 @@ function flashSearchTarget(selector) {
   }, 140);
 }
 
-function pickSearchStudent(id) { hideGlobalSearchPanel(); openStudentDetailModal(id); }
+function pickSearchStudent(id) {
+  hideGlobalSearchPanel();
+  if (typeof hideStudentQuickPanel === 'function') hideStudentQuickPanel();
+  openStudentDetailModal(id);
+}
 function pickSearchTeacher(id) { hideGlobalSearchPanel(); openTeacherDetailModal(id); }
 
 function pickSearchVisitation(visId) {
@@ -29744,7 +30380,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 09:30';
+const APP_BUILD = '2026-12-25 09:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -30750,6 +31386,395 @@ function pdfRenderInto(container, file, opts) {
       return true;
     });
   });
+}
+
+/* ------------------------------ 📖 271) 새나 교사 지침서 뷰어 ------------------------------
+   · 교사로 확인된 기기(currentDeviceTeacher)만 열람 — 미인증 폰에는 안내만.
+   · 쪽 그림은 Firebase 별도 노드 bethel_guides/{YYYY-MM} 에서 읽어만 온다(GET). 공개 GitHub 저장소에 이미지 파일 없음.
+   · [📤 새 월호 PDF 올리기]는 지정 관리자만 — 이 기기에서 PDF→JPEG 로 바꿔 bethel_guides/{월호}에 저장(PUT).
+   · [📄 내 폰의 PDF로 보기]는 이 기기 안에서만(IndexedDB·메모리) — 외부·appState·saveState 를 건드리지 않는다.
+   · [📥 PDF 내려받기]는 보관된 원본 PDF(pdfDataUrl)가 있으면 바로 내려받고, 없으면 두란노 공식 페이지로 보낸다. */
+const GUIDE_OFFICIAL_URL = 'https://www.duranno.com/sena/magazine.asp?cat=322&pG=1';
+const GUIDE_DB_PATH = '/bethel_guides';
+const GUIDE_IDB_NAME = 'bethel_guide_viewer_v1';
+const GUIDE_IDB_STORE = 'guide';
+const GUIDE_MAX_PAGES = 40;
+const GUIDE_UPLOAD_W = 1000;
+const GUIDE_UPLOAD_Q = 0.72;
+let guideCache = {};          /* 월호 → { month, title, pages[], pdfDataUrl?, pdfName?, updatedAt } */
+let guideMonthId = '';        /* 지금 고른 월호(예: 2027-01) */
+let guidePages = [];          /* 지금 보여 주는 쪽 그림(dataURL) */
+let guidePageNo = 0;          /* 지금 보고 있는 쪽(0부터) */
+let guideDocName = '';
+let guideCurPdfUrl = '';      /* 지금 지침서의 원본 PDF(dataURL) — 없으면 빈 값 */
+let guideCurPdfName = '';
+let guideLoadedFrom = '';     /* 'db' | 'local' | '' */
+let guideStoreMode = 'none';  /* 'idb' | 'memory' | 'none' */
+let guideBusy = false;
+
+function guideIsAuthed() {
+  try { return !!currentDeviceTeacher(); } catch (e) { return false; }
+}
+function guideDbBase() {
+  try { if (window.BETHEL_GUIDES_DB_URL) return String(window.BETHEL_GUIDES_DB_URL); } catch (e) { /* 무시 */ }
+  return 'https://bethel-highschool-default-rtdb.firebaseio.com';
+}
+function guideFetchJson(url, opts) {
+  return new Promise(function (resolve, reject) {
+    try {
+      if (typeof fetch !== 'function') { reject(new Error('no-fetch')); return; }
+      let done = false;
+      const timer = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, 9000);
+      const o = opts ? Object.assign({ cache: 'no-store' }, opts) : { cache: 'no-store' };
+      fetch(url, o).then(function (r) {
+        if (done) return null;
+        if (!r.ok) { done = true; clearTimeout(timer); reject(new Error('http-' + r.status)); return null; }
+        return r.json().then(function (j) { if (!done) { done = true; clearTimeout(timer); resolve(j); } },
+          function (e) { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+      }).catch(function (e) { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+    } catch (e) { reject(e); }
+  });
+}
+function _guideIdbOpen() {
+  return new Promise(function (resolve, reject) {
+    try {
+      if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+      const req = window.indexedDB.open(GUIDE_IDB_NAME, 1);
+      req.onupgradeneeded = function () { try { req.result.createObjectStore(GUIDE_IDB_STORE); } catch (e) { /* 무시 */ } };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('idb-error')); };
+    } catch (e) { reject(e); }
+  });
+}
+function guideStoreSave(record) {
+  return _guideIdbOpen().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      try {
+        const tx = db.transaction(GUIDE_IDB_STORE, 'readwrite');
+        tx.objectStore(GUIDE_IDB_STORE).put(record, 'last');
+        tx.oncomplete = function () { try { db.close(); } catch (e) { /* 무시 */ } resolve(true); };
+        tx.onerror = function () { try { db.close(); } catch (e) { /* 무시 */ } reject(tx.error || new Error('idb-tx')); };
+      } catch (e) { reject(e); }
+    });
+  });
+}
+function guideStoreLoad() {
+  return _guideIdbOpen().then(function (db) {
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(GUIDE_IDB_STORE, 'readonly');
+        const req = tx.objectStore(GUIDE_IDB_STORE).get('last');
+        req.onsuccess = function () { try { db.close(); } catch (e) { /* 무시 */ } resolve(req.result || null); };
+        req.onerror = function () { try { db.close(); } catch (e) { /* 무시 */ } resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }).catch(function () { return null; });
+}
+function guideStoreClear() {
+  return _guideIdbOpen().then(function (db) {
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(GUIDE_IDB_STORE, 'readwrite');
+        tx.objectStore(GUIDE_IDB_STORE).delete('last');
+        tx.oncomplete = function () { try { db.close(); } catch (e) { /* 무시 */ } resolve(true); };
+        tx.onerror = function () { try { db.close(); } catch (e) { /* 무시 */ } resolve(false); };
+      } catch (e) { resolve(false); }
+    });
+  }).catch(function () { return false; });
+}
+function guideViewerStatus(text) {
+  const el = document.getElementById('guide-status');
+  if (el) el.textContent = String(text || '');
+}
+function guideUpdateNav() {
+  const cnt = document.getElementById('guide-count');
+  if (cnt) cnt.textContent = guidePages.length ? ((guidePageNo + 1) + ' / ' + guidePages.length + '쪽') : '0 / 0쪽';
+  const prev = document.getElementById('guide-prev'), next = document.getElementById('guide-next');
+  if (prev) prev.disabled = guidePageNo <= 0;
+  if (next) next.disabled = guidePageNo >= guidePages.length - 1;
+  const wrap = document.getElementById('guide-pages');
+  if (wrap) {
+    const pages = wrap.querySelectorAll('.gv-page');
+    for (let i = 0; i < pages.length; i++) pages[i].classList.toggle('active', i === guidePageNo);
+  }
+}
+function guideViewerRender() {
+  const box = document.getElementById('guide-pages');
+  const nav = document.getElementById('guide-nav');
+  if (!box) return;
+  if (!guidePages.length) {
+    box.innerHTML = '<div class="gv-empty">아직 열 지침서가 없습니다.<br>[📄 내 폰의 PDF로 보기]로 이 기기에서 바로 열어 볼 수 있습니다.' +
+      (isDesignatedEditor() ? '<br>관리자는 [📤 새 월호 PDF 올리기]로 모든 교사에게 보여 줄 지침서를 올릴 수 있습니다.' : '') +
+      '<small>이 기기 밖으로는 아무것도 보내지 않습니다.</small></div>';
+    if (nav) nav.classList.add('hidden');
+    guideUpdateNav();
+    return;
+  }
+  if (nav) nav.classList.remove('hidden');
+  box.innerHTML = guidePages.map(function (src, i) {
+    return '<div class="gv-page' + (i === guidePageNo ? ' active' : '') + '" data-page="' + (i + 1) + '">' +
+      '<img alt="교사 지침서 ' + (i + 1) + '쪽" src="' + src + '">' +
+      '<span class="pdf-page-n">' + (i + 1) + ' / ' + guidePages.length + '</span></div>';
+  }).join('');
+  guideUpdateNav();
+}
+function guideScrollToPage(no) {
+  if (!guidePages.length) return;
+  guidePageNo = Math.max(0, Math.min(guidePages.length - 1, no));
+  guideUpdateNav();
+  const el = document.querySelector('#guide-pages .gv-page[data-page="' + (guidePageNo + 1) + '"]');
+  if (el && el.scrollIntoView) {
+    try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) { /* 무시 */ } }
+  }
+}
+function guideStep(delta) { guideScrollToPage(guidePageNo + delta); }
+/* [📥 PDF 내려받기] — 원본 PDF(dataURL)가 있으면 바로 내려받기, 없으면 두란노 공식 페이지로 */
+function guideUpdateDownloadLink() {
+  const a = document.getElementById('guide-download-link');
+  const note = document.getElementById('guide-dl-note');
+  if (!a) return;
+  if (guideCurPdfUrl) {
+    a.href = guideCurPdfUrl;
+    a.setAttribute('download', guideCurPdfName || '교사지침서.pdf');
+    a.removeAttribute('target');
+    a.classList.add('has-pdf');
+    a.title = '원본 PDF를 이 기기로 내려받습니다';
+    if (note) note.textContent = '원본 PDF 파일(' + (guideCurPdfName || '교사지침서.pdf') + ')을 이 기기로 바로 내려받습니다.';
+  } else {
+    a.href = GUIDE_OFFICIAL_URL;
+    a.removeAttribute('download');
+    a.setAttribute('target', '_blank');
+    a.classList.remove('has-pdf');
+    a.title = '두란노 공식 페이지에서 원본 PDF를 받으세요 (두란노 로그인 후 열람)';
+    if (note) note.textContent = '원본 PDF는 [🔗 두란노 공식 지침서 받기]에서 두란노 로그인 후 내려받을 수 있습니다.';
+  }
+}
+function guideUpdateMonthSelect(keys) {
+  const sel = document.getElementById('guide-month-select');
+  if (!sel) return;
+  if (!keys || keys.length <= 1) { sel.classList.add('hidden'); sel.innerHTML = ''; return; }
+  sel.innerHTML = keys.slice().reverse().map(function (k) {
+    const rec = guideCache[k] || {};
+    return '<option value="' + escapeHtml(k) + '">' + escapeHtml(rec.title || k) + '</option>';
+  }).join('');
+  sel.value = guideMonthId;
+  sel.classList.remove('hidden');
+}
+function onGuideMonthChange(v) {
+  guideMonthId = String(v || '');
+  const rec = guideCache[guideMonthId];
+  if (rec && rec.pages && rec.pages.length) guideShowRecord(rec, 'db');
+}
+function guideShowRecord(rec, from) {
+  if (!rec) return;
+  guidePages = (rec.pages || []).filter(Boolean).slice();
+  guidePageNo = 0;
+  guideDocName = rec.title || rec.month || '교사 지침서';
+  guideCurPdfUrl = rec.pdfDataUrl || '';
+  guideCurPdfName = rec.pdfName || ((guideDocName || '교사지침서') + '.pdf');
+  guideLoadedFrom = from || '';
+  guideViewerRender();
+  guideUpdateDownloadLink();
+  guideViewerStatus('📖 ' + guideDocName + ' · ' + guidePages.length + '쪽' + (from === 'db' ? ' · [‹ 이전] [다음 ›]이나 스크롤로 넘겨 보세요.' : ''));
+}
+function guideLoadFromDb() {
+  return guideFetchJson(guideDbBase() + GUIDE_DB_PATH + '.json').then(function (data) {
+    guideCache = (data && typeof data === 'object') ? data : {};
+    const keys = Object.keys(guideCache).filter(function (k) {
+      const rec = guideCache[k];
+      return rec && Array.isArray(rec.pages) && rec.pages.length > 0;
+    }).sort();
+    if (keys.length && (!guideMonthId || keys.indexOf(guideMonthId) < 0)) guideMonthId = keys[keys.length - 1];
+    return { keys: keys };
+  });
+}
+function guideRestoreLocal() {
+  return guideStoreLoad().then(function (rec) {
+    if (guideLoadedFrom === 'db') return;
+    if (!rec || !Array.isArray(rec.pages) || !rec.pages.length) { guideViewerRender(); return; }
+    guidePages = rec.pages.filter(Boolean); guidePageNo = 0; guideDocName = rec.name || '교사 지침서.pdf';
+    guideCurPdfUrl = rec.pdfDataUrl || ''; guideCurPdfName = rec.name || '교사 지침서.pdf';
+    guideLoadedFrom = 'local'; guideStoreMode = 'idb';
+    guideViewerRender(); guideUpdateDownloadLink();
+    guideViewerStatus('📖 ' + guideDocName + ' · ' + guidePages.length + '쪽 · 이 기기에 저장해 둔 내 폰 PDF입니다.');
+  });
+}
+function openGuideViewer() {
+  const modal = document.getElementById('guide-viewer-modal');
+  if (!modal) return;
+  modal.classList.add('open');
+  const authMsg = document.getElementById('guide-auth-msg');
+  const main = document.getElementById('guide-main');
+  const adminBox = document.getElementById('guide-admin-box');
+  const authed = guideIsAuthed();
+  if (authMsg) authMsg.classList.toggle('hidden', authed);
+  if (main) main.classList.toggle('hidden', !authed);
+  if (!authed) return;
+  if (adminBox) adminBox.classList.toggle('hidden', !(typeof isDesignatedEditor === 'function' && isDesignatedEditor()));
+  guideViewerRender();
+  guideUpdateDownloadLink();
+  guideViewerStatus('지침서를 불러오는 중…');
+  guideLoadFromDb().then(function (res) {
+    if (!modal.classList.contains('open')) return;
+    guideUpdateMonthSelect(res.keys);
+    if (res.keys && res.keys.length) { guideShowRecord(guideCache[guideMonthId], 'db'); return; }
+    guideViewerStatus('아직 등록된 교사 지침서가 없습니다.' + (isDesignatedEditor() ? ' 관리자는 [📤 새 월호 PDF 올리기]로 올릴 수 있습니다.' : ' 관리자가 올리면 여기에 바로 보입니다.'));
+    return guideRestoreLocal();
+  }).catch(function () {
+    if (!modal.classList.contains('open')) return;
+    guideViewerStatus('지침서를 불러오지 못했습니다. (인터넷 연결이 필요합니다 — 내 폰에 저장한 PDF로도 볼 수 있어요.)');
+    return guideRestoreLocal();
+  });
+}
+function closeGuideViewer() {
+  const modal = document.getElementById('guide-viewer-modal');
+  if (modal) modal.classList.remove('open');
+}
+function _guideFileToDataUrl(file) {
+  return new Promise(function (resolve) {
+    try {
+      const fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { resolve(''); };
+      fr.readAsDataURL(file);
+    } catch (e) { resolve(''); }
+  });
+}
+/* 고른 PDF → pdf.js 로 쪽마다 그림(JPEG dataURL)으로 바꾼다 (이 기기 안에서만) */
+function guideConvertPdf(file, opts) {
+  opts = opts || {};
+  return new Promise(function (resolve, reject) {
+    if (!isPdfFile(file)) { reject(new Error('not-pdf')); return; }
+    const reader = new FileReader();
+    reader.onerror = function () { reject(new Error('read-error')); };
+    reader.onload = function () {
+      const buf = reader.result;
+      const start = function () {
+        try {
+          window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 }).promise.then(function (doc) {
+            const total = Math.min(doc.numPages, opts.maxPages || GUIDE_MAX_PAGES);
+            const ratio = Math.min(2.5, Math.max(2, window.devicePixelRatio || 1));
+            const width = opts.width || Math.max(320, Math.min(760, (window.innerWidth || 412) - 44));
+            const quality = opts.quality || 0.82;
+            const pages = [];
+            let chain = Promise.resolve();
+            for (let n = 1; n <= total; n++) {
+              (function (pageNo) {
+                chain = chain.then(function () {
+                  return doc.getPage(pageNo).then(function (page) {
+                    const base = page.getViewport({ scale: 1 });
+                    const viewport = page.getViewport({ scale: (width * ratio) / base.width });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(viewport.width));
+                    canvas.height = Math.max(1, Math.round(viewport.height));
+                    const c2 = canvas.getContext('2d');
+                    c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, canvas.width, canvas.height);
+                    return page.render({ canvasContext: c2, viewport: viewport }).promise.then(function () {
+                      let url = '';
+                      try { url = canvas.toDataURL('image/jpeg', quality); } catch (e) { url = ''; }
+                      if (!url) { try { url = canvas.toDataURL('image/png'); } catch (e2) { url = ''; } }
+                      pages.push(url);
+                      guideViewerStatus('📄 ' + (file.name || '교사 지침서.pdf') + ' — ' + pageNo + ' / ' + total + '쪽 준비 중…');
+                    });
+                  });
+                });
+              })(n);
+            }
+            return chain.then(function () {
+              resolve({ pages: pages, name: file.name || '교사 지침서.pdf', total: total, allPages: doc.numPages });
+            });
+          }).catch(reject);
+        } catch (e) { reject(e); }
+      };
+      try {
+        if (pdfLibReady()) start(); else ensurePdfLib().then(start).catch(reject);
+      } catch (e) { reject(e); }
+    };
+    try { reader.readAsArrayBuffer(file); } catch (e) { reject(e); }
+  });
+}
+/* [📤 새 월호 PDF 올리기] — 지정 관리자만: PDF→JPEG 변환 + 원본 PDF(dataURL) 를 bethel_guides/{월호} 에 저장 */
+function onGuideUploadPicked(input) {
+  if (!(typeof isDesignatedEditor === 'function' && isDesignatedEditor())) {
+    guideViewerStatus('새 월호 올리기는 지정된 관리자만 할 수 있습니다.');
+    try { input.value = ''; } catch (e) { /* 무시 */ }
+    return;
+  }
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  if (!isPdfFile(f)) { guideViewerStatus('PDF 파일만 올릴 수 있습니다.'); try { input.value = ''; } catch (e) { /* 무시 */ } return; }
+  if (guideBusy) return;
+  const monthEl = document.getElementById('guide-month-input');
+  let month = String((monthEl && monthEl.value) || '').trim();
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    const m = String(f.name || '').match(/(20\d{2})[-_.\s]?(0[1-9]|1[0-2])/);
+    if (m) month = m[1] + '-' + m[2];
+  }
+  if (!/^\d{4}-\d{2}$/.test(month)) {
+    guideViewerStatus('월호를 "YYYY-MM" 형식으로 적어 주세요. (예: 2027-01)');
+    try { input.value = ''; } catch (e) { /* 무시 */ }
+    return;
+  }
+  guideBusy = true;
+  guideViewerStatus('📄 ' + f.name + ' — 쪽 그림으로 바꾸는 중…');
+  Promise.all([guideConvertPdf(f, { width: GUIDE_UPLOAD_W, quality: GUIDE_UPLOAD_Q, maxPages: 40 }), _guideFileToDataUrl(f)]).then(function (arr) {
+    const res = arr[0], pdfDataUrl = arr[1];
+    const pages = (res.pages || []).filter(Boolean);
+    if (!pages.length) throw new Error('empty-pages');
+    const title = month + ' 새나 교사 지침서';
+    const rec = { month: month, title: title, pageCount: pages.length, pages: pages, updatedAt: Date.now() };
+    if (pdfDataUrl && pdfDataUrl.length <= 4500000) { rec.pdfDataUrl = pdfDataUrl; rec.pdfName = month.replace('-', '_') + '_Sharing_QT_지침서.pdf'; }
+    rec.pdfUrl = GUIDE_OFFICIAL_URL;
+    guideViewerStatus('☁️ bethel_guides/' + month + ' 에 올리는 중…');
+    return guideFetchJson(guideDbBase() + GUIDE_DB_PATH + '/' + month + '.json', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec)
+    }).then(function () {
+      guideCache[month] = rec; guideMonthId = month;
+      guideUpdateMonthSelect(Object.keys(guideCache).filter(function (k) { return guideCache[k] && guideCache[k].pages && guideCache[k].pages.length; }).sort());
+      guideShowRecord(rec, 'db');
+      guideViewerStatus('✅ ' + month + ' 지침서를 올렸습니다 · ' + pages.length + '쪽 · 이제 모든 교사가 [교사 지침서]에서 바로 볼 수 있습니다.');
+    });
+  }).catch(function (err) {
+    guideViewerStatus('올리지 못했습니다. (' + (err && err.message ? err.message : '오류') + ')');
+  }).then(function () {
+    guideBusy = false;
+    try { input.value = ''; } catch (e) { /* 무시 */ }
+  });
+}
+/* [📄 내 폰의 PDF로 보기] — 이 기기 안에서만 변환·보관(IndexedDB) */
+function onGuidePdfPicked(input) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  if (!isPdfFile(f)) { guideViewerStatus('PDF 파일만 열 수 있습니다. 두란노에서 받은 .pdf 파일을 골라 주세요.'); try { input.value = ''; } catch (e) { /* 무시 */ } return; }
+  guidePages = []; guidePageNo = 0; guideDocName = f.name || '교사 지침서.pdf'; guideLoadedFrom = 'local';
+  guideViewerRender();
+  guideViewerStatus('📄 ' + guideDocName + ' — 내 폰에서 쪽 그림으로 바꾸는 중…');
+  Promise.all([guideConvertPdf(f), _guideFileToDataUrl(f)]).then(function (arr) {
+    const res = arr[0], pdfDataUrl = arr[1];
+    guidePages = (res.pages || []).filter(Boolean); guidePageNo = 0; guideDocName = res.name;
+    guideCurPdfUrl = pdfDataUrl || ''; guideCurPdfName = res.name || '교사 지침서.pdf';
+    guideLoadedFrom = 'local';
+    guideViewerRender(); guideUpdateDownloadLink();
+    guideViewerStatus('📖 ' + guideDocName + ' · ' + guidePages.length + '쪽 · 이 기기에서만 보입니다. [‹ 이전] [다음 ›]이나 스크롤로 넘겨 보세요.');
+    try {
+      guideStoreSave({ name: guideDocName, pages: guidePages, pdfDataUrl: guideCurPdfUrl, savedAt: Date.now() })
+        .then(function () { guideStoreMode = 'idb'; }).catch(function () { guideStoreMode = 'memory'; });
+    } catch (e) { guideStoreMode = 'memory'; }
+    try { input.value = ''; } catch (e) { /* 무시 */ }
+  }).catch(function (err) {
+    guideViewerStatus('PDF를 열지 못했습니다. 다른 PDF 파일로 다시 시도해 주세요' + (err && err.message ? ' (' + err.message + ')' : ''));
+    try { input.value = ''; } catch (e) { /* 무시 */ }
+  });
+}
+function clearGuideViewer() {
+  try { guideStoreClear(); } catch (e) { /* 무시 */ }
+  if (guideLoadedFrom === 'local') {
+    guidePages = []; guidePageNo = 0; guideCurPdfUrl = ''; guideCurPdfName = ''; guideLoadedFrom = '';
+    guideViewerRender(); guideUpdateDownloadLink();
+    guideViewerStatus('이 기기에 보관해 둔 내 폰 PDF를 지웠습니다. PDF 원본 파일은 그대로 남아 있습니다.');
+  } else {
+    guideViewerStatus('이 기기에 보관해 둔 내 폰 PDF를 지웠습니다.');
+  }
 }
 
 function openBulletinFile(bulletinId, fileId) {
@@ -43475,6 +44500,21 @@ function startApp() {
   } catch (e) { /* 무시 */ }
   /* 📖 오늘의 말씀 · QT(qt.json) — 앱 안의 QT 카드·슬림 바에도 그날그날의 날짜·제목·장절 */
   try { loadQtCard(true); } catch (e) { /* 무시 */ }
+  /* 📖 271) 홈 [교사 지침서] → app.html?solo=1&open=guide — 뷰어 모달을 바로 연다 */
+  try {
+    const _gq = new URLSearchParams(location.search);
+    if ((_gq.get('open') || '') === 'guide') setTimeout(function () { try { openGuideViewer(); } catch (e) { /* 무시 */ } }, 320);
+    /* 🔍 271) 홈 [빠른 검색] → app.html?solo=1&open=search — 한번에 보기 맨 위 검색창에 바로 포커스 */
+    if ((_gq.get('open') || '') === 'search') setTimeout(function () {
+      try {
+        const el = document.getElementById('pastor-search-input') || document.getElementById('global-search');
+        if (el) {
+          try { el.scrollIntoView({ block: 'center' }); } catch (eS) { /* 무시 */ }
+          el.focus();
+        }
+      } catch (e) { /* 무시 */ }
+    }, 520);
+  } catch (e) { /* 무시 */ }
   initMeetingNoteEditor();
   /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
