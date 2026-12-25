@@ -7758,6 +7758,10 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
   body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av-chiprow .av-chip b{font-size:15.5px !important}
 }
 
+/* ---------- ⑤ 270) 우리 반 심방 기록 — 일반 담임 교사 자기 반 심방 화면 ---------- */
+#vis-timeline-wrap.vis-mine-only .vis-grade-field{display:none !important}
+#vis-timeline-wrap.vis-mine-only .filters .field{grid-column:1 / -1 !important}
+
 </style>
 </head>
 <body>
@@ -8756,11 +8760,11 @@ body.large-font .classchip .cnt,body.large-font .qchip .qcnt,body.large-font .av
     <div id="vis-timeline-wrap" style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <div class="panel">
         <div class="panel-head">
-          <h3 class="panel-title">전체 심방 기록</h3>
+          <h3 class="panel-title" id="vis-timeline-title">전체 심방 기록</h3>
           <span id="visitation-total-count" class="badge b-count">총 0건</span>
         </div>
         <div class="filters filters-3" style="margin-top:10px">
-          <div class="field">
+          <div class="field vis-grade-field">
             <select id="vis-filter-grade" class="select" onchange="onVisGradeFilterChange()">
               <option value="ALL">전체 학년</option>
               <option value="3학년">3학년</option>
@@ -15636,10 +15640,29 @@ const ST_ICONS = { '출석': '✅', '결석': '❌', '본당예배': '⛪', '휴
 function simpleModeOn() { return !!(document.body && document.body.classList.contains('simple-mode')); }
 
 /* 🙏 심방 — 출결 버튼 자리에서 바로 그 학생 심방을 적는다 (2026-12-18 흥국 님) */
+/* 🙏 270) 2026-12-25 흥국 님 "심방 기록 작성하면 출석부에 심방한 거로 체크 / 자동으로 체크되게" —
+   출석부의 🙏 심방 체크는 별도 칸(appState.attendance)이 아니라 appState.visitations 로 판단한다
+   (문자심방 자동 체크와 같은 규칙: 그 주일에 심방 기록이 있으면 🙏 심방 ✓).
+   그런데 예전에는 기록 날짜(v.date)와 주일 날짜가 글자 그대로 같아야만 켜져서,
+   평일에 남긴 기록(예: 오늘 날짜로 남는 [📞 전화심방 체크])은 그 주 주일 출석부에 켜지지 않았다.
+   이제 기록 날짜가 속한 주의 주일(sundayRefOf(v.date))이 출석부 주일과 같으면 체크된 것으로 본다.
+   → 어느 경로로 심방 기록을 저장하든(빠른 심방 창·전화/문자/대면 체크·상세 창) 출석부에 저절로 켜진다.
+   출석/결석/본당예배 상태(appState.attendance)는 건드리지 않는다. */
+function visitationFallsOnSunday(vDate, sunday) {
+  const raw = String(vDate == null ? '' : vDate).trim();
+  const day = String(sunday == null ? '' : sunday).trim();
+  if (!raw || !day) return false;
+  if (raw === day) return true;
+  try {
+    const a = sundayRefOf(raw);
+    const b = sundayRefOf(day);
+    return !!a && !!b && a === b && a.indexOf('NaN') === -1;
+  } catch (e) { return false; }
+}
 function quickVisBtnHtml(studentId, dateStr) {
   const day = dateStr || currentAttendanceSunday();
   const n = (appState.visitations || []).filter(function (v) {
-    return v.studentId === studentId && String(v.date || '') === String(day);
+    return v.studentId === studentId && visitationFallsOnSunday(v.date, day);
   }).length;
   return '<button type="button" class="st-btn vis' + (n ? ' on' : '') + '"' +
     ' onclick="openQuickVis(\'' + studentId + '\')"' +
@@ -16376,7 +16399,7 @@ function visitationBulkScope() {
   let done = 0;
   rows.forEach(function (row) {
     const sid = row.getAttribute('data-student-id');
-    const has = vis.some(function (v) { return String(v.studentId) === String(sid) && String(v.date || '') === String(day); });
+    const has = vis.some(function (v) { return String(v.studentId) === String(sid) && visitationFallsOnSunday(v.date, day); });
     if (has) done++;
   });
   return { day: day, rowCount: rows.length, allChecked: rows.length > 0 && done === rows.length };
@@ -18639,6 +18662,14 @@ function renderVisitationView() {
   try { renderPastorWordCard(); } catch (e) { /* 무시 — 💌 249) 목사님께 한마디 패널 */ }
   if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
   fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
+  /* 🏷️ 270) 2026-12-25 흥국 님 "숨겨 주고" — 일반 담임 교사가 자기 반 심방을 볼 때는
+     제목을 '우리 반 심방 기록'으로 바꾸고 학년 고르기(전체 학년) 칸을 숨긴다(남는 필터는 가로 전체 폭).
+     목사·부장·총무(teacherModeAdminAll)·관리자모드·전체 보기에서는 '전체 심방 기록' + 전체 학년 그대로. */
+  const _visMineOnly = !teacherModeAdminAll() && !!teacherHomeroomClassId() && String(visClassChip) === String(teacherHomeroomClassId());
+  const _visTlWrap = document.getElementById('vis-timeline-wrap');
+  if (_visTlWrap) _visTlWrap.classList.toggle('vis-mine-only', _visMineOnly);
+  const _visTlTitle = document.getElementById('vis-timeline-title');
+  if (_visTlTitle) _visTlTitle.textContent = _visMineOnly ? '우리 반 심방 기록' : '전체 심방 기록';
   /* 🔒 227) 다른 반 심방 — 기록·반별 코멘트·작성 폼을 숨기고 안내 배너만 보여 준다 */
   const _visOtherRO = isOtherClassViewRestricted(visClassChip);
   applyVisitationOtherReadonly(_visOtherRO);
@@ -18736,7 +18767,9 @@ function renderVisitationView() {
 
   if (filtered.length === 0) {
     listContainer.innerHTML = '<div class="empty" style="background:var(--surface);border:1px solid var(--line);border-radius:14px">' +
-      '<p>등록된 심방 기록이 없습니다.</p><span>왼쪽 작성 폼이나 학생 이름을 눌러 심방 내용을 남겨 보세요.</span></div>';
+      (_visMineOnly
+        ? '<p>아직 우리 반 심방 기록이 없습니다.</p><span>위 학생 카드의 [+ 심방 기록]을 눌러 적으면 이 주일 출석부에 🙏 심방 체크까지 저절로 켜집니다.</span>'
+        : '<p>등록된 심방 기록이 없습니다.</p><span>학생 이름을 눌러 심방 내용을 남겨 보세요.</span>') + '</div>';
     return;
   }
 
@@ -29711,7 +29744,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 08:25';
+const APP_BUILD = '2026-12-25 09:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32946,7 +32979,7 @@ function quickVisitCheck(studentId, type) {
   try { if (currentTab === 'attendance') renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
   try { if (currentEditingStudentId) renderModalVisitations(currentEditingStudentId); } catch (e) { /* 무시 */ }
-  showToast(stu.name + ' 학생 · 오늘(' + day + ') ' + t + ' 체크 — 심방 기록 1건을 남겼습니다.');
+  showToast(stu.name + ' 학생 · 오늘(' + day + ') ' + t + ' 체크 — 심방 기록 1건을 남겼습니다. (' + sundayRefOf(day).slice(5).replace('-', '/') + ' 주일 출석부 🙏 심방 자동 체크)');
 }
 /* 🙏 출석 탭 심방 자동 체크 기록 판별 — '체크'/'심방 체크' 또는 문자심방('카톡/문자'/'문자로 안부를 나눴습니다.') */
 function isAutoVisCheck(v) {
@@ -32994,7 +33027,7 @@ function bulkQuickSmsVisitationCheck() {
   if (rowsWithStu.some(function (r) { return isOtherClassRestricted(classIdOf(r.stu)); })) { blockOtherClassEditToast(); return; }
   const hasOnDay = function (studentId) {
     return appState.visitations.some(function (v) {
-      return String(v.studentId) === String(studentId) && String(v.date || '') === String(day);
+      return String(v.studentId) === String(studentId) && visitationFallsOnSunday(v.date, day);
     });
   };
   /* 2026-12-22 흥국 님 "심방 체크시 화면이 움직여" — 화면 전체(renderAttendanceView)를 다시 그리지 않고
@@ -33038,7 +33071,7 @@ function bulkQuickSmsVisitationCheck() {
   rowsWithStu.forEach(function (r) { ids[String(r.studentId)] = true; });
   const removedStudents = {};
   appState.visitations = appState.visitations.filter(function (v) {
-    const same = ids[String(v.studentId)] && String(v.date || '') === String(day);
+    const same = ids[String(v.studentId)] && visitationFallsOnSunday(v.date, day);
     if (same && isAutoVisCheck(v)) { removedStudents[String(v.studentId)] = true; return false; }
     return true;
   });
@@ -33059,7 +33092,7 @@ function quickVisCheckButtonsHtml(studentId) {
   ];
   return '<div class="care-quick" role="group" aria-label="오늘 심방 체크">' + defs.map(function (d) {
     return '<button type="button" class="care-check' + (on[d[0]] ? ' on' : '') + '" data-vis-check="' + escapeHtml(d[0]) + '"' +
-      ' aria-pressed="' + (on[d[0]] ? 'true' : 'false') + '" title="누르면 오늘 날짜로 ' + escapeHtml(d[0]) + ' 기록 1건이 바로 남습니다"' +
+      ' aria-pressed="' + (on[d[0]] ? 'true' : 'false') + '" title="누르면 오늘 날짜로 ' + escapeHtml(d[0]) + ' 기록 1건이 바로 남고, 이 주일 출석부에 🙏 심방 체크도 함께 켜집니다"' +
       ' onclick="quickVisitCheck(\'' + escapeHtml(studentId) + '\',\'' + escapeHtml(d[0]) + '\')">' + d[1] + '</button>';
   }).join('') +
   '</div>';
@@ -39106,7 +39139,7 @@ function saveQuickVis() {
   renderAttendanceView();
   if (currentTab === 'visitation') renderVisitationView();
   if (currentTab === 'pastor') renderPastorView();
-  showToast(stu.name + ' 학생 심방을 기록했습니다. (' + quickVisType + ')');
+  showToast(stu.name + ' 학생 심방을 기록했습니다. (' + quickVisType + ') · ' + sundayRefOf(date).slice(5).replace('-', '/') + ' 주일 출석부 🙏 심방 체크도 저절로 켜졌습니다.');
 }
 
 /* ==========================================================================
@@ -44856,7 +44889,7 @@ document.addEventListener('click',function(e){
  var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/); if(!m||typeof appState==='undefined')return;
  var sid=m[1], date=attendanceVisDate();
  if(!Array.isArray(appState.visitations))appState.visitations=[];
- var same=function(v){return String(v.studentId)===String(sid)&&String(v.date||'')===String(date);};
+ var same=function(v){return String(v.studentId)===String(sid)&&((typeof visitationFallsOnSunday==='function')?visitationFallsOnSunday(v.date,date):String(v.date||'')===String(date));};
  var isAuto=function(v){return (typeof isAutoVisCheck==='function')?isAutoVisCheck(v):((v.type==='체크'&&v.content==='심방 체크')||(v.type==='카톡/문자'&&v.content==='문자로 안부를 나눴습니다.'));};
  /* ① 자동 체크 기록(심방 체크·문자심방 자동)이 있으면 즉시 해제 */
  if(appState.visitations.some(function(v){return same(v)&&isAuto(v);})){
@@ -44887,7 +44920,7 @@ setInterval(function(){
   var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/); if(!m)return;
   if(b.textContent.indexOf('심방')<0)return;
   /* 이 주일에 심방 기록(전화·문자·대면·체크 어느 것이든)이 있으면 체크된 것으로 본다 */
-  var on=appState.visitations.some(function(v){return String(v.studentId)===String(m[1])&&String(v.date||'')===String(date);});
+  var on=appState.visitations.some(function(v){return String(v.studentId)===String(m[1])&&((typeof visitationFallsOnSunday==='function')?visitationFallsOnSunday(v.date,date):String(v.date||'')===String(date));});
   var state=on?'on':'off';
   if(b.getAttribute('data-vis-state')===state)return;   /* 이미 같은 모습이면 다시 그리지 않는다(깜빡임 방지) */
   b.setAttribute('data-vis-state',state);
