@@ -803,9 +803,8 @@ var BethelSync = (function () {
   function announceFirstSync() {
     if (firstSyncDone) return;
     firstSyncDone = true;
-    try {
-      showToast('실시간 공유에 연결되었습니다. 링크로 들어온 모든 사람이 같은 자료를 봅니다.');
-    } catch (e) { /* 무시 */ }
+    /* 🔕 275) 정상 연결 안내 토스트는 띄우지 않는다 — 실제 연결 실패·오프라인 경고만 그대로 보여 준다 */
+    try { console.info('[실시간 공유] 연결되었습니다. 링크로 들어온 모든 사람이 같은 자료를 봅니다.'); } catch (e) { /* 무시 */ }
   }
 
   /* 서버 내용을 받아들인다 — 아직 못 올린 내 변경은 그 위에 얹는다 */

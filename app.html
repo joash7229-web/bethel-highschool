@@ -8313,10 +8313,84 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
 .badge, .label { color:#334155 !important; }
 
 </style>
+<style id="build-275">
+/* ==========================================================================
+   🔐 275) 2026-12-25 흥국 님
+   ① "양쪽에 다 있어" → "1번" · "세부적으로 지정하게" — [🔐 관리자 · 수정·삭제 권한] 한 카드 통합
+      (선생님 한 줄에 [관리자모드]·[전체 수정·삭제] 체크 + 직분 자동·서기·회계·담임·비담임 역할 배지)
+   ② ⚙️ 관리 설정 → 맨 위 sticky 파란 헤더 오른쪽 ([🏠 홈으로] 맞은편 · 한번에 보기 메인 · 지정 관리자 전용)
+   ③ 시작 알림 토스트 2개 제거 — 사진 경량 저장 안내 · 실시간 공유 연결 안내 (실패·오프라인 경고는 그대로)
+   ========================================================================== */
+
+/* ---------- ① 통합 카드 [🔐 관리자 · 수정·삭제 권한] ---------- */
+.pm-card .ad-card-head b{font-size:16px}
+.pm-card .ad-card-head{width:100%;flex-wrap:nowrap;align-items:flex-start;gap:8px}
+.pm-card .ad-head-txt{flex:1 1 auto;min-width:0}
+.pm-card .ad-toggle-label{flex:0 0 auto}
+.pm-card .ad-summary{color:#4c2a99;font-weight:800}
+.pm-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 2px 0;font-size:13px;font-weight:800;color:#334155}
+.pm-list-head .pm-legend{font-size:12px;font-weight:700;color:var(--muted)}
+.pm-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pm-list .ed-item{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:10px 11px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface-2);font-size:14px;cursor:default;min-width:0}
+.pm-list .ed-item.on{border-color:#0a6f63;background:#e6f5f1}
+.pm-list .ed-item.locked{opacity:1}
+.pm-row-top{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;min-width:0}
+.pm-list .ed-name,.pm-owner .ed-owner-name{font-size:15.5px;font-weight:900;color:var(--strong);line-height:1.25;white-space:normal}
+.pm-list .ed-role,.pm-owner .ed-role{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--muted);white-space:normal;overflow:visible}
+.pm-list .ed-state{margin-left:auto;flex:0 0 auto}
+.pm-badges{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.pm-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:900;line-height:1.4;white-space:nowrap;border:1px solid transparent}
+.pm-badge-auto{color:#4c2a99;background:#f1eaff;border-color:#cfc0f2}
+.pm-badge-designated{color:#164194;background:#EAF1FA;border-color:#A9C4E4}
+.pm-badge-role.role-minutes{color:#0F5F7A;background:#E3F2F7;border-color:#9FD0DF}
+.pm-badge-role.role-ledger{color:#0C5F3A;background:#E4F5EC;border-color:#9BD9BB}
+.pm-badge-homeroom{color:#1D5C96;background:#E8F2FF;border-color:#A9CFF2}
+.pm-badge-nonhome{color:#8A4B00;background:#FFF5DD;border-color:#EBCB85}
+.pm-toggles{display:flex;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.pm-tog{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 11px 6px 9px;border:1.5px solid #CBD5E1;border-radius:11px;background:#FFFFFF;font-size:13.5px;font-weight:800;color:#334155;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:1 1 auto;min-width:0;box-sizing:border-box}
+.pm-tog .check{width:22px;height:22px;flex:0 0 auto}
+.pm-tog .pm-tog-lbl{white-space:nowrap}
+.pm-tog.on{border-color:#164194;background:#EEF4FF;color:#123A78}
+.pm-tog.locked{opacity:.78}
+.pm-tog input:disabled{cursor:not-allowed}
+#edit-delete-owner.ed-owner-row{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:10px 11px;border:1.5px solid #c9a227;border-radius:13px;background:linear-gradient(180deg,#fff8e1,#fdeec2);font-size:14.5px;font-weight:900;color:#4a3200;min-width:0}
+#edit-delete-owner .ed-owner-badge{margin-left:auto;flex:0 0 auto}
+#edit-delete-owner .pm-tog{background:rgba(255,255,255,.7);border-color:#d9b44a;color:#4a3200}
+#edit-delete-owner .pm-tog.on{background:#FFFFFF;border-color:#8a5a00}
+body.large-font .pm-list .ed-name, body.large-font .pm-owner .ed-owner-name{font-size:17px}
+body.large-font .pm-list .ed-role, body.large-font .pm-owner .ed-role{font-size:14px}
+body.large-font .pm-tog{font-size:15px;min-height:48px}
+body.large-font .pm-badge{font-size:12.5px}
+@media (max-width:380px){
+  .pm-list .ed-item, #edit-delete-owner.ed-owner-row{padding:9px 9px}
+  .pm-tog{font-size:12.5px;padding:5px 8px 5px 7px;gap:5px}
+  .pm-tog .check{width:20px;height:20px}
+}
+
+/* ---------- ② ⚙️ 관리 설정 — 맨 위 sticky 헤더 오른쪽 (한번에 보기 메인 · 지정 관리자 전용) ---------- */
+#solo-admin-settings{display:none !important}
+html.solo-view.solo-tab-pastor:not(.overview-room) body.admin-mode.designated-editor:not(.edit-locked) #solo-admin-settings{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:6px;
+  margin-left:auto !important; flex:0 0 auto !important; min-height:44px !important; padding:0 15px !important;
+  border-radius:999px !important; background:#FFFFFF !important; color:#1D5C96 !important; border:2px solid #FFFFFF !important;
+  font-family:inherit; font-size:16.5px !important; font-weight:900 !important; letter-spacing:-.02em;
+  white-space:nowrap; cursor:pointer; box-shadow:0 4px 12px rgba(8,30,58,.32) !important; -webkit-tap-highlight-color:transparent;
+}
+#solo-admin-settings .shb-ic{font-size:17px; line-height:1}
+#solo-admin-settings:active{background:#E8F2FF !important; transform:scale(.98)}
+html.solo-view.overview-room #solo-admin-settings{display:none !important}
+#aq-manage-settings{display:none !important; align-items:center; justify-content:center; gap:4px; min-height:36px; padding:5px 12px !important; border-radius:10px !important; border:1.5px solid #164194 !important; background:#EEF4FF !important; color:#164194 !important; font-family:inherit; font-size:14px !important; font-weight:900 !important; letter-spacing:-.02em; white-space:nowrap; cursor:pointer}
+body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settings{display:inline-flex !important}
+#aq-manage-settings:active{transform:scale(.98); background:#E0ECFF !important}
+@media (max-width:380px){
+  #solo-admin-settings{font-size:15px !important; padding:0 12px !important}
+  #aq-manage-settings{font-size:13px !important; padding:5px 9px !important}
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button></div>
+<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button></div>
 <a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
 <a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
@@ -8392,6 +8466,7 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
   <div class="mast-tool-row" id="mast-tool-row">
     <a class="btn btn-sm mast-overview-back" id="mast-back-overview" href="#" onclick="return backToOverviewClick(event)" title="한번에 보기로 돌아가기"><span class="ic" aria-hidden="true">←</span> 한번에 보기</a>
     <a class="btn btn-sm mast-home-link" id="mast-tool-home-link" href="./" onclick="return appHomeNavClick(event)" title="홈 화면으로"><span class="ic" aria-hidden="true">🏠</span> 홈으로</a>
+    <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기">⚙️ 관리 설정</button>
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
     <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
@@ -8801,7 +8876,7 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
 <button type="button" class="pq-btn" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
-<button type="button" class="pq-btn" data-cat="news" id="pq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 교사 확인 뒤 이 앱 안에서 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
+<button type="button" class="pq-btn" data-cat="news" id="pq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 이 앱 안에서 바로 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
 <button type="button" class="pq-btn designated-only" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
           </div>
         </section>
@@ -8830,9 +8905,6 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
       <div class="pastor-sec-head pqm-head">
         <h3 class="pastor-sec-title">빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
-        <span class="aq-head-btns">
-          <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 수정·삭제 권한 지정 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기">⚙️ 관리 설정</button>
-        </span>
       </div>
       <div id="pastor-admin-quick-actions" class="pqm" role="group" aria-label="관리자 빠른 실행">
         <section class="pqm-card pqm-card-core" aria-label="핵심">
@@ -8867,7 +8939,7 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
 <button type="button" class="pq-btn" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><b>교사·반 설정</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
-<button type="button" class="pq-btn" data-cat="news" id="aq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 교사 확인 뒤 이 앱 안에서 봅니다 (지정 관리자는 새 월호 PDF 올리기)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
+<button type="button" class="pq-btn" data-cat="news" id="aq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 이 앱 안에서 바로 봅니다 (지정 관리자는 새 월호 PDF 올리기)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
           </div>
         </section>
         <section class="pqm-card pqm-card-short" aria-label="바로가기">
@@ -10445,43 +10517,47 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
         <p class="nh-now" id="nh-now"></p>
       </div>
 
-      <!-- 🔐 관리자모드 지정 카드 (2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달 안 체크리스트를 이 화면으로 · 접고 펴기) -->
-      <div class="ad-card" id="admin-designate-card">
-        <button type="button" class="ad-card-head" id="admin-designate-toggle" aria-expanded="false" aria-controls="admin-designate-body" onclick="toggleAdminDesignateCard()">
+      <!-- 🔐 275) 관리자 · 수정·삭제 권한 — 한 카드 통합 (2026-12-25 흥국 님 "양쪽에 다 있어" → 1번 · "세부적으로 지정하게")
+           기존 🔐 관리자모드 지정 카드 + ✏️ 수정·삭제 권한 지정 카드를 한 장으로 합쳤다.
+           데이터는 그대로: 관리자모드 = teacher.isAdmin · 전체 수정·삭제 = settings.editDeleteAllowed · 접고 펴기(기본 접힘) -->
+      <div class="ad-card pm-card" id="edit-delete-card">
+        <button type="button" class="ad-card-head" id="perm-card-toggle" aria-expanded="false" aria-controls="perm-card-body" onclick="toggleAdminDesignateCard()">
           <span class="ad-head-txt">
-            <b>🔐 관리자모드 지정 <span class="ad-sub">(직분 자동 포함)</span></b>
-            <span class="ad-summary" id="admin-designate-summary">총 0명 · 관리자 0명</span>
+            <b>🔐 관리자 · 수정·삭제 권한 <span class="ad-sub">(직분 자동 포함)</span></b>
+            <span class="ad-summary" id="edit-delete-summary">총 0명 · 관리자 0명 · 수정·삭제 가능 0명 / 보기 전용 0명</span>
           </span>
-          <span class="ad-toggle-label" id="admin-designate-toggle-label">▼ 펼치기</span>
+          <span class="ad-toggle-label" id="perm-card-toggle-label">▼ 펼치기</span>
         </button>
-        <div class="ad-body hidden" id="admin-designate-body">
-          <p class="ad-desc">체크 한 번으로 관리자모드를 허용하거나 해제합니다. <b>부장·목사</b> 직분과 <b>총무단(총무·기획·서기·회계)</b> 선생님은 지정이 없어도 <b>직분 자동</b>으로 허용됩니다. 담임이 아닌 교사(찬양단·새가족·보조 등)는 첫 화면이 ⛪ 한번에 보기로 열립니다.</p>
+        <div class="ad-body hidden" id="perm-card-body">
+          <p class="ad-desc">선생님마다 <b>관리자모드</b>와 <b>전체 수정·삭제</b>를 한 줄에서 체크합니다. 체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있고, 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크·기도제목 적기는 계속 가능).</p>
+          <p class="ad-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b><br>🧾 서기는 회의록, 회계는 헌금·회계 장부 수정·삭제 가능</p>
           <label class="sec-toggle" for="dept-restrict-admin-toggle">
             <input type="checkbox" class="check" id="dept-restrict-admin-toggle" onchange="onRestrictAdminModeToggleChanged(this.checked)" />
             <span><b>🔐 지정 관리자만 관리자모드 허용</b><small id="dept-restrict-admin-hint">지금 꺼져 있습니다. 모든 선생님이 [관리자모드]를 볼 수 있습니다.</small></span>
           </label>
-          <div class="field">
-            <span class="label">지금 지정된 관리자 <span id="dept-admin-count" class="badge b-teacher">0명</span></span>
-            <div id="dept-admin-list" class="dept-admin-list"></div>
-            <p class="hint" id="dept-admin-hint">체크 한 번으로 관리자모드를 허용하거나 해제합니다. 부장·목사 직분과 총무단(총무·기획·서기·회계)은 지정이 없으면 기본으로 허용됩니다.</p>
+          <p class="hint" id="dept-admin-hint">체크 한 번으로 관리자모드를 허용하거나 해제합니다. 부장·목사 직분과 총무단(총무·기획·서기·회계)은 지정이 없으면 기본으로 허용됩니다. 담임이 아닌 교사(찬양단·새가족·보조 등)는 첫 화면이 ⛪ 한번에 보기로 열립니다.</p>
+          <div class="pm-list-head">
+            <span>선생님 <span id="dept-admin-count" class="badge b-teacher">0명</span></span>
+            <span class="pm-legend">체크 한 번으로 허용 · 해제</span>
           </div>
-        </div>
-      </div>
-
-      <!-- ✏️ 수정·삭제 권한 지정 카드 (2026-12-24 흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록") -->
-      <div class="ed-card" id="edit-delete-card">
-        <div class="ed-card-head">
-          <b>✏️ 수정·삭제 권한 지정 <span class="ed-sub">(관리자 7명 중 선택)</span></b>
-          <span class="ed-summary" id="edit-delete-summary">수정·삭제 가능 0명 / 보기 전용 관리자 0명</span>
-        </div>
-        <div class="ed-body">
-          <p class="ed-desc">체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있습니다. 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크·기도제목 적기는 계속 가능).</p>
-          <p class="ed-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b><br>🧾 서기는 회의록, 회계는 헌금·회계 장부 수정·삭제 가능</p>
-          <div class="ed-owner-row" id="edit-delete-owner">
-            <span class="ed-owner-name" id="edit-delete-owner-name">김흥국 부장님</span>
-            <span class="ed-owner-badge">본인 · 항상 허용</span>
+          <div class="ed-owner-row pm-owner" id="edit-delete-owner">
+            <div class="pm-row-top">
+              <span class="ed-owner-name pm-name" id="edit-delete-owner-name">김흥국 부장님</span>
+              <span class="ed-role pm-role" id="perm-owner-role">부장</span>
+              <span class="ed-owner-badge">본인 · 항상 허용</span>
+            </div>
+            <div class="pm-toggles">
+              <span class="pm-tog on locked" title="김흥국 부장님(본인)은 항상 관리자모드입니다.">
+                <input type="checkbox" class="check" id="dept-admin-chk-owner" checked disabled aria-label="관리자모드 (본인 고정)" />
+                <span class="pm-tog-lbl">관리자모드</span>
+              </span>
+              <span class="pm-tog on locked" title="김흥국 부장님(본인)은 항상 전체 수정·삭제가 가능합니다.">
+                <input type="checkbox" class="check" id="ed-chk-owner" checked disabled aria-label="전체 수정·삭제 (본인 고정)" />
+                <span class="pm-tog-lbl">전체 수정·삭제</span>
+              </span>
+            </div>
           </div>
-          <div id="edit-delete-list" class="ed-list"></div>
+          <div id="edit-delete-list" class="ed-list pm-list"></div>
           <p class="ed-hint" id="edit-delete-hint"></p>
         </div>
       </div>
@@ -10605,10 +10681,10 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
       </div>
       <div class="dept-card" id="dept-admin-moved-note">
         <div class="dept-menu-head">
-          <b>🔐 관리자모드 지정</b>
-          <span>관리자모드를 쓸 선생님 지정(체크리스트)은 <b>관리·설정 → 🧩 탭 등록·복원</b> 화면의 <b>🔐 관리자모드 지정</b> 카드로 옮겼습니다. 같은 자료를 그대로 쓰니 어느 쪽에서 바꿔도 함께 반영됩니다.</span>
+          <b>🔐 관리자 · 수정·삭제 권한</b>
+          <span>관리자모드와 전체 수정·삭제 권한 지정(체크리스트)은 <b>관리·설정 → 🧩 탭 등록·복원</b> 화면의 <b>🔐 관리자 · 수정·삭제 권한</b> 카드로 옮겼습니다. 같은 자료를 그대로 쓰니 어느 쪽에서 바꿔도 함께 반영됩니다.</span>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="jumpToAdminDesignateCard()">🧩 탭 등록·복원 › 🔐 관리자모드 지정 열기</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="jumpToAdminDesignateCard()">🧩 탭 등록·복원 › 🔐 관리자 · 수정·삭제 권한 열기</button>
       </div>
       <div class="dept-card">
         <div class="dept-menu-head">
@@ -10729,7 +10805,7 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
 
 <!-- ===== ➕ 심방 한 줄 빠른 기록 ===== -->
 <!-- ===== 📖 271) 새나(새벽나라) 교사 지침서 뷰어 — 교사 내부 열람용 =====
-     · 교사로 확인된 기기(currentDeviceTeacher)만 열람 · 출처: 두란노 새벽나라 (외부 공유/유출 금지)
+     · 275) 잠금 없이 누구나 열람(2026-12-25 흥국 님 "그냥 열리게 해줘") · 출처: 두란노 새벽나라 (외부 공유/유출 금지)
      · 쪽 그림은 Firebase 별도 노드 bethel_guides/{YYYY-MM} 에서 읽어만 온다 (공개 GitHub 저장소에 이미지 파일 0건)
      · [📤 새 월호 PDF 올리기]는 지정 관리자만 · [📄 내 폰의 PDF로 보기]는 이 기기(IndexedDB)에만 보관 -->
 <div id="guide-viewer-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="guide-viewer-title">
@@ -10773,7 +10849,7 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
           <input type="file" id="guide-pdf-input" accept="application/pdf,.pdf" onchange="onGuidePdfPicked(this)" aria-label="내 폰의 교사 지침서 PDF 고르기" />
           <button type="button" class="btn btn-sm btn-outline gv-clear" id="guide-clear" onclick="clearGuideViewer()" title="이 기기에 보관해 둔 내 폰 PDF를 지웁니다">🗑 내 폰 보관 지우기</button>
         </div>
-        <div class="gv-note">이 지침서는 교사 확인 뒤에만 열리며 공개 홈페이지·검색에는 올라가지 않습니다. 내 폰으로 고른 PDF는 이 기기(IndexedDB)에만 보관됩니다.</div>
+        <div class="gv-note">이 지침서는 우리 교회 교사 내부 열람용이며 공개 홈페이지·검색에는 올라가지 않습니다. 내 폰으로 고른 PDF는 이 기기(IndexedDB)에만 보관됩니다.</div>
       </div>
     </div>
   </div>
@@ -12113,13 +12189,13 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
         <h3 id="admin-settings-hub-title">⚙️ 관리 설정 한눈에</h3>
         <p>관리 설정을 한 번에 여기세요. 누르면 그 화면·창이 바로 열립니다. (지정 관리자 전용)</p>
       </div>
-      <button class="modal-close" onclick="closeAdminSettingsHub()" aria-label="닫기">✕</button>
+      <button class="modal-close" onclick="closeAdminSettingsHub(true)" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
       <div class="ash-grid" role="group" aria-label="관리 설정 바로가기">
         <button type="button" class="ash-btn" id="ash-links" onclick="adminSettingsHubGo('links')"><span class="ash-ic" aria-hidden="true">⚙️</span><span class="ash-txt"><b>링크 수정</b><small>인스타·네이버 카페·카카오톡·생명의 삶(QT) 주소</small></span></button>
         <button type="button" class="ash-btn" id="ash-teachers" onclick="adminSettingsHubGo('teachers')"><span class="ash-ic" aria-hidden="true">👩‍🏫</span><span class="ash-txt"><b>교사·반 설정</b><small>교사 관리 · 교사 출석 · 교사 신상</small></span></button>
-        <button type="button" class="ash-btn" id="ash-perms" onclick="adminSettingsHubGo('perms')"><span class="ash-ic" aria-hidden="true">🔐</span><span class="ash-txt"><b>수정·삭제 권한 지정</b><small>지정자 체크 변경 — 김흥국 본인 전용</small></span></button>
+        <button type="button" class="ash-btn" id="ash-perms" onclick="adminSettingsHubGo('perms')"><span class="ash-ic" aria-hidden="true">🔐</span><span class="ash-txt"><b>관리자·수정삭제 권한</b><small>관리자모드 · 전체 수정·삭제 체크 — 수정·삭제는 김흥국 본인 전용</small></span></button>
         <button type="button" class="ash-btn" id="ash-tabs" onclick="adminSettingsHubGo('tabs')"><span class="ash-ic" aria-hidden="true">🧩</span><span class="ash-txt"><b>탭 등록·복원</b><small>탭 표시·숨김 · 새 탭 등록 · 비담임 첫 화면</small></span></button>
         <button type="button" class="ash-btn" id="ash-notice-write" onclick="adminSettingsHubGo('notice-write')"><span class="ash-ic" aria-hidden="true">📢</span><span class="ash-txt"><b>공지 올리기</b><small>제목·내용을 적어 앱 공지로 바로 올리기</small></span></button>
         <button type="button" class="ash-btn" id="ash-notice-manage" onclick="adminSettingsHubGo('notice-manage')"><span class="ash-ic" aria-hidden="true">📢</span><span class="ash-txt"><b>공지 관리</b><small>공지 등록 · 배너 · 팝업</small></span></button>
@@ -12128,7 +12204,7 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-bulk-sms{display:flex !impor
       </div>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-outline" onclick="closeAdminSettingsHub()">닫기</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminSettingsHub(true)">닫기</button>
     </div>
   </div>
 </div>
@@ -14821,7 +14897,8 @@ function saveState() {
     } catch (e4) { lastSavedText = ''; }
     if (!quotaLiteWarned) {
       quotaLiteWarned = true;
-      try { showToast('사진이 많아 이 폰 임시 저장만 가볍게 줄였습니다. 올린 자료는 그대로 저장·공유됩니다.', 'warning'); } catch (e5) { /* 무시 */ }
+      /* 🔕 275) 시끄러운 시작 알림 토스트 제거 — 콘솔에만 조용히 남긴다 */
+      try { console.info('[사진] 이 폰 임시 저장만 가볍게 줄였습니다. 올린 자료는 그대로 저장·공유됩니다.'); } catch (e5) { /* 무시 */ }
     }
   } else {
     lastSavedText = text;
@@ -15680,6 +15757,7 @@ function switchTab(tabName) {
     if (!_ovWasInRoom) overviewRoomPushPending = true;   /* 한번에 보기에서 방으로 들어가는 첫 순간 — history 한 단계 쌓기 */
   }
   currentTab = tabName;
+  try { if (document.body) document.body.classList.toggle('tab-pastor', tabName === 'pastor'); } catch (e) { /* 무시 — 275) ⚙️ 관리 설정 상단 고정 */ }
   /* 🏫 담임 교사는 ✅ 출석 · 🧑 신상·심방 탭에 들어올 때마다 기본으로 자기 반 화면부터 (2026-12-21) */
   if (tabName === 'attendance') attTeacherOtherView = false;
   if (tabName === 'students') stuTeacherOtherView = false;
@@ -15821,7 +15899,24 @@ function populateTeamFilterSelect(prefix, opts) {
   const stillValid = prev && prev !== 'ALL' && (appState.classes.some(function (c) {
     return c.id === prev && (grade === 'ALL' || c.grade === grade) && (!regularOnly || isRegularClass(c));
   }) || (wantCanaan && prev === CANAAN_CLASS_ID));
-  if (stillValid) sel.value = prev;
+  /* 🏠 275) 2026-12-25 흥국 님 "반 고르기 없이 교사모드 반으로 바로열리게" —
+     담임 선생님이 자기 반만 보는 화면(교사모드 · 다른 반도 보기 아님)에서는 늘 자기 담당 반(classId)을 기본으로 고른다.
+     (전에는 첫 번째 반 3학년 1반이 자동 지정돼 select 표시가 어긋났다) 비담임·목사님·부장·총무는 이 값이 비어 있어 기존 그대로. */
+  let homeTeamId = '';
+  if (prefix === 'stu' && typeof teacherModeDirectoryScope === 'function') {
+    try {
+      const _ds2 = teacherModeDirectoryScope();
+      if (_ds2.mode === 'class' && !_ds2.other && _ds2.cls) homeTeamId = String(_ds2.cls.id || '');
+    } catch (e2) { homeTeamId = ''; }
+  }
+  if (!homeTeamId && prefix === 'att' && typeof attendanceTeacherScope === 'function') {
+    try {
+      const _as2 = attendanceTeacherScope();
+      if (_as2.mode === 'class' && !_as2.other && _as2.cls) homeTeamId = String(_as2.cls.id || '');
+    } catch (e3) { homeTeamId = ''; }
+  }
+  if (homeTeamId && availIds.indexOf(homeTeamId) !== -1) sel.value = homeTeamId;
+  else if (stillValid) sel.value = prev;
   else if (noAll) sel.value = availIds[0] || '';
   else sel.value = 'ALL';
 }
@@ -31152,7 +31247,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 21:10';
+const APP_BUILD = '2026-12-25 22:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32161,7 +32256,7 @@ function pdfRenderInto(container, file, opts) {
 }
 
 /* ------------------------------ 📖 271) 새나 교사 지침서 뷰어 ------------------------------
-   · 교사로 확인된 기기(currentDeviceTeacher)만 열람 — 미인증 폰에는 안내만.
+   · 275) 교사 이름을 고르지 않은 폰에서도 잠그지 않고 바로 열람(흥국 님 "그냥 열리게 해줘") — 올리기만 지정 관리자.
    · 쪽 그림은 Firebase 별도 노드 bethel_guides/{YYYY-MM} 에서 읽어만 온다(GET). 공개 GitHub 저장소에 이미지 파일 없음.
    · [📤 새 월호 PDF 올리기]는 지정 관리자만 — 이 기기에서 PDF→JPEG 로 바꿔 bethel_guides/{월호}에 저장(PUT).
    · [📄 내 폰의 PDF로 보기]는 이 기기 안에서만(IndexedDB·메모리) — 외부·appState·saveState 를 건드리지 않는다.
@@ -32184,6 +32279,7 @@ let guideLoadedFrom = '';     /* 'db' | 'local' | '' */
 let guideStoreMode = 'none';  /* 'idb' | 'memory' | 'none' */
 let guideBusy = false;
 
+/* 275) 지금은 열람 잠금에 쓰지 않는다(누구나 열람). 다른 곳에서 쓰면 교사 이름이 확인된 기기인지만 돌려준다. */
 function guideIsAuthed() {
   try { return !!currentDeviceTeacher(); } catch (e) { return false; }
 }
@@ -32378,10 +32474,10 @@ function openGuideViewer() {
   const authMsg = document.getElementById('guide-auth-msg');
   const main = document.getElementById('guide-main');
   const adminBox = document.getElementById('guide-admin-box');
-  const authed = guideIsAuthed();
-  if (authMsg) authMsg.classList.toggle('hidden', authed);
-  if (main) main.classList.toggle('hidden', !authed);
-  if (!authed) return;
+  /* 🔓 275) 2026-12-25 흥국 님 "그냥 열리게 해줘" — 교사 이름을 고르지 않은 폰(미인증)에서도
+     지침서를 잠그지 않고 바로 연다. (상단 '교사 내부 열람용' 안내 배너는 그대로 · [📤 새 월호 올리기]는 지정 관리자만) */
+  if (authMsg) authMsg.classList.add('hidden');
+  if (main) main.classList.remove('hidden');
   if (adminBox) adminBox.classList.toggle('hidden', !(typeof isDesignatedEditor === 'function' && isDesignatedEditor()));
   guideViewerRender();
   guideUpdateDownloadLink();
@@ -41049,51 +41145,111 @@ function teacherAdminAutoReason(t) {
 /* 🔐 지정 관리자만 관리자모드 허용 — 스위치 + 지금 지정된 관리자 목록(체크로 바로 지정·해제)
    2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달에서 관리·설정 › 🧩 탭 등록·복원의
    🔐 관리자모드 지정 카드로 옮겼다. 데이터(isAdmin)는 그대로 함께 쓴다. */
-function renderAdminDesignateSection() {
+/* ---------- 🔐 275) 관리자 · 수정·삭제 권한 — 한 카드 통합 (2026-12-25 흥국 님 "양쪽에 다 있어" → 1번 · "세부적으로 지정하게")
+   기존 🔐 관리자모드 지정 카드 + ✏️ 수정·삭제 권한 지정 카드를 한 장(#edit-delete-card)으로 합쳤다.
+   · 관리자모드 체크 = teacher.isAdmin (기존 그대로)
+   · 전체 수정·삭제 체크 = settings.editDeleteAllowed (기존 그대로 · 김흥국 본인만 바꿈)
+   · 김흥국 본인은 맨 위 고정 줄, 나머지 선생님은 한 줄에 [관리자모드]·[전체 수정·삭제] 체크 + 역할 배지(직분 자동·서기·회계·담임·비담임) */
+function permTeacherRoleLabel(t) {
+  const cls = teacherClassRef(t);
+  return teacherRolesLabel(t) + (cls ? ' · ' + classDisplayLabel(cls.grade, classShortLabel(cls)) : '');
+}
+function permTeacherRowHtml(t) {
+  const isAdminOn = teacherIsAdmin(t);
+  const autoAdmin = typeof t.isAdmin !== 'boolean' && isAdminOn;
+  const reason = autoAdmin ? teacherAdminAutoReason(t) : '';
+  const allowed = editDeleteAllowedList();   /* null = 미설정(관리자 전원 허용) */
+  const allowedOn = isAdminOn && (!allowed || editDeleteAllowedMatches(t, allowed));
+  const iAmOwner = teacherIsOwner(currentDeviceTeacher());
+  const lockChk = editLockActive();          /* 🔒 228) 수정·삭제 잠긴 사람은 관리자모드 체크도 못 바꾼다 */
+  const cls = teacherClassRef(t);
+  const mRole = isMinutesRoleEditor(t), lRole = isLedgerRoleEditor(t);
+  const roleTxt = (mRole && lRole) ? '회의록·장부 수정·삭제' : (mRole ? '회의록 수정·삭제' : (lRole ? '장부 수정·삭제' : ''));
+  const roleCls = (mRole && lRole) ? ' role-both' : (mRole ? ' role-minutes' : (lRole ? ' role-ledger' : ''));
+  const stateCls = allowedOn ? 'ed-state' : (roleTxt ? 'ed-state ed-state-role' + roleCls : 'ed-state');
+  const stateTxt = allowedOn ? '수정·삭제 허용' : (roleTxt || '보기 전용');
+  const adminRid = 'dept-admin-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const editRid = 'ed-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+  let badges = '';
+  if (autoAdmin) badges += '<span class="pm-badge pm-badge-auto">직분 자동' + (reason === '총무단' ? ' · 총무단' : '') + '</span>';
+  else if (isAdminOn) badges += '<span class="pm-badge pm-badge-designated">지정됨</span>';
+  /* 역할별 자동 권한 배지 — 수정·삭제 체크가 꺼진 관리자는 .ed-state 가 같은 역할 글을 보여 주므로 겹치지 않게 한 번만 */
+  if (mRole && (allowedOn || !isAdminOn)) badges += '<span class="pm-badge pm-badge-role role-minutes">회의록 수정·삭제</span>';
+  if (lRole && (allowedOn || !isAdminOn)) badges += '<span class="pm-badge pm-badge-role role-ledger">장부 수정·삭제</span>';
+  if (cls) badges += '<span class="pm-badge pm-badge-homeroom">담임 · 자기 반</span>';
+  else if (teacherIsNonHomeroom(t)) badges += '<span class="pm-badge pm-badge-nonhome">비담임 · 출석 대행</span>';
+  const editDisabled = (!iAmOwner || !isAdminOn) ? ' disabled' : '';
+  const editTitle = !isAdminOn ? ' title="관리자모드 허용인 선생님만 전체 수정·삭제를 정할 수 있어요."' : '';
+  return '<div class="ed-item pm-item' + (allowedOn ? ' on' : '') + (iAmOwner ? '' : ' locked') + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
+      ' data-admin-kind="' + (isAdminOn ? (autoAdmin ? 'auto' : 'designated') : 'none') + '"' +
+      (reason ? ' data-auto-reason="' + escapeHtml(reason) + '"' : '') + '>' +
+    '<div class="pm-row-top">' +
+      '<span class="ed-name pm-name">' + escapeHtml(teacherHonorName(t.name)) + '</span>' +
+      '<span class="ed-role pm-role">' + escapeHtml(permTeacherRoleLabel(t)) + '</span>' +
+      (isAdminOn ? '<span class="' + stateCls + '" data-role-badge="' + (roleTxt || '') + '">' + stateTxt + '</span>' : '') +
+    '</div>' +
+    (badges ? '<div class="pm-badges">' + badges + '</div>' : '') +
+    '<div class="pm-toggles">' +
+      '<label class="pm-tog' + (isAdminOn ? ' on' : '') + (lockChk ? ' locked' : '') + '" for="' + escapeHtml(adminRid) + '">' +
+        '<input type="checkbox" class="check" id="' + escapeHtml(adminRid) + '" data-teacher-id="' + escapeHtml(t.id) + '" data-admin-check="1"' +
+        (isAdminOn ? ' checked' : '') + (lockChk ? ' disabled' : '') + ' onchange="onDeptAdminCheckChanged(this)" />' +
+        '<span class="pm-tog-lbl">관리자모드</span>' +
+      '</label>' +
+      '<label class="pm-tog' + (allowedOn ? ' on' : '') + ((!iAmOwner || !isAdminOn) ? ' locked' : '') + '" for="' + escapeHtml(editRid) + '"' + editTitle + '>' +
+        '<input type="checkbox" class="check" id="' + escapeHtml(editRid) + '" data-teacher-id="' + escapeHtml(t.id) + '" data-editdel-check="1"' +
+        (allowedOn ? ' checked' : '') + editDisabled + ' onchange="onEditDeleteAllowedChanged(this)" />' +
+        '<span class="pm-tog-lbl">전체 수정·삭제</span>' +
+      '</label>' +
+    '</div>' +
+  '</div>';
+}
+function renderPermCard() {
   const toggle = document.getElementById('dept-restrict-admin-toggle');
-  const on = adminRestrictOn();
-  if (toggle) toggle.checked = on;
-  const hint = document.getElementById('dept-restrict-admin-hint');
-  if (hint) {
-    hint.textContent = on
+  const restrictOn = adminRestrictOn();
+  if (toggle) toggle.checked = restrictOn;
+  const rHint = document.getElementById('dept-restrict-admin-hint');
+  if (rHint) {
+    rHint.textContent = restrictOn
       ? '지금 켜져 있습니다. 지정된 관리자만 관리자모드를 볼 수 있습니다.'
       : '지금 꺼져 있습니다. 모든 선생님이 [관리자모드]를 볼 수 있습니다.';
   }
-  const list = document.getElementById('dept-admin-list');
+  const listEl = document.getElementById('edit-delete-list');
+  const sumEl = document.getElementById('edit-delete-summary');
+  const hintEl = document.getElementById('edit-delete-hint');
   const cnt = document.getElementById('dept-admin-count');
-  const teachers = sortedTeachers();
-  const admins = teachers.filter(teacherIsAdmin);
-  const designated = admins.filter(function (t) { return typeof t.isAdmin === 'boolean'; }).length;
-  const autoCount = admins.length - designated;
-  if (cnt) cnt.textContent = admins.length + '명';
-  const sumEl = document.getElementById('admin-designate-summary');
-  if (sumEl) sumEl.textContent = '총 ' + teachers.length + '명 · 관리자 ' + admins.length + '명 · 직분 자동 ' + autoCount + '명';
-  if (!list) return;
-  if (!teachers.length) {
-    list.innerHTML = '<div class="hint">등록된 선생님이 없습니다. [교사 관리]에서 먼저 선생님을 등록해 주세요.</div>';
-    return;
+  if (!listEl && !sumEl) return;
+  let teachers = [];
+  try { teachers = sortedTeachers(); } catch (e) { teachers = (appState && appState.teachers) || []; }
+  const iAmOwner = teacherIsOwner(currentDeviceTeacher());
+  const allowed = editDeleteAllowedList();   /* null = 미설정(관리자 전원 허용) */
+  const adminCount = teachers.filter(teacherIsAdmin).length;
+  const adminsForEdit = editDeleteAdminTeachers();
+  const matchCount = adminsForEdit.filter(function (t) { return !allowed || editDeleteAllowedMatches(t, allowed); }).length;
+  const totalAllowed = matchCount + 1;      /* + 김흥국 본인 */
+  const viewOnly = adminsForEdit.length - matchCount;
+  if (cnt) cnt.textContent = adminCount + '명';
+  if (sumEl) sumEl.textContent = '총 ' + teachers.length + '명 · 관리자 ' + adminCount + '명 · 수정·삭제 가능 ' + totalAllowed + '명 / 보기 전용 ' + viewOnly + '명';
+  const ownerNameEl = document.getElementById('edit-delete-owner-name');
+  const ownerT = teachers.filter(teacherIsOwner)[0];
+  if (ownerNameEl) ownerNameEl.textContent = ownerT ? teacherHonorName(ownerT.name) : '김흥국 부장님';
+  const ownerRoleEl = document.getElementById('perm-owner-role');
+  if (ownerRoleEl) ownerRoleEl.textContent = ownerT ? permTeacherRoleLabel(ownerT) : '부장';
+  if (listEl) {
+    const rows = teachers.filter(function (t) { return !teacherIsOwner(t); });
+    if (!rows.length) listEl.innerHTML = '<div class="hint">등록된 선생님이 없습니다. [교사 관리]에서 먼저 선생님을 등록해 주세요.</div>';
+    else listEl.innerHTML = rows.map(permTeacherRowHtml).join('');
   }
-  list.innerHTML = teachers.map(function (t) {
-    const isOn = teacherIsAdmin(t);
-    const auto = typeof t.isAdmin !== 'boolean' && isOn;
-    const reason = auto ? teacherAdminAutoReason(t) : '';
-    const badge = auto ? ('직분 자동' + (reason === '총무단' ? ' · 총무단' : '')) : '지정됨';
-    const rid = 'dept-admin-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-    /* 🔒 239) 수정·삭제가 잠긴 관리자(지정에서 빠진 관리자)는 이 체크도 바꿀 수 없다 — 보기만 */
-    const lockChk = editLockActive();
-    return '<label class="dept-admin-item' + (isOn ? ' on' : '') + '" for="' + escapeHtml(rid) + '"' +
-      ' data-teacher-id="' + escapeHtml(t.id) + '" data-admin-kind="' + (isOn ? (auto ? 'auto' : 'designated') : 'none') + '"' +
-      (reason ? ' data-auto-reason="' + escapeHtml(reason) + '"' : '') + '>' +
-      '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
-      (isOn ? ' checked' : '') + (lockChk ? ' disabled' : '') + ' onchange="onDeptAdminCheckChanged(this)" />' +
-      '<span class="da-name">' + escapeHtml(t.name) + '</span>' +
-      '<span class="da-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
-      (isOn ? '<span class="da-auto">' + badge + '</span>' : '') +
-      '</label>';
-  }).join('');
+  if (hintEl) {
+    hintEl.classList.toggle('lock', !iAmOwner);
+    if (!iAmOwner) hintEl.textContent = '🔒 전체 수정·삭제 권한은 김흥국 부장님(본인)만 바꿀 수 있습니다. (관리자모드 체크는 지정 관리자도 바꿀 수 있습니다.)';
+    else if (!allowed) hintEl.textContent = '지금은 기본값입니다 — 관리자 ' + totalAllowed + '명 전원이 수정·삭제할 수 있습니다. 체크를 빼면 그분부터 바로 잠깁니다.';
+    else hintEl.textContent = '지금은 지정한 관리자만 수정·삭제할 수 있습니다. 체크를 모두 풀면 김흥국 부장님(본인)만 수정·삭제합니다.';
+  }
 }
-/* 예전 이름 — 부서 설정 모달·동기화(refreshDeviceSettings)에서 부르면 그대로 동작하게 */
-function renderDeptAdminSection() { return renderAdminDesignateSection(); }
+/* 예전 이름 — 부서 설정 모달·동기화(refreshDeviceSettings)·탭 등록 화면에서 부르면 그대로 동작하게 */
+function renderAdminDesignateSection() { renderPermCard(); }
+function renderDeptAdminSection() { return renderPermCard(); }
+function renderEditDeleteSection() { renderPermCard(); }
 
 function setTeacherAdminFlag(teacherId, on) {
   const t = getTeacherById(teacherId);
@@ -41141,57 +41297,7 @@ function onRestrictAdminModeToggleChanged(checked) {
   });
 }
 
-/* ---------- ✏️ 239) 수정·삭제 권한 지정 카드 (2026-12-24) ----------
-   흥국 님 "수정,삭제 7명중 별도로 지정한 사람만" → "관리모드에서도 할수 있도록"
-   🔐 관리자모드 지정 카드 바로 아래 · 김흥국 본인은 '본인 · 항상 허용' 고정 배지,
-   나머지 관리자(동적 · 현재 6명) 각각에 큰 체크박스(수정·삭제 허용 ↔ 보기 전용).
-   이 설정을 바꾸는 것은 김흥국 부장님(본인)만 가능하다(다른 관리자가 자기 권한을 켜지 못하게). */
-function renderEditDeleteSection() {
-  const listEl = document.getElementById('edit-delete-list');
-  const sumEl = document.getElementById('edit-delete-summary');
-  const hintEl = document.getElementById('edit-delete-hint');
-  if (!listEl && !sumEl) return;
-  const iAmOwner = teacherIsOwner(currentDeviceTeacher());
-  const admins = editDeleteAdminTeachers();
-  const allowed = editDeleteAllowedList();   /* null = 미설정(전원 허용) */
-  const ownerNameEl = document.getElementById('edit-delete-owner-name');
-  if (ownerNameEl) {
-    let allT = [];
-    try { allT = sortedTeachers(); } catch (e) { allT = (appState && appState.teachers) || []; }
-    const ownerT = allT.filter(teacherIsOwner)[0];
-    ownerNameEl.textContent = ownerT ? teacherHonorName(ownerT.name) : '김흥국 부장님';
-  }
-  const matchCount = admins.filter(function (t) { return !allowed || editDeleteAllowedMatches(t, allowed); }).length;
-  const totalAllowed = matchCount + 1;      /* + 김흥국 본인 */
-  const viewOnly = admins.length - matchCount;
-  if (sumEl) sumEl.textContent = '수정·삭제 가능 ' + totalAllowed + '명 / 보기 전용 관리자 ' + viewOnly + '명';
-  if (listEl) {
-    listEl.innerHTML = admins.map(function (t) {
-      const on = !allowed || editDeleteAllowedMatches(t, allowed);
-      /* ✏️ 272) 지정 체크가 꺼져 있어도 역할에 따라 부분 권한 배지를 정확히 보여 준다 */
-      const mRole = isMinutesRoleEditor(t), lRole = isLedgerRoleEditor(t);
-      const roleTxt = (mRole && lRole) ? '회의록·장부 수정·삭제' : (mRole ? '회의록 수정·삭제' : (lRole ? '장부 수정·삭제' : ''));
-      const roleCls = (mRole && lRole) ? ' role-both' : (mRole ? ' role-minutes' : (lRole ? ' role-ledger' : ''));
-      const stateCls = on ? 'ed-state' : (roleTxt ? 'ed-state ed-state-role' + roleCls : 'ed-state');
-      const stateTxt = on ? '수정·삭제 허용' : (roleTxt || '보기 전용');
-      const rid = 'ed-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-      return '<label class="ed-item' + (on ? ' on' : '') + (iAmOwner ? '' : ' locked') + '" for="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
-        '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
-        (on ? ' checked' : '') + (iAmOwner ? '' : ' disabled') + ' onchange="onEditDeleteAllowedChanged(this)" />' +
-        '<span class="ed-name">' + escapeHtml(teacherHonorName(t.name)) + '</span>' +
-        '<span class="ed-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
-        '<span class="' + stateCls + '" data-role-badge="' + (roleTxt || '') + '">' + stateTxt + '</span>' +
-        '</label>';
-    }).join('');
-    if (!admins.length) listEl.innerHTML = '<div class="hint">관리자로 지정된 선생님이 아직 없습니다.</div>';
-  }
-  if (hintEl) {
-    hintEl.classList.toggle('lock', !iAmOwner);
-    if (!iAmOwner) hintEl.textContent = '🔒 수정·삭제 권한 지정은 김흥국 부장님(본인)만 바꿀 수 있습니다.';
-    else if (!allowed) hintEl.textContent = '지금은 기본값입니다 — 관리자 ' + totalAllowed + '명 전원이 수정·삭제할 수 있습니다. 체크를 빼면 그분부터 바로 잠깁니다.';
-    else hintEl.textContent = '지금은 지정한 관리자만 수정·삭제할 수 있습니다. 체크를 모두 풀면 김흥국 부장님(본인)만 수정·삭제합니다.';
-  }
-}
+/* ---------- ✏️ 275) 전체 수정·삭제 체크 — 저장 로직은 239)·272) 그대로 (settings.editDeleteAllowed · 김흥국 본인만) ---------- */
 function onEditDeleteAllowedChanged(checkbox) {
   if (!checkbox) return;
   if (!teacherIsOwner(currentDeviceTeacher())) {   /* ✏️ 239) 김흥국 본인만 */
@@ -41631,33 +41737,30 @@ function setNonHomeroomHomeTab(value) {
   } catch (e) { /* 무시 */ }
 }
 
-/* ---------- 🔐 관리자모드 지정 카드 (접고 펴기 · 기본 접힘) ----------
-   2026-12-23 흥국 님 "이화면을 밖으로 빼고" — ⚙️ 부서 설정 모달 안 체크리스트를 이 화면으로 옮겼다.
-   (선생님별 첫 화면 개별 지정 카드는 흥국 님 "그럼 이것은 필요없어"로 화면에서 뺐다.
-    appState.settings.teacherHomeTabs 자료와 첫 화면 읽기 규칙은 다른 기기 호환을 위해 그대로 둔다.) */
-let adminDesignateCardOpen = false;   /* 기본은 접힘 — 머리를 누르면 펼치고 다시 누르면 접는다 */
+/* ---------- 🔐 275) 통합 카드 [🔐 관리자 · 수정·삭제 권한] 접고 펴기 (기본 접힘) ----------
+   2026-12-25 흥국 님 "양쪽에 다 있어" → 한 장으로 통합. 머리를 누르면 펼치고 다시 누르면 접는다. */
+let adminDesignateCardOpen = false;
 function applyAdminDesignateCardOpen() {
-  const card = document.getElementById('admin-designate-card');
+  const card = document.getElementById('edit-delete-card');
   if (!card) return;
   card.classList.toggle('open', adminDesignateCardOpen);
-  const body = document.getElementById('admin-designate-body');
+  const body = document.getElementById('perm-card-body');
   if (body) body.classList.toggle('hidden', !adminDesignateCardOpen);
-  const btn = document.getElementById('admin-designate-toggle');
+  const btn = document.getElementById('perm-card-toggle');
   if (btn) btn.setAttribute('aria-expanded', adminDesignateCardOpen ? 'true' : 'false');
-  const label = document.getElementById('admin-designate-toggle-label');
+  const label = document.getElementById('perm-card-toggle-label');
   if (label) label.textContent = adminDesignateCardOpen ? '▲ 접기' : '▼ 펼치기';
 }
 function toggleAdminDesignateCard() {
   adminDesignateCardOpen = !adminDesignateCardOpen;
   applyAdminDesignateCardOpen();
-  if (adminDesignateCardOpen) { try { renderAdminDesignateSection(); } catch (e) { /* 무시 */ } }
+  try { renderPermCard(); } catch (e) { /* 무시 */ }
 }
 function renderAdminDesignateCard() {
   applyAdminDesignateCardOpen();
-  try { renderAdminDesignateSection(); } catch (e) { /* 무시 */ }
-  try { renderEditDeleteSection(); } catch (e) { /* 무시 — ✏️ 239) 수정·삭제 권한 지정 카드 */ }
+  try { renderPermCard(); } catch (e) { /* 무시 */ }
 }
-/* ⚙️ 부서 설정 모달의 안내 단추 — 관리·설정 › 🧩 탭 등록·복원의 🔐 관리자모드 지정 카드를 펼쳐 보여 준다 */
+/* ⚙️ 부서 설정 모달의 안내 단추 — 관리·설정 › 🧩 탭 등록·복원의 [🔐 관리자 · 수정·삭제 권한] 카드를 펼쳐 보여 준다 */
 function jumpToAdminDesignateCard() {
   try { closeDeptSettings(); } catch (e) { /* 무시 */ }
   try { selectAdminGroup('manage'); switchTab('tabmanage'); } catch (e) { /* 무시 */ }
@@ -41665,7 +41768,7 @@ function jumpToAdminDesignateCard() {
   try { renderAdminDesignateCard(); } catch (e) { /* 무시 */ }
   setTimeout(function () {
     try {
-      const el = document.getElementById('admin-designate-card');
+      const el = document.getElementById('edit-delete-card');
       if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) { /* 무시 */ }
   }, 140);
@@ -43719,7 +43822,18 @@ function openAdminSettingsHub() {
   if (!isDesignatedEditor()) { showToast('관리 설정은 지정된 관리자만 열 수 있어요.', 'warning'); return; }
   openModal('admin-settings-hub-modal');
 }
-function closeAdminSettingsHub() { closeModal('admin-settings-hub-modal'); }
+function closeAdminSettingsHub(fromUser) {
+  closeModal('admin-settings-hub-modal');
+  /* ⚙️ 275) 홈 [⚙️] 아이콘 → app.html?solo=1&open=admin-settings 로 바로 연 경우, 사용자가 닫으면 빈 화면 대신 홈으로 돌아간다 */
+  if (fromUser === true) {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get('open') === 'admin-settings') {
+        if (location.protocol === 'http:' || location.protocol === 'https:') { location.replace('./index.html'); return; }
+      }
+    } catch (e) { /* 무시 */ }
+  }
+}
 function adminSettingsHubGo(which) {
   if (!isDesignatedEditor()) { showToast('관리 설정은 지정된 관리자만 열 수 있어요.', 'warning'); return; }
   closeAdminSettingsHub();
@@ -43730,7 +43844,8 @@ function adminSettingsHubGo(which) {
       if (which === 'perms') {
         try { selectAdminGroup('manage'); } catch (e1) { /* 무시 */ }
         switchTab('tabmanage');
-        try { renderEditDeleteSection(); } catch (e2) { /* 무시 */ }
+        adminDesignateCardOpen = true;
+        try { renderAdminDesignateCard(); } catch (e2) { /* 무시 */ }
         setTimeout(function () {
           try {
             const el = document.getElementById('edit-delete-card');
@@ -45368,6 +45483,8 @@ function startApp() {
   try {
     const _gq = new URLSearchParams(location.search);
     if ((_gq.get('open') || '') === 'guide') setTimeout(function () { try { openGuideViewer(); } catch (e) { /* 무시 */ } }, 320);
+    /* ⚙️ 275) 홈 맨 아래 [⚙️] 아이콘 → app.html?solo=1&open=admin-settings — 지정 관리자면 ⚙️ 관리 설정 한눈에 모달을 바로 연다 (아니면 기존 권한 안내) */
+    if ((_gq.get('open') || '') === 'admin-settings') setTimeout(function () { try { openAdminSettingsHub(); } catch (e) { /* 무시 */ } }, 320);
     /* 🔍 271) 홈 [빠른 검색] → app.html?solo=1&open=search — 한번에 보기 맨 위 검색창에 바로 포커스 */
     if ((_gq.get('open') || '') === 'search') setTimeout(function () {
       try {
@@ -46220,9 +46337,8 @@ var BethelSync = (function () {
   function announceFirstSync() {
     if (firstSyncDone) return;
     firstSyncDone = true;
-    try {
-      showToast('실시간 공유에 연결되었습니다. 링크로 들어온 모든 사람이 같은 자료를 봅니다.');
-    } catch (e) { /* 무시 */ }
+    /* 🔕 275) 정상 연결 안내 토스트는 띄우지 않는다 — 실제 연결 실패·오프라인 경고만 그대로 보여 준다 */
+    try { console.info('[실시간 공유] 연결되었습니다. 링크로 들어온 모든 사람이 같은 자료를 봅니다.'); } catch (e) { /* 무시 */ }
   }
 
   /* 서버 내용을 받아들인다 — 아직 못 올린 내 변경은 그 위에 얹는다 */
