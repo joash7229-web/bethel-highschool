@@ -11,6 +11,7 @@ var BethelSync = (function () {
   var DB_URL = 'https://bethel-highschool-default-rtdb.firebaseio.com';
   var STATE_PATH = '/bethel_state';
   var STATE_URL = DB_URL + STATE_PATH + '.json';
+  var META_URL = DB_URL + STATE_PATH + '/_meta.json';   /* ⚡ 280) 보내기 직전 서버 _meta 만 가볍게 확인 (오래된 탭 덮어쓰기 차단) */
 
   /* 이 폰이 서버와 마지막으로 맞춘 상태 — 다음에 열 때 "아직 못 올린 변경"을 가려낸다 */
   var SNAPSHOT_KEY = 'bethel_sync_snapshot_v1';
@@ -63,6 +64,12 @@ var BethelSync = (function () {
      방금 올린 내용(예: 명시적 심방 해제)을 잠깐이라도 되돌리지 않게 refresh/pullNow 가 비교한다 (2026-12-22) */
   var stateEpoch = 0;
   var lastSentOkSeq = 0;   /* 서버로 실제로 나간 내 PATCH 의 마지막 _meta.s — 그보다 작은 내 _meta 는 늦게 온 옛 echo */
+  /* ⚡ 280) 오래된 탭 덮어쓰기 차단 — 보내기 직전에 서버 _meta 와 이 탭이 마지막으로 읽은 _meta 를 비교한다.
+     다른 기기가 먼저 바꿨으면(이 탭이 뒤처진 stale) 쓰기를 거부하고 최신 자료를 다시 받아 화면을 갱신한 뒤 안내만 띄운다. */
+  var staleBlockedCount = 0;
+  var lastStaleBlockedAt = 0;
+  var lastRemoteSignalAt = 0;   /* 마지막으로 서버 소식(SSE 이벤트·폴링)을 받은 시각 — 이게 오래됐으면 보내기 전에 _meta 를 확인한다 */
+  var suppressPendingOnce = false;   /* ⚡ 280) 오래된 탭 쓰기 차단 뒤 최신 자료로 갈아끼울 때 — 이 탭의 옛 로컬 변경은 얹지 않는다 */
 
   /* ------------------------------ 작은 도구 ------------------------------ */
   function clone(value) { return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value)); }
@@ -723,6 +730,38 @@ var BethelSync = (function () {
     }
   }
 
+  /* ⚡ 280) 서버 _meta(c·s·t) 확인 도구 — 오래된 탭의 통째 덮어쓰기(PATCH) 차단 */
+  function fetchRemoteMeta() {
+    return request(META_URL).then(function (text) {
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (e) { return null; }
+    });
+  }
+  function metaSig(m) { return m ? (String(m.c == null ? '' : m.c) + '|' + String(m.s == null ? '' : m.s)) : ''; }
+  function isRemoteMetaStale(fresh, base) {
+    if (!isObj(fresh)) return false;                       /* 서버에 _meta 가 없으면(빈 DB·옛 자료) 기존대로 보낸다 */
+    var fSig = metaSig(fresh), bSig = base ? metaSig(base) : '';
+    if (fSig === bSig) return false;                       /* 이 탭이 마지막으로 읽은 그대로 — 최신 탭 */
+    if (String(fresh.c || '') === clientId && Number(fresh.s) === Number(lastSentOkSeq)) return false;   /* 내 마지막 PATCH 그대로 */
+    return true;                                           /* 그 사이 다른 기기(또는 다른 탭)가 먼저 바꿨다 — 이 탭이 뒤처짐 */
+  }
+  function noteRemoteSignal() { lastRemoteSignalAt = Date.now(); }
+  function remoteSignalFresh() { return !!sseOk && lastRemoteSignalAt > 0 && (Date.now() - lastRemoteSignalAt) < 30000; }
+  function blockStalePush() {
+    staleBlockedCount += 1;
+    lastStaleBlockedAt = Date.now();
+    setStatus('live');
+    try { if (typeof showToast === 'function') showToast('다른 기기에서 먼저 수정되어 최신 자료를 불러왔습니다', 'warning'); } catch (e) { /* 무시 */ }
+    /* 📥 원격 최신 자료를 다시 받아 화면을 갱신한다 (뒤처진 이 탭의 옛 저장값으로 서버를 덮지 않는다) */
+    return fetchRemote().then(function (remote) {
+      if (!isObj(remote) || !hasStudents(remote)) { setStatus('live'); return null; }
+      suppressPendingOnce = true;
+      try { onRemoteState(remote); } finally { suppressPendingOnce = false; }
+      setStatus('live');
+      return remote;
+    }, function () { scheduleRetry(); return null; });
+  }
+
   /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸).
      서버에 실제로 들어 있는 자료(serverState)를 기준으로 사진·첨부를 채워 비교하고,
      비정상적으로 크게 줄어드는 변경은 빼 버린다. */
@@ -765,37 +804,52 @@ var BethelSync = (function () {
     /* 이번 PATCH 에 명시적 해제 허가로 통과한 visitations 변경이 들어 있으면, 서버로 나간 뒤 소비한다 */
     var explicitVisPush = Object.prototype.hasOwnProperty.call(diff, 'visitations') && explicitVisDeleteFlagOn();
 
-    seq += 1;
-    var meta = { c: clientId, s: seq, t: Date.now() };
-    var body = {};
-    keys.forEach(function (p) { body[p] = diff[p]; });
-    body._meta = meta;
-
     var pushed = baseFull ? clone(safeBase) : {};
     applyDiff(pushed, diff);
 
     pushInFlight = true;
     setStatus('saving');
-    sendPatch(body).then(function () {
-      pushInFlight = false;
-      /* 서버 PATCH 가 실제로 끝난 뒤에만 명시적 해제 허가를 소비한다(실패하면 남아 있어 재시도에 쓴다) */
-      if (explicitVisPush) consumeExplicitVisDeleteFlag();
-      lastSentOkSeq = seq;
-      stateEpoch += 1;
-      syncedSnapshot = pickState(pushed);
-      remoteSnapshot = clone(pushed);
-      remoteSnapshot._meta = meta;
-      saveSnapshot();
-      clearMediaMarks();
-      setStatus('live');
-      announceFirstSync();
-      /* 보내는 사이에 또 바뀌었으면 한 번 더 */
-      var again = diffState(syncedSnapshot, pickState(appState));
-      if (Object.keys(again).length) schedulePush();
+    /* ⚡ 280) 보내기 직전에 서버 _meta 를 먼저 확인 — 이 탭이 마지막으로 읽은 _meta 와 다르면(뒤처진 옛 탭) 쓰기를 거부한다.
+       단, 실시간 연결(SSE)로 서버 소식을 방금 받은 최신 탭은 그 _meta 가 이미 최신이므로 바로 보낸다(동시 편집 지연 0). */
+    var baseMeta = (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null;
+    (remoteSignalFresh() ? Promise.resolve(undefined) : fetchRemoteMeta()).then(function (freshMeta) {
+      if (freshMeta !== undefined && isRemoteMetaStale(freshMeta, baseMeta)) {
+        pushInFlight = false;
+        blockStalePush();
+        return;
+      }
+      seq = Math.max(seq + 1, (Number(freshMeta && freshMeta.s) || 0) + 1);
+      var meta = { c: clientId, s: seq, t: Date.now() };
+      var body = {};
+      keys.forEach(function (p) { body[p] = diff[p]; });
+      body._meta = meta;
+      return sendPatch(body).then(function () {
+        pushInFlight = false;
+        /* 서버 PATCH 가 실제로 끝난 뒤에만 명시적 해제 허가를 소비한다(실패하면 남아 있어 재시도에 쓴다) */
+        if (explicitVisPush) consumeExplicitVisDeleteFlag();
+        lastSentOkSeq = seq;
+        noteRemoteSignal();
+        stateEpoch += 1;
+        syncedSnapshot = pickState(pushed);
+        remoteSnapshot = clone(pushed);
+        remoteSnapshot._meta = meta;
+        saveSnapshot();
+        clearMediaMarks();
+        setStatus('live');
+        announceFirstSync();
+        /* 보내는 사이에 또 바뀌었으면 한 번 더 */
+        var again = diffState(syncedSnapshot, pickState(appState));
+        if (Object.keys(again).length) schedulePush();
+      }, function (err) {
+        pushInFlight = false;
+        setStatus('offline', err);
+        /* 명시적 심방 해제가 실패하면 15초 허가가 살아 있는 동안은 짧게 다시 시도해 재시도로 마무리되게 한다 */
+        scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
+      });
     }, function (err) {
+      /* _meta 확인 자체가 안 되면(연결 불안정) 보내지 않고 다음에 다시 시도한다 */
       pushInFlight = false;
       setStatus('offline', err);
-      /* 명시적 심방 해제가 실패하면 15초 허가가 살아 있는 동안은 짧게 다시 시도해 재시도로 마무리되게 한다 */
       scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
     });
   }
@@ -820,7 +874,8 @@ var BethelSync = (function () {
     if (!state) return;
     initialPullDone = true;
     serverEmptyConfirmed = false;
-    var pending = pendingLocalDiff(state);
+    noteRemoteSignal();
+    var pending = suppressPendingOnce ? null : pendingLocalDiff(state);
     var candidate = clone(state);
     if (pending) applyDiff(candidate, pending);
 
@@ -933,10 +988,10 @@ var BethelSync = (function () {
     } catch (e) {
       return;
     }
-    es.addEventListener('open', function () { sseOk = true; });
-    es.addEventListener('put', function (ev) { onSSEPut(ev && ev.data); });
-    es.addEventListener('patch', function (ev) { onSSEPatch(ev && ev.data); });
-    es.addEventListener('keep-alive', function () { sseOk = true; });
+    es.addEventListener('open', function () { sseOk = true; noteRemoteSignal(); });
+    es.addEventListener('put', function (ev) { noteRemoteSignal(); onSSEPut(ev && ev.data); });
+    es.addEventListener('patch', function (ev) { noteRemoteSignal(); onSSEPatch(ev && ev.data); });
+    es.addEventListener('keep-alive', function () { sseOk = true; noteRemoteSignal(); });
     es.addEventListener('cancel', function () { closeSSE(); scheduleRetry(); });
     es.addEventListener('auth_revoked', function () { closeSSE(); setStatus('offline'); });
     es.onerror = function () {
@@ -961,6 +1016,7 @@ var BethelSync = (function () {
     if (pushInFlight) return;
     var epochAtStart = stateEpoch;
     fetchRemote().then(function (remote) {
+      if (remote && isObj(remote)) noteRemoteSignal();
       if (epochAtStart !== stateEpoch) {
         /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 방금 응답은 PATCH 전 옛 서버 모습일 수 있으니 버리고 다시 받는다 */
         refresh();
@@ -994,6 +1050,7 @@ var BethelSync = (function () {
     if (pushInFlight) { setTimeout(pullNow, 350); return; }
     var epochAtStart = stateEpoch;
     fetchRemote().then(function (remote) {
+      if (remote && isObj(remote)) noteRemoteSignal();
       if (epochAtStart !== stateEpoch) {
         /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 옛 응답으로 화면을 되돌리지 않고 새로 받는다 */
         pullNow();
@@ -1120,6 +1177,7 @@ var BethelSync = (function () {
         initialPullDone: initialPullDone, serverEmpty: serverEmptyConfirmed,
         snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked,
         stateEpoch: stateEpoch,
+        staleBlocked: staleBlockedCount, lastStaleBlockedAt: lastStaleBlockedAt,
         explicitVisUntil: (function () { try { return Number(window._bethelExplicitVisDeleteUntil || 0); } catch (e) { return 0; } })()
       };
     }

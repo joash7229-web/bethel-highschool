@@ -8884,6 +8884,42 @@ body.admin-mode nav.tabs{flex-direction:column; justify-content:center}
 }
 </style>
 
+<style id="build-0620">
+/* ==========================================================================
+   ⚡ 280) 2026-12-26 06:20 판 — 흥국 님 "한번에 보기 늦게 반영" 반응 속도 최적화 + 확정 2건
+   ① 탭을 누르면 탭 active·본문 표시를 먼저(즉시 전환) 보여 주고, 무거운 목록 그리기는 다음 프레임에
+   ② 부팅 때는 지금 열 탭만 먼저 그려 '한번에 보기' 첫 화면이 빨리 뜬다
+   ③ 🙏 고등부 전체 심방 — [전체 기록 | 목사님 심방만 (N)] 1탭 필터
+   ④ ♡ 우리 반 심방 — 일반 교사(담임·비담임) 한번에 보기 [핵심] 맨 아래 코랄 전체 폭 버튼
+   ========================================================================== */
+
+/* ---------- ③ 🙏 고등부 전체 심방 — 목사님 심방만 1탭 필터 ---------- */
+.av-rec-tabs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0 6px; min-width:0;}
+.av-rec-tab{font-family:inherit; border:1.5px solid #cfdce6; background:#ffffff; color:#48606f; font-size:14.5px; font-weight:800; border-radius:12px; padding:9px 8px; min-height:46px; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; line-height:1.25; word-break:keep-all; min-width:0; -webkit-tap-highlight-color:transparent;}
+.av-rec-tab b{font-weight:900;}
+.av-rec-tab.on{background:#164194; border-color:#164194; color:#ffffff;}
+.av-rec-tab.av-rec-tab-pastor{border-color:#E8B9B6; background:#FDF1F0; color:#7a2f2c;}
+.av-rec-tab.av-rec-tab-pastor.on{background:#BF4A47; border-color:#BF4A47; color:#ffffff;}
+.av-rec-head{font-size:13.5px; font-weight:800; color:#475569; margin:8px 2px 6px; line-height:1.45; overflow-wrap:anywhere;}
+.av-rec-head b{color:#A8403C;}
+.av-rec-list{display:flex; flex-direction:column; gap:8px; min-width:0;}
+@media (max-width:379px){
+  .av-rec-tab{font-size:13px; padding:8px 4px; min-height:44px;}
+}
+body.large-font .av-rec-tab{font-size:16px;}
+body.large-font .av-rec-head{font-size:15px;}
+
+/* ---------- ④ ♡ 우리 반 심방 — 일반 교사(목사·부장·총무·지정 관리자 제외) 전용 ---------- */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation{display:none !important}
+body:not(.care-allowed) #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation{
+  display:flex !important; grid-column:1 / -1 !important; align-items:center !important; justify-content:center !important; gap:8px !important;
+  background:#FDF1F0 !important; border:1.5px solid #E8B9B6 !important; color:#1E293B !important;
+  box-shadow:0 2px 8px -6px rgba(190,90,86,.30) !important;
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation .ic{color:#D65E5A !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation b{color:#1E293B !important; font-size:19px !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation:active{background:#F9E4E2 !important; transform:scale(.995)}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -9352,6 +9388,7 @@ body.admin-mode nav.tabs{flex-direction:column; justify-content:center}
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><b>교사 출석 (<span id="pq-teacher-att-count">16</span>)</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2"/><path d="M16 14h2"/></svg></span><b>교사 신상</b></button>
+<button type="button" class="pq-btn pq-fill pq-wide pq-my-visit" data-cat="visit" id="pq-my-visitation" onclick="openMyClassVisitation()" title="우리 반 심방 — 심방 탭(담임은 내 담당 반)으로 바로 갑니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>우리 반 심방</b></button>
 <button type="button" class="pq-btn pq-fill pq-wide" data-cat="visit" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>고등부 전체 심방</b></button>
 <button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="pq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="pq-t2p-comment-count">0</span>)</b></button>
           </div>
@@ -16312,6 +16349,78 @@ window.addEventListener('popstate', function () {
   } catch (e) { /* 무시 */ }
 });
 
+/* ⚡ 280) 탭 그리기 예약 — 탭을 눌러 바꿀 때는 탭 active·본문 표시를 먼저(즉시 전환) 그리고,
+   무거운 목록 그리기(출석부 96명·학생 신상·심방 기록 등)와 높이·스크롤 맞춤은 다음 프레임으로 미룬다.
+   · 그 사이 같은 탭이 이미 다시 그려졌으면 미뤄 둔 그리기는 건너뛴다 (중복 렌더 0)
+   · 클릭(사용자 탭)이 아닌 코드 호출은 예전처럼 바로 그린다 (switchTab('x') / switchTab('x', { sync: true })) */
+const __TAB_RENDER_DEFER = { attendance: 1, students: 1, teachers: 1, visitation: 1, events: 1, meetings: 1, bulletins: 1, officers: 1, announcements: 1, offerings: 1, ledger: 1, duty: 1, report: 1 };
+let __tabRenderGen = 0;
+const __tabRenderStamp = {};
+function markTabRendered(tabName) { try { __tabRenderStamp[tabName] = (__tabRenderStamp[tabName] || 0) + 1; } catch (e) { /* 무시 */ } }
+function isClickTabSwitch(tabName) {
+  if (!__TAB_RENDER_DEFER[tabName]) return false;
+  try { const ev = window.event; return !!(ev && (ev.type === 'click' || ev.type === 'touchend')); } catch (e) { return false; }
+}
+function runTabRender(tabName) {
+  if (tabName === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
+  if (tabName === 'pastor') renderPastorView();
+  if (tabName === 'bulletins') renderBulletinsView();
+  if (tabName === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
+  if (tabName === 'officers') renderOfficersView();
+  if (tabName === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
+  if (tabName === 'visitation') renderVisitationView();
+  if (tabName === 'events') renderEventsView();
+  if (tabName === 'announcements') renderAnnouncementsView();
+  if (tabName === 'meetings') renderMeetingsView();
+  if (tabName === 'offerings') renderOfferingsView();
+  if (tabName === 'ledger') renderLedgerView();
+  if (tabName === 'duty') renderDutyView();
+  if (tabName === 'report') renderReportTab();
+  if (tabName === 'export') {
+    const d = document.getElementById('attendance-date');
+    const label = document.getElementById('export-date-label');
+    if (label) label.textContent = (d && d.value) || getTodayString();
+  }
+  if (tabName === 'tabmanage') {
+    /* 277) [🔐 관리자 · 수정·삭제 권한] 카드는 화면에 들어올 때 기본 접힘으로 시작 */
+    try { adminDesignateCardOpen = false; } catch (eC) { /* 무시 */ }
+    try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
+    try { if (typeof refreshDeviceSettings === 'function') refreshDeviceSettings(); } catch (e) { /* 무시 */ }
+  }
+}
+function finishTabSwitchLayout(tabName) {
+  const target = document.getElementById('section-' + tabName);
+  updateGlobalBriefingBar();
+  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
+  /* 어느 탭을 눌러도 그 화면의 첫 줄이 고정 머리말에 가려지지 않고 온전히 보이게 —
+     화면 첫 부분을 고정 머리말 바로 아래로 맞춘다(맨 위에 있을 때는 검색창을 그대로 둔다). */
+  if (window.scrollY > 0) {
+    scrollSectionUnderMasthead(target);
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
+    }
+  } else if (tabName === 'officers' && target) {
+    /* 임원 명단이 화면의 주인공이 되게 — 공지·알림 줄이 위에 있어도 명단이 첫 화면에 들어온다 */
+    scrollSectionUnderMasthead(target);
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
+    }
+  }
+  syncMastheadHeight();
+}
+function scheduleTabRenderAfterPaint(tabName) {
+  const gen = ++__tabRenderGen;
+  const stamp = __tabRenderStamp[tabName] || 0;
+  const fire = function () {
+    if (gen !== __tabRenderGen) return;                      /* 그 사이 다른 탭을 눌렀으면 건너뛴다 */
+    if (currentTab !== tabName) return;
+    if ((__tabRenderStamp[tabName] || 0) !== stamp) { try { finishTabSwitchLayout(tabName); } catch (e) { /* 무시 */ } return; }   /* 이미 그려졌으면 중복 렌더 안 함 */
+    try { runTabRender(tabName); } catch (e) { /* 무시 */ }
+    try { finishTabSwitchLayout(tabName); } catch (e) { /* 무시 */ }
+  };
+  if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(fire, 0); });
+  else setTimeout(fire, 0);
+}
 function switchTab(tabName) {
   /* 꺼 둔 메뉴는 열지 않는다 — 그런 이름으로 들어와도 주일 출석으로 간다 */
   if (tabName && tabName !== 'attendance' && isTabHidden(tabName)) tabName = 'attendance';
@@ -16363,48 +16472,11 @@ function switchTab(tabName) {
   const target = document.getElementById('section-' + tabName);
   if (target) target.classList.remove('hidden');
 
-  if (tabName === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
-  if (tabName === 'pastor') renderPastorView();
-  if (tabName === 'bulletins') renderBulletinsView();
-  if (tabName === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
-  if (tabName === 'officers') renderOfficersView();
-  if (tabName === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
-  if (tabName === 'visitation') renderVisitationView();
-  if (tabName === 'events') renderEventsView();
-  if (tabName === 'announcements') renderAnnouncementsView();
-  if (tabName === 'meetings') renderMeetingsView();
-  if (tabName === 'offerings') renderOfferingsView();
-  if (tabName === 'ledger') renderLedgerView();
-  if (tabName === 'duty') renderDutyView();
-  if (tabName === 'report') renderReportTab();
-  if (tabName === 'export') {
-    const d = document.getElementById('attendance-date');
-    const label = document.getElementById('export-date-label');
-    if (label) label.textContent = (d && d.value) || getTodayString();
-  }
-  if (tabName === 'tabmanage') {
-    /* 277) [🔐 관리자 · 수정·삭제 권한] 카드는 화면에 들어올 때 기본 접힘으로 시작 */
-    try { adminDesignateCardOpen = false; } catch (eC) { /* 무시 */ }
-    try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
-    try { if (typeof refreshDeviceSettings === 'function') refreshDeviceSettings(); } catch (e) { /* 무시 */ }
-  }
-  updateGlobalBriefingBar();
-  try { applyAdminGroup(); } catch (e) { /* 무시 */ }
-
-  /* 어느 탭을 눌러도 그 화면의 첫 줄이 고정 머리말에 가려지지 않고 온전히 보이게 —
-     화면 첫 부분을 고정 머리말 바로 아래로 맞춘다(맨 위에 있을 때는 검색창을 그대로 둔다). */
-  if (window.scrollY > 0) {
-    scrollSectionUnderMasthead(target);
-    if (window.requestAnimationFrame) {
-      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
-    }
-  } else if (tabName === 'officers' && target) {
-    /* 임원 명단이 화면의 주인공이 되게 — 공지·알림 줄이 위에 있어도 명단이 첫 화면에 들어온다 */
-    scrollSectionUnderMasthead(target);
-    if (window.requestAnimationFrame) {
-      window.requestAnimationFrame(function () { scrollSectionUnderMasthead(target); });
-    }
-  }
+  /* ⚡ 280) 클릭으로 바꾼 탭이면 화면 전환(탭 active·본문 표시)을 먼저 그리고 무거운 목록은 다음 프레임에 */
+  const _tabOpts = (arguments.length > 1 && arguments[1]) || {};
+  const _deferTabRender = !_tabOpts.sync && isClickTabSwitch(tabName);
+  if (_deferTabRender) scheduleTabRenderAfterPaint(tabName);
+  else runTabRender(tabName);
   /* 🔒 274) 한번에 보기에서 연 방이면 주소(?tab=…&from=pastor)를 맞춘다 */
   try {
     if (overviewRoomActive) {
@@ -16412,7 +16484,8 @@ function switchTab(tabName) {
       else syncOverviewRoomUrl(overviewRoomTab, overviewRoomSub, false);
     } else if (_ovWasActive) syncOverviewRoomUrl('', '', false);
   } catch (e) { /* 무시 */ }
-  syncMastheadHeight();
+  if (_deferTabRender) return;
+  finishTabSwitchLayout(tabName);
 }
 
 /* 화면 첫 부분을 고정 머리(.masthead) 바로 아래로 맞춘다 — 공지·알림 줄에 밀려 내용이 아래로 내려가 있을 때 */
@@ -17611,6 +17684,7 @@ function refreshAttendanceStatsUI(dateStr) {
 }
 
 function renderAttendanceView() {
+  markTabRendered('attendance');
   /* ✅ 교사모드 담임은 자기 반만 · 미확인·비관리자는 안내만 (관리자모드·총무단은 전체) */
   const attScope = (typeof syncAttendanceTeacherScope === 'function') ? syncAttendanceTeacherScope() : { mode: 'admin' };
   /* 🔒 227) 다른 반 보기에서 자기 반이 아닌 반을 보면 체크·통계·요약을 숨긴다 */
@@ -19544,6 +19618,7 @@ function studentCardGlanceBoxHtml(stu) {
 }
 
 function renderStudentsView() {
+  markTabRendered('students');
   const scope = teacherModeDirectoryScope();
   const isOther = scope.mode === 'class' && !!scope.other;
   const isOwnOnly = scope.mode === 'class' && !isOther;
@@ -20563,6 +20638,7 @@ function defaultVisClassId(grade) {
 }
 
 function renderVisitationView() {
+  markTabRendered('visitation');
   try { renderPastorWordCard(); } catch (e) { /* 무시 — 💌 249) 목사님께 한마디 패널 */ }
   if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
   fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
@@ -20909,6 +20985,7 @@ function toggleEventDone(eventId, forceValue) {
 }
 
 function renderEventsView() {
+  markTabRendered('events');
   const filterEl = document.getElementById('event-filter-grade');
   const targetFilter = filterEl ? filterEl.value : 'ALL';
   const catEl = document.getElementById('event-cat-filter');
@@ -23892,6 +23969,7 @@ function meetingCardHtml(m) {
 }
 
 function renderMeetingsView() {
+  markTabRendered('meetings');
   const listEl = document.getElementById('meetings-list');
   if (!listEl) return;
   const newDateEl = document.getElementById('meeting-new-date');
@@ -24596,6 +24674,7 @@ function exportMeetingsCSV() {
 
 /* ------------------------------ TAB 5 : 공지 ------------------------------ */
 function renderAnnouncementsView() {
+  markTabRendered('announcements');
   const fc = document.getElementById('notice-filter-category');
   const ft = document.getElementById('notice-filter-target');
   const fs = document.getElementById('notice-search');
@@ -25910,6 +25989,7 @@ function officerRowHtml(stu, role) {
 }
 
 function renderOfficersView() {
+  markTabRendered('officers');
   renderOfficerClassLeaders();
   const gradeEl = document.getElementById('officer-filter-grade');
   const searchEl = document.getElementById('officer-search');
@@ -26868,6 +26948,7 @@ function teacherEmptyHtml(hasAnyTeacher) {
 }
 
 function renderTeachersView() {
+  markTabRendered('teachers');
   try { updateTeacherAttCountBadges(); } catch (e) { /* 무시 */ }
   renderSecurityPanel();
   try { renderDeviceApprovalPanel(); } catch (e) { /* 무시 */ }
@@ -31311,6 +31392,7 @@ function deleteOfferingDate() {
 }
 
 function renderOfferingsView() {
+  markTabRendered('offerings');
   populateOfferingGiverList();
   const sumDate = document.getElementById('offer-sum-date');
   if (sumDate && !sumDate.value) sumDate.value = currentAttendanceSunday() || getTodayString();
@@ -32182,7 +32264,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 05:25';
+const APP_BUILD = '2026-12-26 06:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -32560,6 +32642,7 @@ function renderBulletinList() {
 }
 
 function renderBulletinsView() {
+  markTabRendered('bulletins');
   renderBulletinHero();
   renderBulletinList();
   updateGlobalBadges();
@@ -38228,6 +38311,7 @@ function undoLastLedgerEntry() {
 }
 
 function renderLedgerView() {
+  markTabRendered('ledger');
   const sumBox = document.getElementById('ledger-summary');
   if (!sumBox) return;
   /* 회계 화면을 처음 그릴 때 한 번만 — 고른 해의 이번 달에 기록이 없으면 [그 해 전체]로 시작한다.
@@ -39567,6 +39651,7 @@ function fillDutyForm(dateStr) {
   if (memoEl) memoEl.value = (rec && rec.memo) || '';
 }
 function renderDutyView() {
+  markTabRendered('duty');
   const hero = document.getElementById('duty-hero');
   if (!hero) return;
   const dateStr = dutySelectedDate();
@@ -40421,7 +40506,7 @@ function setReportView(view) {
   else renderMonthlyReport();
 }
 
-function renderReportTab() { setReportView(reportView); }
+function renderReportTab() { markTabRendered('report'); setReportView(reportView); }
 
 function onReportWeekDateChange(value) {
   const v = String(value || '');
@@ -41723,8 +41808,9 @@ function applySimpleTabLabels(on) {
 }
 
 /* 관리모드 켜짐/꺼짐을 화면에 반영한다 */
-function applyAdminMode(on) {
+function applyAdminMode(on, opts) {
   const admin = !!on;
+  const _lazyBoot = !!(opts && opts.lazy);   /* ⚡ 280) 부팅 중 — 숨겨진 출석부를 미리 다시 그리지 않는다 */
   /* 모드를 바꾸면 담임의 [다른 반도 보기]는 기본(자기 반)으로 돌려 놓는다 */
   resetTeacherOtherClassViews();
   if (document.body) {
@@ -41761,11 +41847,11 @@ function applyAdminMode(on) {
   try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
   try { applyAdminGroup(); } catch (e) { /* 무시 */ }
   try { syncCanaanRoomForAdminMode(); } catch (e) { /* 무시 */ }
-  try { renderAttendanceView(); } catch (e) { /* 무시 */ }
+  try { if (!_lazyBoot) renderAttendanceView(); } catch (e) { /* 무시 */ }
   try { syncAdminOnlyUI(); } catch (e) { /* 무시 */ }
-  try { if (typeof currentTab !== 'undefined' && currentTab === 'events') renderEventsView(); } catch (e) { /* 무시 */ }
+  try { if (!_lazyBoot && typeof currentTab !== 'undefined' && currentTab === 'events') renderEventsView(); } catch (e) { /* 무시 */ }
   /* ⛪ 한번에 보기 — 교사모드에서는 재정 카드를 숨기고 관리자모드에서는 보여 주므로 모드를 바꾸면 바로 다시 그린다 */
-  try { if (typeof currentTab !== 'undefined' && currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
+  try { if (!_lazyBoot && typeof currentTab !== 'undefined' && currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
   try { syncMastheadHeight(); } catch (e) { /* 무시 */ }
   /* 🔐 새 기기 승인 — 관리자모드일 때만 위쪽 알림이 보이고, 서버에서 새 요청을 받아 온다 */
   try { updateDeviceApprovalBadge(); } catch (e) { /* 무시 */ }
@@ -45080,6 +45166,43 @@ function renderAllVisitationModal() {
   if (sub) sub.textContent = '고등부 전체 ' + st.all + '명(8개 반 + 🏜️ 광야) · 심방 기록 ' + st.recorded + '명 · 이번 주 심방 ' + st.weekRecords + '건 · 반별로 한눈에 보고 바로 [🙏 심방 보고]·전화·문자를 남깁니다.' +
     (kw ? '  🔍 "' + kwRaw + '" 검색 ' + matchedCount + '명' : '');
   const filt = (allVisFilter && allVisFilter !== 'ALL') ? allVisFilter : 'ALL';
+  /* 🙏 280) 목사님 심방만 — visitationIsByPastor 기준 · 최신 날짜순 (학생 이름·반·날짜·방법·내용·기도제목) */
+  const pastorAll = allVisitationPastorRecords();
+  const pastorMode = !!allVisPastorOnly;
+  const recMatch = function (item) {
+    if (!kw) return true;
+    const stu = item.student || {};
+    const cls = getClassInfo(stu.grade, stu.team);
+    const hay = [stu.name, stu.school, studentParentName(stu), studentParentLabel(stu),
+      cls ? classDisplayName(cls) : '', cls ? classShortLabel(cls) : '', cls ? quickClassLabelOf(cls) : '',
+      isCanaanStudent(stu) ? '광야' : '', String(item.v.type || ''), String(item.v.content || ''), String(item.v.prayer || ''), String(item.v.teacher || '')].join(' ').toLowerCase();
+    if (hay.indexOf(kw) !== -1) return true;
+    if (kwDigits.length >= 4) {
+      const pd = (String(stu.phone || '') + ' ' + String(stu.parentPhone || '')).replace(/[^0-9]/g, '');
+      if (pd.indexOf(kwDigits) !== -1) return true;
+    }
+    return false;
+  };
+  const recTabsHtml = '<div class="av-rec-tabs" role="group" aria-label="심방 기록 보기">' +
+    '<button type="button" class="av-rec-tab' + (pastorMode ? '' : ' on') + '" id="av-rec-all" aria-pressed="' + (pastorMode ? 'false' : 'true') + '" onclick="setAllVisPastorOnly(false)">전체 기록</button>' +
+    '<button type="button" class="av-rec-tab av-rec-tab-pastor' + (pastorMode ? ' on' : '') + '" id="av-rec-pastor" aria-pressed="' + (pastorMode ? 'true' : 'false') + '" onclick="setAllVisPastorOnly(true)">목사님 심방만 <b>(' + pastorAll.length + ')</b></button>' +
+  '</div>';
+  if (pastorMode) {
+    const recShown = kw ? pastorAll.filter(recMatch) : pastorAll;
+    let pastorSumHtml = '';
+    try { pastorSumHtml = classNoteT2PSummaryHtml(); } catch (eS2) { pastorSumHtml = ''; }
+    let pHtml = pastorSumHtml + '<div class="av-summary">' +
+        '<span class="av-pill">🙏 목사님 심방 <b>' + pastorAll.length + '건</b></span>' +
+        '<span class="av-pill">📝 심방 기록 <b>' + st.recorded + '명</b></span>' +
+      '</div>' + recTabsHtml +
+      '<div class="av-rec-head">🙏 목사님이 작성하신 심방 기록 <b>' + recShown.length + '건</b> · 최신 날짜순' +
+        (kw ? '  🔍 "' + escapeHtml(kwRaw) + '" 검색 ' + recShown.length + '건' : '') + '</div>' +
+      (recShown.length
+        ? '<div class="av-rec-list" id="av-pastor-records">' + recShown.map(visitationRecordBoardCardHtml).join('') + '</div>'
+        : '<div class="av-empty">' + (kw ? '🔍 "' + escapeHtml(kwRaw) + '" 검색 결과가 없습니다. 다른 이름·내용으로 찾아보세요.' : '목사님이 작성하신 심방 기록이 없습니다.') + '</div>');
+    body.innerHTML = pHtml;
+    return;
+  }
   /* 🧭 266) 반 칩 균형 그리드 — 첫 줄 [전체 · 🏜️ 광야], 그다음 학년별 한 줄씩(3학년 → 2학년 → 1학년 · 지금 순서 그대로).
      반 이름은 칸이 좁아도 잘리지 않게 '3-1' 처럼 짧게(아래 반 머리에는 '3학년 1반' 전체 이름 그대로). */
   function avChipBtn(d) {
@@ -45117,7 +45240,7 @@ function renderAllVisitationModal() {
       '<span class="av-pill week">✅ 이번 주 심방 <b>' + st.weekRecords + '건</b></span>' +
       '<span class="av-pill need">🚨 심방 필요 <b>' + st.need + '명</b></span>' +
       '<span class="av-pill">🙏 기도 <b>' + st.prayer + '명</b></span>' +
-    '</div>' +
+    '</div>' + recTabsHtml +
     '<div class="av-chips" role="group" aria-label="반별 필터">' +
       avChipRow(topChips) +
       gradeRows.map(function (r) { return avChipRow(r.items); }).join('') +
@@ -45140,17 +45263,52 @@ function renderAllVisitationModal() {
   html += parts.length ? '<div class="av-groups">' + parts.join('') + '</div>' : '<div class="av-empty">' + (kw ? '🔍 "' + escapeHtml(kwRaw) + '" 검색 결과가 없습니다. 다른 이름·전화·반으로 찾아보세요.' : '해당 반에 학생이 없습니다.') + '</div>';
   body.innerHTML = html;
 }
+/* 🙏 280) 목사님 심방만 필터 — 전체 기록 ↔ 목사님 심방만 (N) 1탭 토글 */
+let allVisPastorOnly = false;
+function allVisitationPastorRecords() {
+  const inScope = {};
+  normalStudents().forEach(function (s) { inScope[String(s.id)] = s; });
+  canaanStudents().forEach(function (s) { if (!inScope[String(s.id)]) inScope[String(s.id)] = s; });
+  (appState.students || []).forEach(function (s) { if (!inScope[String(s.id)]) inScope[String(s.id)] = s; });
+  const out = [];
+  (appState.visitations || []).forEach(function (v) {
+    if (!isManualVisitation(v)) return;
+    if (!visitationIsByPastor(v)) return;
+    const stu = inScope[String(v.studentId)];
+    if (!stu) return;
+    out.push({ v: v, student: stu });
+  });
+  return out.sort(function (a, b) {
+    return String(b.v.date || '').localeCompare(String(a.v.date || '')) ||
+      ((Number(b.v.createdAt) || 0) - (Number(a.v.createdAt) || 0)) ||
+      String(a.student.name).localeCompare(String(b.student.name), 'ko');
+  });
+}
+function setAllVisPastorOnly(on) {
+  allVisPastorOnly = !!on;
+  if (allVisPastorOnly) allVisFilter = 'ALL';
+  renderAllVisitationModal();
+  try { const b = document.getElementById('all-visitation-body'); if (b) b.scrollTop = 0; } catch (e) { /* 무시 */ }
+}
 function pickAllVisitationFilter(id) {
   const key = String(id == null ? '' : id);
   const groups = allVisitationGroups();
   allVisFilter = (key === 'ALL' || groups.some(function (g) { return g.id === key; })) ? key : 'ALL';
+  allVisPastorOnly = false;
   renderAllVisitationModal();
+}
+/* ♡ 280) 일반 교사(담임·비담임) 한번에 보기 [우리 반 심방] — 심방 탭(담임은 자기 반)으로 바로 */
+function openMyClassVisitation() {
+  try { if (typeof careFilter !== 'undefined') careFilter = 'all'; } catch (e) { /* 무시 */ }
+  switchTab('visitation');
+  try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
 }
 function openAllVisitationModal() {
   /* 🔐 278) 고등부 전체 심방은 광야 학생까지 보이므로 목사·부장·총무·지정 관리자만 */
   if (!pastorCareAllowed()) { showToast('고등부 전체 심방은 목사님·부장님·총무·관리자만 볼 수 있어요.', 'warning'); return; }
   allVisFilter = 'ALL';
   allVisKeyword = '';
+  allVisPastorOnly = false;
   const si = document.getElementById('av-search');
   if (si) si.value = '';
   try { uniSearchSync('av-search'); } catch (e) { /* 무시 */ }
@@ -46718,8 +46876,8 @@ function startApp() {
   updateGlobalBadges();
   updateGlobalBriefingBar();
   initMyClass();          /* 기억해 둔 내 반이 있으면 그 반으로 바로 연다 */
-  renderAttendanceView();
-  renderTeachersView();
+  /* ⚡ 280) 첫 화면 최적화 — 부팅 때는 출석부(96명)·교사 목록(16명)을 미리 그리지 않는다.
+     지금 열 탭만 먼저 그리고(switchTab), 출석 화면으로 열면 아래 부팅 마무리에서 그린다. */
   renderBirthdayPanels();
   renderSecurityPanel();
   renderUndoUI();
@@ -46740,7 +46898,7 @@ function startApp() {
   if (savedChoice && !startAdminMode) {
     try { localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e) { /* 무시 */ }
   }
-  applyAdminMode(startAdminMode);
+  applyAdminMode(startAdminMode, { lazy: true });
   try {
     const secNow = securitySettings();
     if (secNow.lock === true && !secNow.pinChangedAt) {
@@ -46759,9 +46917,11 @@ function startApp() {
   try { applyTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
   /* 🔗 홈 화면 바로가기(?tab=attendance|visitation|students|pastor) — 부팅 직후 한 번만 그 탭으로 */
   try {
-    const reqTab = new URLSearchParams(location.search).get('tab');
+    const _reqQ = new URLSearchParams(location.search);
+    const reqTab = _reqQ.get('tab');
     const allowed = ['attendance', 'visitation', 'students', 'pastor'];
-    if (reqTab && allowed.includes(reqTab) && typeof switchTab === 'function') {
+    /* ⚡ 280) solo=1 이면 아래 solo 블록이 같은 탭을 여므로 여기서 또 그리지 않는다(중복 렌더 0) */
+    if (reqTab && _reqQ.get('solo') !== '1' && allowed.includes(reqTab) && typeof switchTab === 'function') {
       const btn = document.getElementById('nav-tab-' + reqTab);
       if (btn && !btn.classList.contains('set-hidden') && !btn.classList.contains('dept-hidden')) {
         switchTab(reqTab);
@@ -46901,6 +47061,11 @@ function startApp() {
       } catch (e) { /* 무시 */ }
     }, 520);
   } catch (e) { /* 무시 */ }
+  /* ⚡ 280) 부팅 마무리 — 탭이 바뀌지 않아 아직 안 그린 지금 화면(기본 출석 등)만 여기서 그린다 */
+  try {
+    if (currentTab === 'attendance' && !__tabRenderStamp['attendance']) renderAttendanceView();
+    if (currentTab === 'teachers' && !__tabRenderStamp['teachers']) renderTeachersView();
+  } catch (e) { /* 무시 */ }
   initMeetingNoteEditor();
   /* 📲 카톡 신상카드로 접수된 학생·교사를 저절로 반영한다(15초마다 확인) */
   try { startProfileCardSync(); } catch (e) { /* 자동 반영이 실패해도 앱은 그대로 쓴다 */ }
@@ -46950,6 +47115,7 @@ var BethelSync = (function () {
   var DB_URL = 'https://bethel-highschool-default-rtdb.firebaseio.com';
   var STATE_PATH = '/bethel_state';
   var STATE_URL = DB_URL + STATE_PATH + '.json';
+  var META_URL = DB_URL + STATE_PATH + '/_meta.json';   /* ⚡ 280) 보내기 직전 서버 _meta 만 가볍게 확인 (오래된 탭 덮어쓰기 차단) */
 
   /* 이 폰이 서버와 마지막으로 맞춘 상태 — 다음에 열 때 "아직 못 올린 변경"을 가려낸다 */
   var SNAPSHOT_KEY = 'bethel_sync_snapshot_v1';
@@ -47002,6 +47168,12 @@ var BethelSync = (function () {
      방금 올린 내용(예: 명시적 심방 해제)을 잠깐이라도 되돌리지 않게 refresh/pullNow 가 비교한다 (2026-12-22) */
   var stateEpoch = 0;
   var lastSentOkSeq = 0;   /* 서버로 실제로 나간 내 PATCH 의 마지막 _meta.s — 그보다 작은 내 _meta 는 늦게 온 옛 echo */
+  /* ⚡ 280) 오래된 탭 덮어쓰기 차단 — 보내기 직전에 서버 _meta 와 이 탭이 마지막으로 읽은 _meta 를 비교한다.
+     다른 기기가 먼저 바꿨으면(이 탭이 뒤처진 stale) 쓰기를 거부하고 최신 자료를 다시 받아 화면을 갱신한 뒤 안내만 띄운다. */
+  var staleBlockedCount = 0;
+  var lastStaleBlockedAt = 0;
+  var lastRemoteSignalAt = 0;   /* 마지막으로 서버 소식(SSE 이벤트·폴링)을 받은 시각 — 이게 오래됐으면 보내기 전에 _meta 를 확인한다 */
+  var suppressPendingOnce = false;   /* ⚡ 280) 오래된 탭 쓰기 차단 뒤 최신 자료로 갈아끼울 때 — 이 탭의 옛 로컬 변경은 얹지 않는다 */
 
   /* ------------------------------ 작은 도구 ------------------------------ */
   function clone(value) { return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value)); }
@@ -47662,6 +47834,38 @@ var BethelSync = (function () {
     }
   }
 
+  /* ⚡ 280) 서버 _meta(c·s·t) 확인 도구 — 오래된 탭의 통째 덮어쓰기(PATCH) 차단 */
+  function fetchRemoteMeta() {
+    return request(META_URL).then(function (text) {
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (e) { return null; }
+    });
+  }
+  function metaSig(m) { return m ? (String(m.c == null ? '' : m.c) + '|' + String(m.s == null ? '' : m.s)) : ''; }
+  function isRemoteMetaStale(fresh, base) {
+    if (!isObj(fresh)) return false;                       /* 서버에 _meta 가 없으면(빈 DB·옛 자료) 기존대로 보낸다 */
+    var fSig = metaSig(fresh), bSig = base ? metaSig(base) : '';
+    if (fSig === bSig) return false;                       /* 이 탭이 마지막으로 읽은 그대로 — 최신 탭 */
+    if (String(fresh.c || '') === clientId && Number(fresh.s) === Number(lastSentOkSeq)) return false;   /* 내 마지막 PATCH 그대로 */
+    return true;                                           /* 그 사이 다른 기기(또는 다른 탭)가 먼저 바꿨다 — 이 탭이 뒤처짐 */
+  }
+  function noteRemoteSignal() { lastRemoteSignalAt = Date.now(); }
+  function remoteSignalFresh() { return !!sseOk && lastRemoteSignalAt > 0 && (Date.now() - lastRemoteSignalAt) < 30000; }
+  function blockStalePush() {
+    staleBlockedCount += 1;
+    lastStaleBlockedAt = Date.now();
+    setStatus('live');
+    try { if (typeof showToast === 'function') showToast('다른 기기에서 먼저 수정되어 최신 자료를 불러왔습니다', 'warning'); } catch (e) { /* 무시 */ }
+    /* 📥 원격 최신 자료를 다시 받아 화면을 갱신한다 (뒤처진 이 탭의 옛 저장값으로 서버를 덮지 않는다) */
+    return fetchRemote().then(function (remote) {
+      if (!isObj(remote) || !hasStudents(remote)) { setStatus('live'); return null; }
+      suppressPendingOnce = true;
+      try { onRemoteState(remote); } finally { suppressPendingOnce = false; }
+      setStatus('live');
+      return remote;
+    }, function () { scheduleRetry(); return null; });
+  }
+
   /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸).
      서버에 실제로 들어 있는 자료(serverState)를 기준으로 사진·첨부를 채워 비교하고,
      비정상적으로 크게 줄어드는 변경은 빼 버린다. */
@@ -47704,37 +47908,52 @@ var BethelSync = (function () {
     /* 이번 PATCH 에 명시적 해제 허가로 통과한 visitations 변경이 들어 있으면, 서버로 나간 뒤 소비한다 */
     var explicitVisPush = Object.prototype.hasOwnProperty.call(diff, 'visitations') && explicitVisDeleteFlagOn();
 
-    seq += 1;
-    var meta = { c: clientId, s: seq, t: Date.now() };
-    var body = {};
-    keys.forEach(function (p) { body[p] = diff[p]; });
-    body._meta = meta;
-
     var pushed = baseFull ? clone(safeBase) : {};
     applyDiff(pushed, diff);
 
     pushInFlight = true;
     setStatus('saving');
-    sendPatch(body).then(function () {
-      pushInFlight = false;
-      /* 서버 PATCH 가 실제로 끝난 뒤에만 명시적 해제 허가를 소비한다(실패하면 남아 있어 재시도에 쓴다) */
-      if (explicitVisPush) consumeExplicitVisDeleteFlag();
-      lastSentOkSeq = seq;
-      stateEpoch += 1;
-      syncedSnapshot = pickState(pushed);
-      remoteSnapshot = clone(pushed);
-      remoteSnapshot._meta = meta;
-      saveSnapshot();
-      clearMediaMarks();
-      setStatus('live');
-      announceFirstSync();
-      /* 보내는 사이에 또 바뀌었으면 한 번 더 */
-      var again = diffState(syncedSnapshot, pickState(appState));
-      if (Object.keys(again).length) schedulePush();
+    /* ⚡ 280) 보내기 직전에 서버 _meta 를 먼저 확인 — 이 탭이 마지막으로 읽은 _meta 와 다르면(뒤처진 옛 탭) 쓰기를 거부한다.
+       단, 실시간 연결(SSE)로 서버 소식을 방금 받은 최신 탭은 그 _meta 가 이미 최신이므로 바로 보낸다(동시 편집 지연 0). */
+    var baseMeta = (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null;
+    (remoteSignalFresh() ? Promise.resolve(undefined) : fetchRemoteMeta()).then(function (freshMeta) {
+      if (freshMeta !== undefined && isRemoteMetaStale(freshMeta, baseMeta)) {
+        pushInFlight = false;
+        blockStalePush();
+        return;
+      }
+      seq = Math.max(seq + 1, (Number(freshMeta && freshMeta.s) || 0) + 1);
+      var meta = { c: clientId, s: seq, t: Date.now() };
+      var body = {};
+      keys.forEach(function (p) { body[p] = diff[p]; });
+      body._meta = meta;
+      return sendPatch(body).then(function () {
+        pushInFlight = false;
+        /* 서버 PATCH 가 실제로 끝난 뒤에만 명시적 해제 허가를 소비한다(실패하면 남아 있어 재시도에 쓴다) */
+        if (explicitVisPush) consumeExplicitVisDeleteFlag();
+        lastSentOkSeq = seq;
+        noteRemoteSignal();
+        stateEpoch += 1;
+        syncedSnapshot = pickState(pushed);
+        remoteSnapshot = clone(pushed);
+        remoteSnapshot._meta = meta;
+        saveSnapshot();
+        clearMediaMarks();
+        setStatus('live');
+        announceFirstSync();
+        /* 보내는 사이에 또 바뀌었으면 한 번 더 */
+        var again = diffState(syncedSnapshot, pickState(appState));
+        if (Object.keys(again).length) schedulePush();
+      }, function (err) {
+        pushInFlight = false;
+        setStatus('offline', err);
+        /* 명시적 심방 해제가 실패하면 15초 허가가 살아 있는 동안은 짧게 다시 시도해 재시도로 마무리되게 한다 */
+        scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
+      });
     }, function (err) {
+      /* _meta 확인 자체가 안 되면(연결 불안정) 보내지 않고 다음에 다시 시도한다 */
       pushInFlight = false;
       setStatus('offline', err);
-      /* 명시적 심방 해제가 실패하면 15초 허가가 살아 있는 동안은 짧게 다시 시도해 재시도로 마무리되게 한다 */
       scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
     });
   }
@@ -47759,7 +47978,8 @@ var BethelSync = (function () {
     if (!state) return;
     initialPullDone = true;
     serverEmptyConfirmed = false;
-    var pending = pendingLocalDiff(state);
+    noteRemoteSignal();
+    var pending = suppressPendingOnce ? null : pendingLocalDiff(state);
     var candidate = clone(state);
     if (pending) applyDiff(candidate, pending);
 
@@ -47872,10 +48092,10 @@ var BethelSync = (function () {
     } catch (e) {
       return;
     }
-    es.addEventListener('open', function () { sseOk = true; });
-    es.addEventListener('put', function (ev) { onSSEPut(ev && ev.data); });
-    es.addEventListener('patch', function (ev) { onSSEPatch(ev && ev.data); });
-    es.addEventListener('keep-alive', function () { sseOk = true; });
+    es.addEventListener('open', function () { sseOk = true; noteRemoteSignal(); });
+    es.addEventListener('put', function (ev) { noteRemoteSignal(); onSSEPut(ev && ev.data); });
+    es.addEventListener('patch', function (ev) { noteRemoteSignal(); onSSEPatch(ev && ev.data); });
+    es.addEventListener('keep-alive', function () { sseOk = true; noteRemoteSignal(); });
     es.addEventListener('cancel', function () { closeSSE(); scheduleRetry(); });
     es.addEventListener('auth_revoked', function () { closeSSE(); setStatus('offline'); });
     es.onerror = function () {
@@ -47900,6 +48120,7 @@ var BethelSync = (function () {
     if (pushInFlight) return;
     var epochAtStart = stateEpoch;
     fetchRemote().then(function (remote) {
+      if (remote && isObj(remote)) noteRemoteSignal();
       if (epochAtStart !== stateEpoch) {
         /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 방금 응답은 PATCH 전 옛 서버 모습일 수 있으니 버리고 다시 받는다 */
         refresh();
@@ -47933,6 +48154,7 @@ var BethelSync = (function () {
     if (pushInFlight) { setTimeout(pullNow, 350); return; }
     var epochAtStart = stateEpoch;
     fetchRemote().then(function (remote) {
+      if (remote && isObj(remote)) noteRemoteSignal();
       if (epochAtStart !== stateEpoch) {
         /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 옛 응답으로 화면을 되돌리지 않고 새로 받는다 */
         pullNow();
@@ -48059,6 +48281,7 @@ var BethelSync = (function () {
         initialPullDone: initialPullDone, serverEmpty: serverEmptyConfirmed,
         snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked,
         stateEpoch: stateEpoch,
+        staleBlocked: staleBlockedCount, lastStaleBlockedAt: lastStaleBlockedAt,
         explicitVisUntil: (function () { try { return Number(window._bethelExplicitVisDeleteUntil || 0); } catch (e) { return 0; } })()
       };
     }
