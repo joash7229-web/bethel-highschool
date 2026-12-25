@@ -8107,6 +8107,56 @@ body.edit-locked.ledger-editor [onclick*="cancelLedgerEdit("]{display:inline-fle
 .ed-item:not(.on) .ed-state.ed-state-role.role-ledger{color:#0C5F3A;background:#E4F5EC;border-color:#9BD9BB}
 .ed-item:not(.on) .ed-state.ed-state-role.role-both{color:#284A86;background:#EAF1FA;border-color:#A9C4E4}
 </style>
+<style id="teacher-att-273">
+/* ==========================================================================
+   🕊️ 273) 2026-12-25 흥국 님 "목사님 출석에는 없지만 교사 인원에 들어가고 심방 카드처럼 네모박스에 있도록"
+   + "목사님은 사진 연락처 있어서 바로 전화 문자 가능"
+   ① 교사 출석 상단 안내 문구 + 날짜/인원 줄 → 심방 카드 같은 둥근 네모 박스
+      (#F7FBFC · 1.5px #CFE0E4 · radius 14px · padding 12px 14px)
+   ② 목사님은 출석 체크 제외(출석률·일괄 체크 그대로 제외)이지만 '전체 교사' 인원에는 포함
+   ③ 이병문 목사님 — 맨 위 연락처 전용 카드(사진·이름·전화·[전화]·[문자]·목사/관리자 배지·출석 체크 제외)
+      출석·결석·본당예배·휴가 버튼과 사유 메모 칸·출석 통계는 없다.
+   ========================================================================== */
+#section-teachers .panel-note.tch-guide-box{
+  display:flex !important; flex-direction:column !important; align-items:flex-start !important; justify-content:flex-start !important;
+  flex-wrap:nowrap !important; gap:8px !important; margin:10px 0 12px !important; padding:12px 14px !important;
+  border:1.5px solid #CFE0E4 !important; border-bottom:1.5px solid #CFE0E4 !important; border-radius:14px !important;
+  background:#F7FBFC !important; color:#334155 !important; line-height:1.55 !important; white-space:normal;
+  box-shadow:0 2px 8px -6px rgba(32,74,102,.18);
+}
+#section-teachers .panel-note.tch-guide-box .note-strong{
+  display:block; color:#1F5FA8 !important; font-size:15.5px !important; font-weight:900 !important; letter-spacing:-.01em; line-height:1.4;
+}
+body.large-font #section-teachers .panel-note.tch-guide-box .note-strong{font-size:17px !important}
+
+/* 목사님 연락처 전용 카드 — 다른 교사 카드와 같은 2px 테두리, 연한 블루 틴트 */
+.tch-contact-list{display:flex;flex-direction:column}
+.tch-contact-list.hidden{display:none !important}
+.tch-contact-only-card{
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px;
+  margin:0 0 10px; padding:12px; box-sizing:border-box; width:100%; max-width:100%; min-width:0; overflow:hidden;
+  border:2px solid #82AEB8; border-left:5px solid #2E74B8; border-radius:14px;
+  background:#F2F8FD; box-shadow:0 2px 6px rgba(23,50,77,.09);
+}
+.tch-contact-only-card .tch-who{flex:1 1 210px; display:flex; align-items:center; gap:8px; min-width:0}
+.tch-contact-only-card .tch-name{min-width:0}
+.tch-contact-only-card .tch-name b{display:block}
+.tch-contact-only-card .tch-name .name-btn{border:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; outline:0 !important; text-align:left; font-size:22px !important; font-weight:900 !important; line-height:1.25}
+.tch-contact-only-card .tch-name > span{display:inline-block; font-size:16px !important; font-weight:800; color:#274A5E; letter-spacing:-.01em}
+.tch-contact-only-card .tch-contact{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+.tch-contact-only-card .tch-contact .cbtn{font-size:15px !important; min-height:42px !important; padding:7px 12px !important; border-radius:10px !important}
+.tch-contact-flag{flex:0 0 auto; margin-left:auto}
+.tch-excluded-badge{
+  display:inline-flex; align-items:center; justify-content:center; padding:5px 10px; border-radius:999px;
+  border:1.5px solid #A9C4E4; background:#E8F2FB; color:#1F549B;
+  font-size:12.5px !important; font-weight:900; letter-spacing:-.01em; white-space:nowrap;
+}
+.tch-contact-only-card .tch-role{flex:0 0 100%; display:flex; align-items:center; gap:4px; flex-wrap:wrap}
+@media (max-width:380px){
+  .tch-contact-only-card .tch-name .name-btn{font-size:20px !important}
+  .tch-contact-only-card .tch-contact .cbtn{font-size:14px !important; padding:6px 10px !important}
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -9007,8 +9057,9 @@ body.edit-locked.ledger-editor [onclick*="cancelLedgerEdit("]{display:inline-fle
     </div>
 
     <div class="panel panel-flush">
-      <div class="panel-note">
-        <span>같은 출결 버튼을 다시 누르면 체크가 해제됩니다. ⛪ 본당예배는 학생 출석 카드와 같이 아래 보조 단추로 체크하고, 누르면 사유 칸으로 바로 갑니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다.</span>
+      <!-- 🕊️ 273) 2026-12-25 흥국 님 "심방 카드처럼 네모박스에 있도록" — 안내 문구 + 날짜/인원 줄을 둥근 네모 박스(tch-guide-box) 안에 모은다 -->
+      <div class="panel-note tch-guide-box">
+        <span class="note-long">같은 출결 버튼을 다시 누르면 체크가 해제됩니다. ⛪ 본당예배는 학생 출석 카드와 같이 아래 보조 단추로 체크하고, 누르면 사유 칸으로 바로 갑니다. 사유는 메모에 적어 두면 엑셀에 함께 나갑니다. 휴가 중인 선생님은 이름을 눌러 [🏖️ 휴가 내역]에 기간을 넣어 두면 그 주일은 결석 대신 휴가로 표시됩니다. 목사님은 출석 체크 대상에서 빠지고 맨 위 연락처 카드로만 보입니다.</span>
         <span id="tch-list-summary-text" class="note-strong"></span>
       </div>
       <!-- 🧹 255) 일반 교사는 교사 출석부를 보기만 한다 (체크·메모·수정은 지정 관리자만) -->
@@ -9017,6 +9068,8 @@ body.edit-locked.ledger-editor [onclick*="cancelLedgerEdit("]{display:inline-fle
       <div id="tch-bulk-top" class="tch-bulk-top designated-only">
         <button type="button" id="tch-bulk-top-present" class="tch-bulk-big" onclick="onTeacherBulkTopClick()" title="지금 표시된 교사를 모두 출석으로 표시합니다 (휴가 중인 교사는 그대로)" aria-label="교사 출석 한번에 체크 — 표시된 교사를 모두 출석으로 표시합니다">✅ 교사 출석 한번에 체크</button>
       </div>
+      <!-- 🕊️ 273) 출석 체크 대상이 아닌 목사님 — 맨 위 연락처 전용 카드(사진·이름·전화·[전화]·[문자]) -->
+      <div id="teacher-contact-list" class="tch-contact-list"></div>
       <div class="tch-head" aria-hidden="true">
         <span>No</span><span>교사</span><span>역할</span><span>담당 반</span><span>주일 출결</span><span>메모</span><span style="text-align:right">관리</span>
       </div>
@@ -25353,6 +25406,34 @@ function teacherRoleBadgesHtml(t) {
   }).join('');
 }
 
+/* 🕊️ 273) 2026-12-25 흥국 님 "목사님은 사진 연락처 있어서 바로 전화 문자 가능" —
+   교사 출석부 맨 위, 출석 체크 대상이 아닌 목사님(teacherIsAttendanceExcluded)은
+   연락처 전용 둥근 네모 카드로 보여 준다. 사진·이름·전화번호·[전화]·[문자]·역할/관리자 배지와
+   '출석 체크 제외' 라벨만 두고, 출석·결석·본당예배·휴가 버튼·사유 메모·출석 통계는 넣지 않는다. */
+function teacherContactOnlyCardHtml(t) {
+  const phoneDigits = String(t.phone || '').replace(/[^0-9+]/g, '');
+  const contactHtml = phoneDigits
+    ? '<div class="tch-contact">' +
+        '<a class="cbtn cbtn-call cbtn-mini" href="tel:' + escapeHtml(phoneDigits) + '" title="전화 걸기"><span class="lbl"><span class="ic">📞</span> 전화</span></a>' +
+        '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phoneDigits, visTeacherSmsBody(t)) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) + ' onclick="copyNumberForSms(\'' + escapeHtml(phoneDigits) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)"><span class="lbl"><span class="ic">💬</span> 문자</span></a>' +
+      '</div>'
+    : '';
+  return '<div class="tch-contact-only-card" data-teacher-id="' + escapeHtml(t.id) + '" data-attendance-excluded="1">' +
+    '<div class="tch-who">' +
+      teacherAvatarHtml(t, 'md') +
+      '<div class="tch-name">' +
+        '<b><button type="button" class="name-btn" title="역할·담당 반·연락처 한눈에 보기" onclick="openTeacherDetailModal(\'' + t.id + '\')">' + escapeHtml(t.name) + '</button></b>' +
+        '<span>' + (t.phone ? escapeHtml(t.phone) : '연락처 미등록') + '</span>' +
+        contactHtml +
+      '</div>' +
+    '</div>' +
+    '<div class="tch-contact-flag"><span class="tch-excluded-badge">출석 체크 제외</span></div>' +
+    '<div class="tch-role">' + teacherRoleBadgesHtml(t) +
+      (teacherIsAdmin(t) ? '<span class="badge b-admin" title="관리자모드 허용">🔐 관리자모드</span>' : '') +
+    '</div>' +
+  '</div>';
+}
+
 function teacherRowHtml(t, idx, rec, dateStr) {
   const st = rec && rec.status ? normStatus(rec.status) : '';
   const isWorship = st === '본당예배';
@@ -25434,8 +25515,10 @@ function renderTeachersView() {
   const day = teacherSundayRecords(dateStr);
   populateTeacherRoleFilter();
   const f = readTeacherFilters();
-  /* ⛪ 272) 교사 출석부는 목사님을 뺀 교사 출석 대상(teacherAttendPool)만 보여 준다 */
-  const filtered = teacherAttendPool().filter(function (t) { return matchesTeacherFilters(t, f); });
+  /* ⛪ 272 · 🕊️ 273) 출석 체크 대상(목사님 제외)과 전체 교사(목사님 포함)를 함께 센다 */
+  const allFiltered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
+  const filtered = allFiltered.filter(function (t) { return !teacherIsAttendanceExcluded(t); });
+  const contactOnly = allFiltered.filter(function (t) { return teacherIsAttendanceExcluded(t); });
 
   /* 3주 이상 연속 결석 교사 알림 */
   paintAbsenceAlert('teacher-absence-alert', absenceTeachers(dateStr), { kind: 'teacher', dateStr: dateStr });
@@ -25452,8 +25535,11 @@ function renderTeachersView() {
   });
 
   const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
-  set('tch-sum-total', filtered.length + '명');
-  set('tch-sum-note', (f.role === 'ALL' && f.classId === 'ALL' && !f.keyword) ? '등록된 선생님' : '조건에 맞는 선생님');
+  /* 🕊️ 273) '전체 교사' 카드·날짜 줄은 목사님을 포함한 전체 교사 수(teachers.length 기준),
+     출석 대상·출석률은 지금처럼 목사님을 뺀 teacherAttendPool 기준이다 */
+  const excludedN = allFiltered.length - filtered.length;
+  set('tch-sum-total', allFiltered.length + '명');
+  set('tch-sum-note', excludedN > 0 ? '출석 대상 ' + filtered.length + '명 (목사님 제외)' : ((f.role === 'ALL' && f.classId === 'ALL' && !f.keyword) ? '등록된 선생님' : '출석 대상 ' + filtered.length + '명'));
   set('tch-sum-present', (present + worship) + '명');
   set('tch-sum-present-sub', '출석 ' + present + ' · 본당 ' + worship);
   set('tch-sum-worship', worship + '명');
@@ -25461,7 +25547,7 @@ function renderTeachersView() {
   set('tch-sum-vacation', (vac + vacReg) + '명');
   set('tch-sum-vacation-sub', '휴가 체크 ' + vac + ' · 등록 휴가 ' + vacReg);
   set('tch-sum-unchecked', (absent + unchecked) + '명');
-  set('tch-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명 / 전체 ' + teacherAttendPool().length + '명' +
+  set('tch-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 출석 대상 ' + filtered.length + '명 / 전체 교사 ' + allFiltered.length + '명' +
     ((vac + vacReg) > 0 ? ' · 휴가 ' + (vac + vacReg) + '명' : ''));
   /* ✅ 250) 한번에 체크 버튼은 지정 관리자에게만 (비지정 교사는 숨김) */
   const bulkTopEl = document.getElementById('tch-bulk-top');
@@ -25475,9 +25561,18 @@ function renderTeachersView() {
   const listEl = document.getElementById('teacher-list');
   const emptyEl = document.getElementById('teacher-empty-state');
   if (!listEl) return;
+  /* 🕊️ 273) 목사님 연락처 전용 카드 — 출석 목록 맨 위 */
+  const contactEl = document.getElementById('teacher-contact-list');
+  if (contactEl) {
+    contactEl.innerHTML = contactOnly.map(teacherContactOnlyCardHtml).join('');
+    contactEl.classList.toggle('hidden', contactOnly.length === 0);
+  }
   if (filtered.length === 0) {
     listEl.innerHTML = '';
-    if (emptyEl) { emptyEl.innerHTML = teacherEmptyHtml(teacherAttendPool().length > 0); emptyEl.classList.remove('hidden'); }
+    if (emptyEl) {
+      if (contactOnly.length > 0) { emptyEl.innerHTML = ''; emptyEl.classList.add('hidden'); }
+      else { emptyEl.innerHTML = teacherEmptyHtml(teacherAttendPool().length > 0); emptyEl.classList.remove('hidden'); }
+    }
     return;
   }
   if (emptyEl) emptyEl.classList.add('hidden');
@@ -30712,7 +30807,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 19:35';
+const APP_BUILD = '2026-12-25 20:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -43875,9 +43970,9 @@ function openTeacherEditFromProfileBoard(id) {
   openTeacherEditModal(id);
 }
 
-/* 🧹 255) 빠른 실행 [📋 교사 출석 (N)] 개수 — ⛪ 272) 목사님을 뺀 교사 출석 체크 대상 인원 수 */
+/* 🧹 255) 빠른 실행 [📋 교사 출석 (N)] 개수 — 🕊️ 273) 목사님을 포함한 전체 교사 인원 수 */
 function updateTeacherAttCountBadges() {
-  const n = String((typeof teacherAttendPool === 'function') ? teacherAttendPool().length : ((appState && Array.isArray(appState.teachers)) ? appState.teachers.length : 0));
+  const n = String((appState && Array.isArray(appState.teachers)) ? appState.teachers.length : ((typeof teacherAttendPool === 'function') ? teacherAttendPool().length : 0));
   ['pq-teacher-att-count', 'aq-teacher-att-count'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.textContent = n;
