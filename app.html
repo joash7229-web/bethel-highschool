@@ -8920,6 +8920,66 @@ body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation .ic{color
 body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation b{color:#1E293B !important; font-size:19px !important}
 body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation:active{background:#F9E4E2 !important; transform:scale(.995)}
 </style>
+<style id="build-0800">
+/* ==========================================================================
+   👤 281) 2026-12-26 08:00 — 홈·한번에 보기 [내 이름 고르기] 1탭 칩
+   ① 한번에 보기 상단(기준 주일·새로고침 줄)에 알약 칩 #my-name-chip
+      · 미선택: '👤 내 이름 고르기' (은은한 파랑 테두리 #2E74B8 · 흰 배경)
+      · 선택됨: '👤 {이름} {직책/선생님}' (예: 👤 김흥국 부장님)
+   ② 누르면 큰 글씨 2열 교사 이름 선택 모달(#my-name-modal · 가나다순 · 직책/담당 반 부제)
+      · 이름 1탭 → 이 기기 교사 신원 저장(기존 currentDeviceTeacher 저장 키와 100% 동일) → 권한·메뉴 즉시 재렌더
+      · 맨 아래 [선택 해제 (열람만)]
+   ========================================================================== */
+
+/* ---------- ① 상단 알약 칩 ---------- */
+#my-name-chip{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  margin-right:auto !important; flex:0 0 auto;
+  min-height:34px; padding:4px 12px; border-radius:999px;
+  border:1.5px solid #2E74B8; background:#FFFFFF; color:#1B4F86;
+  font-family:inherit; font-size:13.5px; font-weight:900; letter-spacing:-.02em; line-height:1.15;
+  white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 4px rgba(46,116,184,.18);
+}
+#my-name-chip.on{background:#EAF3FC;}
+#my-name-chip:active{background:#DCEBFA; transform:scale(.98);}
+body.large-font #my-name-chip{font-size:15.5px; min-height:40px; padding:5px 14px;}
+@media (max-width:379px){
+  #my-name-chip{font-size:12.5px; padding:4px 10px; min-height:32px;}
+}
+
+/* ---------- ② 큰 글씨 2열 교사 이름 선택 모달 ---------- */
+#my-name-modal .modal-box{max-width:560px;}
+#my-name-modal .modal-head p{font-size:12.5px; line-height:1.45;}
+#my-name-modal .modal-body{gap:10px;}
+.myname-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0;}
+.myname-item{
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;
+  min-height:60px; padding:9px 12px; border:1.5px solid #C9DAEC; border-radius:14px;
+  background:#FFFFFF; font-family:inherit; text-align:left; cursor:pointer; min-width:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.myname-item b{display:block; max-width:100%; font-size:18px; font-weight:900; color:#17324D; letter-spacing:-.02em; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.myname-item small{display:block; max-width:100%; font-size:12.5px; font-weight:700; color:#5B7386; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.myname-item.on{border-color:#2E74B8; background:#EAF3FC;}
+.myname-item.on b{color:#1B4F86;}
+.myname-item:active{background:#E1EEFB;}
+.myname-empty{grid-column:1 / -1; padding:18px 8px; text-align:center; font-size:14px; font-weight:700; color:#64748B;}
+.myname-foot{display:flex; justify-content:center; padding:4px 0 2px;}
+.myname-clear{
+  font-family:inherit; min-height:44px; padding:8px 18px; border-radius:12px;
+  border:1px solid #CBD5E1; background:#F8FAFC; color:#475569; font-size:14px; font-weight:800;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.myname-clear:active{background:#EEF2F6;}
+body.large-font .myname-item b{font-size:20px;}
+body.large-font .myname-item small{font-size:14px;}
+@media (max-width:379px){
+  .myname-item{padding:8px 10px; min-height:56px;}
+  .myname-item b{font-size:16.5px;}
+  .myname-item small{font-size:11.5px;}
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -9356,6 +9416,8 @@ body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation:active{ba
 
     <!-- 🧹 255) 긴 안내 카드는 뺐고 주일 기준일·새로고침만 작은 한 줄로 남긴다 -->
     <div class="pastor-mini-meta" id="pastor-mini-meta">
+      <!-- 👤 281) 내 이름 고르기 1탭 칩 — 누르면 큰 글씨 2열 이름 선택 모달. 이름을 고르면 그 선생님 권한으로 바로 바뀐다 -->
+      <button type="button" id="my-name-chip" onclick="openMyNameModal()" aria-haspopup="dialog" aria-controls="my-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름 고르기</button>
       <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
       <button type="button" class="pastor-mini-refresh" id="pastor-refresh-btn" onclick="renderPastorView()" title="한번에 보기 화면을 새로 고칩니다">🔄 새로고침</button>
     </div>
@@ -11599,6 +11661,25 @@ body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-my-visitation:active{ba
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" onclick="closeClassNoteEditModal()">취소</button>
       <button type="button" class="btn btn-primary" id="class-note-edit-save" onclick="saveClassNoteEdit()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 👤 내 이름 고르기 창 (281) — 큰 글씨 2열 · 가나다순 · 이름 1탭으로 이 기기 교사 신원 바꾸기 ===== -->
+<div id="my-name-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="my-name-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="my-name-title">👤 내 이름 고르기</h3>
+        <p>이름을 한 번 누르면 이 기기에 기억되고, 그 선생님 권한으로 한번에 보기가 바로 바뀝니다.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeMyNameModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="my-name-modal-body">
+      <div class="myname-grid" id="my-name-grid"></div>
+      <div class="myname-foot">
+        <button type="button" class="myname-clear" id="my-name-clear" onclick="clearMyNamePick()">선택 해제 (열람만)</button>
+      </div>
     </div>
   </div>
 </div>
@@ -32264,7 +32345,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 06:20';
+const APP_BUILD = '2026-12-26 08:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -45983,9 +46064,129 @@ function updateTeacherAttCountBadges() {
   });
 }
 
+/* ==========================================================================
+   👤 281) 2026-12-26 08:00 — 한번에 보기 상단 [내 이름 고르기] 1탭 칩
+   한번에 보기 기준일 줄의 알약 칩(#my-name-chip)을 누르면 큰 글씨 2열 교사 선택 창이 열리고,
+   이름 1탭으로 이 기기의 교사 신원(currentDeviceTeacher 와 똑같은 localStorage 키)을 바꾼 뒤
+   권한·메뉴(전체 심방·교사 코멘트·재정·관리자모드·우리 반 심방·회의록/장부)를 그 자리에서 다시 그린다.
+   ========================================================================== */
+function myNameTeachers() {
+  const list = (appState && Array.isArray(appState.teachers)) ? appState.teachers.slice() : [];
+  list.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
+  return list;
+}
+function myNameTeacherSub(t) {
+  if (!t) return '';
+  let roles = '';
+  try { roles = teacherRolesLabel(t); } catch (e) { roles = String(t.role || ''); }
+  let cls = '';
+  try { const c = teacherClassRef(t); if (c) cls = classDisplayLabel(c.grade, classShortLabel(c)); } catch (e2) { cls = ''; }
+  return [roles, cls].filter(Boolean).join(' · ') || '선생님';
+}
+function renderMyNameChip() {
+  const chip = document.getElementById('my-name-chip');
+  if (!chip) return;
+  let t = null;
+  try { t = currentDeviceTeacher(); } catch (e) { t = null; }
+  if (t) {
+    const label = teacherHonorName(t.name);
+    chip.textContent = '👤 ' + label;
+    chip.classList.add('on');
+    chip.setAttribute('aria-label', '내 이름 ' + label + ' — 눌러서 바꾸기');
+    chip.setAttribute('title', '지금 이 기기의 내 이름: ' + label + ' — 눌러서 바꾸기');
+  } else {
+    chip.textContent = '👤 내 이름 고르기';
+    chip.classList.remove('on');
+    chip.setAttribute('aria-label', '내 이름 고르기 — 선생님 이름을 고르면 그 권한으로 화면이 바뀝니다');
+    chip.setAttribute('title', '내 이름 고르기');
+  }
+}
+function renderMyNameModalList() {
+  const grid = document.getElementById('my-name-grid');
+  if (!grid) return;
+  let curId = '';
+  try { const cur = currentDeviceTeacher(); curId = cur ? String(cur.id) : ''; } catch (e) { curId = ''; }
+  const list = myNameTeachers();
+  if (!list.length) {
+    grid.innerHTML = '<div class="myname-empty">선생님 명부를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(function (t) {
+    const id = String(t.id);
+    return '<button type="button" class="myname-item' + (id === curId ? ' on' : '') + '" data-teacher-id="' + escapeHtml(id) + '" onclick="pickMyNameTeacher(\'' + escapeHtml(id) + '\')">' +
+      '<b>' + escapeHtml(teacherHonorName(t.name)) + '</b>' +
+      '<small>' + escapeHtml(myNameTeacherSub(t)) + '</small></button>';
+  }).join('');
+}
+function openMyNameModal() {
+  renderMyNameModalList();
+  try { openModal('my-name-modal'); } catch (e) { const m = document.getElementById('my-name-modal'); if (m) m.classList.add('open'); }
+  try { const b = document.getElementById('my-name-modal-body'); if (b) b.scrollTop = 0; } catch (e2) { /* 무시 */ }
+}
+function closeMyNameModal() {
+  try { closeModal('my-name-modal'); } catch (e) { const m = document.getElementById('my-name-modal'); if (m) m.classList.remove('open'); }
+}
+/* 이 기기의 교사 신원을 바꾸고 지금 화면 권한·메뉴를 그 자리에서 다시 그린다.
+   t = 교사 객체 → 그 선생님으로 설정 · t = null → 선택 해제(열람만) */
+function applyMyNameIdentity(t) {
+  if (t) {
+    writeCurrentTeacherId(t.id);          /* 교사 인증·관리자 확인과 같은 키(currentDeviceTeacher 우선순위 1) */
+    myTeacherId = t.id;
+    writeMyTeacherId(t.id);               /* [내 반 바로 열기] 와 같은 키(담당 반 기억) */
+  } else {
+    writeCurrentTeacherId('');
+    myTeacherId = '';
+    writeMyTeacherId('');
+    try { writeLockPass('pin', ''); } catch (e0) { /* 무시 — 잠금을 풀었던 기억은 남기고 교사 신원만 지운다 */ }
+  }
+  /* 관리자(총무단)면 관리자모드, 일반 교사면 교사모드 — 기존 교사 인증(onMyTeacherPicked)과 같은 규칙 */
+  let wantAdmin = false;
+  try { wantAdmin = !!(t && teacherIsNoClassAdmin(t) && adminModeAllowedNow()); } catch (e1) { wantAdmin = false; }
+  try {
+    if (wantAdmin) { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); }
+    else if (!adminModeOn()) { localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY); }
+  } catch (e2) { /* 무시 */ }
+  try { if (wantAdmin && !adminModeOn()) applyAdminMode(true); } catch (e3) { /* 무시 */ }
+  try {
+    if (adminModeOn() && !wantAdmin && !adminModeAllowedNow()) {
+      localStorage.setItem(ADMIN_MODE_KEY, '0'); localStorage.removeItem(SIMPLE_MODE_KEY);
+      applyAdminMode(false);
+    }
+  } catch (e4) { /* 무시 */ }
+  try { applyEditLockUI(); } catch (e5) { /* 무시 */ }
+  try { syncAdminOnlyUI(); } catch (e6) { /* 무시 */ }
+  try { syncAdminAccessUI(); } catch (e7) { /* 무시 */ }
+  try { applyViewPermissions(); } catch (e8) { /* 무시 */ }
+  try { updateT2PCommentShortcut(); } catch (e9) { /* 무시 */ }
+  try { populateMyTeacherSelect(); } catch (e10) { /* 무시 */ }
+  try { renderMyBar(); } catch (e11) { /* 무시 */ }
+  renderMyNameChip();
+  const tab = (typeof currentTab !== 'undefined') ? currentTab : '';
+  try {
+    if (tab === 'pastor') renderPastorView();
+    else if (tab === 'attendance') renderAttendanceView();
+    else if (tab === 'students') renderStudentsView();
+    else if (tab === 'teachers') renderTeachersView();
+    else if (tab === 'events') renderEventsView();
+  } catch (e12) { /* 무시 */ }
+}
+function pickMyNameTeacher(id) {
+  const t = getTeacherById(String(id || ''));
+  if (!t) { showToast('선생님을 찾지 못했습니다.', 'error'); return; }
+  applyMyNameIdentity(t);
+  closeMyNameModal();
+  showToast(teacherHonorName(t.name) + '으로 설정되었습니다');
+}
+function clearMyNamePick() {
+  applyMyNameIdentity(null);
+  closeMyNameModal();
+  showToast('내 이름을 해제했습니다. 이제 열람만 됩니다.');
+}
+
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   try { updateTeacherAttCountBadges(); } catch (e) { /* 무시 */ }
+  try { renderMyNameChip(); } catch (e0) { /* 무시 — 281) 내 이름 고르기 칩 */ }
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
   try { renderPastorWordCard(); } catch (e) { /* 무시 — ✝️ 249) 목사님 한마디 + 💌 쪽지 */ }
   try { applyViewPermissions(); } catch (e) { /* 무시 — 278) 재정·전체 심방·교사 코멘트 노출 권한 */ }
@@ -47048,6 +47249,8 @@ function startApp() {
         }
       }
     } catch (eOpen) { /* 무시 */ }
+    /* 👤 281) app.html?solo=1&open=my-name — 내 이름 고르기 창을 바로 연다 (index.html 도 자체 모달로 처리) */
+    if ((_gq.get('open') || '') === 'my-name') setTimeout(function () { try { openMyNameModal(); } catch (e) { /* 무시 */ } }, 320);
     /* ⚙️ 275) 홈 맨 아래 [⚙️] 아이콘 → app.html?solo=1&open=admin-settings — 지정 관리자면 ⚙️ 관리 설정 한눈에 모달을 바로 연다 (아니면 기존 권한 안내) */
     if ((_gq.get('open') || '') === 'admin-settings') setTimeout(function () { try { openAdminSettingsHub(); } catch (e) { /* 무시 */ } }, 320);
     /* 🔍 271) 홈 [빠른 검색] → app.html?solo=1&open=search — 한번에 보기 맨 위 검색창에 바로 포커스 */

@@ -122,6 +122,17 @@
     letter-spacing:-.005em;
     white-space:nowrap;
   }
+  /* 👤 281) 홈 상단 내 이름 칩 — 누르면 큰 글씨 2열 이름 선택 모달(앱과 같은 localStorage 키) */
+  .hero-name-chip{
+    flex:none; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; gap:3px;
+    min-height:36px; padding:4px 11px; border-radius:999px;
+    border:1.5px solid #FFFFFF; background:#FFFFFF; color:#1B578F;
+    font-family:inherit; font-size:clamp(12.5px,3.2vw,13.5px); font-weight:900; letter-spacing:-.02em; line-height:1.15;
+    white-space:nowrap; cursor:pointer; box-shadow:0 6px 14px -8px rgba(23,80,130,.55);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .hero-name-chip.on{border-color:#2E74B8;}
+  .hero-name-chip:active{transform:scale(.97); background:#EAF3FC;}
 
   /* ───────── 본문 ───────── */
   .wrap{
@@ -611,6 +622,7 @@
     .hero-logo{width:42px;height:42px;border-radius:12px;padding:5px;}
     .hero-title{font-size:22px;}
     .hero-welcome{margin-top:1px;font-size:12.5px;line-height:1.25;}
+    .hero-name-chip{min-height:32px;padding:3px 9px;font-size:12px;}
     .wrap{gap:8px;padding:8px 12px;}
     .qt{padding:3px 10px;border-radius:15px;}
     .qt-label,.qt-date{font-size:12.5px;}
@@ -655,6 +667,7 @@
     .hero-logo{width:38px;height:38px;}
     .hero-title{font-size:21px;}
     .hero-welcome{font-size:12px;}
+    .hero-name-chip{min-height:30px;padding:2px 8px;font-size:11.5px;}
     .wrap{gap:6px;padding:7px 12px;}
     .qt{padding:3px 10px;}
     .qt-label,.qt-date{font-size:11.5px;}
@@ -689,6 +702,76 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;}
   }
+
+  /* 👤 281) 홈 내 이름 고르기 모달(큰 글씨 2열) */
+  body.name-open{overflow:hidden;}
+  .name-modal{
+    position:fixed; inset:0; z-index:1100; display:none;
+    align-items:flex-end; justify-content:center;
+    background:rgba(18,42,66,.46);
+    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  }
+  .name-modal.open{display:flex;}
+  .name-modal-box{
+    width:100%; max-width:480px; max-height:88dvh;
+    display:flex; flex-direction:column; overflow:hidden;
+    background:#F4F8F9; border-radius:22px 22px 0 0;
+    box-shadow:0 -18px 50px -20px rgba(18,42,66,.5);
+    animation:notice-up .22s ease;
+  }
+  @media (min-width:521px){
+    .name-modal{align-items:center; padding:16px;}
+    .name-modal-box{border-radius:22px;}
+  }
+  .name-modal-head{
+    flex:none; display:flex; align-items:center; gap:8px;
+    padding:13px 12px 12px 16px; color:#fff;
+    background:linear-gradient(110deg,#3B82C4 0%, #4897C8 55%, #68C2C4 100%);
+  }
+  .name-modal-title{margin:0; display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; letter-spacing:-.02em;}
+  .name-modal-close{
+    margin-left:auto; flex:none; width:34px; height:34px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1; cursor:pointer;
+  }
+  .name-modal-close svg{width:16px; height:16px;}
+  .name-modal-hint{margin:0; padding:10px 16px 0; font-size:13px; font-weight:600; color:#4B6477; line-height:1.45; word-break:keep-all;}
+  .name-modal-list{
+    flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:10px 12px 8px;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-content:start;
+  }
+  .name-pick{
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;
+    min-height:58px; padding:8px 11px; border-radius:14px; border:1.5px solid #C9DAEC; background:#FFFFFF;
+    font-family:inherit; text-align:left; cursor:pointer; min-width:0; -webkit-tap-highlight-color:transparent;
+    box-shadow:0 2px 8px -6px rgba(32,74,102,.25);
+  }
+  .name-pick b{display:block; max-width:100%; font-size:18px; font-weight:900; color:#17324D; letter-spacing:-.02em; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .name-pick small{display:block; max-width:100%; font-size:12px; font-weight:700; color:#5B7386; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .name-pick.on{border-color:#2E74B8; background:#EAF3FC;}
+  .name-pick:active{background:#E1EEFB;}
+  .name-empty{grid-column:1 / -1; padding:20px 8px; text-align:center; font-size:14px; font-weight:700; color:#64748B;}
+  .name-modal-foot{flex:none; display:flex; justify-content:center; padding:8px 12px calc(10px + env(safe-area-inset-bottom, 0px));}
+  .name-modal-clear{
+    font-family:inherit; min-height:44px; padding:8px 18px; border-radius:12px;
+    border:1px solid #CBD5E1; background:#FFFFFF; color:#475569; font-size:14px; font-weight:800; cursor:pointer;
+  }
+  .name-modal-clear:active{background:#EEF2F6;}
+  @media (max-width:379px){
+    .name-pick{padding:7px 9px; min-height:54px;}
+    .name-pick b{font-size:16.5px;}
+    .name-pick small{font-size:11.5px;}
+  }
+  .home-name-toast{
+    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+    z-index:1200; max-width:calc(100vw - 32px); padding:10px 16px; border-radius:999px;
+    background:rgba(23,50,77,.94); color:#fff; font-size:14px; font-weight:800; letter-spacing:-.01em;
+    box-shadow:0 10px 24px -12px rgba(18,42,66,.6); opacity:0; pointer-events:none; transition:opacity .18s ease;
+    white-space:nowrap;
+  }
+  .home-name-toast.on{opacity:1;}
 </style>
 </head>
 <body>
@@ -701,6 +784,7 @@
           <h1 class="hero-title"><span class="hero-church">벧엘감리교회</span> 고등부</h1>
           <p class="hero-welcome">말씀으로 자라고 사랑으로 섬기는 공동체</p>
         </div>
+        <button type="button" class="hero-name-chip" id="home-name-chip" aria-haspopup="dialog" aria-controls="home-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름</button>
       </div>
     </div>
   </header>
@@ -837,6 +921,23 @@
         <button type="button" class="notice-modal-close" id="notice-modal-close" aria-label="공지사항 닫기"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
       </div>
       <div class="notice-modal-list" id="notice-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 👤 281) 홈 내 이름 고르기 모달 — 큰 글씨 2열 · 가나다순 · 이름 1탭으로 그 선생님 권한/담당 반 오픈 -->
+  <div class="name-modal" id="home-name-modal" role="dialog" aria-modal="true" aria-labelledby="home-name-title" aria-hidden="true">
+    <div class="name-modal-box">
+      <div class="name-modal-head">
+        <h3 class="name-modal-title" id="home-name-title">👤 내 이름 고르기</h3>
+        <button type="button" class="name-modal-close" id="home-name-close" aria-label="닫기">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+        </button>
+      </div>
+      <p class="name-modal-hint">이름을 한 번 누르면 이 기기에 기억되고, 출석·심방·한번에 보기가 그 선생님 권한으로 열립니다.</p>
+      <div class="name-modal-list" id="home-name-list"></div>
+      <div class="name-modal-foot">
+        <button type="button" class="name-modal-clear" id="home-name-clear">선택 해제 (열람만)</button>
+      </div>
     </div>
   </div>
 
@@ -1365,6 +1466,281 @@
         new MutationObserver(function () { layout(); }).observe(ns, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
       } catch (e) { /* 무시 */ }
     }
+  })();
+  </script>
+
+  <script>
+  /* 👤 281) 홈 상단 [내 이름] 칩 + 큰 글씨 2열 교사 이름 선택 모달
+     앱(app.html)과 똑같은 localStorage 키(bethel_current_teacher_v1 · bethel_my_teacher_id · bethel_my_teacher_device)로
+     이 기기의 교사 신원을 저장해, 홈 타일(출석 체크·심방·신상·한번에 보기)이 그 선생님 권한으로 바로 열리게 한다. */
+  (function () {
+    var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
+    var CACHE_KEY = 'bethel_home_events_cache_v1';
+    var CUR_KEY = 'bethel_current_teacher_v1';
+    var MY_KEY = 'bethel_my_teacher_id';
+    var MY_DEV_KEY = 'bethel_my_teacher_device';
+    var LOCK_PASS_KEY = 'bethel_lock_pass_v1';
+    var ADMIN_KEY = 'bethel_admin_mode';
+    var SIMPLE_KEY = 'bethel_simple_mode';
+    var chip = document.getElementById('home-name-chip');
+    var modal = document.getElementById('home-name-modal');
+    var listEl = document.getElementById('home-name-list');
+    var closeBtn = document.getElementById('home-name-close');
+    var clearBtn = document.getElementById('home-name-clear');
+    if (!chip || !modal || !listEl) return;
+
+    function deviceTag() {
+      try {
+        var s = [(navigator.userAgent || ''), String(screen.width || 0), String(screen.height || 0),
+          String(window.devicePixelRatio || 1), (navigator.language || '')].join('|');
+        var hash = 0;
+        for (var i = 0; i < s.length; i++) hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0;
+        return 'd' + Math.abs(hash).toString(36);
+      } catch (e) { return ''; }
+    }
+    function str(v) { return v == null ? '' : String(v); }
+    function esc(v) { return str(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function plainName(name) {
+      var n = str(name).replace(/\s+/g, ' ').trim();
+      var out = n.replace(/\s*(?:선생님|부장님|목사님|전도사님|집사님|권사님|장로님|선생|목사|전도사|집사|권사|장로|님)$/g, '').trim();
+      return out || n;
+    }
+    function honorName(name) {
+      var n = str(name).trim();
+      if (!n) return '선생님';
+      if (/(님|장로|목사|전도사|집사|권사|선생)$/.test(n)) return n;
+      return n + ' 선생님';
+    }
+    function rolesOf(t) {
+      var list = [];
+      if (t && Object.prototype.toString.call(t.roles) === '[object Array]') list = list.concat(t.roles);
+      var r = str(t && t.role).trim();
+      if (r) list = list.concat(r.split(/[·⋅,/|;]+/).map(function (x) { return x.trim(); }));
+      var out = [];
+      list.forEach(function (x) { x = str(x).trim(); if (x && out.indexOf(x) === -1) out.push(x); });
+      return out;
+    }
+    function isAdminTeacher(t) {
+      if (!t || typeof t !== 'object') return false;
+      if (typeof t.isAdmin === 'boolean') return t.isAdmin;
+      if (!str(t.classId).trim()) return true;
+      return rolesOf(t).some(function (r) { return /부장|목사/.test(str(r)); });
+    }
+
+    var teachers = [];
+    var classesList = [];
+    var view = { curId: '', identityId: '' };
+
+    function readIdentityId() {
+      var tag = deviceTag();
+      try {
+        var raw = localStorage.getItem(CUR_KEY) || '';
+        if (raw) {
+          var obj = JSON.parse(raw);
+          var id = obj && obj.id ? str(obj.id) : '';
+          var dev = obj && obj.dev != null ? str(obj.dev) : '';
+          if (id && (!dev || dev === tag)) return id;
+        }
+      } catch (e) { /* 무시 */ }
+      try {
+        var mid = localStorage.getItem(MY_KEY) || '';
+        var mdev = localStorage.getItem(MY_DEV_KEY) || '';
+        if (mid && (!mdev || mdev === tag)) return mid;
+      } catch (e2) { /* 무시 */ }
+      return '';
+    }
+    function findTeacher(id) {
+      for (var i = 0; i < teachers.length; i++) { if (str(teachers[i].id) === str(id)) return teachers[i]; }
+      return null;
+    }
+    function cacheReadTeachers() {
+      try {
+        var raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        var o = JSON.parse(raw);
+        if (!o || o.v !== 1 || Object.prototype.toString.call(o.teachers) !== '[object Array]') return null;
+        return o.teachers;
+      } catch (e) { return null; }
+    }
+    function cacheWriteTeachers(list) {
+      try {
+        var raw = localStorage.getItem(CACHE_KEY);
+        var cur = raw ? JSON.parse(raw) : null;
+        if (!cur || typeof cur !== 'object' || cur.v !== 1) cur = { v: 1 };
+        cur.teachers = list;
+        cur.v = 1;
+        cur.savedAt = Date.now();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cur));
+      } catch (e) { /* 무시 */ }
+    }
+    function normalizeTeacherList(list) {
+      var arr = Object.prototype.toString.call(list) === '[object Array]' ? list
+        : (list && typeof list === 'object' ? Object.keys(list).map(function (k) { return list[k]; }) : []);
+      return arr.filter(function (t) { return t && typeof t === 'object' && str(t.name).trim(); });
+    }
+
+    function renderChip() {
+      var id = view.identityId;
+      var t = id ? findTeacher(id) : null;
+      if (t) {
+        chip.textContent = '👤 ' + plainName(t.name);
+        chip.classList.add('on');
+        chip.setAttribute('aria-label', '내 이름 ' + honorName(t.name) + ' — 눌러서 바꾸기');
+        chip.setAttribute('title', '지금 이 기기의 내 이름: ' + honorName(t.name) + ' — 눌러서 바꾸기');
+      } else {
+        chip.textContent = '👤 내 이름';
+        chip.classList.remove('on');
+        chip.setAttribute('aria-label', '내 이름 고르기 — 선생님 이름을 고르면 그 권한으로 열립니다');
+        chip.setAttribute('title', '내 이름 고르기');
+      }
+    }
+
+    function classLabelOf(t) {
+      var cid = str(t && t.classId).trim();
+      if (!cid) return '';
+      var cls = null;
+      for (var i = 0; i < classesList.length; i++) { if (str(classesList[i].id) === cid) { cls = classesList[i]; break; } }
+      if (!cls) return '';
+      var g = str(cls.grade).trim(), n = str(cls.name).trim();
+      if (!n) return g;
+      if (/^\d+$/.test(n)) n = n + '반';
+      if (!g || g === n) return n;
+      return g + ' ' + n;
+    }
+
+    function renderList() {
+      if (!teachers.length) {
+        listEl.innerHTML = '<div class="name-empty">선생님 명부를 불러오는 중입니다…</div>';
+        return;
+      }
+      var curId = view.curId;
+      var sorted = teachers.slice().sort(function (a, b) { return str(a.name).localeCompare(str(b.name), 'ko'); });
+      var html = '';
+      sorted.forEach(function (t) {
+        var id = str(t.id);
+        var sub = [rolesOf(t).join(' · '), classLabelOf(t)].filter(Boolean).join(' · ') || '선생님';
+        html += '<button type="button" class="name-pick' + (id && id === curId ? ' on' : '') + '" data-teacher-id="' + esc(id) + '" onclick="homePickTeacher(\'' + esc(id) + '\')">' +
+          '<b>' + esc(honorName(t.name)) + '</b><small>' + esc(sub) + '</small></button>';
+      });
+      listEl.innerHTML = html;
+    }
+
+    var toastEl = null, toastTimer = 0;
+    function toast(msg) {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'home-name-toast';
+        toastEl.setAttribute('role', 'status');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.add('on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1800);
+    }
+
+    function loadTeachers(done) {
+      if (teachers.length) { if (done) done(); return; }
+      if (typeof fetch !== 'function') { if (done) done(); return; }
+      fetch(DB + '/teachers.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (list) {
+          teachers = normalizeTeacherList(list);
+          cacheWriteTeachers(teachers);
+          renderChip();
+          if (modal.classList.contains('open')) renderList();
+          if (done) done();
+        })
+        .catch(function () { if (done) done(); });
+    }
+    function loadClasses() {
+      if (classesList.length || typeof fetch !== 'function') return;
+      fetch(DB + '/classes.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (list) {
+          var arr = Object.prototype.toString.call(list) === '[object Array]' ? list
+            : (list && typeof list === 'object' ? Object.keys(list).map(function (k) { return list[k]; }) : []);
+          classesList = arr.filter(function (c) { return c && typeof c === 'object'; });
+          if (modal.classList.contains('open')) renderList();
+        })
+        .catch(function () { /* 명부가 없으면 직책만 보인다 */ });
+    }
+
+    window.homePickTeacher = function (id) {
+      var t = findTeacher(id);
+      if (!t) { toast('선생님을 찾지 못했습니다.'); return; }
+      var tag = deviceTag();
+      try {
+        localStorage.setItem(CUR_KEY, JSON.stringify({ id: str(t.id), dev: tag, at: Date.now() }));
+        localStorage.setItem(MY_KEY, str(t.id));
+        localStorage.setItem(MY_DEV_KEY, tag);
+        /* 관리자(부장·목사·총무단)는 관리자모드로, 일반 교사는 교사모드로 — 앱의 교사 인증과 같은 규칙 */
+        if (isAdminTeacher(t)) { localStorage.setItem(ADMIN_KEY, '1'); localStorage.removeItem(SIMPLE_KEY); }
+        else { localStorage.setItem(ADMIN_KEY, '0'); localStorage.removeItem(SIMPLE_KEY); }
+      } catch (e) { /* 무시 */ }
+      view.identityId = str(t.id);
+      view.curId = str(t.id);
+      renderChip();
+      closeModalFn();
+      toast(honorName(t.name) + '으로 설정되었습니다');
+    };
+    window.homeClearTeacher = function () {
+      var tag = deviceTag();
+      try {
+        localStorage.removeItem(CUR_KEY);
+        localStorage.removeItem(MY_KEY);
+        localStorage.removeItem(MY_DEV_KEY);
+        localStorage.setItem(LOCK_PASS_KEY, JSON.stringify({ kind: 'pin', teacherId: '', at: Date.now(), dev: tag }));
+        localStorage.setItem(ADMIN_KEY, '0');
+        localStorage.removeItem(SIMPLE_KEY);
+      } catch (e) { /* 무시 */ }
+      view.identityId = ''; view.curId = '';
+      renderChip();
+      closeModalFn();
+      toast('내 이름을 해제했습니다. 이제 열람만 됩니다.');
+    };
+
+    var lastFocus = null;
+    function openModalFn() {
+      lastFocus = document.activeElement;
+      view.curId = view.identityId;
+      renderList();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('name-open');
+      if (closeBtn) closeBtn.focus();
+      loadTeachers(function () { renderList(); });
+      loadClasses();
+    }
+    function closeModalFn() {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('name-open');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+    window.homeOpenNameModal = openModalFn;
+
+    chip.addEventListener('click', openModalFn);
+    if (closeBtn) closeBtn.addEventListener('click', closeModalFn);
+    if (clearBtn) clearBtn.addEventListener('click', window.homeClearTeacher);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModalFn(); });
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape' || e.key === 'Esc') closeModalFn();
+    });
+
+    /* 처음 열 때 — 캐시된 teachers 로 즉시 칩 표시 · 캐시가 없고 내 이름이 저장돼 있으면 명부를 읽어 이름을 찾는다 */
+    var cachedT = cacheReadTeachers();
+    if (cachedT) teachers = normalizeTeacherList(cachedT);
+    view.identityId = readIdentityId();
+    view.curId = view.identityId;
+    renderChip();
+    if (view.identityId && !findTeacher(view.identityId)) loadTeachers();
+    try {
+      var q = new URLSearchParams(location.search);
+      if ((q.get('open') || '') === 'my-name') setTimeout(openModalFn, 0);
+    } catch (e) { /* 무시 */ }
   })();
   </script>
 
