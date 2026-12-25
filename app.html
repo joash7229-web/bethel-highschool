@@ -6915,9 +6915,9 @@ body.edit-locked #teacher-self-att-card{display:none!important;}
 /* 📢 233) ⛪ 한번에 보기 [공지 올리기] — 지정된 관리자에게만 보인다 (2026-12-23) */
 #pq-notice-publish{display:none;}
 body.designated-editor:not(.edit-locked) #pq-notice-publish{display:flex;}
-/* 📢 263) 관리자모드 [⚡ 관리자 빠른 실행] 에서도 지정 관리자에게 [공지 올리기] 버튼을 보인다 (관리자모드에서는 교사모드 빠른 실행 섹션이 숨겨져 있었음 · 2026-12-24) */
-#aq-notice-publish{display:none;}
-body.designated-editor:not(.edit-locked) #aq-notice-publish{display:flex;}
+/* 📢 263 → 278) 관리자모드 [⚡ 관리자 빠른 실행] — [공지 올리기·관리] 통합 버튼 (지정된 관리자만 · 2026-12-26) */
+#aq-notice-manage{display:none;}
+body.designated-editor:not(.edit-locked) #aq-notice-manage{display:flex;}
 body.edit-locked [onclick*="openQuickNoticeModal("],
 body.edit-locked [onclick*="saveQuickNoticeForm("]{display:none!important;}
 #quick-notice-modal{z-index:76;}
@@ -8532,6 +8532,135 @@ body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, b
   #pastor-search-panel .qres-big .qres-acts .cbtn{width:44px !important; height:44px !important; min-width:44px; flex:0 0 44px; font-size:20px !important}
 }
 </style>
+<style id="build-278">
+/* ==========================================================================
+   🌸 278) 2026-12-26 04:55 — 흥국 님 지시 2가지 + 라벨 정리
+   ① 한번에 보기 [핵심] 카드 — ♡ 고등부 전체 심방 버튼: 홈 화면 심방 타일과 같은 차분한 파스텔 코랄/로즈
+      (#FDF1F0 배경 · 1.5px #E8B9B6 테두리 · 하트 #D65E5A · 글씨 #1E293B · 누를 때 #F9E4E2)
+   ② [핵심] 카드 맨 아래 [교사 코멘트 (N)] 바로가기 — 목사·부장·총무·관리자에게만(body.t2p-admin-view)
+      · 전체 폭 흰 바탕 + 연보라 #CFC0F2 테두리 · 단색 말풍선 SVG · 누르면 고등부 전체 심방 창의
+        🙏 교사가 목사님께 온 코멘트 (N건) 상자를 펼친 채로 바로 연다
+   ③ [핵심] 카드 [학생 신상·심방] 라벨 → 홈과 같은 [학생 신상] (동작 그대로)
+   ========================================================================== */
+
+/* ---------- ① ♡ 고등부 전체 심방 — 파스텔 코랄/로즈 (홈 심방 타일 #FDF1F0 · #D65E5A) ---------- */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation{
+  grid-column:1 / -1 !important;
+  background:#FDF1F0 !important; border:1.5px solid #E8B9B6 !important; color:#1E293B !important;
+  box-shadow:0 2px 8px -6px rgba(190,90,86,.30) !important;
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation .ic,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation .ic{color:#D65E5A !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation b,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation b{color:#1E293B !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation:hover,
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation:active,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation:hover,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation:active{background:#F9E4E2 !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation:active,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation:active{transform:scale(.995)}
+
+/* ---------- ② 🙏 교사 코멘트 (N) 바로가기 — 목사·부장·총무·관리자 전용 ---------- */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments{
+  display:none !important;
+  grid-column:1 / -1 !important;
+  align-items:center !important; justify-content:center !important; gap:8px !important;
+  min-height:52px !important; padding:10px 8px !important; border-radius:15px !important;
+  background:#FFFFFF !important; border:1.5px solid #CFC0F2 !important; color:#3B2A66 !important;
+  font-size:17px !important; font-weight:900 !important; letter-spacing:-.025em !important; white-space:nowrap !important;
+  box-shadow:0 2px 8px -6px rgba(59,42,102,.22) !important;
+}
+body.t2p-admin-view #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments,
+body.t2p-admin-view #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments{display:flex !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments b,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments b{font-size:17px !important; color:#3B2A66 !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments .ic,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments .ic{color:#5B4A86 !important; font-size:20px !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments .ic svg,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments .ic svg{width:20px !important; height:20px !important; display:block}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments:hover,
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments:active,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments:hover,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments:active{background:#F4F0FD !important}
+body.large-font #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments,
+body.large-font #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments b,
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments,
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments b{font-size:19.5px !important}
+@media (max-width:380px){
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments,
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments b,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments b{font-size:16px !important}
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments .ic svg,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-t2p-comments .ic svg{width:18px !important; height:18px !important}
+}
+/* 누르면 열린 요약 상자 잠깐 강조 */
+@keyframes t2pFlash{0%{box-shadow:0 0 0 0 rgba(91,74,134,.45)}60%{box-shadow:0 0 0 6px rgba(91,74,134,.12)}100%{box-shadow:0 0 0 0 rgba(91,74,134,0)}}
+.t2p-sum.t2p-sum-flash{border-color:#8b74d6 !important; animation:t2pFlash 1.2s ease-out 1}
+
+/* ---------- ②-b 🔐 278) 일반 교사(담임·비담임)에게 재정·전체 심방·코멘트 숨김 ---------- */
+/* 재정(헌금·회계 장부) — 목사·부장·총무·회계·지정 관리자만 (body.finance-allowed) */
+body:not(.finance-allowed) #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-offerings#pq-offerings,
+body:not(.finance-allowed) #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-offerings#aq-offerings,
+body:not(.finance-allowed) #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-ledger#aq-ledger,
+body:not(.finance-allowed) nav.tabs #nav-tab-offerings,
+body:not(.finance-allowed) nav.tabs #nav-tab-ledger{display:none !important}
+/* 고등부 전체 심방 — 목사·부장·총무·지정 관리자만 (body.care-allowed) */
+body:not(.care-allowed) #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation,
+body:not(.care-allowed) #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation{display:none !important}
+
+/* 카드 제목 — 재정이 숨겨질 때 '소통 · 조직 · 자료' / '운영 · 소통 · 자료' 로 */
+.pqm-t-lite{display:none}
+body:not(.finance-allowed) .pqm-t-full{display:none}
+body:not(.finance-allowed) .pqm-t-lite{display:inline}
+
+/* ---------- ③ 📢 공지 올리기·관리 (통합 버튼 · 한 창) ---------- */
+#aq-notice-manage{display:none}
+body.designated-editor:not(.edit-locked) #aq-notice-manage{display:flex}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-notice-publish b,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-notice-manage b{font-size:15px !important; letter-spacing:-.03em !important}
+@media (max-width:380px){
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-notice-publish b,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-notice-manage b{font-size:14px !important}
+}
+#confirm-modal{z-index:80}
+#quick-notice-modal .qn-body{display:flex;flex-direction:column;gap:10px}
+.qn-sec-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin:2px 0 6px;font-size:13.5px;font-weight:900;color:#3B5B66;letter-spacing:-.01em}
+.qn-sec-sub{font-size:11.5px;font-weight:700;color:#7A8C95}
+.qn-active-box,.qn-ann-box{min-width:0}
+.qn-live-card{border:1.5px solid #CFC0F2;background:linear-gradient(180deg,#FAF8FF 0%,#FFFFFF 100%);border-radius:13px;padding:10px 11px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.qn-live-top{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.qn-live-badge{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:999px;background:#5B4A86;color:#fff;font-size:11.5px;font-weight:900;white-space:nowrap}
+.qn-live-meta{font-size:11.5px;font-weight:700;color:#6B7280;min-width:0;overflow-wrap:anywhere}
+.qn-live-title{font-size:15.5px;font-weight:900;color:#1E293B;letter-spacing:-.01em;overflow-wrap:anywhere;line-height:1.3}
+.qn-live-body{font-size:13px;font-weight:600;color:#475569;line-height:1.45;overflow-wrap:anywhere}
+.qn-live-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.qn-mini-btn{font-family:inherit;border:1.5px solid #CFDCEC;background:#FFFFFF;color:#1E3A5F;font-size:12.5px;font-weight:800;border-radius:10px;padding:7px 11px;min-height:36px;line-height:1;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.qn-mini-btn:active{background:#EAF2FB}
+.qn-mini-btn.danger{border-color:#F0C4C2;color:#A8403C;background:#FFF7F6}
+.qn-mini-btn.danger:active{background:#FBE9E7}
+.qn-live-empty{font-size:13px;font-weight:700;color:#64748B;background:#F8FAFC;border:1px dashed #D6DEE8;border-radius:12px;padding:10px 11px;line-height:1.45;overflow-wrap:anywhere}
+.qn-dim{font-weight:600;color:#94A3B8}
+.qn-ann-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.qn-ann-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #E2EAEE;border-radius:12px;padding:8px 10px;background:#FFFFFF;min-width:0}
+.qn-ann-row.editing{border-color:#8B74D6;background:#F7F5FF}
+.qn-ann-main{flex:1 1 auto;min-width:0}
+.qn-ann-top{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;font-size:11px;font-weight:800;color:#64748B}
+.qn-ann-pin{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:999px;background:#FDECEC;color:#A8403C;font-size:10.5px;font-weight:900}
+.qn-ann-cat{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:999px;background:#EEF4FA;color:#1E4670;font-size:10.5px;font-weight:900}
+.qn-ann-date{font-size:11px;font-weight:700;color:#7A8C95}
+.qn-ann-title{font-size:13.5px;font-weight:800;color:#1E293B;overflow-wrap:anywhere;line-height:1.35}
+.qn-ann-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+.qn-ann-acts .qn-mini-btn{padding:6px 8px;min-height:34px;font-size:11.5px}
+@media (max-width:360px){
+  .qn-ann-row{flex-wrap:wrap}
+  .qn-ann-acts{flex-direction:row;width:100%;justify-content:flex-end}
+}
+.qn-edit-note{font-size:12.5px;font-weight:800;color:#3B2A66;background:#F4F0FD;border:1px solid #D7CBF5;border-radius:10px;padding:7px 10px;line-height:1.4;margin-bottom:8px;overflow-wrap:anywhere}
+.qn-form-foot{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -8998,9 +9127,10 @@ body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, b
           <div class="pqm-grid pqm-core-grid">
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><b>출석 체크</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><b>교사 출석 (<span id="pq-teacher-att-count">16</span>)</b></button>
-<button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상·심방</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2"/><path d="M16 14h2"/></svg></span><b>교사 신상</b></button>
 <button type="button" class="pq-btn pq-fill pq-wide" data-cat="visit" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>고등부 전체 심방</b></button>
+<button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="pq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="pq-t2p-comment-count">0</span>)</b></button>
           </div>
         </section>
         <section class="pqm-card" aria-label="기도·일정·회의">
@@ -9015,14 +9145,14 @@ body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, b
           </div>
         </section>
         <section class="pqm-card" aria-label="재정·조직·자료">
-          <h4 class="pqm-title">재정 · 조직 · 자료</h4>
+          <h4 class="pqm-title"><span class="pqm-t-full">재정 · 조직 · 자료</span><span class="pqm-t-lite">소통 · 조직 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
 <button type="button" class="pq-btn" data-cat="comm" id="pq-bulk-sms" onclick="openBulkSmsModal()" title="단체문자 — 반을 골라 학생·보호자에게 같은 안내를 문자로 한 번에 보냅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="pq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 이 앱 안에서 바로 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
-<button type="button" class="pq-btn designated-only" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
+<button type="button" class="pq-btn designated-only" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기·관리 — 새 공지를 올리고, 지금 떠 있는 공지·공지사항을 고치거나 내립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기·관리</b></button>
           </div>
         </section>
         <section class="pqm-card pqm-card-short" aria-label="바로가기">
@@ -9057,9 +9187,10 @@ body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, b
           <div class="pqm-grid pqm-core-grid">
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><b>출석 체크</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><b>교사 출석 (<span id="aq-teacher-att-count">16</span>)</b></button>
-<button type="button" class="pq-btn pq-fill" data-cat="stu" id="aq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상·심방</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="stu" id="aq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="stu" id="aq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2"/><path d="M16 14h2"/></svg></span><b>교사 신상</b></button>
 <button type="button" class="pq-btn pq-fill pq-wide" data-cat="visit" id="aq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>고등부 전체 심방</b></button>
+<button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="aq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="aq-t2p-comment-count">0</span>)</b></button>
           </div>
         </section>
         <section class="pqm-card" aria-label="기도·일정·회의">
@@ -9074,10 +9205,9 @@ body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, b
           </div>
         </section>
         <section class="pqm-card" aria-label="운영·소통·재정·자료">
-          <h4 class="pqm-title">운영 · 소통 · 재정 · 자료</h4>
+          <h4 class="pqm-title"><span class="pqm-t-full">운영 · 소통 · 재정 · 자료</span><span class="pqm-t-lite">운영 · 소통 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
-<button type="button" class="pq-btn designated-only" data-cat="notice" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
-<button type="button" class="pq-btn" data-cat="notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><b>공지 관리</b></button>
+<button type="button" class="pq-btn designated-only" data-cat="notice" id="aq-notice-manage" onclick="openQuickNoticeModal()" title="공지 올리기·관리 — 새 공지를 올리고, 지금 떠 있는 공지·공지사항을 고치거나 내립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기·관리</b></button>
 <button type="button" class="pq-btn" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg></span><b>회계 장부</b></button>
@@ -11888,51 +12018,58 @@ body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, b
   </div>
 </div>
 
-<!-- ===== 📢 공지 올리기 (⛪ 한번에 보기 · 지정된 관리자 전용 · 2026-12-23) ===== -->
+<!-- ===== 📢 공지 올리기·관리 (⛪ 한번에 보기 · 지정된 관리자 전용 · 278 통합) =====
+     새 공지 작성 + 지금 떠 있는 공지(활성) 수정 / 내리기(숨기기) + 공지사항 목록 수정·내리기 -->
 <div id="quick-notice-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="quick-notice-title">
   <div class="modal-box narrow">
     <div class="modal-head">
       <div style="min-width:0">
-        <h3 id="quick-notice-title">📢 공지 올리기</h3>
-        <p>제목과 내용을 적어 올리면 앱 공지와 홈페이지 📢 공지사항에 바로 나타납니다.</p>
+        <h3 id="quick-notice-title">📢 공지 올리기 · 관리</h3>
+        <p>새 공지를 올리거나, 지금 떠 있는 공지를 고치고 내릴 수 있습니다.</p>
       </div>
       <button type="button" class="modal-close" onclick="closeQuickNoticeModal()" aria-label="닫기">✕</button>
     </div>
-    <form id="quick-notice-form" onsubmit="saveQuickNoticeForm(event)" novalidate>
-      <div class="modal-body">
+    <div class="modal-body qn-body">
+      <div id="qn-active-box" class="qn-active-box"></div>
+      <form id="quick-notice-form" onsubmit="saveQuickNoticeForm(event)" novalidate>
+        <input type="hidden" id="qn-edit-target" value="" />
+        <div id="qn-edit-note" class="qn-edit-note hidden"></div>
         <div class="field">
           <label class="label" for="qn-title">제목 <span class="req">*</span></label>
           <input type="text" id="qn-title" class="input" maxlength="80" autocomplete="off" placeholder="예: 이번 주 성탄전야 예배 안내" />
         </div>
         <div class="field">
           <label class="label" for="qn-content">내용 <span class="req">*</span></label>
-          <textarea id="qn-content" class="textarea" rows="5" placeholder="예배 시간·장소, 준비물, 모이는 곳 등을 적어 주세요."></textarea>
+          <textarea id="qn-content" class="textarea" rows="4" placeholder="예배 시간·장소, 준비물, 모이는 곳 등을 적어 주세요."></textarea>
         </div>
-        <div class="field">
-          <label class="label" for="qn-category">분류</label>
-          <select id="qn-category" class="select">
-            <option value="필독/긴급">필독/긴급</option>
-            <option value="출결/행정">출결/행정</option>
-            <option value="행사안내">행사안내</option>
-            <option value="교사공지">교사공지</option>
-            <option value="일반">일반</option>
-          </select>
+        <div id="qn-ann-only">
+          <div class="field">
+            <label class="label" for="qn-category">분류</label>
+            <select id="qn-category" class="select">
+              <option value="필독/긴급">필독/긴급</option>
+              <option value="출결/행정">출결/행정</option>
+              <option value="행사안내">행사안내</option>
+              <option value="교사공지">교사공지</option>
+              <option value="일반">일반</option>
+            </select>
+          </div>
+          <label class="switch-row" for="qn-pinned">
+            <span>공지사항 상단 고정</span>
+            <input type="checkbox" id="qn-pinned" class="check" checked />
+          </label>
+          <label class="switch-row" for="qn-popup" id="qn-popup-row">
+            <span>지금 공지로 띄우기 <small class="hint">앱을 여는 선생님 화면 가운데에도 크게 뜹니다</small></span>
+            <input type="checkbox" id="qn-popup" class="check" />
+          </label>
         </div>
-        <label class="switch-row" for="qn-pinned">
-          <span>중요 공지로 상단 고정</span>
-          <input type="checkbox" id="qn-pinned" class="check" checked />
-        </label>
-        <label class="switch-row" for="qn-popup">
-          <span>지금 팝업으로 띄우기 <small class="hint">앱을 여는 선생님 화면 가운데에도 크게 뜹니다</small></span>
-          <input type="checkbox" id="qn-popup" class="check" />
-        </label>
-        <p class="hint">올리면 앱의 📢 공지사항과 홈페이지(home.html) 📢 공지사항 칸에 1분 안에 자동으로 나타납니다.</p>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closeQuickNoticeModal()">취소</button>
-        <button type="submit" class="btn btn-red" id="qn-save-btn">📢 공지 올리기</button>
-      </div>
-    </form>
+        <p class="hint" id="qn-hint">올리면 앱의 📢 공지사항과 홈페이지 📢 공지사항 칸에 1분 안에 자동으로 나타납니다.</p>
+        <div class="qn-form-foot">
+          <button type="button" class="btn btn-outline" onclick="closeQuickNoticeModal()">닫기</button>
+          <button type="submit" class="btn btn-red" id="qn-save-btn">📢 공지 올리기</button>
+        </div>
+      </form>
+      <div id="qn-ann-box" class="qn-ann-box"></div>
+    </div>
   </div>
 </div>
 
@@ -13507,6 +13644,8 @@ function adminGroupFirstVisible(groupId) {
     if (id === 'sms') continue;
     if (isTabHidden(id)) continue;
     if (isSettingsTabHidden(id)) continue;
+    /* 🔐 278) 재정(헌금·회계) 탭은 회계·목사·부장·총무·지정 관리자만 — 재정 묶음 첫 탭에서 건너뛴다 */
+    if ((id === 'offerings' || id === 'ledger') && !financeViewAllowed()) continue;
     return id;
   }
   return '';
@@ -15886,6 +16025,11 @@ function switchTab(tabName) {
   /* 🧩 탭 표시/숨김(삭제)으로 꺼 둔 탭은 열지 않는다 — 지금 모드에서 보이는 첫 탭으로 간다 */
   if (tabName && isSettingsTabHidden(tabName)) {
     tabName = adminModeOn() ? ((firstVisibleAdminTarget(adminGroup) || {}).tab || 'attendance') : firstVisibleTeacherTab();
+  }
+  /* 🔐 278) 재정(헌금·회계 장부) 탭 — 회계·목사·부장·총무·지정 관리자만. 일반 교사가 버튼·주소로 들어와도 한번에 보기로 돌려보낸다 */
+  if ((tabName === 'offerings' || tabName === 'ledger') && !financeViewAllowed()) {
+    try { showToast('헌금·회계 장부는 회계·목사님·부장님·총무·관리자만 볼 수 있어요.', 'warning'); } catch (eFin) { /* 무시 */ }
+    tabName = 'pastor';
   }
   /* 🔒 274) 한번에 보기에서 연 방 기억 — 한번에 보기로 돌아오면 기억을 비운다 */
   const _ovWasActive = overviewRoomActive;
@@ -29328,6 +29472,7 @@ function applyEditLockUI() {
   if (mpw) mpw.classList.toggle('hidden', !canThis);
   const mqv = document.getElementById('btn-modal-quick-vis');
   if (mqv) mqv.classList.toggle('hidden', !canThis);
+  try { applyViewPermissions(); } catch (e) { /* 무시 — 278) 재정·전체 심방·교사 코멘트 노출 권한(일반 교사 숨김) */ }
 }
 
 /* 'open' = 제한 꺼짐 · 'admin' = 지정 관리자 · 'deny' = 지정되지 않은 일반 교사 · 'unknown' = 아직 본인 미확인 */
@@ -31431,7 +31576,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 04:05';
+const APP_BUILD = '2026-12-26 04:55';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -36392,12 +36537,81 @@ function fillNoticeFromLatestAnnouncement() {
   showToast('공지 탭의 최근 공지를 불러왔습니다. 내용을 확인하고 [📢 공지 띄우기]를 눌러 주세요.');
 }
 
-/* ===== 📢 233) ⛪ 한번에 보기 [공지 올리기] — 지정된 관리자 전용 (2026-12-23) =====
+/* ===== 📢 233 → 278) ⛪ 한번에 보기 [공지 올리기·관리] — 지정된 관리자 전용 (2026-12-26 통합) =====
+   흥국 님 278) "역활을 비슷 하나로" — 공지 올리기 + 공지 관리 두 버튼을 한 창으로 합쳤다.
+   한 창에서 ① 새 공지 작성 ② 지금 떠 있는 공지(활성) 수정 / 내리기(숨기기) ③ 공지사항 목록 수정 / 내리기
    제목·내용을 적어 저장하면 기존 공지 탭(announcements)과 같은 구조로 쌓이고,
-   [지금 팝업으로 띄우기]를 고르면 기존 팝업 공지(notice)도 함께 올라간다.
-   home.html 의 📢 공지사항 카드가 이 두 값을 60초마다 다시 읽는다. */
-function openQuickNoticeModal() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+   [지금 공지로 띄우기]를 고르면 기존 팝업 공지(notice)도 함께 올라간다. */
+let quickNoticeEditTarget = '';   /* '' = 새 공지 · 'notice' = 지금 공지 · 'ann:<id>' = 공지사항 한 건 수정 */
+
+function quickNoticeAnnouncementsSorted() {
+  const list = Array.isArray(appState.announcements) ? appState.announcements.slice() : [];
+  return list.filter(function (a) { return a && typeof a === 'object'; }).sort(function (a, b) {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+}
+function quickNoticeActiveHtml() {
+  const n = normalizeNotice(appState.notice);
+  let html = '<div class="qn-sec-title">📌 지금 공지 <span class="qn-sec-sub">앱을 열 때 팝업 · 상단 배너로 뜨는 공지</span></div>';
+  if (n && n.active) {
+    const bodyFlat = String(n.body || '').replace(/\s+/g, ' ').trim();
+    const bodyCut = bodyFlat.length > 90 ? bodyFlat.slice(0, 90).replace(/\s+$/, '') + '…' : bodyFlat;
+    html += '<div class="qn-live-card" id="qn-live-card" data-notice-id="' + escapeHtml(n.id) + '">' +
+      '<div class="qn-live-top"><span class="qn-live-badge">지금 공지</span><span class="qn-live-meta">' + escapeHtml(noticeUpdatedLabel(n.updatedAt)) + '</span></div>' +
+      '<div class="qn-live-title">' + escapeHtml(n.title) + '</div>' +
+      (bodyCut ? '<div class="qn-live-body">' + escapeHtml(bodyCut) + '</div>' : '') +
+      '<div class="qn-live-acts">' +
+        '<button type="button" class="qn-mini-btn" id="qn-live-edit" onclick="editQuickNoticeLive()">✏️ 수정</button>' +
+        '<button type="button" class="qn-mini-btn danger" id="qn-live-down" onclick="takeDownQuickNoticeLive()">⬇ 내리기(숨기기)</button>' +
+      '</div></div>';
+  } else {
+    html += '<div class="qn-live-empty">지금 떠 있는 공지가 없습니다.' +
+      (n && n.title ? ' <span class="qn-dim">(내려 둔 공지: ' + escapeHtml(n.title) + ')</span>' : '') + '</div>';
+  }
+  return html;
+}
+function quickNoticeAnnListHtml() {
+  const list = quickNoticeAnnouncementsSorted();
+  let html = '<div class="qn-sec-title">🗂️ 공지사항 <span class="qn-sec-sub">' + list.length + '건 · 앱·홈페이지 공지사항에 보이는 공지</span></div>';
+  if (!list.length) {
+    html += '<div class="qn-live-empty">등록된 공지사항이 없습니다.</div>';
+    return html;
+  }
+  html += '<div class="qn-ann-list">' + list.map(function (a) {
+    const id = String(a.id || '');
+    const editing = quickNoticeEditTarget === ('ann:' + id);
+    return '<div class="qn-ann-row' + (editing ? ' editing' : '') + '" data-notice-id="' + escapeHtml(id) + '">' +
+      '<div class="qn-ann-main">' +
+        '<div class="qn-ann-top">' +
+          (a.pinned ? '<span class="qn-ann-pin">중요</span>' : '') +
+          '<span class="qn-ann-cat">' + escapeHtml(a.category || '공지') + '</span>' +
+          '<span class="qn-ann-date">' + escapeHtml(String(a.date || '')) + '</span>' +
+        '</div>' +
+        '<div class="qn-ann-title">' + escapeHtml(a.title || '(제목 없음)') + '</div>' +
+      '</div>' +
+      '<div class="qn-ann-acts">' +
+        '<button type="button" class="qn-mini-btn" onclick="editQuickNoticeAnnouncement(\'' + escapeHtml(id) + '\')">✏️ 수정</button>' +
+        '<button type="button" class="qn-mini-btn danger" onclick="deleteQuickNoticeAnnouncement(\'' + escapeHtml(id) + '\')">⬇ 내리기</button>' +
+      '</div>' +
+    '</div>';
+  }).join('') + '</div>';
+  return html;
+}
+function renderQuickNoticeManage() {
+  const activeBox = document.getElementById('qn-active-box');
+  if (activeBox) activeBox.innerHTML = quickNoticeActiveHtml();
+  const annBox = document.getElementById('qn-ann-box');
+  if (annBox) annBox.innerHTML = quickNoticeAnnListHtml();
+}
+function quickNoticeSetEditNote(text) {
+  const note = document.getElementById('qn-edit-note');
+  if (!note) return;
+  if (text) { note.innerHTML = escapeHtml(text); note.classList.remove('hidden'); }
+  else { note.innerHTML = ''; note.classList.add('hidden'); }
+}
+function quickNoticeResetForm() {
+  quickNoticeEditTarget = '';
   const titleEl = document.getElementById('qn-title');
   const contentEl = document.getElementById('qn-content');
   const catEl = document.getElementById('qn-category');
@@ -36408,12 +36622,112 @@ function openQuickNoticeModal() {
   if (catEl) catEl.value = '필독/긴급';
   if (pinEl) pinEl.checked = true;
   if (popEl) popEl.checked = false;
-  openModal('quick-notice-modal');
-  try { if (titleEl) titleEl.focus(); } catch (e) { /* 무시 */ }
+  const tg = document.getElementById('qn-edit-target');
+  if (tg) tg.value = '';
+  quickNoticeSetEditNote('');
+  const annOnly = document.getElementById('qn-ann-only');
+  if (annOnly) annOnly.classList.remove('hidden');
+  const popRow = document.getElementById('qn-popup-row');
+  if (popRow) popRow.classList.remove('hidden');
+  const saveBtn = document.getElementById('qn-save-btn');
+  if (saveBtn) saveBtn.textContent = '📢 공지 올리기';
+  const hintEl = document.getElementById('qn-hint');
+  if (hintEl) hintEl.textContent = '올리면 앱의 📢 공지사항과 홈페이지 📢 공지사항 칸에 1분 안에 자동으로 나타납니다.';
+  const titleH = document.getElementById('quick-notice-title');
+  if (titleH) titleH.textContent = '📢 공지 올리기 · 관리';
 }
-
+function openQuickNoticeModal() {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  quickNoticeResetForm();
+  renderQuickNoticeManage();
+  openModal('quick-notice-modal');
+  try { const titleEl = document.getElementById('qn-title'); if (titleEl) titleEl.focus(); } catch (e) { /* 무시 */ }
+}
 function closeQuickNoticeModal() {
+  quickNoticeEditTarget = '';
   closeModal('quick-notice-modal');
+}
+/* ✏️ 지금 공지(활성) 수정 — 제목·내용을 폼에 채우고 저장하면 같은 공지가 바뀐다 */
+function editQuickNoticeLive() {
+  if (requireDesignatedEditor()) return;
+  const n = normalizeNotice(appState.notice);
+  if (!n || !n.active) { showToast('지금 떠 있는 공지가 없습니다.'); try { renderQuickNoticeManage(); } catch (e) { /* 무시 */ } return; }
+  quickNoticeEditTarget = 'notice';
+  const titleEl = document.getElementById('qn-title');
+  const contentEl = document.getElementById('qn-content');
+  if (titleEl) titleEl.value = String(n.title || '');
+  if (contentEl) contentEl.value = String(n.body || '');
+  const tg = document.getElementById('qn-edit-target');
+  if (tg) tg.value = 'notice';
+  const annOnly = document.getElementById('qn-ann-only');
+  if (annOnly) annOnly.classList.add('hidden');
+  quickNoticeSetEditNote('✏️ 지금 공지를 수정 중 — 제목·내용을 고치고 [💾 수정 저장]을 누르면 같은 공지가 바뀝니다.');
+  const saveBtn = document.getElementById('qn-save-btn');
+  if (saveBtn) saveBtn.textContent = '💾 수정 저장';
+  const hintEl = document.getElementById('qn-hint');
+  if (hintEl) hintEl.textContent = '저장하면 지금 떠 있는 공지(팝업·배너)가 바로 바뀝니다.';
+  const titleH = document.getElementById('quick-notice-title');
+  if (titleH) titleH.textContent = '✏️ 지금 공지 수정';
+  try { renderQuickNoticeManage(); } catch (e1) { /* 무시 */ }
+  try { if (titleEl) { titleEl.scrollIntoView({ block: 'center' }); titleEl.focus(); } } catch (e2) { /* 무시 */ }
+}
+/* ⬇ 내리기(숨기기) — 지금 공지를 내린다(기록은 남기고 active=false · 앱 팝업·배너·홈 지금 공지에서 숨김) */
+function takeDownQuickNoticeLive() {
+  if (requireDesignatedEditor()) return;
+  const n = normalizeNotice(appState.notice);
+  if (!n || !n.active) { showToast('지금 떠 있는 공지가 없습니다.'); try { renderQuickNoticeManage(); } catch (e) { /* 무시 */ } return; }
+  unpublishNotice();
+  if (quickNoticeEditTarget === 'notice') quickNoticeResetForm();
+  try { renderQuickNoticeManage(); } catch (e1) { /* 무시 */ }
+}
+/* ✏️ 공지사항 한 건 수정 — 폼에 채우고 저장하면 그 공지사항이 바뀐다 */
+function editQuickNoticeAnnouncement(noticeId) {
+  if (requireDesignatedEditor()) return;
+  const id = String(noticeId || '');
+  const n = (appState.announcements || []).find(function (x) { return String(x.id) === id; });
+  if (!n) { showToast('수정할 공지사항을 찾지 못했습니다.', 'error'); try { renderQuickNoticeManage(); } catch (e) { /* 무시 */ } return; }
+  quickNoticeEditTarget = 'ann:' + id;
+  const titleEl = document.getElementById('qn-title');
+  const contentEl = document.getElementById('qn-content');
+  const catEl = document.getElementById('qn-category');
+  const pinEl = document.getElementById('qn-pinned');
+  const popEl = document.getElementById('qn-popup');
+  if (titleEl) titleEl.value = String(n.title || '');
+  if (contentEl) contentEl.value = String(n.content || '');
+  if (catEl) catEl.value = String(n.category || '일반');
+  if (pinEl) pinEl.checked = !!n.pinned;
+  if (popEl) popEl.checked = false;
+  const tg = document.getElementById('qn-edit-target');
+  if (tg) tg.value = quickNoticeEditTarget;
+  const annOnly = document.getElementById('qn-ann-only');
+  if (annOnly) annOnly.classList.remove('hidden');
+  const popRow = document.getElementById('qn-popup-row');
+  if (popRow) popRow.classList.add('hidden');
+  quickNoticeSetEditNote('✏️ 공지사항을 수정 중 — 저장하면 이 공지가 바뀝니다.');
+  const saveBtn = document.getElementById('qn-save-btn');
+  if (saveBtn) saveBtn.textContent = '💾 수정 저장';
+  const hintEl = document.getElementById('qn-hint');
+  if (hintEl) hintEl.textContent = '저장하면 앱과 홈페이지 공지사항이 바로 바뀝니다.';
+  const titleH = document.getElementById('quick-notice-title');
+  if (titleH) titleH.textContent = '✏️ 공지사항 수정';
+  try { renderQuickNoticeManage(); } catch (e1) { /* 무시 */ }
+  try { if (titleEl) { titleEl.scrollIntoView({ block: 'center' }); titleEl.focus(); } } catch (e2) { /* 무시 */ }
+}
+/* ⬇ 공지사항 내리기 — 앱·홈페이지 공지사항에서 내린다(확인 뒤 삭제) */
+function deleteQuickNoticeAnnouncement(noticeId) {
+  if (requireDesignatedEditor()) return;
+  const id = String(noticeId || '');
+  const n = (appState.announcements || []).find(function (x) { return String(x.id) === id; });
+  if (!n) return;
+  openConfirmModal('공지 내리기', "'" + String(n.title || '공지') + "' 공지를 내릴까요?\n앱과 홈페이지 📢 공지사항에서 사라집니다.", function () {
+    appState.announcements = (appState.announcements || []).filter(function (x) { return String(x.id) !== id; });
+    saveState();
+    try { renderAnnouncementsView(); } catch (e1) { /* 무시 */ }
+    try { updateGlobalBriefingBar(); } catch (e2) { /* 무시 */ }
+    if (quickNoticeEditTarget === ('ann:' + id)) quickNoticeResetForm();
+    try { renderQuickNoticeManage(); } catch (e3) { /* 무시 */ }
+    showToast('공지를 내렸습니다.');
+  });
 }
 
 function saveQuickNoticeForm(e) {
@@ -36433,8 +36747,6 @@ function saveQuickNoticeForm(e) {
     try { if (contentEl) contentEl.focus(); } catch (e2) { /* 무시 */ }
     return;
   }
-  const who = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
-  const author = String(appState.lastTeacherName || (who && who.name) || '담당교사').trim();
   const catEl = document.getElementById('qn-category');
   const category = String((catEl && catEl.value) || '일반');
   const pinEl = document.getElementById('qn-pinned');
@@ -36442,6 +36754,34 @@ function saveQuickNoticeForm(e) {
   const popEl = document.getElementById('qn-popup');
   const withPopup = !!(popEl && popEl.checked);
   const now = Date.now();
+
+  /* ① 지금 공지 수정 */
+  if (quickNoticeEditTarget === 'notice') {
+    const prev = normalizeNotice(appState.notice);
+    if (!prev) { showToast('수정할 지금 공지가 없습니다.', 'error'); return; }
+    appState.notice = { id: prev.id || ('ntc_' + now), title: title, body: content, active: true, updatedAt: now };
+    saveState();
+    try { closeQuickNoticeModal(); } catch (e5) { /* 무시 */ }
+    try { updateNoticeStrip(); } catch (e7) { /* 무시 */ }
+    showToast('✏️ 지금 공지를 수정했습니다.');
+    return;
+  }
+  /* ② 공지사항 한 건 수정 */
+  if (quickNoticeEditTarget && quickNoticeEditTarget.indexOf('ann:') === 0) {
+    const id = quickNoticeEditTarget.slice(4);
+    const idx = (appState.announcements || []).findIndex(function (x) { return String(x.id) === id; });
+    if (idx === -1) { showToast('수정할 공지사항을 찾지 못했습니다.', 'error'); return; }
+    appState.announcements[idx] = Object.assign({}, appState.announcements[idx], { category: category, title: title, content: content, pinned: pinned });
+    saveState();
+    try { closeQuickNoticeModal(); } catch (e6) { /* 무시 */ }
+    try { renderAnnouncementsView(); } catch (e8) { /* 무시 */ }
+    try { updateGlobalBriefingBar(); } catch (e9) { /* 무시 */ }
+    showToast('✏️ 공지사항을 수정했습니다.');
+    return;
+  }
+  /* ③ 새 공지 올리기 */
+  const who = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  const author = String(appState.lastTeacherName || (who && who.name) || '담당교사').trim();
 
   /* 1) 공지사항 — 공지 탭 saveAnnouncementForm 과 100% 같은 구조 */
   if (!Array.isArray(appState.announcements)) appState.announcements = [];
@@ -36457,7 +36797,7 @@ function saveQuickNoticeForm(e) {
     pinned: pinned
   });
 
-  /* 2) 지금 팝업으로 띄우기 — 팝업 공지 publishNoticeFromForm 과 100% 같은 구조 */
+  /* 2) 지금 공지로 띄우기 — 팝업 공지 publishNoticeFromForm 과 100% 같은 구조 */
   let popupOn = false;
   if (withPopup) {
     const nid = 'ntc_' + now;
@@ -36471,8 +36811,9 @@ function saveQuickNoticeForm(e) {
   try { closeQuickNoticeModal(); } catch (e5) { /* 무시 */ }
   try { renderAnnouncementsView(); } catch (e6) { /* 무시 */ }
   try { updateNoticeStrip(); } catch (e7) { /* 무시 */ }
+  try { updateGlobalBriefingBar(); } catch (e10) { /* 무시 */ }
   showToast(popupOn
-    ? '📢 공지사항과 팝업 공지를 올렸습니다. 홈페이지 공지사항에도 곧 나타납니다.'
+    ? '📢 공지사항과 지금 공지(팝업)를 올렸습니다. 홈페이지 공지사항에도 곧 나타납니다.'
     : '📢 공지사항에 올렸습니다. 홈페이지 공지사항에도 곧 나타납니다.');
 }
 
@@ -42449,7 +42790,7 @@ function pastorCardTap(dest) {
   if (d === 'polls') { pastorOpenPolls(); return; }
   /* 💰 헌금 · 💵 예산 — 관리자모드에서만 연다. 교사모드 한번에 보기에는 재정 카드를 두지 않는다 */
   if (d === 'offerings' || d === 'ledger') {
-    if (adminModeOn()) switchTab(d);
+    if (adminModeOn() && financeViewAllowed()) switchTab(d);   /* 🔐 278) 재정 권한자만 */
     return;
   }
   if (adminModeOn()) { switchTab(d); return; }
@@ -42460,8 +42801,8 @@ function pastorCardTap(dest) {
 
 /* 교사모드 ⛪ 한번에 보기 — 헌금·예산·공지 카드를 눌렀을 때 보여 주는 읽기 전용 창 */
 function openPastorInfoModal(kind) {
-  /* 교사모드에서는 재정(헌금·예산) 정보 창을 열지 않는다 */
-  if (!adminModeOn() && (kind === 'offerings' || kind === 'ledger')) return;
+  /* 교사모드에서는 재정(헌금·예산) 정보 창을 열지 않는다 · 🔐 278) 재정 권한자만 */
+  if ((!adminModeOn() || !financeViewAllowed()) && (kind === 'offerings' || kind === 'ledger')) return;
   const titleEl = document.getElementById('pastor-info-title');
   const subEl = document.getElementById('pastor-info-sub');
   const bodyEl = document.getElementById('pastor-info-body');
@@ -43814,6 +44155,8 @@ function renderClassNotes() {
   });
   /* 277) 고등부 전체 심방 창(🙏 교사가 목사님께 온 코멘트 요약)이 열려 있으면 함께 새로 그린다 */
   try { if (typeof refreshAllVisitationModalIfOpen === 'function') refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+  /* 278) 한번에 보기 [교사 코멘트 (N)] 바로가기 건수·표시 갱신 */
+  try { updateT2PCommentShortcut(); } catch (e) { /* 무시 */ }
 }
 function onClassNoteInput(el) {
   if (!el) return;
@@ -43936,6 +44279,79 @@ let t2pSummaryOpen = true;
 function toggleT2PSummary() {
   t2pSummaryOpen = !t2pSummaryOpen;
   try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+}
+/* 🙏 278) 한번에 보기 [핵심] 카드 — [교사 코멘트 (N)] 바로가기 (목사·부장·총무·관리자 전용)
+   · 위 요약 상자와 같은 권한(classNoteIsAdminViewer)만 본다 — 일반 담임 교사 화면에는 버튼 자체가 없다(body.t2p-admin-view).
+   · N = bethel_state/classNotes 중 '교사가 목사님께'(teacher_to_pastor) 건수
+   · 누르면 고등부 전체 심방 창을 열고 맨 위 🙏 교사가 목사님께 온 코멘트 상자를 펼친 채로 보여 준다. */
+function t2pCommentCount() {
+  try {
+    return classNotesList().filter(function (n) { return classNoteDirOf(n) === CLASS_NOTE_DIR_T2P; }).length;
+  } catch (e) { return 0; }
+}
+/* 🔐 278) 2026-12-26 흥국 님 "교사들 재정이 보여" · "그럼 교사들 노출화면 잘 정리" —
+   일반 교사(담임·비담임 중 목사·부장·총무·회계·지정 관리자가 아닌 분)에게 재정·전체 심방·교사 코멘트를 숨긴다.
+   · 재정(헌금 · 회계 장부): 목사 · 부장 · 총무 · 회계 · 지정 관리자(수정·삭제 권한자)만  → body.finance-allowed
+   · 고등부 전체 심방(광야 포함) · 교사 코멘트: 목사 · 부장 · 총무 · 지정 관리자만        → body.care-allowed
+   (서기는 역할만으로는 재정이 열리지 않는다 — 지정 관리자로 지정된 경우에만 열린다) */
+function teacherRoleStringsOf(t) {
+  if (!t || typeof t !== 'object') return [];
+  let list = [];
+  try { list = teacherRolesOf(t).slice(); } catch (e) {
+    list = Array.isArray(t.roles) ? t.roles.slice() : [];
+    if (t.role) list = list.concat(String(t.role).split(/[·,/]/));
+  }
+  return list.map(function (r) { return String(r == null ? '' : r).trim(); }).filter(Boolean);
+}
+function financeViewAllowed(t) {
+  const who = (t === undefined) ? currentDeviceTeacher() : t;
+  if (!who) return false;
+  try { if (isDesignatedEditor(who)) return true; } catch (e1) { /* 무시 */ }
+  return teacherRoleStringsOf(who).some(function (r) { return /목사|부장|총무|회계/.test(r); });
+}
+function pastorCareAllowed(t) {
+  const who = (t === undefined) ? currentDeviceTeacher() : t;
+  if (!who) return false;
+  try { if (isDesignatedEditor(who)) return true; } catch (e1) { /* 무시 */ }
+  return teacherRoleStringsOf(who).some(function (r) { return /목사|부장|총무/.test(r); });
+}
+function applyViewPermissions() {
+  const body = document.body;
+  if (!body) return;
+  try { body.classList.toggle('finance-allowed', financeViewAllowed()); } catch (e1) { /* 무시 */ }
+  try { body.classList.toggle('care-allowed', pastorCareAllowed()); } catch (e2) { /* 무시 */ }
+  try { updateT2PCommentShortcut(); } catch (e3) { /* 무시 */ }
+}
+function t2pCommentShortcutAllowed() {
+  try { return pastorCareAllowed(); } catch (e) { return false; }
+}
+function updateT2PCommentShortcut() {
+  const can = t2pCommentShortcutAllowed();
+  if (document.body) document.body.classList.toggle('t2p-admin-view', can);
+  const n = String(t2pCommentCount());
+  ['pq-t2p-comment-count', 'aq-t2p-comment-count'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = n;
+  });
+  ['pq-t2p-comments', 'aq-t2p-comments'].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (btn) btn.hidden = !can;
+  });
+  return can;
+}
+function openTeacherCommentShortcut() {
+  if (!t2pCommentShortcutAllowed()) { showToast('교사 코멘트는 목사님·부장·총무·관리자만 볼 수 있어요.', 'warning'); return; }
+  t2pSummaryOpen = true;
+  openAllVisitationModal();
+  try {
+    const body = document.getElementById('all-visitation-body');
+    if (body) body.scrollTop = 0;
+    const box = document.getElementById('t2p-sum-box');
+    if (box) {
+      box.classList.add('t2p-sum-flash');
+      setTimeout(function () { try { box.classList.remove('t2p-sum-flash'); } catch (e2) { /* 무시 */ } }, 1500);
+    }
+  } catch (e) { /* 무시 */ }
 }
 function classNoteT2PSummaryHtml() {
   if (!classNoteIsAdminViewer(classNoteViewerTeacher())) return '';
@@ -44125,6 +44541,8 @@ function pickAllVisitationFilter(id) {
   renderAllVisitationModal();
 }
 function openAllVisitationModal() {
+  /* 🔐 278) 고등부 전체 심방은 광야 학생까지 보이므로 목사·부장·총무·지정 관리자만 */
+  if (!pastorCareAllowed()) { showToast('고등부 전체 심방은 목사님·부장님·총무·관리자만 볼 수 있어요.', 'warning'); return; }
   allVisFilter = 'ALL';
   allVisKeyword = '';
   const si = document.getElementById('av-search');
@@ -44693,6 +45111,8 @@ function renderPastorWordCard() {
     const cnt = document.getElementById(pair[1]);
     if (cnt) cnt.textContent = String(pastorInboxCount());
   });
+  /* 278) 🙏 한번에 보기 [교사 코멘트 (N)] 바로가기 — 목사·부장·총무·관리자만 표시 · 건수 갱신 */
+  try { updateT2PCommentShortcut(); } catch (e) { /* 무시 */ }
   /* ③ 열려 있는 받은 글 창도 바로 갱신 */
   try { const im = document.getElementById('pastor-inbox-modal'); if (im && im.classList.contains('open')) renderPastorInbox(); } catch (e) { /* 무시 */ }
 }
@@ -44804,6 +45224,7 @@ function renderPastorView() {
   try { updateTeacherAttCountBadges(); } catch (e) { /* 무시 */ }
   try { renderTeacherSelfAttendanceCard(); } catch (e) { /* 무시 */ }
   try { renderPastorWordCard(); } catch (e) { /* 무시 — ✝️ 249) 목사님 한마디 + 💌 쪽지 */ }
+  try { applyViewPermissions(); } catch (e) { /* 무시 — 278) 재정·전체 심방·교사 코멘트 노출 권한 */ }
   try { applyQuickLinkButtons(); } catch (e) { /* 무시 */ }
   try { applyLifeLinks(); } catch (e) { /* 무시 */ }
   try { loadQtCard(false); } catch (e) { /* 무시 */ }
@@ -45726,6 +46147,8 @@ function startApp() {
   try { syncHomeAddButtons(); } catch (e) { /* 무시 */ }
   /* ⚙️ 부서 설정(부서 이름·꺼 둔 메뉴)을 화면에 반영한다 */
   applyDeptConfig();
+  /* 🔐 278) 재정·전체 심방·교사 코멘트 노출 권한 — 일반 교사에게는 숨긴다 */
+  try { applyViewPermissions(); } catch (ePV) { /* 무시 */ }
   /* 👀 비담임 교사 첫 화면 — 처음 열 때 한 번만 설정(nonHomeroomHomeTab)에 따라 ⛪ 한번에 보기로 연다 */
   try { applyTeacherInitialHomeTab(); } catch (e) { /* 무시 */ }
   /* 🔗 홈 화면 바로가기(?tab=attendance|visitation|students|pastor) — 부팅 직후 한 번만 그 탭으로 */
@@ -45832,6 +46255,33 @@ function startApp() {
   try {
     const _gq = new URLSearchParams(location.search);
     if ((_gq.get('open') || '') === 'guide') setTimeout(function () { try { openGuideViewer(); } catch (e) { /* 무시 */ } }, 320);
+    /* 💰 278) ?open=offering|offerings|ledger — 재정 권한자만 연다. 일반 교사는 차단하고 한번에 보기로 돌려보낸다 */
+    try {
+      const _ofin = String(_gq.get('open') || '');
+      if (_ofin === 'offering' || _ofin === 'offerings' || _ofin === 'ledger') {
+        const _ftab = (_ofin === 'ledger') ? 'ledger' : 'offerings';
+        if (financeViewAllowed()) {
+          setTimeout(function () {
+            try {
+              if (_gq.get('solo') === '1') {
+                overviewRoomActive = true; overviewRoomTab = _ftab; overviewRoomSub = '';
+                writeOverviewRoomMemory(overviewRoomTab, overviewRoomSub);
+                setOverviewRoomMarker(true);
+              }
+              switchTab(_ftab);
+            } catch (eO) { /* 무시 */ }
+          }, 320);
+        } else {
+          try { showToast('헌금·회계 장부는 회계·목사님·부장님·총무·관리자만 볼 수 있어요.', 'warning'); } catch (eT) { /* 무시 */ }
+          setTimeout(function () {
+            try {
+              if (location.protocol === 'http:' || location.protocol === 'https:') location.replace('./app.html?tab=pastor&solo=1');
+              else switchTab('pastor');
+            } catch (eR) { /* 무시 */ }
+          }, 140);
+        }
+      }
+    } catch (eOpen) { /* 무시 */ }
     /* ⚙️ 275) 홈 맨 아래 [⚙️] 아이콘 → app.html?solo=1&open=admin-settings — 지정 관리자면 ⚙️ 관리 설정 한눈에 모달을 바로 연다 (아니면 기존 권한 안내) */
     if ((_gq.get('open') || '') === 'admin-settings') setTimeout(function () { try { openAdminSettingsHub(); } catch (e) { /* 무시 */ } }, 320);
     /* 🔍 271) 홈 [빠른 검색] → app.html?solo=1&open=search — 한번에 보기 맨 위 검색창에 바로 포커스 */
