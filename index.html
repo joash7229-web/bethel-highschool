@@ -130,8 +130,8 @@
     display:flex;
     flex-direction:column;
     justify-content:space-between;
-    gap:clamp(6px,1.0dvh,12px);
-    padding:clamp(6px,0.9dvh,9px) 12px;
+    gap:clamp(6px,1.1dvh,10px);
+    padding:clamp(8px,1.2dvh,12px) 12px;
   }
   @media (min-width:521px){
     .wrap{padding-left:0;padding-right:0;}
@@ -259,25 +259,63 @@
   .qt-btn:hover{filter:brightness(1.06);}
   .qt-btn:active{transform:scale(.985);}
 
-  /* 🔍 271) 공지사항 ↔ 자주 쓰는 바로가기 사이 — 슬림 한 줄 빠른 검색 */
-  .home-search{
-    display:flex; align-items:center; gap:8px; min-height:36px;
-    padding:5px 12px; border-radius:12px;
-    border:1.5px solid #A9CFE0;
-    background:linear-gradient(180deg,#F7FCFD 0%,#EAF5F9 100%);
-    color:#234F78; text-decoration:none;
-    font-size:clamp(13.5px,3.7vw,15px); font-weight:800; letter-spacing:-.01em;
-    line-height:1.2; white-space:nowrap; box-sizing:border-box;
-    box-shadow:0 2px 8px -4px rgba(32,74,102,.35);
+  /* 📅 278) 다가오는 일정 — 공지사항 카드와 같은 섹션 카드 (기본 최대 3건 · 공지 있으면 컴팩트 1~2건) */
+  .sched{display:flex; flex-direction:column; flex:1 1 auto; min-height:0; max-height:clamp(180px,31dvh,250px);}
+  .sched-card{
+    position:relative; flex:1 1 auto; min-height:0;
+    display:flex; align-items:stretch; gap:8px;
+    padding:clamp(7px,1.0dvh,11px) 10px clamp(7px,1.0dvh,11px) 12px;
+    border-radius:16px; border:2px solid #8CCCD3; background:#FFFFFF;
+    box-shadow:0 2px 8px rgba(32,74,102,.06);
+    text-decoration:none; color:inherit; cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .home-search:active{transform:scale(.99); filter:brightness(.97);}
-  .home-search-ic{flex:none; font-size:15px; line-height:1;}
-  .home-search-txt{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
-  .home-search-go{flex:none; color:#2D74B3; font-weight:900; font-size:16px;}
-  /* 📅 277) 홈 중간 바 — 일정 (다가오는 일정 1건 제목·날짜) */
-  .home-sched .home-search-txt{display:flex; align-items:baseline; gap:5px; min-width:0;}
-  .home-sched .hs-k{flex:none; color:#1D9499; font-weight:900;}
-  .home-sched .hs-ev{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800;}
+  .sched-card:hover{box-shadow:0 8px 18px -10px rgba(34,166,171,.30);}
+  .sched-card:active{transform:scale(.99);}
+  .sched-rows{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; gap:clamp(1px,0.4dvh,5px);}
+  .sched-row{display:flex; align-items:center; gap:9px; min-width:0; padding:1px 0;}
+  .sched-row + .sched-row{border-top:1px solid #E1EFF0;}
+  .sched-date{
+    flex:none; display:inline-flex; align-items:center; justify-content:center;
+    min-width:74px; padding:4px 7px; border-radius:10px;
+    background:#E6F7F7; border:1.5px solid #A7DEE0; color:#12868A;
+    font-size:clamp(12.5px,3.2vw,13.5px); font-weight:800; line-height:1.2; letter-spacing:-.01em;
+    white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .sched-row.is-today .sched-date{background:linear-gradient(135deg,#27AEB3 0%, #1E9599 100%); border-color:#1E9599; color:#fff; box-shadow:0 6px 12px -8px rgba(30,149,153,.65);}
+  .sched-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px;}
+  .sched-title{
+    display:block; min-width:0;
+    font-size:clamp(15.5px,4.15vw,17.5px); font-weight:800; line-height:1.24; letter-spacing:-.02em; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sched-meta{
+    display:block; min-width:0;
+    font-size:clamp(12.5px,3.25vw,13.5px); font-weight:700; line-height:1.28; letter-spacing:-.01em; color:#4E6C7C;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sched-arrow{
+    flex:none; align-self:center; width:30px; height:30px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--aqua-tint); color:#229AA0;
+  }
+  .sched-arrow svg{width:17px; height:17px; stroke-width:2.4;}
+  .sched-row--empty{justify-content:center;}
+  .sched-empty{
+    display:block; width:100%; text-align:center;
+    padding:clamp(8px,1.4dvh,14px) 4px;
+    font-size:clamp(14px,3.6vw,15px); font-weight:700; line-height:1.35; letter-spacing:-.01em; color:var(--muted);
+  }
+  /* 공지사항이 함께 보일 때 — 자동으로 컴팩트 */
+  .wrap.has-notice{gap:clamp(4px,0.75dvh,8px); padding-top:clamp(5px,0.8dvh,8px); padding-bottom:clamp(5px,0.8dvh,8px);}
+  .sched.is-compact .sched-card{padding:4px 8px 4px 10px; gap:6px; border-radius:15px;}
+  .sched.is-compact .sched-row{gap:7px; padding:1px 0;}
+  .sched.is-compact .sched-row + .sched-row{padding-top:2px;}
+  .sched.is-compact .sched-date{min-width:62px; padding:2px 5px; font-size:12px; border-radius:8px;}
+  .sched.is-compact .sched-title{font-size:14.5px;}
+  .sched.is-compact .sched-meta{font-size:11.5px;}
+  .sched.is-compact .sched-arrow{width:24px; height:24px;}
+  .sched.is-compact .sched-arrow svg{width:14px; height:14px;}
   /* 📢 277) 공지사항은 활성 공지(또는 공지사항)가 있을 때만 보인다 — 없으면 섹션 통째로 숨김 */
   .notices.hidden{display:none !important;}
 
@@ -571,7 +609,7 @@
     .hero-logo{width:42px;height:42px;border-radius:12px;padding:5px;}
     .hero-title{font-size:22px;}
     .hero-welcome{margin-top:1px;font-size:12.5px;line-height:1.25;}
-    .wrap{gap:4px;padding:3px 12px;}
+    .wrap{gap:8px;padding:8px 12px;}
     .qt{padding:3px 10px;border-radius:15px;}
     .qt-label,.qt-date{font-size:12.5px;}
     .qt-line{margin-top:1px;}
@@ -593,6 +631,17 @@
     .notice-line{font-size:16.5px;}
     .notice-preview{font-size:13.5px;}
     .notice-arrow{width:28px;height:28px;}
+    .sched{max-height:clamp(170px,31dvh,235px);}
+    .sched-card{padding:6px 9px 6px 11px;gap:7px;}
+    .sched-row{gap:8px;padding:1px 0;}
+    .sched-date{min-width:70px;padding:3px 6px;}
+    .sched-title{font-size:16.5px;}
+    .sched-meta{font-size:13px;}
+    .sched-arrow{width:28px;height:28px;}
+    .sched-arrow svg{width:16px;height:16px;}
+    .sched.is-compact .sched-card{padding:3px 8px 3px 10px;}
+    .sched.is-compact .sched-title{font-size:14px;}
+    .sched.is-compact .sched-meta{font-size:11.5px;}
     .quick-grid{gap:4px;}
     .quick{min-height:40px;padding:2px 8px;}
     .quick-ic{width:29px;height:29px;}
@@ -604,7 +653,7 @@
     .hero-logo{width:38px;height:38px;}
     .hero-title{font-size:21px;}
     .hero-welcome{font-size:12px;}
-    .wrap{gap:3px;padding:2px 12px;}
+    .wrap{gap:6px;padding:7px 12px;}
     .qt{padding:3px 10px;}
     .qt-label,.qt-date{font-size:11.5px;}
     .qt-title{font-size:17px;}
@@ -623,6 +672,13 @@
     .notice-line{font-size:16px;}
     .notice-preview{font-size:13px;}
     .notice-arrow{width:26px;height:26px;}
+    .sched-card{padding:5px 8px 5px 10px;gap:6px;}
+    .sched-row{gap:6px;}
+    .sched-date{min-width:62px;padding:2px 4px;font-size:12px;}
+    .sched-title{font-size:15.2px;}
+    .sched-meta{font-size:12.5px;}
+    .sched-arrow{width:26px;height:26px;}
+    .sched-arrow svg{width:15px;height:15px;}
     .quick{min-height:38px;}
     .quick-ic{width:27px;height:27px;}
     .quick-label{font-size:18px;}
@@ -725,12 +781,19 @@
       </button>
     </section>
 
-    <!-- 📅 277) 홈 중간 바 — 다가오는 일정 1건(제목·날짜), 누르면 행사 화면(app.html?solo=1&tab=events&from=pastor) -->
-    <a class="home-search home-sched" id="home-schedule" href="./app.html?solo=1&amp;tab=events&amp;from=pastor" target="_blank" rel="noopener noreferrer" title="다가오는 일정 — 누르면 행사 화면을 엽니다">
-      <span class="home-search-ic" aria-hidden="true">📅</span>
-      <span class="home-search-txt"><span class="hs-k">일정</span><span class="hs-ev" id="home-sched-txt">다가오는 일정 보기</span></span>
-      <span class="home-search-go" aria-hidden="true">›</span>
-    </a>
+    <!-- 📅 278) 다가오는 일정 카드 — bethel_state/events 를 읽기 전용 GET 으로 읽어 최대 3건(공지 있으면 컴팩트 1~2건), 누르면 행사 화면 -->
+    <section class="sched" id="schedule-section" aria-labelledby="schedule-title">
+      <div class="sec-head">
+        <h2 class="sec-title" id="schedule-title">다가오는 일정</h2>
+        <span class="sec-sub">누르면 전체 보기</span>
+      </div>
+      <a class="sched-card" id="home-schedule" href="./app.html?solo=1&amp;tab=events&amp;from=pastor" target="_blank" rel="noopener noreferrer" title="다가오는 일정 — 누르면 행사 화면을 엽니다" aria-label="다가오는 일정 — 누르면 행사 화면이 열립니다">
+        <span class="sched-rows" id="home-sched-rows">
+          <span class="sched-row sched-row--empty"><span class="sched-empty">다가오는 일정을 불러오는 중…</span></span>
+        </span>
+        <span class="sched-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      </a>
+    </section>
 
     <!-- 자주 쓰는 바로가기 -->
     <section class="quicks" aria-labelledby="quicks-title">
@@ -848,6 +911,7 @@
       sectionEl.hidden = !on;
       sectionEl.classList.toggle('hidden', !on);
       if (on) sectionEl.removeAttribute('aria-hidden'); else sectionEl.setAttribute('aria-hidden', 'true');
+      if (typeof window.homeScheduleRelayout === 'function') { try { window.homeScheduleRelayout(); } catch (e) { /* 무시 */ } }
     }
 
     var view = { notice: null, announcements: [], loaded: false, failed: false };
@@ -1080,12 +1144,16 @@
   </script>
 
   <script>
-  /* 📅 277) 홈 중간 바 — 다가오는 일정 1건(가장 가까운 날짜의 bethel_state/events)을 읽기 전용 GET 으로 읽어 보여 준다 */
+  /* 📅 278) 다가오는 일정 카드 — bethel_state/events 를 읽기 전용 GET 으로 읽어 최대 3건(공지사항이 함께 보이면 컴팩트 1~2건)을 보여 주고, 누르면 행사 화면을 연다 */
   (function () {
     var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
-    var bar = document.getElementById('home-schedule');
-    var txt = document.getElementById('home-sched-txt');
-    if (!bar || !txt) return;
+    var section = document.getElementById('schedule-section');
+    var card = document.getElementById('home-schedule');
+    var rowsEl = document.getElementById('home-sched-rows');
+    if (!section || !card || !rowsEl) return;
+    var upcoming = [];
+    var loaded = false;
+    var failed = false;
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     function todayStr() {
       var d = new Date();
@@ -1098,33 +1166,120 @@
       var wd = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()] || '';
       return Number(m[2]) + '.' + Number(m[3]) + (wd ? '(' + wd + ')' : '');
     }
+    function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+    function noticeShowing() {
+      var s = document.getElementById('notice-section');
+      return !!s && !s.hidden && s.offsetParent !== null;
+    }
+    function eventTitle(ev) {
+      var title = clean(ev.title) || '일정';
+      var cat = clean(ev.category);
+      if (cat && cat !== '기타' && title.indexOf(cat) === -1) title += ' (' + cat + ')';
+      return title;
+    }
+    function rowNode(ev) {
+      var row = document.createElement('span');
+      row.className = 'sched-row' + (ev.date === todayStr() ? ' is-today' : '');
+      var d = document.createElement('span');
+      d.className = 'sched-date';
+      d.textContent = shortDate(ev.date);
+      var body = document.createElement('span');
+      body.className = 'sched-body';
+      var t = document.createElement('span');
+      t.className = 'sched-title';
+      t.textContent = eventTitle(ev);
+      var meta = document.createElement('span');
+      meta.className = 'sched-meta';
+      var mt = [clean(ev.time), clean(ev.location)].filter(Boolean).join(' · ');
+      meta.textContent = mt;
+      if (!mt) meta.style.display = 'none';
+      body.appendChild(t);
+      body.appendChild(meta);
+      row.appendChild(d);
+      row.appendChild(body);
+      return row;
+    }
+    function emptyRow(text) {
+      var row = document.createElement('span');
+      row.className = 'sched-row sched-row--empty';
+      var t = document.createElement('span');
+      t.className = 'sched-empty';
+      t.textContent = text;
+      row.appendChild(t);
+      return row;
+    }
+    function render(n) {
+      rowsEl.textContent = '';
+      if (!loaded) {
+        rowsEl.appendChild(emptyRow(failed ? '일정을 불러올 수 없어요' : '다가오는 일정을 불러오는 중…'));
+        return;
+      }
+      if (!upcoming.length) {
+        rowsEl.appendChild(emptyRow('등록된 일정이 없습니다'));
+        card.setAttribute('title', '다가오는 일정 — 등록된 일정이 없습니다 — 누르면 행사 화면을 엽니다');
+        card.setAttribute('aria-label', '다가오는 일정 — 등록된 일정이 없습니다. 누르면 행사 화면이 열립니다');
+        return;
+      }
+      var show = Math.max(1, Math.min(n, upcoming.length));
+      for (var i = 0; i < show; i++) rowsEl.appendChild(rowNode(upcoming[i]));
+      var first = upcoming[0];
+      var extra = upcoming.length > show ? ' 외 ' + (upcoming.length - show) + '건' : '';
+      var label = shortDate(first.date) + ' ' + eventTitle(first) + (clean(first.time) ? ' (' + clean(first.time) + ')' : '') + (clean(first.location) ? ' · ' + clean(first.location) : '') + extra;
+      card.setAttribute('title', '다가오는 일정 — ' + label + ' — 누르면 행사 화면을 엽니다');
+      card.setAttribute('aria-label', '다가오는 일정 — ' + label + '. 누르면 행사 화면이 열립니다');
+    }
+    function overflows() {
+      var se = document.scrollingElement || document.documentElement;
+      if (se.scrollHeight > window.innerHeight + 1) return true;
+      if (se.scrollWidth > window.innerWidth + 1) return true;
+      if (rowsEl.scrollHeight > rowsEl.clientHeight + 1) return true;
+      if (card.scrollHeight > card.clientHeight + 1) return true;
+      return false;
+    }
+    function layout() {
+      var compact = noticeShowing();
+      section.classList.toggle('is-compact', compact);
+      var wrapEl = section.parentNode;
+      if (wrapEl && wrapEl.classList) wrapEl.classList.toggle('has-notice', compact);
+      if (!loaded) { render(0); return; }
+      var n = Math.min(compact ? 2 : 3, Math.max(1, upcoming.length));
+      render(n);
+      while (n > 1 && overflows()) { n -= 1; render(n); }
+    }
+    window.homeScheduleRelayout = layout;
     function apply(list) {
       var arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.keys(list).map(function (k) { return list[k]; }) : []);
       var today = todayStr();
-      var up = arr.filter(function (e) {
+      upcoming = arr.filter(function (e) {
         return e && typeof e === 'object' && !e.done && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || '')) && String(e.date) >= today;
-      });
-      up.sort(function (a, b) {
+      }).sort(function (a, b) {
         var c = String(a.date).localeCompare(String(b.date));
         if (c) return c;
         return String(a.time || '').localeCompare(String(b.time || ''));
       });
-      if (!up.length) { txt.textContent = '다가오는 일정 보기'; return; }
-      var e = up[0];
-      var title = String(e.title || '').replace(/\s+/g, ' ').trim() || '일정';
-      txt.textContent = shortDate(e.date) + ' · ' + title;
-      bar.title = '다가오는 일정 — ' + shortDate(e.date) + ' ' + title + (e.time ? ' (' + e.time + ')' : '') + (e.location ? ' · ' + e.location : '') + ' — 누르면 행사 화면을 엽니다';
+      loaded = true;
+      failed = false;
+      layout();
     }
     function load() {
-      if (typeof fetch !== 'function') return;
+      if (typeof fetch !== 'function') { failed = true; render(0); return; }
       fetch(DB + '/events.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
         .then(apply)
-        .catch(function () { /* 오프라인·실패 시 기본 문구 유지 */ });
+        .catch(function () { if (!loaded) { failed = true; render(0); } });
     }
+    render(0);
     load();
     window.setInterval(function () { if (!document.hidden) load(); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+    window.addEventListener('resize', function () { layout(); });
+    /* 공지사항이 나타나거나 사라지면 자동으로 컴팩트(1~2건) ↔ 일반(최대 3건)으로 맞춘다 */
+    var ns = document.getElementById('notice-section');
+    if (ns && typeof MutationObserver === 'function') {
+      try {
+        new MutationObserver(function () { layout(); }).observe(ns, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+      } catch (e) { /* 무시 */ }
+    }
   })();
   </script>
 
