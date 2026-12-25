@@ -8407,10 +8407,135 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
   #att-class-info-banner .classbar-acts .btn{max-width:100%}
 }
 </style>
+<style id="build-277">
+/* ==========================================================================
+   🛠️ 277) 2026-12-26 04:05 — 흥국 님 새벽 빨간펜 9건 통합 + 교사 코멘트 목사님 쉽게 보기
+   ① 관리 설정 한눈에 — 맨 아래 전체 열기 타일 삭제(HTML)
+   ② 탭 등록·복원 — settings.hiddenTabs + 예전 hiddenTabs 합쳐 표시·복원(JS) · 요약 문구·비활성 사유
+   ③ 부서 설정 — 중복 [🔐 관리자 · 수정·삭제 권한] 안내 카드 삭제(HTML)
+   ④ 탭 등록·복원 — [👀 비담임 교사 첫 화면] 카드 삭제(HTML) · [🔐 관리자 · 수정·삭제 권한] 기본 접힘(JS)
+   ⑤ 한번에 보기 상단 파란 줄 — [🏠 홈으로] 와 [⚙️ 관리 설정] 사이 [🛠️ 관리자모드] (지정 관리자 전용)
+   ⑥ 반별 심방 코멘트 노트 — [✏️ 수정]·[🗑️ 삭제] 버튼 + 🙏 교사가 목사님께 온 코멘트 요약 상자
+   ⑦ 한번에 보기 빠른 검색 — 아바타 48px · 이름 19px · 배지 14px · 반·번호 15px · 📞/💬 44×44
+   ========================================================================== */
+
+/* ---------- ⑪ 277) 불필요한 "교사모드 ↔ 관리자모드" 전환 버튼 정리 ----------
+   홈 + 한번에 보기 흐름에서는 한번에 보기 상단 파란 줄의 [🛠️ 관리자모드] · [⚙️ 관리 설정] 두 버튼으로
+   모든 관리 기능에 닿으므로, 일반 app.html 머리말의 [교사모드|관리자모드] 전환 스위치를 화면에서 숨긴다.
+   (기능 코드 setAdminMode·requestAdminModeEntry·모드 분기·권한·nonHomeroomHomeTab 은 그대로 유지) */
+#mode-switch{display:none !important}
+body.admin-mode #btn-mode-admin.admin-mode-hidden{display:none !important}
+
+/* ---------- ⑤ 한번에 보기 상단 파란 줄 [🛠️ 관리자모드] (지정 관리자 전용 · 3버튼 한 줄) ---------- */
+#solo-admin-mode-btn{display:none !important}
+html.solo-view.solo-tab-pastor:not(.overview-room) body.admin-mode.designated-editor:not(.edit-locked) #solo-admin-mode-btn{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  margin-left:auto !important; flex:0 0 auto !important; min-height:44px !important; padding:0 14px !important;
+  border-radius:999px !important; background:#FFFFFF !important; color:#1D5C96 !important; border:2px solid #FFFFFF !important;
+  font-family:inherit; font-size:16.5px !important; font-weight:900 !important; letter-spacing:-.02em;
+  white-space:nowrap; cursor:pointer; box-shadow:0 4px 12px rgba(8,30,58,.32) !important; -webkit-tap-highlight-color:transparent;
+}
+#solo-admin-mode-btn .shb-ic{font-size:16px; line-height:1}
+#solo-admin-mode-btn:active{background:#E8F2FF !important; transform:scale(.98)}
+html.solo-view.solo-tab-pastor:not(.overview-room) body.admin-mode.designated-editor:not(.edit-locked) #solo-home-bar{gap:6px !important}
+/* 지정 관리자 3버튼(홈으로 · 관리자모드 · 관리 설정)이 360px·412px 에서 한 줄에 겹침 없이 들어가게 */
+@media (max-width:480px){
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar{padding-left:8px !important; padding-right:8px !important; gap:5px !important}
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar #solo-home-link,
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-admin-mode-btn,
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-admin-settings{
+    font-size:14px !important; padding:0 9px !important; gap:4px !important; min-height:44px !important; white-space:nowrap !important;
+  }
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar .shb-ic{font-size:15px !important}
+}
+@media (max-width:400px){
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar{padding-left:6px !important; padding-right:6px !important; gap:4px !important}
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar #solo-home-link,
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-admin-mode-btn,
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-admin-settings{
+    font-size:13.5px !important; padding:0 7px !important; gap:3px !important; letter-spacing:-.03em;
+  }
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar .shb-ic{font-size:14px !important}
+}
+@media (max-width:330px){
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-home-bar #solo-home-link,
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-admin-mode-btn,
+  html.solo-view.solo-tab-pastor:not(.overview-room) #solo-admin-settings{font-size:12px !important; padding:0 6px !important; letter-spacing:-.04em}
+}
+
+/* ---------- ⑥ 반별 심방 코멘트 노트 — [✏️ 수정] · [🗑️ 삭제] 버튼 (360/412 겹침 0) ---------- */
+.cn-note-acts{margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:5px; flex:0 0 auto; max-width:100%}
+.cn-note-acts .cn-del{margin-left:0 !important}
+.cn-edit{font-family:inherit; border:1px solid #b9c9e6; background:#eef4ff; color:#164194; font-size:11.5px; font-weight:800; border-radius:10px; padding:4px 8px; min-height:30px; cursor:pointer; line-height:1; white-space:nowrap}
+.cn-edit:active{transform:scale(.98); background:#e0ecff}
+.cn-card.cn-t2p .cn-edit{border-color:#d6cdec; background:#f5f3ff; color:#5b21b6}
+body.large-font .cn-edit{font-size:13.5px; min-height:36px; padding:5px 10px}
+body.large-font .cn-note-acts{gap:6px}
+@media (max-width:380px){
+  .cn-note-acts .cn-edit,.cn-note-acts .cn-del{font-size:11px !important; padding:4px 7px !important; min-height:30px !important}
+  .cn-note-top{gap:3px 5px}
+  .cn-note-acts{gap:4px}
+}
+/* 수정 입력 창 */
+#class-note-edit-modal{z-index:72}
+#class-note-edit-modal .textarea{min-height:120px; font-size:15.5px; line-height:1.55}
+#class-note-edit-modal .modal-foot{display:flex; justify-content:flex-end; gap:8px}
+#class-note-edit-sub{margin:4px 0 0; font-size:12.5px; font-weight:700; color:#475569; line-height:1.45}
+
+/* 🙏 교사가 목사님께 온 코멘트 요약 상자 — 고등부 전체 심방 창 맨 위 */
+.t2p-sum{display:flex; flex-direction:column; gap:0; flex:0 0 auto; margin:0 0 10px; border:1.5px solid #cfc0f2; border-radius:14px; background:linear-gradient(180deg,#faf8ff 0%,#ffffff 100%); overflow:hidden; min-width:0}
+.t2p-sum-head{display:flex; align-items:center; gap:7px; width:100%; min-height:46px; padding:8px 11px; border:0; background:transparent; font-family:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.t2p-sum-title{flex:1 1 auto; min-width:0; font-size:15px; font-weight:900; color:#3b2a66; letter-spacing:-.01em; line-height:1.3}
+.t2p-sum-count{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:44px; padding:3px 10px; border-radius:999px; background:#eef4ff; border:1px solid #cfdcf5; color:#475569; font-size:13.5px; font-weight:900; line-height:1.3; white-space:nowrap}
+.t2p-sum-count.on{background:#5b4a86; border-color:#4a3a73; color:#ffffff}
+.t2p-sum-toggle{flex:0 0 auto; font-size:12.5px; font-weight:800; color:#5b4a86; white-space:nowrap}
+.t2p-sum-empty{padding:0 12px 10px; font-size:13.5px; font-weight:700; color:#64748b; line-height:1.45}
+.t2p-sum-body{display:flex; flex-direction:column; gap:7px; padding:0 9px 10px; min-width:0}
+.t2p-row{display:flex; flex-direction:column; gap:4px; padding:9px 10px; border:1px solid #e3ddf5; border-left:3px solid #5b4a86; border-radius:10px; background:#ffffff; min-width:0}
+.t2p-row-top{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0}
+.t2p-row .cn-badge{font-size:13px}
+.t2p-tch{font-size:13px; font-weight:800; color:#334155; min-width:0; overflow-wrap:anywhere}
+.t2p-row .cn-time{font-size:12px; font-weight:700; color:#64748b; min-width:0; overflow-wrap:anywhere}
+.t2p-text{font-size:15px !important; line-height:1.5 !important}
+.t2p-row-acts{display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:3px 6px; margin-top:1px}
+.t2p-row-acts .t2p-go{font-family:inherit; border:1px solid #b9c9e6; background:#ffffff; color:#164194; font-size:12px; font-weight:800; border-radius:9px; padding:5px 9px; min-height:32px; cursor:pointer; line-height:1; white-space:nowrap; margin-right:auto}
+.t2p-row-acts .t2p-go:active{background:#eef4ff}
+.t2p-row-acts .cn-edit,.t2p-row-acts .cn-del{min-height:32px; padding:5px 9px; font-size:12.5px; margin-left:0}
+body.large-font .t2p-sum-title{font-size:17px}
+body.large-font .t2p-text{font-size:16.5px !important}
+body.large-font .t2p-row-acts .t2p-go, body.large-font .t2p-row-acts .cn-edit, body.large-font .t2p-row-acts .cn-del{font-size:14px; min-height:40px; padding:6px 11px}
+@media (max-width:380px){
+  .t2p-sum-title{font-size:14px}
+  .t2p-row-acts .t2p-go, .t2p-row-acts .cn-edit, .t2p-row-acts .cn-del{font-size:12px; padding:5px 8px}
+}
+
+/* ---------- ⑦ 한번에 보기 빠른 검색 결과 — 크고 시원하게 ---------- */
+#pastor-search-panel{padding:7px; max-height:min(70vh,580px)}
+#pastor-search-panel .qsec-head{padding:8px 7px 5px}
+#pastor-search-panel .qres{padding:9px 8px; gap:9px; min-height:58px; border-radius:12px; align-items:center}
+#pastor-search-panel .qres-big{gap:10px; min-height:68px}
+#pastor-search-panel .qres-big .stu-avatar.xs{width:48px !important; height:48px !important; font-size:18px !important; flex:0 0 48px}
+#pastor-search-panel .qres-big .qres-main{display:flex; flex-direction:column; align-items:flex-start; gap:3px; flex:1 1 auto; min-width:0}
+#pastor-search-panel .qres-big .qres-l1{display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; min-width:0; max-width:100%}
+#pastor-search-panel .qres-big .qres-name{font-size:19px !important; font-weight:800 !important; line-height:1.25; color:var(--strong); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+#pastor-search-panel .qres-big .badge{font-size:14px !important; font-weight:800 !important; line-height:1.3 !important; padding:3px 9px !important; white-space:nowrap; height:auto}
+#pastor-search-panel .qres-big .qres-meta{font-size:15px !important; font-weight:700 !important; color:#334155 !important; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+#pastor-search-panel .qres-big .qres-acts{gap:6px; flex:0 0 auto}
+#pastor-search-panel .qres-big .qres-acts .cbtn{width:44px !important; height:44px !important; min-width:44px; min-height:44px !important; padding:0 !important; font-size:21px !important; line-height:1 !important; border-radius:12px !important; flex:0 0 44px; display:inline-flex; align-items:center; justify-content:center}
+@media (max-width:400px){
+  #pastor-search-panel .qres-big{gap:8px}
+  #pastor-search-panel .qres-big .stu-avatar.xs{width:46px !important; height:46px !important; flex:0 0 46px}
+  #pastor-search-panel .qres-big .qres-name{font-size:18px !important}
+  #pastor-search-panel .qres-big .badge{font-size:13.5px !important; padding:2px 8px !important}
+  #pastor-search-panel .qres-big .qres-meta{font-size:14.5px !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; line-height:1.3}
+  #pastor-search-panel .qres-big .qres-acts{gap:5px}
+  #pastor-search-panel .qres-big .qres-acts .cbtn{width:44px !important; height:44px !important; min-width:44px; flex:0 0 44px; font-size:20px !important}
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button></div>
+<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button></div>
 <a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
 <a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
@@ -8486,7 +8611,7 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
   <div class="mast-tool-row" id="mast-tool-row">
     <a class="btn btn-sm mast-overview-back" id="mast-back-overview" href="#" onclick="return backToOverviewClick(event)" title="한번에 보기로 돌아가기"><span class="ic" aria-hidden="true">←</span> 한번에 보기</a>
     <a class="btn btn-sm mast-home-link" id="mast-tool-home-link" href="./" onclick="return appHomeNavClick(event)" title="홈 화면으로"><span class="ic" aria-hidden="true">🏠</span> 홈으로</a>
-    <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기">⚙️ 관리 설정</button>
+    <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업">⚙️ 관리 설정</button>
     <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
     <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
@@ -10523,20 +10648,6 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
         <span class="tm-guide-off">🙈 꺼짐 = 숨김(삭제)</span>
       </div>
 
-      <!-- 👀 비담임 교사 첫 화면 설정 카드 (2026-12-23 흥국 님 "설정에서 모두 관리") -->
-      <div class="nh-card" id="nh-home-card">
-        <div class="nh-card-head">
-          <b>👀 비담임 교사 첫 화면 <span class="nh-sub">(찬양단·새가족·보조 등)</span></b>
-          <p class="nh-desc">담임이 아닌 선생님이 교사모드를 열 때 먼저 보여 줄 화면입니다. 바뀐 설정은 모든 선생님 화면에 바로 반영됩니다.</p>
-        </div>
-        <div class="nh-opts" role="radiogroup" aria-label="비담임 교사 첫 화면 선택">
-          <button type="button" class="nh-opt" id="nh-opt-overview" role="radio" aria-checked="true" onclick="setNonHomeroomHomeTab('overview')">⛪ 한번에 보기 <span class="nh-rec">추천</span></button>
-          <button type="button" class="nh-opt" id="nh-opt-attendance" role="radio" aria-checked="false" onclick="setNonHomeroomHomeTab('attendance')">✅ 출석</button>
-        </div>
-        <p class="nh-hidden-note hidden" id="nh-hidden-note">🙈 지금 <b>⛪ 한번에 보기</b>가 숨김 상태라 비담임 선생님도 <b>✅ 출석</b>으로 열립니다.</p>
-        <p class="nh-now" id="nh-now"></p>
-      </div>
-
       <!-- 🔐 275) 관리자 · 수정·삭제 권한 — 한 카드 통합 (2026-12-25 흥국 님 "양쪽에 다 있어" → 1번 · "세부적으로 지정하게")
            기존 🔐 관리자모드 지정 카드 + ✏️ 수정·삭제 권한 지정 카드를 한 장으로 합쳤다.
            데이터는 그대로: 관리자모드 = teacher.isAdmin · 전체 수정·삭제 = settings.editDeleteAllowed · 접고 펴기(기본 접힘) -->
@@ -10627,7 +10738,7 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
         <div id="ct-empty" class="ct-empty">아직 등록한 탭이 없습니다. 위에서 첫 탭을 등록해 보세요.</div>
       </div>
 
-      <div class="tm-sub">👩‍🏫 교사모드 탭 <span>출석·심방·신상은 항상 고정</span></div>
+      <div class="tm-sub">👩‍🏫 교사 탭 <span>출석·심방·신상은 항상 고정</span></div>
       <div id="tabmanage-teacher-list" class="tm-list"></div>
       <div class="tm-sub">⚙️ 관리자모드 큰 묶음 탭 <span>관리·설정은 항상 고정 · 묶음 바로 아래에 그 안의 작은 탭이 들여쓰기로 보입니다</span></div>
       <div id="tabmanage-admin-list" class="tm-list"></div>
@@ -10698,13 +10809,6 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
           <button type="button" id="dept-name-save" class="btn btn-primary" onclick="saveDeptName()">저장</button>
         </div>
         <p class="hint" id="dept-name-hint">머리말 제목과 카톡 공유 머리말에 함께 쓰입니다. (예: [벧엘교회 초등부])</p>
-      </div>
-      <div class="dept-card" id="dept-admin-moved-note">
-        <div class="dept-menu-head">
-          <b>🔐 관리자 · 수정·삭제 권한</b>
-          <span>관리자모드와 전체 수정·삭제 권한 지정(체크리스트)은 <b>관리·설정 → 🧩 탭 등록·복원</b> 화면의 <b>🔐 관리자 · 수정·삭제 권한</b> 카드로 옮겼습니다. 같은 자료를 그대로 쓰니 어느 쪽에서 바꿔도 함께 반영됩니다.</span>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="jumpToAdminDesignateCard()">🧩 탭 등록·복원 › 🔐 관리자 · 수정·삭제 권한 열기</button>
       </div>
       <div class="dept-card">
         <div class="dept-menu-head">
@@ -11084,6 +11188,28 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
         <button type="submit" class="btn btn-brass" id="admin-auth-ok">확인하고 관리자모드 열기</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ===== ✏️ 277) 심방 코멘트 노트 수정 창 ===== -->
+<div id="class-note-edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="class-note-edit-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="class-note-edit-title">✏️ 심방 코멘트 노트 수정</h3>
+        <p id="class-note-edit-sub" class="mh-sub"></p>
+      </div>
+      <button class="modal-close" onclick="closeClassNoteEditModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="label" for="class-note-edit-text">노트 내용</label>
+      <textarea id="class-note-edit-text" class="textarea" rows="5" maxlength="500" placeholder="심방 코멘트 노트를 적어 주세요."></textarea>
+      <p class="hint">고치고 [💾 저장]을 누르면 모든 선생님 화면에 바로 반영됩니다. (500자까지)</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeClassNoteEditModal()">취소</button>
+      <button type="button" class="btn btn-primary" id="class-note-edit-save" onclick="saveClassNoteEdit()">💾 저장</button>
+    </div>
   </div>
 </div>
 
@@ -12216,11 +12342,10 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
         <button type="button" class="ash-btn" id="ash-links" onclick="adminSettingsHubGo('links')"><span class="ash-ic" aria-hidden="true">⚙️</span><span class="ash-txt"><b>링크 수정</b><small>인스타·네이버 카페·카카오톡·생명의 삶(QT) 주소</small></span></button>
         <button type="button" class="ash-btn" id="ash-teachers" onclick="adminSettingsHubGo('teachers')"><span class="ash-ic" aria-hidden="true">👩‍🏫</span><span class="ash-txt"><b>교사·반 설정</b><small>교사 관리 · 교사 출석 · 교사 신상</small></span></button>
         <button type="button" class="ash-btn" id="ash-perms" onclick="adminSettingsHubGo('perms')"><span class="ash-ic" aria-hidden="true">🔐</span><span class="ash-txt"><b>관리자·수정삭제 권한</b><small>관리자모드 · 전체 수정·삭제 체크 — 수정·삭제는 김흥국 본인 전용</small></span></button>
-        <button type="button" class="ash-btn" id="ash-tabs" onclick="adminSettingsHubGo('tabs')"><span class="ash-ic" aria-hidden="true">🧩</span><span class="ash-txt"><b>탭 등록·복원</b><small>탭 표시·숨김 · 새 탭 등록 · 비담임 첫 화면</small></span></button>
+        <button type="button" class="ash-btn" id="ash-tabs" onclick="adminSettingsHubGo('tabs')"><span class="ash-ic" aria-hidden="true">🧩</span><span class="ash-txt"><b>탭 등록·복원</b><small>탭 표시·숨김 · 새 탭 등록</small></span></button>
         <button type="button" class="ash-btn" id="ash-notice-write" onclick="adminSettingsHubGo('notice-write')"><span class="ash-ic" aria-hidden="true">📢</span><span class="ash-txt"><b>공지 올리기</b><small>제목·내용을 적어 앱 공지로 바로 올리기</small></span></button>
         <button type="button" class="ash-btn" id="ash-notice-manage" onclick="adminSettingsHubGo('notice-manage')"><span class="ash-ic" aria-hidden="true">📢</span><span class="ash-txt"><b>공지 관리</b><small>공지 등록 · 배너 · 팝업</small></span></button>
         <button type="button" class="ash-btn wide" id="ash-backup" onclick="adminSettingsHubGo('backup')"><span class="ash-ic" aria-hidden="true">💾</span><span class="ash-txt"><b>부서 설정·백업</b><small>부서 이름·지정 관리자·메뉴 / 백업·엑셀</small></span></button>
-        <button type="button" class="ash-btn wide" id="ash-admin-full" onclick="adminSettingsHubGo('admin-full')"><span class="ash-ic" aria-hidden="true">🔓</span><span class="ash-txt"><b>관리자모드 전체 열기</b><small>일반 app.html 관리자모드로 즉시 전환</small></span></button>
       </div>
     </div>
     <div class="modal-foot">
@@ -13161,10 +13286,10 @@ const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sm
      나머지 교사 탭(한번에 보기)과 관리자 묶음 4개(한눈에·출석·명단·재정·보고·사역)는 그대로 켜고 끌 수 있다.
    ========================================================================== */
 const SETTINGS_TAB_ITEMS = [
-  { key: 'attendance', group: 'teacher', ic: '✅', name: '주일 출석', desc: '항상 보임 · 교사모드 탭 · 주일 출석 체크', locked: true },
-  { key: 'visitation', group: 'teacher', ic: '🙏', name: '심방', desc: '항상 보임 · 교사모드 탭 · 학생 심방 기록', locked: true },
-  { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 교사모드 탭 · 학생 개인신상 카드', locked: true },
-  { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '교사모드 탭 · ⛪ 한눈에 묶음 안 작은 탭과 함께 바뀜' },
+  { key: 'attendance', group: 'teacher', ic: '✅', name: '주일 출석', desc: '항상 보임 · 주일 출석 체크', locked: true },
+  { key: 'visitation', group: 'teacher', ic: '🙏', name: '심방', desc: '항상 보임 · 학생 심방 기록', locked: true },
+  { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 학생 개인신상 카드', locked: true },
+  { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '⛪ 한눈에 묶음 안 작은 탭과 함께 바뀜' },
   { key: 'grp:overview', group: 'admin', ic: '⛪', name: '한눈에', desc: '관리자모드 큰 묶음 · 빠른 실행·생일' },
   { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 큰 묶음 · 출석·심방·신상·문자·임원' },
   { key: 'grp:finance', group: 'admin', ic: '💛', name: '재정·보고', desc: '관리자모드 큰 묶음 · 헌금·회계·총무 보고서' },
@@ -15821,6 +15946,8 @@ function switchTab(tabName) {
     if (label) label.textContent = (d && d.value) || getTodayString();
   }
   if (tabName === 'tabmanage') {
+    /* 277) [🔐 관리자 · 수정·삭제 권한] 카드는 화면에 들어올 때 기본 접힘으로 시작 */
+    try { adminDesignateCardOpen = false; } catch (eC) { /* 무시 */ }
     try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
     try { if (typeof refreshDeviceSettings === 'function') refreshDeviceSettings(); } catch (e) { /* 무시 */ }
   }
@@ -24298,12 +24425,33 @@ function searchSectionHtml(label, rows, total, kind, moreText) {
 }
 
 /* 🔍 271) 학생 한 줄 결과 — 통합 검색 드롭다운과 학생 신상 검색 드롭다운이 같은 모양을 쓴다 */
-function studentSearchRowHtml(s) {
+function studentSearchRowHtml(s, big) {
   const cls = getClassInfo(s.grade, s.team);
   const bits = [];
   if (classShortLabel(cls) !== s.grade) bits.push(classShortLabel(cls));
   if (cls.teacher) bits.push('담당 ' + cls.teacher);
   const acts = searchContactButtonsHtml(s);
+  if (big) {
+    /* 277) 한번에 보기 빠른 검색 — 크고 시원한 결과 줄 (아바타 48 · 이름 19px · 배지 14px · 반·번호 15px · 버튼 44×44) */
+    const phone = splitPhoneText(s.phone);
+    const bigBits = [];
+    if (classShortLabel(cls) && classShortLabel(cls) !== s.grade) bigBits.push(classShortLabel(cls));
+    if (phone.digits) bigBits.push(phone.display);
+    else if (cls.teacher) bigBits.push('담당 ' + cls.teacher);
+    return '<div class="qres qres-big" role="button" tabindex="0" data-kind="student" data-id="' + s.id +
+      '" onclick="pickSearchStudent(\'' + s.id + '\')">' +
+      studentAvatarHtml(s, 'xs') +
+      '<div class="qres-main">' +
+        '<div class="qres-l1">' +
+          '<b class="qres-name">' + escapeHtml(s.name) + '</b>' +
+          '<span class="badge ' + gradeBadge(s.grade) + '">' + escapeHtml(s.grade) + '</span>' +
+          officerBadgeHtml(s) +
+        '</div>' +
+        (bigBits.length ? '<div class="qres-meta">' + escapeHtml(bigBits.join(' · ')) + '</div>' : '') +
+      '</div>' +
+      (acts ? '<div class="qres-acts">' + acts + '</div>' : '') +
+    '</div>';
+  }
   return '<div class="qres" role="button" tabindex="0" data-kind="student" data-id="' + s.id +
     '" onclick="pickSearchStudent(\'' + s.id + '\')">' +
     '<div class="qres-main">' +
@@ -24317,8 +24465,8 @@ function studentSearchRowHtml(s) {
   '</div>';
 }
 
-function globalSearchPanelHtml(res) {
-  const stuRows = res.students.slice(0, GLOBAL_SEARCH_MAX).map(studentSearchRowHtml);
+function globalSearchPanelHtml(res, big) {
+  const stuRows = res.students.slice(0, GLOBAL_SEARCH_MAX).map(function (s) { return studentSearchRowHtml(s, big); });
 
   const tchRows = res.teachers.slice(0, GLOBAL_SEARCH_MAX).map(function (t) {
     const phone = splitPhoneText(t.phone);
@@ -24328,6 +24476,22 @@ function globalSearchPanelHtml(res) {
         '<a class="cbtn cbtn-sms cbtn-mini" href="' + buildSmsHref(phone.digits, visTeacherSmsBody(t)) + '"' + smsDataAttrs({ kind: '교사', name: teacherHonorName(t.name), vars: smsTeacherVars(t) }) +
           ' onclick="event.stopPropagation();copyNumberForSms(\'' + escapeHtml(phone.digits) + '\')" title="문자 보내기 (문구를 고쳐 보낼 수 있어요)">💬</a>'
       : '';
+    const tMeta = teacherClassLabel(t) + (phone.digits ? ' · ' + phone.display : '');
+    if (big) {
+      /* 277) 한번에 보기 빠른 검색 — 크고 시원한 선생님 결과 줄 (아바타 48 · 이름 19px · 직분 배지 14px · 반·번호 15px · 버튼 44×44) */
+      return '<div class="qres qres-big" role="button" tabindex="0" data-kind="teacher" data-id="' + t.id +
+        '" onclick="pickSearchTeacher(\'' + t.id + '\')">' +
+        teacherAvatarHtml(t, 'xs') +
+        '<div class="qres-main">' +
+          '<div class="qres-l1">' +
+            '<b class="qres-name">' + escapeHtml(t.name) + '</b>' +
+            '<span class="badge b-teacher">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
+          '</div>' +
+          '<div class="qres-meta">' + escapeHtml(tMeta) + '</div>' +
+        '</div>' +
+        (tActs ? '<div class="qres-acts">' + tActs + '</div>' : '') +
+      '</div>';
+    }
     return '<div class="qres" role="button" tabindex="0" data-kind="teacher" data-id="' + t.id +
       '" onclick="pickSearchTeacher(\'' + t.id + '\')">' +
       '<div class="qres-main">' +
@@ -24443,7 +24607,7 @@ function renderPastorSearchPanel() {
   if (clearBtn) clearBtn.classList.toggle('hidden', !q);
   if (!q) { panel.innerHTML = ''; panel.classList.add('hidden'); return; }
   const res = globalSearchMatches(q);
-  const html = globalSearchPanelHtml(res);
+  const html = globalSearchPanelHtml(res, true);
   panel.innerHTML = html || '<div class="qempty">‘' + escapeHtml(q) + '’에 맞는 결과가 없습니다.<br>이름·번호 뒷자리·직책·반 이름으로 다시 찾아보세요.</div>';
   panel.classList.remove('hidden');
 }
@@ -31267,7 +31431,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 23:40';
+const APP_BUILD = '2026-12-26 04:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -33256,10 +33420,26 @@ function ensureStateExtras() {
 function settingsOf() { ensureStateExtras(); return appState.settings; }
 /* 🧩 탭 표시/숨김(삭제) — appState.settings.hiddenTabs 를 규칙에 맞춰 읽는다 */
 function settingsHiddenTabs() { return normalizeSettingsHiddenTabs(settingsOf().hiddenTabs); }
+/* 277) 탭 숨김은 두 곳(settings.hiddenTabs · 예전 appState.hiddenTabs = 부서 설정 메뉴 켜고 끄기)에
+   나뉘어 저장된다. 탭 등록·복원 화면의 표시·요약·복원은 두 곳을 합쳐서 본다.
+   (예전 hiddenTabs 로 숨긴 탭이 있어도 "지금은 모든 탭이 보이고 있습니다"로 잘못 나오고
+    [↺ 모두 보이기(복원)] 이 비활성으로 아무 일도 안 하던 문제 수정) */
+function settingsHiddenTabsAll() {
+  const out = settingsHiddenTabs().slice();
+  try {
+    normalizeHiddenTabs(appState && appState.hiddenTabs).forEach(function (k) {
+      if (SETTINGS_TAB_IDS.indexOf(k) !== -1 && SETTINGS_TAB_LOCKED_IDS.indexOf(k) === -1 && out.indexOf(k) === -1) out.push(k);
+    });
+  } catch (e) { /* 무시 */ }
+  return out;
+}
+function settingsHiddenGroupKeys() {
+  return settingsHiddenTabs().filter(function (k) { return String(k).indexOf('grp:') === 0; });
+}
 function isSettingsTabHidden(key) {
   const k = String(key == null ? '' : key);
   if (!k) return false;
-  return settingsHiddenTabs().indexOf(k) !== -1;
+  return settingsHiddenTabsAll().indexOf(k) !== -1;
 }
 /* 👀 비담임 교사 첫 화면 — appState.settings.nonHomeroomHomeTab ('overview' | 'attendance') */
 function settingsNonHomeroomHomeTab() { return normalizeNonHomeroomHomeTab(settingsOf().nonHomeroomHomeTab); }
@@ -40803,6 +40983,19 @@ function setAdminMode(on) {
 }
 function setSimpleMode(on) { setAdminMode(!on); }
 function toggleSimpleMode() { setAdminMode(!adminModeOn()); }
+/* 🛠️ 277) 한번에 보기 상단 파란 줄 [🏠 홈으로] 와 [⚙️ 관리 설정] 사이 [관리자모드] —
+   지정 관리자가 누르면 일반 app.html 관리자모드로 바로 들어간다(주소가 solo=1 이어도 전체 화면 관리자모드). */
+function soloAdminModeEnter() {
+  if (!isDesignatedEditor()) { showToast('관리자모드는 지정된 관리자만 열 수 있어요.', 'warning'); return; }
+  let okWeb = false;
+  try { const p = location.protocol; okWeb = (p === 'http:' || p === 'https:'); } catch (e) { okWeb = false; }
+  if (!okWeb) {
+    try { if (!adminModeOn()) setAdminMode(true); } catch (e2) { /* 무시 */ }
+    return;
+  }
+  try { localStorage.setItem(ADMIN_MODE_KEY, '1'); localStorage.removeItem(SIMPLE_MODE_KEY); } catch (e3) { /* 무시 */ }
+  try { location.href = './app.html'; } catch (e4) { /* 무시 */ }
+}
 function dismissSimpleHint() { setAdminMode(true); }
 
 function toggleAttMore() {
@@ -41433,8 +41626,18 @@ function onDeptTabToggle(checkbox) {
   const next = normalizeHiddenTabs(appState.hiddenTabs).filter(function (k) { return k !== id; });
   if (!checkbox.checked) next.push(id);
   appState.hiddenTabs = normalizeHiddenTabs(next);
+  /* 277) 탭 등록·복원(settings.hiddenTabs)과 같은 상태로 맞춘다 — 두 목록이 따로 놀지 않게 */
+  try {
+    ensureStateExtras();
+    const sNext = settingsHiddenTabs().filter(function (k) { return k !== id; });
+    if (!checkbox.checked && SETTINGS_TAB_IDS.indexOf(id) !== -1 && SETTINGS_TAB_LOCKED_IDS.indexOf(id) === -1) sNext.push(id);
+    const sNorm = normalizeSettingsHiddenTabs(sNext);
+    settingsOf().hiddenTabs = sNorm;
+    if (typeof deviceDbWrite === 'function') { try { deviceDbWrite('/settings.json', { hiddenTabs: sNorm }).catch(function () { /* 무시 */ }); } catch (eD) { /* 무시 */ } }
+  } catch (eS) { /* 무시 */ }
   saveState();
   applyHiddenTabs();
+  try { applySettingsHiddenTabs(); } catch (eA) { /* 무시 */ }
   renderDeptTabGrid();
   showToast(checkbox.checked
     ? '✅ ' + menu.label + ' 메뉴를 켰습니다.'
@@ -41450,8 +41653,16 @@ function setAllDeptTabs(on) {
       .map(function (t) { return t.id; });
   }
   appState.hiddenTabs = normalizeHiddenTabs(appState.hiddenTabs);
+  /* 277) 탭 등록·복원(settings.hiddenTabs)도 함께 맞춘다 */
+  try {
+    ensureStateExtras();
+    const sNorm = normalizeSettingsHiddenTabs(on ? [] : appState.hiddenTabs.concat(settingsHiddenGroupKeys()));
+    settingsOf().hiddenTabs = sNorm;
+    if (typeof deviceDbWrite === 'function') { try { deviceDbWrite('/settings.json', { hiddenTabs: sNorm }).catch(function () { /* 무시 */ }); } catch (eD) { /* 무시 */ } }
+  } catch (eS) { /* 무시 */ }
   saveState();
   applyHiddenTabs();
+  try { applySettingsHiddenTabs(); } catch (eA) { /* 무시 */ }
   renderDeptTabGrid();
   showToast(on ? '모든 메뉴를 켰습니다.' : '주일 출석만 남기고 모든 메뉴를 껐습니다.');
 }
@@ -41707,16 +41918,19 @@ function renderSettingsTabPanel() {
   const adminHtml = settingsAdminGroupRowsHtml();
   if (tList && tList.getAttribute('data-sig') !== teacherHtml) { tList.innerHTML = teacherHtml; tList.setAttribute('data-sig', teacherHtml); }
   if (aList && aList.getAttribute('data-sig') !== adminHtml) { aList.innerHTML = adminHtml; aList.setAttribute('data-sig', adminHtml); }
-  const hidden = settingsHiddenTabs();
+  const hidden = settingsHiddenTabsAll();
   const sum = document.getElementById('tabmanage-summary');
   if (sum) {
     sum.textContent = hidden.length
       ? '지금 숨긴 탭 ' + hidden.length + '개 — 자료는 그대로 남아 있고 다시 켜면 바로 돌아옵니다.'
-      : '지금은 모든 탭이 보이고 있습니다.';
+      : '지금은 모든 탭이 보이고 있습니다. (숨긴 탭 0개 · 복원할 탭이 없습니다)';
     sum.classList.toggle('on', hidden.length > 0);
   }
   const resetBtn = document.getElementById('btn-tabmanage-reset');
-  if (resetBtn) resetBtn.disabled = hidden.length === 0;
+  if (resetBtn) {
+    resetBtn.disabled = hidden.length === 0;
+    resetBtn.title = hidden.length ? ('숨긴 탭 ' + hidden.length + '개를 모두 다시 보이게 합니다') : '숨긴 탭이 없어 복원할 것이 없습니다';
+  }
   try { renderCustomTabsList(); } catch (e) { /* 무시 */ }
 }
 /* ---------- 👀 비담임 교사 첫 화면 설정 카드 ---------- */
@@ -41780,20 +41994,6 @@ function renderAdminDesignateCard() {
   applyAdminDesignateCardOpen();
   try { renderPermCard(); } catch (e) { /* 무시 */ }
 }
-/* ⚙️ 부서 설정 모달의 안내 단추 — 관리·설정 › 🧩 탭 등록·복원의 [🔐 관리자 · 수정·삭제 권한] 카드를 펼쳐 보여 준다 */
-function jumpToAdminDesignateCard() {
-  try { closeDeptSettings(); } catch (e) { /* 무시 */ }
-  try { selectAdminGroup('manage'); switchTab('tabmanage'); } catch (e) { /* 무시 */ }
-  adminDesignateCardOpen = true;
-  try { renderAdminDesignateCard(); } catch (e) { /* 무시 */ }
-  setTimeout(function () {
-    try {
-      const el = document.getElementById('edit-delete-card');
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (e) { /* 무시 */ }
-  }, 140);
-}
-
 /* 탭을 켜고 끄는 단추 — 켜짐(보임) → 누르면 숨김(삭제), 꺼짐 → 누르면 다시 보이게.
    출석·심방·신상·관리·설정·탭 등록·복원은 잠겨 있어(locked) 눌러도 숨겨지지 않는다 */
 function toggleSettingsTab(key) {
@@ -41804,7 +42004,7 @@ function toggleSettingsTab(key) {
     try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
     return;
   }
-  const cur = settingsHiddenTabs();
+  const cur = settingsHiddenTabsAll();
   const isHidden = cur.indexOf(item.key) !== -1;
   const next = isHidden ? cur.filter(function (k) { return k !== item.key; }) : cur.concat([item.key]);
   saveSettingsHiddenTabs(next, isHidden
@@ -41813,7 +42013,7 @@ function toggleSettingsTab(key) {
 }
 function resetSettingsHiddenTabs() {
   if (requireDesignatedEditor()) return;   /* 🔒 228 */
-  if (!settingsHiddenTabs().length) { showToast('이미 모든 탭이 보이고 있습니다.'); return; }
+  if (!settingsHiddenTabsAll().length) { showToast('이미 모든 탭이 보이고 있습니다. (숨긴 탭 0개 — 복원할 탭이 없습니다)'); return; }
   saveSettingsHiddenTabs([], '↺ 숨긴 탭을 모두 다시 보이게 했습니다(복원).');
 }
 /* appState.settings.hiddenTabs 에 저장하고 Firebase bethel_state/settings/hiddenTabs 에도 맞춘다 */
@@ -41822,7 +42022,13 @@ function saveSettingsHiddenTabs(next, message) {
   ensureStateExtras();
   const norm = normalizeSettingsHiddenTabs(next);
   appState.settings.hiddenTabs = norm;
+  /* 277) 예전 hiddenTabs(부서 설정 → 메뉴 켜고 끄기)도 같은 상태로 맞춘다 (chat 처럼 settings 에 없는 키는 그대로) */
+  try {
+    const keep = normalizeHiddenTabs(appState && appState.hiddenTabs).filter(function (k) { return SETTINGS_TAB_IDS.indexOf(k) === -1; });
+    appState.hiddenTabs = normalizeHiddenTabs(keep.concat(norm));
+  } catch (e) { /* 무시 */ }
   try { saveState(); } catch (e) { /* 무시 */ }
+  try { applyHiddenTabs(); } catch (e) { /* 무시 */ }
   try { applySettingsHiddenTabs(); } catch (e) { /* 무시 */ }
   try { renderSettingsTabPanel(); } catch (e) { /* 무시 */ }
   if (message) showToast(message);
@@ -43301,6 +43507,7 @@ function normalizeClassNotes(list) {
       key: String(n.key || ''),
       date: String(n.date || getTodayString()),
       createdAt: Number(n.createdAt) || 0,
+      editedAt: Number(n.editedAt) || 0,
       direction: (n.direction === CLASS_NOTE_DIR_T2P ? CLASS_NOTE_DIR_T2P : CLASS_NOTE_DIR_P2T)
     });
   });
@@ -43408,6 +43615,13 @@ function classNoteCanDelete(n) {
   if (classNoteIsMine(n)) return true;
   return classNoteIsAdminViewer(classNoteViewerTeacher());
 }
+/* 277) ✏️ [수정] — 지운 것과 같은 사람(본인 글 · 관리자)이 고칠 수 있고, 실제 수정 권한은 쓰기 권한과 같은 규칙 */
+function classNoteCanEdit(n) {
+  if (!n) return false;
+  if (!(classNoteIsMine(n) || classNoteIsAdminViewer(classNoteViewerTeacher()))) return false;
+  if (isDesignatedEditor()) return true;
+  return classNoteCanWrite(n.classId, classNoteDirOf(n));
+}
 function classNoteTimeLabel(n) {
   if (!n) return '';
   const ts = Number(n.createdAt) || 0;
@@ -43470,11 +43684,15 @@ function classNoteCardHtml(tg, specId, opts) {
   const notesHtml = notes.length
     ? '<div class="cn-list">' + notes.slice().reverse().map(function (n) {
         const canDel = !o.readOnly && classNoteCanDelete(n);
+        const canEdit = !o.readOnly && classNoteCanEdit(n);
         return '<div class="cn-note' + kindCls + '" data-note-id="' + escapeHtml(n.id) + '" data-class-id="' + escapeHtml(tg.id) + '" data-direction="' + escapeHtml(dir) + '">' +
           '<div class="cn-note-top">' +
             '<span class="cn-author">' + escapeHtml(n.author || '선생님') + '</span>' +
-            '<span class="cn-time">' + escapeHtml(classNoteTimeLabel(n)) + '</span>' +
-            (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(n.id) + '" onclick="deleteClassNote(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 삭제" title="이 한마디 지우기">🗑️ 삭제</button>' : '') +
+            '<span class="cn-time">' + escapeHtml(classNoteTimeLabel(n)) + (n.editedAt ? ' · 수정됨' : '') + '</span>' +
+            ((canEdit || canDel) ? '<span class="cn-note-acts">' +
+              (canEdit ? '<button type="button" class="cn-edit" data-note-id="' + escapeHtml(n.id) + '" onclick="openClassNoteEditModal(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 수정" title="이 한마디 고치기">✏️ 수정</button>' : '') +
+              (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(n.id) + '" onclick="deleteClassNote(\'' + escapeHtml(n.id) + '\')" aria-label="한마디 삭제" title="이 한마디 지우기">🗑️ 삭제</button>' : '') +
+            '</span>' : '') +
           '</div>' +
           '<div class="cn-text">' + escapeHtml(n.text) + '</div>' +
         '</div>';
@@ -43594,6 +43812,8 @@ function renderClassNotes() {
     if (!targets.length) { box.innerHTML = noticeHtml; return; }
     box.innerHTML = noticeHtml + targets.map(function (tg) { return classNoteCardsHtml(tg, spec.id, {}); }).join('');
   });
+  /* 277) 고등부 전체 심방 창(🙏 교사가 목사님께 온 코멘트 요약)이 열려 있으면 함께 새로 그린다 */
+  try { if (typeof refreshAllVisitationModalIfOpen === 'function') refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
 }
 function onClassNoteInput(el) {
   if (!el) return;
@@ -43641,6 +43861,7 @@ function sendClassNote(classId, srcEl, direction) {
   if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
   delete classNoteDrafts[dkey];
   try { renderClassNotes(); } catch (e) { /* 무시 */ }
+  try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
   try { renderPastorWordCard(); } catch (e) { /* 무시 — 📬 250) 받은 글 개수 갱신 */ }
   showToast(dir === CLASS_NOTE_DIR_T2P ? '🙏 목사님께 노트를 남겼습니다.' : '💌 노트를 남겼습니다.');
 }
@@ -43658,9 +43879,114 @@ function deleteClassNote(noteId) {
     appState.classNotes = classNotesList().filter(function (n) { return String(n.id) !== id; });
     if (!saveState()) return;
     try { renderClassNotes(); } catch (e) { /* 무시 */ }
+    try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
     try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
     showToast('🗑️ 노트를 지웠습니다.');
   });
+}
+
+/* ---------------------- ✏️ 277) 심방 코멘트 노트 수정 ---------------------- */
+let classNoteEditId = '';
+function openClassNoteEditModal(noteId) {
+  const id = String(noteId || '');
+  const note = classNotesList().find(function (n) { return String(n.id) === id; });
+  if (!note) return;
+  if (!classNoteCanEdit(note)) { showToast('이 노트는 고칠 수 없습니다.', 'warning'); return; }
+  classNoteEditId = id;
+  const ta = document.getElementById('class-note-edit-text');
+  if (ta) ta.value = note.text;
+  const sub = document.getElementById('class-note-edit-sub');
+  if (sub) {
+    const targets = classNoteTargets();
+    const tg = targets.find(function (x) { return String(x.id) === String(note.classId); });
+    sub.textContent = (tg ? tg.badge + ' · ' + tg.teacher : String(note.classId)) + ' · ' +
+      (CLASS_NOTE_DIR_LABEL[classNoteDirOf(note)] || '') + ' · ' + (note.author || '선생님') + ' · ' + classNoteTimeLabel(note);
+  }
+  openModal('class-note-edit-modal');
+  setTimeout(function () { try { if (ta) ta.focus(); } catch (e) { /* 무시 */ } }, 120);
+}
+function closeClassNoteEditModal() {
+  classNoteEditId = '';
+  try { closeModal('class-note-edit-modal'); } catch (e) { /* 무시 */ }
+}
+function saveClassNoteEdit() {
+  const id = classNoteEditId;
+  const note = classNotesList().find(function (n) { return String(n.id) === String(id); });
+  if (!note) { closeClassNoteEditModal(); return; }
+  if (!classNoteCanEdit(note)) { showToast('이 노트는 고칠 수 없습니다.', 'warning'); return; }
+  const ta = document.getElementById('class-note-edit-text');
+  const text = String(ta ? ta.value : '').trim();
+  if (!text) { showToast('노트를 적어 주세요.', 'warning'); try { if (ta) ta.focus(); } catch (e) { /* 무시 */ } return; }
+  if (text.length > 500) { showToast('노트는 500자까지 적을 수 있습니다.', 'warning'); return; }
+  if (text === note.text) { closeClassNoteEditModal(); return; }
+  note.text = text;
+  note.editedAt = Date.now();
+  if (!saveState()) { showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+  closeClassNoteEditModal();
+  try { renderClassNotes(); } catch (e) { /* 무시 */ }
+  try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+  try { renderPastorWordCard(); } catch (e) { /* 무시 */ }
+  showToast('✏️ 노트를 고쳤습니다.');
+}
+
+/* ---------------------- 🙏 277) 교사가 목사님께 온 코멘트 요약 (고등부 전체 심방 맨 위) ----------------------
+   목사님·관리자(부장·총무)가 각 반을 일일이 열지 않아도 교사가 남긴 🙏 코멘트를 최신순으로 한눈에 본다.
+   일반 담임 교사(비관리자)에게는 상자 자체를 그리지 않는다(기존 classNoteVisibleTargets 권한 가드 그대로). */
+let t2pSummaryOpen = true;
+function toggleT2PSummary() {
+  t2pSummaryOpen = !t2pSummaryOpen;
+  try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+}
+function classNoteT2PSummaryHtml() {
+  if (!classNoteIsAdminViewer(classNoteViewerTeacher())) return '';
+  const targets = classNoteTargets();
+  const labelOf = function (cid) {
+    const tg = targets.find(function (x) { return String(x.id) === String(cid); });
+    return tg ? tg.badge : String(cid || '');
+  };
+  const teacherOf = function (cid) {
+    const tg = targets.find(function (x) { return String(x.id) === String(cid); });
+    return tg ? tg.teacher : '';
+  };
+  const all = classNotesList().filter(function (n) { return classNoteDirOf(n) === CLASS_NOTE_DIR_T2P; });
+  const sorted = all.slice().sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+  const n = sorted.length;
+  const opened = !!(t2pSummaryOpen && n);
+  let html = '<div class="t2p-sum' + (opened ? ' open' : '') + '" id="t2p-sum-box">' +
+    '<button type="button" class="t2p-sum-head" id="t2p-sum-toggle" aria-expanded="' + (opened ? 'true' : 'false') + '" aria-controls="t2p-sum-body" onclick="toggleT2PSummary()">' +
+      '<span class="t2p-sum-title">🙏 교사가 목사님께 온 코멘트</span>' +
+      '<span class="t2p-sum-count' + (n ? ' on' : '') + '">' + n + '건</span>' +
+      (n ? '<span class="t2p-sum-toggle">' + (opened ? '▲ 접기' : '▼ 펼치기') + '</span>' : '') +
+    '</button>';
+  if (!n) {
+    html += '<div class="t2p-sum-empty">아직 등록된 코멘트가 없습니다.</div></div>';
+    return html;
+  }
+  if (opened) {
+    html += '<div class="t2p-sum-body" id="t2p-sum-body">' + sorted.map(function (note) {
+      const cid = String(note.classId || '');
+      const canEdit = classNoteCanEdit(note);
+      const canDel = classNoteCanDelete(note);
+      const tch = teacherOf(cid);
+      const authorName = String(note.author || '선생님');
+      const showAuthor = !tch || authorName.replace(/\s+/g, ' ').trim() !== String(tch).replace(/\s+/g, ' ').trim();
+      return '<div class="t2p-row" data-note-id="' + escapeHtml(note.id) + '" data-class-id="' + escapeHtml(cid) + '">' +
+        '<div class="t2p-row-top">' +
+          '<span class="cn-badge">' + escapeHtml(labelOf(cid)) + '</span>' +
+          (tch ? '<span class="t2p-tch">· ' + escapeHtml(tch) + '</span>' : '') +
+          '<span class="cn-time">' + (showAuthor ? escapeHtml(authorName) + ' · ' : '') + escapeHtml(classNoteTimeLabel(note)) + (note.editedAt ? ' · 수정됨' : '') + '</span>' +
+        '</div>' +
+        '<div class="cn-text t2p-text">' + escapeHtml(note.text) + '</div>' +
+        '<div class="t2p-row-acts">' +
+          (cid && cid !== 'dept_all' ? '<button type="button" class="t2p-go" onclick="pickAllVisitationFilter(\'' + escapeHtml(cid) + '\')">반 보기</button>' : '') +
+          (canEdit ? '<button type="button" class="cn-edit" data-note-id="' + escapeHtml(note.id) + '" onclick="openClassNoteEditModal(\'' + escapeHtml(note.id) + '\')">✏️ 수정</button>' : '') +
+          (canDel ? '<button type="button" class="cn-del" data-note-id="' + escapeHtml(note.id) + '" onclick="deleteClassNote(\'' + escapeHtml(note.id) + '\')">🗑️ 삭제</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  html += '</div>';
+  return html;
 }
 
 /* ---------------------- 🙏 고등부 전체 심방 ----------------------
@@ -43761,7 +44087,9 @@ function renderAllVisitationModal() {
   const gradeRows = Object.keys(gradeMap).sort(function (a, b) { return (parseInt(a, 10) || 99) - (parseInt(b, 10) || 99); })
     .map(function (k) { return { key: k, items: gradeMap[k] }; });
   const otherChips = chipDefs.filter(function (d) { return !d.canaan && !d.nf && !d.gradeKey; });
-  let html = '<div class="av-summary">' +
+  let summaryHtml = '';
+  try { summaryHtml = classNoteT2PSummaryHtml(); } catch (eS) { summaryHtml = ''; }
+  let html = summaryHtml + '<div class="av-summary">' +
       '<span class="av-pill">전체 <b>' + st.all + '명</b></span>' +
       '<span class="av-pill">📝 심방 기록 <b>' + st.recorded + '명</b></span>' +
       '<span class="av-pill week">✅ 이번 주 심방 <b>' + st.weekRecords + '건</b></span>' +
@@ -43864,7 +44192,8 @@ function adminSettingsHubGo(which) {
       if (which === 'perms') {
         try { selectAdminGroup('manage'); } catch (e1) { /* 무시 */ }
         switchTab('tabmanage');
-        adminDesignateCardOpen = true;
+        /* 277) 기본 접힘 — 카드 위치로 스크롤만 하고, 펼치기는 사용자가 누른다 */
+        adminDesignateCardOpen = false;
         try { renderAdminDesignateCard(); } catch (e2) { /* 무시 */ }
         setTimeout(function () {
           try {

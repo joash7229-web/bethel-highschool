@@ -274,6 +274,12 @@
   .home-search-ic{flex:none; font-size:15px; line-height:1;}
   .home-search-txt{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
   .home-search-go{flex:none; color:#2D74B3; font-weight:900; font-size:16px;}
+  /* 📅 277) 홈 중간 바 — 일정 (다가오는 일정 1건 제목·날짜) */
+  .home-sched .home-search-txt{display:flex; align-items:baseline; gap:5px; min-width:0;}
+  .home-sched .hs-k{flex:none; color:#1D9499; font-weight:900;}
+  .home-sched .hs-ev{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800;}
+  /* 📢 277) 공지사항은 활성 공지(또는 공지사항)가 있을 때만 보인다 — 없으면 섹션 통째로 숨김 */
+  .notices.hidden{display:none !important;}
 
   /* 섹션 머리글 */
   .sec-head{
@@ -700,7 +706,7 @@
     </section>
 
     <!-- 공지사항 — 앱의 최신 공지(실시간 읽기 전용)를 한눈에 보여 주고, 누르면 전체 보기 모달 -->
-    <section class="notices" aria-labelledby="notice-title">
+    <section class="notices hidden" id="notice-section" aria-labelledby="notice-title" hidden>
       <div class="sec-head">
         <h2 class="sec-title" id="notice-title">공지사항</h2>
         <span class="sec-sub">누르면 전체 보기</span>
@@ -719,10 +725,10 @@
       </button>
     </section>
 
-    <!-- 🔍 271) 학생·교사·연락처 빠른 검색 — 앱의 전역 빠른 검색으로 바로 이동 -->
-    <a class="home-search" id="home-search" href="./app.html?solo=1&amp;open=search" target="_blank" rel="noopener noreferrer" title="학생·교사·연락처·직책 빠른 검색 — 앱 검색창을 바로 엽니다">
-      <span class="home-search-ic" aria-hidden="true">🔍</span>
-      <span class="home-search-txt">학생·교사·연락처 빠른 검색</span>
+    <!-- 📅 277) 홈 중간 바 — 다가오는 일정 1건(제목·날짜), 누르면 행사 화면(app.html?solo=1&tab=events&from=pastor) -->
+    <a class="home-search home-sched" id="home-schedule" href="./app.html?solo=1&amp;tab=events&amp;from=pastor" target="_blank" rel="noopener noreferrer" title="다가오는 일정 — 누르면 행사 화면을 엽니다">
+      <span class="home-search-ic" aria-hidden="true">📅</span>
+      <span class="home-search-txt"><span class="hs-k">일정</span><span class="hs-ev" id="home-sched-txt">다가오는 일정 보기</span></span>
       <span class="home-search-go" aria-hidden="true">›</span>
     </a>
 
@@ -755,7 +761,7 @@
   </main>
 
   <footer class="footer">
-    <p><span class="f-name">벧엘감리교회 고등부</span> · 홈 화면에 추가해 앱처럼 쓰세요 · <span class="f-admin-wrap"><a class="f-admin" href="./app.html" target="_blank" rel="noopener noreferrer" title="관리자용 전체 앱 열기">관리자</a><a class="f-admin f-admin-gear" href="./app.html?solo=1&open=admin-settings" target="_blank" rel="noopener noreferrer" aria-label="관리 설정" title="관리 설정 한눈에 열기 (지정 관리자 전용)">⚙️</a></span></p>
+    <p><span class="f-name">벧엘감리교회 고등부</span> · 홈 화면에 추가해 앱처럼 쓰세요</p>
   </footer>
 
   <!-- 공지사항 전체 보기 모달 -->
@@ -834,7 +840,15 @@
     var moreEl = document.getElementById('notice-more');
     var lineEl = document.getElementById('notice-line');
     var previewEl = document.getElementById('notice-preview');
+    var sectionEl = document.getElementById('notice-section');
     if (!card || !modal || !listEl) return;
+    /* 📢 277) 공지사항은 보여 줄 공지(활성 공지 · 공지사항)가 있을 때만 표시 — 없으면 섹션 통째로 숨김 */
+    function setNoticeSectionVisible(on) {
+      if (!sectionEl) return;
+      sectionEl.hidden = !on;
+      sectionEl.classList.toggle('hidden', !on);
+      if (on) sectionEl.removeAttribute('aria-hidden'); else sectionEl.setAttribute('aria-hidden', 'true');
+    }
 
     var view = { notice: null, announcements: [], loaded: false, failed: false };
     var CHIP_CLASS = {
@@ -952,6 +966,7 @@
 
     function render() {
       if (!view.loaded) {
+        setNoticeSectionVisible(false);
         if (view.failed) {
           chipEl.textContent = '알림';
           chipEl.className = 'notice-chip notice-chip--etc';
@@ -967,6 +982,7 @@
       }
       var items = buildItems();
       if (!items.length) {
+        setNoticeSectionVisible(false);
         chipEl.textContent = '공지';
         chipEl.className = 'notice-chip notice-chip--etc';
         dateEl.textContent = '';
@@ -978,6 +994,7 @@
         renderModal(items);
         return;
       }
+      setNoticeSectionVisible(true);
       var top = items[0];
       chipEl.textContent = top.chip;
       chipEl.className = 'notice-chip ' + top.chipClass;
@@ -1059,6 +1076,55 @@
     window.setInterval(function () { if (!document.hidden) loadNotices(); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) loadNotices(); });
     window.addEventListener('focus', loadNotices);
+  })();
+  </script>
+
+  <script>
+  /* 📅 277) 홈 중간 바 — 다가오는 일정 1건(가장 가까운 날짜의 bethel_state/events)을 읽기 전용 GET 으로 읽어 보여 준다 */
+  (function () {
+    var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
+    var bar = document.getElementById('home-schedule');
+    var txt = document.getElementById('home-sched-txt');
+    if (!bar || !txt) return;
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function todayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+    function shortDate(s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+      if (!m) return String(s || '');
+      var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      var wd = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()] || '';
+      return Number(m[2]) + '.' + Number(m[3]) + (wd ? '(' + wd + ')' : '');
+    }
+    function apply(list) {
+      var arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.keys(list).map(function (k) { return list[k]; }) : []);
+      var today = todayStr();
+      var up = arr.filter(function (e) {
+        return e && typeof e === 'object' && !e.done && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || '')) && String(e.date) >= today;
+      });
+      up.sort(function (a, b) {
+        var c = String(a.date).localeCompare(String(b.date));
+        if (c) return c;
+        return String(a.time || '').localeCompare(String(b.time || ''));
+      });
+      if (!up.length) { txt.textContent = '다가오는 일정 보기'; return; }
+      var e = up[0];
+      var title = String(e.title || '').replace(/\s+/g, ' ').trim() || '일정';
+      txt.textContent = shortDate(e.date) + ' · ' + title;
+      bar.title = '다가오는 일정 — ' + shortDate(e.date) + ' ' + title + (e.time ? ' (' + e.time + ')' : '') + (e.location ? ' · ' + e.location : '') + ' — 누르면 행사 화면을 엽니다';
+    }
+    function load() {
+      if (typeof fetch !== 'function') return;
+      fetch(DB + '/events.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(apply)
+        .catch(function () { /* 오프라인·실패 시 기본 문구 유지 */ });
+    }
+    load();
+    window.setInterval(function () { if (!document.hidden) load(); }, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
   })();
   </script>
 
