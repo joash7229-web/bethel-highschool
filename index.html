@@ -890,6 +890,35 @@
   </script>
 
   <script>
+  /* 🗂️ 279) 홈 즉시 표시 캐시 — 마지막으로 불러온 다가오는 일정(events)과 공지(notice·announcements)를
+     localStorage(bethel_home_events_cache_v1)에 저장해 두고, 홈을 다시 열 때 Firebase 응답을 기다리지 않고
+     첫 프레임에 바로 그린다. 그 뒤 조용히 최신 값을 다시 읽어 달라졌을 때만 바꾼다. */
+  (function () {
+    var KEY = 'bethel_home_events_cache_v1';
+    function readCache() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (!raw) return null;
+        var o = JSON.parse(raw);
+        if (!o || typeof o !== 'object' || o.v !== 1) return null;
+        return o;
+      } catch (e) { return null; }
+    }
+    function writeCache(patch) {
+      try {
+        var cur = readCache() || { v: 1 };
+        for (var k in patch) { if (Object.prototype.hasOwnProperty.call(patch, k)) cur[k] = patch[k]; }
+        cur.v = 1;
+        cur.savedAt = Date.now();
+        localStorage.setItem(KEY, JSON.stringify(cur));
+        return cur;
+      } catch (e) { return null; }
+    }
+    window.bethelHomeCache = { KEY: KEY, read: readCache, write: writeCache };
+  })();
+  </script>
+
+  <script>
   /* 공지사항 — 앱과 같은 Firebase RTDB(bethel_state)의 notice · announcements 를 읽기 전용 GET 으로만 읽어 표시 */
   (function () {
     var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
@@ -915,6 +944,23 @@
     }
 
     var view = { notice: null, announcements: [], loaded: false, failed: false };
+    /* 🗂️ 279) 저장해 둔 마지막 공지를 먼저 그려 홈 진입 즉시 보이게 (렌더 1프레임 내) */
+    var cachedHome = (window.bethelHomeCache && window.bethelHomeCache.read) ? window.bethelHomeCache.read() : null;
+    if (cachedHome && (cachedHome.notice || (Array.isArray(cachedHome.announcements) && cachedHome.announcements.length))) {
+      view.notice = cachedHome.notice && typeof cachedHome.notice === 'object' ? cachedHome.notice : null;
+      view.announcements = Array.isArray(cachedHome.announcements) ? cachedHome.announcements : [];
+      view.loaded = true;
+    }
+    function noticeDataSignature(notice, anns) {
+      try {
+        var arr = Array.isArray(anns) ? anns : (anns && typeof anns === 'object' ? Object.keys(anns).map(function (k) { return anns[k]; }) : []);
+        return JSON.stringify([notice || null, arr]);
+      } catch (e) { return String(Date.now()); }
+    }
+    var noticeSignature = view.loaded ? noticeDataSignature(view.notice, view.announcements) : '';
+    function noticeAnnouncementsArray(anns) {
+      return Array.isArray(anns) ? anns : (anns && typeof anns === 'object' ? Object.keys(anns).map(function (k) { return anns[k]; }) : []);
+    }
     var CHIP_CLASS = {
       '필독/긴급': 'notice-chip--urgent',
       '출결/행정': 'notice-chip--admin',
@@ -1084,12 +1130,23 @@
       if (loading || typeof fetch !== 'function') return;
       loading = true;
       Promise.all([fetchJson('/notice'), fetchJson('/announcements')]).then(function (res) {
-        view.notice = res[0] && typeof res[0] === 'object' ? res[0] : null;
-        view.announcements = res[1] && typeof res[1] === 'object' ? res[1] : [];
+        var nextNotice = res[0] && typeof res[0] === 'object' ? res[0] : null;
+        var nextAnns = res[1] && typeof res[1] === 'object' ? res[1] : [];
+        var nextSig = noticeDataSignature(nextNotice, nextAnns);
+        var wasLoaded = view.loaded;
+        view.notice = nextNotice;
+        view.announcements = nextAnns;
         view.loaded = true;
         view.failed = false;
         loading = false;
-        render();
+        /* 🗂️ 279) 달라졌을 때만 다시 그리고 캐시를 갱신 — 캐시로 먼저 그린 화면이 깜빡이거나 높이가 튀지 않게 */
+        if (window.bethelHomeCache && window.bethelHomeCache.write) {
+          window.bethelHomeCache.write({ notice: nextNotice, announcements: noticeAnnouncementsArray(nextAnns) });
+        }
+        if (!wasLoaded || nextSig !== noticeSignature) {
+          noticeSignature = nextSig;
+          render();
+        }
       }).catch(function () {
         loading = false;
         if (!view.loaded) {
@@ -1154,6 +1211,9 @@
     var upcoming = [];
     var loaded = false;
     var failed = false;
+    var upcomingSig = '';
+    /* 🗂️ 279) 저장해 둔 마지막 일정을 먼저 그려 홈 진입 즉시 보이게 (렌더 1프레임 내 · fetch 2초 지연에도 바로 표시) */
+    var cachedSched = (window.bethelHomeCache && window.bethelHomeCache.read) ? window.bethelHomeCache.read() : null;
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     function todayStr() {
       var d = new Date();
@@ -1247,16 +1307,30 @@
       while (n > 1 && overflows()) { n -= 1; render(n); }
     }
     window.homeScheduleRelayout = layout;
-    function apply(list) {
-      var arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.keys(list).map(function (k) { return list[k]; }) : []);
+    function eventsArray(list) {
+      return Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.keys(list).map(function (k) { return list[k]; }) : []);
+    }
+    function upcomingSignature(list) {
+      return list.map(function (e) {
+        return [String(e.date || ''), clean(e.time), clean(e.title), clean(e.location), clean(e.category), e.done ? '1' : '0'].join('|');
+      }).join('\n');
+    }
+    function apply(list, fromCache) {
+      var arr = eventsArray(list);
       var today = todayStr();
-      upcoming = arr.filter(function (e) {
+      var next = arr.filter(function (e) {
         return e && typeof e === 'object' && !e.done && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || '')) && String(e.date) >= today;
       }).sort(function (a, b) {
         var c = String(a.date).localeCompare(String(b.date));
         if (c) return c;
         return String(a.time || '').localeCompare(String(b.time || ''));
       });
+      var nextSig = upcomingSignature(next);
+      /* 🗂️ 279) 캐시로 먼저 그린 그대로면 다시 그리지 않는다(깜빡임·높이 튐 0) */
+      if (fromCache && loaded && nextSig === upcomingSig) return;
+      if (loaded && nextSig === upcomingSig) { failed = false; return; }
+      upcoming = next;
+      upcomingSig = nextSig;
       loaded = true;
       failed = false;
       layout();
@@ -1265,10 +1339,19 @@
       if (typeof fetch !== 'function') { failed = true; render(0); return; }
       fetch(DB + '/events.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-        .then(apply)
+        .then(function (list) {
+          if (window.bethelHomeCache && window.bethelHomeCache.write) {
+            window.bethelHomeCache.write({ events: eventsArray(list) });
+          }
+          apply(list, false);
+        })
         .catch(function () { if (!loaded) { failed = true; render(0); } });
     }
-    render(0);
+    if (cachedSched && Array.isArray(cachedSched.events) && cachedSched.events.length) {
+      apply(cachedSched.events, true);
+    } else {
+      render(0);
+    }
     load();
     window.setInterval(function () { if (!document.hidden) load(); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });

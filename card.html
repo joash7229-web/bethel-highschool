@@ -205,7 +205,6 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
 .pick[aria-pressed="true"]{background:var(--brass-soft);border-color:var(--brass);color:var(--brass);box-shadow:inset 0 0 0 1px currentColor}
 .picks.rel-picks .pick{font-size:14px}
 #s-parent-rel-custom{margin-top:8px}
-#t-role-custom-row{margin-top:2px}
 
 .submit{
   width:100%;min-height:56px;margin-top:20px;
@@ -359,26 +358,9 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         <label class="fld" for="t-name">이름</label>
         <input type="text" id="t-name" maxlength="20" placeholder="예: 김흥국" aria-label="교사 이름" />
 
-        <label class="fld">직분 · 역할 <span class="opt">(여러 개 고를 수 있어요)</span></label>
-        <div class="picks" id="t-roles" data-many role="group" aria-label="직분과 역할">
-          <button type="button" class="pick" data-role="담임교사" aria-pressed="false">담임교사</button>
-          <button type="button" class="pick" data-role="부담임" aria-pressed="false">부담임</button>
-          <button type="button" class="pick" data-role="부장" aria-pressed="false">부장</button>
-          <button type="button" class="pick" data-role="총무" aria-pressed="false">총무</button>
-          <button type="button" class="pick" data-role="서기" aria-pressed="false">서기</button>
-          <button type="button" class="pick" data-role="회계" aria-pressed="false">회계</button>
-          <button type="button" class="pick" data-role="찬양단" aria-pressed="false">찬양단</button>
-          <button type="button" class="pick" data-role="새가족" aria-pressed="false">새가족</button>
-          <button type="button" class="pick" data-role="목사" aria-pressed="false">목사</button>
-          <button type="button" class="pick" data-role="전도사" aria-pressed="false">전도사</button>
-          <button type="button" class="pick" data-role="기획" aria-pressed="false">기획</button>
-          <button type="button" class="pick" data-role="기타" aria-pressed="false">기타</button>
-        </div>
-        <div id="t-role-custom-row" class="hide">
-          <label class="fld" for="t-role-custom">기타 직분 직접 입력 <span class="opt">(비워 두면 ‘기타’로 저장)</span></label>
-          <input type="text" id="t-role-custom" maxlength="20" placeholder="예: 미디어, 방송" aria-label="기타 직분 직접 입력" />
-          <p class="hintline">적으면 적은 이름(예: 미디어)이 직분·역할로 저장돼요.</p>
-        </div>
+        <!-- 🚫 279) 2026-12-26 06:02 흥국 님 "본인이 선택안하기" — 교사가 직분·역할을 직접 고르지 않는다.
+             직분·역할은 관리자가 앱의 [교사·반 설정]에서 지정한다. (제출값 roles: [] · 관리자 확인 대기) -->
+        <p class="hintline">직분·역할은 담당 선생님이 확인한 뒤 관리자가 [교사·반 설정]에서 지정합니다.</p>
 
         <label class="fld" for="t-class">담당 반 <span class="opt">(선택)</span></label>
         <select id="t-class" aria-label="담당 반">
@@ -433,7 +415,6 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   var TYPE_TEACHER = 'teacher';
   var type = TYPE_STUDENT;
   var gender = '';
-  var roles = [];
   var parentRel = '';
 
   function $(id) { return document.getElementById(id); }
@@ -516,23 +497,6 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     }
   }
 
-  /* ---------- 직분·역할 '기타' — 직접 적는 칸 열기/닫기 ---------- */
-  function syncRoleCustom() {
-    var row = $('t-role-custom-row');
-    var box = $('t-role-custom');
-    if (!row) return;
-    if (roles.indexOf('기타') !== -1) {
-      row.classList.remove('hide');
-    } else {
-      row.classList.add('hide');
-      if (box) box.value = '';
-    }
-  }
-
-  function cleanCustomRole(raw) {
-    return text(raw).replace(/[·⋅,/|;]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
-  }
-
   function warn(msg) {
     var el = $('form-warn');
     if (!msg) { el.classList.add('hide'); el.textContent = ''; return; }
@@ -571,15 +535,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       if (!digitsOf(tPhone)) { $('t-phone').classList.add('err'); warn('전화번호를 적어 주세요.'); focusEl('t-phone'); return; }
       if (!birthOk(tBirth)) { $('t-birth').classList.add('err'); warn('생년월일을 2010-05-03 처럼 다시 확인해 주세요.'); return; }
       var tClassLabel = text($('t-class').value);
-      /* '기타'를 골랐고 이름을 적었으면 '기타' 대신 적은 이름(예: 미디어)으로 보낸다 */
-      var finalRoles = roles.slice();
-      if (finalRoles.indexOf('기타') !== -1) {
-        var customRole = cleanCustomRole($('t-role-custom') ? $('t-role-custom').value : '');
-        if (customRole) {
-          finalRoles = finalRoles.filter(function (r) { return r !== '기타'; });
-          if (finalRoles.indexOf(customRole) === -1) finalRoles.push(customRole);
-        }
-      }
+      /* 🚫 279) 교사는 본인이 직분·역할을 고르지 않는다 — 늘 '미지정'으로 보내고 관리자가 [교사·반 설정]에서 지정한다 */
+      var finalRoles = [];
       rec = {
         type: TYPE_TEACHER,
         name: tName,
@@ -601,7 +558,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         app: 'bethel-highschool'
       };
       summary.push(['이름', tName]);
-      summary.push(['직분·역할', finalRoles.length ? finalRoles.join(' · ') : '—']);
+      summary.push(['직분·역할', '관리자 확인 대기']);
       summary.push(['담당 반', tClassLabel || '나중에 정함']);
       if (tBirth) summary.push(['생년월일', tBirth]);
       summary.push(['전화번호', tPhone]);
@@ -735,18 +692,6 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
         for (var j = 0; j < genderBtns.length; j++) {
           genderBtns[j].setAttribute('aria-pressed', genderBtns[j].getAttribute('data-gender') === gender ? 'true' : 'false');
         }
-        warn('');
-      });
-    }
-    var roleBtns = document.querySelectorAll('[data-role]');
-    for (var k = 0; k < roleBtns.length; k++) {
-      roleBtns[k].addEventListener('click', function () {
-        var r = this.getAttribute('data-role');
-        var idx = roles.indexOf(r);
-        if (idx === -1) roles.push(r);
-        else roles.splice(idx, 1);
-        this.setAttribute('aria-pressed', roles.indexOf(r) !== -1 ? 'true' : 'false');
-        syncRoleCustom();
         warn('');
       });
     }
