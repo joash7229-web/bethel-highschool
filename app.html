@@ -8387,6 +8387,26 @@ body.admin-mode.tab-pastor.designated-editor:not(.edit-locked) #aq-manage-settin
   #aq-manage-settings{font-size:13px !important; padding:5px 9px !important}
 }
 </style>
+<style id="build-276">
+/* ==========================================================================
+   🖼️ 276) 2026-12-25 흥국 님 "출석 배너 카드(반이름·교사 변경) 겹침 수정"
+   · 좁은 화면(≤600px): 반 아바타 + 글씨가 위 줄을 다 쓰고, [반이름·교사 변경] 버튼은
+     아래 줄 오른쪽에 깔끔하게 내려 글씨와 절대 겹치지 않는다.
+   · 배지(반을 고르면 담당 선생님이 보입니다 · 담당 선생님 연락처)는 칸 안에서 줄바꿈되어
+     어떤 글씨 크기에서도 카드 밖으로 넘치지 않는다.
+   ========================================================================== */
+.classbar-txt{min-width:0}
+#att-class-info-banner .classbar-line{min-width:0}
+#att-class-info-banner .classbar-line strong{min-width:0;overflow-wrap:anywhere}
+#att-class-info-banner .classbar-line .badge{white-space:normal;max-width:100%;text-align:left;line-height:1.45;height:auto}
+@media (max-width:600px){
+  #att-class-info-banner.classbar{align-items:flex-start;row-gap:8px}
+  #att-class-info-banner .classbar-seal{flex:0 0 32px;margin-top:1px}
+  #att-class-info-banner .classbar-txt{flex:1 1 0;min-width:0}
+  #att-class-info-banner .classbar-acts{flex:1 1 100%;justify-content:flex-end;min-width:0}
+  #att-class-info-banner .classbar-acts .btn{max-width:100%}
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -31247,7 +31267,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 22:25';
+const APP_BUILD = '2026-12-25 23:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
