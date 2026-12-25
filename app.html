@@ -2640,6 +2640,15 @@ body.large-font .poll-strip{font-size:13.5px;padding:7px 12px}
 .poll-me label{font-size:12.5px;font-weight:800;color:var(--strong);flex:0 0 auto}
 .poll-me .select{flex:1 1 150px;min-width:0;min-height:44px;font-size:15px;font-weight:800}
 .poll-me .hint{flex:1 1 100%;margin:0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+/* ✏️ 272) 바로 투표 — 한 줄 표시 + [바꾸기]로만 이름 고르기 펼침 */
+.poll-me-one{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+.poll-me-who{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;color:#12304A;letter-spacing:-.02em;line-height:1.35}
+.poll-me-change{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #2E74B8;background:#EEF6FD;color:#1D5C96;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+.poll-me-change:active{transform:scale(.97);background:#E0EEFA}
+.poll-me-pick{width:100%;min-width:0}
+.poll-me-pick.hidden{display:none !important}
+.poll-me-pick .select{width:100%;min-height:44px;font-size:15px;font-weight:800}
+body.large-font .poll-me-who{font-size:17.5px}
 .poll-list{display:flex;flex-direction:column;gap:10px;min-width:0}
 .poll-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:12px 12px 13px;display:flex;flex-direction:column;gap:9px;min-width:0}
 .poll-card.closed{background:var(--surface-2)}
@@ -7936,6 +7945,168 @@ body #pastor-quick-actions .pq-btn.birthday,body #pastor-admin-quick-actions .pq
   box-shadow:0 1px 2px rgba(15,23,42,.05), 0 2px 6px -4px rgba(15,23,42,.10) !important;
 }
 </style>
+
+<style id="modern-quick-272">
+/* ==========================================================================
+   ✨ 272) 2026-12-25 흥국 님 "교사모드 홈 화면이 허접 모던하게 정리" —
+   한번에 보기 빠른 실행을 sena(토스 패밀리) 룩으로 다시 짰다.
+   ① 컬러 이모지 → 단색 Lucide 인라인 SVG(18~20px)
+   ② 핵심 2×2 sena 블루/틸 카드 + 흰 카드 그룹(기도·일정·회의 / 재정·조직·자료 / 운영·소통) 1px 연민트 구분선
+   ③ 바로가기 컴팩트 칩(유튜브 · 홈페이지 · 네이버 카페 · 인스타 · 카카오톡)
+   ④ 맨 아래 padding-bottom 96px — 우하단 떠 있는 🏠 홈 버튼이 마지막 버튼을 가리지 않는다
+   ========================================================================== */
+#pastor-quick-actions.pqm,#pastor-admin-quick-actions.pqm{display:flex !important;flex-direction:column !important;gap:12px !important;min-width:0;padding-bottom:96px !important}
+.pqm-head .pastor-sec-title{font-size:20px !important;font-weight:900;letter-spacing:-.02em}
+.pqm-card{margin:0;padding:12px 12px 14px;border-radius:20px;border:1px solid #E1EEEF;background:#FFFFFF;box-shadow:0 2px 12px -8px rgba(23,50,77,.18);min-width:0;box-sizing:border-box}
+.pqm-card-core{padding:12px}
+.pqm-card-short{padding:12px 12px 12px}
+.pqm-title{margin:2px 2px 9px;font-size:13px;font-weight:800;color:#5B7C88;letter-spacing:-.01em;line-height:1.2}
+.pqm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.pqm-list{gap:1px;background:#E4F0F1;border:1px solid #E4F0F1;border-radius:15px;overflow:hidden}
+.pqm-span{grid-column:1 / -1 !important}
+
+/* ① 핵심 2×2 — 273) 2026-12-25 흥국 님 "여기도 너무 밝은 듯" — 진한 채움 대신 차분한 연틴트 카드
+   출석 #EFF5FB/#B8CFE6/#1E3A5F · 신상 #EDF6F6/#B0D6D8/#154B4E · 전체 심방 #EEF3FB/#BDD0EC/#1E3A63
+   아이콘은 각 영역의 단색 선형(#2E74B8 · #1D9499 · #3B6EB0) */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn:not(#pq-all-visitation),
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation){
+  display:flex !important;align-items:center !important;justify-content:center !important;gap:8px !important;
+  min-height:60px !important;padding:10px 8px !important;border-radius:15px !important;border:1.5px solid #B8CFE6 !important;
+  background:#EFF5FB !important;color:#1E3A5F !important;
+  font-size:18px !important;font-weight:900 !important;letter-spacing:-.025em !important;white-space:nowrap !important;
+  box-shadow:0 2px 8px -6px rgba(23,50,77,.22) !important;
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-students,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-students,
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-teacher-profiles,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-teacher-profiles{background:#EDF6F6 !important;border-color:#B0D6D8 !important;color:#154B4E !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation{
+  align-items:center !important;justify-content:center !important;gap:8px !important;
+  min-height:54px !important;padding:10px 8px !important;border-radius:15px !important;border:1.5px solid #BDD0EC !important;
+  background:#EEF3FB !important;color:#1E3A63 !important;
+  font-size:17px !important;font-weight:900 !important;letter-spacing:-.025em !important;white-space:nowrap !important;
+  box-shadow:0 2px 8px -6px rgba(23,50,77,.22) !important;
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn b,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn b{font-size:18px !important;font-weight:900 !important;color:inherit !important;white-space:nowrap !important;letter-spacing:-.025em !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation b,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation b{font-size:17px !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn .ic,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn .ic{display:inline-flex !important;align-items:center;flex:0 0 auto;color:#2E74B8 !important;font-size:20px !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn .ic svg,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn .ic svg{width:20px !important;height:20px !important;display:block}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-students .ic,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-students .ic,
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-teacher-profiles .ic,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-teacher-profiles .ic{color:#1D9499 !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-all-visitation .ic,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-all-visitation .ic{color:#3B6EB0 !important}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn:not(#pq-all-visitation):active,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation):active{filter:brightness(.97)}
+@media (max-width:380px){
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn b,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn b,
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn:not(#pq-all-visitation),
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation){font-size:16.5px !important}
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn .ic svg,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn .ic svg{width:18px !important;height:18px !important}
+}
+
+/* ② 흰 카드 그룹 — 1px 연민트 구분선 리스트 */
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){
+  display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;
+  min-height:52px !important;padding:9px 10px 9px 12px !important;border:0 !important;border-radius:0 !important;
+  background:#FFFFFF !important;color:#16324A !important;box-shadow:none !important;
+  font-size:16.5px !important;font-weight:800 !important;letter-spacing:-.02em !important;white-space:nowrap !important;text-align:left !important;
+}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+body #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-pastor-inbox,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-pastor-inbox{
+  align-items:center !important;justify-content:flex-start !important;gap:8px !important;
+  min-height:52px !important;padding:9px 10px 9px 12px !important;border:0 !important;border-radius:0 !important;
+  background:#FFFFFF !important;color:#16324A !important;box-shadow:none !important;
+  font-size:16.5px !important;font-weight:800 !important;letter-spacing:-.02em !important;white-space:nowrap !important;text-align:left !important;
+}
+body.designated-editor:not(.edit-locked) #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+body.designated-editor:not(.edit-locked) #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only{display:flex !important}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn b,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn b{font-size:16.5px !important;font-weight:800 !important;color:#16324A !important;white-space:nowrap !important;letter-spacing:-.02em !important}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn .ic,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn .ic{display:inline-flex !important;align-items:center;flex:0 0 auto;color:#2E74B8 !important;font-size:18px !important}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn .ic svg,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn .ic svg{width:19px !important;height:19px !important;display:block}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:active,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:active{background:#EAF4F6 !important}
+body.large-font #pastor-quick-actions.pqm .pqm-core-grid .pq-btn,body.large-font #pastor-quick-actions.pqm .pqm-core-grid .pq-btn b,
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn,body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn b{font-size:19.5px !important}
+body.large-font #pastor-quick-actions.pqm .pqm-list .pq-btn,body.large-font #pastor-quick-actions.pqm .pqm-list .pq-btn b,
+body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn,body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn b{font-size:18px !important}
+@media (max-width:380px){
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn b,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn b,
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn{font-size:16.5px !important}
+  body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn .ic svg,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn .ic svg{width:18px !important;height:18px !important}
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn,
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn b,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn b{font-size:15px !important}
+}
+
+/* ③ 바로가기 컴팩트 칩 */
+.pqm-shortcuts{display:flex !important;flex-wrap:wrap;gap:8px}
+.pqm-short{flex:1 1 calc(33.333% - 6px);display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:8px 6px;border-radius:12px;border:1px solid #E1ECEF;background:#F7FBFB;color:#234459;text-decoration:none !important;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;min-width:0;box-sizing:border-box}
+.pqm-short .ic{display:inline-flex;flex:0 0 auto;color:#2E74B8}
+.pqm-short .ic svg{width:17px;height:17px;display:block}
+.pqm-short b{font-size:14px;font-weight:800;color:#234459;white-space:nowrap}
+.pqm-short:active{transform:scale(.98);background:#E8F4F5}
+@media (max-width:380px){.pqm-short b{font-size:13px}}
+.pqm-hidden-old,.pq-hidden{display:none !important}
+.pqm + .home-add-row,.pqm .home-add-row{margin-top:2px;justify-content:center}
+#section-pastor{padding-bottom:16px}
+
+/* ④ 272) 역할별 부분 수정·삭제 — 서기는 회의록, 회계는 헌금·회계 장부 (지정자 체크 없어도) */
+body.edit-locked.minutes-editor #meeting-new-note{display:block !important}
+body.edit-locked.minutes-editor [onclick*="openMeetingModal("],
+body.edit-locked.minutes-editor [onclick*="startNewMeetingNote("],
+body.edit-locked.minutes-editor [onclick*="deleteMeetingRecord("],
+body.edit-locked.minutes-editor [onclick*="restoreMeetingEvent("],
+body.edit-locked.minutes-editor [onclick*="saveMeetingForm("]{display:inline-flex !important}
+body.edit-locked.ledger-editor .offer-form-card{display:block !important}
+body.edit-locked.ledger-editor [onclick*="saveOfferingForm("],
+body.edit-locked.ledger-editor [onclick*="deleteOffering("],
+body.edit-locked.ledger-editor [onclick*="deleteOfferingFromModal("],
+body.edit-locked.ledger-editor [onclick*="openOfferRecordModal("],
+body.edit-locked.ledger-editor [onclick*="saveOfferRecordModal("],
+body.edit-locked.ledger-editor [onclick*="openBulkOfferModal("],
+body.edit-locked.ledger-editor [onclick*="openOfferingManage("],
+body.edit-locked.ledger-editor [onclick*="openOfferingNoteEdit("],
+body.edit-locked.ledger-editor [onclick*="manageDeleteOfferings("],
+body.edit-locked.ledger-editor [onclick*="manageChangeOfferingType("],
+body.edit-locked.ledger-editor [onclick*="deleteOfferingDate("],
+body.edit-locked.ledger-editor [onclick*="saveOfferingNote("],
+body.edit-locked.ledger-editor [onclick*="resetOfferingForm("],
+body.edit-locked.ledger-editor [onclick*="saveLedgerForm("],
+body.edit-locked.ledger-editor [onclick*="editLedgerRecord("],
+body.edit-locked.ledger-editor [onclick*="deleteLedgerRecord("],
+body.edit-locked.ledger-editor [onclick*="startLedgerEntryFromRow("],
+body.edit-locked.ledger-editor [onclick*="undoLastLedgerEntry("],
+body.edit-locked.ledger-editor [onclick*="saveBudget("],
+body.edit-locked.ledger-editor [onclick*="saveCarryover("],
+body.edit-locked.ledger-editor [onclick*="openBudgetPlanModal("],
+body.edit-locked.ledger-editor [onclick*="saveQuickOffering("],
+body.edit-locked.ledger-editor [onclick*="pickLedgerReceipt("],
+body.edit-locked.ledger-editor [onclick*="removeLedgerReceipt("],
+body.edit-locked.ledger-editor [onclick*="resetLedgerForm("],
+body.edit-locked.ledger-editor [onclick*="cancelLedgerEdit("]{display:inline-flex !important}
+.ed-item:not(.on) .ed-state.ed-state-role.role-minutes{color:#0F5F7A;background:#E3F2F7;border-color:#9FD0DF}
+.ed-item:not(.on) .ed-state.ed-state-role.role-ledger{color:#0C5F3A;background:#E4F5EC;border-color:#9BD9BB}
+.ed-item:not(.on) .ed-state.ed-state-role.role-both{color:#284A86;background:#EAF1FA;border-color:#A9C4E4}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -8384,80 +8555,127 @@ body #pastor-quick-actions .pq-btn.birthday,body #pastor-admin-quick-actions .pq
       <div id="pastor-search-panel" class="qsearch-panel hidden" aria-label="검색 결과"></div>
     </div>
 
+    <!-- ✨ 272) 2026-12-25 흥국 님 "교사모드 홈 화면이 허접 모던하게 정리" —
+         컬러 이모지 → 단색 Lucide 인라인 SVG · 핵심 2×2(sena 블루/틸) + 흰 카드 그룹(기도·일정·회의 / 재정·조직·자료) + 바로가기 칩.
+         기존 버튼 id·onclick·권한 가드(designated-only · 교사 쪽지함 · 공지 올리기)는 그대로 둔다. -->
     <div class="pastor-sec" id="pastor-quick-sec">
-      <div class="pastor-sec-head">
-        <h3 class="pastor-sec-title">⚡ 교사 빠른 실행</h3>
+      <div class="pastor-sec-head pqm-head">
+        <h3 class="pastor-sec-title">빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
-        <button type="button" class="btn btn-sm ql-edit-btn" id="pq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
+        <button type="button" class="btn btn-sm ql-edit-btn" id="pq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 바로가기(네이버 카페·인스타·카카오톡)의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
       </div>
-      <div id="pastor-quick-actions" class="pastor-quick-grid" role="group" aria-label="교사 빠른 실행">
-        <!-- ✨ 268) 2026-12-25 흥국 님 — 관리자모드와 같은 키워드 순서로 보이는 버튼만 자동으로 모인다:
-             ① 출석 → ② 신상 → ③ 심방(전체 심방) → ④ 기도(적기·보기) → ⑤ 공지 → ⑥ 소통 → ⑦ 일정·축하(행사·생일)
-             → ⑧ 회의·결정(교사회의록·투표) → ⑨ 재정(헌금) → ⑩ 조직(임원) → ⑪ 소식(주보·네이버 카페) → ⑫ 외부 링크(인스타·카카오톡) -->
-        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
-        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="pq-teacher-att-count">17</span>)</b></button>
-        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="pq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
-        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
-        <button type="button" class="pq-btn" data-cat="visit" data-cat="vis" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
-        <button type="button" class="pq-btn" data-cat="visit" data-cat="vis" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic">📝</span><b>심방 기록 모아보기</b></button>
-        <button type="button" class="pq-btn" data-cat="prayer" data-cat="vis" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
-        <button type="button" class="pq-btn" data-cat="prayer" data-cat="prayer" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
-        <button type="button" class="pq-btn designated-only" data-cat="notice" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
-        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="pq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)"><span class="ic">📬</span><b>교사 쪽지함 (<span id="pq-inbox-count">0</span>)</b></button>
-        <button type="button" class="pq-btn" data-cat="sched" data-cat="sched" id="pq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
-        <button type="button" class="pq-btn" data-cat="sched" data-cat="prayer" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
-        <button type="button" class="pq-btn" data-cat="meeting" data-cat="sched" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
-        <button type="button" class="pq-btn" data-cat="meeting" data-cat="part" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
-        <button type="button" class="pq-btn" data-cat="fin" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <button type="button" class="pq-btn" data-cat="org" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
-        <button type="button" class="pq-btn" data-cat="news" data-cat="part" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
-      </div>
-      <div class="home-add-row">
-        <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
+      <div id="pastor-quick-actions" class="pqm" role="group" aria-label="교사 빠른 실행">
+        <section class="pqm-card pqm-card-core" aria-label="핵심">
+          <h4 class="pqm-title">핵심</h4>
+          <div class="pqm-grid pqm-core-grid">
+<button type="button" class="pq-btn pq-fill" data-cat="att" id="pq-attendance" onclick="switchTab('attendance')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><b>출석 체크</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="att" id="pq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><b>교사 출석 (<span id="pq-teacher-att-count">16</span>)</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상·심방</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="stu" id="pq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2"/><path d="M16 14h2"/></svg></span><b>교사 신상</b></button>
+<button type="button" class="pq-btn pq-fill pq-wide" data-cat="visit" id="pq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>고등부 전체 심방</b></button>
+          </div>
+        </section>
+        <section class="pqm-card" aria-label="기도·일정·회의">
+          <h4 class="pqm-title">기도 · 일정 · 회의</h4>
+          <div class="pqm-grid pqm-list">
+<button type="button" class="pq-btn" data-cat="prayer" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><b>기도제목 적기</b></button>
+<button type="button" class="pq-btn" data-cat="prayer" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>기도제목 보기</b></button>
+<button type="button" class="pq-btn" data-cat="sched" id="pq-events" onclick="switchTab('events')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><b>행사</b></button>
+<button type="button" class="pq-btn" data-cat="sched" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span><b>생일</b></button>
+<button type="button" class="pq-btn" data-cat="meeting" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><b>교사회의록</b></button>
+<button type="button" class="pq-btn" data-cat="meeting" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg></span><b>투표</b></button>
+          </div>
+        </section>
+        <section class="pqm-card" aria-label="재정·조직·자료">
+          <h4 class="pqm-title">재정 · 조직 · 자료</h4>
+          <div class="pqm-grid pqm-list">
+<button type="button" class="pq-btn" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
+<button type="button" class="pq-btn" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
+<button type="button" class="pq-btn" data-cat="news" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
+<button type="button" class="pq-btn" data-cat="news" id="pq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 교사 확인 뒤 이 앱 안에서 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
+<button type="button" class="pq-btn designated-only" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
+<button type="button" class="pq-btn" data-cat="comm" id="pq-pastor-inbox" onclick="openPastorInboxModal()" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)" style="display:none"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><b>교사 쪽지함 (<span id="pq-inbox-count">0</span>)</b></button>
+          </div>
+        </section>
+        <section class="pqm-card pqm-card-short" aria-label="바로가기">
+          <h4 class="pqm-title">바로가기</h4>
+          <div class="pqm-grid pqm-shortcuts" id="pq-shortcuts">
+<a class="pqm-short" id="pq-youtube" href="https://youtube.com/@bedelchurch" target="_blank" rel="noopener noreferrer" title="벧엘교회 유튜브 채널 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></span><b>유튜브</b></a>
+<a class="pqm-short" id="pq-homepage" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><b>홈페이지</b></a>
+<a class="pqm-short pqm-short-cafe" id="pq-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener noreferrer" title="고등부 네이버 카페 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span><b>네이버 카페</b></a>
+<a class="pqm-short" id="pq-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener noreferrer" title="벧엘교회 고등부 인스타그램(@bethel_youthz) — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span><b>인스타</b></a>
+<a class="pqm-short" id="pq-kakao" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="고등부 교사 카톡방 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>카카오톡</b></a>
+          </div>
+        </section>
+        <div class="pqm-hidden-old" hidden aria-hidden="true">
+<button type="button" class="pq-btn pq-hidden" data-cat="vis" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><b>심방 기록 모아보기</b></button>
+<button type="button" class="pq-btn pq-hidden" data-cat="comm" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
+        </div>
+        <div class="home-add-row">
+          <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
+        </div>
       </div>
     </div>
 
-    <!-- ⓪-2 ⚡ 관리자 빠른 실행 — 관리자모드 [⛪ 한눈에]에서도 교사모드처럼 이 그리드만 깔끔하게 (2026-12-21) -->
+    <!-- ⓪-2 ⚡ 관리자 빠른 실행 — 관리자모드 [⛪ 한눈에]에서도 같은 모던 카드 틀 (272) -->
     <div class="pastor-sec" id="pastor-admin-quick-sec">
-      <div class="pastor-sec-head">
-        <h3 class="pastor-sec-title">⚡ 관리자 빠른 실행</h3>
+      <div class="pastor-sec-head pqm-head">
+        <h3 class="pastor-sec-title">빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
         <span class="aq-head-btns">
-          <!-- 🧹 268) 2026-12-25 흥국 님 "삭제" — ⚙️ 관리 설정 옆의 중복 [⚙️ 링크 수정] 버튼 제거(링크 수정은 ⚙️ 관리 설정 한눈에 모달 맨 위 타일로 그대로) -->
           <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 수정·삭제 권한 지정 · 탭 등록·복원 · 공지 · 부서 설정·백업 · 관리자모드 전체 열기">⚙️ 관리 설정</button>
         </span>
       </div>
-      <div id="pastor-admin-quick-actions" class="pastor-quick-grid" role="group" aria-label="관리자 빠른 실행">
-        <!-- ✨ 268) 2026-12-25 흥국 님 "이동 하고 비슷한 키워드 끼리 모아 주세요 / 탭 색을 강조" + "기도,생일이 키워드가 같아"(짝을 제대로) — 키워드 100% 일치 2열 짝 순서:
-             ① 출석(✅ 출석 체크 · 📋 교사 출석) ② 신상(🧑 학생 신상·심방 · 🗂️ 교사 신상) ③ 심방(🙏 고등부 전체 심방 — 가로 전체 폭 단독 1줄)
-             ④ 기도(🙏 기도제목 적기 · 📖 기도제목 보기) ⑤ 공지(📢 공지 올리기 · 📢 공지 관리) ⑥ 소통(📨 단체문자 · 📬 선생님 온 글)
-             ⑦ 일정·축하(📅 행사 · 🎂 생일) ⑧ 회의·결정(📝 교사회의록 · 🗳️ 투표) ⑨ 재정(💰 헌금 · 📒 회계 장부) ⑩ 조직(👑 임원 · 🧑‍🏫 교사·반 설정)
-             ⑪ 소식·외부 링크(📰 주보 · ☕ 네이버 카페 — 스크립트가 주보 바로 뒤에 붙인다) ⑫ 외부 링크(📸 인스타 · 💬 카카오톡 — 맨 끝)
-             색은 아래 ⑦ 268 CSS(data-cat). 홀수 카테고리(③ 심방 등) 버튼은 pq-span 으로 가로 전체 폭 -->
-        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic">✅</span><b>출석 체크</b></button>
-        <button type="button" class="pq-btn" data-cat="att" data-cat="att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic">📋</span><b>교사 출석 (<span id="aq-teacher-att-count">17</span>)</b></button>
-        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="aq-students" onclick="switchTab('students')"><span class="ic">🧑</span><b>학생 신상·심방</b></button>
-        <button type="button" class="pq-btn" data-cat="stu" data-cat="stu" id="aq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic">🗂️</span><b>교사 신상</b></button>
-        <button type="button" class="pq-btn" data-cat="visit" data-cat="vis" id="aq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic">🙏</span><b>고등부 전체 심방</b></button>
-        <button type="button" class="pq-btn" data-cat="prayer" data-cat="vis" id="aq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic">🙏</span><b>기도제목 적기</b></button>
-        <button type="button" class="pq-btn" data-cat="prayer" data-cat="prayer" id="aq-prayer-list" onclick="openPrayerListModal()"><span class="ic">📖</span><b>기도제목 보기</b></button>
-        <button type="button" class="pq-btn designated-only" data-cat="notice" data-cat="notice" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 📢 공지사항에 바로 올립니다"><span class="ic">📢</span><b>공지 올리기</b></button>
-        <button type="button" class="pq-btn" data-cat="notice" data-cat="notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic">📢</span><b>공지 관리</b></button>
-        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic">📨</span><b>단체문자</b></button>
-        <button type="button" class="pq-btn" data-cat="comm" data-cat="comm" id="aq-pastor-inbox" onclick="openPastorInboxModal()" style="display:none" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)"><span class="ic">📬</span><b>교사 쪽지함 (<span id="aq-inbox-count">0</span>)</b></button>
-        <button type="button" class="pq-btn" data-cat="sched" data-cat="sched" id="aq-events" onclick="switchTab('events')"><span class="ic">📅</span><b>행사</b></button>
-        <button type="button" class="pq-btn" data-cat="sched" data-cat="prayer" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic">🎂</span><b>생일</b></button>
-        <button type="button" class="pq-btn" data-cat="meeting" data-cat="sched" id="aq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic">📝</span><b>교사회의록</b></button>
-        <button type="button" class="pq-btn" data-cat="meeting" data-cat="part" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic">🗳️</span><b>투표</b></button>
-        <button type="button" class="pq-btn" data-cat="fin" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic">💰</span><b>헌금</b></button>
-        <button type="button" class="pq-btn" data-cat="fin" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic">📒</span><b>회계 장부</b></button>
-        <button type="button" class="pq-btn" data-cat="org" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic">👑</span><b>임원</b></button>
-        <button type="button" class="pq-btn" data-cat="org" data-cat="org" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic">🧑‍🏫</span><b>교사·반 설정</b></button>
-        <button type="button" class="pq-btn" data-cat="news" data-cat="part" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic">📰</span><b>주보</b></button>
-      </div>
-      <div class="home-add-row">
-        <button type="button" class="home-add-btn" id="aq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
+      <div id="pastor-admin-quick-actions" class="pqm" role="group" aria-label="관리자 빠른 실행">
+        <section class="pqm-card pqm-card-core" aria-label="핵심">
+          <h4 class="pqm-title">핵심</h4>
+          <div class="pqm-grid pqm-core-grid">
+<button type="button" class="pq-btn pq-fill" data-cat="att" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><b>출석 체크</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><b>교사 출석 (<span id="aq-teacher-att-count">16</span>)</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="stu" id="aq-students" onclick="switchTab('students')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><b>학생 신상·심방</b></button>
+<button type="button" class="pq-btn pq-fill" data-cat="stu" id="aq-teacher-profiles" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><path d="M16 10h2"/><path d="M16 14h2"/></svg></span><b>교사 신상</b></button>
+<button type="button" class="pq-btn pq-fill pq-wide" data-cat="visit" id="aq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>고등부 전체 심방</b></button>
+          </div>
+        </section>
+        <section class="pqm-card" aria-label="기도·일정·회의">
+          <h4 class="pqm-title">기도 · 일정 · 회의</h4>
+          <div class="pqm-grid pqm-list">
+<button type="button" class="pq-btn" data-cat="prayer" id="aq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><b>기도제목 적기</b></button>
+<button type="button" class="pq-btn" data-cat="prayer" id="aq-prayer-list" onclick="openPrayerListModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>기도제목 보기</b></button>
+<button type="button" class="pq-btn" data-cat="sched" id="aq-events" onclick="switchTab('events')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><b>행사</b></button>
+<button type="button" class="pq-btn" data-cat="sched" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span><b>생일</b></button>
+<button type="button" class="pq-btn" data-cat="meeting" id="aq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><b>교사회의록</b></button>
+<button type="button" class="pq-btn" data-cat="meeting" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg></span><b>투표</b></button>
+          </div>
+        </section>
+        <section class="pqm-card" aria-label="운영·소통·재정·자료">
+          <h4 class="pqm-title">운영 · 소통 · 재정 · 자료</h4>
+          <div class="pqm-grid pqm-list">
+<button type="button" class="pq-btn designated-only" data-cat="notice" id="aq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기 — 제목과 내용을 적어 앱 공지와 홈페이지 공지사항에 바로 올립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기</b></button>
+<button type="button" class="pq-btn" data-cat="notice" id="aq-announcements" onclick="switchTab('announcements')" title="공지 관리 — 공지 등록·배너·팝업"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><b>공지 관리</b></button>
+<button type="button" class="pq-btn" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
+<button type="button" class="pq-btn" data-cat="comm" id="aq-pastor-inbox" onclick="openPastorInboxModal()" title="교사 쪽지함 — 선생님들이 목사님께 남긴 반별 노트와 비공개 쪽지를 한 번에 봅니다 (목사님·부장·총무 전용)" style="display:none"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><b>교사 쪽지함 (<span id="aq-inbox-count">0</span>)</b></button>
+<button type="button" class="pq-btn" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
+<button type="button" class="pq-btn" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg></span><b>회계 장부</b></button>
+<button type="button" class="pq-btn" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
+<button type="button" class="pq-btn" data-cat="org" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><b>교사·반 설정</b></button>
+<button type="button" class="pq-btn" data-cat="news" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
+<button type="button" class="pq-btn" data-cat="news" id="aq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 교사 확인 뒤 이 앱 안에서 봅니다 (지정 관리자는 새 월호 PDF 올리기)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
+          </div>
+        </section>
+        <section class="pqm-card pqm-card-short" aria-label="바로가기">
+          <h4 class="pqm-title">바로가기</h4>
+          <div class="pqm-grid pqm-shortcuts" id="aq-shortcuts">
+<a class="pqm-short" id="aq-youtube" href="https://youtube.com/@bedelchurch" target="_blank" rel="noopener noreferrer" title="벧엘교회 유튜브 채널 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></span><b>유튜브</b></a>
+<a class="pqm-short" id="aq-homepage" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><b>홈페이지</b></a>
+<a class="pqm-short pqm-short-cafe" id="aq-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener noreferrer" title="고등부 네이버 카페 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span><b>네이버 카페</b></a>
+<a class="pqm-short" id="aq-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener noreferrer" title="벧엘교회 고등부 인스타그램(@bethel_youthz) — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span><b>인스타</b></a>
+<a class="pqm-short" id="aq-kakao" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="고등부 교사 카톡방 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>카카오톡</b></a>
+          </div>
+        </section>
+        <div class="home-add-row">
+          <button type="button" class="home-add-btn" id="aq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
+        </div>
       </div>
     </div>
 
@@ -9167,10 +9385,17 @@ body #pastor-quick-actions .pq-btn.birthday,body #pastor-admin-quick-actions .pq
         <button type="button" class="btn btn-outline" id="poll-refresh-btn" onclick="refreshPollsNow()">🔄 새로 고침</button>
         <p class="ev-actionbar-hint">보기를 눌러 고르고 <b>🗳️ 투표하기</b>를 누르면 결과 막대에 바로 반영됩니다. <b>📲 카톡 투표 링크 복사</b>로 선생님들께 링크를 보내면 카톡에서도 투표할 수 있어요.</p>
       </div>
-      <div class="poll-me">
-        <label for="poll-voter-select">🙋 투표하는 선생님</label>
-        <select id="poll-voter-select" class="select" onchange="onPollVoterChange(this.value)" aria-label="투표하는 선생님 이름"></select>
-        <p class="hint">이 이름으로 1표가 들어갑니다. 같은 이름으로 다시 누르면 앞의 선택이 바뀝니다.</p>
+      <!-- ✏️ 272) 2026-12-25 흥국 님 "투표 선생님 이름 고르지 않고 바로 할수 있도록" —
+           기기 본인 이름(currentDeviceTeacher)으로 자동 지정 · 이름이 없으면 익명(기기 ID)으로 바로 1표 · [바꾸기]를 누를 때만 이름 고르기 열림 -->
+      <div class="poll-me" id="poll-me-card">
+        <div class="poll-me-one">
+          <span class="poll-me-who" id="poll-me-who">🙋 투표하는 선생님</span>
+          <button type="button" class="poll-me-change" id="poll-me-change-btn" onclick="togglePollVoterPicker()" aria-expanded="false">바꾸기</button>
+        </div>
+        <div class="poll-me-pick hidden" id="poll-me-pick">
+          <select id="poll-voter-select" class="select" onchange="onPollVoterChange(this.value)" aria-label="투표하는 선생님 이름"></select>
+        </div>
+        <p class="hint" id="poll-me-hint">보기를 누르고 [🗳️ 투표하기]를 누르면 바로 1표가 들어갑니다. 같은 이름(같은 기기)으로 다시 누르면 앞의 선택이 바뀝니다.</p>
       </div>
       <div id="poll-sync-line"></div>
       <div id="poll-list" class="poll-list"></div>
@@ -10042,7 +10267,7 @@ body #pastor-quick-actions .pq-btn.birthday,body #pastor-admin-quick-actions .pq
         </div>
         <div class="ed-body">
           <p class="ed-desc">체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있습니다. 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크·기도제목 적기는 계속 가능).</p>
-          <p class="ed-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b></p>
+          <p class="ed-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b><br>🧾 서기는 회의록, 회계는 헌금·회계 장부 수정·삭제 가능</p>
           <div class="ed-owner-row" id="edit-delete-owner">
             <span class="ed-owner-name" id="edit-delete-owner-name">김흥국 부장님</span>
             <span class="ed-owner-badge">본인 · 항상 허용</span>
@@ -15515,7 +15740,7 @@ function absenceStudents(list, dateStr) {
 /* 3주 이상 연속 결석한 교사 목록 */
 function absenceTeachers(dateStr) {
   const end = sundayRefOf(dateStr || currentTeacherSunday());
-  return sortedTeachers().map(function (t) {
+  return teacherAttendPool().map(function (t) {   /* ⛪ 272) 목사님 제외 */
     return { teacher: t, weeks: teacherAbsenceStreak(t.id, end) };
   }).filter(function (it) { return it.weeks >= ABSENCE_ALERT_WEEKS; })
     .sort(function (a, b) { return (b.weeks - a.weeks) || teacherRoleRank(teacherPrimaryRole(a.teacher)) - teacherRoleRank(teacherPrimaryRole(b.teacher)); });
@@ -17465,11 +17690,9 @@ function blockOtherClassEditToast() { showToast('다른 반은 신상·기도제
 function attendanceEditBlockedFor(studentId) {
   /* ✅ 256) 미인증 폰(선생님 이름 미선택)은 보기 전용 — 이름을 고르기 전에는 출석을 바꿀 수 없다 */
   if (typeof attendanceUnverifiedTeacher === 'function' && attendanceUnverifiedTeacher()) return true;
-  /* 🧪 263) 교사모드 비담임 일반 교사(담당 반 없는 비관리자)도 보기 전용 — 화면의 체크 버튼을 숨긴 것과 같게 함수도 막는다 (2026-12-24) */
-  if (simpleModeOn() && !adminModeOn()) {
-    const _nh = currentDeviceTeacher();
-    if (_nh && typeof teacherIsNonHomeroom === 'function' && teacherIsNonHomeroom(_nh)) return true;
-  }
+  /* ✏️ 272) 2026-12-25 흥국 님 "출석체크는 다 할수 있도록 담임부재시 비담임이 할수 있도록" —
+     이름을 고른 비담임 교사(담당 반 없는 일반 교사)도 모든 정규 반의 출석 체크(출석·본당예배·결석·심방 체크·결석 사유)를
+     대신할 수 있다. 수정·삭제는 지정 관리자만(다른 함수 가드 그대로) · 미인증 폰은 위에서 계속 막는다. */
   const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
   return !!(stu && isOtherClassRestricted(classIdOf(stu)));
 }
@@ -17499,8 +17722,9 @@ function batchAttendancePermission() {
   const t = currentDeviceTeacher();
   if (isDesignatedEditor(t)) return { allowed: true, scope: 'all', classId: '', who: 'designated' };
   if (!t) return { allowed: false, scope: 'none', classId: '', who: 'none' };
+  /* ✏️ 272) 비담임 교사(담당 반 없는 일반 교사)도 담임 부재 시 모든 정규 반 일괄 출석·심방 체크를 대신한다 (광야 제외) */
   if (typeof teacherIsNonHomeroom === 'function' && teacherIsNonHomeroom(t)) {
-    return { allowed: false, scope: 'none', classId: '', who: 'nonhomeroom' };
+    return { allowed: true, scope: 'all', classId: '', who: 'nonhomeroom' };
   }
   const my = String(t.classId || '').trim();
   if (my) return { allowed: true, scope: 'own', classId: my, who: 'homeroom' };
@@ -17526,6 +17750,9 @@ function batchAttendanceBlockedToast() {
   const bp = batchAttendancePermission();
   if (!bp.allowed) { showToast('일괄 출석은 담당 반이 있는 담임 선생님과 지정 관리자만 쓸 수 있어요.', 'warning'); return; }
   if (bp.scope === 'own') { showToast('일괄 출석은 내 반에서만 쓸 수 있어요.', 'warning'); return; }
+  if (bp.who === 'none' && typeof attendanceUnverifiedTeacher === 'function' && attendanceUnverifiedTeacher()) {
+    showToast('선생님 이름을 먼저 골라 주세요. [내 반 바로 열기]에서 이름을 고르면 출석 체크가 열립니다.', 'warning'); return;
+  }
   blockOtherClassEditToast();
 }
 function syncBatchAttendanceUI() {
@@ -17855,10 +18082,13 @@ function syncAttendanceTeacherScope() {
       el.innerHTML = '<span class="sc-ic">👀</span><span class="sc-txt">다른 반도 보기 중 · 1~3학년 모든 반 출석부를 볼 수 있습니다. 다른 반은 신상·기도제목만 볼 수 있어요. (🏜️ 광야 방은 제외)</span>' +
         '<button type="button" class="scope-toggle-btn back-own" id="att-own-class-btn" onclick="setTeacherAttOtherView(false)">🏠 내 반으로</button>';
     } else if (scope.mode === 'open') {
-      el.className = 'att-scope-banner open';
+      const _nhNow = !!(scope.who && typeof teacherIsNonHomeroom === 'function' && teacherIsNonHomeroom(scope.who));
+      el.className = 'att-scope-banner open' + (_nhNow ? ' nonhomeroom' : '');
       const openTxt = scope.who
-        ? teacherHonorName(scope.who.name) + ' 선생님 — 담당 반이 정해지지 않았습니다. 아래 [내 반 바로 열기]에서 내 이름을 고르거나 반을 눌러 주세요.'
-        : '선생님 이름을 아직 고르지 않았습니다. 아래 [내 반 바로 열기]에서 내 이름을 고르면 내 반 출석부와 [✅ 출석 한번에 체크]가 열립니다. 지금은 보기만 됩니다.';
+        ? (_nhNow
+          ? teacherHonorName(scope.who.name) + ' 선생님 — 담임 부재 시 대신 출석 체크할 수 있습니다. 수정·삭제는 지정 관리자만 가능합니다.'
+          : teacherHonorName(scope.who.name) + ' 선생님 — 담당 반이 정해지지 않았습니다. 아래 [내 반 바로 열기]에서 내 이름을 고르거나 반을 눌러 주세요.')
+        : '선생님 이름을 아직 고르지 않았습니다. 아래 [내 반 바로 열기]에서 내 이름을 고르면 출석 체크가 열립니다. 지금은 보기만 됩니다.';
       el.innerHTML = '<span class="sc-ic">👩‍🏫</span><span class="sc-txt">' + escapeHtml(openTxt) + '</span>';
     } else {
       el.className = 'att-scope-banner hidden';
@@ -18014,23 +18244,20 @@ function appHomeNavClick(ev) {
 /* 🧭 266) 한번에 보기 빠른 실행 — 화면에 '보이는' 버튼이 홀수로 끝나면 마지막 버튼을 가로 전체 폭으로 채운다.
    (CSS :last-child:nth-child(odd) 는 display:none 인 버튼까지 세어 칸이 비므로, 보이는 것만 센다) */
 function applyQuickGridSpan() {
-  /* ✨ 267) 카테고리(data-cat)별로 보이는 버튼을 세어, 그 카테고리에서 보이는 버튼 수가 홀수면 마지막 버튼을 가로 전체 폭으로 채운다.
-     (2개면 두 칸 짝, 1개만 보이거나 3개면 마지막 1개가 전체 폭 → 다른 카테고리 버튼과 짝이 섞이지 않는다) */
-  ['pastor-quick-actions', 'pastor-admin-quick-actions'].forEach(function (id) {
-    var grid = document.getElementById(id);
-    if (!grid) return;
-    var kids = Array.prototype.filter.call(grid.children, function (el) { return getComputedStyle(el).display !== 'none'; });
-    var total = {}, shown = {};
-    kids.forEach(function (el) {
-      var c = el.getAttribute('data-cat') || ('_' + el.id);
-      total[c] = (total[c] || 0) + 1;
+  /* ✨ 272) 모던 카드 그룹(.pqm-grid)마다 — 화면에 '보이는' 버튼 수가 홀수면 마지막 버튼을 가로 전체 폭(pqm-span · pq-span)으로 채운다.
+     예: 핵심 그리드 5개(교사모드는 고등부 전체 심방 숨김 → 4개), 지정 관리자가 아닌 관리자모드의 운영 그리드 9개. */
+  var grids = document.querySelectorAll('.pqm-grid');
+  Array.prototype.forEach.call(grids, function (grid) {
+    var kids = Array.prototype.filter.call(grid.children, function (el) {
+      if (el.hidden) return false;
+      var cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
     });
-    kids.forEach(function (el) {
-      var c = el.getAttribute('data-cat') || ('_' + el.id);
-      shown[c] = (shown[c] || 0) + 1;
-      var isLast = shown[c] === total[c];
-      el.classList.toggle('pq-span', isLast && (total[c] % 2) === 1);
-    });
+    kids.forEach(function (el) { el.classList.remove('pqm-span', 'pq-span'); });
+    if ((kids.length % 2) === 1) {
+      var last = kids[kids.length - 1];
+      last.classList.add('pqm-span', 'pq-span');
+    }
   });
 }
 setInterval(applyQuickGridSpan, 700);
@@ -20642,6 +20869,8 @@ const POLL_PAGE_URL = 'https://joash7229-web.github.io/bethel-highschool/vote.ht
 const POLL_META_PATH = '/bethel_polls_meta/';
 const POLL_VOTES_PATH = '/bethel_polls/';
 const POLL_VOTER_KEY = 'bethel_poll_voter_v1';
+const POLL_VOTER_ANON = '__anon__';     /* ✏️ 272) [익명으로 투표]를 골랐을 때 기억 */
+const POLL_DEVICE_ID_KEY = 'bethel_vote_device_id';   /* ✏️ 272) 이름 없는 기기의 익명 투표 키(anon_…) */
 const POLL_POLL_MS = 10000;
 const POLL_MIN_OPTIONS = 2;
 const POLL_MAX_OPTIONS = 8;
@@ -20754,21 +20983,58 @@ function pollDeadlineLabel(poll) {
   const day = getKoreanDayLabel(d);
   return d + (day ? ' (' + day + ')' : '');
 }
+/* ✏️ 272) 2026-12-25 흥국 님 "투표 선생님 이름 고르지 않고 바로 할수 있도록" —
+   · 이 기기의 본인 이름(currentDeviceTeacher)이 있으면 이름 고르기 없이 자동 지정
+   · 이름이 없는 폰은 익명(기기 고유 ID bethel_vote_device_id → anon_…)으로 바로 1표 (다시 누르면 앞의 선택을 교체) */
 function pollCurrentVoter() {
   let saved = '';
   try { saved = String(localStorage.getItem(POLL_VOTER_KEY) || ''); } catch (e) { saved = ''; }
+  if (saved === POLL_VOTER_ANON) return '';
   const names = pollTeacherNames();
   if (saved && names.indexOf(saved) !== -1) return saved;
+  try {
+    const dt = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+    const dn = dt ? String(dt.name || '').trim() : '';
+    if (dn && names.indexOf(dn) !== -1) return dn;
+  } catch (e) { /* 무시 */ }
   const last = String((appState && appState.lastTeacherName) || '').trim();
   if (last && names.indexOf(last) !== -1) return last;
   return '';
 }
+function pollDeviceAnonId() {
+  let id = '';
+  try { id = String(localStorage.getItem(POLL_DEVICE_ID_KEY) || ''); } catch (e) { id = ''; }
+  if (!/^anon_[A-Za-z0-9_-]{4,40}$/.test(id)) {
+    id = 'anon_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    try { localStorage.setItem(POLL_DEVICE_ID_KEY, id); } catch (e) { /* 무시 */ }
+  }
+  return id;
+}
+/* 지금 이 기기가 투표를 넣을 열쇠 — 이름이 있으면 이름 열쇠, 없으면 이 기기 익명 열쇠 */
+function pollCurrentVoterKey() {
+  const v = pollCurrentVoter();
+  return v ? pollVoterKey(v) : pollDeviceAnonId();
+}
 function onPollVoterChange(value) {
   const v = String(value || '').trim();
   try {
-    if (v) localStorage.setItem(POLL_VOTER_KEY, v); else localStorage.removeItem(POLL_VOTER_KEY);
+    if (v) localStorage.setItem(POLL_VOTER_KEY, v);
+    else if (typeof currentDeviceTeacher === 'function' && currentDeviceTeacher()) localStorage.setItem(POLL_VOTER_KEY, POLL_VOTER_ANON);
+    else localStorage.removeItem(POLL_VOTER_KEY);
   } catch (e) { /* 무시 */ }
+  const pick = document.getElementById('poll-me-pick');
+  if (pick) pick.classList.add('hidden');
+  const btn = document.getElementById('poll-me-change-btn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
   renderPollsView();
+}
+function togglePollVoterPicker() {
+  const pick = document.getElementById('poll-me-pick');
+  if (!pick) return;
+  const open = pick.classList.toggle('hidden') === false;
+  const btn = document.getElementById('poll-me-change-btn');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) { const sel = document.getElementById('poll-voter-select'); if (sel) { try { sel.focus(); } catch (e) { /* 무시 */ } } }
 }
 
 /* 앱 안 표 + 카톡 링크로 받은 표를 이름 열쇠로 합친다(같은 사람은 더 최근 것 하나) */
@@ -20915,7 +21181,7 @@ function pollCardHtml(poll) {
   const draft = pollDrafts[poll.id] || [];
   const voter = pollCurrentVoter();
   const votes = pollAllVotes(poll);
-  const mine = voter ? votes[pollVoterKey(voter)] : null;
+  const mine = votes[pollCurrentVoterKey()] || null;
   const tags = ['<span class="poll-badge' + (closed ? ' closed' : '') + '">' + (closed ? '🔒 마감' : '🟢 진행 중') + '</span>'];
   if (poll.multi) tags.push('<span class="poll-tag multi">☑️ 복수 선택</span>');
   if (poll.anonymous) tags.push('<span class="poll-tag anon">🔒 익명 투표</span>');
@@ -20929,12 +21195,13 @@ function pollCardHtml(poll) {
       '<span class="mark">' + mark + '</span><span class="txt">' + escapeHtml(o.text) + '</span></button>';
   }).join('');
   let mineLine = '';
-  if (voter && mine) {
+  if (mine) {
     const mineTxt = (mine.choices || []).map(function (c) {
       const o = poll.options.find(function (x) { return x.id === c; });
       return o ? o.text : '';
     }).filter(Boolean).join(', ');
-    mineLine = '<p class="poll-sync-line">✏️ ' + escapeHtml(voter) + ' 님은 <b>' + escapeHtml(mineTxt) + '</b>' + (closed ? ' 을(를) 골랐습니다.' : ' 을(를) 골랐습니다. 다시 눌러 바꿀 수 있어요.') + '</p>';
+    const whoTxt = voter ? escapeHtml(voter) + ' —' : '이 기기에서';
+    mineLine = '<p class="poll-sync-line">✏️ ' + whoTxt + ' <b>' + escapeHtml(mineTxt) + '</b>' + (closed ? ' 을(를) 골랐습니다.' : ' 을(를) 골랐습니다. 다시 눌러 바꿀 수 있어요.') + '</p>';
   }
   const voteRow = closed
     ? '<div class="poll-closed-note">🔒 마감된 투표입니다. 결과만 볼 수 있어요.</div>'
@@ -20956,10 +21223,20 @@ function pollCardHtml(poll) {
 
 function renderPollVoterSelect() {
   const sel = document.getElementById('poll-voter-select');
-  if (!sel) return;
   const names = pollTeacherNames();
   const cur = pollCurrentVoter();
-  let html = '<option value="">— 선생님 이름을 골라 주세요 —</option>';
+  /* ✏️ 272) 큰 드롭다운 대신 한 줄 표시 — 이름이 있으면 'OO 님으로 바로 투표', 없으면 익명으로 바로 투표 */
+  const whoEl = document.getElementById('poll-me-who');
+  if (whoEl) {
+    const curLabel = cur ? (/(님|목사|전도사|장로)$/.test(cur) ? cur : cur + ' 선생님') : '';
+    whoEl.textContent = cur
+      ? '🙋 ' + curLabel + '으로 바로 투표'
+      : '🙋 이름 없이 익명으로 바로 투표';
+  }
+  const btnEl = document.getElementById('poll-me-change-btn');
+  if (btnEl) btnEl.textContent = cur ? '바꾸기' : '이름 고르기';
+  if (!sel) return;
+  let html = '<option value="">— 이름 없이 익명으로 투표 —</option>';
   names.forEach(function (n) { html += '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; });
   sel.innerHTML = html;
   sel.value = cur;
@@ -21803,29 +22080,27 @@ function submitPollVote(pollId) {
   const poll = pollFind(pollId);
   if (!poll) { showToast('투표를 찾지 못했습니다.', 'warning'); return; }
   if (pollIsClosed(poll)) { showToast('마감된 투표입니다.', 'warning'); return; }
+  /* ✏️ 272) 이름이 없어도 막지 않는다 — 이름이 있으면 이름 열쇠, 없으면 이 기기 익명 열쇠(anon_…)로 바로 1표 */
   const voter = pollCurrentVoter();
-  if (!voter) {
-    showToast('먼저 🙋 투표하는 선생님 이름을 골라 주세요.', 'warning');
-    const sel = document.getElementById('poll-voter-select');
-    if (sel) { try { sel.focus(); } catch (e) { /* 무시 */ } }
-    return;
-  }
+  const voterName = voter || '익명';
   const picked = (pollDrafts[pollId] || []).filter(function (c) { return poll.options.some(function (o) { return o.id === c; }); });
   if (!picked.length) { showToast('보기를 하나 골라 주세요.', 'warning'); return; }
   const choices = poll.multi ? picked.slice() : [picked[0]];
-  const key = pollVoterKey(voter);
+  const key = pollCurrentVoterKey();
   if (!poll.votes || typeof poll.votes !== 'object') poll.votes = {};
-  const had = !!poll.votes[key];
-  const rec = { name: voter, choices: choices, at: Date.now(), by: 'teacher', v: 1 };
+  const had = !!(poll.votes[key] || (pollRemote[pollId] && pollRemote[pollId][key]));
+  const rec = { name: voterName, choices: choices, at: Date.now(), by: 'teacher', v: 1 };
   poll.votes[key] = rec;
   poll.updatedAt = Date.now();
   saveState();
   pollDrafts[pollId] = choices.slice();
   renderPollsView();
-  showToast(had ? '✏️ ' + voter + ' 님의 선택을 바꿨습니다.' : '🗳️ ' + voter + ' 님의 투표를 받았습니다.');
+  showToast(had
+    ? (voter ? '✏️ ' + voter + '의 선택을 바꿨습니다.' : '✏️ 이 기기의 선택을 바꿨습니다.')
+    : (voter ? '🗳️ ' + voter + '의 투표를 받았습니다.' : '🗳️ 익명으로 1표가 들어갔습니다.'));
   rsvpRequest(POLL_VOTES_PATH + encodeURIComponent(pollId) + '/' + key + '.json', 'PUT', rec).then(function () {
     pollRemote[pollId] = pollRemote[pollId] || {};
-    pollRemote[pollId][key] = { name: voter, choices: choices, at: rec.at, by: 'teacher' };
+    pollRemote[pollId][key] = { name: voterName, choices: choices, at: rec.at, by: 'teacher' };
     pollRemoteState[pollId] = 'ok';
     updatePollResultsDom();
   }, function () { /* 서버에 못 올려도 앱 안 표는 남는다 — 웹 주소판은 bethel_state 로 함께 간다 */ });
@@ -22262,7 +22537,7 @@ function markEventDeleted(ev) {
 
 /* 회의록 카드에서 지운 행사를 다시 올린다 */
 function restoreMeetingEvent(meetingId, scheduleId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireMinutesEditor()) return;   /* 🔒 228 */
   const meeting = (appState.meetings || []).find(function (m) { return String(m.id) === String(meetingId); });
   if (!meeting) { showToast('회의록을 찾지 못했습니다.', 'warning'); return; }
   clearEventTombstone(meetingId, scheduleId);
@@ -22412,7 +22687,7 @@ function initMeetingNoteEditor() {
 }
 
 function startNewMeetingNote() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireMinutesEditor()) return;   /* 🔒 228 */
   openMeetingModal();
   const title = document.getElementById('meeting-title');
   if (title && title.focus) {
@@ -22663,7 +22938,7 @@ function setMeetingSubmitLabel(label) {
 }
 
 function openMeetingModal(meetingId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireMinutesEditor()) return;   /* 🔒 228 */
   const titleEl = document.getElementById('meeting-modal-title');
   const teacherNames = (appState.teachers || []).map(function (t) { return t.name; });
   let meeting = null;
@@ -22828,7 +23103,7 @@ function syncMeetingEvents(meeting) {
 }
 
 function saveMeetingForm(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireMinutesEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const editId = document.getElementById('edit-meeting-id').value;
   const date = document.getElementById('meeting-date').value;
@@ -22885,7 +23160,7 @@ function saveMeetingForm(e) {
 }
 
 function deleteMeetingRecord(meetingId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireMinutesEditor()) return;   /* 🔒 228 */
   const meeting = (appState.meetings || []).find(function (m) { return m.id === meetingId; });
   if (!meeting) return;
   const linked = appState.events.filter(function (e) { return e.sourceMeetingId === meetingId; }).length;
@@ -24768,6 +25043,17 @@ function teacherRoleRank(role) {
   return i === -1 ? TEACHER_ROLES.length : i;
 }
 
+/* ⛪ 272) 2026-12-25 흥국 님 "목사님은 출석 체크 필요 없는데요" —
+   교사 출석부(목록·인원·출석률·휴가·결석·일괄 체크·[교사 출석 (N)] 배지)에서는 roles 에 '목사'가 든 교사를 빼고 센다.
+   teachers 데이터·교사 신상(교사 신상 보드)·교사 관리·관리자 권한·교사 쪽지함은 그대로 둔다. */
+function teacherIsAttendanceExcluded(t) {
+  if (!t || typeof t !== 'object') return false;
+  return teacherRolesOf(t).some(function (r) { return String(r == null ? '' : r).indexOf('목사') !== -1; });
+}
+function teacherAttendPool() {
+  return sortedTeachers().filter(function (t) { return !teacherIsAttendanceExcluded(t); });
+}
+
 function sortedTeachers() {
   return appState.teachers.slice().sort(function (a, b) {
     const byRole = teacherRoleRank(teacherPrimaryRole(a)) - teacherRoleRank(teacherPrimaryRole(b));
@@ -25148,7 +25434,8 @@ function renderTeachersView() {
   const day = teacherSundayRecords(dateStr);
   populateTeacherRoleFilter();
   const f = readTeacherFilters();
-  const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
+  /* ⛪ 272) 교사 출석부는 목사님을 뺀 교사 출석 대상(teacherAttendPool)만 보여 준다 */
+  const filtered = teacherAttendPool().filter(function (t) { return matchesTeacherFilters(t, f); });
 
   /* 3주 이상 연속 결석 교사 알림 */
   paintAbsenceAlert('teacher-absence-alert', absenceTeachers(dateStr), { kind: 'teacher', dateStr: dateStr });
@@ -25174,7 +25461,7 @@ function renderTeachersView() {
   set('tch-sum-vacation', (vac + vacReg) + '명');
   set('tch-sum-vacation-sub', '휴가 체크 ' + vac + ' · 등록 휴가 ' + vacReg);
   set('tch-sum-unchecked', (absent + unchecked) + '명');
-  set('tch-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명 / 전체 ' + appState.teachers.length + '명' +
+  set('tch-list-summary-text', dateStr + '(' + getKoreanDayLabel(dateStr) + ') · 표시 ' + filtered.length + '명 / 전체 ' + teacherAttendPool().length + '명' +
     ((vac + vacReg) > 0 ? ' · 휴가 ' + (vac + vacReg) + '명' : ''));
   /* ✅ 250) 한번에 체크 버튼은 지정 관리자에게만 (비지정 교사는 숨김) */
   const bulkTopEl = document.getElementById('tch-bulk-top');
@@ -25190,7 +25477,7 @@ function renderTeachersView() {
   if (!listEl) return;
   if (filtered.length === 0) {
     listEl.innerHTML = '';
-    if (emptyEl) { emptyEl.innerHTML = teacherEmptyHtml(appState.teachers.length > 0); emptyEl.classList.remove('hidden'); }
+    if (emptyEl) { emptyEl.innerHTML = teacherEmptyHtml(teacherAttendPool().length > 0); emptyEl.classList.remove('hidden'); }
     return;
   }
   if (emptyEl) emptyEl.classList.add('hidden');
@@ -25220,6 +25507,7 @@ function setTeacherAttendance(teacherId, status) {
   if (requireDesignatedEditor()) return;   /* 🔒 228 */
   const t = getTeacherById(teacherId);
   if (!t) return;
+  if (teacherIsAttendanceExcluded(t)) { showToast('목사님은 교사 출석 체크 대상이 아닙니다.', 'warning'); return; }   /* ⛪ 272 */
   const dateStr = currentTeacherSunday();
   if (!appState.teacherAttendance) appState.teacherAttendance = {};
   if (!appState.teacherAttendance[dateStr]) appState.teacherAttendance[dateStr] = {};
@@ -25234,6 +25522,8 @@ function setTeacherAttendance(teacherId, status) {
 
 function setTeacherAttendanceNote(teacherId, note) {
   if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  const _tNote = getTeacherById(teacherId);
+  if (_tNote && teacherIsAttendanceExcluded(_tNote)) return;   /* ⛪ 272 */
   const dateStr = currentTeacherSunday();
   if (!appState.teacherAttendance) appState.teacherAttendance = {};
   if (!appState.teacherAttendance[dateStr]) appState.teacherAttendance[dateStr] = {};
@@ -25251,7 +25541,7 @@ function setTeacherAttendanceNote(teacherId, note) {
 function teacherBulkScope() {
   const dateStr = currentTeacherSunday();
   const f = readTeacherFilters();
-  const filtered = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
+  const filtered = teacherAttendPool().filter(function (t) { return matchesTeacherFilters(t, f); });   /* ⛪ 272) 목사님 제외 */
   const dayOfDate = (appState.teacherAttendance && appState.teacherAttendance[dateStr]) || {};
   const isVacTeacher = function (t) {
     if (teacherVacationAt(t, dateStr)) return true;
@@ -27955,7 +28245,7 @@ function buildTeacherShareText(dateStr) {
   const day = String(dateStr || currentTeacherSunday());
   const records = teacherSundayRecords(day);
   const f = readTeacherFilters();
-  const pool = sortedTeachers().filter(function (t) { return matchesTeacherFilters(t, f); });
+  const pool = teacherAttendPool().filter(function (t) { return matchesTeacherFilters(t, f); });   /* ⛪ 272) 목사님 제외 */
   let present = 0, worship = 0, absent = 0, vac = 0, vacReg = 0, unchecked = 0;
   const absentNames = [], vacNames = [], regNames = [], missingNames = [];
   pool.forEach(function (t) {
@@ -28225,6 +28515,34 @@ function requireDesignatedEditor() {
   blockEditLockToast();
   return true;
 }
+/* ✏️ 272) 2026-12-25 흥국 님 "서기는 회의록 수정,삭제 권한 / 회계는 장부 수정 삭제 권한" —
+   지정자(editDeleteAllowed)가 아닌 교사라도 역할에 따라 자기 영역만 편집한다.
+   · 서기(roles 에 '서기'): 교사회의록(작성·수정·삭제·행사 복원)만 · · 그 밖의 모든 영역은 지정자만
+   · 회계(roles 에 '회계'): 헌금·회계 장부(입출금·예산·이월·헌금 명단·예산계획)만 · 그 밖은 지정자만 */
+function teacherRoleMatches(t, role) {
+  if (!t || typeof t !== 'object') return false;
+  return teacherRolesOf(t).some(function (r) { return String(r == null ? '' : r).indexOf(role) !== -1; });
+}
+function isMinutesRoleEditor(t) {
+  const who = (t === undefined) ? currentDeviceTeacher() : t;
+  return !!who && teacherRoleMatches(who, '서기');
+}
+function isLedgerRoleEditor(t) {
+  const who = (t === undefined) ? currentDeviceTeacher() : t;
+  return !!who && teacherRoleMatches(who, '회계');
+}
+function canEditMinutes() { return isDesignatedEditor() || isMinutesRoleEditor(); }
+function canEditLedger() { return isDesignatedEditor() || isLedgerRoleEditor(); }
+function requireMinutesEditor() {
+  if (canEditMinutes()) return false;
+  showToast('회의록 수정·삭제는 지정된 관리자 또는 서기만 할 수 있어요.', 'warning');
+  return true;
+}
+function requireLedgerEditor() {
+  if (canEditLedger()) return false;
+  showToast('헌금·회계 장부 수정·삭제는 지정된 관리자 또는 회계만 할 수 있어요.', 'warning');
+  return true;
+}
 /* ✏️ 241) 2026-12-24 흥국 님 "자기반 신상은 담당교사가 수정할수 있어요" · "기도제목 쓰기등"
    · 지정자(isDesignatedEditor)는 모든 학생 수정·삭제 (기존 그대로).
    · 담당교사(일반 담임·비지정 관리자 포함)는 currentDeviceTeacher().classId 가 그 학생 반(classIdOf)과 같은
@@ -28267,6 +28585,9 @@ function applyEditLockUI() {
   const locked = editLockActive();
   document.body.classList.toggle('edit-locked', locked);
   document.body.classList.toggle('designated-editor', !locked);
+  /* ✏️ 272) 역할별 부분 편집 — 서기(회의록) · 회계(헌금·회계 장부) */
+  document.body.classList.toggle('minutes-editor', isMinutesRoleEditor());
+  document.body.classList.toggle('ledger-editor', isLedgerRoleEditor());
   const stu = currentEditingStudent();
   const dlg = document.getElementById('student-detail-modal');
   const own = !!(dlg && locked && stu && canEditStudentProfile(stu));
@@ -28356,9 +28677,12 @@ function renderMyBar() {
     if (badgeEl) { badgeEl.className = 'badge b-count'; badgeEl.textContent = '한 번만 고르면 기억'; }
     if (subEl) subEl.textContent = '내 이름을 고르면 담당 반 학생만 열립니다.';
   } else if (!cls) {
+    const _nhBar = (typeof teacherIsNonHomeroom === 'function' && teacherIsNonHomeroom(t));
     if (titleEl) titleEl.textContent = teacherHonorName(t.name);
-    if (badgeEl) { badgeEl.className = 'badge b-warn'; badgeEl.textContent = '반 미지정'; }
-    if (subEl) subEl.textContent = '담당 반이 없습니다. [교사 관리]에서 먼저 정해 주세요.';
+    if (badgeEl) { badgeEl.className = 'badge b-warn'; badgeEl.textContent = _nhBar ? '비담임 · 출석 대행' : '반 미지정'; }
+    if (subEl) subEl.textContent = _nhBar
+      ? '담임 부재 시 모든 정규 반 출석 체크를 대신할 수 있습니다. 수정·삭제는 지정 관리자만 가능합니다.'
+      : '담당 반이 없습니다. [교사 관리]에서 먼저 정해 주세요.';
   } else {
     const label = classDisplayLabel(cls.grade, classShortLabel(cls));
     if (titleEl) titleEl.textContent = teacherHonorName(t.name);
@@ -28436,6 +28760,14 @@ function onMyTeacherPicked(value) {
   }
   const cls = myTeacherClassOf(t);
   if (!cls) {
+    /* ✏️ 272) 비담임 선생님 — 담당 반은 없지만 담임 부재 시 모든 정규 반 출석 체크를 대신한다 */
+    if (typeof teacherIsNonHomeroom === 'function' && teacherIsNonHomeroom(t)) {
+      renderMyBar();
+      try { if (currentTab === 'attendance') renderAttendanceView(); } catch (e) { /* 무시 */ }
+      try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
+      showToast(teacherHonorName(t.name) + ' 선생님 — 담임 부재 시 대신 출석 체크할 수 있습니다. 수정·삭제는 지정 관리자만 가능합니다.');
+      return;
+    }
     renderMyBar();
     showToast(teacherHonorName(t.name) + koreanParticle(teacherHonorName(t.name), '은', '는') + ' 담당 반이 아직 없습니다. [교사 관리]에서 담당 반을 정해 주세요.', 'warning');
     return;
@@ -28558,8 +28890,8 @@ function buildSundayReportText(dateStr) {
     });
   }
 
-  /* 교사 출석 */
-  const teachers = appState.teachers || [];
+  /* 교사 출석 — ⛪ 272) 목사님 제외 */
+  const teachers = teacherAttendPool();
   if (teachers.length) {
     const tRecs = (appState.teacherAttendance && appState.teacherAttendance[day]) || {};
     let tPresent = 0, tWorship = 0, tAbsent = 0, tVac = 0, tUnch = 0;
@@ -29117,7 +29449,7 @@ function renderOfferingManage() {
 }
 
 function openOfferingManage(date) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (!date) return;
   if (offerNoteEditDate) { offerNoteEditDate = ''; offerNoteDraft = ''; renderSettlement(); }
   offerManageDate = date;
@@ -29131,7 +29463,7 @@ function closeOfferingManage() {
   offerManageSelected = {};
 }
 function onOfferingManageCheckChange(id, checked) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const key = String(id || '');
   if (!key) return;
   if (checked) offerManageSelected[key] = true;
@@ -29145,7 +29477,7 @@ function toggleOfferingManageAll(checked) {
   updateOfferingManageUI();
 }
 function manageChangeOfferingType() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const sel = offeringManageSelectedIds();
   if (!sel.length) { showToast('먼저 바꿀 헌금 기록을 골라 주세요.', 'warning'); return; }
   const typeEl = document.getElementById('offer-manage-type');
@@ -29165,7 +29497,7 @@ function manageChangeOfferingType() {
   showToast(n ? ('선택한 ' + sel.length + '건 중 ' + n + '건을 ' + type + '으로 바꿨습니다.') : '이미 모두 ' + type + '입니다.');
 }
 function manageDeleteOfferings() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const sel = offeringManageSelectedIds();
   if (!sel.length) { showToast('먼저 지울 헌금 기록을 골라 주세요.', 'warning'); return; }
   const targets = offeringsAll().filter(function (o) { return sel.indexOf(String(o.id)) !== -1; });
@@ -29189,7 +29521,7 @@ function manageDeleteOfferings() {
 
 /* 한 건 수정·삭제 창 — 요약의 이름을 누르거나 주일 일괄 창의 [✏️ 수정]을 누르면 열린다 */
 function openOfferRecordModal(offerId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const o = offeringById(offerId);
   if (!o) { showToast('그 헌금 기록을 찾지 못했습니다.', 'warning'); return; }
   const idEl = document.getElementById('offer-record-id'); if (idEl) idEl.value = o.id;
@@ -29203,7 +29535,7 @@ function openOfferRecordModal(offerId) {
 }
 function closeOfferRecordModal() { closeModal('offer-record-modal'); }
 function saveOfferRecordModal(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const id = (document.getElementById('offer-record-id') || {}).value || '';
   const o = offeringById(id);
@@ -29229,7 +29561,7 @@ function saveOfferRecordModal(e) {
   showToast(finalType + ' 명단에서 ' + name + ' 기록을 고쳤습니다.');
 }
 function deleteOfferingFromModal() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const id = (document.getElementById('offer-record-id') || {}).value || '';
   if (!id) return;
   deleteOffering(id);
@@ -29322,7 +29654,7 @@ function offeringNoteEditorHtml(date) {
 }
 
 function openOfferingNoteEdit(date) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (!date) return;
   const same = offerNoteEditDate === date;
   if (!same) {
@@ -29355,7 +29687,7 @@ let offeringNoteSaving = false;
 
 /* 노트 내용을 그 주일 offerings 에 반영한다. 같은 구분·이름은 그대로 두고, 다른 구분에 있던 이름은 기록째로 옮긴다 */
 function applyOfferingNoteForDate(date, entries) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const all = offeringsAll();
   const existing = all.filter(function (o) { return o.date === date; });
   const usedIds = {};
@@ -29429,7 +29761,7 @@ function applyOfferingNoteForDate(date, entries) {
 }
 
 function clearOfferingDateRecords(date, toastMsg) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const targets = offeringsAll().filter(function (o) { return o.date === date; });
   appState.offerings = offeringsAll().filter(function (o) { return o.date !== date; });
   targets.forEach(function (o) { if (o.studentId) syncOfferingAttendanceFor(date, o.studentId); });
@@ -29443,7 +29775,7 @@ function clearOfferingDateRecords(date, toastMsg) {
 }
 
 function saveOfferingNote() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (offeringNoteSaving) return;
   offeringNoteSaving = true;
   try {
@@ -29496,7 +29828,7 @@ function saveOfferingNote() {
 }
 
 function deleteOfferingDate() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const date = offeringNoteDateFromEditor();
   if (!date) return;
   const targets = offeringsOnDateSorted(date);
@@ -29521,7 +29853,7 @@ function renderOfferingsView() {
 }
 
 function resetOfferingForm(keepDate) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const idEl = document.getElementById('edit-offer-id');
   if (idEl) idEl.value = '';
   const giverEl = document.getElementById('offer-giver');
@@ -29634,7 +29966,7 @@ function bulkOfferResultMessage(type, res) {
 }
 
 function saveOfferingForm(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const idEl = document.getElementById('edit-offer-id');
   const id = idEl ? idEl.value : '';
@@ -29715,7 +30047,7 @@ function saveOfferingForm(e) {
 }
 
 function editOffering(offerId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const o = offeringsAll().find(function (x) { return String(x.id) === String(offerId); });
   if (!o) return;
   const idEl = document.getElementById('edit-offer-id');
@@ -29740,7 +30072,7 @@ function editOffering(offerId) {
 }
 
 function deleteOffering(offerId) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const o = offeringsAll().find(function (x) { return String(x.id) === String(offerId); });
   if (!o) return;
   openConfirmModal('헌금 명단 삭제',
@@ -29760,7 +30092,7 @@ function deleteOffering(offerId) {
 let bulkOfferState = { date: '', type: OFFERING_TYPES[0], classId: 'ALL', selected: {} };
 
 function openBulkOfferModal() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   let initType = OFFERING_TYPES[0];
   if (settleType && OFFERING_TYPES.indexOf(settleType) !== -1) initType = settleType;
   bulkOfferState = {
@@ -29894,7 +30226,7 @@ function bulkOfferClassChipPush(chips, c, label, count) {
 }
 
 function applyBulkOfferNames() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('bulk-offer-names');
   const names = parseOfferingNameList(el ? el.value : '');
   if (!names.length) { showToast('이름을 먼저 적어 주세요.', 'error'); if (el) el.focus(); return; }
@@ -29920,7 +30252,7 @@ function applyBulkOfferNames() {
 }
 
 function applyBulkOffer() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const date = bulkOfferState.date;
   const type = bulkOfferState.type;
   if (!date) { showToast('날짜를 골라 주세요.', 'error'); return; }
@@ -30131,7 +30463,7 @@ function selectedQuickOfferTypes() {
 }
 
 function saveQuickOffering(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const studentId = document.getElementById('quick-offer-student').value;
   const date = document.getElementById('quick-offer-date').value;
@@ -30380,7 +30712,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-25 09:50';
+const APP_BUILD = '2026-12-25 19:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -36080,7 +36412,7 @@ function setLedgerSheet(sheet) {
 }
 /* 빈 번호 줄·[＋ 새 줄 입력]을 누르면 — 지금 시트에 맞는 구분으로 입력칸에 커서를 둔다 */
 function startLedgerEntryFromRow() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const cur = (document.getElementById('ledger-kind') || {}).value || '';
   let kind = cur;
   if (ledgerSheet === 'out') kind = '지출';
@@ -36191,7 +36523,7 @@ function syncLedgerKindFilterChips() {
 }
 /* ↩️ 방금 입력 되돌리기 — 되돌리기 기록 중 마지막 장부(ledger) 변경을 되돌린다 */
 function undoLastLedgerEntry() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const stack = (typeof undoStack === 'function' ? (undoStack().entries || []) : []);
   let target = null;
   for (let i = stack.length - 1; i >= 0; i--) {
@@ -36361,7 +36693,7 @@ function renderLedgerReceipts(st) {
   listEl.innerHTML = html;
 }
 function pickLedgerReceipt(id) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   ledgerReceiptTargetId = String(id || '');
   const inp = document.getElementById('ledger-receipt-input');
   if (!inp) return;
@@ -36369,7 +36701,7 @@ function pickLedgerReceipt(id) {
   try { inp.click(); } catch (e) { showToast('이 화면에서는 사진을 고를 수 없어요.', 'warning'); }
 }
 function onLedgerReceiptPicked(ev) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const file = ev && ev.target && ev.target.files && ev.target.files[0];
   const id = ledgerReceiptTargetId;
   if (!file || !id) return;
@@ -36400,7 +36732,7 @@ function onLedgerReceiptPicked(ev) {
   try { fr.readAsDataURL(file); } catch (e) { showToast('사진을 읽지 못했습니다.', 'error'); }
 }
 function removeLedgerReceipt(id) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const rec = (appState.ledger || []).find(function (r) { return String(r.id) === String(id); });
   if (!rec) return;
   openConfirmModal('영수증 사진 지우기', '「' + rec.title + '」의 영수증 사진을 지울까요?', function () {
@@ -36532,7 +36864,7 @@ function ledgerPrefillDate() {
   dateEl.value = ledgerDefaultDate();
 }
 function resetLedgerForm(keepDate) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const idEl = document.getElementById('edit-ledger-id');
   const dateEl = document.getElementById('ledger-date');
   const kindEl = document.getElementById('ledger-kind');
@@ -36562,7 +36894,7 @@ function resetLedgerForm(keepDate) {
   try { syncLedgerTitleChips(); } catch (e) { /* 무시 */ }
 }
 function saveLedgerForm(e) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
   const id = (document.getElementById('edit-ledger-id') || {}).value || '';
   const date = (document.getElementById('ledger-date') || {}).value || '';
@@ -36623,7 +36955,7 @@ function saveLedgerForm(e) {
   }
 }
 function editLedgerRecord(id) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
   const wantSheet = (rec.kind === '지출') ? 'out' : 'in';
@@ -36662,7 +36994,7 @@ function editLedgerRecord(id) {
   showToast('✏️ 수정 모드 — 내용을 고친 뒤 [수정 저장]을 눌러 주세요.');
 }
 function cancelLedgerEdit() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   resetLedgerForm(true);
   showToast('수정을 취소했습니다. 장부에는 그대로 남아 있습니다.');
 }
@@ -36674,7 +37006,7 @@ function formatBudgetInput(el) {
   el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
 }
 function saveBudget() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('ledger-budget-amount');
   const y = ledgerSelectedYear();
   const digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
@@ -36691,7 +37023,7 @@ function saveBudget() {
     : y + '년 총예산을 지웠습니다.');
 }
 function saveCarryover() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const el = document.getElementById('ledger-carry-amount');
   const y = ledgerSelectedYear();
   const digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
@@ -36708,7 +37040,7 @@ function saveCarryover() {
     : y + '년 전년도 이월 잔액을 지웠습니다.');
 }
 function deleteLedgerRecord(id) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const rec = ledgerAll().find(function (r) { return String(r.id) === String(id); });
   if (!rec) { showToast('기록을 찾지 못했습니다.', 'warning'); return; }
   openConfirmModal('입출금 기록 삭제',
@@ -36958,7 +37290,7 @@ function budgetPlanFootHtml(r) {
 }
 /* 예산계획서 항목 → 회계 입력칸: 같은 이름·'지출'로 바로 적게 화면을 옮긴다 */
 function budgetPlanToLedger(id) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const y = ledgerSelectedYear();
   const it = budgetPlanOf(y).find(function (x) { return String(x.id) === String(id); });
   if (!it) { showToast('예산계획서 항목을 찾지 못했습니다.', 'warning'); return; }
@@ -37088,7 +37420,7 @@ function renderBudgetPlan() {
   try { fitLedgerAmountTexts(); } catch (e) { /* 무시 */ }
 }
 function openBudgetPlanModal() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   renderBudgetPlan();
   openModal('budget-plan-modal');
   try { fitLedgerAmountTexts(); } catch (e) { /* 무시 */ }
@@ -37145,7 +37477,7 @@ function bpBudgetKey(ev) {
   try { ev.target.blur(); } catch (e) { /* 무시 */ }
 }
 function bpBudgetCommit(el, quiet) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   if (!el) el = document.getElementById('bp-budget-input');
   if (!el) return false;
   if (bpBudgetTimer) { clearTimeout(bpBudgetTimer); bpBudgetTimer = null; }
@@ -37235,7 +37567,7 @@ function budgetPlanAddKey(ev) {
 }
 /* [＋ 항목 추가] — 적은 이름·금액·산출 근거로 바로 한 줄 넣고, 다음 항목을 적게 입력칸을 비운다 */
 function budgetPlanAddRowFromInput() {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   bpAddDraftSync();
   const cat = String(bpAddDraft.cat || '').replace(/\s+/g, ' ').trim().slice(0, 20);
   const amount = Math.max(0, Math.round(Number(String(bpAddDraft.amount || '').replace(/[^0-9]/g, '')) || 0));
@@ -37294,7 +37626,7 @@ function budgetPlanAddPresets() {
   showToast(added + '개 표준 항목을 넣었습니다. 금액을 적어 주세요.');
 }
 function budgetPlanRemoveItem(id) {
-  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (requireLedgerEditor()) return;   /* 🔒 228 */
   const y = ledgerSelectedYear();
   const items = budgetPlanOf(y);
   const it = items.find(function (x) { return String(x.id) === String(id); });
@@ -40385,13 +40717,19 @@ function renderEditDeleteSection() {
   if (listEl) {
     listEl.innerHTML = admins.map(function (t) {
       const on = !allowed || editDeleteAllowedMatches(t, allowed);
+      /* ✏️ 272) 지정 체크가 꺼져 있어도 역할에 따라 부분 권한 배지를 정확히 보여 준다 */
+      const mRole = isMinutesRoleEditor(t), lRole = isLedgerRoleEditor(t);
+      const roleTxt = (mRole && lRole) ? '회의록·장부 수정·삭제' : (mRole ? '회의록 수정·삭제' : (lRole ? '장부 수정·삭제' : ''));
+      const roleCls = (mRole && lRole) ? ' role-both' : (mRole ? ' role-minutes' : (lRole ? ' role-ledger' : ''));
+      const stateCls = on ? 'ed-state' : (roleTxt ? 'ed-state ed-state-role' + roleCls : 'ed-state');
+      const stateTxt = on ? '수정·삭제 허용' : (roleTxt || '보기 전용');
       const rid = 'ed-chk-' + String(t.id).replace(/[^a-zA-Z0-9_-]/g, '_');
       return '<label class="ed-item' + (on ? ' on' : '') + (iAmOwner ? '' : ' locked') + '" for="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '">' +
         '<input type="checkbox" class="check" id="' + escapeHtml(rid) + '" data-teacher-id="' + escapeHtml(t.id) + '"' +
         (on ? ' checked' : '') + (iAmOwner ? '' : ' disabled') + ' onchange="onEditDeleteAllowedChanged(this)" />' +
         '<span class="ed-name">' + escapeHtml(teacherHonorName(t.name)) + '</span>' +
         '<span class="ed-role">' + escapeHtml(teacherRolesLabel(t)) + '</span>' +
-        '<span class="ed-state">' + (on ? '수정·삭제 허용' : '보기 전용') + '</span>' +
+        '<span class="' + stateCls + '" data-role-badge="' + (roleTxt || '') + '">' + stateTxt + '</span>' +
         '</label>';
     }).join('');
     if (!admins.length) listEl.innerHTML = '<div class="hint">관리자로 지정된 선생님이 아직 없습니다.</div>';
@@ -43071,12 +43409,12 @@ function renderTeacherSelfAttendanceCard() {
   const adminRow = document.getElementById('tatt-admin-row');
   if (adminRow) adminRow.hidden = !des;
   const cntEl = document.getElementById('tatt-admin-count');
-  if (cntEl) cntEl.textContent = String((appState.teachers || []).length);
+  if (cntEl) cntEl.textContent = String(teacherAttendPool().length);   /* ⛪ 272) 목사님 제외 */
   const body = document.getElementById('tatt-body');
   if (!body) return;
   const t = teacherSelfAttTeacher();
   if (!t) {
-    const opts = (appState.teachers || []).map(function (x) {
+    const opts = teacherAttendPool().map(function (x) {
       return '<option value="' + escapeHtml(x.id) + '">' + escapeHtml(x.name) + ' · ' + escapeHtml(teacherRolesLabel(x) || '교사') +
         ' · ' + escapeHtml(teacherClassLabel(x)) + '</option>';
     }).join('');
@@ -43537,9 +43875,9 @@ function openTeacherEditFromProfileBoard(id) {
   openTeacherEditModal(id);
 }
 
-/* 🧹 255) 빠른 실행 [📋 교사 출석 (N)] 개수 — 선생님 명부 인원 수 */
+/* 🧹 255) 빠른 실행 [📋 교사 출석 (N)] 개수 — ⛪ 272) 목사님을 뺀 교사 출석 체크 대상 인원 수 */
 function updateTeacherAttCountBadges() {
-  const n = String((appState && Array.isArray(appState.teachers)) ? appState.teachers.length : 0);
+  const n = String((typeof teacherAttendPool === 'function') ? teacherAttendPool().length : ((appState && Array.isArray(appState.teachers)) ? appState.teachers.length : 0));
   ['pq-teacher-att-count', 'aq-teacher-att-count'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.textContent = n;
@@ -46004,37 +46342,14 @@ setInterval(function(){
 </script>
 
 <script>
-/* ✨ 268) 외부 링크 3버튼 — ⚙️ 링크 수정에서 저장한 주소를 실시간으로 따라가고, 키워드 짝에 맞게 둔다:
-   ☕ 네이버 카페는 [📰 주보] 바로 뒤(⑪ 소식·외부 링크 줄), 📸 인스타 → 💬 카카오톡은 그리드 맨 끝(⑫ 외부 링크 줄)에 인스타 → 카카오톡 순서로.
-   색은 268 CSS(.pq-link-ins / .pq-link-cafe / .pq-link-kakao)가 각 브랜드 컬러로 맡는다. */
+/* ✨ 272) 바로가기(유튜브 · 홈페이지 · 네이버 카페 · 인스타 · 카카오톡) — ⚙️ 링크 수정에서 저장한 주소를 실시간으로 따라간다.
+   링크 칩은 #pq-shortcuts / #aq-shortcuts 안에 그대로 있고(이사·생성 없음), href 만 최신 주소로 맞춘다. */
 setInterval(function(){
- [['pastor-quick-actions','pq'],['pastor-admin-quick-actions','aq']].forEach(function(pair){
-  var grid=document.getElementById(pair[0]); if(!grid)return;
-  var a=document.getElementById(pair[1]+'-insta'), c=document.getElementById(pair[1]+'-cafe'), k=document.getElementById(pair[1]+'-kakao');
-  if(!a && typeof instaOpenHref==='function'){ a=document.createElement('a');a.className='pq-btn pq-link pq-link-ins';a.id=pair[1]+'-insta';a.target='_blank';a.rel='noopener';a.setAttribute('data-cat','link');
-    a.innerHTML='<span class="ic">📸</span><b>인스타</b>'; grid.appendChild(a); }
-  if(!c && typeof cafeOpenHref==='function'){ c=document.createElement('a');c.className='pq-btn pq-link pq-link-cafe';c.id=pair[1]+'-cafe';c.target='_blank';c.rel='noopener';c.setAttribute('data-cat','news');
-    c.innerHTML='<span class="ic">☕</span><b>네이버 카페</b>'; grid.appendChild(c); }
-  if(!k){ k=document.createElement('a');k.id=pair[1]+'-kakao';k.className='pq-btn pq-link pq-link-kakao';k.target='_blank';k.rel='noopener noreferrer';k.setAttribute('data-cat','link');
-    k.href=(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i';
-    k.innerHTML='<span class="ic">💬</span><b>카카오톡</b>'; grid.appendChild(k); }
-  else if(k.tagName==='A'){ k.setAttribute('href',(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i'); }
-  if(a && typeof instaOpenHref==='function'){ var ih=instaOpenHref(); if(a.getAttribute('href')!==ih)a.setAttribute('href', ih); }
-  if(c && typeof cafeOpenHref==='function'){ var ch=cafeOpenHref(); if(c.getAttribute('href')!==ch)c.setAttribute('href', ch); }
-  [a,c,k].forEach(function(el){ if(!el)return;
-   if(el.getAttribute('data-pq-style')!=='1'){ el.setAttribute('data-pq-style','1'); el.style.setProperty('display','flex','important'); }
-   el.classList.add('pq-link');
-  });
-  if(a) a.setAttribute('data-cat','link');
-  if(k) k.setAttribute('data-cat','link');
-  if(c) c.setAttribute('data-cat','news');
-  /* ☕ 네이버 카페 → [📰 주보] 바로 뒤 */
-  var bul=document.getElementById(pair[1]+'-bulletin');
-  if(c && bul && bul.parentElement===grid && bul.nextElementSibling!==c){ bul.after(c); }
-  /* 📸 인스타 → 💬 카카오톡 → 그리드 맨 끝 두 칸 */
-  if(a && k){ var kids=grid.children, n=kids.length;
-   if(!(n>=2 && kids[n-2]===a && kids[n-1]===k)){ grid.appendChild(a); grid.appendChild(k); }
-  }
+ ['pq','aq'].forEach(function(pre){
+  var a=document.getElementById(pre+'-insta'), c=document.getElementById(pre+'-cafe'), k=document.getElementById(pre+'-kakao');
+  if(a && typeof instaOpenHref==='function'){ var ih=instaOpenHref(); if(ih && a.getAttribute('href')!==ih) a.setAttribute('href', ih); }
+  if(c && typeof cafeOpenHref==='function'){ var ch=cafeOpenHref(); if(ch && c.getAttribute('href')!==ch) c.setAttribute('href', ch); }
+  if(k){ var kh=(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i'; if(kh && k.getAttribute('href')!==kh) k.setAttribute('href', kh); }
  });
 },700);
 </script>

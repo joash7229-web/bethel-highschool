@@ -397,18 +397,18 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     <div class="loading" id="loading-panel">투표 안내를 불러오는 중…</div>
 
     <form id="poll-form" class="hide" novalidate autocomplete="off">
-      <div class="step"><span class="n">1</span>이름 <span class="sub" id="f-name-hint">(선생님 이름을 골라 주세요)</span></div>
+      <div class="step"><span class="n">1</span>이름 <span class="sub" id="f-name-hint">(안 골라도 익명으로 바로 투표됩니다 · 선택)</span></div>
       <select id="f-name" aria-label="투표하는 선생님 이름">
-        <option value="">— 골라 주세요 —</option>
+        <option value="">— 이름 없이 익명으로 투표 —</option>
       </select>
-      <input type="text" id="f-name-text" class="hide" maxlength="30" placeholder="예: 김흥국" aria-label="이름" />
+      <input type="text" id="f-name-text" class="hide" maxlength="30" placeholder="예: 김흥국 (안 적어도 바로 투표됩니다)" aria-label="이름" />
 
       <div class="step"><span class="n">2</span><span id="f-pick-label">보기</span> <span class="sub" id="f-pick-hint">하나만 고를 수 있어요</span></div>
       <div class="opts" id="f-opts" role="group" aria-label="보기"></div>
 
       <div class="warn hide" id="form-warn"></div>
       <button type="submit" class="submit" id="f-submit">🗳️ 투표하기</button>
-      <p class="privacy">이름은 이 투표의 중복 확인에만 씁니다.<br />같은 이름으로 다시 보내면 앞의 선택이 바뀝니다.</p>
+      <p class="privacy">이름은 선택이에요 — 고르면 이름으로, 고르지 않으면 이 기기 기준으로 중복을 확인합니다.<br />같은 이름(같은 기기)으로 다시 보내면 앞의 선택이 바뀝니다.</p>
     </form>
 
     <div class="done hide" id="done-panel">
@@ -455,6 +455,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
   var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com';
   var POLL_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
   var LAST_NAME_KEY = 'bethel_poll_last_v1';
+  var DEVICE_ID_KEY = 'bethel_vote_device_id';   /* ✏️ 272) 이름 없는 기기의 익명 투표 키(anon_…) */
   var REFRESH_MS = 8000;
 
   var q = {};
@@ -509,6 +510,16 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
       b64 = raw.replace(/[^0-9A-Za-z가-힣]/g, '');
     }
     return 'v_' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  /* ✏️ 272) 이름을 고르지 않은 기기 — localStorage 의 bethel_vote_device_id 로 anon_… 열쇠 (같은 기기 재투표는 교체) */
+  function anonDeviceId() {
+    var id = '';
+    try { id = text(localStorage.getItem(DEVICE_ID_KEY)); } catch (e) { id = ''; }
+    if (!/^anon_[A-Za-z0-9_-]{4,40}$/.test(id)) {
+      id = 'anon_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) { /* 무시 */ }
+    }
+    return id;
   }
 
   /* ---------- 서버(Firebase) ---------- */
@@ -700,16 +711,16 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     var txt = $('f-name-text');
     var hint = $('f-name-hint');
     if (meta.names.length) {
-      var html = '<option value="">— 골라 주세요 —</option>';
+      var html = '<option value="">— 이름 없이 익명으로 투표 —</option>';
       meta.names.forEach(function (n) { html += '<option value="' + esc(n) + '">' + esc(n) + '</option>'; });
       sel.innerHTML = html;
       sel.classList.remove('hide');
       txt.classList.add('hide');
-      if (hint) hint.textContent = '(선생님 이름을 골라 주세요)';
+      if (hint) hint.textContent = '(안 골라도 익명으로 바로 투표됩니다 · 선택)';
     } else {
       sel.classList.add('hide');
       txt.classList.remove('hide');
-      if (hint) hint.textContent = '(이름을 적어 주세요)';
+      if (hint) hint.textContent = '(안 적어도 익명으로 바로 투표됩니다 · 선택)';
     }
     /* 지난번에 고른 이름은 미리 채워 둔다 */
     var lastName = '';
@@ -840,25 +851,22 @@ input::placeholder,textarea::placeholder{color:var(--muted);font-weight:600;font
     if (isClosed()) { warn('마감된 투표입니다.'); return; }
     var name = currentName();
     if (meta.names.length) $('f-name').classList.remove('err'); else $('f-name-text').classList.remove('err');
-    if (!name) {
-      if (meta.names.length) $('f-name').classList.add('err'); else $('f-name-text').classList.add('err');
-      warn(meta.names.length ? '선생님 이름을 골라 주세요.' : '이름을 적어 주세요.');
-      return;
-    }
     if (!picked.length) { warn('보기를 하나 골라 주세요.'); return; }
+    /* ✏️ 272) 이름은 선택 — 안 골랐으면 이 기기 익명 열쇠(anon_…)로 바로 1표 */
+    var voterName = name || '익명';
     var choices = meta.multi ? picked.slice() : [picked[0]];
     warn('');
-    var rec = { name: name, choices: choices, at: Date.now(), by: 'link', v: 1 };
-    var key = voterKey(name);
+    var rec = { name: voterName, choices: choices, at: Date.now(), by: 'link', v: 1 };
+    var key = name ? voterKey(name) : anonDeviceId();
     var btn = $('f-submit');
     btn.disabled = true;
     btn.textContent = '보내는 중…';
     putJson('/bethel_polls/' + encodeURIComponent(pollId) + '/' + key + '.json', rec).then(function () {
       btn.disabled = false;
       btn.textContent = '🗳️ 투표하기';
-      votes[key] = { name: name, choices: choices, at: rec.at };
-      try { localStorage.setItem(LAST_NAME_KEY, name); } catch (e) {}
-      state.name = name; state.choices = choices.slice();
+      votes[key] = { name: voterName, choices: choices, at: rec.at };
+      if (name) { try { localStorage.setItem(LAST_NAME_KEY, name); } catch (e) {} }
+      state.name = voterName; state.choices = choices.slice();
       showDone(rec);
       loadVotes();
     }, function () {
