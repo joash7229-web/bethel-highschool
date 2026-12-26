@@ -9303,6 +9303,50 @@ body.simple-mode #ash-church-admin{display:none!important}
 #church-homepage-card.ch-hp-flash{animation:chHpFlashKf 1.7s ease-out 1}
 @media (prefers-reduced-motion: reduce){#church-homepage-card.ch-hp-flash{animation:none;outline:3px solid rgba(46,116,184,.55);outline-offset:2px}}
 </style>
+<style id="build-294">
+/* ==========================================================================
+   💬 294) 2026-12-26 21:25 흥국 님 "일반 교사모드 는 한번에보기 → 단체문자 넣어"
+   + 곧바로 "네" 확정 — [💬 단체문자] 바로 옆(2열 균형) [⛪ 교회 출석체크 열기 ↗]
+   · 일반 교사(simple-mode) 한번에 보기: [생일 · 조직 · 자료] 카드 바로 아래
+     2열 묶음 (💬 단체문자 | ⛪ 교회 출석체크 열기 ↗).
+   · 교회 출석체크 열기 = https://www.bedel.or.kr/my (새 창 · noopener noreferrer)
+   · 명단 엑셀 받기·출석 엑셀 가져오기·행사 관리·교사 투표는 관리자모드 전용 그대로.
+   ========================================================================== */
+body #pastor-quick-actions.pqm .pqm-teacher-links{
+  display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; gap:8px !important;
+  width:100% !important; min-width:0 !important; margin:0 !important; box-sizing:border-box !important;
+}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  width:100% !important; min-width:0 !important; box-sizing:border-box !important;
+  min-height:60px !important; padding:10px 4px !important; margin:0 !important;
+  border:1.5px solid #9FC0C8 !important; border-radius:20px !important;
+  background:#FFFFFF !important; color:#0F172A !important; text-decoration:none !important;
+  font-family:inherit !important; font-size:17px !important; font-weight:900 !important; letter-spacing:-.03em !important;
+  line-height:1.2 !important; white-space:nowrap !important; text-align:center !important;
+  box-shadow:0 2px 12px -8px rgba(23,50,77,.18) !important;
+  -webkit-tap-highlight-color:transparent;
+}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn b{
+  font-size:inherit !important; font-weight:900 !important; color:inherit !important;
+  letter-spacing:inherit !important; white-space:nowrap !important; min-width:0;
+}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn .pqm-ext{
+  color:#2B8DC9 !important; font-size:.95em !important; font-weight:900 !important; margin-left:1px;
+}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn:active{transform:scale(.99); background:#EAF4F6 !important}
+body.large-font #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
+  font-size:18px !important; min-height:64px !important; white-space:normal !important; line-height:1.18 !important;
+}
+body.large-font #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn b{white-space:normal !important}
+@media (max-width:400px){
+  body #pastor-quick-actions.pqm .pqm-teacher-links{gap:6px !important}
+  body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
+    font-size:15px !important; min-height:56px !important; padding:8px 4px !important; letter-spacing:-.045em !important;
+  }
+  body.large-font #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{font-size:16.5px !important}
+}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -9767,6 +9811,11 @@ body.simple-mode #ash-church-admin{display:none!important}
 <button type="button" class="pq-btn" data-cat="prayer" id="pq-prayer-list" onclick="openPrayerListModal()" title="학생 기도제목 보기 — 모든 반 학생의 기도제목을 한 화면에 모아 봅니다 (모든 교사가 함께 봄)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>학생 기도제목 보기</b></button>
           </div>
         </section>
+        <!-- 💬 294) 일반 교사 한번에 보기 — [생일 · 조직 · 자료] 카드 바로 아래 2열 짝: [💬 단체문자 | ⛪ 교회 출석체크 열기 ↗] -->
+        <div class="pqm-teacher-links" role="group" aria-label="단체문자 · 교회 출석체크">
+          <button type="button" class="pq-btn pqm-hub-btn" data-cat="comm" id="pq-bulk-sms" onclick="openBulkSmsModal()" title="단체문자 — 교사·학생·학부모(보호자)에게 같은 안내를 문자로 한 번에 보냅니다"><b>💬 단체문자</b></button>
+          <a class="pq-btn pqm-hub-btn pqm-church-link" id="pq-church-attendance" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 출석체크 — 교회 홈페이지(bedel.or.kr/my)를 새 창으로 엽니다"><b>⛪ 교회 출석체크 열기 <span class="pqm-ext" aria-hidden="true">↗</span></b></a>
+        </div>
         <section class="pqm-card pqm-card-short" aria-label="바로가기">
           <h4 class="pqm-title">바로가기</h4>
           <div class="pqm-grid pqm-shortcuts" id="pq-shortcuts">
@@ -33073,7 +33122,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 21:10';
+const APP_BUILD = '2026-12-26 21:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -47708,10 +47757,10 @@ let bulkSmsClassPick = 'all';
 let bulkSmsWho = 'student';       /* 학년·반별일 때만 — student · parent · both */
 let bulkSmsPicked = {};
 
-/* ♻️ 292) 2026-12-26 20:20 — 📅 행사 관리 · 🗳️ 교사 투표 · 💬 단체문자: 관리자모드 전용 복원 (교사모드에서는 쓰지 않는다) */
+/* ♻️ 292) 2026-12-26 20:20 — 📅 행사 관리 · 🗳️ 교사 투표: 관리자모드 전용 (💬 단체문자는 294판부터 교사모드에서도 허용) */
 function restore3Guard() {
   if (adminModeOn()) return false;
-  try { showToast('행사 관리·교사 투표·단체문자는 관리자모드에서만 쓸 수 있어요.', 'warning'); } catch (e) { /* 무시 */ }
+  try { showToast('행사 관리·교사 투표는 관리자모드에서만 쓸 수 있어요.', 'warning'); } catch (e) { /* 무시 */ }
   return true;
 }
 function adminOpenEventsManage() {
@@ -47728,7 +47777,7 @@ function adminOpenPollsManage() {
   try { window.scrollTo(0, 0); } catch (e2) { /* 무시 */ }
 }
 function openBulkSmsModal(scope) {
-  if (restore3Guard()) return;
+  /* 💬 294) 2026-12-26 21:25 — 일반 교사모드 한번에 보기에서도 단체문자 창을 연다 (행사 관리·교사 투표는 관리자모드 전용 유지) */
   /* 어느 탭에서 열었는지에 따라 받는 사람을 먼저 골라 둔다 (교사 관리 → 교사, 개인신상 → 학생) */
   bulkSmsScope = (scope === 'students' || scope === 'parents' || scope === 'class') ? scope : 'teachers';
   bulkSmsClassPick = 'all';
