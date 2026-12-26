@@ -3159,6 +3159,26 @@ body.simple-mode #quick-vis-modal .qv-hist-row .qv-ha button.del{display:inline-
 /* 283) 그 자리 고치기 상자(.qv-he)가 열리면 지난 심방 상자의 26vh 높이 제한을 풀어 모달 본문이 대신 스크롤되게 한다 */
 .qv-history.qv-history-editing{max-height:none;overflow-y:visible}
 .qv-history-empty,.qv-history-more{margin:0;font-size:11px;font-weight:700;color:var(--faint);line-height:1.55;word-break:keep-all}
+/* 🗂️ 289) 2026-12-26 18:00 흥국 님 — 심방 기록 창(#quick-vis-modal)을 [지난 심방 (N)] | [새 기록 쓰기] 탭 2개로 분리 */
+.qv-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;min-width:0}
+.qv-tab{min-width:0;min-height:46px;padding:6px 8px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font-family:inherit;font-size:15px;font-weight:800;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qv-tab.on{background:var(--surface);border-color:var(--brass-2);color:var(--brass);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+.qv-tab:active{transform:scale(.98)}
+/* ⚠️ 앱의 탭 선택 강조 규칙([aria-selected="true"] 검정 테두리·노랑 빛·1.03배)이 이 탭에 붙지 않게 — 우리 탭은 .on 스타일만 쓴다 */
+#quick-vis-modal .qv-tab{outline:0 !important; transform:none !important; font-weight:800 !important}
+#quick-vis-modal .qv-tab[aria-selected="true"],#quick-vis-modal .qv-tab.on{outline:0 !important; box-shadow:0 1px 3px rgba(15,23,42,.14) !important; transform:none !important; font-weight:800 !important}
+#quick-vis-modal .qv-tab[aria-selected="false"]{outline:0 !important; box-shadow:none !important; transform:none !important}
+body.large-font .qv-tab{min-height:54px;font-size:18px}
+@media (max-width:380px){.qv-tab{font-size:14px!important;padding:6px 4px;letter-spacing:-.03em}}
+.qv-pane{display:flex;flex-direction:column;gap:12px;min-width:0}
+.qv-pane[hidden]{display:none!important}
+.qv-history-newbtn{align-self:flex-start;min-height:40px;padding:8px 14px;border:1px solid var(--primary-bg);border-radius:10px;background:var(--primary-bg);color:var(--primary-fg);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.qv-history-newbtn:active{transform:scale(.97)}
+body.simple-mode .qv-history-newbtn{display:inline-flex!important;align-items:center;justify-content:center}
+.qv-history-window-note{margin:0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.qv-history-window-note[hidden]{display:none!important}
+/* 289) 하단 버튼 숨김(hidden)이 교사모드·큰글씨 규칙의 display 에 밀리지 않게 */
+#quick-vis-modal .modal-foot .btn[hidden]{display:none!important}
 
 /* 기본 화면은 한 화면에 학생 명단까지 — 위쪽 카드를 납작하게 */
 body.simple-mode .tab{white-space:nowrap;font-size:12.5px;padding:12px 5px;gap:3px;flex:1 1 auto;min-height:48px}
@@ -7037,6 +7057,7 @@ body.edit-locked [onclick*="startEditVisitation("],
 body.edit-locked [onclick*="deleteVisitationRecord("],
 body.edit-locked [onclick*="toggleVisitationFollowup("],
 body.edit-locked [onclick*="editVisitationFromDetail("],
+body.edit-locked [onclick*="editVisitationRecordSmart("],
 body.edit-locked [onclick*="deletePrayerRequestRecord("],
 body.edit-locked [onclick*="deleteClassNote("],
 body.edit-locked [onclick*="openTeacherQuickVis("],
@@ -9121,10 +9142,115 @@ body.large-font .mt-draft-sub{font-size:12px}
 #schedule-readonly-modal .pastor-info-row .v b{white-space:normal}
 #schedule-readonly-modal .pastor-info-note{margin-top:10px}
 </style>
+<style id="build-289">
+/* ==========================================================================
+   🔍 289) 2026-12-26 18:00 흥국 님 "교사들 첫화면에 출석,심방,신상 이렇게 바로 보이게 잡스러운것 없이"
+   · 14:35 판 출석 체크(hr-compact) 패턴을 심방·학생 신상 탭으로 확장 —
+     일반 담임(목사·부장·총무·지정 관리자 제외 · 담당 반 있음)이 심방·신상 탭(solo=1 포함)을 열면
+     헤더 [🏠 홈으로] 바로 아래 곧바로 우리 반 학생 카드가 오고, 검색·필터·요약·안내 배너는 접어 둔다.
+   · 접힘(#section-visitation.hr-compact · #section-students.hr-compact)은 삭제가 아니라 숨김 —
+     파란 바·머리말 오른쪽·목록 맨 아래의 [🔍 검색·필터 ▾] 단추로 펼치면(hr-top-open) 그대로 있다.
+   ========================================================================== */
+#hr-more-toggle-bar,#hr-more-toggle-mast,#hr-more-toggle-bottom-vis,#hr-more-toggle-bottom-stu{display:none !important}
+
+/* ① solo [🏠 홈으로] 파랑 바 오른쪽 — 작은 반투명 알약 */
+html.solo-view.hr-more-compact-on:not(.overview-room) #hr-more-toggle-bar{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  margin-left:auto; flex:0 0 auto; min-height:40px; padding:0 13px; border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.55); background:rgba(255,255,255,.18); color:#FFFFFF;
+  font-family:inherit; font-size:14px !important; font-weight:900; letter-spacing:-.02em; line-height:1; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+html.solo-view.hr-more-compact-on:not(.overview-room) #hr-more-toggle-bar:active{background:rgba(255,255,255,.34)}
+
+/* ② 일반 화면 머리말 오른쪽 — [가+ 큰 글씨] 옆 */
+html.hr-more-compact-on #hr-more-toggle-mast{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:4px;
+  min-height:34px; padding:5px 10px; border-radius:10px; border:1px solid #2E74B8;
+  background:#EAF4FB; color:#17324D; font-family:inherit; font-size:12.5px !important; font-weight:900;
+  white-space:nowrap; flex:0 0 auto; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+html.hr-more-compact-on #hr-more-toggle-mast:active{background:#D6E9F7}
+
+/* ③ 목록 맨 아래 — 조용한 작은 단추 */
+#section-visitation.hr-compact #hr-more-toggle-bottom-vis,
+#section-students.hr-compact #hr-more-toggle-bottom-stu{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  margin:4px auto 18px; padding:0 16px; min-height:44px; border-radius:999px;
+  border:1.5px solid #C5DFE2; background:#F3F7F7; color:#2F5361;
+  font-family:inherit; font-size:13.5px !important; font-weight:800; letter-spacing:-.01em; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ④ 접힘 — 심방: 목사님께 한마디·제목줄·필터 칩·안내·순서 줄을 숨겨 곧바로 우리 반 학생 카드 */
+#section-visitation.hr-compact:not(.hr-top-open) > #vis-pastor-msg-panel,
+#section-visitation.hr-compact:not(.hr-top-open) > #vis-care-panel > .care-head,
+#section-visitation.hr-compact:not(.hr-top-open) > #vis-care-panel > #care-filters,
+#section-visitation.hr-compact:not(.hr-top-open) > #vis-care-panel > #care-hint,
+#section-visitation.hr-compact:not(.hr-top-open) > #vis-care-panel > #vis-sort-bar{display:none !important}
+
+/* ④ 접힘 — 학생 신상: 내 반 안내 배너·도구 줄·순서 줄을 숨겨 곧바로 우리 반 학생 카드 */
+#section-students.hr-compact:not(.hr-top-open) > #stu-teacher-scope,
+#section-students.hr-compact:not(.hr-top-open) > .panel:not(.panel-flush),
+#section-students.hr-compact:not(.hr-top-open) > #stu-sort-bar{display:none !important}
+
+/* ⑤ 📱 289) 연락처 줄 — 번호 + [📞 전화] [💬 문자] 가 큰 글씨 설정·좁은 화면에서도 절대 잘리지 않게 줄바꿈 허용
+   (지금까지 flex-wrap:nowrap 이라 시스템 글씨가 커지면 [문자] 오른쪽이 카드 밖으로 잘렸다) */
+.stu-meta .r.stu-contact-r .stu-contact-val{flex-wrap:wrap !important; row-gap:5px}
+.stu-meta .r.stu-contact-r .stu-contact-val > b{max-width:100%; overflow-wrap:anywhere}
+.stu-meta .r.stu-contact-r .stu-contact-acts{flex-wrap:wrap; max-width:100%; justify-content:flex-end}
+.vqc-slim{flex-wrap:wrap !important}
+.vqc-who{flex:1 1 140px}
+.vqc-slim-acts{flex-wrap:wrap; max-width:100%; justify-content:flex-end}
+
+/* ==========================================================================
+   📝 289b) 2026-12-26 18:35 흥국 님 "너무 늘어져 있지 결과만 노트 식으로 정리되고 삭제 가능"
+   · 전체 심방 기록(#visitation-timeline-list) · 학생 창 지난 심방(#modal-student-visitation-list) 카드를
+     노트형 슬림 2줄로 압축 — 1줄: 12/20 · 전예찬(1-1) · 카톡/문자 + 작은 [수정] [삭제] / 2줄: 내용 한 줄 요약.
+   · 담당 선생님 줄·큰 [후속표시] 단추·두꺼운 상자 여백/테두리 제거 (후속이 표시된 기록은 작은 '후속' 칩만).
+   ========================================================================== */
+#visitation-timeline-list, #modal-student-visitation-list{gap:6px}
+.vis-card.vis-note{padding:7px 10px;border-radius:10px;border-left-width:3px;gap:2px;box-shadow:none}
+.vis-card.vis-note.followup{background:#fffaf0}
+.vis-card.vis-note .vis-top{flex-wrap:nowrap;align-items:center;gap:4px 6px}
+.vis-card.vis-note .vis-who{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:4px 5px;font-size:13px;overflow:hidden}
+.vis-card.vis-note .vis-who .date{font-size:13px;font-weight:800;color:var(--strong);flex:0 0 auto;white-space:nowrap}
+.vis-card.vis-note .vis-who .name{font-size:15px;font-weight:900;flex:0 0 auto;white-space:nowrap;text-underline-offset:2px}
+.vis-card.vis-note .vis-who .vcls{font-size:12.5px;font-weight:700;color:var(--muted);flex:0 0 auto;white-space:nowrap}
+.vis-card.vis-note .vis-who .vtype{font-size:12.5px;font-weight:800;color:var(--brass);flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vis-card.vis-note .vis-who .vfu{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--red);border:1px solid rgba(190,70,60,.4);border-radius:6px;padding:0 5px;line-height:1.5}
+.vis-card.vis-note .vis-acts{flex:0 0 auto;gap:3px;flex-wrap:nowrap}
+.vis-card.vis-note .vis-acts .btn{min-height:30px !important;padding:3px 8px !important;font-size:12px !important;border-radius:8px;font-weight:800;line-height:1.1}
+.vis-card.vis-note .vis-body{background:transparent;border:0;border-radius:0;padding:0;font-size:13.5px;line-height:1.42;color:var(--text);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.vis-card.vis-note .vis-body .vis-prayer{margin-top:3px;padding:2px 6px;font-size:12px;border:0;background:var(--brass-bg);border-radius:6px;display:inline-block}
+/* 🧑‍🏫 289c) 관리자 전체 보기 접힘 — 심방 반 칩 줄 · 신상 빠른 칩 줄도 함께 접는다 */
+#section-visitation.hr-compact:not(.hr-top-open) > #vis-class-chips,
+#section-students.hr-compact:not(.hr-top-open) > #stu-quick-bar{display:none !important}
+body.large-font .vis-card.vis-note .vis-who .name{font-size:17px}
+body.large-font .vis-card.vis-note .vis-body{font-size:15px}
+
+/* ==========================================================================
+   🧑‍🏫 289c) 2026-12-26 18:38 흥국 님 "관리자들은 나만 빼고 나머지 모든 사람은 홈버튼 누르면
+   출석전체,심방전체,신상전체 바로 보이게" + "한번에 보기 → 핵심 버튼에서 눌렀을 때도 100% 똑같이"
+   · 김흥국 본인만 빼고 관리자(목사·부장·총무·지정 isAdmin 등)가 교사모드에서 출석·심방·신상 화면을 열면(solo=1 포함)
+     상단을 접고 출석 전체 64 · 심방 전체 · 신상 전체(광야 포함 96명)를 바로 보여 준다 (html.admin-solo-full).
+   · 한번에 보기(overview-room) solo 상단 바 — 오른쪽 토글을 보여 줄 자리를 위해 [✕ 닫기] 대신 토글만 둔다.
+   ========================================================================== */
+html.solo-view.admin-solo-full.hr-compact-on.solo-tab-attendance.overview-room #hr-top-toggle-bar,
+html.solo-view.admin-solo-full.hr-more-compact-on.overview-room #hr-more-toggle-bar{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  margin-left:auto; flex:0 0 auto; min-height:40px; padding:0 13px; border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.55); background:rgba(255,255,255,.18); color:#FFFFFF;
+  font-family:inherit; font-size:14px !important; font-weight:900; letter-spacing:-.02em; line-height:1; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+html.solo-view.admin-solo-full.hr-compact-on.solo-tab-attendance.overview-room #room-close-btn,
+html.solo-view.admin-solo-full.hr-more-compact-on.overview-room #room-close-btn{display:none !important}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button><button type="button" id="hr-top-toggle-bar" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜·통계 ▾</button></div>
+<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button><button type="button" id="hr-top-toggle-bar" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜·통계 ▾</button><button type="button" id="hr-more-toggle-bar" onclick="toggleHrMoreTop()" aria-expanded="false" aria-controls="section-visitation section-students" title="검색·필터 펼치기">🔍 검색·필터 ▾</button></div>
 <a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
 <a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
@@ -9139,6 +9265,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     <div class="mast-actions">
       <!-- 🧹 285) 일반 담임 출석 체크 — 접힌 날짜·다른 반·통계 펼치기 (붙임: section-attendance.hr-compact) -->
       <button type="button" id="hr-top-toggle-mast" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜·다른 반 ▾</button>
+      <button type="button" id="hr-more-toggle-mast" onclick="toggleHrMoreTop()" aria-expanded="false" aria-controls="section-visitation section-students" title="검색·필터 펼치기">🔍 검색·필터 ▾</button>
       <button type="button" class="btn btn-sm btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
         <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·한번에 보기">교사모드</button>
@@ -9195,7 +9322,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업">⚙️ 관리 설정</button>
     <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
-    <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
+    <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
     <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
@@ -9312,11 +9439,11 @@ body.large-font .mt-draft-sub{font-size:12px}
           </div>
         </div>
         <div class="att-bulk">
-          <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석 문구를 복사하고 오픈채팅방을 바로 엽니다">📤 카톡 공유</button>
+          <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석 문구를 복사합니다">📋 출석 요약 복사</button>
           <button type="button" class="btn btn-primary designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button type="button" class="btn btn-outline att-more-toggle" id="att-more-toggle" onclick="toggleAttMore()" aria-expanded="false">⋯ 더보기</button>
           <div id="att-bulk-more" class="att-bulk-more">
-          <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 카톡에 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
+          <button type="button" class="btn btn-brass" id="att-report-btn" onclick="openSundayReport()" title="이 주일 출석·반별·헌금·전도·교사 출석을 붙여넣을 글로 만들어 복사합니다">📤 주일 보고 복사</button>
           <button type="button" class="btn btn-outline" id="att-lastweek-btn" onclick="openLastWeekModal()" title="지난주 출석을 이 주일로 그대로 불러옵니다">⏪ 지난주 출석 불러오기</button>
           <button type="button" class="btn btn-outline" id="att-stats-btn" onclick="openStatsModal()" title="이번 달·최근 3개월·올해 출석률과 개근자를 뽑습니다">📊 출석 통계</button>
           <button type="button" class="btn btn-soft-brass admin-only" id="att-bulk-hub-btn" onclick="openBulkHub()" title="총무·부장용 일괄 처리">🧰 일괄 처리</button>
@@ -9534,7 +9661,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       <!-- 👤 281) 내 이름 고르기 1탭 칩 — 누르면 큰 글씨 2열 이름 선택 모달. 이름을 고르면 그 선생님 권한으로 바로 바뀐다 -->
       <button type="button" id="my-name-chip" onclick="openMyNameModal()" aria-haspopup="dialog" aria-controls="my-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름 고르기</button>
       <span class="badge b-sun" id="pastor-date-label">주일 기준</span>
-      <button type="button" class="pastor-mini-refresh" id="pastor-refresh-btn" onclick="renderPastorView()" title="한번에 보기 화면을 새로 고칩니다">🔄 새로고침</button>
+      <button type="button" class="pastor-mini-refresh" id="pastor-refresh-btn" onclick="refreshPastorFromServer()" title="서버의 최신 자료를 다시 불러와 화면을 새로 고칩니다">🔄 새로고침</button>
     </div>
 
     <!-- ⓪ ⚡ 교사 빠른 실행 — 교사모드에서도 이 화면 하나로 선생님들이 할 일을 바로 시작한다 -->
@@ -9555,7 +9682,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="pastor-sec-head pqm-head">
         <h3 class="pastor-sec-title">빠른 실행</h3>
         <span class="pastor-sec-sub">누르면 그 화면·창이 바로 열립니다.</span>
-        <button type="button" class="btn btn-sm ql-edit-btn" id="pq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 바로가기(네이버 카페·인스타·카카오톡)의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
+        <button type="button" class="btn btn-sm ql-edit-btn" id="pq-links-edit" onclick="openQuickLinksModal()" title="한번에 보기 바로가기(네이버 카페·인스타)의 연결 주소를 바꿉니다">⚙️ 링크 수정</button>
       </div>
       <div id="pastor-quick-actions" class="pqm" role="group" aria-label="교사 빠른 실행">
         <section class="pqm-card pqm-card-core" aria-label="핵심">
@@ -9586,7 +9713,6 @@ body.large-font .mt-draft-sub{font-size:12px}
 <a class="pqm-short" id="pq-homepage" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><b>홈페이지</b></a>
 <a class="pqm-short pqm-short-cafe" id="pq-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener noreferrer" title="고등부 네이버 카페 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span><b>네이버 카페</b></a>
 <a class="pqm-short" id="pq-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener noreferrer" title="벧엘교회 고등부 인스타그램(@bethel_youthz) — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span><b>인스타</b></a>
-<a class="pqm-short" id="pq-kakao" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="고등부 교사 카톡방 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>카카오톡</b></a>
           </div>
         </section>
         <div class="pqm-hidden-old" hidden aria-hidden="true">
@@ -9635,7 +9761,6 @@ body.large-font .mt-draft-sub{font-size:12px}
 <a class="pqm-short" id="aq-homepage" href="https://www.bedel.or.kr/" target="_blank" rel="noopener noreferrer" title="벧엘감리교회 홈페이지 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><b>홈페이지</b></a>
 <a class="pqm-short pqm-short-cafe" id="aq-cafe" href="https://m.cafe.naver.com/bedelyouth.cafe" target="_blank" rel="noopener noreferrer" title="고등부 네이버 카페 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span><b>네이버 카페</b></a>
 <a class="pqm-short" id="aq-insta" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener noreferrer" title="벧엘교회 고등부 인스타그램(@bethel_youthz) — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span><b>인스타</b></a>
-<a class="pqm-short" id="aq-kakao" href="https://open.kakao.com/o/gX2C0v2i" target="_blank" rel="noopener noreferrer" title="고등부 교사 카톡방 — 새 창으로 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>카카오톡</b></a>
           </div>
         </section>
         <div class="home-add-row">
@@ -9730,7 +9855,7 @@ body.large-font .mt-draft-sub{font-size:12px}
             <button id="btn-view-grid" class="active" onclick="setStudentViewMode('grid')">카드</button>
             <button id="btn-view-list" onclick="setStudentViewMode('list')">목록</button>
           </div>
-          <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
+          <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="문자로 링크를 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
           <button class="btn btn-brass btn-sm designated-only" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
           <button class="btn btn-primary btn-sm designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button class="btn btn-soft-brass btn-sm admin-only hidden" id="stu-bulk-class-btn" onclick="openBulkClassModal()" title="반 미지정 학생·여러 명을 한 번에 옮깁니다">🧰 반 일괄 배정</button>
@@ -9778,7 +9903,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     <div class="stu-tools">
       <button type="button" class="stu-tool-chip" id="stu-memo-filter" onclick="toggleStudentMemoFilter()" aria-pressed="false" title="특이사항 메모가 있는 학생만 모아 봅니다">⚠️ 특이사항 있음 <span id="stu-memo-count" class="stu-tool-n">0</span></button>
       <button type="button" class="stu-tool-chip" id="stu-school-view" onclick="toggleStudentSchoolView()" aria-pressed="false" title="학교 이름별로 학생을 묶어 봅니다">🏫 학교별 모아 보기</button>
-      <button type="button" class="btn btn-sm btn-kakao" id="stu-memo-share" onclick="shareStudentMemoList()">📤 특이사항 카톡</button>
+      <button type="button" class="btn btn-sm btn-kakao" id="stu-memo-share" onclick="shareStudentMemoList()">📋 특이사항 복사</button>
     </div>
 
     <div id="newcomer-panel" class="panel hidden"></div>
@@ -9801,6 +9926,8 @@ body.large-font .mt-draft-sub{font-size:12px}
         </table>
       </div>
     </div>
+    <!-- 🔍 289) 일반 담임 학생 신상 — 접힌 상단(안내 배너·도구·순서) 펼치기 (붙임: section-students.hr-compact) -->
+    <button type="button" id="hr-more-toggle-bottom-stu" onclick="toggleHrMoreTop()" aria-expanded="false" aria-controls="section-students" title="검색·필터 펼치기">🔍 검색 · 필터 펼치기 ▾</button>
 
   </section>
 
@@ -9813,7 +9940,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         <span id="officer-roster-summary" class="off-count">임원 0명</span>
         <div class="off-head-acts">
           <button type="button" class="btn btn-primary btn-sm designated-only" id="btn-officer-add" onclick="openOfficerModal()">+ 임원 지정</button>
-          <button type="button" class="btn btn-kakao btn-sm" id="officer-share-btn" onclick="shareOfficerRoster()">📤 카톡 공유</button>
+          <button type="button" class="btn btn-kakao btn-sm" id="officer-share-btn" onclick="shareOfficerRoster()">📋 임원 명단 복사</button>
           <button type="button" class="btn btn-outline btn-sm" id="officer-csv-btn" onclick="exportOfficersCSV()">CSV 내보내기</button>
         </div>
       </div>
@@ -9865,7 +9992,7 @@ body.large-font .mt-draft-sub{font-size:12px}
           <p class="panel-sub">선생님을 등록해 두면 주일마다 교사 출석을 체크하고 엑셀로 받을 수 있습니다. 반 이름을 바꾸면 여기에도 그대로 따라옵니다.</p>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-          <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
+          <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="문자로 링크를 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
           <button class="btn btn-sm btn-soft-brass" id="btn-teacher-profile-board" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)">🗂️ 교사 신상 카드 보기</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
           <button id="btn-add-teacher" class="btn btn-sm btn-primary" onclick="openNewTeacherModal()">+ 교사 등록</button>
@@ -9892,7 +10019,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         </div>
         <div class="tch-bulk">
           <!-- ↩️ 253) 2026-12-24 흥국 님 "충돌까지 확인 수정된것만 남기고 삭제" — 중복 [선택 목록 초기화]는 스마트 토글 [↩️ 교사 출석 한번에 해제]로 옮겨 툴바에서는 뺐다 -->
-          <button class="btn btn-outline" onclick="shareTeacherAttendance()">📤 교사 출석 카톡 공유</button>
+          <button class="btn btn-outline" onclick="shareTeacherAttendance()">📋 교사 출석 복사</button>
         </div>
       </div>
 
@@ -10079,7 +10206,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         <div class="care-title">🙏 심방 내용 · 심방이 필요한 학생 <span id="care-scope" class="badge b-count">전체 반</span></div>
         <div class="care-head-acts">
           <button type="button" id="care-canaan-report-btn" class="btn btn-sm btn-soft-brass hidden" onclick="shareCanaanVisitationReport()" title="광야 반 학생 모두의 오늘 심방 체크·최근 심방을 한 장으로 모아 공유·복사합니다">🏜️ 광야 반 전체 심방 보고</button>
-          <button type="button" id="care-share-btn" class="btn btn-sm btn-kakao" onclick="shareVisitationCare()">📤 카톡 공유</button>
+          <button type="button" id="care-share-btn" class="btn btn-sm btn-kakao" onclick="shareVisitationCare()">📋 심방 현황 복사</button>
         </div>
       </div>
       <div id="care-filters" class="care-filters" role="group" aria-label="심방 목록 고르기">
@@ -10097,6 +10224,8 @@ body.large-font .mt-draft-sub{font-size:12px}
       <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (세 탭이 같은 순서를 쓴다) -->
       <div id="vis-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
       <div id="care-list" class="care-list"></div>
+      <!-- 🔍 289) 일반 담임 심방 — 접힌 상단(검색·필터·순서) 펼치기 (붙임: section-visitation.hr-compact) -->
+      <button type="button" id="hr-more-toggle-bottom-vis" onclick="toggleHrMoreTop()" aria-expanded="false" aria-controls="section-visitation" title="검색·필터 펼치기">🔍 검색 · 필터 펼치기 ▾</button>
     </div>
     <div id="vis-timeline-wrap" style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <div class="panel">
@@ -10190,7 +10319,7 @@ body.large-font .mt-draft-sub{font-size:12px}
               <label class="label" for="vis-type">심방 유형</label>
               <select id="vis-type" class="select">
                 <option value="전화심방">전화심방</option>
-                <option value="카톡/문자">카톡/문자</option>
+                <option value="카톡/문자">문자</option>
                 <option value="대면심방">대면심방</option>
                 <option value="가정방문">가정방문</option>
                 <option value="보호자연락">보호자연락</option>
@@ -10283,11 +10412,11 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">💰 헌금 관리</h2>
-          <p class="panel-sub">누가 어떤 헌금을 드렸는지 이름만 적어 두면, 주일별 명단 요약과 카톡 보고를 바로 만들 수 있습니다.</p>
+          <p class="panel-sub">누가 어떤 헌금을 드렸는지 이름만 적어 두면, 주일별 명단 요약과 보고 글을 바로 만들 수 있습니다.</p>
         </div>
         <div class="offer-head-acts">
           <button type="button" class="btn btn-brass" id="offer-settle-btn" onclick="scrollToSettlement()">📊 월별·절기별 결산표</button>
-          <button type="button" class="btn btn-kakao" id="offer-share-btn" onclick="shareOfferingSummary()">📤 카톡 공유</button>
+          <button type="button" class="btn btn-kakao" id="offer-share-btn" onclick="shareOfferingSummary()">📋 헌금 명단 복사</button>
           <button type="button" class="btn btn-outline" onclick="exportOfferingsCSV()">CSV 내보내기</button>
         </div>
       </div>
@@ -10364,7 +10493,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="settle-head">
         <h3>📊 월별·절기별 결산표</h3>
         <div class="settle-head-acts">
-          <button type="button" class="btn btn-sm btn-kakao" id="settle-share-btn" onclick="shareSettlement()">📤 결산 카톡 복사</button>
+          <button type="button" class="btn btn-sm btn-kakao" id="settle-share-btn" onclick="shareSettlement()">📋 결산 복사</button>
           <button type="button" class="btn btn-sm btn-outline" id="settle-csv-btn" onclick="exportSettlementCSV()">📥 결산 CSV(엑셀)</button>
         </div>
       </div>
@@ -10411,7 +10540,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         </div>
         <div class="ledger-head">
           <button type="button" class="btn btn-primary btn-sm" id="ledger-head-open" onclick="openLedgerFormFromHead()" title="금전출납부 첫 줄 입력칸으로 내려갑니다">＋ 입출금 입력</button>
-          <button type="button" class="btn btn-kakao btn-sm" id="ledger-share-btn" onclick="shareLedgerMonth()">📤 월간 재정 보고 카톡 복사</button>
+          <button type="button" class="btn btn-kakao btn-sm" id="ledger-share-btn" onclick="shareLedgerMonth()">📋 월간 재정 보고 복사</button>
           <button type="button" class="btn btn-outline btn-sm" id="ledger-csv-btn" onclick="exportLedgerCSV()">📥 회계 장부 CSV(엑셀)</button>
         </div>
       </div>
@@ -10623,9 +10752,9 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">🙏 예배위원</h2>
-          <p class="panel-sub">예배 순서대로 — 경배와 찬양 · 대표기도 · 예물봉헌 · 봉헌기도 · 말씀 · 결단 찬양 · 축도 · 광고를 정해 두면 이번 주 예배위원을 한눈에 보고 그대로 카톡에 붙여넣을 수 있습니다.</p>
+          <p class="panel-sub">예배 순서대로 — 경배와 찬양 · 대표기도 · 예물봉헌 · 봉헌기도 · 말씀 · 결단 찬양 · 축도 · 광고를 정해 두면 이번 주 예배위원을 한눈에 보고 그대로 붙여넣을 수 있습니다.</p>
         </div>
-        <button type="button" class="btn btn-kakao btn-sm" id="duty-share-btn" onclick="shareDutyWeek()">📤 이번 주 예배위원 카톡 공지</button>
+        <button type="button" class="btn btn-kakao btn-sm" id="duty-share-btn" onclick="shareDutyWeek()">📋 이번 주 예배위원 복사</button>
       </div>
       <div class="duty-nav">
         <button type="button" class="btn btn-sm btn-outline" id="duty-prev-btn" onclick="shiftDutyWeek(-1)">◀ 지난주</button>
@@ -10732,10 +10861,10 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">📄 총무 보고서</h2>
-          <p class="panel-sub">주일을 고르면 그 주의 <b>출석 인원 · 헌금한 학생 · 장기결석자</b>를 한 장으로 모읍니다. [📤 카톡용 복사]로 단톡방에 바로 붙여넣으세요.</p>
+          <p class="panel-sub">주일을 고르면 그 주의 <b>출석 인원 · 헌금한 학생 · 장기결석자</b>를 한 장으로 모읍니다. [📋 복사]로 문자에 바로 붙여넣으세요.</p>
         </div>
         <div class="report-head-acts">
-          <button type="button" class="btn btn-kakao btn-sm" id="report-share-btn" onclick="shareReportView()">📤 카톡용 복사</button>
+          <button type="button" class="btn btn-kakao btn-sm" id="report-share-btn" onclick="shareReportView()">📋 보고 글 복사</button>
           <button type="button" class="btn btn-outline btn-sm" id="report-print-btn" onclick="printReportView()">🖨️ 인쇄 / PDF 저장</button>
         </div>
       </div>
@@ -10794,14 +10923,14 @@ body.large-font .mt-draft-sub{font-size:12px}
           </div>
         </div>
         <div class="share-match-steps">
-          <div class="share-match-step"><span class="n">1</span><span><b>보내는 폰</b>에서 아래 <b>📤 백업 파일 보내기</b>를 누릅니다. 카톡이 바로 열리면 선생님을 골라 보내면 끝입니다.</span></div>
-          <div class="share-match-step"><span class="n">2</span><span>카톡이 열리지 않으면 파일이 <b>다운로드</b>됩니다. 카톡방 <b>📎(파일)</b> → <b>최근 파일</b>에서 그 파일을 골라 보내세요.</span></div>
+          <div class="share-match-step"><span class="n">1</span><span><b>보내는 폰</b>에서 아래 <b>📤 백업 파일 보내기</b>를 누릅니다. 공유 창이 열리면 선생님을 골라 보내면 끝입니다.</span></div>
+          <div class="share-match-step"><span class="n">2</span><span>공유 창이 열리지 않으면 파일이 <b>다운로드</b>됩니다. 문자 첨부 <b>📎</b> → <b>최근 파일</b>에서 그 파일을 골라 보내세요.</span></div>
           <div class="share-match-step"><span class="n">3</span><span><b>받는 폰</b>에서 받은 파일을 저장한 뒤, 아래 <b>📥 받은 백업 파일 불러오기</b>를 눌러 그 파일을 고릅니다.</span></div>
         </div>
         <div class="export-list">
           <button type="button" class="export-btn eb-brass" id="btn-share-backup" onclick="shareBackupFile()">
             <span>📤 백업 파일 바로 보내기</span>
-            <span class="cap">카톡·파일</span>
+            <span class="cap">파일·공유</span>
           </button>
           <button type="button" class="export-btn eb-outline" style="cursor:pointer" onclick="document.getElementById('share-backup-input').click()">
             <span>📥 받은 백업 파일 불러오기</span>
@@ -11009,7 +11138,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div id="tabmanage-admin-list" class="tm-list"></div>
       <div id="tabmanage-summary" class="tm-summary"></div>
       <button type="button" id="btn-tabmanage-reset" class="btn btn-primary btn-block tm-reset" onclick="resetSettingsHiddenTabs()">↺ 모두 보이기(복원)</button>
-      <button type="button" class="btn btn-outline btn-sm tm-dept-btn" id="btn-tabmanage-quicklinks" onclick="openQuickLinksModal()">⚙️ 인스타·네이버 카페·카카오톡 링크 수정</button>
+      <button type="button" class="btn btn-outline btn-sm tm-dept-btn" id="btn-tabmanage-quicklinks" onclick="openQuickLinksModal()">⚙️ 인스타·네이버 카페 링크 수정</button>
       <button type="button" class="btn btn-sm tm-dept-btn tm-dept-cta" id="btn-dept-settings-cta" onclick="openDeptSettings()" title="부서 설정 — 메뉴 순서와 표시를 한 번에 바꿉니다">
         <span class="tm-cta-main"><span class="ic" aria-hidden="true">🎛️</span> 세부 메뉴·탭 순서 관리</span>
         <span class="tm-cta-sub">메뉴 순서·표시 한 번에 바꾸기 ›</span>
@@ -11042,7 +11171,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         <button type="button" class="hub-btn" onclick="bulkHubGo('teacher')"><b>👩‍🏫 교사 반 일괄 지정</b><span>담당 반을 한 화면에서 저장</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('lastweek')"><b>⏪ 지난주 출석 불러오기</b><span>지난 주일 그대로 채우기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('present')"><b>✅ 일괄 출석</b><span>지금 목록을 모두 출석으로</span></button>
-        <button type="button" class="hub-btn" onclick="bulkHubGo('report')"><b>📤 주일 보고 복사</b><span>카톡에 붙여넣을 보고 글</span></button>
+        <button type="button" class="hub-btn" onclick="bulkHubGo('report')"><b>📤 주일 보고 복사</b><span>붙여넣을 보고 글</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('offering')"><b>💰 헌금 여러 명 한 번에</b><span>이름을 띄어쓰기로 넣기</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
         <button type="button" class="hub-btn" onclick="closeBulkHub(); openNoticePublishModal();"><b>📢 공지 팝업 올리기</b><span>앱을 열 때 화면 가운데에 크게 뜸 · 확인하면 다시 안 뜸</span></button>
@@ -11071,7 +11200,7 @@ body.large-font .mt-draft-sub{font-size:12px}
                  placeholder="예) 벧엘교회 초등부" onkeydown="onDeptNameKey(event)" />
           <button type="button" id="dept-name-save" class="btn btn-primary" onclick="saveDeptName()">저장</button>
         </div>
-        <p class="hint" id="dept-name-hint">머리말 제목과 카톡 공유 머리말에 함께 쓰입니다. (예: [벧엘교회 초등부])</p>
+        <p class="hint" id="dept-name-hint">머리말 제목과 공유 문구 머리말에 함께 쓰입니다. (예: [벧엘교회 초등부])</p>
       </div>
       <div class="dept-card">
         <div class="dept-menu-head">
@@ -11206,38 +11335,49 @@ body.large-font .mt-draft-sub{font-size:12px}
       <input type="hidden" id="qv-student-id" />
       <input type="hidden" id="qv-target-type" value="student" />
       <input type="hidden" id="qv-teacher-id" value="" />
-      <div id="qv-contact" class="vis-qc"></div>
-      <div class="qv-history-wrap">
-        <div class="qv-history-head"><b>지난 심방</b><span id="qv-history-count"></span></div>
-        <div id="qv-history" class="qv-history"></div>
+      <!-- 🗂️ 289) 2026-12-26 18:00 흥국 님 — [지난 심방 (N)] | [새 기록 쓰기] 탭 2개 -->
+      <div class="qv-tabs" role="tablist" aria-label="심방 기록 창">
+        <button type="button" class="qv-tab" id="qv-tab-history" role="tab" aria-selected="false" aria-controls="qv-pane-history" onclick="setQuickVisTab('history')">지난 심방 (<span id="qv-tab-history-n">0</span>)</button>
+        <button type="button" class="qv-tab" id="qv-tab-new" role="tab" aria-selected="false" aria-controls="qv-pane-new" onclick="setQuickVisTab('new')">새 기록 쓰기</button>
       </div>
-      <div class="qv-types" role="group" aria-label="심방 방법">
-        <button type="button" class="chip qv-type on" data-type="전화심방" onclick="setQuickVisType('전화심방')">📞 전화</button>
-        <button type="button" class="chip qv-type" data-type="카톡/문자" onclick="setQuickVisType('카톡/문자')">💬 문자·카톡</button>
-        <button type="button" class="chip qv-type" data-type="대면심방" onclick="setQuickVisType('대면심방')">🤝 만남</button>
-        <button type="button" class="chip qv-type" data-type="기타" onclick="setQuickVisType('기타')">✏️ 기타</button>
+      <div id="qv-pane-history" class="qv-pane" role="tabpanel" aria-labelledby="qv-tab-history">
+        <div class="qv-history-wrap">
+          <div class="qv-history-head"><b>지난 심방</b><span id="qv-history-count"></span></div>
+          <div id="qv-history" class="qv-history"></div>
+        </div>
+        <p class="qv-history-window-note" id="qv-history-window-note" hidden>※ 최근 30일 기록만 표시됩니다 (이전 기록은 관리자 보관)</p>
       </div>
-      <div class="field">
-        <label class="label" for="qv-content">심방 내용 · 메모 <span class="req">*</span></label>
-        <textarea id="qv-content" class="textarea" rows="3" placeholder="예: 전화로 안부 인사, 이번 주 주일 참석 약속"></textarea>
+      <div id="qv-pane-new" class="qv-pane" role="tabpanel" aria-labelledby="qv-tab-new">
+        <div id="qv-contact" class="vis-qc"></div>
+        <div class="qv-types" role="group" aria-label="심방 방법">
+          <button type="button" class="chip qv-type on" data-type="전화심방" onclick="setQuickVisType('전화심방')">📞 전화</button>
+          <button type="button" class="chip qv-type" data-type="카톡/문자" onclick="setQuickVisType('카톡/문자')">💬 문자</button>
+          <button type="button" class="chip qv-type" data-type="대면심방" onclick="setQuickVisType('대면심방')">🤝 만남</button>
+          <button type="button" class="chip qv-type" data-type="기타" onclick="setQuickVisType('기타')">✏️ 기타</button>
+        </div>
+        <div class="field">
+          <label class="label" for="qv-content">심방 내용 · 메모 <span class="req">*</span></label>
+          <textarea id="qv-content" class="textarea" rows="3" placeholder="예: 전화로 안부 인사, 이번 주 주일 참석 약속"></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="qv-prayer">기도제목 <span class="label-note">비워 두어도 됩니다 · 여러 줄로 적어도 됩니다</span></label>
+          <textarea id="qv-prayer" class="textarea" rows="2" placeholder="예: 건강, 공부, 가족"></textarea>
+        </div>
+        <label class="switch-row" for="qv-prayer-need">
+          <span>🙏 기도 필요</span>
+          <input type="checkbox" id="qv-prayer-need" class="check" onchange="toggleQuickVisPrayerNeed(this.checked)" />
+        </label>
+        <label class="switch-row" for="qv-followup">
+          <span>다음에 또 연락하기</span>
+          <input type="checkbox" id="qv-followup" class="check" />
+        </label>
       </div>
-      <div class="field">
-        <label class="label" for="qv-prayer">기도제목 <span class="label-note">비워 두어도 됩니다 · 여러 줄로 적어도 됩니다</span></label>
-        <textarea id="qv-prayer" class="textarea" rows="2" placeholder="예: 건강, 공부, 가족"></textarea>
-      </div>
-      <label class="switch-row" for="qv-prayer-need">
-        <span>🙏 기도 필요</span>
-        <input type="checkbox" id="qv-prayer-need" class="check" onchange="toggleQuickVisPrayerNeed(this.checked)" />
-      </label>
-      <label class="switch-row" for="qv-followup">
-        <span>다음에 또 연락하기</span>
-        <input type="checkbox" id="qv-followup" class="check" />
-      </label>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-red qv-foot-del" id="qv-foot-del" onclick="deleteQuickVisHistFromFooter()" hidden>삭제</button>
       <button type="button" class="btn btn-outline" id="qv-cancel" onclick="cancelQuickVisOrClose()">취소</button>
       <button type="button" class="btn btn-primary" id="qv-save" onclick="saveQuickVis()">저장</button>
+      <button type="button" class="btn btn-outline" id="qv-close" onclick="closeQuickVis()" hidden>닫기</button>
     </div>
   </div>
 </div>
@@ -11528,7 +11668,7 @@ body.large-font .mt-draft-sub{font-size:12px}
               <input type="date" id="modal-vis-date" class="input input-sm" required />
               <select id="modal-vis-type" class="select input-sm">
                 <option value="전화심방">전화심방</option>
-                <option value="카톡/문자">카톡/문자</option>
+                <option value="카톡/문자">문자</option>
                 <option value="대면심방">대면심방</option>
                 <option value="가정방문">가정방문</option>
                 <option value="보호자연락">보호자연락</option>
@@ -11719,7 +11859,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       </div>
 
       <details class="qp-paste" id="qp-paste-box">
-        <summary>📋 카톡/문자 명단 붙여넣기 <span class="label-note">여러 줄 한 번에</span></summary>
+        <summary>📋 명단 붙여넣기 <span class="label-note">여러 줄 한 번에</span></summary>
         <div class="qp-paste-body">
           <textarea id="qp-paste-text" placeholder="김민수 010-1111-2222 080512&#10;이영희 010-3333-4444 2008.5.12 (어머니)"></textarea>
           <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
@@ -12286,7 +12426,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     </div>
     <div class="modal-body">
       <div class="ash-grid" role="group" aria-label="관리 설정 바로가기">
-        <button type="button" class="ash-btn" id="ash-links" onclick="adminSettingsHubGo('links')"><span class="ash-ic" aria-hidden="true">⚙️</span><span class="ash-txt"><b>링크 수정</b><small>인스타·네이버 카페·카카오톡·생명의 삶(QT) 주소</small></span></button>
+        <button type="button" class="ash-btn" id="ash-links" onclick="adminSettingsHubGo('links')"><span class="ash-ic" aria-hidden="true">⚙️</span><span class="ash-txt"><b>링크 수정</b><small>인스타·네이버 카페·생명의 삶(QT) 주소</small></span></button>
         <button type="button" class="ash-btn" id="ash-teachers" onclick="adminSettingsHubGo('teachers')"><span class="ash-ic" aria-hidden="true">👩‍🏫</span><span class="ash-txt"><b>교사·반 설정</b><small>교사 관리 · 교사 출석 · 교사 신상</small></span></button>
         <button type="button" class="ash-btn" id="ash-perms" onclick="adminSettingsHubGo('perms')"><span class="ash-ic" aria-hidden="true">🔐</span><span class="ash-txt"><b>관리자·수정삭제 권한</b><small>관리자모드 · 전체 수정·삭제 체크 — 수정·삭제는 김흥국 본인 전용</small></span></button>
         <button type="button" class="ash-btn" id="ash-tabs" onclick="adminSettingsHubGo('tabs')"><span class="ash-ic" aria-hidden="true">🧩</span><span class="ash-txt"><b>탭 등록·복원</b><small>탭 표시·숨김 · 새 탭 등록</small></span></button>
@@ -12323,7 +12463,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         <button type="button" id="bd-chip-today" class="chip" onclick="setBirthdayQuick('today')">오늘 생일</button>
         <button type="button" id="bd-chip-week" class="chip" onclick="setBirthdayQuick('week')">이번 주(7일)</button>
         <button type="button" id="bd-chip-month" class="chip chip-on" onclick="setBirthdayQuick('month')">이번 달</button>
-        <button type="button" id="bd-share-btn" class="btn btn-sm btn-kakao" onclick="shareBirthdayMonth()" title="이 달 생일자 명단을 카톡에 붙여넣을 글로 만듭니다">📤 이달 생일자 카톡 공유</button>
+        <button type="button" id="bd-share-btn" class="btn btn-sm btn-kakao" onclick="shareBirthdayMonth()" title="이 달 생일자 명단을 붙여넣을 글로 만듭니다">📋 이달 생일자 복사</button>
       </div>
       <div id="bd-month-grid" class="bd-month-grid" role="group" aria-label="1월부터 12월까지 월별 생일 한번에 보기"></div>
       <div id="bd-summary" class="bd-summary"></div>
@@ -12376,7 +12516,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     <div class="modal-head">
       <div>
         <h3>⚙️ 링크 수정</h3>
-        <p>한번에 보기 맨 위의 📸 인스타 · ☕ 네이버 카페 · 💬 카카오톡 · 📖 생명의 삶(QT) 버튼이 열 주소입니다. 저장하면 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
+        <p>한번에 보기 맨 위의 📸 인스타 · ☕ 네이버 카페 · 📖 생명의 삶(QT) 버튼이 열 주소입니다. 저장하면 함께 쓰는 모든 선생님 화면에 바로 반영됩니다.</p>
       </div>
       <button type="button" class="modal-close" onclick="closeModal('quick-links-modal')" aria-label="닫기">✕</button>
     </div>
@@ -12399,16 +12539,6 @@ body.large-font .mt-draft-sub{font-size:12px}
           <button type="button" class="btn btn-primary" id="ql-cafe-save" onclick="saveQuickLink('cafe')">💾 저장</button>
           <button type="button" class="btn btn-outline" id="ql-cafe-clear" onclick="clearQuickLink('cafe')">🧹 비우기</button>
           <a class="btn btn-soft-brass ql-open" id="ql-cafe-open" href="#" target="_blank" rel="noopener noreferrer" onclick="return testOpenQuickLink('cafe')">🔗 열어보기</a>
-        </div>
-      </div>
-      <div class="ql-row">
-        <label class="ql-lbl" for="ql-kakao-input">💬 카카오톡 채팅방 주소</label>
-        <input type="text" id="ql-kakao-input" class="input" maxlength="300" autocomplete="off" placeholder="https://open.kakao.com/o/..." oninput="refreshQuickLinksPreview()" />
-        <p class="ql-hint" id="ql-kakao-hint"></p>
-        <div class="ql-acts">
-          <button type="button" class="btn btn-primary" id="ql-kakao-save" onclick="saveQuickLink('kakao')">💾 저장</button>
-          <button type="button" class="btn btn-outline" id="ql-kakao-clear" onclick="clearQuickLink('kakao')">🧹 비우기</button>
-          <a class="btn btn-soft-brass ql-open" id="ql-kakao-open" href="#" target="_blank" rel="noopener noreferrer" onclick="return testOpenQuickLink('kakao')">🔗 열어보기</a>
         </div>
       </div>
       <div class="ql-row" id="ql-life-row">
@@ -12489,7 +12619,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     <div class="modal-head">
       <div>
         <h3 id="home-add-title">📲 홈 화면에 추가</h3>
-        <p id="home-add-sub">휴대폰 홈 화면에 이 앱을 놓으면 카톡·브라우저를 거치지 않고 바로 열 수 있습니다.</p>
+        <p id="home-add-sub">휴대폰 홈 화면에 이 앱을 놓으면 브라우저를 거치지 않고 바로 열 수 있습니다.</p>
       </div>
       <button class="modal-close" onclick="closeModal('home-add-modal')" aria-label="닫기">✕</button>
     </div>
@@ -12524,10 +12654,10 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="share-way">
         <div class="share-way-no">2</div>
         <div class="share-way-body">
-          <h4>카톡방에 오늘 출석만 간단히 올리기</h4>
-          <p>아래 버튼을 <b>한 번</b> 누르고, 카톡방에서 <b>붙여넣기</b>만 하면 됩니다.</p>
+          <h4>오늘 출석만 간단히 복사해 보내기</h4>
+          <p>아래 버튼을 <b>한 번</b> 누르면 오늘 주일 출석 글이 복사됩니다. 문자 입력창에 <b>붙여넣기</b>만 하면 됩니다.</p>
           <div class="share-quick">
-            <button type="button" class="share-quick-btn" onclick="shareAttendanceFromGuide()"><span class="ico">📊</span><span>오늘 주일 출석 카톡으로 보내기</span></button>
+            <button type="button" class="share-quick-btn" onclick="shareAttendanceFromGuide()"><span class="ico">📊</span><span>오늘 주일 출석 글 복사하기</span></button>
           </div>
         </div>
       </div>
@@ -12536,7 +12666,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         <div class="share-way-no">3</div>
         <div class="share-way-body">
           <h4>피클 앱이 없는 선생님께 프로그램(HTML) 보내기</h4>
-          <p>받은 HTML 파일은 <b>먼저 휴대폰에 저장</b>한 뒤, 카톡 미리보기 말고 <b>크롬·삼성 인터넷</b>으로 열어야 합니다.</p>
+          <p>받은 HTML 파일은 <b>먼저 휴대폰에 저장</b>한 뒤, 미리보기 말고 <b>크롬·삼성 인터넷</b>으로 열어야 합니다.</p>
           <p>서로 기록을 합칠 때는 <b>[백업·엑셀]</b> 탭에서 파일을 주고받으세요.</p>
           <div class="share-quick">
             <button type="button" class="share-quick-btn" onclick="shareBackupFromGuide()"><span class="ico">💾</span><span>백업 파일 바로 보내기</span></button>
@@ -12544,7 +12674,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         </div>
       </div>
 
-      <div class="share-tip">💡 카톡이 바로 열리지 않으면 글이 <b>복사된 상태</b>입니다. 카톡방 입력창을 길게 눌러 <b>[붙여넣기]</b>를 누르면 그대로 올라갑니다.</div>
+      <div class="share-tip">💡 글이 <b>복사된 상태</b>입니다. 문자 입력창을 길게 눌러 <b>[붙여넣기]</b>를 누르면 그대로 올라갑니다.</div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" onclick="closeShareGuideModal()">닫기</button>
@@ -12557,14 +12687,14 @@ body.large-font .mt-draft-sub{font-size:12px}
   <div class="modal-box narrow">
     <div class="modal-head">
       <div>
-        <h3>📤 카톡방에 붙여넣을 글</h3>
-        <p id="share-text-heading">아래 글을 복사해 카톡방에 붙여넣으면 됩니다.</p>
+        <h3>📋 복사할 글</h3>
+        <p id="share-text-heading">아래 글을 복사해 문자에 붙여넣으면 됩니다.</p>
       </div>
       <button class="modal-close" onclick="closeShareTextModal()" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <div class="share-text-guide">① <b>전체 선택</b> 누르고 ② <b>복사</b> 누른 뒤 ③ 카톡방에서 <b>붙여넣기</b> 하세요.</div>
-      <textarea id="share-text-area" readonly rows="12" aria-label="카톡방에 붙여넣을 글"></textarea>
+      <div class="share-text-guide">① <b>전체 선택</b> 누르고 ② <b>복사</b> 누른 뒤 ③ 문자 입력창에 <b>붙여넣기</b> 하세요.</div>
+      <textarea id="share-text-area" readonly rows="12" aria-label="복사할 글"></textarea>
       <div class="share-tip" id="share-text-note">휴대폰에서는 글이 이미 선택되어 있습니다. 글을 길게 눌러 <b>[모두 선택] → [복사]</b>를 눌러도 됩니다.</div>
     </div>
     <div class="modal-foot">
@@ -12581,19 +12711,19 @@ body.large-font .mt-draft-sub{font-size:12px}
     <div class="modal-head">
       <div>
         <h3 id="sunday-report-title">📤 주일 보고 복사</h3>
-        <p id="sunday-report-heading">카톡방에 그대로 붙여넣을 주일 보고 글입니다. 필요하면 고쳐서 다시 복사하세요.</p>
+        <p id="sunday-report-heading">그대로 붙여넣을 주일 보고 글입니다. 필요하면 고쳐서 다시 복사하세요.</p>
       </div>
       <button class="modal-close" onclick="closeSundayReport()" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <div class="share-text-guide">① <b>💛 카톡으로 보내기</b> 를 누르거나 ② 글을 고친 뒤 <b>📋 복사</b> → 카톡방에서 <b>붙여넣기</b> 하세요.</div>
+      <div class="share-text-guide">① <b>📋 주일 보고 복사</b>를 누르거나 ② 글을 고친 뒤 <b>📋 복사</b> → 문자 입력창에 <b>붙여넣기</b> 하세요.</div>
       <textarea id="sunday-report-area" rows="16" aria-label="주일 보고 글 (고쳐서 복사할 수 있습니다)"></textarea>
       <div class="share-tip" id="sunday-report-note">휴대폰에서는 글이 이미 선택되어 있습니다. 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 해도 됩니다.</div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" onclick="closeSundayReport()">닫기</button>
       <button type="button" class="btn btn-outline" onclick="resetSundayReportText()">처음대로</button>
-      <button type="button" class="btn btn-kakao" onclick="shareSundayReportKakao()">💛 카톡으로 보내기</button>
+      <button type="button" class="btn btn-kakao" onclick="shareSundayReportKakao()">📋 주일 보고 복사</button>
       <button type="button" class="btn btn-brass" onclick="copySundayReportAgain()">📋 복사</button>
     </div>
   </div>
@@ -12924,7 +13054,7 @@ body.large-font .mt-draft-sub{font-size:12px}
     </div>
     <div class="modal-body" id="budget-plan-body"></div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-kakao" onclick="shareBudgetPlan()">📤 카톡 복사</button>
+      <button type="button" class="btn btn-kakao" onclick="shareBudgetPlan()">📋 예산계획서 복사</button>
       <button type="button" class="btn btn-outline" onclick="printBudgetPlan()">🖨️ 인쇄/PDF</button>
       <button type="button" class="btn btn-outline" onclick="closeBudgetPlanModal()">닫기</button>
     </div>
@@ -13375,7 +13505,7 @@ const ADMIN_GROUPS = [
   { id: 'ministry', label: '사역', ic: '📅', tabs: ['duty', 'announcements'], acts: [] },
   { id: 'manage', label: '관리·설정', ic: '⚙️', tabs: ['teachers', 'export', 'tabmanage'],
     acts: [{ id: 'bulkhub', label: '🧰 일괄 처리', onclick: 'openBulkHub()', title: '총무·부장용 일괄 처리 — 반 배정·교사 반 지정·광야 이동' },
-           { id: 'quicklinks', label: '⚙️ 링크 수정', onclick: 'openQuickLinksModal()', title: '인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다' }] }
+           { id: 'quicklinks', label: '⚙️ 링크 수정', onclick: 'openQuickLinksModal()', title: '인스타·네이버 카페 버튼의 연결 주소를 바꿉니다' }] }
 ];
 let adminGroup = 'attend';
 
@@ -15931,15 +16061,20 @@ function switchTab(tabName) {
   currentTab = tabName;
   /* 🧹 285) 출석 체크 탭이 아니면 머리말 [📅 날짜·다른 반] 단추를 감춘다 (출석 탭을 그리면 syncAttendanceTeacherScope 가 다시 붙인다) */
   try { if (tabName !== 'attendance') document.documentElement.classList.remove('hr-compact-on'); } catch (eHr1) { /* 무시 */ }
+  /* 🔍 289) 심방·학생 신상 상단 접기 머리말 단추 — 그 탭이 아니면 감춘다 (그 탭을 그리면 다시 붙는다) */
+  try { if (tabName !== 'visitation' && tabName !== 'students') document.documentElement.classList.remove('hr-more-compact-on'); } catch (eHr2) { /* 무시 */ }
   try { if (document.body) document.body.classList.toggle('tab-pastor', tabName === 'pastor'); } catch (e) { /* 무시 — 275) ⚙️ 관리 설정 상단 고정 */ }
   /* 🏫 담임 교사는 ✅ 출석 · 🧑 신상·심방 탭에 들어올 때마다 기본으로 자기 반 화면부터 (2026-12-21) */
   if (tabName === 'attendance') { attTeacherOtherView = false; try { hrAttTopOpen = false; } catch (eHr0) { /* 무시 */ } }
   if (tabName === 'students') stuTeacherOtherView = false;
+  if (tabName === 'students' || tabName === 'visitation') { try { hrMoreTopOpen[tabName] = false; } catch (eHr3) { /* 무시 */ } }
   /* 🔒 227) 심방 탭에 들어올 때 다른 반을 보고 있었다면 자기 반부터 */
   if (tabName === 'visitation') {
     try {
       const _myVis = teacherHomeroomClassId();
       if (_myVis && getClassById(_myVis) && isOtherClassViewRestricted(visClassChip)) visClassChip = _myVis;
+      /* 🧑‍🏫 289c) 관리자(김흥국 본인 제외) 교사모드 — 심방 탭에 들어오면 심방 전체부터 */
+      else if (typeof adminSoloFullEntry === 'function' && adminSoloFullEntry()) visClassChip = 'ALL';
     } catch (e) { /* 무시 */ }
   }
   /* 관리자모드 2단 탭 — 부른 탭이 든 큰 묶음을 함께 골라 둔다 (다른 화면에서 switchTab 으로 점프해도 그 묶음이 열린다) */
@@ -16262,6 +16397,12 @@ function setClassChip(scope, classId) {
     /* 🚫 287) 일반 담임은 자기 반 심방만 — 다른 반으로 바꾸지 않는다 */
     const _visLockCid = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
     if (_visLockCid) { visClassChip = _visLockCid; renderVisitationView(); return; }
+    /* 🧑‍🏫 289c) 관리자(김흥국 본인 제외) 교사모드에서는 [전체] 칩 = 심방 전체(모든 반) */
+    if (wantId === 'ALL' && typeof adminSoloFullEntry === 'function' && adminSoloFullEntry()) {
+      visClassChip = 'ALL';
+      renderVisitationView();
+      return;
+    }
     /* 🙏 심방 — '전체' 없이 반 하나만 본다 (2026-12-21 흥국 님 "여기도 마찬가지로"). 같은 칩을 다시 눌러도 그 반 그대로. */
     if (!wantId || wantId === 'ALL' || !getClassById(wantId)) {
       if (wantId === 'ALL') wantId = defaultVisClassId();
@@ -18732,7 +18873,7 @@ function applyHrCompactAttTop(on) {
     try { document.documentElement.classList.remove('hr-compact-on'); } catch (e) { /* 무시 */ }
   } else {
     sec.classList.toggle('hr-top-open', !!hrAttTopOpen);
-    try { document.documentElement.classList.add('hr-compact-on'); } catch (e2) { /* 무시 */ }
+    try { if (typeof currentTab === 'undefined' || currentTab === 'attendance') document.documentElement.classList.add('hr-compact-on'); } catch (e2) { /* 무시 */ }
   }
   paintHrTopToggles();
 }
@@ -18743,6 +18884,79 @@ function toggleHrAttTop() {
   if (sec) sec.classList.toggle('hr-top-open', hrAttTopOpen);
   paintHrTopToggles();
   try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+}
+
+/* 🔍 289) 2026-12-26 18:00 흥국 님 "교사들 첫화면에 출석,심방,신상 이렇게 바로 보이게 잡스러운것 없이"
+   · 285 출석 hr-compact 패턴을 🙏 심방·🧑 학생 신상 탭으로 확장 —
+     일반 담임(teacherHomeroomClassId · 목사·부장·총무·지정 관리자 제외)이 자기 반 심방·신상 탭(solo=1 포함)을 열면
+     헤더 아래 잡다한 검색·필터·요약·안내 배너를 접어 두고 곧바로 우리 반 학생 카드가 뜬다.
+   · 조건: 심방 = _visMineOnly(내 반 고정) · 신상 = isOwnOnly(scope.mode==='class')
+   · 접힘은 삭제가 아니다 — [🔍 검색·필터 ▾] 단추(#hr-more-toggle-bar · #hr-more-toggle-mast · 목록 맨 아래)로
+     펼치면(.hr-top-open) 기존 기능(검색·정렬·필터·반장 지정·목사님께 한마디)이 그대로 있다. */
+let hrMoreTopOpen = { visitation: false, students: false };
+function hrMoreCompactSection(tab) {
+  return document.getElementById(tab === 'students' ? 'section-students' : 'section-visitation');
+}
+function hrMoreCompactOn(tab) {
+  const sec = hrMoreCompactSection(tab);
+  return !!(sec && sec.classList.contains('hr-compact'));
+}
+function paintHrMoreToggles() {
+  const tab = (currentTab === 'students') ? 'students' : 'visitation';
+  const sec = hrMoreCompactSection(tab);
+  const open = !!(sec && sec.classList.contains('hr-top-open'));
+  ['hr-more-toggle-bar', 'hr-more-toggle-mast', 'hr-more-toggle-bottom-vis', 'hr-more-toggle-bottom-stu'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (id.indexOf('hr-more-toggle-bottom') === 0) b.textContent = open ? '▲ 검색·필터 접기' : '🔍 검색 · 필터 펼치기 ▾';
+    else b.textContent = open ? '▲ 접기' : '🔍 검색·필터 ▾';
+  });
+}
+function applyHrMoreCompactTop(tab, on) {
+  const sec = hrMoreCompactSection(tab);
+  if (!sec) return;
+  sec.classList.toggle('hr-compact', !!on);
+  if (!on) {
+    hrMoreTopOpen[tab] = false;
+    sec.classList.remove('hr-top-open');
+  } else {
+    sec.classList.toggle('hr-top-open', !!hrMoreTopOpen[tab]);
+  }
+  let docOn = false;
+  try {
+    const nowTab = (typeof currentTab === 'undefined') ? '' : currentTab;
+    docOn = (nowTab === 'visitation' || nowTab === 'students') && hrMoreCompactOn(nowTab);
+  } catch (e0) { docOn = false; }
+  try { document.documentElement.classList.toggle('hr-more-compact-on', docOn); } catch (e1) { /* 무시 */ }
+  paintHrMoreToggles();
+}
+function toggleHrMoreTop() {
+  const tab = (currentTab === 'students') ? 'students' : 'visitation';
+  if (!hrMoreCompactOn(tab)) return;
+  hrMoreTopOpen[tab] = !hrMoreTopOpen[tab];
+  const sec = hrMoreCompactSection(tab);
+  if (sec) sec.classList.toggle('hr-top-open', hrMoreTopOpen[tab]);
+  paintHrMoreToggles();
+  try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+}
+
+/* 🧑‍🏫 289c) 2026-12-26 18:38 흥국 님 — 김흥국 본인만 빼고 관리자(목사·부장·총무·지정 isAdmin 등)가
+   교사모드에서 출석·심방·신상 화면을 열면(solo=1 홈 타일 · 한번에 보기 핵심 버튼 모두)
+   상단 잡다한 칸을 접고 출석 전체(정규 64명) · 심방 전체 · 신상 전체(광야 포함 96명)를 바로 보여 준다.
+   · 김흥국 본인(teacherIsOwner) 화면은 기존 관리자 화면 그대로 */
+function adminSoloFullEntry() {
+  if (adminModeOn()) return false;
+  if (typeof simpleModeOn === 'function' && !simpleModeOn()) return false;
+  const t = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  if (!t) return false;
+  if (teacherIsOwner(t)) return false;
+  return teacherIsAdmin(t);
+}
+function syncAdminSoloFullClass() {
+  const on = adminSoloFullEntry();
+  try { document.documentElement.classList.toggle('admin-solo-full', on); } catch (e) { /* 무시 */ }
+  return on;
 }
 
 function syncAttendanceTeacherScope() {
@@ -18848,7 +19062,9 @@ function syncAttendanceTeacherScope() {
     }
   }
   /* 🧹 285) 일반 담임 자기 반 출석부일 때만 상단 접힘(hr-compact) — 그 밖(관리자·총무단·비담임·다른 반)은 기존 그대로 */
-  try { applyHrCompactAttTop(isOwnOnly && !!scope.cls); } catch (eHr) { /* 무시 */ }
+  /* 🧑‍🏫 289c) 일반 담임 자기 반 + 관리자(김흥국 본인 제외) 교사모드 전체 — 둘 다 상단 접힘 */
+  try { applyHrCompactAttTop((isOwnOnly && !!scope.cls) || adminSoloFullEntry()); } catch (eHr) { /* 무시 */ }
+  try { syncAdminSoloFullClass(); } catch (eHrA) { /* 무시 */ }
   return scope;
 }
 
@@ -19189,6 +19405,9 @@ function renderStudentsView() {
   /* 🔒 227) 다른 반 보기 — 일반 담임이 자기 반이 아닌 반을 보면 읽기 전용(신상·기도제목만) */
   const viewOtherRestricted = isOther && isOtherClassViewRestricted(f.team);
   renderTeacherScopeBanner(scope, viewOtherRestricted);
+  /* 🔍 289) 일반 담임 자기 반 학생 신상 화면이면 상단(안내 배너·도구·순서)을 접어 곧바로 학생 카드 */
+  try { applyHrMoreCompactTop('students', isOwnOnly || adminSoloFullEntry()); } catch (eHrM) { /* 무시 */ }
+  try { syncAdminSoloFullClass(); } catch (eHrM2) { /* 무시 */ }
   renderBirthdayPanels();
   if (viewOtherRestricted) {
     if (stuSchoolView) stuSchoolView = false;
@@ -19824,7 +20043,7 @@ function renderSmsComposeWho() {
   const whoTxt = (nm ? '<b>' + escapeHtml(nm) + '</b>' : '<b>받는 분</b>') +
     (label && label !== nm ? ' <span class="num">· ' + escapeHtml(label) + '</span>' : '') +
     (smsCompose.phone ? ' <span class="num">· ' + escapeHtml(smsCompose.display) + '</span>'
-      : '<span class="warn-line">⚠️ 연락처가 등록되어 있지 않습니다. 문구를 복사해 카톡·문자에 붙여넣어 보내 주세요.</span>');
+      : '<span class="warn-line">⚠️ 연락처가 등록되어 있지 않습니다. 문구를 복사해 문자에 붙여넣어 보내 주세요.</span>');
   who.innerHTML = whoTxt;
 }
 function openSmsCompose(opts) {
@@ -19893,9 +20112,9 @@ function copySmsComposeText() {
   const ok = copyShareText(text);
   const note = document.getElementById('sms-compose-note');
   if (note) note.innerHTML = ok
-    ? '✅ 문구를 복사했습니다. 카톡·문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
-    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 한 뒤 카톡·문자에 붙여넣어 주세요.';
-  showToast(ok ? '문구를 복사했어요. 문자·카톡에 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.',
+    ? '✅ 문구를 복사했습니다. 문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
+    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 한 뒤 문자에 붙여넣어 주세요.';
+  showToast(ok ? '문구를 복사했어요. 문자에 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.',
     ok ? undefined : 'warning');
 }
 function onSmsComposeSend(ev, el) {
@@ -20172,13 +20391,15 @@ function defaultVisClassId(grade) {
 function renderVisitationView() {
   markTabRendered('visitation');
   try { renderPastorWordCard(); } catch (e) { /* 무시 — 💌 249) 목사님께 한마디 패널 */ }
-  if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
+  /* 🧑‍🏫 289c) 관리자(김흥국 본인 제외) 교사모드에서는 심방 전체(모든 반 · 광야 포함)를 기본으로 */
+  if (adminSoloFullEntry()) { if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = 'ALL'; }
+  else if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
   /* 🚫 287) 일반 담임은 자기 반 심방만 — 반 칩을 감추고 담당 반으로 고정한다 */
   const _visLockCid = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
   if (_visLockCid && getClassById(_visLockCid)) visClassChip = _visLockCid;
   const _visChipsBox = document.getElementById('vis-class-chips');
   if (_visChipsBox) _visChipsBox.classList.toggle('hidden', !!(_visLockCid && getClassById(_visLockCid)));
-  if (!(_visLockCid && getClassById(_visLockCid))) fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
+  if (!(_visLockCid && getClassById(_visLockCid))) fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: !adminSoloFullEntry() });
   /* 🏷️ 270) 2026-12-25 흥국 님 "숨겨 주고" — 일반 담임 교사가 자기 반 심방을 볼 때는
      제목을 '우리 반 심방 기록'으로 바꾸고 학년 고르기(전체 학년) 칸을 숨긴다(남는 필터는 가로 전체 폭).
      목사·부장·총무(teacherModeAdminAll)·관리자모드·전체 보기에서는 '전체 심방 기록' + 전체 학년 그대로. */
@@ -20187,6 +20408,9 @@ function renderVisitationView() {
   if (_visTlWrap) _visTlWrap.classList.toggle('vis-mine-only', _visMineOnly);
   const _visTlTitle = document.getElementById('vis-timeline-title');
   if (_visTlTitle) _visTlTitle.textContent = _visMineOnly ? '우리 반 심방 기록' : '전체 심방 기록';
+  /* 🔍 289) 일반 담임 자기 반 심방 화면이면 상단(목사님께 한마디·제목·필터·안내·순서)을 접어 곧바로 학생 카드 */
+  try { applyHrMoreCompactTop('visitation', _visMineOnly || adminSoloFullEntry()); } catch (eHrM) { /* 무시 */ }
+  try { syncAdminSoloFullClass(); } catch (eHrM2) { /* 무시 */ }
   /* 🔒 227) 다른 반 심방 — 기록·반별 코멘트·작성 폼을 숨기고 안내 배너만 보여 준다 */
   const _visOtherRO = isOtherClassViewRestricted(visClassChip);
   applyVisitationOtherReadonly(_visOtherRO);
@@ -20290,22 +20514,23 @@ function renderVisitationView() {
     return;
   }
 
+  /* 📝 289b) 노트형 슬림 2줄 — 1줄: 12/20 · 전예찬(1-1) · 카톡/문자 + [수정] [삭제] · 2줄: 내용 한 줄 요약 */
   listContainer.innerHTML = filtered.map(function (v) {
     const stu = appState.students.find(function (s) { return s.id === v.studentId; });
     const cls = getClassInfo(stu.grade, stu.team);
-    return '<div class="vis-card' + (v.followup ? ' followup' : '') + '" data-vis-id="' + escapeHtml(v.id) + '">' +
+    const dRaw = String(v.date || '');
+    const dShort = /^\d{4}-\d{2}-\d{2}$/.test(dRaw) ? dRaw.slice(5).replace('-', '/') : dRaw;
+    return '<div class="vis-card vis-note' + (v.followup ? ' followup' : '') + '" data-vis-id="' + escapeHtml(v.id) + '">' +
       '<div class="vis-top">' +
         '<div class="vis-who">' +
-          '<span class="date">' + escapeHtml(v.date) + '</span>' +
-          '<span class="badge b-teacher">' + escapeHtml(v.type) + '</span>' +
+          '<span class="date">' + escapeHtml(dShort) + '</span>' +
           '<button type="button" class="name" title="출석·심방 기록 보기" onclick="openStudentDetailModal(\'' + stu.id + '\')">' + escapeHtml(stu.name) + '</button>' +
-          '<span>(' + escapeHtml(classDisplayLabel(stu.grade, classShortLabel(cls))) + ')</span>' +
-          (v.followup ? '<span class="badge b-warn">후속조치 필요</span>' : '') +
-          '<span>· 담당 ' + escapeHtml(v.teacher || '-') + '</span>' +
+          '<span class="vcls">(' + escapeHtml(quickClassLabelOf(cls)) + ')</span>' +
+          '<span class="vtype">' + escapeHtml(visTypeOptionLabel(v.type || '심방')) + '</span>' +
+          (v.followup ? '<span class="vfu">후속</span>' : '') +
         '</div>' +
         '<div class="vis-acts">' +
-          '<button type="button" class="btn btn-sm btn-soft" onclick="toggleVisitationFollowup(\'' + v.id + '\')">' + (v.followup ? '조치완료' : '후속표시') + '</button>' +
-          '<button type="button" class="btn btn-sm btn-soft" onclick="startEditVisitation(\'' + v.id + '\')">수정</button>' +
+          '<button type="button" class="btn btn-sm btn-soft" onclick="editVisitationRecordSmart(\'' + v.id + '\')">수정</button>' +
           '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteVisitationRecord(\'' + v.id + '\')">삭제</button>' +
         '</div>' +
       '</div>' +
@@ -20313,6 +20538,22 @@ function renderVisitationView() {
         (v.prayer ? '<div class="vis-prayer">🙏 기도제목 · ' + escapeHtml(v.prayer) + '</div>' : '') + '</div>' +
     '</div>';
   }).join('');
+}
+
+/* 📝 289b) 노트 카드 [수정] — 숨겨 둔 옛 인라인 작성 칸(.vis-layout)은 안 보이므로,
+   학생 '심방 기록' 창을 열어 그 기록의 [지난 심방] 고치기 상자를 바로 띄운다 */
+function editVisitationRecordSmart(visId) {
+  if (requireDesignatedEditor()) return;   /* 🔒 228 */
+  if (visitationEditBlocked(visId)) { blockOtherClassEditToast(); return; }
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (typeof openQuickVis === 'function' && typeof startQuickVisHistEdit === 'function') {
+    openQuickVis(String(v.studentId));
+    try { setQuickVisTab('history'); } catch (e0) { /* 무시 */ }
+    startQuickVisHistEdit(String(visId));
+    return;
+  }
+  startEditVisitation(visId);
 }
 
 function selectStudentForQuickVisitation(studentId) {
@@ -21383,11 +21624,11 @@ function rsvpPanelHtml(ev) {
     '<span class="rsvp-hint">복사하면 행사 제목·날짜까지 링크 안에 함께 담깁니다.</span>' +
     '<div class="rsvp-box-acts">' +
       '<button type="button" class="btn btn-primary" onclick="rsvpCopyLink(\'' + id + '\')">📲 응답 링크 복사</button>' +
-      '<button type="button" class="btn btn-brass" onclick="rsvpShareList(\'' + id + '\')">📤 참석 명단 카톡 복사</button>' +
+      '<button type="button" class="btn btn-brass" onclick="rsvpShareList(\'' + id + '\')">📋 참석 명단 복사</button>' +
     '</div></div>';
 
   html += '<p class="rsvp-hint">아래에서 <b>' + (eventRsvpTarget(ev) === 'teachers' ? '👩‍🏫 교사' : (eventRsvpTarget(ev) === 'students' ? '반별 학생' : '👩‍🏫 교사 · 반별 학생')) +
-    '</b>으로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 카톡으로 따로 답한 사람에게 쓰세요.</p>';
+    '</b>으로 <b>참석 · 불참 · 미정</b>을 눌러 직접 적을 수도 있습니다. 문자로 따로 답한 사람에게 쓰세요.</p>';
 
   const classHtml = roster.map(function (g) {
     const cs = { attend: 0, absent: 0, undecided: 0 };
@@ -21566,8 +21807,8 @@ function rsvpDetailBoxHtml(ev) {
   return '<div class="rsvp-box">' +
     '<div class="rsvp-box-head"><b>📲 ' + (eventRsvpTarget(ev) === 'teachers' ? '교사 참석 확인' : (eventRsvpTarget(ev) === 'students' ? '학생 참석 확인' : '학생 참석 확인')) + '</b>' +
       '<span>' + (eventRsvpTarget(ev) === 'teachers'
-        ? '이 행사는 교사만 참석 확인합니다. 링크를 교사회의 카톡방에 올리면 선생님이 직접 참석·불참을 보냅니다.'
-        : '링크를 카톡방에 올리면 학생이 직접 참석·불참을 보냅니다. 카톡으로 따로 답한 사람은 선생님이 눌러 적을 수 있어요.') + '</span></div>' +
+        ? '이 행사는 교사만 참석 확인합니다. 링크를 교사들에게 보내면 선생님이 직접 참석·불참을 보냅니다.'
+        : '링크를 학생들에게 보내면 학생이 직접 참석·불참을 보냅니다. 문자로 따로 답한 사람은 선생님이 눌러 적을 수 있어요.') + '</span></div>' +
     '<div class="rsvp-box-counts">' + chips + '</div>' +
     '<div class="rsvp-box-acts">' +
       '<button type="button" class="btn btn-primary" onclick="rsvpCopyLink(\'' + id + '\')">📲 응답 링크 복사</button>' +
@@ -21883,12 +22124,12 @@ function pollResultsHtml(poll) {
 
 function pollSyncLineHtml() {
   if (!pollIsWebVersion()) {
-    return '<p class="poll-sync-line">ℹ️ 피클 앱에서는 앱 안에서 누른 표가 바로 반영됩니다. 카톡 투표 링크로 받은 표는 🌐 웹 주소판에서 함께 보입니다.</p>';
+    return '<p class="poll-sync-line">ℹ️ 피클 앱에서는 앱 안에서 누른 표가 바로 반영됩니다. 투표 링크로 받은 표는 🌐 웹 주소판에서 함께 보입니다.</p>';
   }
   const ids = (appState.polls || []).map(function (p) { return p.id; });
   const off = ids.some(function (id) { return pollRemoteState[id] === 'offline'; });
   if (off) return '<p class="poll-sync-line">🟠 표 서버에 연결하지 못했습니다. 지금은 이 기기에서 누른 표만 보입니다.</p>';
-  return '<p class="poll-sync-line">🟢 카톡 투표 링크로 들어온 표를 10초마다 자동으로 불러옵니다.</p>';
+  return '<p class="poll-sync-line">🟢 투표 링크로 들어온 표를 10초마다 자동으로 불러옵니다.</p>';
 }
 
 function pollCardHtml(poll) {
@@ -21924,7 +22165,7 @@ function pollCardHtml(poll) {
     : '<div class="poll-vote-row"><button type="button" class="btn btn-primary poll-submit-btn" onclick="submitPollVote(\'' + id + '\')">🗳️ 투표하기</button></div>';
   const adminRow = '<div class="poll-admin admin-only">' +
     '<button type="button" class="btn btn-outline" onclick="togglePollClosed(\'' + id + '\')">' + (closed ? '🔓 다시 열기' : '🔒 마감하기') + '</button>' +
-    '<button type="button" class="btn btn-brass" onclick="pollCopyLink(\'' + id + '\')">📲 카톡 투표 링크 복사</button>' +
+    '<button type="button" class="btn btn-brass" onclick="pollCopyLink(\'' + id + '\')">📋 투표 링크 복사</button>' +
     '<button type="button" class="btn btn-soft-brass" onclick="pollShareResult(\'' + id + '\')">📋 결과 공유 복사</button>' +
     '<button type="button" class="btn btn-soft-red" onclick="deletePoll(\'' + id + '\')">🗑️ 삭제</button>' +
     '</div>';
@@ -22899,7 +23140,7 @@ function deletePoll(pollId) {
   const poll = pollFind(pollId);
   if (!poll) return;
   openConfirmModal('투표 삭제',
-    '‘' + (poll.title || '투표') + '’ 투표를 지울까요?\n지금까지 모인 표도 함께 사라지고 카톡 링크도 열리지 않습니다.\n되돌릴 수 없습니다.',
+    '‘' + (poll.title || '투표') + '’ 투표를 지울까요?\n지금까지 모인 표도 함께 사라지고 보내 둔 투표 링크도 열리지 않습니다.\n되돌릴 수 없습니다.',
     function () {
       const prev = (appState.polls || []).slice();
       appState.polls = prev.filter(function (p) { return String(p.id) !== String(pollId); });
@@ -23991,7 +24232,7 @@ function meetingCardHtml(m) {
         ? '<span class="mt-chip" style="' + (doneCount === allLinked.length ? 'color:var(--green);border-color:rgba(44,115,85,.35)' : '') + '">행사 완료 ' + doneCount + '/' + allLinked.length + '건</span>'
         : '') +
       '<div class="mt-acts">' +
-        '<button type="button" class="btn btn-sm btn-kakao" onclick="shareMeetingNote(\'' + m.id + '\')" title="이 회의록을 카톡방에 올릴 수 있게 정리합니다">📤 카톡 공유</button>' +
+        '<button type="button" class="btn btn-sm btn-kakao" onclick="shareMeetingNote(\'' + m.id + '\')" title="이 회의록을 복사해 올릴 수 있게 정리합니다">📋 회의록 복사</button>' +
         '<button type="button" class="btn btn-sm btn-soft" onclick="openMeetingModal(\'' + m.id + '\')">수정</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteMeetingRecord(\'' + m.id + '\')">삭제</button>' +
       '</div>' +
@@ -28625,15 +28866,16 @@ function renderModalVisitations(studentId) {
     container.innerHTML = reqHtml + '<p class="att-hist-empty"><b>아직 작성된 심방 기록이 없습니다.</b></p>';
     return;
   }
+  /* 📝 289b) 노트형 슬림 2줄 — 1줄: 12/20 · 카톡/문자 + [수정] [삭제] · 2줄: 내용 한 줄 요약 */
   container.innerHTML = reqHtml + list.map(function (v) {
-    return '<div class="vis-card' + (v.followup ? ' followup' : '') + '">' +
+    const dRaw = String(v.date || '');
+    const dShort = /^\d{4}-\d{2}-\d{2}$/.test(dRaw) ? dRaw.slice(5).replace('-', '/') : dRaw;
+    return '<div class="vis-card vis-note' + (v.followup ? ' followup' : '') + '">' +
       '<div class="vis-top"><div class="vis-who">' +
-        '<span class="date">' + escapeHtml(v.date) + '</span>' +
-        '<span class="badge b-count">' + escapeHtml(v.type) + '</span>' +
-        '<span>담당 ' + escapeHtml(v.teacher || '-') + '</span>' +
-        (v.followup ? '<span class="badge b-warn">후속조치 필요</span>' : '') +
+        '<span class="date">' + escapeHtml(dShort) + '</span>' +
+        '<span class="vtype">' + escapeHtml(visTypeOptionLabel(v.type || '심방')) + '</span>' +
+        (v.followup ? '<span class="vfu">후속</span>' : '') +
       '</div><div class="vis-acts">' +
-        '<button type="button" class="btn btn-sm btn-soft" onclick="toggleVisitationFollowup(\'' + v.id + '\')">' + (v.followup ? '조치완료' : '후속표시') + '</button>' +
         '<button type="button" class="btn btn-sm btn-soft" onclick="editVisitationFromDetail(\'' + v.id + '\')">수정</button>' +
         '<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteVisitationRecord(\'' + v.id + '\')">삭제</button>' +
       '</div></div>' +
@@ -28650,13 +28892,16 @@ function editVisitationFromDetail(visId) {
   const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
   if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
   closeModal('student-detail-modal');
+  /* 📝 289b) 숨은 옛 작성 칸 대신 학생 심방 기록 창의 [지난 심방] 고치기 상자를 연다 */
+  if (typeof openQuickVis === 'function' && typeof startQuickVisHistEdit === 'function') {
+    openQuickVis(String(v.studentId));
+    try { setQuickVisTab('history'); } catch (e0) { /* 무시 */ }
+    startQuickVisHistEdit(String(visId));
+    return;
+  }
   if (currentTab !== 'visitation') switchTab('visitation');
   else renderVisitationView();
   startEditVisitation(v.id);
-  const form = document.getElementById('quick-visitation-form');
-  if (form && form.scrollIntoView) { try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ } }
-  const content = document.getElementById('vis-content');
-  if (content && content.focus) content.focus();
   showToast('심방 기록을 고쳐 저장할 수 있습니다.');
 }
 
@@ -28865,8 +29110,8 @@ function openShareTextModal(text, copied) {
   }
   if (note) {
     note.innerHTML = copied
-      ? '✅ 글이 복사되었습니다. 카톡방 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요. 안 되면 위 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 하세요.'
-      : '아래 글을 길게 눌러 <b>[모두 선택] → [복사]</b>를 누른 뒤, 카톡방에서 <b>[붙여넣기]</b> 하세요.';
+      ? '✅ 글이 복사되었습니다. 문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요. 안 되면 위 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 하세요.'
+      : '아래 글을 길게 눌러 <b>[모두 선택] → [복사]</b>를 누른 뒤, 문자 입력창에 <b>[붙여넣기]</b> 하세요.';
   }
   openModal('share-text-modal');
   setTimeout(function () {
@@ -28890,11 +29135,11 @@ function copyShareTextAgain() {
   const ok = copyShareText(text);
   const note = document.getElementById('share-text-note');
   if (ok) {
-    if (note) note.innerHTML = '✅ 글이 복사되었습니다. 카톡방 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.';
-    showToast('복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.');
+    if (note) note.innerHTML = '✅ 글이 복사되었습니다. 문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.';
+    showToast('복사했어요. 문자에 붙여넣기만 하면 됩니다.');
   } else {
     selectShareTextAll();
-    if (note) note.innerHTML = '글을 길게 눌러 <b>[모두 선택] → [복사]</b>를 누른 뒤, 카톡방에서 <b>[붙여넣기]</b> 하세요.';
+    if (note) note.innerHTML = '글을 길게 눌러 <b>[모두 선택] → [복사]</b>를 누른 뒤, 문자 입력창에 <b>[붙여넣기]</b> 하세요.';
     showToast('글을 길게 눌러 [모두 선택] → [복사]를 눌러 주세요.', 'warning');
   }
 }
@@ -28918,36 +29163,16 @@ function copyTextForKakaoShare(text) {
   return ok;
 }
 
-/* 오픈채팅방 기본 주소(https://open.kakao.com/o/gX2C0v2i)를 새 창/탭으로 연다.
-   클릭 이벤트 안에서 바로 <a target="_blank">를 눌러야 팝업 차단에 걸리지 않는다. */
-function openKakaoRoomTab() {
-  let url = KAKAO_ROOM_DEFAULT_URL;
-  try { if (typeof kakaoRoomUrl === 'function') url = kakaoRoomUrl() || KAKAO_ROOM_DEFAULT_URL; } catch (e) { /* 기본 주소 */ }
-  try {
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.style.display = 'none';
-    (document.body || document.documentElement).appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    return true;
-  } catch (e) {
-    try { window.open(url, '_blank', 'noopener'); return true; } catch (e2) { return false; }
-  }
-}
 
-/* 📤 카톡 공유 기본 동작 — ① 문구 복사 ② "문구 복사 완료!" 토스트 ③ 오픈채팅방 새 탭 열기
-   ④ 복사 상자(#share-text-modal)는 문구를 직접 보고 다시 복사할 보조 창으로 함께 열어 둔다. */
+/* 📤 공유 문구 기본 동작 — ① 문구 복사 ② 복사 완료 토스트 ③ 복사 상자(#share-text-modal)를 함께 열어 둔다.
+   (289b · 2026-12-26 18:41 흥국 님 — 카카오톡 버튼·링크·오픈채팅방 열기 영구 삭제: 이제 복사만 한다) */
 function copyAndOpenKakaoRoom(text, title) {
   const body = deptBranded(text);
   if (!String(body || '').trim()) { showToast('공유할 내용이 없습니다.', 'warning'); return; }
   const copied = copyTextForKakaoShare(body);
   openShareTextModal(body, copied);
-  showToast(copied ? KAKAO_COPY_DONE_TOAST
-    : '글을 길게 눌러 [모두 선택] → [복사] 한 뒤 오픈채팅방에 붙여넣어 주세요.', copied ? undefined : 'warning');
-  openKakaoRoomTab();
+  showToast(copied ? '✅ 문구를 복사했습니다. 문자·메시지 입력창에 붙여넣기만 하면 됩니다.'
+    : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.', copied ? undefined : 'warning');
 }
 
 /* 공유창(휴대폰) → 없으면 글이 보이는 복사 상자.
@@ -28974,7 +29199,7 @@ function shareKakaoText(text, title, opts) {
   if (usedShare) return;
   const copied = copyShareText(body);
   openShareTextModal(body, copied);
-  showToast(copied ? '복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사]를 눌러 주세요.',
+  showToast(copied ? '복사했어요. 문자에 붙여넣기만 하면 됩니다.' : '글을 길게 눌러 [모두 선택] → [복사]를 눌러 주세요.',
     copied ? undefined : 'warning');
 }
 
@@ -29058,12 +29283,12 @@ function openHomeAddGuideModal() {
   let html = '';
   if (env.isIOS && env.inKakao) {
     if (titleEl) titleEl.textContent = '📲 아이폰 홈 화면에 추가';
-    if (subEl) subEl.textContent = '카카오톡 안쪽 창에서는 바로 추가할 수 없어요. 사파리로 먼저 열어 주세요.';
+    if (subEl) subEl.textContent = '앱 안쪽 창에서는 바로 추가할 수 없어요. 사파리로 먼저 열어 주세요.';
     html = homeGuideStepsHtml([
       '오른쪽 아래 <b>⋮</b>(점 세 개)를 누르고 → <b>Safari로 열기</b>를 먼저 누릅니다.',
       '사파리 화면 맨 아래 가운데 <b>공유(↑)</b> 버튼을 누릅니다.',
       '아래로 내려서 <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b>를 누릅니다.'
-    ], '아래 순서대로 3번만 누르면 홈 화면에 아이콘이 생깁니다.', '💡 사파리로 연 뒤에도 이 화면이 안 보이면, 카톡의 같은 주소를 사파리 주소창에 붙여넣어 열어도 됩니다.');
+    ], '아래 순서대로 3번만 누르면 홈 화면에 아이콘이 생깁니다.', '💡 사파리로 연 뒤에도 이 화면이 안 보이면, 같은 주소를 사파리 주소창에 붙여넣어 열어도 됩니다.');
   } else if (env.isIOS) {
     if (titleEl) titleEl.textContent = '📲 아이폰 홈 화면에 추가';
     if (subEl) subEl.textContent = '사파리 화면 아래 공유 버튼으로 홈 화면에 추가할 수 있습니다.';
@@ -29074,7 +29299,7 @@ function openHomeAddGuideModal() {
     ], '아래 순서대로 3번만 누르면 홈 화면에 아이콘이 생깁니다.', '💡 크롬 등 다른 앱에서 열었다면 주소를 사파리로 열어 같은 방법으로 추가해 주세요.');
   } else if (env.isAndroid && env.inKakao) {
     if (titleEl) titleEl.textContent = '📲 홈 화면에 추가';
-    if (subEl) subEl.textContent = '카카오톡 안쪽 창에서는 바로 추가할 수 없어요. 다른 브라우저로 먼저 열어 주세요.';
+    if (subEl) subEl.textContent = '앱 안쪽 창에서는 바로 추가할 수 없어요. 다른 브라우저로 먼저 열어 주세요.';
     html = homeGuideStepsHtml([
       '오른쪽 위 <b>⋮</b>를 누르고 → <b>다른 브라우저로 열기</b>(Chrome·삼성 인터넷)를 먼저 누릅니다.',
       '브라우저 오른쪽 위 <b>⋮</b> 또는 <b>≡</b>를 누릅니다.',
@@ -29436,7 +29661,7 @@ function renderStudentContactStrip(stu) {
 /* 개인신상 카드 탭 — 연락처 입력칸 바로 아래 버튼 */
 function contactInlineHtml(rawPhone, ownerKind, ownerId, target, body) {
   const info = splitPhoneText(rawPhone);
-  if (!info.digits) return '<span class="contact-missing">번호를 적으면 전화·카톡이 바로 열립니다.</span>';
+  if (!info.digits) return '<span class="contact-missing">번호를 적으면 전화가 바로 열립니다.</span>';
   let smsOpts = null;
   if (ownerKind === 'student') {
     const stu = (appState.students || []).find(function (x) { return String(x.id) === String(ownerId); }) || null;
@@ -29932,7 +30157,7 @@ function shareBackupFile() {
   const text = JSON.stringify(appState, null, 2);
   const fallbackDownload = function () {
     downloadFile(text, name, 'application/json');
-    showToast('백업 파일을 내려받았습니다. 카톡방 📎(파일) → 최근 파일에서 보내 주세요.');
+    showToast('백업 파일을 내려받았습니다. 문자 첨부(📎) → 최근 파일에서 보내 주세요.');
   };
   let file = null;
   try { file = new File([text], name, { type: 'application/json' }); } catch (e) { file = null; }
@@ -30558,8 +30783,8 @@ function setSundayReportNote(copied) {
   const note = document.getElementById('sunday-report-note');
   if (!note) return;
   note.innerHTML = copied
-    ? '✅ 글이 복사되었습니다. 카톡방 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요. 글을 고쳤으면 <b>[📋 복사]</b>를 다시 누르세요.'
-    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 한 뒤 카톡방에서 <b>[붙여넣기]</b> 하세요.';
+    ? '✅ 글이 복사되었습니다. 문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요. 글을 고쳤으면 <b>[📋 복사]</b>를 다시 누르세요.'
+    : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 한 뒤 문자 입력창에 <b>[붙여넣기]</b> 하세요.';
 }
 
 function openSundayReport() {
@@ -30572,7 +30797,7 @@ function openSundayReport() {
   const ok = copySundayReportText(sundayReportBaseline);
   setSundayReportNote(ok);
   openModal('sunday-report-modal');
-  showToast(ok ? '주일 보고 글을 복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.'
+  showToast(ok ? '주일 보고 글을 복사했어요. 문자에 붙여넣기만 하면 됩니다.'
     : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
   if (!ok) setTimeout(function () { selectSundayReportAll(); }, 90);
   return sundayReportBaseline;
@@ -30592,7 +30817,7 @@ function copySundayReportAgain() {
   if (!String(text || '').trim()) { showToast('복사할 내용이 없습니다.', 'warning'); return; }
   const ok = copySundayReportText(text);
   setSundayReportNote(ok);
-  showToast(ok ? '복사했어요. 카톡방에서 붙여넣기만 하면 됩니다.'
+  showToast(ok ? '복사했어요. 문자에 붙여넣기만 하면 됩니다.'
     : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
   if (!ok) selectSundayReportAll();
 }
@@ -30611,9 +30836,8 @@ function shareSundayReportKakao() {
   if (!text.trim()) { showToast('보낼 내용이 없습니다.', 'warning'); return; }
   const ok = copySundayReportText(text);
   setSundayReportNote(ok);
-  showToast(ok ? KAKAO_COPY_DONE_TOAST
+  showToast(ok ? '✅ 문구를 복사했습니다. 문자·메시지 입력창에 붙여넣기만 하면 됩니다.'
     : '글을 길게 눌러 [모두 선택] → [복사]해 주세요.', ok ? undefined : 'warning');
-  openKakaoRoomTab();
 }
 
 /* ==========================================================================
@@ -32329,7 +32553,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 17:05';
+const APP_BUILD = '2026-12-26 18:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -34308,8 +34532,6 @@ function ensureStateExtras() {
   appState.mediaGallery = normalizeMediaGallery(appState.mediaGallery);
   appState.instaProfile = normalizeInstaProfile(appState.instaProfile);
   appState.cafeUrl = normalizeCafeUrl(appState.cafeUrl);
-  /* ⚙️ 링크 수정 — 카카오톡 채팅방 주소(인스타·카페와 함께 Firebase 실시간 공유) */
-  appState.kakaoRoomUrl = normalizeKakaoRoomUrl(appState.kakaoRoomUrl);
   /* 📖 생명의 삶(QT) 주소 — ⚙️ 링크 수정 4번째 칸 · 비어 있으면 기본 주소 */
   appState.lifeUrl = normalizeLifeUrl(appState.lifeUrl);
   appState.prayerRequests = normalizePrayerRequests(appState.prayerRequests);
@@ -34779,10 +35001,10 @@ function openDeviceShareBox(text) {
   try { copied = copyShareText(text); } catch (e) { copied = false; }
   const phone = deviceLeaderPhone();
   if (box && phone) {
-    box.value = text + '\n\n(부장님 번호 ' + phone + ' — 위 글을 복사해 문자·카톡으로 보내 주세요)';
+    box.value = text + '\n\n(부장님 번호 ' + phone + ' — 위 글을 복사해 문자로 보내 주세요)';
   }
   try { if (box) { box.focus(); box.select(); } } catch (e) { /* 무시 */ }
-  deviceGateMessage(copied ? '아래 글을 복사했습니다. 카톡·문자에 붙여넣어 보내 주세요.'
+  deviceGateMessage(copied ? '아래 글을 복사했습니다. 문자에 붙여넣어 보내 주세요.'
     : '아래 글을 길게 눌러 [모두 선택] → [복사] 한 뒤 보내 주세요.', copied);
 }
 /* 부장·목사 본인 기기(새 폰·캐시 삭제) 바로 열기 */
@@ -35334,7 +35556,7 @@ function renderBirthdayGreetActions(p) {
   const info = splitPhoneText(p ? p.phone : '');
   if (!info.digits) {
     /* 번호가 없으면 문자·전화 단추를 숨기고 복사로 대신한다 */
-    if (box) box.innerHTML = '<span class="lock-hint" style="color:var(--muted)">연락처가 등록되어 있지 않습니다. 인사를 복사해 카톡·문자에 붙여넣어 보내 주세요.</span>';
+    if (box) box.innerHTML = '<span class="lock-hint" style="color:var(--muted)">연락처가 등록되어 있지 않습니다. 인사를 복사해 문자에 붙여넣어 보내 주세요.</span>';
     if (sendBtn) sendBtn.classList.add('hidden');
     if (copyBtn) { copyBtn.className = 'btn btn-primary'; copyBtn.textContent = '📋 인사 복사'; }
     return;
@@ -35377,10 +35599,10 @@ function copyBirthdayGreet(fromSms) {
       ? '✅ 문자 앱으로 넘어갑니다. 인사 글이 클립보드에도 복사되어 있어 안 되면 문자 입력창에 <b>[붙여넣기]</b> 하세요.'
       : '문자 앱이 열리면 글을 길게 눌러 <b>[모두 선택] → [복사]</b> 해 주세요.')
     : (ok
-      ? '✅ 인사를 복사했습니다. 카톡·문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
+      ? '✅ 인사를 복사했습니다. 문자 입력창을 길게 눌러 <b>[붙여넣기]</b> 하세요.'
       : '글을 길게 눌러 <b>[모두 선택] → [복사]</b> 하세요.');
   showToast(ok
-    ? (fromSms ? '문자 앱으로 넘어갑니다. 인사 글도 함께 복사해 두었어요.' : '생일 축하 인사를 복사했어요. 카톡에 붙여넣기만 하면 됩니다.')
+    ? (fromSms ? '문자 앱으로 넘어갑니다. 인사 글도 함께 복사해 두었어요.' : '생일 축하 인사를 복사했어요. 문자에 붙여넣기만 하면 됩니다.')
     : '글을 길게 눌러 [모두 선택] → [복사] 해 주세요.', ok ? undefined : 'warning');
   return ok;
 }
@@ -36095,7 +36317,7 @@ function quickVisCheckButtonsHtml(studentId) {
   ];
   return '<div class="care-quick" role="group" aria-label="오늘 심방 체크">' + defs.map(function (d) {
     return '<button type="button" class="care-check' + (on[d[0]] ? ' on' : '') + '" data-vis-check="' + escapeHtml(d[0]) + '"' +
-      ' aria-pressed="' + (on[d[0]] ? 'true' : 'false') + '" title="누르면 오늘 날짜로 ' + escapeHtml(d[0]) + ' 기록 1건이 바로 남고, 이 주일 출석부에 🙏 심방 체크도 함께 켜집니다"' +
+      ' aria-pressed="' + (on[d[0]] ? 'true' : 'false') + '" title="누르면 오늘 날짜로 ' + escapeHtml((typeof visTypeOptionLabel === 'function') ? visTypeOptionLabel(d[0]) : d[0]) + ' 기록 1건이 바로 남고, 이 주일 출석부에 🙏 심방 체크도 함께 켜집니다"' +
       ' onclick="quickVisitCheck(\'' + escapeHtml(studentId) + '\',\'' + escapeHtml(d[0]) + '\')">' + d[1] + '</button>';
   }).join('') +
   '</div>';
@@ -36131,7 +36353,7 @@ function copyStudentVisitationReport(studentId) {
   const text = buildStudentVisitationReport(studentId);
   if (!text) return;
   const ok = copyShareText(text);
-  if (ok) showToast('📋 심방 보고 요약을 복사했습니다. 카톡·문자에 붙여넣어 보내세요.');
+  if (ok) showToast('📋 심방 보고 요약을 복사했습니다. 문자에 붙여넣어 보내세요.');
   else openShareTextModal(text, false);
 }
 
@@ -36280,7 +36502,7 @@ function teacherCareCardHtml(r) {
 function visTypeBadgeText(type) {
   const t = String(type || '').trim();
   if (t === '전화심방') return '📞 전화심방';
-  if (t === '카톡/문자') return '💬 카톡/문자';
+  if (t === '카톡/문자') return '💬 문자';
   if (t === '대면심방') return '🤝 대면심방';
   if (t === '가정방문') return '🏠 가정방문';
   if (t === '보호자연락') return '👨‍👩‍👧 보호자연락';
@@ -36644,7 +36866,7 @@ function prayerBoardHtml(students) {
   const items = prayerBoardItems(students);
   let html = '<div class="pb-board" id="prayer-board">' +
     '<div class="pb-head"><b>🙏 학생 기도제목</b><span class="pb-count" id="prayer-board-count">' + items.length + '건</span>' +
-    '<button type="button" class="btn btn-sm btn-kakao" id="prayer-board-copy" onclick="copyPrayerBoardText()">📤 기도제목 카톡 복사</button></div>';
+    '<button type="button" class="btn btn-sm btn-kakao" id="prayer-board-copy" onclick="copyPrayerBoardText()">📋 기도제목 복사</button></div>';
   if (!items.length) {
     html += '<div class="care-empty">아직 모아 둔 학생 기도제목이 없습니다.<br>학생 심방 기록의 <b>🙏 기도제목</b>이 여기에 모입니다.</div>';
   } else {
@@ -36658,7 +36880,7 @@ function copyPrayerBoardText() {
   const text = buildPrayerBoardText(prayerBoardScope());
   const ok = copyShareText(text);
   if (ok) {
-    showToast('📋 기도제목을 복사했습니다. 카톡방·문자에 붙여넣기만 하면 돼요.');
+    showToast('📋 기도제목을 복사했습니다. 문자에 붙여넣기만 하면 돼요.');
   } else {
     openShareTextModal(text, false);
     showToast('글을 길게 눌러 [모두 선택] → [복사]를 눌러 주세요.', 'warning');
@@ -39516,7 +39738,7 @@ function printBudgetPlan() {
   }, 800);
   showToast(opened
     ? '인쇄 창을 열었습니다. 인쇄 대신 [PDF로 저장]을 고르면 파일로 남길 수 있습니다.'
-    : '이 화면에서는 인쇄 창이 열리지 않습니다. [📤 예산계획서 카톡 복사]로 글을 남겨 주세요.',
+    : '이 화면에서는 인쇄 창이 열리지 않습니다. [📋 예산계획서 복사]로 글을 남겨 주세요.',
     opened ? undefined : 'warning');
 }
 function exportLedgerCSV() {
@@ -40368,7 +40590,7 @@ function eventChecklistDetailHtml(ev) {
       '<input type="text" id="ev-check-new-owner" class="input" placeholder="담당" list="duty-name-list" />' +
       '<button type="button" class="btn btn-sm btn-soft" onclick="addEventCheckFromDetail()">+ 더하기</button>' +
     '</div>' +
-    (list.length ? '<button type="button" class="btn btn-sm btn-kakao ev-chk-share" id="ev-check-share-btn" onclick="shareEventChecklist(\'' + escapeHtml(ev.id) + '\')">📤 준비물 현황 카톡 공유</button>' : '') +
+    (list.length ? '<button type="button" class="btn btn-sm btn-kakao ev-chk-share" id="ev-check-share-btn" onclick="shareEventChecklist(\'' + escapeHtml(ev.id) + '\')">📋 준비물 현황 복사</button>' : '') +
   '</div>';
   return html;
 }
@@ -41762,7 +41984,7 @@ function applyQuickProfilePaste() {
   const text = ta ? ta.value : '';
   const rows = parseProfilePaste(text);
   if (!rows.length) {
-    if (note) note.textContent = '붙여넣은 글이 없습니다. 카톡·문자 명단을 그대로 붙여넣어 주세요.';
+    if (note) note.textContent = '붙여넣은 글이 없습니다. 명단을 그대로 붙여넣어 주세요.';
     return;
   }
   const byName = {};
@@ -42158,9 +42380,12 @@ function openQuickVis(studentId) {
   const f = document.getElementById('qv-followup');
   if (f) f.checked = false;
   quickVisHistEditId = '';
+  /* 🗂️ 289) 기본 탭 — 보이는 지난 심방 기록이 1건 이상이면 [지난 심방 (N)], 0건이면 [새 기록 쓰기] */
+  quickVisTab = quickVisHistoryVisible(stu).length > 0 ? 'history' : 'new';
   renderQuickVisContact(stu);
   renderQuickVisHistory(stu);
   syncPrayerNeedChecks();
+  applyQuickVisTabUi();
   openModal('quick-vis-modal');
 }
 
@@ -42173,6 +42398,41 @@ function openQuickVis(studentId) {
    · [수정]은 그 줄 자리에서 방법·심방 내용·기도제목을 고쳐 [저장] → appState.visitations 즉시 갱신 + 저장(실시간 공유) + 화면 다시 그림
    · [삭제]는 확인 창 → 그 id 만 빼고 저장 → '모두 N건' 자동 감소 */
 let quickVisHistEditId = '';
+/* 🗂️ 289) 2026-12-26 18:00 흥국 님 — 심방 기록 창을 [지난 심방 (N)] | [새 기록 쓰기] 탭 2개로 분리 */
+let quickVisTab = 'history';
+/* 🔒 289) 2026-12-26 18:00 흥국 님 "한달뒤에 교사들기록에서는 삭제" —
+   · 일반 교사(담임·비담임) 화면에서는 오늘(Asia/Seoul) 기준 30일이 지난 지난 심방 기록을 목록에서 숨긴다 (DB 기록은 그대로 보관 — 실제 삭제 아님)
+   · 목사·부장·총무·지정 관리자(pastorCareAllowed) 화면에서는 30일 제한 없이 과거 모든 기록을 보여 준다 */
+const QUICK_VIS_WINDOW_DAYS = 30;
+function quickVisSeoulToday() {
+  try {
+    const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  } catch (e) { /* 무시 */ }
+  return getTodayString();
+}
+function quickVisDaysAgo(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr == null ? '' : dateStr).trim());
+  const tm = /^(\d{4})-(\d{2})-(\d{2})/.exec(quickVisSeoulToday());
+  if (!m || !tm) return null;
+  const d = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const t = Date.UTC(Number(tm[1]), Number(tm[2]) - 1, Number(tm[3]));
+  return Math.round((t - d) / 86400000);
+}
+function quickVisFullHistoryViewer(t) {
+  try { return !!pastorCareAllowed(t); } catch (e) { return false; }
+}
+function quickVisHistoryAll(stu) {
+  return manualVisitations().filter(function (v) { return stu && v.studentId === stu.id; });
+}
+function quickVisHistoryVisible(stu) {
+  const all = quickVisHistoryAll(stu);
+  if (quickVisFullHistoryViewer()) return all;
+  return all.filter(function (v) {
+    const days = quickVisDaysAgo(v.date);
+    return days === null || days <= QUICK_VIS_WINDOW_DAYS;   /* 30일 지난 기록은 일반 교사 화면에서 숨김 */
+  });
+}
 function canEditVisitationRow(v) {
   if (!v) return false;
   if (isDesignatedEditor()) return true;
@@ -42211,6 +42471,7 @@ function refreshAfterVisitationEdit(studentId) {
     if (vr && vr.classList.contains('open')) renderVisitationRecordModal();
   } catch (e) { /* 무시 */ }
 }
+function visTypeOptionLabel(t) { return t === '카톡/문자' ? '문자' : String(t || ''); }   /* 289b) 저장값은 그대로, 표시만 '문자' */
 function quickVisHistEditRowHtml(v) {
   const types = ['전화심방', '카톡/문자', '대면심방', '가정방문', '보호자연락', '기타'];
   const cur = String(v.type || '');
@@ -42218,7 +42479,7 @@ function quickVisHistEditRowHtml(v) {
   return '<div class="qv-he" data-vis-id="' + escapeHtml(v.id) + '">' +
     '<div class="qv-he-head"><span class="d">' + escapeHtml(String(v.date || '').slice(5).replace('-', '/')) + '</span> 지난 심방 고치기</div>' +
     '<select id="qv-he-type" aria-label="심방 방법">' + types.map(function (t) {
-      return '<option value="' + escapeHtml(t) + '"' + (t === cur ? ' selected' : '') + '>' + escapeHtml(t) + '</option>';
+      return '<option value="' + escapeHtml(t) + '"' + (t === cur ? ' selected' : '') + '>' + escapeHtml(visTypeOptionLabel(t)) + '</option>';
     }).join('') + '</select>' +
     '<textarea id="qv-he-content" rows="2" placeholder="심방 내용 · 메모" aria-label="심방 내용">' + escapeHtml(v.content || '') + '</textarea>' +
     '<textarea id="qv-he-prayer" rows="1" placeholder="기도제목 (비워 두어도 됩니다)" aria-label="기도제목">' + escapeHtml(v.prayer || '') + '</textarea>' +
@@ -42233,15 +42494,50 @@ function quickVisHistEditRowHtml(v) {
    · 누르면 같은 확인 창(deleteQuickVisHistRecord) → 그 id만 삭제 → 모달을 닫고 목록 갱신 */
 function syncQuickVisFootEditMode() {
   const del = document.getElementById('qv-foot-del');
+  const cancelBtn = document.getElementById('qv-cancel');
+  const saveBtn = document.getElementById('qv-save');
+  const closeBtn = document.getElementById('qv-close');
   const modal = document.getElementById('quick-vis-modal');
-  if (!del) return;
   let editing = false;
   if (quickVisHistEditId) {
     const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(quickVisHistEditId); });
     editing = !!(v && canEditVisitationRow(v));
   }
-  del.hidden = !editing;
+  /* 289) 지난 심방 탭 · 고치기 전에는 [닫기] 하나만 · 고치는 중에는 [삭제] [취소] [저장] · 새 기록 쓰기 탭은 [취소] [저장] */
+  const historyIdle = (quickVisTab === 'history' && !editing);
+  if (del) del.hidden = !editing;
+  if (cancelBtn) cancelBtn.hidden = historyIdle;
+  if (saveBtn) saveBtn.hidden = historyIdle;
+  if (closeBtn) closeBtn.hidden = !historyIdle;
   if (modal) modal.classList.toggle('qv-edit-mode', editing);
+}
+/* 🗂️ 289) [지난 심방 (N)] | [새 기록 쓰기] 탭 — 탭 버튼·본문 칸·하단 버튼을 한꺼번에 맞춘다 */
+function applyQuickVisTabUi() {
+  const modal = document.getElementById('quick-vis-modal');
+  const hTab = document.getElementById('qv-tab-history');
+  const nTab = document.getElementById('qv-tab-new');
+  const hPane = document.getElementById('qv-pane-history');
+  const nPane = document.getElementById('qv-pane-new');
+  const sub = document.getElementById('qv-sub');
+  const isHistory = (quickVisTab === 'history');
+  if (hTab) { hTab.classList.toggle('on', isHistory); hTab.setAttribute('aria-selected', isHistory ? 'true' : 'false'); }
+  if (nTab) { nTab.classList.toggle('on', !isHistory); nTab.setAttribute('aria-selected', isHistory ? 'false' : 'true'); }
+  if (hPane) hPane.hidden = !isHistory;
+  if (nPane) nPane.hidden = isHistory;
+  if (sub) sub.textContent = isHistory ? '지난 심방 기록을 확인하고 고칠 수 있습니다.' : '방법을 고르고 한 줄만 적으면 바로 저장됩니다.';
+  if (modal) { modal.classList.toggle('qv-tab-history', isHistory); modal.classList.toggle('qv-tab-new', !isHistory); }
+  syncQuickVisFootEditMode();
+}
+function setQuickVisTab(tab) {
+  const next = (tab === 'new') ? 'new' : 'history';
+  quickVisTab = next;
+  if (next !== 'history' && quickVisHistEditId) {
+    /* 지난 심방을 고치다가 [새 기록 쓰기]로 넘어가면 고치기를 닫는다 */
+    const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(quickVisHistEditId); });
+    quickVisHistEditId = '';
+    if (v) renderQuickVisHistory(visitationStudentOf(v));
+  }
+  applyQuickVisTabUi();
 }
 function deleteQuickVisHistFromFooter() {
   const id = quickVisHistEditId;
@@ -42256,15 +42552,25 @@ function renderQuickVisHistory(stu) {
   const box = document.getElementById('qv-history');
   const cnt = document.getElementById('qv-history-count');
   if (!box) return;
-  const list = manualVisitations().filter(function (v) { return stu && v.studentId === stu.id; })
+  /* 🔒 289) 일반 교사는 최근 30일 기록만(list) — 목사·부장·총무·지정 관리자는 전부(allList) */
+  const allList = quickVisHistoryAll(stu);
+  const fullView = quickVisFullHistoryViewer();
+  const list = quickVisHistoryVisible(stu)
     .sort(function (a, b) {
       return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
     });
+  const tabN = document.getElementById('qv-tab-history-n');
+  if (tabN) tabN.textContent = String(list.length);
+  const windowNote = document.getElementById('qv-history-window-note');
+  if (windowNote) windowNote.hidden = fullView;
   if (cnt) cnt.textContent = list.length ? '모두 ' + list.length + '건' : '';
   if (!list.length) {
     quickVisHistEditId = '';
     box.classList.remove('qv-history-editing');
-    box.innerHTML = '<p class="qv-history-empty">아직 심방 기록이 없습니다. 위에 한 줄 적고 [저장]을 누르면 바로 남습니다.</p>';
+    /* 🔒 289) 30일이 지난 옛 기록만 있을 때는 '최근 30일 내 심방 기록이 없습니다.' 로 안내 */
+    const oldOnly = allList.length > 0 && !fullView;
+    box.innerHTML = '<p class="qv-history-empty">' + (oldOnly ? '최근 30일 내 심방 기록이 없습니다.' : '아직 기록된 심방이 없습니다.') + '</p>' +
+      '<button type="button" class="qv-history-newbtn" id="qv-history-newbtn" onclick="setQuickVisTab(\'new\')">새 기록 쓰기</button>';
     syncQuickVisFootEditMode();
     return;
   }
@@ -42275,7 +42581,7 @@ function renderQuickVisHistory(stu) {
     if (canEdit && quickVisHistEditId && String(quickVisHistEditId) === String(v.id)) return quickVisHistEditRowHtml(v);
     return '<div class="qv-hist-row" data-vis-id="' + escapeHtml(v.id) + '">' +
       '<span class="d">' + escapeHtml(String(v.date || '').slice(5).replace('-', '/')) + '</span>' +
-      '<span class="t">' + escapeHtml(v.type || '심방') + '</span>' +
+      '<span class="t">' + escapeHtml(visTypeOptionLabel(v.type || '심방')) + '</span>' +
       (v.followup ? '<span class="f">후속</span>' : '') +
       (canEdit
         ? '<span class="qv-ha">' +
@@ -42367,13 +42673,20 @@ function openTeacherQuickVis(teacherId) {
   const f = document.getElementById('qv-followup');
   if (f) f.checked = false;
   quickVisHistEditId = '';
+  /* 🗂️ 289) 선생님 심방은 이 창에 지난 기록 목록이 없으니 [새 기록 쓰기] 탭으로 연다 */
+  quickVisTab = 'new';
   const hbox = document.getElementById('qv-history');
   const hcnt = document.getElementById('qv-history-count');
+  const htabN = document.getElementById('qv-tab-history-n');
+  const hnote = document.getElementById('qv-history-window-note');
   if (hcnt) hcnt.textContent = '';
-  if (hbox) hbox.innerHTML = '<p class="qv-history-empty">선생님 심방은 위에 한 줄 적고 [저장]을 누르면 바로 기록됩니다.</p>';
+  if (htabN) htabN.textContent = '0';
+  if (hnote) hnote.hidden = quickVisFullHistoryViewer();
+  if (hbox) hbox.innerHTML = '<p class="qv-history-empty">선생님 심방은 [새 기록 쓰기]에서 한 줄 적고 [저장]을 누르면 바로 기록됩니다.</p>' +
+    '<button type="button" class="qv-history-newbtn" id="qv-history-newbtn" onclick="setQuickVisTab(\'new\')">새 기록 쓰기</button>';
   renderQuickVisTeacherContact(t);
   syncPrayerNeedChecks();
-  syncQuickVisFootEditMode();
+  applyQuickVisTabUi();
   openModal('quick-vis-modal');
 }
 function closeQuickVis() { quickVisHistEditId = ''; syncQuickVisFootEditMode(); closeModal('quick-vis-modal'); }
@@ -42912,7 +43225,7 @@ function saveDeptName() {
   appState.deptName = next;
   saveState();
   applyDeptName();
-  showToast('🏷️ 부서 이름을 바꿨습니다: ' + next + ' — 머리말과 카톡 공유 머리말에 바로 반영됩니다.');
+  showToast('🏷️ 부서 이름을 바꿨습니다: ' + next + ' — 머리말과 공유 문구 머리말에 바로 반영됩니다.');
 }
 function onDeptNameKey(e) {
   if (e && e.key === 'Enter') { e.preventDefault(); saveDeptName(); }
@@ -44317,23 +44630,6 @@ function pastorCommentMeName() {
   return '선생님';
 }
 
-/* 💬 전체 교사 카톡방 바로가기 — 2026-12-22 흥국 님 "채팅방은 https://open.kakao.com/o/gX2C0v2i 열리게"
-   기본 주소를 이 링크로 두고, 저장값이 없거나 옛 주소(예전 키·open.kakao.com/ 루트)면 이 기본 주소를 연다. */
-const KAKAO_ROOM_DEFAULT_URL = 'https://open.kakao.com/o/gX2C0v2i';
-const KAKAO_ROOM_KEY = 'bethel_kakao_room_url_v2';
-function kakaoRoomUrl(){
-  /* ⚙️ 링크 수정(2026-12-23) — Firebase 로 함께 맞추는 appState.kakaoRoomUrl 을 먼저 보고,
-     없으면 예전 이 폰 저장값(localStorage)을 본다. 둘 다 없으면 기본 교사 카톡방 주소. */
-  try{
-    const fromState = (typeof appState !== 'undefined' && appState) ? normalizeKakaoRoomUrl(appState.kakaoRoomUrl) : '';
-    if (fromState) return fromState;
-  }catch(e){ /* 무시 */ }
-  try{
-    const s = normalizeKakaoRoomUrl(localStorage.getItem(KAKAO_ROOM_KEY));
-    if (s) return s;
-  }catch(e){ /* 무시 */ }
-  return KAKAO_ROOM_DEFAULT_URL;
-}
 /* ==========================================================================
    ⚙️ 링크 수정 — 한번에 보기 맨 위 인스타·네이버 카페·카카오톡 버튼의 연결 주소 (2026-12-23)
    · 저장값: 인스타 appState.instaProfile(@계정) · 카페 appState.cafeUrl(https 주소) ·
@@ -44460,19 +44756,6 @@ function qlLifeInputToRaw(v) {
   const u = normalizeLifeUrl(cand);
   return u ? { ok: true, value: u } : { ok: false, value: '' };
 }
-function normalizeKakaoRoomUrl(raw) {
-  const s = String(raw == null ? '' : raw).trim();
-  if (!s || s.length > 500) return '';
-  if (!/^https?:\/\//i.test(s)) return '';
-  let u = null;
-  try { u = new URL(s); } catch (e) { return ''; }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
-  const host = String(u.hostname || '').toLowerCase();
-  if (!/(^|\.)(open\.kakao\.com|qr\.kakao\.com|pf\.kakao\.com)$/.test(host)) return '';
-  if (!u.pathname || u.pathname === '/') return '';   /* 루트 주소만은 초대 링크가 아니다 */
-  /* 예전 저장값 규칙과 같게 https 로 맞춘다 */
-  return 'https://' + s.replace(/^https?:\/\//i, '').replace(/^\/+/, '');
-}
 /* 인스타 입력 → @계정 (예: @bethel_youthz · bethel_youthz · https://www.instagram.com/bethel_youthz/) */
 function qlInstaInputToRaw(v) {
   const s = String(v == null ? '' : v).trim();
@@ -44499,18 +44782,6 @@ function qlCafeInputToRaw(v) {
   const u = normalizeQuickLinkUrl(cand);
   return u ? { ok: true, value: u } : { ok: false, value: '' };
 }
-/* 카카오톡 입력 → open.kakao.com(qr·pf 포함) https 초대 주소 */
-function qlKakaoInputToRaw(v) {
-  const s = String(v == null ? '' : v).trim();
-  if (!s) return { ok: true, value: '' };
-  let cand = s;
-  if (!/^https?:\/\//i.test(cand)) {
-    if (/^[a-z][a-z0-9+.-]*:/i.test(cand)) return { ok: false, value: '' };
-    cand = 'https://' + cand.replace(/^\/+/, '');
-  }
-  const ok = normalizeKakaoRoomUrl(cand);
-  return ok ? { ok: true, value: ok } : { ok: false, value: '' };
-}
 const QUICK_LINK_KINDS = {
   insta: { input: 'ql-insta-input', label: '인스타 주소', example: '@계정 또는 https://www.instagram.com/계정',
     toRaw: qlInstaInputToRaw,
@@ -44521,11 +44792,6 @@ const QUICK_LINK_KINDS = {
     toRaw: qlCafeInputToRaw,
     savedRaw: function () { return normalizeCafeUrl(appState && appState.cafeUrl); },
     savedUrl: function () { return cafeOpenUrl(); },
-    previewUrl: function (v) { return v; } },
-  kakao: { input: 'ql-kakao-input', label: '카카오톡 주소', example: 'https://open.kakao.com/o/...',
-    toRaw: qlKakaoInputToRaw,
-    savedRaw: function () { return kakaoRoomUrl(); },
-    savedUrl: function () { return kakaoRoomUrl(); },
     previewUrl: function (v) { return v; } },
   life: { input: 'ql-life-input', label: '생명의 삶(QT) 주소', example: 'https://share.google/...',
     toRaw: qlLifeInputToRaw,
@@ -44602,10 +44868,6 @@ function saveQuickLink(kind) {
 function applyQuickLinkValue(kind, value) {
   if (kind === 'insta') appState.instaProfile = normalizeInstaProfile(value);
   else if (kind === 'cafe') appState.cafeUrl = normalizeCafeUrl(value);
-  else if (kind === 'kakao') {
-    appState.kakaoRoomUrl = normalizeKakaoRoomUrl(value);
-    try { if (appState.kakaoRoomUrl) localStorage.setItem(KAKAO_ROOM_KEY, appState.kakaoRoomUrl); else localStorage.removeItem(KAKAO_ROOM_KEY); } catch (e) { /* 무시 */ }
-  }
   else if (kind === 'life') appState.lifeUrl = normalizeLifeUrl(value);
 }
 function afterQuickLinkSaved(kind, value) {
@@ -44648,20 +44910,17 @@ function saveAllQuickLinks() {
   refreshQuickLinksPreview();
   applyQuickLinkButtons();
   try { if (typeof renderMediaPane === 'function') renderMediaPane(); } catch (e) { /* 무시 */ }
-  showToast('📎 인스타·네이버 카페·카카오톡·생명의 삶(QT) 주소를 저장했습니다. 모든 선생님 화면에 바로 반영됩니다.');
+  showToast('📎 인스타·네이버 카페·생명의 삶(QT) 주소를 저장했습니다. 모든 선생님 화면에 바로 반영됩니다.');
   return true;
 }
 /* 한번에 보기의 버튼 + 교사방 바로가기(카톡방 포함) + 생명의 삶(QT) 링크 href 를 지금 주소로 맞춘다 */
 function applyQuickLinkButtons() {
   const instaHref = instaOpenHref();
   const cafeHref = cafeOpenHref();
-  const kakaoHref = kakaoRoomUrl();
   ['pq-insta', 'aq-insta'].forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('href', instaHref); });
   ['pq-cafe', 'aq-cafe'].forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('href', cafeHref); });
-  ['pq-kakao', 'aq-kakao'].forEach(function (id) { const el = document.getElementById(id); if (el) el.setAttribute('href', kakaoHref); });
   const ci = document.getElementById('chat-link-insta'); if (ci) ci.setAttribute('href', instaHref);
   const cc = document.getElementById('chat-link-cafe'); if (cc) cc.setAttribute('href', cafeHref);
-  const ck = document.getElementById('chat-link-kakao'); if (ck) ck.setAttribute('href', kakaoHref);
   try { applyLifeLinks(); } catch (e) { /* 무시 */ }
 }
 
@@ -46266,6 +46525,35 @@ function clearMyNamePick() {
   showToast('내 이름을 해제했습니다. 이제 열람만 됩니다.');
 }
 
+/* 🔄 289) 2026-12-26 18:31 흥국 님 "안돼" — 한번에 보기 [🔄 새로고침] 단추.
+   예전에는 renderPastorView() 만 불러 이 폰에 들고 있는 옛 화면만 다시 그렸고, 서버의 최신 자료를 다시 불러오지 않았다.
+   이제 누르면 ⏳ 안내 → 서버 bethel_state 를 캐시 우회(?t=지금시각)로 강제 재조회 → 화면 반영·다시 그리기 → ✅ 안내. */
+function refreshPastorFromServer() {
+  const btn = document.getElementById('pastor-refresh-btn');
+  const was = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 불러오는 중…'; }
+  try { showToast('⏳ 최신 자료를 불러오는 중…'); } catch (e0) { /* 무시 */ }
+  const finish = function (ok, noSync) {
+    const b = document.getElementById('pastor-refresh-btn');
+    if (b) { b.disabled = false; b.textContent = was || '🔄 새로고침'; }
+    try { renderPastorView(); } catch (e1) { /* 무시 */ }
+    if (noSync) showToast('✅ 화면을 새로 고쳤습니다');
+    else if (ok) showToast('✅ 최신 자료로 새로고침했습니다');
+    else showToast('⚠️ 최신 자료를 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.', 'warning');
+  };
+  let p = null;
+  try {
+    if (typeof BethelSync !== 'undefined' && BethelSync && typeof BethelSync.pullNow === 'function') p = BethelSync.pullNow();
+  } catch (e2) { p = null; }
+  if (p && typeof p.then === 'function') {
+    p.then(function (remote) { finish(!!(remote && typeof remote === 'object'), false); },
+           function () { finish(false, false); });
+    return;
+  }
+  /* 실시간 공유가 없는 곳(미니앱·단독 HTML)에서는 이 폰의 최신 저장값으로 화면만 다시 그린다 */
+  setTimeout(function () { finish(true, true); }, 60);
+}
+
 function renderPastorView() {
   if (!document.getElementById('section-pastor')) return;
   try { updateTeacherAttCountBadges(); } catch (e) { /* 무시 */ }
@@ -46670,7 +46958,7 @@ function renderBulkClassList() {
   if (cnt) cnt.textContent = pool.length + '명';
   if (!pool.length) {
     box.innerHTML = '<p class="bulk-empty">조건에 맞는 학생이 없습니다. ' +
-      '카톡 신상카드로 새로 들어온 친구는 위에서 [반 미지정]을 고르면 여기에 보입니다.</p>';
+      '신상카드 링크로 새로 들어온 친구는 위에서 [반 미지정]을 고르면 여기에 보입니다.</p>';
     return;
   }
   box.innerHTML = pool.map(function (s) {
@@ -47495,6 +47783,8 @@ var BethelSync = (function () {
      다른 기기가 먼저 바꿨으면(이 탭이 뒤처진 stale) 쓰기를 거부하고 최신 자료를 다시 받아 화면을 갱신한 뒤 안내만 띄운다. */
   var staleBlockedCount = 0;
   var lastStaleBlockedAt = 0;
+  var staleMergedCount = 0;   /* 🚨 289b) 뒤처진 탭이지만 바뀐 깊은 칸 하나만 고친 경우 — 최신 자료를 먼저 pull 하고 그 칸만 다시 얹어 보낸 횟수 */
+  var lastStaleMergedAt = 0;
   var lastRemoteSignalAt = 0;   /* 마지막으로 서버 소식(SSE 이벤트·폴링)을 받은 시각 — 이게 오래됐으면 보내기 전에 _meta 를 확인한다 */
   var suppressPendingOnce = false;   /* ⚡ 280) 오래된 탭 쓰기 차단 뒤 최신 자료로 갈아끼울 때 — 이 탭의 옛 로컬 변경은 얹지 않는다 */
 
@@ -48050,8 +48340,10 @@ var BethelSync = (function () {
     });
   }
 
-  function fetchRemote() {
-    return request(STATE_URL).then(function (text) {
+  function fetchRemote(cacheBust) {
+    /* 🔄 289) cacheBust=true 이면 ?t=지금시각 을 붙여 캐시를 건너뛰고 서버 값을 강제로 다시 읽는다 ([🔄 새로고침] 단추) */
+    var url = STATE_URL + (cacheBust ? ('?t=' + Date.now()) : '');
+    return request(url).then(function (text) {
       if (!text) return null;
       try { return JSON.parse(text); } catch (e) { throw new Error('응답을 읽지 못했습니다'); }
     });
@@ -48164,16 +48456,51 @@ var BethelSync = (function () {
       try { return JSON.parse(text); } catch (e) { return null; }
     });
   }
-  function metaSig(m) { return m ? (String(m.c == null ? '' : m.c) + '|' + String(m.s == null ? '' : m.s)) : ''; }
+  /* 🚨 289) 2026-12-26 18:10 흥국 님 제보 — 18:07:05 복구 PATCH(_meta pickle_restore_1803, s=4) 뒤
+     12초 뒤 다른 탭(cmy474dixjsqqa1, s=1)과 18:08:20 탭(cmy475q55a47xxq, s=1)이 옛 상태로 서버를 다시 덮었다.
+     원인: 실시간 연결(SSE)이 살아 있으면(keep-alive 로 lastRemoteSignalAt 이 새로워지면) 보내기 전 서버 _meta 확인을
+     건너뛰어, 그 사이 다른 기기·복구 PATCH 로 서버 _meta 가 새로워진 것을 모른 채 뒤처진 옛 상태를 그대로 보냈다.
+     고침: ① 보내기 전 _meta 확인을 절대 건너뛰지 않는다(SSE 신선 신호와 무관하게 매번 확인)
+           ② 서버 _meta(c·s·t)가 이 탭이 마지막으로 받아온 _meta 와 다르면(더 새로우면) — 내 마지막 PATCH 그대로인 경우 말고는 —
+              전체 쓰기를 보내지 않고 차단 → 최신 자료를 먼저 pull 해 화면을 다시 맞춘다. */
+  function metaSig(m) { return m ? (String(m.c == null ? '' : m.c) + '|' + String(m.s == null ? '' : m.s) + '|' + String(m.t == null ? '' : m.t)) : ''; }
   function isRemoteMetaStale(fresh, base) {
     if (!isObj(fresh)) return false;                       /* 서버에 _meta 가 없으면(빈 DB·옛 자료) 기존대로 보낸다 */
     var fSig = metaSig(fresh), bSig = base ? metaSig(base) : '';
     if (fSig === bSig) return false;                       /* 이 탭이 마지막으로 읽은 그대로 — 최신 탭 */
     if (String(fresh.c || '') === clientId && Number(fresh.s) === Number(lastSentOkSeq)) return false;   /* 내 마지막 PATCH 그대로 */
-    return true;                                           /* 그 사이 다른 기기(또는 다른 탭)가 먼저 바꿨다 — 이 탭이 뒤처짐 */
+    /* 서버 _meta.t 가 이 탭이 마지막으로 받아온 _meta.t 보다 새롭거나(또는 이 탭이 아직 _meta 를 못 받았거나) → 뒤처진 탭 */
+    var ft = Number(fresh.t) || 0, bt = isObj(base) ? (Number(base.t) || 0) : 0;
+    if (ft > bt) return true;
+    return true;                                           /* _meta 가 다르면(같은 시각·다른 작성자 포함) 보수적으로 막고 다시 받는다 */
   }
   function noteRemoteSignal() { lastRemoteSignalAt = Date.now(); }
-  function remoteSignalFresh() { return !!sseOk && lastRemoteSignalAt > 0 && (Date.now() - lastRemoteSignalAt) < 30000; }
+  function remoteSignalFresh() { return !!sseOk && lastRemoteSignalAt > 0 && (Date.now() - lastRemoteSignalAt) < 30000; }   /* 참고용 — 쓰기 전 _meta 확인을 건너뛰는 데는 쓰지 않는다 */
+  /* 🚨 289b) 오래된 탭이라도 '바뀐 칸 하나'만 보내는 깊은 칸(출석/<날짜>/<학생> 등)만 고쳤으면
+     전체 덮어쓰기가 아니므로, 최신 자료를 먼저 pull 해 화면을 맞춘 뒤 그 칸만 최신 자료 위에 얹어 다시 보낸다.
+     (두 사람이 거의 동시에 출석 체크해도 둘 다 남는다. 배열·문자열처럼 통째로 바뀌는 칸은 이 길을 쓰지 않고 blockStalePush 로 막는다) */
+  function isLeafOnlyObjectDiff(keys, baseFull) {
+    if (!baseFull) return false;
+    if (!keys || !keys.length) return false;
+    for (var i = 0; i < keys.length; i++) {
+      var parts = String(keys[i]).split('/');
+      if (parts.length < 2) return false;
+      if (OBJECT_FIELDS.indexOf(parts[0]) < 0) return false;
+    }
+    return true;
+  }
+  function resyncThenPush() {
+    staleMergedCount += 1;
+    lastStaleMergedAt = Date.now();
+    setStatus('live');
+    /* 📥 최신 자료를 먼저 받아 화면을 맞추고, 이 탭의 아직 못 올린 변경은 onRemoteState 가 최신 자료 위에 얹어 다시 보낸다 */
+    return fetchRemote().then(function (remote) {
+      if (!isObj(remote) || !hasStudents(remote)) { setStatus('live'); return null; }
+      try { onRemoteState(remote); } finally { /* pending local diff merged & rescheduled */ }
+      setStatus('live');
+      return remote;
+    }, function () { scheduleRetry(); return null; });
+  }
   function blockStalePush() {
     staleBlockedCount += 1;
     lastStaleBlockedAt = Date.now();
@@ -48236,12 +48563,19 @@ var BethelSync = (function () {
 
     pushInFlight = true;
     setStatus('saving');
-    /* ⚡ 280) 보내기 직전에 서버 _meta 를 먼저 확인 — 이 탭이 마지막으로 읽은 _meta 와 다르면(뒤처진 옛 탭) 쓰기를 거부한다.
-       단, 실시간 연결(SSE)로 서버 소식을 방금 받은 최신 탭은 그 _meta 가 이미 최신이므로 바로 보낸다(동시 편집 지연 0). */
+    /* ⚡ 280 · 🚨 289) 보내기 직전에 서버 _meta 를 먼저 확인 — 이 탭이 마지막으로 읽은 _meta 와 다르면(뒤처진 옛 탭) 쓰기를 거부한다.
+       🚨 289) SSE 신선 신호(keep-alive 포함)로 이 확인을 건너뛰지 않는다 — 항상 서버 _meta(c·s·t)를 읽어 비교하고,
+       서버가 더 새로우면 전체 쓰기를 차단한 뒤 최신 자료를 먼저 pull(blockStalePush) 한다. */
     var baseMeta = (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null;
-    (remoteSignalFresh() ? Promise.resolve(undefined) : fetchRemoteMeta()).then(function (freshMeta) {
-      if (freshMeta !== undefined && isRemoteMetaStale(freshMeta, baseMeta)) {
+    fetchRemoteMeta().then(function (freshMeta) {
+      if (isRemoteMetaStale(freshMeta, baseMeta)) {
         pushInFlight = false;
+        /* 🚨 289b) 바뀐 깊은 칸 하나(출석/<날짜>/<학생> 등)만 고친 동시 편집이면 — 최신을 먼저 pull 해 맞춘 뒤 그 칸만 다시 보낸다.
+           그 밖(전체 덮어쓰기·배열·문자열 통째 쓰기)은 절대 보내지 않고 차단한다. */
+        if (isLeafOnlyObjectDiff(keys, baseFull) && remoteSnapshot) {
+          resyncThenPush();
+          return;
+        }
         blockStalePush();
         return;
       }
@@ -48473,30 +48807,37 @@ var BethelSync = (function () {
   /* 🔄 서버의 최신 스냅샷을 간격 제한 없이 곧바로 다시 받아 화면에 반영한다.
      아이폰 BFCache(뒤로 가기·앱 다시 열기)로 되살아난 화면이나 탭 전환 직후 옛 화면이 남지 않게 한다 (2026-12-21). */
   function pullNow() {
-    if (!started) return;
-    if (pushInFlight) { setTimeout(pullNow, 350); return; }
+    /* 🔄 289) Promise 를 돌려준다 — [🔄 새로고침] 단추가 최신 자료를 다 받은 뒤 결과를 알 수 있게.
+       ?t=지금시각 으로 캐시를 건너뛰고 서버 값을 강제로 다시 읽는다. 성공하면 받은 원격 자료, 실패하면 null 로 끝난다. */
+    if (!started) return Promise.resolve(null);
+    if (pushInFlight) {
+      return new Promise(function (resolve) {
+        setTimeout(function () { pullNow().then(resolve); }, 350);
+      });
+    }
     var epochAtStart = stateEpoch;
-    fetchRemote().then(function (remote) {
+    return fetchRemote(true).then(function (remote) {
       if (remote && isObj(remote)) noteRemoteSignal();
       if (epochAtStart !== stateEpoch) {
         /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 옛 응답으로 화면을 되돌리지 않고 새로 받는다 */
-        pullNow();
-        return;
+        return pullNow();
       }
       if (!isObj(remote) || !hasStudents(remote)) {
         initialPullDone = true;
         serverEmptyConfirmed = true;
         if (hasStudents(pickState(appState))) pushNow(false);
         else setStatus('live');
-        return;
+        return remote;
       }
       initialPullDone = true;
       onRemoteState(remote);
       setStatus('live');
       if (!sseOk) connectSSE();
+      return remote;
     }, function (err) {
       setStatus('offline', err);
       scheduleRetry(RETRY_MS * 1.5);
+      return null;
     });
   }
 
@@ -48605,6 +48946,8 @@ var BethelSync = (function () {
         snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked,
         stateEpoch: stateEpoch,
         staleBlocked: staleBlockedCount, lastStaleBlockedAt: lastStaleBlockedAt,
+        staleMerged: staleMergedCount, lastStaleMergedAt: lastStaleMergedAt,
+        remoteMeta: (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null,
         explicitVisUntil: (function () { try { return Number(window._bethelExplicitVisDeleteUntil || 0); } catch (e) { return 0; } })()
       };
     }
@@ -48939,10 +49282,9 @@ setInterval(function(){
    링크 칩은 #pq-shortcuts / #aq-shortcuts 안에 그대로 있고(이사·생성 없음), href 만 최신 주소로 맞춘다. */
 setInterval(function(){
  ['pq','aq'].forEach(function(pre){
-  var a=document.getElementById(pre+'-insta'), c=document.getElementById(pre+'-cafe'), k=document.getElementById(pre+'-kakao');
+  var a=document.getElementById(pre+'-insta'), c=document.getElementById(pre+'-cafe');
   if(a && typeof instaOpenHref==='function'){ var ih=instaOpenHref(); if(ih && a.getAttribute('href')!==ih) a.setAttribute('href', ih); }
   if(c && typeof cafeOpenHref==='function'){ var ch=cafeOpenHref(); if(ch && c.getAttribute('href')!==ch) c.setAttribute('href', ch); }
-  if(k){ var kh=(typeof kakaoRoomUrl==='function')?kakaoRoomUrl():'https://open.kakao.com/o/gX2C0v2i'; if(kh && k.getAttribute('href')!==kh) k.setAttribute('href', kh); }
  });
 },700);
 </script>

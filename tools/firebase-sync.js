@@ -68,6 +68,8 @@ var BethelSync = (function () {
      다른 기기가 먼저 바꿨으면(이 탭이 뒤처진 stale) 쓰기를 거부하고 최신 자료를 다시 받아 화면을 갱신한 뒤 안내만 띄운다. */
   var staleBlockedCount = 0;
   var lastStaleBlockedAt = 0;
+  var staleMergedCount = 0;   /* 🚨 289b) 뒤처진 탭이지만 바뀐 깊은 칸 하나만 고친 경우 — 최신 자료를 먼저 pull 하고 그 칸만 다시 얹어 보낸 횟수 */
+  var lastStaleMergedAt = 0;
   var lastRemoteSignalAt = 0;   /* 마지막으로 서버 소식(SSE 이벤트·폴링)을 받은 시각 — 이게 오래됐으면 보내기 전에 _meta 를 확인한다 */
   var suppressPendingOnce = false;   /* ⚡ 280) 오래된 탭 쓰기 차단 뒤 최신 자료로 갈아끼울 때 — 이 탭의 옛 로컬 변경은 얹지 않는다 */
 
@@ -623,8 +625,10 @@ var BethelSync = (function () {
     });
   }
 
-  function fetchRemote() {
-    return request(STATE_URL).then(function (text) {
+  function fetchRemote(cacheBust) {
+    /* 🔄 289) cacheBust=true 이면 ?t=지금시각 을 붙여 캐시를 건너뛰고 서버 값을 강제로 다시 읽는다 ([🔄 새로고침] 단추) */
+    var url = STATE_URL + (cacheBust ? ('?t=' + Date.now()) : '');
+    return request(url).then(function (text) {
       if (!text) return null;
       try { return JSON.parse(text); } catch (e) { throw new Error('응답을 읽지 못했습니다'); }
     });
@@ -737,16 +741,51 @@ var BethelSync = (function () {
       try { return JSON.parse(text); } catch (e) { return null; }
     });
   }
-  function metaSig(m) { return m ? (String(m.c == null ? '' : m.c) + '|' + String(m.s == null ? '' : m.s)) : ''; }
+  /* 🚨 289) 2026-12-26 18:10 흥국 님 제보 — 18:07:05 복구 PATCH(_meta pickle_restore_1803, s=4) 뒤
+     12초 뒤 다른 탭(cmy474dixjsqqa1, s=1)과 18:08:20 탭(cmy475q55a47xxq, s=1)이 옛 상태로 서버를 다시 덮었다.
+     원인: 실시간 연결(SSE)이 살아 있으면(keep-alive 로 lastRemoteSignalAt 이 새로워지면) 보내기 전 서버 _meta 확인을
+     건너뛰어, 그 사이 다른 기기·복구 PATCH 로 서버 _meta 가 새로워진 것을 모른 채 뒤처진 옛 상태를 그대로 보냈다.
+     고침: ① 보내기 전 _meta 확인을 절대 건너뛰지 않는다(SSE 신선 신호와 무관하게 매번 확인)
+           ② 서버 _meta(c·s·t)가 이 탭이 마지막으로 받아온 _meta 와 다르면(더 새로우면) — 내 마지막 PATCH 그대로인 경우 말고는 —
+              전체 쓰기를 보내지 않고 차단 → 최신 자료를 먼저 pull 해 화면을 다시 맞춘다. */
+  function metaSig(m) { return m ? (String(m.c == null ? '' : m.c) + '|' + String(m.s == null ? '' : m.s) + '|' + String(m.t == null ? '' : m.t)) : ''; }
   function isRemoteMetaStale(fresh, base) {
     if (!isObj(fresh)) return false;                       /* 서버에 _meta 가 없으면(빈 DB·옛 자료) 기존대로 보낸다 */
     var fSig = metaSig(fresh), bSig = base ? metaSig(base) : '';
     if (fSig === bSig) return false;                       /* 이 탭이 마지막으로 읽은 그대로 — 최신 탭 */
     if (String(fresh.c || '') === clientId && Number(fresh.s) === Number(lastSentOkSeq)) return false;   /* 내 마지막 PATCH 그대로 */
-    return true;                                           /* 그 사이 다른 기기(또는 다른 탭)가 먼저 바꿨다 — 이 탭이 뒤처짐 */
+    /* 서버 _meta.t 가 이 탭이 마지막으로 받아온 _meta.t 보다 새롭거나(또는 이 탭이 아직 _meta 를 못 받았거나) → 뒤처진 탭 */
+    var ft = Number(fresh.t) || 0, bt = isObj(base) ? (Number(base.t) || 0) : 0;
+    if (ft > bt) return true;
+    return true;                                           /* _meta 가 다르면(같은 시각·다른 작성자 포함) 보수적으로 막고 다시 받는다 */
   }
   function noteRemoteSignal() { lastRemoteSignalAt = Date.now(); }
-  function remoteSignalFresh() { return !!sseOk && lastRemoteSignalAt > 0 && (Date.now() - lastRemoteSignalAt) < 30000; }
+  function remoteSignalFresh() { return !!sseOk && lastRemoteSignalAt > 0 && (Date.now() - lastRemoteSignalAt) < 30000; }   /* 참고용 — 쓰기 전 _meta 확인을 건너뛰는 데는 쓰지 않는다 */
+  /* 🚨 289b) 오래된 탭이라도 '바뀐 칸 하나'만 보내는 깊은 칸(출석/<날짜>/<학생> 등)만 고쳤으면
+     전체 덮어쓰기가 아니므로, 최신 자료를 먼저 pull 해 화면을 맞춘 뒤 그 칸만 최신 자료 위에 얹어 다시 보낸다.
+     (두 사람이 거의 동시에 출석 체크해도 둘 다 남는다. 배열·문자열처럼 통째로 바뀌는 칸은 이 길을 쓰지 않고 blockStalePush 로 막는다) */
+  function isLeafOnlyObjectDiff(keys, baseFull) {
+    if (!baseFull) return false;
+    if (!keys || !keys.length) return false;
+    for (var i = 0; i < keys.length; i++) {
+      var parts = String(keys[i]).split('/');
+      if (parts.length < 2) return false;
+      if (OBJECT_FIELDS.indexOf(parts[0]) < 0) return false;
+    }
+    return true;
+  }
+  function resyncThenPush() {
+    staleMergedCount += 1;
+    lastStaleMergedAt = Date.now();
+    setStatus('live');
+    /* 📥 최신 자료를 먼저 받아 화면을 맞추고, 이 탭의 아직 못 올린 변경은 onRemoteState 가 최신 자료 위에 얹어 다시 보낸다 */
+    return fetchRemote().then(function (remote) {
+      if (!isObj(remote) || !hasStudents(remote)) { setStatus('live'); return null; }
+      try { onRemoteState(remote); } finally { /* pending local diff merged & rescheduled */ }
+      setStatus('live');
+      return remote;
+    }, function () { scheduleRetry(); return null; });
+  }
   function blockStalePush() {
     staleBlockedCount += 1;
     lastStaleBlockedAt = Date.now();
@@ -809,12 +848,19 @@ var BethelSync = (function () {
 
     pushInFlight = true;
     setStatus('saving');
-    /* ⚡ 280) 보내기 직전에 서버 _meta 를 먼저 확인 — 이 탭이 마지막으로 읽은 _meta 와 다르면(뒤처진 옛 탭) 쓰기를 거부한다.
-       단, 실시간 연결(SSE)로 서버 소식을 방금 받은 최신 탭은 그 _meta 가 이미 최신이므로 바로 보낸다(동시 편집 지연 0). */
+    /* ⚡ 280 · 🚨 289) 보내기 직전에 서버 _meta 를 먼저 확인 — 이 탭이 마지막으로 읽은 _meta 와 다르면(뒤처진 옛 탭) 쓰기를 거부한다.
+       🚨 289) SSE 신선 신호(keep-alive 포함)로 이 확인을 건너뛰지 않는다 — 항상 서버 _meta(c·s·t)를 읽어 비교하고,
+       서버가 더 새로우면 전체 쓰기를 차단한 뒤 최신 자료를 먼저 pull(blockStalePush) 한다. */
     var baseMeta = (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null;
-    (remoteSignalFresh() ? Promise.resolve(undefined) : fetchRemoteMeta()).then(function (freshMeta) {
-      if (freshMeta !== undefined && isRemoteMetaStale(freshMeta, baseMeta)) {
+    fetchRemoteMeta().then(function (freshMeta) {
+      if (isRemoteMetaStale(freshMeta, baseMeta)) {
         pushInFlight = false;
+        /* 🚨 289b) 바뀐 깊은 칸 하나(출석/<날짜>/<학생> 등)만 고친 동시 편집이면 — 최신을 먼저 pull 해 맞춘 뒤 그 칸만 다시 보낸다.
+           그 밖(전체 덮어쓰기·배열·문자열 통째 쓰기)은 절대 보내지 않고 차단한다. */
+        if (isLeafOnlyObjectDiff(keys, baseFull) && remoteSnapshot) {
+          resyncThenPush();
+          return;
+        }
         blockStalePush();
         return;
       }
@@ -1046,30 +1092,37 @@ var BethelSync = (function () {
   /* 🔄 서버의 최신 스냅샷을 간격 제한 없이 곧바로 다시 받아 화면에 반영한다.
      아이폰 BFCache(뒤로 가기·앱 다시 열기)로 되살아난 화면이나 탭 전환 직후 옛 화면이 남지 않게 한다 (2026-12-21). */
   function pullNow() {
-    if (!started) return;
-    if (pushInFlight) { setTimeout(pullNow, 350); return; }
+    /* 🔄 289) Promise 를 돌려준다 — [🔄 새로고침] 단추가 최신 자료를 다 받은 뒤 결과를 알 수 있게.
+       ?t=지금시각 으로 캐시를 건너뛰고 서버 값을 강제로 다시 읽는다. 성공하면 받은 원격 자료, 실패하면 null 로 끝난다. */
+    if (!started) return Promise.resolve(null);
+    if (pushInFlight) {
+      return new Promise(function (resolve) {
+        setTimeout(function () { pullNow().then(resolve); }, 350);
+      });
+    }
     var epochAtStart = stateEpoch;
-    fetchRemote().then(function (remote) {
+    return fetchRemote(true).then(function (remote) {
       if (remote && isObj(remote)) noteRemoteSignal();
       if (epochAtStart !== stateEpoch) {
         /* 이 GET 을 보낸 뒤 내 PATCH 가 성공했다 — 옛 응답으로 화면을 되돌리지 않고 새로 받는다 */
-        pullNow();
-        return;
+        return pullNow();
       }
       if (!isObj(remote) || !hasStudents(remote)) {
         initialPullDone = true;
         serverEmptyConfirmed = true;
         if (hasStudents(pickState(appState))) pushNow(false);
         else setStatus('live');
-        return;
+        return remote;
       }
       initialPullDone = true;
       onRemoteState(remote);
       setStatus('live');
       if (!sseOk) connectSSE();
+      return remote;
     }, function (err) {
       setStatus('offline', err);
       scheduleRetry(RETRY_MS * 1.5);
+      return null;
     });
   }
 
@@ -1178,6 +1231,8 @@ var BethelSync = (function () {
         snapshotLite: syncedSnapshotWasLite, lastBlocked: lastBlocked,
         stateEpoch: stateEpoch,
         staleBlocked: staleBlockedCount, lastStaleBlockedAt: lastStaleBlockedAt,
+        staleMerged: staleMergedCount, lastStaleMergedAt: lastStaleMergedAt,
+        remoteMeta: (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null,
         explicitVisUntil: (function () { try { return Number(window._bethelExplicitVisDeleteUntil || 0); } catch (e) { return 0; } })()
       };
     }
