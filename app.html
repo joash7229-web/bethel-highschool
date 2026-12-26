@@ -2432,6 +2432,27 @@ table.rp-table td:first-child{text-align:left;font-weight:700;color:var(--strong
 .rp-money-cell.bal b{color:var(--brass)}
 .rp-memo{min-height:74px;font-size:12.5px}
 body.large-font .rp-line,body.large-font .rp-list,body.large-font table.rp-table{font-size:13px}
+/* ④ 심방 기록 — 노트형 슬림 줄 (290) */
+.rp-vis-list{display:flex;flex-direction:column;min-width:0}
+.rp-vis-row{padding:7px 0;border-top:1px solid var(--line);min-width:0;font-size:12.5px;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
+.rp-vis-row:first-child{border-top:0;padding-top:1px}
+.rp-vis-date{font-size:11.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-vis-name{font-size:13px;font-weight:800;color:var(--strong);white-space:nowrap}
+.rp-vis-cls{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.rp-vis-type{font-size:11.5px;font-weight:800;color:var(--brass);white-space:nowrap}
+.rp-vis-dash{color:var(--faint);font-weight:700}
+.rp-vis-body{color:var(--text);white-space:pre-line}
+.rp-vis-fu{margin-left:3px;font-size:10.5px;font-weight:800;color:var(--red);border:1px solid rgba(190,70,60,.4);border-radius:6px;padding:0 5px;line-height:1.5;white-space:nowrap}
+.rp-vis-prayer{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--brass);white-space:pre-line}
+body.large-font .rp-vis-row{font-size:14px}
+body.large-font .rp-vis-name{font-size:15px}
+/* 🖼️ 한 장 이미지로 저장 (290) — 좁은 폰에서는 맨 위에 한 줄 전체 */
+#report-image-btn{font-weight:800}
+@media (max-width:520px){
+  #section-report .report-head-acts{width:100%;flex-wrap:wrap}
+  #report-image-btn{flex:1 1 100%;min-height:46px;font-size:14px}
+  #section-report .report-head-acts .btn:not(#report-image-btn){flex:1 1 0}
+}
 
 /* ---------- ⚠️🏫🌱 학생관리 보강 (특이사항·학교별·새가족 4주) ---------- */
 .stu-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px;min-width:0}
@@ -10861,9 +10882,10 @@ html.solo-view.admin-solo-full.hr-more-compact-on.overview-room #room-close-btn{
       <div class="panel-head">
         <div>
           <h2 class="panel-title">📄 총무 보고서</h2>
-          <p class="panel-sub">주일을 고르면 그 주의 <b>출석 인원 · 헌금한 학생 · 장기결석자</b>를 한 장으로 모읍니다. [📋 복사]로 문자에 바로 붙여넣으세요.</p>
+          <p class="panel-sub">주일을 고르면 그 주의 <b>출석 인원 · 헌금한 학생 · 장기결석자 · 심방 기록</b>을 한 장으로 모읍니다. [📋 복사]·[🖼️ 한 장 이미지로 저장]으로 바로 쓰세요.</p>
         </div>
         <div class="report-head-acts">
+          <button type="button" class="btn btn-primary btn-sm" id="report-image-btn" onclick="saveReportImage()">🖼️ 한 장 이미지로 저장</button>
           <button type="button" class="btn btn-kakao btn-sm" id="report-share-btn" onclick="shareReportView()">📋 보고 글 복사</button>
           <button type="button" class="btn btn-outline btn-sm" id="report-print-btn" onclick="printReportView()">🖨️ 인쇄 / PDF 저장</button>
         </div>
@@ -32553,7 +32575,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 18:00';
+const APP_BUILD = '2026-12-26 19:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -40619,6 +40641,44 @@ function reportStatusCounts(list, day) {
   return { present: present, absent: absent, blank: blank, enrolled: (list || []).length };
 }
 
+/* ------------------------------ ④ 심방 기록 — 총무 보고서 (290) ------------------------------
+   그 주일이 든 한 주(월~일, 주일 포함 7일)에 적어 둔 심방 기록을 모은다.
+   · 교사가 직접 적은 기록만(manualVisitations) · 🏜️ 광야 학생은 월간 보고서처럼 뺀다
+   · 저장값 '카톡/문자'는 화면·이미지에 '문자'로만 적는다 (DB 값 무변경) */
+function reportVisitationRange(date) {
+  const base = parseDateStr(date);
+  const start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 6);
+  return { from: formatDateObj(start), to: date };
+}
+function reportVisitationRowsIn(from, to) {
+  const stuById = {};
+  (appState.students || []).forEach(function (s) { stuById[s.id] = s; });
+  const rows = [];
+  manualVisitations().forEach(function (v) {
+    const d = String(v.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < from || d > to) return;
+    const stu = stuById[v.studentId];
+    if (!stu || isCanaanStudent(stu)) return;
+    rows.push({ v: v, student: stu });
+  });
+  return rows.sort(function (a, b) {
+    return String(a.v.date).localeCompare(String(b.v.date)) ||
+      (Number(a.v.createdAt) || 0) - (Number(b.v.createdAt) || 0) ||
+      String(a.student.name).localeCompare(String(b.student.name), 'ko');
+  });
+}
+function reportVisitationSummary(rows) {
+  const seen = {};
+  (rows || []).forEach(function (r) { seen[String(r.student.id)] = true; });
+  return { count: (rows || []).length, students: Object.keys(seen).length };
+}
+function reportVisitationTypeLabel(type) { return visTypeOptionLabel(type || '심방'); }
+function reportShortDate(dateStr) {
+  const d = String(dateStr || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5).replace('-', '/') : d;
+}
+function reportRangeText(r) { return reportShortDate(r.from) + ' ~ ' + reportShortDate(r.to); }
+
 function weeklyReportData() {
   const date = reportWeekSunday();
   const students = statsStudents();   /* 🏜️ 광야·🏡 가끔 출석 학생은 주간 보고에서 제외 */
@@ -40662,10 +40722,24 @@ function weeklyReportData() {
   /* 장기결석자 — 그 주일 기준 3주 이상 연속 결석 (주 많은 순) */
   const longAbsent = absenceStudents(students, date);
 
+  /* ④ 심방 기록 — 그 주간(월~일, 주일 포함 7일). 없으면 최근 30일 요약을 함께 본다 */
+  const visitRange = reportVisitationRange(date);
+  const visits = reportVisitationRowsIn(visitRange.from, visitRange.to);
+  const visitSummary = reportVisitationSummary(visits);
+  let visitRecent = null, visitRecentRange = null;
+  if (!visits.length) {
+    const base = parseDateStr(date);
+    const from30 = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 29);
+    visitRecentRange = { from: formatDateObj(from30), to: date };
+    visitRecent = reportVisitationRowsIn(visitRecentRange.from, visitRecentRange.to);
+  }
+
   return {
     date: date, enrolled: all.enrolled, present: all.present, absent: all.absent, blank: all.blank,
     rate: rate, groups: groups, offers: offers, givers: givers, longAbsent: longAbsent,
-    recorded: all.present + all.absent > 0
+    recorded: all.present + all.absent > 0,
+    visits: visits, visitRange: visitRange, visitSummary: visitSummary,
+    visitRecent: visitRecent, visitRecentRange: visitRecentRange
   };
 }
 
@@ -40702,6 +40776,35 @@ function renderWeeklyReport() {
       }).join('') + '</div>'
     : '<p class="rp-ok">3주 이상 연속 결석한 학생이 없습니다.</p>';
 
+  /* ④ 심방 기록 — 노트형 슬림 줄 : MM/DD 이름(반) 방법 — 내용 */
+  const visRowHtml = function (it) {
+    const v = it.v, stu = it.student;
+    const prayer = String(v.prayer || '').trim();
+    return '<div class="rp-vis-row">' +
+      '<span class="rp-vis-date">' + escapeHtml(reportShortDate(v.date)) + '</span> ' +
+      '<b class="rp-vis-name">' + escapeHtml(stu.name) + '</b>' +
+      '<span class="rp-vis-cls">(' + escapeHtml(quickClassLabelOf(getClassInfo(stu.grade, stu.team))) + ')</span> ' +
+      '<span class="rp-vis-type">' + escapeHtml(reportVisitationTypeLabel(v.type)) + '</span>' +
+      (v.followup ? '<span class="rp-vis-fu">후속</span>' : '') +
+      ' <span class="rp-vis-dash">—</span> <span class="rp-vis-body">' + escapeHtml(String(v.content || '').trim() || '내용 없음') + '</span>' +
+      (prayer ? '<span class="rp-vis-prayer">🙏 기도제목 · ' + escapeHtml(prayer) + '</span>' : '') +
+    '</div>';
+  };
+  let visInner = '<p class="rp-line">' + escapeHtml(reportRangeText(d.visitRange)) + ' 주간 · 심방 기록 <b>총 ' + d.visitSummary.count + '건</b> · 학생 <b>' + d.visitSummary.students + '명</b></p>';
+  if (d.visits.length) {
+    visInner += '<div class="rp-vis-list">' + d.visits.map(visRowHtml).join('') + '</div>';
+  } else {
+    visInner += '<p class="rp-line rp-muted">' + escapeHtml(reportRangeText(d.visitRange)) + ' 주간에는 적어 둔 심방 기록이 없습니다. (총 0건)</p>';
+    if (d.visitRecent && d.visitRecent.length) {
+      const rsum = reportVisitationSummary(d.visitRecent);
+      visInner += '<p class="rp-sub">최근 30일 요약 (' + escapeHtml(reportRangeText(d.visitRecentRange)) + ') · 총 ' + rsum.count + '건 · 학생 ' + rsum.students + '명</p>' +
+        '<div class="rp-vis-list">' + d.visitRecent.slice(0, 12).map(visRowHtml).join('') + '</div>' +
+        (d.visitRecent.length > 12 ? '<p class="rp-line rp-muted">… 외 ' + (d.visitRecent.length - 12) + '건</p>' : '');
+    } else {
+      visInner += '<p class="rp-line rp-muted">최근 30일에도 적어 둔 심방 기록이 없습니다.</p>';
+    }
+  }
+
   box.innerHTML =
     reportSectionHtml('① 그 주 출석 인원',
       '<p class="rp-week-date">' + escapeHtml(dateLabel) + ' 주일</p>' +
@@ -40716,7 +40819,8 @@ function renderWeeklyReport() {
       giverRows) +
     reportSectionHtml('③ 장기결석자 (3주 이상 연속)',
       '<p class="rp-line">장기결석 <b class="t-red">' + d.longAbsent.length + '명</b></p>' +
-      absentRows);
+      absentRows) +
+    reportSectionHtml('④ 심방 기록', visInner);
 }
 
 function buildWeeklyReportText() {
@@ -40741,6 +40845,15 @@ function buildWeeklyReportText() {
   if (!d.longAbsent.length) lines.push('· 없습니다.');
   else d.longAbsent.forEach(function (it) {
     lines.push('· ' + studentClassLabel(it.student) + ' ' + it.student.name + ' — ' + it.weeks + '주 연속');
+  });
+  lines.push('');
+  lines.push('■ 심방 기록' + (d.visitSummary.count ? ' (' + d.visitSummary.count + '건 · 학생 ' + d.visitSummary.students + '명)' : ''));
+  if (!d.visits.length) lines.push('· ' + reportRangeText(d.visitRange) + ' 주간 심방 기록이 없습니다.');
+  else d.visits.forEach(function (it) {
+    const v = it.v, stu = it.student;
+    lines.push('· ' + reportShortDate(v.date) + ' ' + stu.name + '(' + quickClassLabelOf(getClassInfo(stu.grade, stu.team)) + ') ' +
+      reportVisitationTypeLabel(v.type) + ' — ' + String(v.content || '').trim().replace(/\n/g, ' '));
+    if (String(v.prayer || '').trim()) lines.push('   🙏 ' + String(v.prayer).trim());
   });
   return lines.join('\n');
 }
@@ -40787,6 +40900,471 @@ function reportActiveTitle() {
     : (deptNameText() + ' 주간 총무 보고 ' + reportWeekSunday());
 }
 function shareReportView() { shareKakaoText(reportActiveText(), reportActiveTitle()); }
+
+/* ==========================================================================
+   🖼️ 290) 총무 보고서 한 장 이미지로 저장 — 2026-12-26 흥국 님 "결과는 이미지 한장으로 정리"
+   · 외부 라이브러리(CDN) 없이 HTML Canvas 에 직접 그린다 — 오프라인·삼성 인터넷·크롬 모두 그대로.
+   · 가로 1080px 고정, 세로는 내용만큼 자동으로 늘어난다.
+   · 파일 이름 : 벧엘고등부_총무보고서_YYYY-MM-DD.png (주간) · 벧엘고등부_총무보고서_YYYY-MM.png (월간)
+   ========================================================================== */
+const REPORT_IMG_WIDTH = 1080;
+const REPORT_IMG_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif";
+const REPORT_IMG_C = {
+  bg: '#EEF5F6', card: '#FFFFFF', border: '#CFE3E6', line: '#E3EEF0',
+  head: '#17324D', text: '#1F2A33', muted: '#5F7A88', faint: '#8FA3AE',
+  blue: '#2F76B8', blueBg: '#EAF4FC', green: '#047857', red: '#D33A32', amber: '#B45309'
+};
+
+function rimgFont(size, weight) { return (weight || 500) + ' ' + size + 'px ' + REPORT_IMG_FONT; }
+
+function rimgRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+/* 한 줄 글을 폭 안에 맞게 줄바꿈 (한글은 글자 단위 · 줄 첫머리 공백은 버림) */
+function rimgWrapText(ctx, text, maxW) {
+  const out = [];
+  String(text == null ? '' : text).replace(/\r/g, '').split('\n').forEach(function (para) {
+    if (!para) { out.push(''); return; }
+    const chars = Array.from(para);
+    let line = '';
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (!line && ch === ' ') continue;
+      if (!line || ctx.measureText(line + ch).width <= maxW) { line += ch; continue; }
+      out.push(line);
+      line = (ch === ' ') ? '' : ch;
+    }
+    if (line) out.push(line);
+  });
+  return out.length ? out : [''];
+}
+
+/* 여러 글자체가 섞인 한 문단을 줄로 나눈다 — [{text, font, color}, ...] 묶음의 목록 */
+function rimgSegLines(ctx, segs, maxW) {
+  const lines = [];
+  let cur = [], curW = 0;
+  const flush = function () { if (cur.length) { lines.push(cur); cur = []; curW = 0; } };
+  (segs || []).forEach(function (sg) {
+    const font = rimgFont(sg.s || 28, sg.w || 500);
+    const color = sg.c || REPORT_IMG_C.text;
+    ctx.font = font;
+    Array.from(String(sg.t == null ? '' : sg.t)).forEach(function (ch) {
+      if (ch === '\n') { flush(); return; }
+      const cw = ctx.measureText(ch).width;
+      if (curW + cw > maxW && cur.length) {
+        flush();
+        if (ch === ' ') return;
+      }
+      const last = cur[cur.length - 1];
+      if (last && last.font === font && last.color === color) last.text += ch;
+      else cur.push({ text: ch, font: font, color: color });
+      curW += cw;
+    });
+  });
+  flush();
+  if (!lines.length) lines.push([{ text: '', font: rimgFont(28, 500), color: REPORT_IMG_C.text }]);
+  return lines;
+}
+
+/* 카드 안 내용 한 덩어리를 재거나(draw=false) 그린다(draw=true) — 쓴 높이를 돌려준다 */
+function rimgDrawOps(ctx, ops, x, y, innerW, draw) {
+  const C = REPORT_IMG_C;
+  (ops || []).forEach(function (op) {
+    if (!op) return;
+    if (op.mt) y += op.mt;
+    if (op.k === 'gap') { y += op.h || 12; return; }
+    if (op.k === 'note' || op.k === 'item') {
+      const size = op.size || (op.k === 'note' ? 26 : 29);
+      const lh = Math.round(size * (op.k === 'note' ? 1.42 : 1.5));
+      ctx.font = rimgFont(size, op.weight || (op.k === 'note' ? 700 : 600));
+      const lines = rimgWrapText(ctx, op.text, innerW);
+      if (draw) {
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = op.color || (op.k === 'note' ? C.muted : C.text);
+        lines.forEach(function (ln, i) { ctx.fillText(ln, x, y + i * lh + lh / 2); });
+      }
+      y += lines.length * lh;
+      return;
+    }
+    if (op.k === 'segs') {
+      const size = op.size || 29;
+      const lh = Math.round(size * (op.lh || 1.45));
+      const lines = rimgSegLines(ctx, op.segs, innerW);
+      if (draw) {
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        lines.forEach(function (line, i) {
+          let cx = x;
+          const cy = y + i * lh + lh / 2;
+          line.forEach(function (p) {
+            ctx.font = p.font; ctx.fillStyle = p.color;
+            ctx.fillText(p.text, cx, cy);
+            cx += ctx.measureText(p.text).width;
+          });
+        });
+      }
+      y += lines.length * lh;
+      return;
+    }
+    if (op.k === 'big') {
+      const h = 102;
+      if (draw) {
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = rimgFont(86, 800); ctx.fillStyle = C.blue;
+        ctx.fillText(String(op.num), x, y + h / 2 + 2);
+        let cx = x + ctx.measureText(String(op.num)).width + 14;
+        ctx.font = rimgFont(30, 700); ctx.fillStyle = C.muted;
+        ctx.fillText(op.unit, cx, y + h / 2 + 20);
+        cx += ctx.measureText(op.unit).width + 16;
+        if (op.rate) { ctx.font = rimgFont(31, 800); ctx.fillStyle = C.green; ctx.fillText(op.rate, cx, y + h / 2 + 20); }
+      }
+      y += h;
+      return;
+    }
+    if (op.k === 'table') {
+      const headH = 52, rowH = 54;
+      const cols = op.widths;
+      const xs = []; let acc = 0;
+      cols.forEach(function (f) { xs.push(x + acc * innerW); acc += f; });
+      if (draw) {
+        ctx.fillStyle = '#F0F8F9';
+        rimgRoundRect(ctx, x, y, innerW, headH, 12); ctx.fill();
+        ctx.textBaseline = 'middle';
+        ctx.font = rimgFont(25, 700); ctx.fillStyle = C.muted;
+        op.head.forEach(function (t, i) {
+          const al = (op.aligns && op.aligns[i]) || 'center';
+          ctx.textAlign = al;
+          const tx = al === 'left' ? xs[i] + 20 : xs[i] + cols[i] * innerW / 2;
+          ctx.fillText(String(t), tx, y + headH / 2);
+        });
+      }
+      y += headH;
+      (op.rows || []).forEach(function (row) {
+        if (draw) {
+          if (row && row.span) {
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.font = rimgFont(26, 600); ctx.fillStyle = C.faint;
+            ctx.fillText(String(row.span), x + 20, y + rowH / 2);
+          } else {
+            ctx.textBaseline = 'middle';
+            row.forEach(function (cell, i) {
+              const al = (op.aligns && op.aligns[i]) || 'center';
+              ctx.textAlign = al;
+              ctx.font = rimgFont(27, (op.boldCols && op.boldCols.indexOf(i) !== -1) ? 800 : 600);
+              ctx.fillStyle = i === 0 ? C.head : C.text;
+              const tx = al === 'left' ? xs[i] + 20 : xs[i] + cols[i] * innerW / 2;
+              ctx.fillText(String(cell), tx, y + rowH / 2);
+            });
+          }
+          ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x + 8, y + rowH); ctx.lineTo(x + innerW - 8, y + rowH); ctx.stroke();
+        }
+        y += rowH;
+      });
+      return;
+    }
+    if (op.k === 'offerType') {
+      const h = 49;
+      if (draw) {
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = rimgFont(30, 800); ctx.fillStyle = C.blue;
+        ctx.fillText(String(op.text), x, y + h / 2 + 2);
+      }
+      y += h;
+      return;
+    }
+  });
+  return y;
+}
+
+function rimgCardHeight(ctx, sec, innerW) {
+  return 26 + 62 + rimgDrawOps(ctx, sec.ops, 0, 0, innerW, false) + 28;
+}
+
+function rimgPaintCard(ctx, sec, x, y, w) {
+  const C = REPORT_IMG_C;
+  const padX = 34, padTop = 26, padBottom = 28, headH = 62;
+  const innerW = w - padX * 2;
+  const bodyH = rimgDrawOps(ctx, sec.ops, 0, 0, innerW, false);
+  const cardH = padTop + headH + bodyH + padBottom;
+  ctx.fillStyle = C.card; rimgRoundRect(ctx, x, y, w, cardH, 24); ctx.fill();
+  ctx.strokeStyle = C.border; ctx.lineWidth = 2; rimgRoundRect(ctx, x, y, w, cardH, 24); ctx.stroke();
+  const bx = x + padX, by = y + padTop;
+  ctx.fillStyle = C.blue; rimgRoundRect(ctx, bx, by, 46, 46, 13); ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.font = rimgFont(28, 800); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(sec.num), bx + 23, by + 24);
+  ctx.fillStyle = C.head; ctx.font = rimgFont(35, 800); ctx.textAlign = 'left';
+  ctx.fillText(sec.title, bx + 62, by + 24);
+  rimgDrawOps(ctx, sec.ops, x + padX, y + padTop + headH, innerW, true);
+  return cardH;
+}
+
+/* 심방 기록 한 줄 — MM/DD 이름(반) 방법 — 내용 (+ 기도제목) */
+function rimgVisitRowOps(target, it, mt) {
+  const C = REPORT_IMG_C;
+  const v = it.v, stu = it.student;
+  const segs = [
+    { t: reportShortDate(v.date) + '  ', s: 25, w: 700, c: C.muted },
+    { t: stu.name, s: 30, w: 800, c: C.head },
+    { t: '(' + quickClassLabelOf(getClassInfo(stu.grade, stu.team)) + ') ', s: 25, w: 600, c: C.muted },
+    { t: reportVisitationTypeLabel(v.type), s: 28, w: 800, c: C.blue }
+  ];
+  if (v.followup) segs.push({ t: ' 후속', s: 25, w: 800, c: C.red });
+  segs.push({ t: ' — ', s: 28, w: 600, c: C.faint });
+  segs.push({ t: String(v.content || '').trim() || '내용 없음', s: 29, w: 500, c: C.text });
+  target.push({ k: 'segs', segs: segs, lh: 1.5, mt: mt || 0 });
+  if (String(v.prayer || '').trim()) {
+    target.push({ k: 'segs', lh: 1.45, mt: 2, segs: [
+      { t: '기도제목 · ', s: 25, w: 800, c: C.blue },
+      { t: String(v.prayer).trim(), s: 26, w: 600, c: C.blue }
+    ] });
+  }
+}
+
+function reportImageWeeklySections(d) {
+  const C = REPORT_IMG_C;
+  const secs = [];
+
+  /* ① 그 주 출석 인원 */
+  const s1 = [];
+  s1.push({ k: 'note', text: d.date + ' (' + getKoreanDayLabel(d.date) + ') 주일' });
+  s1.push({ k: 'big', mt: 4, num: String(d.present), unit: '명 출석 · 재적 ' + d.enrolled + '명', rate: d.enrolled ? d.rate + '%' : '' });
+  const s1segs = [{ t: '결석 ', s: 29, w: 600, c: C.muted }, { t: d.absent + '명', s: 29, w: 800, c: C.head }];
+  if (d.blank) s1segs.push({ t: '   ·   미체크 ', s: 29, w: 600, c: C.muted }, { t: d.blank + '명', s: 29, w: 800, c: C.head });
+  s1.push({ k: 'segs', segs: s1segs });
+  if (!d.recorded) s1.push({ k: 'note', mt: 4, text: '이 주일은 아직 출석을 체크하지 않았습니다.', size: 25 });
+  s1.push({ k: 'gap', h: 16 });
+  s1.push({ k: 'table', head: ['학년·반', '출석', '결석', '미체크', '재적'], widths: [0.40, 0.15, 0.15, 0.15, 0.15],
+    aligns: ['left', 'center', 'center', 'center', 'center'], boldCols: [1],
+    rows: d.groups.length
+      ? d.groups.map(function (g) { return [g.label, g.present, g.absent, g.blank, g.enrolled]; })
+      : [{ span: '등록된 반이 없습니다.' }] });
+  secs.push({ num: 1, title: '그 주 출석 인원', ops: s1 });
+
+  /* ② 헌금한 학생 */
+  const s2 = [];
+  s2.push({ k: 'segs', segs: [
+    { t: '헌금한 학생 ', s: 29, w: 600, c: C.muted }, { t: d.givers.length + '명', s: 29, w: 800, c: C.head },
+    { t: '   ·   기록 ', s: 29, w: 600, c: C.muted }, { t: d.offers.length + '건', s: 29, w: 800, c: C.head }
+  ] });
+  const blocks = offeringReportBlocks(d.offers);
+  if (!blocks.length) s2.push({ k: 'note', mt: 6, text: '이 주일 헌금 기록이 없습니다.', size: 27 });
+  else blocks.forEach(function (b, i) {
+    s2.push({ k: 'offerType', mt: i === 0 ? 14 : 10, text: b[0] });
+    offeringReportNameLines(b.slice(1)).forEach(function (ln) { s2.push({ k: 'item', text: ln, size: 28 }); });
+  });
+  secs.push({ num: 2, title: '헌금한 학생', ops: s2 });
+
+  /* ③ 장기결석자 */
+  const s3 = [];
+  s3.push({ k: 'segs', segs: [
+    { t: '장기결석 ', s: 29, w: 600, c: C.muted },
+    { t: d.longAbsent.length + '명', s: 29, w: 800, c: d.longAbsent.length ? C.red : C.head }
+  ] });
+  if (!d.longAbsent.length) s3.push({ k: 'note', mt: 4, text: '3주 이상 연속 결석한 학생이 없습니다.', size: 27, color: C.green });
+  else d.longAbsent.forEach(function (it) {
+    s3.push({ k: 'segs', mt: 8, lh: 1.4, segs: [
+      { t: it.student.name, s: 29, w: 800, c: C.head },
+      { t: '  ' + studentClassLabel(it.student) + '  ', s: 26, w: 600, c: C.muted },
+      { t: it.weeks + '주 연속', s: 28, w: 800, c: C.red }
+    ] });
+  });
+  secs.push({ num: 3, title: '장기결석자 (3주 이상 연속)', ops: s3 });
+
+  /* ④ 심방 기록 */
+  const s4 = [];
+  const vs = d.visitSummary;
+  s4.push({ k: 'segs', segs: [
+    { t: reportRangeText(d.visitRange) + ' 주간   ·   심방 기록 총 ', s: 27, w: 600, c: C.muted },
+    { t: vs.count + '건', s: 29, w: 800, c: C.head },
+    { t: '   ·   학생 ', s: 27, w: 600, c: C.muted },
+    { t: vs.students + '명', s: 29, w: 800, c: C.head }
+  ] });
+  if (d.visits.length) {
+    d.visits.forEach(function (it, i) { rimgVisitRowOps(s4, it, i === 0 ? 16 : 12); });
+  } else {
+    s4.push({ k: 'note', mt: 10, text: reportRangeText(d.visitRange) + ' 주간에는 적어 둔 심방 기록이 없습니다. (총 0건)', size: 27 });
+    if (d.visitRecent && d.visitRecent.length) {
+      const rs = reportVisitationSummary(d.visitRecent);
+      s4.push({ k: 'gap', h: 16 });
+      s4.push({ k: 'segs', segs: [
+        { t: '최근 30일 요약 (' + reportRangeText(d.visitRecentRange) + ')   ·   총 ', s: 27, w: 700, c: C.blue },
+        { t: rs.count + '건', s: 28, w: 800, c: C.head },
+        { t: '   ·   학생 ', s: 27, w: 700, c: C.blue },
+        { t: rs.students + '명', s: 28, w: 800, c: C.head }
+      ] });
+      d.visitRecent.slice(0, 12).forEach(function (it, i) { rimgVisitRowOps(s4, it, i === 0 ? 12 : 10); });
+      if (d.visitRecent.length > 12) s4.push({ k: 'note', mt: 6, text: '… 외 ' + (d.visitRecent.length - 12) + '건', size: 25 });
+    } else {
+      s4.push({ k: 'note', mt: 4, text: '최근 30일에도 적어 둔 심방 기록이 없습니다.', size: 25 });
+    }
+  }
+  secs.push({ num: 4, title: '심방 기록', ops: s4 });
+
+  return secs;
+}
+
+function reportImageMonthlySections(d) {
+  const C = REPORT_IMG_C;
+  const secs = [];
+  const shortD = function (x) { return String(x || '').slice(5).replace('-', '/'); };
+
+  const s1 = [];
+  s1.push({ k: 'segs', segs: [
+    { t: '재적 ', s: 29, w: 600, c: C.muted }, { t: d.enrolled + '명', s: 29, w: 800, c: C.head },
+    { t: '   ·   집계 주일 ', s: 29, w: 600, c: C.muted }, { t: d.recorded.length + '회', s: 29, w: 800, c: C.head }
+  ] });
+  s1.push({ k: 'segs', mt: 4, segs: [
+    { t: '주일 평균 출석 ', s: 29, w: 600, c: C.muted }, { t: d.avg + '명', s: 29, w: 800, c: C.head },
+    { t: ' (' + d.avgRate + '%)', s: 29, w: 700, c: C.green }
+  ] });
+  s1.push({ k: 'gap', h: 14 });
+  s1.push({ k: 'table', head: ['주일', '출석', '결석'], widths: [0.5, 0.25, 0.25], aligns: ['left', 'center', 'center'], boldCols: [1],
+    rows: d.perSunday.length
+      ? d.perSunday.map(function (r) { return [shortD(r.date) + ' (' + getKoreanDayLabel(r.date) + ')', r.present + '명', r.absent + '명']; })
+      : [{ span: '이 달에 기록된 주일 출석이 없습니다.' }] });
+  s1.push({ k: 'segs', mt: 14, segs: [
+    { t: '3주 이상 연속 결석 ', s: 29, w: 600, c: C.muted },
+    { t: d.longAbsent.length + '명', s: 29, w: 800, c: d.longAbsent.length ? C.red : C.head },
+    { t: d.longAbsent.length ? '  —  ' + d.longAbsent.slice(0, 8).map(function (x) { return x.name; }).join(', ') + (d.longAbsent.length > 8 ? ' 외 ' + (d.longAbsent.length - 8) + '명' : '') : '', s: 27, w: 600, c: C.text }
+  ] });
+  secs.push({ num: 1, title: '출석 현황', ops: s1 });
+
+  const s2 = [];
+  s2.push({ k: 'segs', segs: [
+    { t: '새가족반 ', s: 29, w: 600, c: C.muted }, { t: d.newFamily.length + '명', s: 29, w: 800, c: C.head },
+    { t: '   ·   이번 달 심방 ', s: 29, w: 600, c: C.muted }, { t: d.visits.length + '건', s: 29, w: 800, c: C.head },
+    { t: d.followup.length ? '   (후속 필요 ' + d.followup.length + '건)' : '', s: 26, w: 700, c: C.amber }
+  ] });
+  if (d.newFamily.length) s2.push({ k: 'note', mt: 4, text: d.newFamily.map(function (x) { return x.name; }).join(', '), size: 27, color: C.text, weight: 600 });
+  secs.push({ num: 2, title: '새가족 · 심방', ops: s2 });
+
+  const s3 = [];
+  s3.push({ k: 'segs', segs: [
+    { t: '이번 달 행사 ', s: 29, w: 600, c: C.muted }, { t: d.events.length + '건', s: 29, w: 800, c: C.head },
+    { t: '   ·   완료 ', s: 29, w: 600, c: C.muted }, { t: d.doneEvents.length + '건', s: 29, w: 800, c: C.head },
+    { t: '   ·   예정 ', s: 29, w: 600, c: C.muted }, { t: d.plannedEvents.length + '건', s: 29, w: 800, c: C.head }
+  ] });
+  const evOp = function (ev) { return { k: 'item', mt: 4, size: 27, text: shortD(ev.date) + '  ' + ev.title + (ev.location ? '  ·  ' + ev.location : '') }; };
+  if (!d.events.length) s3.push({ k: 'note', mt: 6, text: '이번 달 등록된 행사가 없습니다.', size: 26 });
+  else {
+    d.doneEvents.forEach(function (ev) { s3.push(evOp(ev)); });
+    if (d.plannedEvents.length) { s3.push({ k: 'note', mt: 10, text: '예정', size: 25 }); d.plannedEvents.forEach(function (ev) { s3.push(evOp(ev)); }); }
+  }
+  secs.push({ num: 3, title: '행사 · 주보', ops: s3 });
+
+  secs.push({ num: 4, title: '총무 특이사항', ops: [d.memo ? { k: 'item', size: 29, text: d.memo } : { k: 'note', text: '적어 둔 특이사항이 없습니다.', size: 26 }] });
+  return secs;
+}
+
+function rimgNowStamp() {
+  const dt = new Date();
+  return formatDateObj(dt) + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + ' 저장';
+}
+
+function reportImageModel() {
+  if (reportView === 'month') {
+    const m = monthlyReportData();
+    return {
+      filename: '벧엘고등부_총무보고서_' + m.ym + '.png',
+      title: deptNameText() + ' 총무 보고서',
+      sub: m.year + '년 ' + m.month + '월 · 월간',
+      foot: deptNameText() + ' · 월간 총무 보고서',
+      stamp: rimgNowStamp(),
+      sections: reportImageMonthlySections(m)
+    };
+  }
+  const d = weeklyReportData();
+  return {
+    filename: '벧엘고등부_총무보고서_' + d.date + '.png',
+    title: deptNameText() + ' 총무 보고서',
+    sub: d.date + ' (' + getKoreanDayLabel(d.date) + ') 주일 · 주간',
+    foot: deptNameText() + ' · 주간 총무 보고서',
+    stamp: rimgNowStamp(),
+    sections: reportImageWeeklySections(d)
+  };
+}
+
+/* 지금 보고 있는 총무 보고서 전체를 한 장 PNG 캔버스로 그린다 */
+function buildReportImageCanvas() {
+  const C = REPORT_IMG_C;
+  const model = reportImageModel();
+  const W = REPORT_IMG_WIDTH, PAD = 40, CW = W - PAD * 2, GAP = 22;
+  const measure = document.createElement('canvas').getContext('2d');
+  const innerW = CW - 68;
+  const cardHs = model.sections.map(function (sec) { return rimgCardHeight(measure, sec, innerW); });
+  const headerH = 43 + 10 + 24 + 64 + 6 + 42 + 24;
+  const footerH = 30 + 40 + 40;
+  let total = headerH + cardHs.reduce(function (a, b) { return a + b + GAP; }, 0) - (cardHs.length ? GAP : 0) + footerH;
+  total = Math.ceil(total);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = total;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, total);
+  const grad = ctx.createLinearGradient(PAD, 0, PAD + CW, 0);
+  grad.addColorStop(0, '#3B82C4'); grad.addColorStop(1, '#27AEB3');
+  ctx.fillStyle = grad; rimgRoundRect(ctx, PAD, 43, CW, 10, 5); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.head; ctx.font = rimgFont(52, 800);
+  ctx.fillText(model.title, PAD, 43 + 10 + 24 + 32);
+  ctx.font = rimgFont(30, 700); ctx.fillStyle = C.muted;
+  ctx.fillText(model.sub, PAD, 43 + 10 + 24 + 64 + 6 + 21);
+  ctx.font = rimgFont(24, 600); ctx.fillStyle = C.faint; ctx.textAlign = 'right';
+  ctx.fillText(model.stamp, PAD + CW, 43 + 10 + 24 + 64 + 6 + 24);
+  let y = headerH;
+  model.sections.forEach(function (sec) {
+    const h = rimgPaintCard(ctx, sec, PAD, y, CW);
+    y += h + GAP;
+  });
+  y += 4;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = rimgFont(24, 600); ctx.fillStyle = C.faint;
+  ctx.fillText(model.foot, W / 2, y + 20);
+  return { canvas: cv, filename: model.filename, width: W, height: total };
+}
+
+let reportImageSaving = false;
+function saveReportImage() {
+  if (reportImageSaving) return;
+  reportImageSaving = true;
+  let built;
+  try {
+    built = buildReportImageCanvas();
+  } catch (e) {
+    reportImageSaving = false;
+    showToast('보고서 이미지를 만들지 못했어요. ' + (e && e.message ? e.message : ''), 'error');
+    return;
+  }
+  const canvas = built.canvas;
+  window.__lastReportImage = { filename: built.filename, width: built.width, height: built.height };
+  const finish = function (blob) {
+    let ok = false;
+    try {
+      const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url; a.download = built.filename; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { a.remove(); } catch (e1) { /* 무시 */ }
+        if (blob) { try { URL.revokeObjectURL(url); } catch (e2) { /* 무시 */ } }
+      }, 6000);
+      ok = true;
+    } catch (e) { ok = false; }
+    reportImageSaving = false;
+    if (ok) showToast('✅ 보고서 이미지를 저장했습니다');
+    else showToast('보고서 이미지를 저장하지 못했어요. 화면을 길게 눌러 저장해 보세요.', 'error');
+  };
+  if (canvas.toBlob) canvas.toBlob(function (b) { finish(b); }, 'image/png');
+  else finish(null);
+}
 
 /* ------------------------------ ④ 월간 총무 보고서 ------------------------------ */
 function normalizeReportNotes(src) {
