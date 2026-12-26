@@ -9365,6 +9365,29 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-church-link b{font-siz
   body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-church-link b{font-size:13px !important; letter-spacing:-.05em !important}
 }
 </style>
+<style id="build-296">
+/* ==========================================================================
+   📝 296) 2026-12-26 22:50 흥국 님 "네 크게"
+   · 학생 신상 카드 오른쪽 위 ⚠️(경고 노랑) → 큰 📝 메모 표시.
+   · 색은 카드 안 [📝 특이사항] 박스와 같은 차분한 아쿠아/민트 톤.
+   · 3주+ 연속 결석 ⚠️ 등 진짜 경고(b-warn)는 그대로 둔다.
+   ========================================================================== */
+.b-memo{background:#E3F4F6;color:#0F6B70;border-color:#A8D7DC;font-size:10.5px;padding:2px 7px;border-radius:8px}
+.stu-card .stu-top .badge.b-memo,
+.care-card.care-stu .stu-top .badge.b-memo{
+  font-size:20px !important; line-height:1 !important;
+  min-width:40px; height:40px; padding:0 10px !important;
+  justify-content:center; border-radius:13px;
+  background:linear-gradient(180deg,#F2FBFC 0%,#E3F4F6 100%);
+  border:1.5px solid #A8D7DC !important; color:#0F6B70 !important;
+  box-shadow:0 2px 6px -3px rgba(18,119,124,.35);
+}
+body.large-font .stu-card .stu-top .badge.b-memo,
+body.large-font .care-card.care-stu .stu-top .badge.b-memo{
+  font-size:23px !important; min-width:44px; height:44px; padding:0 10px !important;
+}
+.school-warn{font-size:15px !important; line-height:1 !important; display:inline-block}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -10035,7 +10058,7 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-church-link b{font-siz
     <!-- 🔀 명단 순서 — 가나다순 · 출석순 · 심방순 · 등록순 (세 탭이 같은 순서를 쓴다) -->
     <div id="stu-sort-bar" class="sorter" role="group" aria-label="학생 명단 순서 고르기"></div>
     <div class="stu-tools">
-      <button type="button" class="stu-tool-chip" id="stu-memo-filter" onclick="toggleStudentMemoFilter()" aria-pressed="false" title="특이사항 메모가 있는 학생만 모아 봅니다">⚠️ 특이사항 있음 <span id="stu-memo-count" class="stu-tool-n">0</span></button>
+      <button type="button" class="stu-tool-chip" id="stu-memo-filter" onclick="toggleStudentMemoFilter()" aria-pressed="false" title="특이사항 메모가 있는 학생만 모아 봅니다">📝 특이사항 있음 <span id="stu-memo-count" class="stu-tool-n">0</span></button>
       <button type="button" class="stu-tool-chip" id="stu-school-view" onclick="toggleStudentSchoolView()" aria-pressed="false" title="학교 이름별로 학생을 묶어 봅니다">🏫 학교별 모아 보기</button>
       <button type="button" class="btn btn-sm btn-kakao" id="stu-memo-share" onclick="shareStudentMemoList()">📋 특이사항 복사</button>
     </div>
@@ -20234,7 +20257,7 @@ function studentCardHtml(stu) {
       '<span class="badge ' + gradeBadge(stu.grade) + '">' + stu.grade + '</span>' +
       (classShortLabel(cls) !== stu.grade ? '<b style="font-size:12px;color:var(--strong)">' + escapeHtml(classShortLabel(cls)) + '</b>' : '') +
       '<span class="badge ' + (stu.gender === '여' ? 'b-sex-f' : 'b-sex-m') + ' ml">' + stu.gender + '</span>' +
-      (String(stu.memo || '').trim() ? '<span class="badge b-warn" title="특이사항 있음">⚠️</span>' : '') +
+      (String(stu.memo || '').trim() ? '<span class="badge b-memo" title="특이사항 있음">📝</span>' : '') +
       officerBadgeHtml(stu) +
     '</div>' +
     '<div class="stu-name">' +
@@ -33141,7 +33164,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 22:00';
+const APP_BUILD = '2026-12-26 22:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -42396,7 +42419,7 @@ function buildStudentMemoText() {
     return String(ca).localeCompare(String(cb), 'ko') || String(a.name).localeCompare(String(b.name), 'ko');
   });
   const lines = [];
-  lines.push('⚠️ 벧엘교회 고등부 특이사항 명단');
+  lines.push('📝 벧엘교회 고등부 특이사항 명단');
   lines.push('· 모두 ' + list.length + '명');
   lines.push('');
   if (!list.length) lines.push('아직 특이사항이 적힌 학생이 없습니다.');
@@ -42441,7 +42464,7 @@ function schoolGroupsHtml(list) {
           const cls = getClassInfo(s.grade, s.team);
           return '<button type="button" class="school-chip" onclick="openStudentDetailModal(\'' + escapeHtml(s.id) + '\')">' +
             escapeHtml(s.name) + ' <small>' + escapeHtml(classDisplayLabel(s.grade, classShortLabel(cls))) + '</small>' +
-            (String(s.memo || '').trim() ? ' <span class="school-warn" title="특이사항 있음">⚠️</span>' : '') +
+            (String(s.memo || '').trim() ? ' <span class="school-warn" title="특이사항 있음">📝</span>' : '') +
           '</button>';
         }).join('') + '</div>' +
       '</div>';
