@@ -35,7 +35,7 @@
 <!-- ⚡ 238) 탭 단독 창(solo=1) 첫 프레임 깜빡임(FOUC) 제거 — 본문 CSS·본문 스크립트보다 먼저 실행되어
      html에 solo-view 와 solo-tab-* 를 붙인다. solo=1 이 아니면 아무것도 바꾸지 않는다. -->
 <script>
-(function(){try{var _q=new URLSearchParams(location.search);var _c=document.documentElement.classList;if(_q.get('open')==='guide')_c.add('solo-guide');if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';var _base=['attendance','visitation','students','pastor'];var _ov=['attendance','visitation','students','events','meetings','offerings','officers','bulletins','announcements','ledger','teachers'];var _from=_q.get('from')==='pastor';if(_base.indexOf(_t)<0&&!(_from&&_ov.indexOf(_t)>=0))_t='pastor';_c.add('solo-view');_c.add('solo-tab-'+_t);if(_from&&_ov.indexOf(_t)>=0&&_t!=='pastor')_c.add('overview-room');}catch(e){}})();
+(function(){try{var _q=new URLSearchParams(location.search);var _c=document.documentElement.classList;if(_q.get('open')==='guide')_c.add('solo-guide');if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';var _base=['attendance','visitation','students','pastor'];var _ov=['attendance','visitation','students','offerings','officers','announcements','ledger','teachers'];var _from=_q.get('from')==='pastor';if(_base.indexOf(_t)<0&&!(_from&&_ov.indexOf(_t)>=0))_t='pastor';_c.add('solo-view');_c.add('solo-tab-'+_t);if(_from&&_ov.indexOf(_t)>=0&&_t!=='pastor')_c.add('overview-room');}catch(e){}})();
 </script>
 <style>
 /* ===== 벧엘교회 고등부 — 주일 출석·심방 수첩 (자체 완결형 스타일) ===== */
@@ -9110,10 +9110,16 @@ body.large-font .mt-att-cap span,body.large-font .mt-att-wait,body.large-font .m
 body.large-font .mt-draft-info b{font-size:14px}
 body.large-font .mt-draft-sub{font-size:12px}
 </style>
+<style id="build-287">
+/* ===== 287) 2026-12-26 16:05 — 다가오는 일정(읽기 전용) 요약 창 ===== */
+#schedule-readonly-modal .pastor-info-row b{white-space:nowrap}
+#schedule-readonly-modal .pastor-info-row .v b{white-space:normal}
+#schedule-readonly-modal .pastor-info-note{margin-top:10px}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button><button type="button" id="hr-top-toggle-bar" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 다른 반 보기 · 출석 통계 펼치기">📅 날짜·다른 반 ▾</button></div>
+<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button><button type="button" id="hr-top-toggle-bar" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜·통계 ▾</button></div>
 <a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
 <a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
@@ -9122,15 +9128,15 @@ body.large-font .mt-draft-sub{font-size:12px}
       <span class="seal">주일</span>
       <div class="brand-txt">
         <h1 id="brand-title" data-dept-name>벧엘교회 고등부</h1>
-        <p>주일 출석 · 신상 · 심방 · 교사 · 행사 · 공지 통합 관리</p>
+        <p>주일 출석 · 신상 · 심방 · 교사 · 공지 통합 관리</p>
       </div>
     </a>
     <div class="mast-actions">
       <!-- 🧹 285) 일반 담임 출석 체크 — 접힌 날짜·다른 반·통계 펼치기 (붙임: section-attendance.hr-compact) -->
-      <button type="button" id="hr-top-toggle-mast" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 다른 반 보기 · 출석 통계 펼치기">📅 날짜·다른 반 ▾</button>
+      <button type="button" id="hr-top-toggle-mast" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜·다른 반 ▾</button>
       <button type="button" class="btn btn-sm btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
-        <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·행사·주보">교사모드</button>
+        <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·한번에 보기">교사모드</button>
         <button type="button" class="mode-btn" id="btn-mode-admin" onclick="requestAdminModeEntry()" aria-pressed="false" title="관리자모드 — 지정된 관리자만 열 수 있습니다 (헌금·회계·교사 관리·일괄 처리 도구)">관리자모드</button>
       </div>
     </div>
@@ -9148,21 +9154,11 @@ body.large-font .mt-draft-sub{font-size:12px}
       <button id="nav-tab-students" data-simple="1" onclick="switchTab('students')" class="tab tab-core"><span class="ic">🧑</span> <span class="tab-long">개인</span><span class="tab-admin-label">신상</span><span class="tab-simple-label">신상·심방</span>
         <span id="badge-total-students" class="tab-badge">88</span>
       </button>
-      <button type="button" id="nav-tab-sms" data-simple="1" onclick="openBulkSmsModal()" class="tab tab-core" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (화면을 바꾸지 않고 문자 창만 열립니다)"><span class="ic">📨</span> 단체문자</button>
-      <button id="nav-tab-events" data-simple="0" onclick="switchTab('events')" class="tab tab-core"><span class="ic">📅</span> 행사
-        <span id="badge-events-count" class="tab-badge">0</span>
-      </button>
-      <button id="nav-tab-bulletins" data-simple="0" onclick="switchTab('bulletins')" class="tab tab-core"><span class="ic">📰</span> 주보
-        <span id="badge-total-bulletins" class="tab-badge">0</span>
-      </button>
       <button id="nav-tab-officers" data-simple="0" onclick="switchTab('officers')" class="tab tab-core"><span class="ic">👑</span> <span class="tab-lbl"><span class="tab-long">학생 </span>임원</span>
         <span id="badge-total-officers" class="tab-badge hidden">0</span>
       </button>
       <button id="nav-tab-teachers" data-simple="0" onclick="switchTab('teachers')" class="tab tab-admin"><span class="ic">🧑‍🏫</span> 교사 관리
         <span id="badge-total-teachers" class="tab-badge">0</span>
-      </button>
-      <button id="nav-tab-meetings" data-simple="0" onclick="switchTab('meetings')" class="tab tab-core" title="📝 교사회의록 — 지난 회의록 보기·새 회의록 작성·행사 일정 연동"><span class="ic">📝</span> <span class="tab-admin-label">교사회의록</span><span class="tab-simple-label">회의록</span>
-        <span id="badge-total-meetings" class="tab-badge">0</span>
       </button>
       <button id="nav-tab-announcements" data-simple="0" onclick="switchTab('announcements')" class="tab tab-admin"><span class="ic">📢</span> 공지
         <span id="badge-pinned-notices" class="tab-badge hidden">0</span>
@@ -9192,13 +9188,11 @@ body.large-font .mt-draft-sub{font-size:12px}
     <a class="btn btn-sm mast-overview-back" id="mast-back-overview" href="#" onclick="return backToOverviewClick(event)" title="한번에 보기로 돌아가기"><span class="ic" aria-hidden="true">←</span> 한번에 보기</a>
     <a class="btn btn-sm mast-home-link" id="mast-tool-home-link" href="./" onclick="return appHomeNavClick(event)" title="홈 화면으로"><span class="ic" aria-hidden="true">🏠</span> 홈으로</a>
     <button type="button" class="btn btn-sm ql-edit-btn designated-only" id="aq-manage-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업">⚙️ 관리 설정</button>
-    <button class="btn btn-sm btn-soft-brass btn-prayer-write" id="btn-prayer-write" onclick="openPrayerWriteModal()" title="오늘의 기도제목을 적어 두면 [한눈에 → 기도제목 모아보기]에 모입니다"><span class="lbl"><span class="ic">🙏</span> 기도제목 적기</span></button>
     <a class="btn btn-sm btn-life-link" id="btn-life-link" href="https://share.google/Lq63RUwit9Qzhp1ST" target="_blank" rel="noopener noreferrer" title="생명의 삶(새나) — 오늘의 QT를 새 창으로 엽니다"><span class="lbl"><span class="ic">📖</span> 생명의 삶(새나)</span></a>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" id="btn-undo" onclick="openUndoModal()" title="최근에 바뀐 내용을 바로 전으로 되돌립니다 (실수 복구)"><span class="lbl"><span class="ic">↩️</span> 되돌리기</span></button>
     <button class="btn btn-sm btn-share btn-quiet-hide" id="btn-share-guide" onclick="openShareGuideModal()" title="카톡·선생님과 쉽게 나누는 방법"><span class="lbl"><span class="ic">📤</span> 공유 방법</span></button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openClassManageModal()">반·교사 설정</button>
     <button class="btn btn-sm btn-ghost btn-quiet-hide" onclick="openBirthdayModal()" title="생일 달력"><span class="lbl"><span class="ic">🎂</span> 생일</span></button>
-    <button class="btn btn-sm btn-kakao btn-quiet-hide" id="btn-mast-sms" onclick="openBulkSmsModal()" title="교사·학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (관리자모드 · 교사 관리·개인신상 탭에서도 열 수 있습니다)"><span class="lbl"><span class="ic">📨</span> 단체문자</span></button>
     <button class="btn btn-sm btn-brass btn-quiet-hide" onclick="openNewStudentModal()">+ 신상카드</button>
   </div>
   <div class="qsearch-wrap" id="qsearch-wrap">
@@ -9233,19 +9227,6 @@ body.large-font .mt-draft-sub{font-size:12px}
     <span class="ns-go" aria-hidden="true">보기 <span class="ns-arrow">→</span></span>
   </button>
 
-  <!-- 📅 이번 주 행사 한 줄 알림 — 오늘부터 7일 안에 미완료 행사가 있을 때만 보인다 (일반 교사 화면에도) -->
-  <button type="button" id="week-events-strip" class="week-events-strip hidden" onclick="openWeekEventsStrip()" aria-live="polite">
-    <span class="we-label">📅 이번 주 행사:</span>
-    <span class="we-list" id="week-events-text"></span>
-    <span class="we-go" aria-hidden="true">→</span>
-  </button>
-
-  <!-- 🗳️ 진행 중 투표 한 줄 알림 — 교사모드·관리자모드 모두, 진행 중 투표가 있을 때만 -->
-  <button type="button" id="poll-strip" class="poll-strip hidden" onclick="openPollFromStrip()" aria-live="polite">
-    <span class="we-label">🗳️ 진행 중 투표:</span>
-    <span class="we-list" id="poll-strip-text"></span>
-    <span class="we-go" aria-hidden="true">→</span>
-  </button>
 
   <!-- 👶 초보 교사용 간편 화면 안내 — 아직 화면 방식을 고르지 않은 기기에만 보인다 -->
   <div id="simple-hint" class="simple-hint hidden">
@@ -9273,11 +9254,6 @@ body.large-font .mt-draft-sub{font-size:12px}
       <span class="brief-tag">중요공지</span>
       <div id="briefing-notice-content" class="brief-text">등록된 중요 공지사항이 없습니다.</div>
       <button class="brief-more" onclick="switchTab('announcements')">전체보기 →</button>
-    </div>
-    <div class="brief brief-event">
-      <span id="briefing-event-badge" class="brief-tag">주일행사</span>
-      <div id="briefing-event-content" class="brief-text">선택된 주일에 등록된 일일 행사가 없습니다.</div>
-      <button class="brief-more" onclick="switchTab('events')">달력 →</button>
     </div>
   </div>
 
@@ -9523,7 +9499,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       </div>
       <div id="attendance-list"></div>
       <!-- 🧹 285) 일반 담임 출석 체크 — 접힌 날짜·다른 반·통계 펼치기 (목록 맨 아래 조용한 단추) -->
-      <button type="button" id="hr-top-toggle-bottom" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 다른 반 보기 · 출석 통계 펼치기">📅 날짜 · 다른 반 · 통계 펼치기 ▾</button>
+      <button type="button" id="hr-top-toggle-bottom" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜 · 다른 반 · 통계 펼치기 ▾</button>
       <div id="attendance-empty-state" class="empty hidden">
         <p>조건에 해당하는 학생이 없습니다.</p>
         <span>필터를 초기화하거나 새 학생을 등록해 주세요.</span>
@@ -9589,24 +9565,11 @@ body.large-font .mt-draft-sub{font-size:12px}
 <button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="pq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="pq-t2p-comment-count">0</span>)</b></button>
           </div>
         </section>
-        <section class="pqm-card" aria-label="기도·일정·회의">
-          <h4 class="pqm-title">기도 · 일정 · 회의</h4>
+        <section class="pqm-card" aria-label="생일·조직·자료">
+          <h4 class="pqm-title"><span class="pqm-t-full">생일 · 조직 · 자료</span><span class="pqm-t-lite">생일 · 조직 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
-<button type="button" class="pq-btn" data-cat="prayer" id="pq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><b>기도제목 적기</b></button>
-<button type="button" class="pq-btn" data-cat="prayer" id="pq-prayer-list" onclick="openPrayerListModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>기도제목 보기</b></button>
-<button type="button" class="pq-btn" data-cat="sched" id="pq-events" onclick="switchTab('events')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><b>행사</b></button>
 <button type="button" class="pq-btn" data-cat="sched" id="pq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span><b>생일</b></button>
-<button type="button" class="pq-btn" data-cat="meeting" id="pq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><b>교사회의록</b></button>
-<button type="button" class="pq-btn" data-cat="meeting" id="pq-polls" onclick="pastorOpenPolls()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg></span><b>투표</b></button>
-          </div>
-        </section>
-        <section class="pqm-card" aria-label="재정·조직·자료">
-          <h4 class="pqm-title"><span class="pqm-t-full">재정 · 조직 · 자료</span><span class="pqm-t-lite">소통 · 조직 · 자료</span></h4>
-          <div class="pqm-grid pqm-list">
-<button type="button" class="pq-btn" data-cat="comm" id="pq-bulk-sms" onclick="openBulkSmsModal()" title="단체문자 — 반을 골라 학생·보호자에게 같은 안내를 문자로 한 번에 보냅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
-<button type="button" class="pq-btn" data-cat="fin" id="pq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="pq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
-<button type="button" class="pq-btn" data-cat="news" id="pq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="pq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 이 앱 안에서 바로 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
 <button type="button" class="pq-btn designated-only" data-cat="notice" id="pq-notice-publish" onclick="openQuickNoticeModal()" title="공지 올리기·관리 — 새 공지를 올리고, 지금 떠 있는 공지·공지사항을 고치거나 내립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기·관리</b></button>
           </div>
@@ -9623,7 +9586,6 @@ body.large-font .mt-draft-sub{font-size:12px}
         </section>
         <div class="pqm-hidden-old" hidden aria-hidden="true">
 <button type="button" class="pq-btn pq-hidden" data-cat="vis" id="pq-visit-records" onclick="openVisitationRecordBoard()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><b>심방 기록 모아보기</b></button>
-<button type="button" class="pq-btn pq-hidden" data-cat="comm" id="pq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
         </div>
         <div class="home-add-row">
           <button type="button" class="home-add-btn" id="pq-home-add" onclick="openHomeScreenGuide()" title="휴대폰 홈 화면에 이 앱을 추가해 바로 여는 방법을 안내합니다">📲 홈 화면 추가</button>
@@ -9649,27 +9611,15 @@ body.large-font .mt-draft-sub{font-size:12px}
 <button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="aq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="aq-t2p-comment-count">0</span>)</b></button>
           </div>
         </section>
-        <section class="pqm-card" aria-label="기도·일정·회의">
-          <h4 class="pqm-title">기도 · 일정 · 회의</h4>
+        <section class="pqm-card" aria-label="생일·운영·재정·자료">
+          <h4 class="pqm-title"><span class="pqm-t-full">생일 · 운영 · 재정 · 자료</span><span class="pqm-t-lite">생일 · 운영 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
-<button type="button" class="pq-btn" data-cat="prayer" id="aq-prayer-write" onclick="openTeacherPrayerModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><b>기도제목 적기</b></button>
-<button type="button" class="pq-btn" data-cat="prayer" id="aq-prayer-list" onclick="openPrayerListModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>기도제목 보기</b></button>
-<button type="button" class="pq-btn" data-cat="sched" id="aq-events" onclick="switchTab('events')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><b>행사</b></button>
 <button type="button" class="pq-btn" data-cat="sched" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span><b>생일</b></button>
-<button type="button" class="pq-btn" data-cat="meeting" id="aq-meetings" onclick="switchTab('meetings')" title="지난 교사회의록을 보거나 새 회의록을 적습니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><b>교사회의록</b></button>
-<button type="button" class="pq-btn" data-cat="meeting" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg></span><b>투표</b></button>
-          </div>
-        </section>
-        <section class="pqm-card" aria-label="운영·소통·재정·자료">
-          <h4 class="pqm-title"><span class="pqm-t-full">운영 · 소통 · 재정 · 자료</span><span class="pqm-t-lite">운영 · 소통 · 자료</span></h4>
-          <div class="pqm-grid pqm-list">
 <button type="button" class="pq-btn designated-only" data-cat="notice" id="aq-notice-manage" onclick="openQuickNoticeModal()" title="공지 올리기·관리 — 새 공지를 올리고, 지금 떠 있는 공지·공지사항을 고치거나 내립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기·관리</b></button>
-<button type="button" class="pq-btn" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg></span><b>회계 장부</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="aq-class-manage" onclick="switchTab('teachers')" title="교사·반 설정 — 교사 명부와 반 이름·담당 선생님 설정"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span><b>교사·반 설정</b></button>
-<button type="button" class="pq-btn" data-cat="news" id="aq-bulletin" onclick="switchTab('bulletins')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></span><b>주보</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="aq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 이 앱 안에서 바로 봅니다 (지정 관리자는 새 월호 PDF 올리기)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
           </div>
         </section>
@@ -9704,7 +9654,6 @@ body.large-font .mt-draft-sub{font-size:12px}
         <h3 class="pastor-sec-title">🎓 학생 심방 한눈에</h3>
         <span class="pastor-head-acts">
           <button type="button" class="btn btn-sm btn-outline" id="pastor-student-toggle" data-pastor-toggle="student" aria-expanded="false" aria-controls="pastor-student-detail">목록 펼치기 ▾</button>
-          <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-prayer-list" onclick="openPrayerListModal()" title="기도제목만 한 화면에 모아 읽고 카톡으로 복사합니다">🙏 기도제목 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation-records" onclick="openVisitationRecordBoard()" title="실제 적어 둔 심방 기록만 최신 날짜순으로 모아 봅니다">📜 심방 기록 모아보기 →</button>
           <button type="button" class="btn btn-sm btn-soft-brass pastor-go" id="pastor-go-visitation" onclick="switchTab('visitation')">전체 심방 탭 →</button>
         </span>
@@ -9776,7 +9725,6 @@ body.large-font .mt-draft-sub{font-size:12px}
             <button id="btn-view-grid" class="active" onclick="setStudentViewMode('grid')">카드</button>
             <button id="btn-view-list" onclick="setStudentViewMode('list')">목록</button>
           </div>
-          <button class="btn btn-kakao btn-sm" id="stu-sms-btn" onclick="openBulkSmsModal('students')" title="학생·학부모에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [🎓 학생 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-outline btn-sm" id="btn-student-card-link" onclick="shareProfileCardLink('student')" title="카톡으로 보내면 학생이 직접 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 신상카드 링크</button>
           <button class="btn btn-brass btn-sm designated-only" id="btn-quick-profile" onclick="openQuickProfileModal()" title="생일·연락처·학교를 한 화면에서 바로 적습니다">✏️ 신상 빠른 입력</button>
           <button class="btn btn-primary btn-sm designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
@@ -9912,7 +9860,6 @@ body.large-font .mt-draft-sub{font-size:12px}
           <p class="panel-sub">선생님을 등록해 두면 주일마다 교사 출석을 체크하고 엑셀로 받을 수 있습니다. 반 이름을 바꾸면 여기에도 그대로 따라옵니다.</p>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-          <button class="btn btn-kakao btn-sm" id="tch-sms-btn" onclick="openBulkSmsModal('teachers')" title="교사들에게 같은 안내를 문자로 한 번에 보냅니다 (처음부터 [👩‍🏫 교사 전체]로 열립니다)">📨 단체문자</button>
           <button class="btn btn-sm btn-outline" id="btn-teacher-card-link" onclick="shareProfileCardLink('teacher')" title="카톡으로 보내면 선생님이 직접 교사 신상카드를 적고, 이 앱에 바로 반영됩니다">📲 교사 신상카드 링크</button>
           <button class="btn btn-sm btn-soft-brass" id="btn-teacher-profile-board" onclick="openTeacherProfileBoard()" title="교사 신상 — 이름·사진·역할·담당 반·연락처·생일·메모를 카드로 봅니다 (수정·삭제·추가는 지정 관리자만)">🗂️ 교사 신상 카드 보기</button>
           <button class="btn btn-sm btn-outline" onclick="openClassManageModal()">반·교사 설정</button>
@@ -10102,37 +10049,6 @@ body.large-font .mt-draft-sub{font-size:12px}
 
   </section>
 
-  <!-- ===== TAB 4 : 교사회의록 ===== -->
-  <section id="section-meetings" class="tab-section hidden">
-
-    <div class="panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">교사회의록</h2>
-          <p class="panel-sub">회의 내용을 메모장처럼 한 칸에 쭉 적어 두면 그대로 [행사] 탭에 한 건으로 기록되고, 회의에서 정한 일정도 함께 올라갑니다.</p>
-        </div>
-        <button class="btn btn-primary btn-sm designated-only" onclick="startNewMeetingNote()">+ 회의록 등록</button>
-      </div>
-      <div class="filters" style="margin-top:12px">
-        <div class="field" style="grid-column:1 / -1">
-          <input type="text" id="meet-search" class="input" oninput="renderMeetingsView()" placeholder="제목·참석자·회의 내용 검색" />
-        </div>
-      </div>
-    </div>
-
-    <!-- 새 회의록 노트 (등록) -->
-    <div id="meeting-new-note" class="note-new">
-      <div class="note-new-head">
-        <span class="mt-date" id="meeting-new-date">오늘</span>
-        <b class="note-new-title">새 교사회의록</b>
-      </div>
-      <p class="note-new-sub">메모장처럼 회의 내용을 자유롭게 적어 두세요. 엔터를 치면 노트가 그만큼 아래로 늘어나고, 다른 곳에서 복사한 글도 통째로 붙여넣을 수 있습니다. 적은 내용은 [행사] 탭에 그대로 기록되고, 일정 안건도 함께 올라갑니다.</p>
-      <div class="note-new-tip" aria-hidden="true"><span>↵ 엔터로 줄 바꿈</span><span>↓ 칸이 자동으로 늘어남</span><span>📋 클립보드 붙여넣기</span></div>
-      <button type="button" class="note-new-btn" onclick="startNewMeetingNote()">✎ 회의록 등록하기</button>
-    </div>
-
-    <div id="meetings-list" class="meeting-list"></div>
-  </section>
 
   <!-- ===== TAB 4 : 심방 기록장 ===== -->
   <section id="section-visitation" class="tab-section hidden">
@@ -10311,157 +10227,6 @@ body.large-font .mt-draft-sub{font-size:12px}
     </div>
   </section>
 
-  <!-- ===== TAB 4 : 행사 ===== -->
-  <section id="section-events" class="tab-section hidden">
-    <div class="ev-subtabs" id="ev-subtabs" role="group" aria-label="행사 탭 안 화면 선택">
-      <button type="button" class="ev-subtab on" id="ev-subtab-events" onclick="setEventSubTab('events')" aria-pressed="true">📅 행사</button>
-      <button type="button" class="ev-subtab" id="ev-subtab-polls" onclick="setEventSubTab('polls')" aria-pressed="false">🗳️ 교사 투표 <span class="cnt hidden" id="ev-subtab-polls-count">0</span></button>
-    </div>
-    <div id="ev-pane-events">
-    <div id="ev-bulletin-shortcut" class="ev-bulletin-shortcut hidden">
-      <button type="button" class="btn btn-outline" onclick="switchTab('bulletins')">📰 이번 주 주보 보기</button>
-    </div>
-    <div class="ev-actionbar">
-      <button type="button" class="btn btn-primary ev-add-main designated-only" id="ev-add-main-btn" onclick="openEventModal()">➕ 행사 등록</button>
-      <button type="button" class="btn btn-soft-brass admin-only hidden" id="ev-year-plan-btn" onclick="openYearPlanModal()" title="1~12월 행사를 한 번에 입력·수정·삭제합니다">📅 1년 행사 계획</button>
-      <button type="button" class="btn btn-soft-red admin-only hidden" id="ev-notice-btn" onclick="openNoticePublishModal()" title="앱을 열 때 화면 가운데에 크게 뜨는 공지사항을 올립니다">📢 공지 띄우기</button>
-      <p class="ev-actionbar-hint">행사 카드마다 <b>✏️ 수정</b> · <b>🗑️ 삭제</b> 단추가 있어요. 달력에서 행사 이름을 눌러도 바로 고치거나 지울 수 있습니다.</p>
-    </div>
-    <div id="ev-rsvp-shortcut" class="ev-rsvp-shortcut hidden"></div>
-    <div class="cal-layout">
-
-      <div class="panel">
-        <div class="cal-head-row">
-          <div class="cal-month">
-            <button class="btn-icon" onclick="changeCalendarMonth(-1)" aria-label="이전 달">‹</button>
-            <h2 id="calendar-month-title">2026년 12월</h2>
-            <button class="btn-icon" onclick="changeCalendarMonth(1)" aria-label="다음 달">›</button>
-            <button class="chip" onclick="goCalendarToday()">이번 달</button>
-          </div>
-          <div class="cal-tools">
-            <select id="event-filter-grade" class="select select-slim" onchange="renderEventsView()" aria-label="대상 학년 필터">
-              <option value="ALL">전체 대상</option>
-              <option value="전체">전체 공통</option>
-              <option value="3학년">3학년</option>
-              <option value="2학년">2학년</option>
-              <option value="1학년">1학년</option>
-              <option value="새가족반">새가족반</option>
-            </select>
-            <select id="event-cat-filter" class="select select-slim" onchange="renderEventsView()" aria-label="행사 구분 필터">
-              <option value="ALL">전체 구분</option>
-              <option value="예배/집회">예배/집회</option>
-              <option value="수련회/캠프">수련회/캠프</option>
-              <option value="교사회의">교사회의</option>
-              <option value="심방/전도">심방/전도</option>
-              <option value="행사/생일">행사/생일</option>
-              <option value="기타">기타</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="cal-dow">
-          <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
-        </div>
-        <div id="calendar-days-grid" class="cal-grid"></div>
-      </div>
-
-      <div class="cal-side">
-        <div class="panel" id="selected-day-panel">
-          <div class="panel-head">
-            <div>
-              <p class="label" style="color:var(--brass)">DAILY</p>
-              <h3 id="selected-day-events-title" class="panel-title" style="margin-top:2px">일일 행사</h3>
-            </div>
-            <button class="btn btn-soft-brass designated-only" style="min-height:36px;font-weight:800" onclick="openEventModal()">➕ 이 날 행사 등록</button>
-          </div>
-          <div id="selected-day-events-list" class="day-list" style="margin-top:11px"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <p class="label">MONTHLY</p>
-              <h3 id="monthly-events-list-title" class="panel-title" style="margin-top:2px">이번 달 행사</h3>
-            </div>
-            <span id="monthly-events-count" class="badge b-count">총 0건</span>
-          </div>
-          <div id="monthly-events-list" class="month-list" style="margin-top:11px"></div>
-        </div>
-      </div>
-
-    </div>
-    </div>
-    <div id="ev-pane-polls" class="hidden">
-      <div class="ev-actionbar">
-        <button type="button" class="btn btn-primary ev-add-main admin-only" id="poll-add-btn" onclick="openPollModal()">➕ 새 투표 만들기</button>
-        <button type="button" class="btn btn-outline" id="poll-refresh-btn" onclick="refreshPollsNow()">🔄 새로 고침</button>
-        <p class="ev-actionbar-hint">보기를 눌러 고르고 <b>🗳️ 투표하기</b>를 누르면 결과 막대에 바로 반영됩니다. <b>📲 카톡 투표 링크 복사</b>로 선생님들께 링크를 보내면 카톡에서도 투표할 수 있어요.</p>
-      </div>
-      <!-- ✏️ 272) 2026-12-25 흥국 님 "투표 선생님 이름 고르지 않고 바로 할수 있도록" —
-           기기 본인 이름(currentDeviceTeacher)으로 자동 지정 · 이름이 없으면 익명(기기 ID)으로 바로 1표 · [바꾸기]를 누를 때만 이름 고르기 열림 -->
-      <div class="poll-me" id="poll-me-card">
-        <div class="poll-me-one">
-          <span class="poll-me-who" id="poll-me-who">🙋 투표하는 선생님</span>
-          <button type="button" class="poll-me-change" id="poll-me-change-btn" onclick="togglePollVoterPicker()" aria-expanded="false">바꾸기</button>
-        </div>
-        <div class="poll-me-pick hidden" id="poll-me-pick">
-          <select id="poll-voter-select" class="select" onchange="onPollVoterChange(this.value)" aria-label="투표하는 선생님 이름"></select>
-        </div>
-        <p class="hint" id="poll-me-hint">보기를 누르고 [🗳️ 투표하기]를 누르면 바로 1표가 들어갑니다. 같은 이름(같은 기기)으로 다시 누르면 앞의 선택이 바뀝니다.</p>
-      </div>
-      <div id="poll-sync-line"></div>
-      <div id="poll-list" class="poll-list"></div>
-    </div>
-    <div id="ev-pane-media" class="hidden">
-      <div class="ev-actionbar">
-        <button type="button" class="btn btn-primary ev-add-main designated-only" id="media-add-btn" onclick="openMediaForm()">➕ 이미지 올리기</button>
-        <a class="btn btn-soft-brass" id="media-insta-open-top" href="https://www.instagram.com/bethel_youthz/" target="_blank" rel="noopener">📸 우리 인스타 열기</a>
-        <p class="ev-actionbar-hint">설교·행사 이미지를 올려 두면 선생님들이 <b>💾 저장</b>하거나 <b>📋 인스타 글 복사</b>로 인스타·카톡에 바로 올릴 수 있어요.</p>
-      </div>
-      <div id="insta-profile-box" class="insta-box"></div>
-      <div id="cafe-url-box" class="insta-box"></div>
-      <div id="media-form-card" class="media-form-card hidden">
-        <div class="hd">
-          <b>📸 이미지 올리기</b>
-          <button type="button" class="modal-close" style="background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)" onclick="closeMediaForm()" aria-label="닫기">✕</button>
-        </div>
-        <div class="field">
-          <label class="label" for="media-title">제목 <span class="req">*</span></label>
-          <input type="text" id="media-title" class="input" maxlength="80" placeholder="예: 12월 20일 성탄 주일 설교 · 우리를 향한 사랑" />
-        </div>
-        <div class="field">
-          <label class="label" for="media-category">구분</label>
-          <select id="media-category" class="select">
-            <option value="설교">✝️ 설교</option>
-            <option value="행사">🎉 행사</option>
-            <option value="기타">📌 기타</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="label" for="media-memo">본문 글쓰기 <span class="label-note">인스타 글에 함께 들어갑니다</span></label>
-          <textarea id="media-memo" class="textarea" rows="3" placeholder="설교 요약, 성경 구절, 행사 안내…"></textarea>
-        </div>
-        <div class="field">
-          <label class="label" for="media-hashtags">해시태그 <span class="label-note">기본값이 채워져 있어요 — 고치거나 덧붙여도 됩니다</span></label>
-          <input type="text" id="media-hashtags" class="input" maxlength="200" placeholder="#벧엘교회 #고등부 #최강고등부 #주일예배" />
-        </div>
-        <div class="field">
-          <span class="label">사진 <span class="label-note">긴 변 800px JPEG(품질 0.78)로 가볍게 줄여 저장합니다 · 사진 여러 장을 한 번에 고를 수 있어요</span></span>
-          <input type="file" id="media-image-input" class="photo-file" accept="image/*" multiple onchange="onMediaImagePicked(event)" aria-label="사진 선택 (여러 장 가능)" />
-          <div class="media-pick">
-            <button type="button" class="btn btn-outline" id="media-image-pick" onclick="pickMediaImageFile()">🖼️ 사진 선택 (여러 장)</button>
-            <button type="button" class="btn btn-soft-red hidden" id="media-image-clear" onclick="clearMediaImage()">🗑️ 고른 사진 지우기</button>
-          </div>
-          <div id="media-image-preview" class="media-form-preview"><span class="none">아직 고른 사진이 없습니다</span></div>
-        </div>
-        <div class="media-form-acts">
-          <button type="button" class="btn btn-outline" onclick="closeMediaForm()">취소</button>
-          <button type="button" class="btn btn-primary" id="media-save-btn" onclick="saveMediaForm()">📸 이미지 저장</button>
-        </div>
-      </div>
-      <div id="media-list" class="media-grid"></div>
-    </div>
-  </section>
 
   <!-- ===== TAB 5 : 공지 ===== -->
   <section id="section-announcements" class="tab-section hidden">
@@ -10507,87 +10272,6 @@ body.large-font .mt-draft-sub{font-size:12px}
   </section>
 
   <!-- ===== TAB : 헌금 관리 ===== -->
-  <!-- ===== TAB : 📰 주보 ===== -->
-  <section id="section-bulletins" class="tab-section hidden">
-    <div id="bul-back-events" class="ev-bulletin-shortcut hidden">
-      <button type="button" class="btn btn-outline" onclick="switchTab('events')">← 행사로 돌아가기</button>
-    </div>
-    <div class="bul-wrap">
-
-      <div id="bulletin-hero" class="bul-hero"></div>
-
-      <div class="bul-form hidden" id="bulletin-form-card">
-        <div class="bul-form-head">
-          <h3 id="bulletin-form-title">주보 등록</h3>
-          <p>사진은 여러 장을 한 번에 고를 수 있습니다. 올린 사진은 글자가 읽히도록 자동으로 줄여 저장합니다.</p>
-        </div>
-        <form id="bulletin-form" onsubmit="saveBulletinForm(event)">
-          <input type="hidden" id="bulletin-edit-id" />
-          <div class="bul-form-body">
-            <div class="form-grid g2">
-              <div class="field">
-                <label class="label" for="bulletin-date">주일 날짜 <span class="req">*</span></label>
-                <input type="date" id="bulletin-date" class="input" required />
-              </div>
-              <div class="field">
-                <label class="label" for="bulletin-title">제목</label>
-                <input type="text" id="bulletin-title" class="input" placeholder="2026년 12월 20일 주일 주보" />
-              </div>
-            </div>
-            <div class="field">
-              <label class="label" for="bulletin-sermon">설교 말씀 · 본문 <span class="label-note">비워도 됩니다</span></label>
-              <input type="text" id="bulletin-sermon" class="input" placeholder="예: 요한복음 3:16 / 사랑의 하나님" />
-            </div>
-            <div class="field">
-              <span class="label">주보 사진 · 파일</span>
-              <div class="bul-pick">
-                <button type="button" class="bul-pick-btn" id="bulletin-photo-btn" onclick="pickBulletinPhotos()">
-                  <span class="ico">📷</span><span>주보 사진 올리기</span><small>여러 장 한 번에</small>
-                </button>
-                <button type="button" class="bul-pick-btn" id="bulletin-file-btn" onclick="pickBulletinFiles()">
-                  <span class="ico">📎</span><span>파일 첨부</span><small>PDF · 한글 · 문서</small>
-                </button>
-              </div>
-              <input type="file" id="bulletin-photo-input" class="photo-file" accept="image/*" multiple onchange="onBulletinPhotosPicked(event)" aria-label="주보 사진 올리기" />
-              <input type="file" id="bulletin-file-input" class="photo-file" accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" multiple onchange="onBulletinFilesPicked(event)" aria-label="주보 파일 첨부" />
-              <p class="bul-drop-hint">PDF·한글·문서는 파일 그대로 붙습니다. 사진으로 고른 파일은 주보 사진으로 들어갑니다.</p>
-              <div id="bulletin-photo-strip" class="bul-strip" aria-label="올린 주보 사진"></div>
-              <div id="bulletin-file-strip" class="bul-files" aria-label="붙인 파일"></div>
-            </div>
-            <div class="field">
-              <label class="label" for="bulletin-notes">주보 내용 · 광고</label>
-              <textarea id="bulletin-notes" class="textarea auto-grow" rows="4" placeholder="예배 순서, 광고, 기도 제목…" oninput="growBulletinNotes()"></textarea>
-            </div>
-            <div class="bul-meter" id="bulletin-meter">
-              <span>저장 용량</span>
-              <span class="bar"><i id="bulletin-meter-bar"></i></span>
-              <b id="bulletin-meter-txt">—</b>
-            </div>
-            <div class="bul-form-acts">
-              <button type="button" class="btn btn-outline" id="bulletin-cancel-btn" onclick="closeBulletinForm()">취소</button>
-              <button type="submit" class="btn btn-primary" id="bulletin-save-btn">주보 등록</button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 class="panel-title">📰 주보 등록 · 지난 주보</h2>
-            <p class="panel-sub">이번 주 주보를 사진으로 올려 두면 교사들이 앱에서 바로 펼쳐 봅니다. PDF·한글 파일도 함께 붙일 수 있습니다.</p>
-          </div>
-          <button type="button" class="btn btn-brass designated-only" id="bulletin-new-btn" onclick="openBulletinForm()">✍️ 주보 등록</button>
-        </div>
-        <div class="panel-note">
-          <span>주보는 이 기기에만 저장됩니다. [백업·엑셀]에서 JSON 백업을 함께 받아 두세요.</span>
-          <span id="bulletin-count-note" class="note-strong">주보 0건</span>
-        </div>
-        <div id="bulletin-list" class="bul-list"></div>
-      </div>
-
-    </div>
-  </section>
 
   <section id="section-offerings" class="tab-section hidden">
     <div class="panel">
@@ -10934,8 +10618,7 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="panel-head">
         <div>
           <h2 class="panel-title">🙏 예배위원</h2>
-          <p class="panel-sub">주보의 예배 순서 그대로 — 경배와 찬양 · 대표기도 · 예물봉헌 · 봉헌기도 · 말씀 · 결단 찬양 · 축도 · 광고를 정해 두면 이번 주 예배위원을 한눈에 보고 그대로 카톡에 붙여넣을 수 있습니다.</p>
-          <p class="panel-sub" id="duty-pdf-note" style="margin-top:5px;color:var(--brass);font-weight:800">📰 주보 탭에 PDF 주보를 올리면 이 예배위원 표가 저절로 채워집니다.</p>
+          <p class="panel-sub">예배 순서대로 — 경배와 찬양 · 대표기도 · 예물봉헌 · 봉헌기도 · 말씀 · 결단 찬양 · 축도 · 광고를 정해 두면 이번 주 예배위원을 한눈에 보고 그대로 카톡에 붙여넣을 수 있습니다.</p>
         </div>
         <button type="button" class="btn btn-kakao btn-sm" id="duty-share-btn" onclick="shareDutyWeek()">📤 이번 주 예배위원 카톡 공지</button>
       </div>
@@ -10962,7 +10645,6 @@ body.large-font .mt-draft-sub{font-size:12px}
         <button type="button" class="btn btn-sm btn-soft" id="duty-copy-prev-btn" onclick="copyDutyFromPrevSunday()">⬅️ 지난주 그대로 복사</button>
         <button type="button" class="btn btn-sm btn-soft" id="duty-fill-fixed-btn" onclick="fillDutyFixedValues()">📌 고정 항목 채우기</button>
         <button type="button" class="btn btn-sm btn-soft" id="duty-rotate-btn" onclick="autoFillDutyRotation()">🔁 순번 자동 채우기</button>
-        <button type="button" class="btn btn-sm btn-brass" id="duty-from-bulletin-btn" onclick="fillDutyFromBulletinPdf()" title="주보 탭에 올린 PDF 주보의 예배 순서를 읽어 이 예배위원 표를 채웁니다">📰 주보 PDF에서 채우기</button>
       </div>
       <form id="duty-form" onsubmit="saveDutyForm(event)">
         <p class="duty-group-title">✏️ 매주 바뀌는 항목 <span>이 네 가지만 고치면 됩니다 (2부는 있을 때만)</span></p>
@@ -11159,19 +10841,11 @@ body.large-font .mt-draft-sub{font-size:12px}
             <span>3. 심방 기록장</span>
             <span class="cap">심방 전체</span>
           </button>
-          <button class="export-btn eb-violet" onclick="exportEventsCSV()">
-            <span>4. 행사 일정표</span>
-            <span class="cap">일일·월별</span>
-          </button>
-          <button class="export-btn eb-sky" onclick="exportTeachersCSV()">
+                    <button class="export-btn eb-sky" onclick="exportTeachersCSV()">
             <span>5. 교사 명단 · 주일 출석</span>
             <span class="cap">교사 전체</span>
           </button>
-          <button class="export-btn eb-violet" onclick="exportMeetingsCSV()">
-            <span>6. 교사회의록</span>
-            <span class="cap">회의록 전체</span>
-          </button>
-          <button class="export-btn eb-brass" onclick="exportOfferingsCSV()">
+                    <button class="export-btn eb-brass" onclick="exportOfferingsCSV()">
             <span>7. 헌금 기록</span>
             <span class="cap">헌금 전체</span>
           </button>
@@ -11197,7 +10871,7 @@ body.large-font .mt-draft-sub{font-size:12px}
         <div class="export-ico">⇅</div>
         <div>
           <h3>통합 백업 · 기기 이전</h3>
-          <p class="hint">출결, 신상카드, 교사 명단·교사 출석, 심방, 행사, 공지, 교사회의록이 이 기기에 자동 저장됩니다. 백업 파일로 다른 기기에 그대로 옮길 수 있습니다.</p>
+          <p class="hint">출결, 신상카드, 교사 명단·교사 출석, 심방, 공지가 이 기기에 자동 저장됩니다. 백업 파일로 다른 기기에 그대로 옮길 수 있습니다.</p>
         </div>
         <div class="export-list">
           <button class="export-btn eb-outline" onclick="exportFullJSON()">
@@ -11246,8 +10920,8 @@ body.large-font .mt-draft-sub{font-size:12px}
           <span class="ad-toggle-label" id="perm-card-toggle-label">▼ 펼치기</span>
         </button>
         <div class="ad-body hidden" id="perm-card-body">
-          <p class="ad-desc">선생님마다 <b>관리자모드</b>와 <b>전체 수정·삭제</b>를 한 줄에서 체크합니다. 체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있고, 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크·기도제목 적기는 계속 가능).</p>
-          <p class="ad-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b><br>🧾 서기는 회의록, 회계는 헌금·회계 장부 수정·삭제 가능</p>
+          <p class="ad-desc">선생님마다 <b>관리자모드</b>와 <b>전체 수정·삭제</b>를 한 줄에서 체크합니다. 체크한 관리자만 <b>학생 등록·수정·삭제, 공지 올리기, 링크·설정 변경</b>을 할 수 있고, 체크를 빼도 그 관리자는 <b>관리자모드 입장과 전체 반(정규 8반 + 광야) 열람</b>이 그대로 되고 <b>수정·삭제만</b> 잠깁니다(자기 반 출석·심방 체크는 계속 가능).</p>
+          <p class="ad-desc" id="edit-delete-duty-note">📝 담당교사는 <b>자기 반 학생 신상 수정 가능</b>, <b>삭제·반 이동은 지정자만</b><br>🧾 회계는 헌금·회계 장부 수정·삭제 가능</p>
           <label class="sec-toggle" for="dept-restrict-admin-toggle">
             <input type="checkbox" class="check" id="dept-restrict-admin-toggle" onchange="onRestrictAdminModeToggleChanged(this.checked)" />
             <span><b>🔐 지정 관리자만 관리자모드 허용</b><small id="dept-restrict-admin-hint">지금 꺼져 있습니다. 모든 선생님이 [관리자모드]를 볼 수 있습니다.</small></span>
@@ -11365,12 +11039,10 @@ body.large-font .mt-draft-sub{font-size:12px}
         <button type="button" class="hub-btn" onclick="bulkHubGo('present')"><b>✅ 일괄 출석</b><span>지금 목록을 모두 출석으로</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('report')"><b>📤 주일 보고 복사</b><span>카톡에 붙여넣을 보고 글</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('offering')"><b>💰 헌금 여러 명 한 번에</b><span>이름을 띄어쓰기로 넣기</span></button>
-        <button type="button" class="hub-btn" onclick="bulkHubGo('year')"><b>📅 1년 행사 계획</b><span>1~12월 행사를 한 번에 입력·수정</span></button>
         <button type="button" class="hub-btn" onclick="bulkHubGo('teachers-present')"><b>🙋 교사 출석</b><span>교사 관리 탭 열기</span></button>
         <button type="button" class="hub-btn" onclick="closeBulkHub(); openNoticePublishModal();"><b>📢 공지 팝업 올리기</b><span>앱을 열 때 화면 가운데에 크게 뜸 · 확인하면 다시 안 뜸</span></button>
         <button type="button" class="hub-btn" onclick="openPinChangeModal()"><b>🔑 공통 비밀번호 변경</b><span>지금 비밀번호를 확인한 뒤에만 바뀝니다</span></button>
         <button type="button" class="hub-btn" onclick="closeBulkHub(); openDeviceApprovalPanel();"><b>🔐 새 기기 승인 관리</b><span>처음 온 폰 승인·차단 · 승인제 켜고 끄기</span></button>
-        <button type="button" class="hub-btn" onclick="bulkHubGo('sms')"><b>📨 단체문자 보내기</b><span>교사·학생·학부모에게 같은 안내를 한 번에</span></button>
       </div>
     </div>
   </div>
@@ -11409,55 +11081,6 @@ body.large-font .mt-draft-sub{font-size:12px}
       <button type="button" class="btn btn-outline btn-sm" onclick="setAllDeptTabs(false)">모두 끄기</button>
       <button type="button" class="btn btn-soft-brass btn-sm" id="dept-order-reset-btn" onclick="resetDeptTabOrder()">↺ 기본 순서</button>
       <button type="button" class="btn btn-green btn-sm" onclick="closeDeptSettings()">확인</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 💬 단체문자 보내기 (일괄 처리) ===== -->
-<div id="bulk-sms-modal" class="modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div>
-        <h3>📨 단체문자 보내기</h3>
-        <p>교사·학생·학부모(보호자)에게 같은 안내를 한 번에 보냅니다. 문자 앱이 열리면 [보내기]만 누르면 됩니다.</p>
-      </div>
-      <button class="modal-close" onclick="closeBulkSmsModal()" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="bulk-sms-scope" role="group" aria-label="받는 사람 고르기">
-        <button type="button" class="chip" id="bulk-sms-scope-teachers" onclick="setBulkSmsScope('teachers')">👩‍🏫 교사 전체</button>
-        <button type="button" class="chip" id="bulk-sms-scope-students" onclick="setBulkSmsScope('students')">🎓 학생 전체</button>
-        <button type="button" class="chip" id="bulk-sms-scope-parents" onclick="setBulkSmsScope('parents')">👨‍👩‍👧 학부모 전체</button>
-        <button type="button" class="chip" id="bulk-sms-scope-class" onclick="setBulkSmsScope('class')">🏫 학년·반별</button>
-      </div>
-      <div class="bulk-target" id="bulk-sms-class-row" style="display:none">
-        <select class="select" id="bulk-sms-class" onchange="onBulkSmsClassChange()" aria-label="학년·반 고르기"></select>
-      </div>
-      <div class="bulk-sms-class-chips" id="bulk-sms-class-chips" role="group" aria-label="반 고르기" style="display:none"></div>
-      <div class="bulk-sms-scope bulk-sms-who" id="bulk-sms-who-row" role="group" aria-label="학년·반 안에서 누구에게 보낼지 고르기" style="display:none">
-        <button type="button" class="chip" id="bulk-sms-who-student" onclick="setBulkSmsWho('student')">🎓 학생</button>
-        <button type="button" class="chip" id="bulk-sms-who-parent" onclick="setBulkSmsWho('parent')">👨‍👩‍👧 학부모</button>
-        <button type="button" class="chip" id="bulk-sms-who-both" onclick="setBulkSmsWho('both')">👥 학생+학부모</button>
-      </div>
-      <div class="bulk-tools">
-        <label class="bulk-all"><input type="checkbox" class="check" id="bulk-sms-all" checked onchange="toggleBulkSmsAll(this.checked)" /> 전체 선택</label>
-        <span class="bulk-count" id="bulk-sms-count">전화번호 있는 0명</span>
-      </div>
-      <p class="hint" id="bulk-sms-notice" style="display:none;margin:0"></p>
-      <div class="bulk-list" id="bulk-sms-list"></div>
-      <div class="field" style="margin-top:11px">
-        <label class="label" for="bulk-sms-text">문자 내용</label>
-        <textarea class="textarea" id="bulk-sms-text" rows="4" placeholder="예: 이번 주일 오후 1시 교사회의가 있습니다. 모두 참석해 주세요." oninput="updateBulkSmsOpenHref()"></textarea>
-        <label class="bulk-all" style="margin:7px 0 0"><input type="checkbox" class="check" id="bulk-sms-prefix" checked onchange="updateBulkSmsOpenHref()" /> 머리말 <span id="bulk-sms-prefix-label">[벧엘교회 고등부]</span> 넣기</label>
-      </div>
-      <div class="bulk-sms-acts">
-        <a class="btn btn-brass btn-block" id="bulk-sms-open" href="#" onclick="onBulkSmsOpenClick(event)">💬 문자 앱으로 열기</a>
-        <div class="bulk-sms-acts2">
-          <button type="button" class="btn btn-sm btn-outline" id="bulk-sms-copy-numbers" onclick="copyBulkSmsNumbers()">📋 번호 목록 복사</button>
-          <button type="button" class="btn btn-sm btn-outline" id="bulk-sms-copy-text" onclick="copyBulkSmsMessage()">📋 문자 내용 복사</button>
-        </div>
-      </div>
-      <p class="hint" style="margin-top:9px">학부모 번호는 [👤 개인신상]의 보호자 연락처에서 가져옵니다. 같은 번호는 한 번만 들어갑니다.<br />문자 앱이 열리지 않는 화면(앱·PC)에서는 [📋 문자 내용 복사]와 [📋 번호 목록 복사]로 직접 보내면 됩니다.</p>
     </div>
   </div>
 </div>
@@ -11645,38 +11268,6 @@ body.large-font .mt-draft-sub{font-size:12px}
   </div>
 </div>
 
-<!-- ===== 📅 1년 행사 계획 (관리모드) ===== -->
-<div id="year-plan-modal" class="modal yp-modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div>
-        <h3>📅 1년 행사 계획</h3>
-        <p>한 달씩 · 분기별로 모아 적거나 1년 전체를 한 화면에서 입력·수정·삭제합니다. 저장하면 [행사] 탭과 알림에 그대로 보입니다.</p>
-      </div>
-      <button class="modal-close" onclick="closeYearPlanModal()" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="yp-tools">
-        <select id="year-plan-year" class="select select-slim" onchange="yearPlanChangeYear(this.value)" aria-label="연도"></select>
-        <span id="year-plan-count" class="bulk-count">0건</span>
-        <button type="button" class="btn btn-sm btn-outline" id="year-plan-add" onclick="yearPlanAddRows(1)">+ 줄 추가</button>
-        <button type="button" class="btn btn-sm btn-outline" id="year-plan-add3" onclick="yearPlanAddRows(3)">+ 3줄 추가</button>
-      </div>
-      <div class="yp-modes" id="year-plan-modes" role="group" aria-label="보기 범위">
-        <button type="button" class="chip yp-mode" id="yp-mode-year" onclick="yearPlanSetMode('year')">전체(1년)</button>
-        <button type="button" class="chip yp-mode" id="yp-mode-quarter" onclick="yearPlanSetMode('quarter')">분기별</button>
-        <button type="button" class="chip yp-mode" id="yp-mode-month" onclick="yearPlanSetMode('month')">월별</button>
-      </div>
-      <div id="year-plan-subs" class="yp-subs hidden" role="group" aria-label="분기·월 선택"></div>
-      <div id="year-plan-body" class="yp-body"></div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn btn-outline" id="year-plan-close" onclick="closeYearPlanModal()">닫기</button>
-      <button type="button" class="btn btn-primary" id="year-plan-save" onclick="saveYearPlan()">💾 한 번에 저장</button>
-    </div>
-  </div>
-</div>
-
 <!-- ===== 반 · 교사 설정 모달 ===== -->
 <div id="class-manage-modal" class="modal">
   <div class="modal-box">
@@ -11851,20 +11442,6 @@ body.large-font .mt-draft-sub{font-size:12px}
       <button class="modal-close" onclick="closeModal('visitation-record-modal')" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body" id="visitation-record-modal-body"></div>
-  </div>
-</div>
-
-<!-- ===== 🙏 기도제목 모아보기 창 ===== -->
-<div id="prayer-list-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="prayer-list-title">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div>
-        <h3 id="prayer-list-title">🙏 기도제목 모아보기</h3>
-        <p id="prayer-list-sub" class="mh-sub"></p>
-      </div>
-      <button class="modal-close" onclick="closeModal('prayer-list-modal')" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body" id="prayer-list-modal-body"></div>
   </div>
 </div>
 
@@ -12277,203 +11854,6 @@ body.large-font .mt-draft-sub{font-size:12px}
   </div>
 </div>
 
-<!-- ===== 🙏 기도제목 적기 (교사 누구나) ===== -->
-<div id="prayer-write-modal" class="modal">
-  <div class="modal-box narrow">
-    <div class="modal-head">
-      <h3>🙏 기도제목 적기</h3>
-      <button class="modal-close" onclick="closePrayerWriteModal()" aria-label="닫기">✕</button>
-    </div>
-    <form onsubmit="savePrayerRequest(event)">
-      <div class="modal-body">
-        <div class="field">
-          <label class="label" for="pw-teacher">적는 선생님</label>
-          <select id="pw-teacher" class="select" onchange="syncPrayerWriteKind()"></select>
-        </div>
-        <div class="form-grid g2">
-          <div class="field">
-            <label class="label" for="pw-kind">구분</label>
-            <select id="pw-kind" class="select" onchange="syncPrayerWriteKind()">
-              <option value="personal">🙏 교사 개인</option>
-              <option value="class">🏫 우리 반</option>
-            </select>
-          </div>
-          <div class="field" id="pw-class-field">
-            <label class="label" for="pw-class">반</label>
-            <select id="pw-class" class="select" onchange="onPrayerWriteClassChange()"></select>
-          </div>
-        </div>
-        <div class="field hidden" id="pw-student-field">
-          <label class="label" for="pw-student">학생 <small>— 한 사람씩 골라 적을 수 있어요</small></label>
-          <select id="pw-student" class="select"></select>
-          <p class="label-note" id="pw-student-note"></p>
-        </div>
-        <div class="field">
-          <label class="label" for="pw-prayer">기도제목 <span class="req">*</span></label>
-          <textarea id="pw-prayer" class="textarea" rows="4" maxlength="500" placeholder="예: 성탄 주일 예배 가운데 우리 고등부 아이들이 예수님의 사랑을 마음에 새기게 하옵소서"></textarea>
-        </div>
-        <p class="label-note">저장한 기도제목은 선생님 모두가 함께 보고, ⛪ 한눈에 · 🙏 심방 → 🙏 기도제목 있음에 날짜순으로 모입니다. 학생을 고르면 그 학생의 기도제목으로 저장되어 그 학생 심방 창에도 바로 보입니다.</p>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closePrayerWriteModal()">취소</button>
-        <button type="submit" class="btn btn-primary" id="pw-save-btn">🙏 기도제목 저장</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ===== 행사 모달 ===== -->
-<div id="event-modal" class="modal">
-  <div class="modal-box narrow">
-    <div class="modal-head">
-      <h3 id="event-modal-title">행사 일정 등록</h3>
-      <button class="modal-close" onclick="closeEventModal()" aria-label="닫기">✕</button>
-    </div>
-    <form onsubmit="saveEventForm(event)">
-      <div class="modal-body">
-        <input type="hidden" id="edit-event-id" />
-        <div class="form-grid g2">
-          <div class="field">
-            <label class="label" for="edit-event-date">행사 날짜 <span class="req">*</span></label>
-            <input type="date" id="edit-event-date" class="input" required />
-          </div>
-          <div class="field">
-            <label class="label" for="edit-event-time">시간</label>
-            <input type="text" id="edit-event-time" class="input" placeholder="예: 09:30 ~ 12:00" />
-          </div>
-        </div>
-        <div class="form-grid g2">
-          <div class="field">
-            <label class="label" for="edit-event-category">구분</label>
-            <select id="edit-event-category" class="select">
-              <option value="예배/집회">예배/집회</option>
-              <option value="수련회/캠프">수련회/캠프</option>
-              <option value="교사회의">교사회의</option>
-              <option value="심방/전도">심방/전도</option>
-              <option value="행사/생일">행사/생일</option>
-              <option value="기타">기타</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="label" for="edit-event-target">대상 학년</label>
-            <select id="edit-event-target" class="select">
-              <option value="전체">전체 공통</option>
-              <option value="3학년">3학년</option>
-              <option value="2학년">2학년</option>
-              <option value="1학년">1학년</option>
-              <option value="새가족반">새가족반</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label class="label" for="edit-event-rsvp-target">참석 대상 <span class="label-note">응답 링크 · 참석 현황에 누가 나올지 고릅니다</span></label>
-          <select id="edit-event-rsvp-target" class="select">
-            <option value="all">모두(교사+학생)</option>
-            <option value="teachers">교사만</option>
-            <option value="students">학생만</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="label" for="edit-event-title">행사 제목 <span class="req">*</span></label>
-          <input type="text" id="edit-event-title" class="input" required placeholder="예: 1학년 환영회 및 반별 모임" />
-        </div>
-        <div class="form-grid g2">
-          <div class="field">
-            <label class="label" for="edit-event-location">장소</label>
-            <input type="text" id="edit-event-location" class="input" placeholder="예: 본당 3층 고등부실" />
-          </div>
-          <div class="field">
-            <label class="label" for="edit-event-manager">담당 · 진행</label>
-            <input type="text" id="edit-event-manager" class="input" placeholder="예: 부장 선생님" />
-          </div>
-        </div>
-        <div class="field">
-          <span class="label" id="edit-event-staff-label">👥 세부 담당교사 <span class="label-note">역할마다 한 줄 (진행·간식·차량·기도)</span></span>
-          <div id="edit-event-staff" class="staff-list" role="group" aria-labelledby="edit-event-staff-label"></div>
-          <button type="button" class="btn btn-sm btn-soft" style="margin-top:6px" onclick="addStaffRow(document.getElementById('edit-event-staff'))">+ 세부 담당 추가</button>
-        </div>
-        <div class="field">
-          <span class="label" id="edit-event-checks-label">✅ 준비물 체크리스트 <span class="label-note">이름 + 담당 · 진행률이 행사 카드에 보입니다</span></span>
-          <div id="edit-event-checks" class="ev-chk-edit-list" role="group" aria-labelledby="edit-event-checks-label"></div>
-          <button type="button" class="btn btn-sm btn-soft" style="margin-top:6px" onclick="addEventCheckRow()">+ 준비물 추가</button>
-        </div>
-        <div class="field ev-img-field" id="edit-event-image-field">
-          <span class="label">🖼️ 행사·설교 이미지 <span class="label-note">포스터·설교 이미지를 붙이면 행사 카드와 참석 확인 화면 위에 보입니다</span></span>
-          <input type="file" id="edit-event-image-input" class="photo-file" accept="image/*" onchange="onEventImagePicked(event)" aria-label="행사·설교 이미지 올리기" />
-          <div class="media-pick">
-            <button type="button" class="btn btn-sm btn-outline" id="btn-event-image-pick" onclick="pickEventImageFile()">🖼️ 행사·설교 이미지 올리기</button>
-            <button type="button" class="btn btn-sm btn-soft-red hidden" id="btn-event-image-delete" onclick="removeEventImage()">🗑️ 이미지 지우기</button>
-          </div>
-          <div id="ev-image-preview" class="media-form-preview"><span class="none">아직 올린 이미지가 없습니다</span></div>
-        </div>
-        <div class="field">
-          <label class="label" for="edit-event-desc">세부 내용</label>
-          <textarea id="edit-event-desc" class="textarea" rows="3" placeholder="행사 순서, 준비사항, 공지 내용"></textarea>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closeEventModal()">취소</button>
-        <button type="submit" class="btn btn-primary">행사 저장</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ===== 행사 하나만 보기(달력 칩을 눌렀을 때) ===== -->
-<div id="event-detail-modal" class="modal">
-  <div class="modal-box narrow">
-    <div class="modal-head">
-      <h3 id="event-detail-title">행사 일정</h3>
-      <button class="modal-close" onclick="closeModal('event-detail-modal')" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body" id="event-detail-body"></div>
-    <div class="modal-foot" style="flex-wrap:wrap">
-      <button type="button" class="btn btn-outline" onclick="closeModal('event-detail-modal')">닫기</button>
-      <button type="button" class="btn btn-soft-red" style="min-height:38px;font-weight:800" onclick="deleteEventFromDetail()">🗑️ 삭제</button>
-      <button type="button" class="btn btn-primary" style="min-height:38px;font-weight:800" onclick="editEventFromDetail()">✏️ 수정</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 🗳️ 새 투표 만들기 (관리자모드) ===== -->
-<div id="poll-modal" class="modal">
-  <div class="modal-box narrow">
-    <div class="modal-head">
-      <h3 id="poll-modal-title">🗳️ 새 투표 만들기</h3>
-      <button class="modal-close" onclick="closePollModal()" aria-label="닫기">✕</button>
-    </div>
-    <form onsubmit="savePollFromModal(event)">
-      <div class="modal-body">
-        <div class="field">
-          <label class="label" for="poll-title-input">질문 · 제목 <span class="req">*</span></label>
-          <input type="text" id="poll-title-input" class="input" maxlength="80" autocomplete="off" placeholder="예: 1월 교사 야유회 날짜 투표" />
-        </div>
-        <div class="field">
-          <span class="label" id="poll-options-label">보기 항목 <span class="label-note">2~8개 · 빈 칸은 저장되지 않습니다</span></span>
-          <div id="poll-options" class="poll-check-rows" role="group" aria-labelledby="poll-options-label"></div>
-          <button type="button" class="btn btn-outline btn-sm poll-opt-add" id="poll-add-option-btn" onclick="addPollOptionInput('')">+ 보기 추가</button>
-        </div>
-        <div class="field">
-          <span class="label">옵션</span>
-          <div class="poll-check-rows">
-            <label class="poll-check" for="poll-multi"><input type="checkbox" class="check" id="poll-multi" /> ☑️ 복수 선택 허용 (여러 보기를 고를 수 있어요)</label>
-            <label class="poll-check" for="poll-anon"><input type="checkbox" class="check" id="poll-anon" /> 🔒 익명 투표 (누가 무엇을 골랐는지 숨기고 인원·득표수만 보여요)</label>
-          </div>
-        </div>
-        <div class="field">
-          <label class="label" for="poll-deadline">마감일 <span class="label-note">(선택 · 그날까지 받습니다)</span></label>
-          <input type="date" id="poll-deadline" class="input" />
-        </div>
-        <div id="poll-form-warn" class="poll-form-warn hidden"></div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closePollModal()">취소</button>
-        <button type="submit" class="btn btn-primary">🗳️ 투표 만들기</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <!-- ===== 📲 학생 참석 현황 (응답 링크 · 모인 응답 · 교사 직접 체크) ===== -->
 <div id="rsvp-modal" class="modal">
   <div class="modal-box narrow">
@@ -12829,89 +12209,6 @@ body.large-font .mt-draft-sub{font-size:12px}
   </div>
 </div>
 
-<!-- ===== 교사회의록 작성 · 수정 모달 ===== -->
-<div id="meeting-modal" class="modal">
-  <div class="modal-box note-box">
-    <div class="modal-head">
-      <div>
-        <h3 id="meeting-modal-title">새 교사회의록</h3>
-        <p>적은 내용 그대로 저장됩니다. 일정(행사) 안건은 [행사] 탭에 자동 등록되고, 회의록을 고치면 그 일정도 함께 고쳐집니다.</p>
-      </div>
-      <button class="modal-close" onclick="closeMeetingModal()" aria-label="닫기">✕</button>
-    </div>
-    <form id="meeting-form" onsubmit="saveMeetingForm(event)" style="display:flex;flex-direction:column;min-height:0;flex:1 1 auto;overflow:hidden">
-      <div class="modal-body">
-        <input type="hidden" id="edit-meeting-id" />
-        <div class="form-grid g2">
-          <div class="field">
-            <label class="label" for="meeting-date">회의 날짜 <span class="req">*</span></label>
-            <input type="date" id="meeting-date" class="input" required />
-          </div>
-          <div class="field">
-            <label class="label" for="meeting-title">회의 제목 <span class="req">*</span></label>
-            <input type="text" id="meeting-title" class="input" required placeholder="예: 12월 정기 교사회의" />
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">참석 교사</label>
-          <div id="meeting-attendee-chips" class="mt-chips"></div>
-          <input type="text" id="meeting-attendees-extra" class="input input-sm" style="margin-top:6px" placeholder="명부에 없는 참석자는 쉼표로 구분해 적어 주세요" />
-        </div>
-        <div class="field">
-          <div class="note-edit-head">
-            <label class="label" for="meeting-content">회의 노트</label>
-            <button type="button" id="meeting-paste-btn" class="note-paste-btn" onclick="pasteIntoMeetingNote()" title="클립보드에 복사해 둔 글을 이 노트에 붙여넣습니다">📋 클립보드 붙여넣기</button>
-          </div>
-          <textarea id="meeting-content" class="textarea" rows="6" placeholder="회의에서 나눈 내용을 자유롭게 적어 주세요.&#10;엔터를 치면 노트가 아래로 늘어나고, 복사한 글은 그대로 붙여넣을 수 있습니다."></textarea>
-          <p class="note-edit-hint"><b>엔터</b>는 줄 바꿈만 합니다(저장되지 않습니다). <b>📋 클립보드 붙여넣기</b>가 막히면 노트 칸을 길게 눌러 [붙여넣기] 또는 Ctrl+V를 눌러 주세요.</p>
-        </div>
-        <!-- 📎 286) 회의록 첨부 — 그림 · PDF(쪽 그림으로 자동 변환) · 한글(.hwp, 원본 파일 첨부) -->
-        <div class="field" id="meeting-attach-field">
-          <span class="label">📎 회의록 첨부 <span class="label-note">그림 · PDF · 한글(.hwp)</span></span>
-          <div class="mt-attach-row1">
-            <label class="btn btn-sm btn-soft-brass mt-attach-pick" for="meeting-attach-input">📎 그림 · PDF · 한글 올리기</label>
-            <input type="file" id="meeting-attach-input" class="photo-file" accept="image/*,.pdf,.hwp,.hwpx" multiple onchange="onMeetingAttachPicked(this)" aria-label="회의록 첨부 파일 고르기" />
-            <span class="mt-attach-note">그림은 자동으로 줄여 저장하고, PDF는 쪽마다 그림으로 바꿔 회의록 카드에서 바로 보여 줍니다.</span>
-          </div>
-          <p class="mt-attach-note">※ 한글(.hwp)은 파일로 첨부됩니다. 앱에서 바로 그림으로 보시려면 한글에서 'PDF로 저장'해 올려 주세요.</p>
-          <div class="mt-attach-progress" id="meeting-attach-progress" style="display:none" aria-live="polite"></div>
-          <div class="mt-attach-draft" id="meeting-attach-list"></div>
-        </div>
-        <div class="hint-box" style="justify-content:space-between">
-          <span class="k">일정(행사) 안건</span>
-          <span>여기에 적은 일정은 저장하면 [행사] 탭에 자동 등록됩니다. 일정마다 <b>👥 세부 담당교사</b>(진행·간식·차량)도 함께 적으면 행사에 그대로 표시됩니다.</span>
-        </div>
-        <div id="meeting-schedules" style="display:flex;flex-direction:column;gap:7px"></div>
-        <button type="button" class="btn btn-sm btn-soft-brass" onclick="addMeetingScheduleRow()">+ 일정 안건 추가</button>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closeMeetingModal()">취소</button>
-        <button type="submit" id="meeting-submit-btn" class="btn btn-brass btn-lg" style="min-width:132px">등록</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ===== 📅 279) 회의록에서 찾은 일정 — 체크해서 [행사]에 1탭 등록 ===== -->
-<div id="meeting-events-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="meeting-events-title">
-  <div class="modal-box narrow">
-    <div class="modal-head">
-      <div>
-        <h3 id="meeting-events-title">📅 회의록에서 일정 0건 발견!</h3>
-        <p id="meeting-events-sub">행사에 등록할 일정을 체크해 주세요. 이미 등록된 일정은 체크가 풀려 있습니다.</p>
-      </div>
-      <button type="button" class="modal-close" onclick="closeMeetingEventsModal()" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="meeting-events-list" class="me-cand-list"></div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn btn-outline" onclick="closeMeetingEventsModal()">닫기</button>
-      <button type="button" id="meeting-events-submit" class="btn btn-brass" onclick="confirmMeetingEventCandidates()">선택한 일정 행사에 등록</button>
-    </div>
-  </div>
-</div>
-
 <!-- ===== 새가족반 등반 · 반 이동 모달 ===== -->
 <div id="nf-move-modal" class="modal">
   <div class="modal-box narrow">
@@ -13180,59 +12477,6 @@ body.large-font .mt-draft-sub{font-size:12px}
 
 <div id="toast-container" class="toasts"></div>
 
-<!-- ===== 📰 주보 사진 크게 보기 (여러 장이면 앞·뒤로 넘김) ===== -->
-<div id="bulletin-zoom-modal" class="modal" onclick="onBulletinZoomBackdrop(event)">
-  <div class="bul-zoom-box" role="dialog" aria-modal="true" aria-labelledby="bulletin-zoom-title">
-    <div class="bul-zoom-bar">
-      <b id="bulletin-zoom-title">주보</b>
-      <div class="bul-zoom-nav">
-        <button type="button" id="bulletin-zoom-prev" onclick="bulletinZoomStep(-1)" aria-label="이전 장">‹</button>
-        <span id="bulletin-zoom-count" class="bul-zoom-count">1 / 1</span>
-        <button type="button" id="bulletin-zoom-next" onclick="bulletinZoomStep(1)" aria-label="다음 장">›</button>
-        <button type="button" onclick="closeBulletinZoom()" aria-label="닫기">✕</button>
-      </div>
-    </div>
-    <div class="bul-zoom-stage" id="bulletin-zoom-stage"><img id="bulletin-zoom-img" alt="" /></div>
-    <div class="bul-zoom-foot">
-      <a id="bulletin-zoom-dl" href="#" download="주보사진.jpg">📥 사진으로 저장</a>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 🖼️ 행사·설교 이미지 크게 보기 (저장 · 공유 · 인스타 열기) ===== -->
-<div id="image-viewer-modal" class="modal" onclick="onImageViewerBackdrop(event)">
-  <div class="iv-box" role="dialog" aria-modal="true" aria-labelledby="image-viewer-title">
-    <div class="iv-bar">
-      <b id="image-viewer-title">이미지</b>
-      <button type="button" class="iv-close" onclick="closeImageViewer()" aria-label="닫기">✕</button>
-    </div>
-    <div class="iv-stage"><img id="image-viewer-img" alt="" /></div>
-    <div class="iv-foot">
-      <a id="image-viewer-dl" href="#" download="행사이미지.jpg">💾 이미지 저장</a>
-      <button type="button" class="iv-share" id="image-viewer-share" onclick="shareViewerImage()">📤 공유</button>
-      <a id="image-viewer-inst" href="#" target="_blank" rel="noopener">📸 인스타 열기</a>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 📎 주보 첨부 파일 미리보기 ===== -->
-<div id="bulletin-file-modal" class="modal" onclick="onBulletinFileBackdrop(event)">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div>
-        <h3 id="bulletin-file-title">📎 첨부 파일</h3>
-        <p id="bulletin-file-sub">파일</p>
-      </div>
-      <button class="modal-close" onclick="closeBulletinFileModal()" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body" id="bulletin-file-body"></div>
-    <div class="modal-foot">
-      <button type="button" class="btn btn-outline" onclick="closeBulletinFileModal()">닫기</button>
-      <button type="button" class="btn btn-brass" id="bulletin-file-dl" onclick="downloadBulletinFileFromModal()">📥 내려받기</button>
-    </div>
-  </div>
-</div>
-
 <!-- ===== 📲 홈 화면에 추가 안내 모달 (2026-12-21) ===== -->
 <div id="home-add-modal" class="modal">
   <div class="modal-box narrow">
@@ -13274,11 +12518,10 @@ body.large-font .mt-draft-sub{font-size:12px}
       <div class="share-way">
         <div class="share-way-no">2</div>
         <div class="share-way-body">
-          <h4>카톡방에 오늘 출석·회의록만 간단히 올리기</h4>
+          <h4>카톡방에 오늘 출석만 간단히 올리기</h4>
           <p>아래 버튼을 <b>한 번</b> 누르고, 카톡방에서 <b>붙여넣기</b>만 하면 됩니다.</p>
           <div class="share-quick">
             <button type="button" class="share-quick-btn" onclick="shareAttendanceFromGuide()"><span class="ico">📊</span><span>오늘 주일 출석 카톡으로 보내기</span></button>
-            <button type="button" class="share-quick-btn" onclick="shareLatestMeetingFromGuide()"><span class="ico">📝</span><span>최근 회의록 카톡으로 보내기</span></button>
           </div>
         </div>
       </div>
@@ -13840,6 +13083,23 @@ body.large-font .mt-draft-sub{font-size:12px}
   </div>
 </div>
 
+<!-- ===== 📅 287) 다가오는 일정(읽기 전용) — 홈 [다가오는 일정] 카드로 들어오면 이 요약 창만 보여 준다 ===== -->
+<div id="schedule-readonly-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="schedule-readonly-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="schedule-readonly-title">📅 다가오는 일정</h3>
+        <p id="schedule-readonly-sub" class="mh-sub">읽기 전용 — 다가오는 일정을 알려 드려요.</p>
+      </div>
+      <button class="modal-close" onclick="closeScheduleReadonlyModal()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="schedule-readonly-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" onclick="closeScheduleReadonlyModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 주일 출석 줄에서 바로 쓰는 전도 기록 모달 ===== -->
 <div id="quick-evang-modal" class="modal">
   <div class="modal-box narrow">
@@ -13902,12 +13162,9 @@ const TAB_MENUS = [
   { id: 'pastor', label: '한번에 보기', ic: '⛪' },
   { id: 'visitation', label: '심방', ic: '🙏' },
   { id: 'students', label: '개인신상', ic: '🧑' },
-  { id: 'events', label: '행사', ic: '📅' },
-  { id: 'bulletins', label: '주보', ic: '📰' },
   { id: 'teachers', label: '교사 관리', ic: '🧑‍🏫' },
   { id: 'officers', label: '학생 임원', ic: '👑' },
   { id: 'chat', label: '교사방', ic: '💬' },
-  { id: 'meetings', label: '교사회의록', ic: '📝' },
   { id: 'announcements', label: '부서 공지', ic: '📢' },
   { id: 'offerings', label: '헌금 관리', ic: '💰' },
   { id: 'ledger', label: '회계', ic: '💵' },
@@ -13918,8 +13175,8 @@ const TAB_MENUS = [
 const TAB_MENU_IDS = TAB_MENUS.map(function (t) { return t.id; });
 /* 🎛️ 탭 순서 — 위 탭 줄에 놓이는 순서. 💬 단체문자(sms)는 화면을 바꾸지 않는 바로가기 탭이라
    TAB_MENUS 와 따로 두지만, 순서 목록에는 함께 넣어 👤 신상 바로 뒤에 놓는다(기본 순서). */
-const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'sms', 'events', 'bulletins', 'officers', 'chat',
-  'teachers', 'meetings', 'announcements', 'offerings', 'ledger', 'duty', 'report', 'export'];
+const TAB_ORDER_DEFAULT = ['attendance', 'pastor', 'visitation', 'students', 'officers', 'chat',
+  'teachers', 'announcements', 'offerings', 'ledger', 'duty', 'report', 'export'];
 
 /* ==========================================================================
    🧩 탭 표시/숨김(삭제) — appState.settings.hiddenTabs
@@ -13935,9 +13192,9 @@ const SETTINGS_TAB_ITEMS = [
   { key: 'students', group: 'teacher', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 학생 개인신상 카드', locked: true },
   { key: 'pastor', group: 'teacher', ic: '⛪', name: '한번에 보기', desc: '⛪ 한눈에 묶음 안 작은 탭과 함께 바뀜' },
   { key: 'grp:overview', group: 'admin', ic: '⛪', name: '한눈에', desc: '관리자모드 큰 묶음 · 빠른 실행·생일' },
-  { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 큰 묶음 · 출석·심방·신상·문자·임원' },
+  { key: 'grp:attend', group: 'admin', ic: '📋', name: '출석·명단', desc: '관리자모드 큰 묶음 · 출석·심방·신상·임원' },
   { key: 'grp:finance', group: 'admin', ic: '💛', name: '재정·보고', desc: '관리자모드 큰 묶음 · 헌금·회계·총무 보고서' },
-  { key: 'grp:ministry', group: 'admin', ic: '📅', name: '사역', desc: '관리자모드 큰 묶음 · 행사·주보·예배위원·회의록·공지' },
+  { key: 'grp:ministry', group: 'admin', ic: '📅', name: '사역', desc: '관리자모드 큰 묶음 · 예배위원·공지' },
   { key: 'grp:manage', group: 'admin', ic: '⚙️', name: '관리·설정', desc: '항상 보임 · 교사 관리·백업·탭 등록·복원', locked: true }
 ];
 /* ➕ 2026-12-23 흥국 님 "큰 탭안에 있는 작은탭도 있어야지" — 큰 묶음 바로 아래 들여쓰기로 놓이는 '그 안의 작은 탭'.
@@ -13954,15 +13211,11 @@ const SETTINGS_SUBTAB_ITEMS = [
   { key: 'attendance', group: 'attend', ic: '✅', name: '주일 출석', desc: '항상 보임 · 출석 체크', locked: true },
   { key: 'visitation', group: 'attend', ic: '🙏', name: '심방', desc: '항상 보임 · 학생 심방 기록', locked: true },
   { key: 'students', group: 'attend', ic: '🧑', name: '신상·심방', desc: '항상 보임 · 학생 신상 카드', locked: true },
-  { key: 'sms', group: 'attend', ic: '📨', name: '단체문자', desc: '앱 기본 숨김 메뉴 · 문자 보내기' },
   { key: 'officers', group: 'attend', ic: '👑', name: '학생 임원', desc: '출석·명단 묶음 · 임원 명단' },
   { key: 'offerings', group: 'finance', ic: '💰', name: '헌금', desc: '재정·보고 묶음 · 헌금 명단·결산' },
   { key: 'ledger', group: 'finance', ic: '📒', name: '회계', desc: '재정·보고 묶음 · 수입·지출 장부' },
   { key: 'report', group: 'finance', ic: '📋', name: '총무 보고서', desc: '재정·보고 묶음 · 주일·주간 보고' },
-  { key: 'events', group: 'ministry', ic: '📅', name: '행사', desc: '사역 묶음 · 행사 일정·체크리스트' },
-  { key: 'bulletins', group: 'ministry', ic: '📰', name: '주보', desc: '사역 묶음 · 주보·PDF' },
   { key: 'duty', group: 'ministry', ic: '🙏', name: '예배위원', desc: '사역 묶음 · 예배위원·당번표' },
-  { key: 'meetings', group: 'ministry', ic: '📝', name: '교사회의록', desc: '사역 묶음 · 회의록' },
   { key: 'announcements', group: 'ministry', ic: '📢', name: '공지', desc: '사역 묶음 · 부서 공지' },
   { key: 'teachers', group: 'manage', ic: '🧑‍🏫', name: '교사 관리', desc: '관리·설정 묶음 · 교사 명단·권한' },
   { key: 'export', group: 'manage', ic: '💾', name: '백업·엑셀', desc: '관리·설정 묶음 · 백업·내려받기' },
@@ -14110,10 +13363,10 @@ function customTabWorksInMode(t, admin) {
    ========================================================================== */
 const ADMIN_GROUPS = [
   { id: 'overview', label: '한눈에', ic: '⛪', tabs: ['pastor', 'chat'], acts: [] },
-  { id: 'attend', label: '출석·명단', ic: '📋', tabs: ['attendance', 'visitation', 'students', 'sms', 'officers'], acts: [] },
+  { id: 'attend', label: '출석·명단', ic: '📋', tabs: ['attendance', 'visitation', 'students', 'officers'], acts: [] },
   { id: 'finance', label: '재정·보고', ic: '💛', tabs: ['offerings', 'ledger', 'report'],
     acts: [{ id: 'stats', label: '📊 출석 통계', onclick: 'openStatsModal()', title: '출석 통계 — 이번 달·최근 3개월·연간 출석률과 개근자' }] },
-  { id: 'ministry', label: '사역', ic: '📅', tabs: ['events', 'bulletins', 'duty', 'meetings', 'announcements'], acts: [] },
+  { id: 'ministry', label: '사역', ic: '📅', tabs: ['duty', 'announcements'], acts: [] },
   { id: 'manage', label: '관리·설정', ic: '⚙️', tabs: ['teachers', 'export', 'tabmanage'],
     acts: [{ id: 'bulkhub', label: '🧰 일괄 처리', onclick: 'openBulkHub()', title: '총무·부장용 일괄 처리 — 반 배정·교사 반 지정·광야 이동' },
            { id: 'quicklinks', label: '⚙️ 링크 수정', onclick: 'openQuickLinksModal()', title: '인스타·네이버 카페·카카오톡 버튼의 연결 주소를 바꿉니다' }] }
@@ -14389,7 +13642,7 @@ function normalizeTabOrder(value) {
 }
 /* 교사모드 탭 순서 — ✅ 출석 · 🧑 신상·심방 · ⛪ 한번에 보기 · 📅 행사 / 📰 주보 · 👑 임원 · 💬 교사방 · 📨 단체문자
    (부서 설정으로 바꾼 나머지 탭 순서는 살리고, [⛪ 한번에 보기]는 신상·심방 바로 뒤, [📨 단체문자]는 맨 끝에 둔다) */
-const SIMPLE_BAR_ORDER = ['attendance', 'students', 'events', 'bulletins', 'officers', 'chat', 'meetings', 'offerings', 'pastor', 'sms'];
+const SIMPLE_BAR_ORDER = ['attendance', 'students', 'officers', 'chat', 'offerings', 'pastor'];
 function applyTabOrder() {
   const inner = document.querySelector('.tabs-inner');
   if (!inner) return;
@@ -14661,7 +13914,9 @@ function birthdayEntriesOf(items) {
 }
 
 function studentBirthdayItems() {
-  return appState.students.map(function (s) {
+  /* 🚫 287) 일반 담임은 자기 반 학생 생일만 (다른 반 학생은 생일 달력·이달의 생일자에 나오지 않는다) */
+  const _myBday = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+  return appState.students.filter(function (s) { return !_myBday || classIdOf(s) === _myBday; }).map(function (s) {
     const cls = getClassInfo(s.grade, s.team);
     return { id: s.id, kind: 'student', name: s.name, sub: classDisplayLabel(s.grade, cls.name), birth: s.birth };
   });
@@ -14902,7 +14157,8 @@ let bdEditOpen = false;
 
 function birthdayPersonList() {
   const out = [];
-  appState.students.forEach(function (s) {
+  const _myBday2 = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+  appState.students.filter(function (s) { return !_myBday2 || classIdOf(s) === _myBday2; }).forEach(function (s) {
     out.push({ kind: 'student', id: s.id, name: s.name, sub: classDisplayLabel(s.grade, classShortLabel(getClassInfo(s.grade, s.team))), birth: s.birth || '' });
   });
   (appState.teachers || []).forEach(function (t) {
@@ -16047,7 +15303,6 @@ function renderMorningCard() {
   if (dateEl) dateEl.textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 (' + getKoreanDayLabel(today) + ')' + (dow === 0 ? ' · 주일' : '');
   if (hiEl) hiEl.textContent = morningGreetingText(dow);
 
-  const evs = morningUpcomingEvents(2);
   const entries = birthdayEntriesOf(studentBirthdayItems());
   const monthList = thisMonthBirthdays(entries);
   const todayList = entries.filter(function (e) { return e.info.isToday; });
@@ -16055,17 +15310,12 @@ function renderMorningCard() {
   const chips = document.getElementById('mcard-chips');
   if (chips) {
     let h = '';
-    evs.forEach(function (ev) {
-      h += '<button type="button" class="mchip ev" onclick="openWeeklyAlertEvent(\'' + escapeHtml(ev.id) + '\')" title="행사 열기">' +
-        '<span class="dday">' + escapeHtml(dDayLabel(ev.date)) + '</span>' +
-        '<span class="t">' + escapeHtml(ev.title || '행사') + '</span></button>';
-    });
-    if (!evs.length) h += '<span class="mchip none">다가오는 행사 없음</span>';
     h += '<button type="button" class="mchip bd" onclick="openBirthdayModal()" title="생일 달력 열기">🎂 이달 생일 ' + monthList.length + '명' +
       (todayList.length ? ' · 오늘 ' + todayList.length + '명' : '') + '</button>';
     /* ⚠️ 3주 연속 결석 — 있을 때만 눈에 띄게, 탭하면 그 학생들만 심방 목록으로 (2026-12-23 흥국 님 "3주연속 결석시") */
     try {
-      const absToday = absenceStudents(null, currentAttendanceSunday());
+      const _mabsLock = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+      const absToday = absenceStudents(null, currentAttendanceSunday()).filter(function (st) { return !_mabsLock || classIdOf(st) === _mabsLock; });
       if (absToday.length) {
         h += '<button type="button" class="mchip abs" onclick="jumpToAbsenceStudents()" title="최근 3주 이상 연속 결석한 학생만 심방 목록으로 보기">⚠️ 3주+ 결석 ' + absToday.length + '명</button>';
       }
@@ -16086,15 +15336,6 @@ function renderMorningCard() {
   if (more) {
     if (open) {
       let h = '<div class="mcard-hi-big">' + escapeHtml(morningGreetingText(dow)) + '</div>';
-      h += '<div class="mcard-sub-h">다가오는 행사</div>';
-      if (evs.length) {
-        evs.forEach(function (ev) {
-          h += '<button type="button" class="mcard-row-item" onclick="openWeeklyAlertEvent(\'' + escapeHtml(ev.id) + '\')">' +
-            '<span class="dday">' + escapeHtml(dDayLabel(ev.date)) + '</span>' +
-            '<span class="t">' + escapeHtml(ev.title || '행사') + '</span>' +
-            '<span class="s">' + escapeHtml(shortDateLabel(ev.date)) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span></button>';
-        });
-      } else h += '<p class="mcard-empty">가까운 행사가 없습니다.</p>';
       h += '<div class="mcard-sub-h">생일</div>';
       if (monthList.length) {
         h += '<div class="mcard-bdays">' + monthList.map(function (e) {
@@ -16473,7 +15714,7 @@ function updateGlobalBriefingBar() {
    · 상단 [← 한번에 보기] 로 한번에 보기로 돌아오거나, 🏠 홈 버튼을 누르면 기억을 비운다.
    ========================================================================== */
 const OVERVIEW_ROOM_KEY = 'bethel_last_room_from_overview';
-const OVERVIEW_ROOM_TABS = ['attendance', 'visitation', 'students', 'events', 'meetings', 'offerings', 'officers', 'bulletins', 'announcements', 'ledger', 'teachers'];
+const OVERVIEW_ROOM_TABS = ['attendance', 'visitation', 'students', 'offerings', 'officers', 'announcements', 'ledger', 'teachers'];
 let overviewRoomActive = false;
 let overviewRoomTab = '';
 let overviewRoomSub = '';
@@ -16596,14 +15837,11 @@ function isClickTabSwitch(tabName) {
 function runTabRender(tabName) {
   if (tabName === 'attendance') { populateTeamFilterSelect('att'); renderAttendanceView(); }
   if (tabName === 'pastor') renderPastorView();
-  if (tabName === 'bulletins') renderBulletinsView();
   if (tabName === 'students') { populateTeamFilterSelect('stu'); renderStudentsView(); }
   if (tabName === 'officers') renderOfficersView();
   if (tabName === 'teachers') { populateTeacherClassFilter(); renderTeachersView(); }
   if (tabName === 'visitation') renderVisitationView();
-  if (tabName === 'events') renderEventsView();
   if (tabName === 'announcements') renderAnnouncementsView();
-  if (tabName === 'meetings') renderMeetingsView();
   if (tabName === 'offerings') renderOfferingsView();
   if (tabName === 'ledger') renderLedgerView();
   if (tabName === 'duty') renderDutyView();
@@ -16654,6 +15892,11 @@ function scheduleTabRenderAfterPaint(tabName) {
   else setTimeout(fire, 0);
 }
 function switchTab(tabName) {
+  /* 🗑️ 287) 2026-12-26 16:05 앱에서 정리한 6가지 기능 중 탭으로 열리던 화면은 열지 않는다 (행사 → 다가오는 일정 읽기 전용 창) */
+  if (tabName === 'events' || tabName === 'bulletins' || tabName === 'meetings' || tabName === 'sms') {
+    if (tabName === 'events') { try { openScheduleReadonlyModal(); } catch (eRm) { /* 무시 */ } }
+    tabName = 'pastor';
+  }
   /* 꺼 둔 메뉴는 열지 않는다 — 그런 이름으로 들어와도 주일 출석으로 간다 */
   if (tabName && tabName !== 'attendance' && isTabHidden(tabName)) tabName = 'attendance';
   /* 🧩 탭 표시/숨김(삭제)으로 꺼 둔 탭은 열지 않는다 — 지금 모드에서 보이는 첫 탭으로 간다 */
@@ -17010,6 +16253,9 @@ function setClassChip(scope, classId) {
   /* 🏜️ 광야 방은 관리자모드 또는 교사모드의 관리자(목사·부장·총무)만 연다 */
   if (isCanaanClassId(wantId) && !canaanRoomAllowed()) return;
   if (scope === 'vis') {
+    /* 🚫 287) 일반 담임은 자기 반 심방만 — 다른 반으로 바꾸지 않는다 */
+    const _visLockCid = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+    if (_visLockCid) { visClassChip = _visLockCid; renderVisitationView(); return; }
     /* 🙏 심방 — '전체' 없이 반 하나만 본다 (2026-12-21 흥국 님 "여기도 마찬가지로"). 같은 칩을 다시 눌러도 그 반 그대로. */
     if (!wantId || wantId === 'ALL' || !getClassById(wantId)) {
       if (wantId === 'ALL') wantId = defaultVisClassId();
@@ -17199,7 +16445,8 @@ function startAbsenceVisitation(studentId) {
   const stu = appState.students.find(function (s) { return s.id === studentId; });
   if (!stu) return;
   /* 대상 학생이 있는 반으로 바로 옮겨 그 학생이 목록에 나오게 한다 (전체 없이 반 하나만 본다) */
-  const targetCid = classIdOf(stu);
+  const _lockVisCid = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+  const targetCid = _lockVisCid || classIdOf(stu);
   if (targetCid && (targetCid !== CANAAN_CLASS_ID || canaanRoomAllowed()) && visClassChip !== targetCid) {
     visClassChip = targetCid;
     const gradeSel = document.getElementById('vis-filter-grade');
@@ -19044,7 +18291,7 @@ function teacherModeDirectoryScope() {
   /* 목사·부장·총무 등 관리자(teacherIsAdmin)는 교사모드에서도 모든 반·광야 학생을 보고 심방한다 */
   if (t && teacherIsAdmin(t)) return { mode: 'all', who: t, cls: null };
   const cls = (t && t.classId) ? getClassById(t.classId) : null;
-  if (t && cls) return { mode: 'class', who: t, cls: cls, other: !!stuTeacherOtherView };
+  if (t && cls) return { mode: 'class', who: t, cls: cls, other: false };   /* 🚫 287) 일반 담임은 자기 반만 — [다른 반도 보기] 없음 */
   /* 🔓 미식별·비담임 — 잠금 배너로 막지 않고 전체 반(광야 제외)을 열어 준다 */
   return { mode: 'open', who: t || null, cls: null };
 }
@@ -19379,7 +18626,7 @@ function attendanceTeacherScope() {
   /* 모드가 아직 적용되기 전(앱 시작 직후)에는 범위를 좁히지 않는다 — 모드 적용 뒤 다시 그린다 */
   if (!simpleModeOn()) return { mode: 'admin', who: null, cls: null };
   const base = teacherModeDirectoryScope();
-  if (base.mode === 'class') return { mode: 'class', who: base.who, cls: base.cls, other: !!attTeacherOtherView };
+  if (base.mode === 'class') return { mode: 'class', who: base.who, cls: base.cls, other: false };   /* 🚫 287) 일반 담임은 자기 반 고정 */
   if (base.mode === 'all' || (base.who && teacherIsNoClassAdmin(base.who))) return { mode: 'all', who: base.who, cls: null };
   return { mode: 'open', who: base.who || null, cls: null };
 }
@@ -19465,8 +18712,8 @@ function paintHrTopToggles() {
     const b = document.getElementById(id);
     if (!b) return;
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (id === 'hr-top-toggle-bottom') b.textContent = open ? '▲ 날짜·다른 반·통계 접기' : '📅 날짜 · 다른 반 · 통계 펼치기 ▾';
-    else b.textContent = open ? '▲ 접기' : '📅 날짜·다른 반 ▾';
+    if (id === 'hr-top-toggle-bottom') b.textContent = open ? '▲ 날짜·통계 접기' : '📅 날짜 · 통계 펼치기 ▾';
+    else b.textContent = open ? '▲ 접기' : '📅 날짜·통계 ▾';
   });
 }
 function applyHrCompactAttTop(on) {
@@ -19521,8 +18768,7 @@ function syncAttendanceTeacherScope() {
           '<button type="button" class="scope-own-btn" id="att-myclass-rename-btn" onclick="openMyClassRenameModal()" title="담당하신 우리 반의 이름을 바꿉니다">✏️ 내 반 이름 변경</button>' +
           '<button type="button" class="scope-own-btn leader" id="att-myclass-leader-btn" onclick="openClassLeaderFromFilter(\'att\')" title="우리 반의 반장·부반장을 바로 정합니다">👑 반장 지정</button>' +
         '</div>' +
-        '<span class="scope-own-now" id="att-myclass-leader-now">' + escapeHtml(classLeaderLineText(scope.cls.id)) + '</span>' +
-        '<button type="button" class="scope-toggle-btn" id="att-other-class-btn" onclick="setTeacherAttOtherView(true)">👀 다른 반도 보기</button>';
+        '<span class="scope-own-now" id="att-myclass-leader-now">' + escapeHtml(classLeaderLineText(scope.cls.id)) + '</span>';
     } else if (isOther && otherRestricted) {
       el.className = 'att-scope-banner other other-readonly';
       el.innerHTML = '<span class="sc-ic">🔒</span><span class="sc-txt">다른 반은 신상·기도제목만 볼 수 있어요</span>' +
@@ -19632,7 +18878,6 @@ function renderTeacherScopeBanner(scope, viewOtherRestrictedArg) {
         '<div class="scope-own-acts">' +
           '<button type="button" class="scope-own-btn" id="stu-myclass-rename-btn" onclick="openMyClassRenameModal()" title="담당하신 우리 반의 이름을 바꿉니다">✏️ 내 반 이름 변경</button>' +
           '<button type="button" class="scope-own-btn leader" id="stu-myclass-leader-btn" onclick="openClassLeaderFromFilter(\'stu\')" title="우리 반의 반장·부반장을 바로 정합니다">👑 반장 지정</button>' +
-          '<button type="button" class="scope-toggle-btn" id="stu-other-class-btn" onclick="setTeacherStuOtherView(true)">👀 다른 반도 보기</button>' +
         '</div>';
     } else if (isOther && viewOtherRestricted) {
       const curCls = _curTeamVal && _curTeamVal !== 'ALL' ? getClassById(_curTeamVal) : null;
@@ -20922,7 +20167,12 @@ function renderVisitationView() {
   markTabRendered('visitation');
   try { renderPastorWordCard(); } catch (e) { /* 무시 — 💌 249) 목사님께 한마디 패널 */ }
   if (!visClassChip || visClassChip === 'ALL' || !getClassById(visClassChip)) visClassChip = defaultVisClassId();
-  fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
+  /* 🚫 287) 일반 담임은 자기 반 심방만 — 반 칩을 감추고 담당 반으로 고정한다 */
+  const _visLockCid = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+  if (_visLockCid && getClassById(_visLockCid)) visClassChip = _visLockCid;
+  const _visChipsBox = document.getElementById('vis-class-chips');
+  if (_visChipsBox) _visChipsBox.classList.toggle('hidden', !!(_visLockCid && getClassById(_visLockCid)));
+  if (!(_visLockCid && getClassById(_visLockCid))) fillChipBar('vis-class-chips', 'vis', visClassChip, { title: '심방 기록 · 반별 원터치', hideAll: true });
   /* 🏷️ 270) 2026-12-25 흥국 님 "숨겨 주고" — 일반 담임 교사가 자기 반 심방을 볼 때는
      제목을 '우리 반 심방 기록'으로 바꾸고 학년 고르기(전체 학년) 칸을 숨긴다(남는 필터는 가로 전체 폭).
      목사·부장·총무(teacherModeAdminAll)·관리자모드·전체 보기에서는 '전체 심방 기록' + 전체 학년 그대로. */
@@ -26067,9 +25317,12 @@ function globalSearchMatches(rawQuery) {
   const out = { query: q, students: [], teachers: [], visitations: [], events: [], meetings: [], notices: [], bulletins: [] };
   if (!q) return out;
 
+  /* 🚫 287) 일반 담임은 자기 반 학생·심방만 검색에 잡힌다 */
+  const _searchMyClass = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
   (appState.students || []).forEach(function (s) {
     /* 교사모드에서는 광야 학생이 검색에 잡히지 않는다(관리자모드에서만 찾힘) */
     if (isCanaanStudent(s) && !canaanRoomAllowed()) return;
+    if (_searchMyClass && classIdOf(s) !== _searchMyClass) return;
     const cls = getClassInfo(s.grade, s.team);
     const hay = [s.name, s.grade, s.team, classShortLabel(cls), studentClassLabel(s),
       s.officerRole, s.memo, s.school, s.address, levelLabel(s.level), s.phone, s.parentPhone].join(' ');
@@ -26091,36 +25344,17 @@ function globalSearchMatches(rawQuery) {
     if (!isManualVisitation(v)) return;   /* 검색에도 교사가 직접 작성한 심방 기록만 */
     const stu = appState.students.find(function (s) { return s.id === v.studentId; });
     if (stu && isCanaanStudent(stu) && !canaanRoomAllowed()) return;
+    if (_searchMyClass && (!stu || classIdOf(stu) !== _searchMyClass)) return;
     const hay = [v.date, v.type, v.teacher, v.content, stu ? stu.name : ''].join(' ');
     if (searchHit(hay, q, qDigits)) out.visitations.push({ v: v, student: stu || null });
   });
   out.visitations.sort(function (a, b) { return String(b.v.date).localeCompare(String(a.v.date)); });
-
-  (appState.events || []).forEach(function (ev) {
-    const hay = [ev.date, ev.time, ev.title, ev.desc, ev.location, ev.manager, ev.category, ev.target, staffText(ev.staff)].join(' ');
-    if (searchHit(hay, q, qDigits)) out.events.push(ev);
-  });
-  out.events.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-
-  (appState.meetings || []).forEach(function (m) {
-    const hay = [m.date, m.title, meetingNoteText(m), (m.attendees || []).join(' '),
-      (m.schedules || []).map(function (s) { return [s.title, s.location, s.note, s.date].join(' '); }).join(' ')].join(' ');
-    if (searchHit(hay, q, qDigits)) out.meetings.push(m);
-  });
-  out.meetings.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
 
   (appState.announcements || []).forEach(function (n) {
     const hay = [n.date, n.title, n.content, n.category, n.target, n.author].join(' ');
     if (searchHit(hay, q, qDigits)) out.notices.push(n);
   });
   out.notices.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-
-  (appState.bulletins || []).forEach(function (b) {
-    const hay = [b.date, b.title, b.sermon, b.notes,
-      (b.files || []).map(function (f) { return f.name; }).join(' ')].join(' ');
-    if (searchHit(hay, q, qDigits)) out.bulletins.push(b);
-  });
-  out.bulletins.sort(compareBulletins);
 
   return out;
 }
@@ -26239,29 +25473,6 @@ function globalSearchPanelHtml(res, big) {
     '</div>';
   });
 
-  const evRows = res.events.slice(0, GLOBAL_SEARCH_MAX).map(function (ev) {
-    return '<div class="qres" role="button" tabindex="0" data-kind="event" data-id="' + ev.id +
-      '" onclick="pickSearchEvent(\'' + ev.id + '\')">' +
-      '<div class="qres-main">' +
-        '<span class="badge ' + catClass(ev.category) + '">' + escapeHtml(ev.category || '행사') + '</span>' +
-        '<b class="qres-name">' + escapeHtml(ev.title || '행사') + '</b>' +
-        '<span class="qres-meta">' + escapeHtml(ev.date) + (ev.time ? ' ' + escapeHtml(ev.time) : '') +
-          (ev.location ? ' · ' + escapeHtml(ev.location) : '') + '</span>' +
-      '</div>' +
-    '</div>';
-  });
-
-  const mtRows = res.meetings.slice(0, GLOBAL_SEARCH_MAX).map(function (m) {
-    return '<div class="qres" role="button" tabindex="0" data-kind="meeting" data-id="' + m.id +
-      '" onclick="pickSearchMeeting(\'' + m.id + '\')">' +
-      '<div class="qres-main">' +
-        '<b class="qres-name">' + escapeHtml(m.title || '교사회의록') + '</b>' +
-        '<span class="qres-meta">' + escapeHtml(m.date || '') + '</span>' +
-        '<span class="qres-snip">' + escapeHtml(meetingNoteText(m).replace(/\s+/g, ' ').slice(0, 70)) + '</span>' +
-      '</div>' +
-    '</div>';
-  });
-
   const ntRows = res.notices.slice(0, GLOBAL_SEARCH_MAX).map(function (n) {
     return '<div class="qres" role="button" tabindex="0" data-kind="notice" data-id="' + n.id +
       '" onclick="pickSearchNotice(\'' + n.id + '\')">' +
@@ -26274,29 +25485,9 @@ function globalSearchPanelHtml(res, big) {
     '</div>';
   });
 
-  const bulRows = res.bulletins.slice(0, GLOBAL_SEARCH_MAX).map(function (b) {
-    const bits = [];
-    if ((b.images || []).length) bits.push('사진 ' + b.images.length + '장');
-    if ((b.files || []).length) bits.push('파일 ' + b.files.length + '개');
-    const fileNames = (b.files || []).map(function (f) { return f.name; }).join(', ');
-    return '<div class="qres" role="button" tabindex="0" data-kind="bulletin" data-id="' + escapeHtml(b.id) +
-      '" onclick="pickSearchBulletin(\'' + b.id + '\')">' +
-      '<div class="qres-main">' +
-        '<span class="badge b-count">주보</span>' +
-        '<b class="qres-name">' + escapeHtml(bulletinTitleText(b)) + '</b>' +
-        '<span class="qres-meta">' + escapeHtml(bulletinDateLabel(b.date)) +
-          (bits.length ? ' · ' + escapeHtml(bits.join(' · ')) : '') + '</span>' +
-        '<span class="qres-snip">' + escapeHtml(String(b.sermon || b.notes || fileNames || '').replace(/\s+/g, ' ').slice(0, 70)) + '</span>' +
-      '</div>' +
-    '</div>';
-  });
-
   return searchSectionHtml('학생', stuRows, res.students.length, 'students', '개인신상에서 보기') +
     searchSectionHtml('교사', tchRows, res.teachers.length, 'teachers', '교사 관리에서 보기') +
-    searchSectionHtml('주보', bulRows, res.bulletins.length, 'bulletins', '주보에서 보기') +
     searchSectionHtml('심방', visRows, res.visitations.length, 'visitation', '심방 기록에서 보기') +
-    searchSectionHtml('행사', evRows, res.events.length, 'events', '행사 달력에서 보기') +
-    searchSectionHtml('교사회의록', mtRows, res.meetings.length, 'meetings', '회의록에서 보기') +
     searchSectionHtml('공지', ntRows, res.notices.length, 'notices', '공지에서 보기');
 }
 
@@ -26427,15 +25618,7 @@ function jumpSearchSection(kind) {
   }
   if (kind === 'teachers') { switchTab('teachers'); return; }
   if (kind === 'visitation') { switchTab('visitation'); return; }
-  if (kind === 'events') { switchTab('events'); return; }
-  if (kind === 'meetings') {
-    switchTab('meetings');
-    const el = document.getElementById('meet-search');
-    if (el) { el.value = q; renderMeetingsView(); }
-    return;
-  }
   if (kind === 'notices') { switchTab('announcements'); return; }
-  if (kind === 'bulletins') { switchTab('bulletins'); return; }
 }
 
 function flashSearchTarget(selector) {
@@ -26461,7 +25644,8 @@ function pickSearchVisitation(visId) {
   const stu = v ? appState.students.find(function (s) { return s.id === v.studentId; }) : null;
   hideGlobalSearchPanel();
   const _cidVis = stu ? classIdOf(stu) : '';
-  visClassChip = (_cidVis && (_cidVis !== CANAAN_CLASS_ID || canaanRoomAllowed())) ? _cidVis : defaultVisClassId();
+  const _visMyLock = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+  visClassChip = _visMyLock || ((_cidVis && (_cidVis !== CANAAN_CLASS_ID || canaanRoomAllowed())) ? _cidVis : defaultVisClassId());
   switchTab('visitation');
   flashSearchTarget('[data-vis-id="' + visId + '"]');
 }
@@ -33139,7 +32323,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 15:15';
+const APP_BUILD = '2026-12-26 16:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -37396,38 +36580,7 @@ function prayerBoardItems(students) {
       });
       return;
     }
-    items.push({
-      kind: 'teacher', personId: String(r.teacherId || ''), visId: '',
-      name: r.teacherName || '선생님',
-      classLabel: r.kind === 'class' ? (r.classLabel || '우리 반') : '교사 개인',
-      date: String(r.date || ''), prayer: String(r.prayer || '').trim(),
-      teacher: r.teacherName || '선생님', scopeKind: r.kind,
-      createdAt: Number(r.createdAt) || 0
-    });
-  });
-  /* 교사 심방 기록에 적은 기도제목 */
-  (appState.teachers || []).forEach(function (t) {
-    if (!t) return;
-    const cls = teacherClassRef(t);
-    const classTag = cls ? classDisplayLabel(cls.grade, cls.name) : '교사';
-    (appState.teacherVisitations || []).forEach(function (v) {
-      if (String(v.teacherId) !== String(t.id)) return;
-      const prayer = String(v.prayer || '').trim();
-      if (!prayer) return;
-      items.push({
-        kind: 'teacher', personId: String(t.id), visId: String(v.id || ''),
-        name: t.name, classLabel: classTag,
-        date: String(v.date || ''), prayer: prayer, teacher: String(v.teacher || v.author || '').trim(),
-        createdAt: Number(v.createdAt) || 0
-      });
-    });
-    if (t.prayerNeed) {
-      const hasT = items.some(function (it) { return it.kind === 'teacher' && it.personId === String(t.id); });
-      if (!hasT) {
-        items.push({ kind: 'teacher', personId: String(t.id), visId: '', name: t.name, classLabel: classTag,
-          date: '', prayer: '', teacher: '', prayerNeedOnly: true, createdAt: 0 });
-      }
-    }
+    /* 🗑️ 287) 교사 기도제목 제거 — 교사 개인·반 기도제목은 모아보기에 넣지 않는다 (학생 기도제목만) */
   });
   return items.sort(function (a, b) {
     return String(b.date || '').localeCompare(String(a.date || '')) || ((Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)) ||
@@ -37470,7 +36623,7 @@ function prayerBoardScope() {
 function buildPrayerBoardText(students) {
   const items = prayerBoardItems(students);
   const lines = [];
-  lines.push('🙏 벧엘교회 고등부 · 기도제목 모음');
+  lines.push('🙏 벧엘교회 고등부 · 학생 기도제목 모음');
   lines.push('(' + getTodayString() + ' 기준 · ' + items.length + '건)');
   lines.push('');
   if (!items.length) { lines.push('모아 둔 기도제목이 없습니다.'); return lines.join('\n'); }
@@ -37484,10 +36637,10 @@ function buildPrayerBoardText(students) {
 function prayerBoardHtml(students) {
   const items = prayerBoardItems(students);
   let html = '<div class="pb-board" id="prayer-board">' +
-    '<div class="pb-head"><b>🙏 기도제목 모아보기</b><span class="pb-count" id="prayer-board-count">' + items.length + '건</span>' +
+    '<div class="pb-head"><b>🙏 학생 기도제목</b><span class="pb-count" id="prayer-board-count">' + items.length + '건</span>' +
     '<button type="button" class="btn btn-sm btn-kakao" id="prayer-board-copy" onclick="copyPrayerBoardText()">📤 기도제목 카톡 복사</button></div>';
   if (!items.length) {
-    html += '<div class="care-empty">아직 모아 둔 기도제목이 없습니다.<br>학생 심방 기록의 <b>🙏 기도제목</b>이나 위 <b>[🙏 기도제목 적기]</b>로 적은 선생님 기도제목이 여기에 모입니다.</div>';
+    html += '<div class="care-empty">아직 모아 둔 학생 기도제목이 없습니다.<br>학생 심방 기록의 <b>🙏 기도제목</b>이 여기에 모입니다.</div>';
   } else {
     html += items.map(prayerBoardCardHtml).join('');
   }
@@ -38418,9 +37571,12 @@ function renderWeeklyAlertBanner() {
   const toggle = document.getElementById('wkb-toggle');
   if (!body) return;
 
-  const events = upcomingEventsWithin(WEEKLY_EVENT_DAYS);
-  const absences = absenceStudents(null, sundayRefOf(getTodayString()));
-  const total = events.length + (absences.length ? 1 : 0);
+  /* 🗑️ 287) 행사 기능 정리 — 이번 주 알림은 3주+ 연속 결석 학생만 알린다 (일반 담임은 자기 반 학생만) */
+  const _absLock = (typeof teacherHomeroomClassId === 'function') ? teacherHomeroomClassId() : '';
+  const absences = absenceStudents(null, sundayRefOf(getTodayString())).filter(function (st) {
+    return !_absLock || classIdOf(st) === _absLock;
+  });
+  const total = (absences.length ? 1 : 0);
 
   if (!total) {
     body.innerHTML = '';
@@ -38428,8 +37584,7 @@ function renderWeeklyAlertBanner() {
     return;
   }
 
-  body.innerHTML = events.map(weeklyAlertEventHtml).join('') +
-    (absences.length ? weeklyAlertAbsenceHtml(absences) : '');
+  body.innerHTML = absences.length ? weeklyAlertAbsenceHtml(absences) : '';
   if (countEl) countEl.textContent = total;
   box.classList.remove('hidden');
   const collapsed = weeklyAlertCollapsed();
@@ -42645,9 +41800,8 @@ function applyQuickProfilePaste() {
    ========================================================================== */
 const ADMIN_MODE_KEY = 'bethel_admin_mode';      /* '1' = 관리모드 켜짐 */
 const SIMPLE_MODE_KEY = 'bethel_simple_mode';    /* 옛 기기 호환 */
-const SIMPLE_TABS = ['attendance', 'visitation', 'students', 'sms', 'officers', 'events', 'bulletins', 'chat', 'pastor', 'meetings', 'offerings'];
-const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '🧑 신상', visitation: '🙏 심방', sms: '✉️ 단체문자',
-  events: '📅 행사', bulletins: '📰 주보' };
+const SIMPLE_TABS = ['attendance', 'visitation', 'students', 'officers', 'chat', 'pastor', 'offerings'];
+const SIMPLE_TAB_LABELS = { attendance: '✅ 출석', students: '🧑 신상', visitation: '🙏 심방' };
 const FULL_ONLY_TABS = ['teachers', 'announcements',
   'ledger', 'duty', 'report', 'export'];
 
@@ -43603,7 +42757,6 @@ function saveEditDeleteAllowed(next, message) {
 
 /* 메뉴 체크 목록 + 순서 — 주일 출석은 [필수]로 잠겨 있고, ▲ ▼ 로 탭 순서를 바꾼다 */
 function deptMenuItem(id) {
-  if (id === 'sms') return { id: 'sms', label: '단체문자', ic: '📨', sms: true };
   return TAB_MENUS.filter(function (t) { return t.id === id; })[0] || null;
 }
 function renderDeptTabGrid() {
@@ -44822,40 +43975,6 @@ function renderPastorOverview() {
     '<span class="pc-label">📢 진행 중 공지 <span class="pc-count" id="psn-val-notice">' + d.noticeCount + '건</span></span>' +
     '<span class="pc-lines" id="psn-notice-lines">' + noticeHtml + '</span>' +
     '<span class="pc-go">공지 탭 →</span></button>';
-
-  /* 다가오는 행사 */
-  let evHtml = '';
-  if (d.upcoming.length) {
-    evHtml = d.upcoming.slice(0, 3).map(function (ev) {
-      return '<span class="pc-line"><span class="pc-dday">' + escapeHtml(dDayLabel(ev.date)) + '</span><span class="v">' +
-        escapeHtml(shortDateLabel(ev.date) + ' ' + (ev.title || '행사')) +
-        (ev.time ? ' <span class="pc-dim">· ' + escapeHtml(ev.time) + '</span>' : '') + '</span></span>';
-    }).join('');
-    if (d.upcoming.length > 3) evHtml += '<span class="pc-line muted"><span class="v">외 ' + (d.upcoming.length - 3) + '건 더 있습니다.</span></span>';
-  } else {
-    evHtml = '<span class="pc-line muted"><span class="v">다가오는 행사가 없습니다.</span></span>';
-  }
-  html += '<button type="button" class="pastor-card wide info" id="psn-card-events" onclick="pastorCardTap(\'events\')" title="행사 탭 열기">' +
-    '<span class="pc-label">📅 다가오는 행사 <span class="pc-count" id="psn-val-events">' + d.upcoming.length + '건</span></span>' +
-    '<span class="pc-lines" id="psn-events-lines">' + evHtml + '</span>' +
-    '<span class="pc-go">행사 달력 →</span></button>';
-
-  /* 진행 중 교사 투표 */
-  let pollHtml = '';
-  if (d.openPolls.length) {
-    pollHtml = d.openPolls.slice(0, 3).map(function (p) {
-      const dl = String(p.deadline || '');
-      return '<span class="pc-line"><span class="k">🟢</span><span class="v">' + escapeHtml(p.title || '투표') +
-        (dl ? ' <span class="pc-dim">· 마감 ' + escapeHtml(dl) + '</span>' : '') + '</span></span>';
-    }).join('');
-    if (d.openPolls.length > 3) pollHtml += '<span class="pc-line muted"><span class="v">외 ' + (d.openPolls.length - 3) + '건 더 있습니다.</span></span>';
-  } else {
-    pollHtml = '<span class="pc-line muted"><span class="v">진행 중인 교사 투표가 없습니다.</span></span>';
-  }
-  html += '<button type="button" class="pastor-card wide info" id="psn-card-polls" onclick="pastorCardTap(\'polls\')" title="교사 투표 화면 열기">' +
-    '<span class="pc-label">🗳️ 진행 중 교사 투표 <span class="pc-count" id="psn-val-polls">' + d.openPolls.length + '건</span></span>' +
-    '<span class="pc-lines" id="psn-polls-lines">' + pollHtml + '</span>' +
-    '<span class="pc-go">투표 화면 →</span></button>';
 
   box.innerHTML = html;
 }
@@ -48131,6 +47250,13 @@ function startApp() {
       if (typeof clearTeacherHomeAuto === 'function') clearTeacherHomeAuto();
     }
   } catch (e) { /* 무시 */ }
+  /* 📅 287) 2026-12-26 16:05 — 홈 [다가오는 일정] 카드(?tab=events&from=pastor&solo=1)로 들어오면 일정 읽기 전용 요약 창을 띄운다 */
+  try {
+    const _schq = new URLSearchParams(location.search);
+    if (_schq.get('tab') === 'events' || _schq.get('open') === 'schedule') {
+      setTimeout(function () { try { openScheduleReadonlyModal(); } catch (eSch) { /* 무시 */ } }, 320);
+    }
+  } catch (e) { /* 무시 */ }
   /* 🙋 245-246) 루트 홈 [🙋 교사 출석 체크하기] → ?tab=pastor&solo=1&focus=teacher-att : 오늘 교사 출석 카드를 바로 보여 준다 */
   try {
     const _fqp = new URLSearchParams(location.search);
@@ -48231,6 +47357,36 @@ function startApp() {
     }
   });
 }
+
+/* 📅 287) 2026-12-26 16:05 — 다가오는 일정 읽기 전용 요약
+   홈(index.html) [다가오는 일정] 카드는 그대로 두고, 그 카드(app.html?solo=1&tab=events&from=pastor)로
+   들어오면 행사 화면 대신 이 창만 띄운다. 자료(appState.events)는 그대로 읽기만 한다. */
+function openScheduleReadonlyModal() {
+  const body = document.getElementById('schedule-readonly-body');
+  const sub = document.getElementById('schedule-readonly-sub');
+  if (!body) return;
+  const today = getTodayString();
+  const list = (appState.events || []).filter(function (ev) {
+    const d = String(ev.date || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today;
+  }).sort(function (a, b) {
+    return String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''), 'ko');
+  });
+  if (sub) sub.textContent = '오늘 ' + today + ' 기준 · ' + list.length + '건 · 읽기 전용';
+  if (!list.length) {
+    body.innerHTML = '<div class="pastor-info-list"><div class="pastor-info-row"><span class="v">다가오는 일정이 없습니다.</span></div></div>';
+  } else {
+    body.innerHTML = '<div class="pastor-info-list">' + list.slice(0, 12).map(function (ev) {
+      const dd = (typeof dDayLabel === 'function') ? dDayLabel(ev.date) : '';
+      return '<div class="pastor-info-row"><b>' + escapeHtml(String(ev.date).slice(5).replace('-', '/')) + (dd ? ' ' + escapeHtml(dd) : '') + '</b>' +
+        '<span class="v"><b>' + escapeHtml(ev.title || '일정') + '</b>' + (ev.time ? ' · ' + escapeHtml(ev.time) : '') +
+        (ev.location ? '<br>' + escapeHtml(ev.location) : '') + '</span></div>';
+    }).join('') + (list.length > 12 ? '<div class="pastor-info-row"><span class="v">외 ' + (list.length - 12) + '건</span></div>' : '') + '</div>' +
+      '<p class="pastor-info-note">홈 화면 [다가오는 일정]과 같은 일정입니다. 일정 관리는 관리자모드에서 합니다.</p>';
+  }
+  openModal('schedule-readonly-modal');
+}
+function closeScheduleReadonlyModal() { closeModal('schedule-readonly-modal'); }
 
 /* ===== Firebase 실시간 공유 ===== */
 /* 이 웹 주소판은 흥국 님 Firebase Realtime Database 와 이어져 있다.
