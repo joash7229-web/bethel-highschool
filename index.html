@@ -279,10 +279,12 @@
   .qt-btn:active{transform:scale(.985);}
 
   /* 📅 278) 다가오는 일정 — 공지사항 카드와 같은 섹션 카드 (기본 최대 3건 · 공지 있으면 컴팩트 1~2건) */
-  .sched{display:flex; flex-direction:column; flex:1 1 auto; min-height:0; max-height:clamp(180px,31dvh,250px);}
+  /* 📐 288) 2026-12-26 17:05 흥국 님 "이렇게 크게 보여" — 일정이 1건이어도 카드가 남는 높이를 늘려 큰 흰 여백이 생기지 않도록,
+     일정 카드는 내용 높이에 딱 맞춘다(flex:0 0 auto · max-height 없음). 남는 화면 높이는 .wrap 정렬이 나눠 맡는다. */
+  .sched{display:flex; flex-direction:column; flex:0 0 auto; min-height:0;}
   .sched-card{
-    position:relative; flex:1 1 auto; min-height:0;
-    display:flex; align-items:stretch; gap:8px;
+    position:relative; flex:0 0 auto;
+    display:flex; align-items:center; gap:8px;
     padding:clamp(7px,1.0dvh,11px) 10px clamp(7px,1.0dvh,11px) 12px;
     border-radius:16px; border:2px solid #8CCCD3; background:#FFFFFF;
     box-shadow:0 2px 8px rgba(32,74,102,.06);
@@ -651,7 +653,6 @@
     .notice-line{font-size:16.5px;}
     .notice-preview{font-size:13.5px;}
     .notice-arrow{width:28px;height:28px;}
-    .sched{max-height:clamp(170px,31dvh,235px);}
     .sched-card{padding:6px 9px 6px 11px;gap:7px;}
     .sched-row{gap:8px;padding:1px 0;}
     .sched-date{min-width:70px;padding:3px 6px;}
@@ -854,7 +855,7 @@
         <a class="app-tile app-tile--all" href="./app.html?tab=pastor&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 한번에 보기 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
           <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg></span>
           <span class="app-tile-name">한번에 보기</span>
-          <span class="app-tile-tags">주보 · 행사 · 통계</span>
+          <span class="app-tile-tags">생일 · 교사 · 지침서</span>
         </a>
       </div>
     </section>
@@ -879,13 +880,13 @@
       </button>
     </section>
 
-    <!-- 📅 278) 다가오는 일정 카드 — bethel_state/events 를 읽기 전용 GET 으로 읽어 최대 3건(공지 있으면 컴팩트 1~2건), 누르면 행사 화면 -->
+    <!-- 📅 278) 다가오는 일정 카드 — bethel_state/events 를 읽기 전용 GET 으로 읽어 최대 3건(공지 있으면 컴팩트 1~2건), 누르면 다가오는 일정 전체 보기 -->
     <section class="sched" id="schedule-section" aria-labelledby="schedule-title">
       <div class="sec-head">
         <h2 class="sec-title" id="schedule-title">다가오는 일정</h2>
         <span class="sec-sub">누르면 전체 보기</span>
       </div>
-      <a class="sched-card" id="home-schedule" href="./app.html?solo=1&amp;tab=events&amp;from=pastor" target="_blank" rel="noopener noreferrer" title="다가오는 일정 — 누르면 행사 화면을 엽니다" aria-label="다가오는 일정 — 누르면 행사 화면이 열립니다">
+      <a class="sched-card" id="home-schedule" href="./app.html?solo=1&amp;tab=events&amp;from=pastor" target="_blank" rel="noopener noreferrer" title="다가오는 일정 — 누르면 전체 일정을 엽니다" aria-label="다가오는 일정 — 누르면 전체 일정이 열립니다">
         <span class="sched-rows" id="home-sched-rows">
           <span class="sched-row sched-row--empty"><span class="sched-empty">다가오는 일정을 불러오는 중…</span></span>
         </span>
@@ -1316,7 +1317,7 @@
   </script>
 
   <script>
-  /* 📅 278) 다가오는 일정 카드 — bethel_state/events 를 읽기 전용 GET 으로 읽어 최대 3건(공지사항이 함께 보이면 컴팩트 1~2건)을 보여 주고, 누르면 행사 화면을 연다 */
+  /* 📅 278) 다가오는 일정 카드 — bethel_state/events 를 읽기 전용 GET 으로 읽어 최대 3건(공지사항이 함께 보이면 컴팩트 1~2건)을 보여 주고, 누르면 다가오는 일정 전체(읽기 전용 창)를 연다 */
   (function () {
     var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
     var section = document.getElementById('schedule-section');
@@ -1391,8 +1392,8 @@
       }
       if (!upcoming.length) {
         rowsEl.appendChild(emptyRow('등록된 일정이 없습니다'));
-        card.setAttribute('title', '다가오는 일정 — 등록된 일정이 없습니다 — 누르면 행사 화면을 엽니다');
-        card.setAttribute('aria-label', '다가오는 일정 — 등록된 일정이 없습니다. 누르면 행사 화면이 열립니다');
+        card.setAttribute('title', '다가오는 일정 — 등록된 일정이 없습니다 — 누르면 전체 일정을 엽니다');
+        card.setAttribute('aria-label', '다가오는 일정 — 등록된 일정이 없습니다. 누르면 전체 일정이 열립니다');
         return;
       }
       var show = Math.max(1, Math.min(n, upcoming.length));
@@ -1400,8 +1401,8 @@
       var first = upcoming[0];
       var extra = upcoming.length > show ? ' 외 ' + (upcoming.length - show) + '건' : '';
       var label = shortDate(first.date) + ' ' + eventTitle(first) + (clean(first.time) ? ' (' + clean(first.time) + ')' : '') + (clean(first.location) ? ' · ' + clean(first.location) : '') + extra;
-      card.setAttribute('title', '다가오는 일정 — ' + label + ' — 누르면 행사 화면을 엽니다');
-      card.setAttribute('aria-label', '다가오는 일정 — ' + label + '. 누르면 행사 화면이 열립니다');
+      card.setAttribute('title', '다가오는 일정 — ' + label + ' — 누르면 전체 일정을 엽니다');
+      card.setAttribute('aria-label', '다가오는 일정 — ' + label + '. 누르면 전체 일정이 열립니다');
     }
     function overflows() {
       var se = document.scrollingElement || document.documentElement;
