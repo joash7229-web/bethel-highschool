@@ -9061,6 +9061,55 @@ html.hr-compact-on #hr-top-toggle-mast:active{background:#D6E9F7}
 #section-attendance.hr-compact:not(.hr-top-open) > .panel.panel-flush > .panel-note > #att-list-summary-text,
 #section-attendance.hr-compact:not(.hr-top-open) > .panel.panel-flush > .panel-note > .note-long{display:none !important}
 </style>
+<style id="build-286">
+/* ==========================================================================
+   📎 286) 2026-12-26 15:15 흥국 님 "교사 회의록 첨부 파일로 올릴수 있도록, 그림,pdf,whp 올리면 이미지로 변환"
+   · 회의록 카드 안 첨부 자리(.mt-attach) — 그림·PDF 쪽 그림은 누르면 크게 보기(기존 주보 크게 보기 창),
+     한글(.hwp)은 원본 파일 그대로 [📥 내려받기].
+   · 작성·수정 창 첨부 칸(#meeting-attach-field) — 고르는 중·바꾸는 중(1/3쪽 변환 중…)·빼기.
+   ========================================================================== */
+.mt-attach{display:flex;flex-direction:column;gap:7px;border-top:1px dashed rgba(22,65,148,.45);padding-top:8px;margin-top:1px}
+.mt-att{border:1px solid rgba(22,65,148,.22);border-radius:12px;background:var(--paper-field,#FBF9F4);padding:8px;display:flex;flex-direction:column;gap:6px}
+.mt-att-img{padding:7px}
+.mt-att-thumb{position:relative;display:block;width:100%;padding:0;border:1px solid rgba(22,65,148,.25);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.mt-att-thumb img{display:block;width:100%;max-height:320px;object-fit:contain;background:#fff}
+.mt-att-zoom{position:absolute;right:7px;bottom:7px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(17,32,58,.74);border-radius:99px;padding:2px 8px;line-height:1.5}
+.mt-att-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;font-size:11.5px;line-height:1.45;min-width:0}
+.mt-att-cap b{font-weight:800;color:var(--paper-ink,#1B2A44);font-size:12.5px;word-break:break-all}
+.mt-att-cap span{color:var(--ink-soft,#556);font-weight:700;font-size:10.5px}
+.mt-att-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mt-att-page{position:relative;padding:0;border:1px solid rgba(22,65,148,.25);border-radius:9px;overflow:hidden;background:#fff;cursor:zoom-in;min-height:64px;-webkit-tap-highlight-color:transparent}
+.mt-att-page img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;object-position:top}
+.mt-att-page span{position:absolute;right:4px;bottom:4px;font-size:10px;font-weight:800;color:#fff;background:rgba(17,32,58,.74);border-radius:6px;padding:0 5px;line-height:1.55}
+.mt-att-hwp{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
+.mt-att-hwp .mt-att-cap{flex:1 1 150px;flex-direction:column;align-items:flex-start;gap:0}
+.mt-att-hwp .btn{flex:0 0 auto;min-height:40px;padding:0 12px;font-weight:800}
+.mt-att-ico{font-size:22px;line-height:1;flex:0 0 auto}
+.mt-att-wait{flex-direction:row;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink-soft,#556)}
+.mt-att-err{font-size:11.5px;font-weight:700;color:var(--ink-soft,#556);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mt-att-wait-t{font-size:11px;font-weight:700;color:var(--ink-soft,#556)}
+
+/* 작성·수정 창 — 첨부 고르기 */
+#meeting-attach-field .mt-attach-row1{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#meeting-attach-field .mt-attach-pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:800;min-height:42px;padding:0 14px}
+.mt-attach-note{font-size:11px;line-height:1.55;color:var(--ink-soft,#556);word-break:keep-all}
+.mt-attach-progress{font-size:12px;font-weight:800;color:var(--brass,#164194);line-height:1.5}
+.mt-attach-draft{display:flex;flex-direction:column;gap:6px}
+.mt-att-empty{font-size:11.5px;font-weight:700;color:var(--faint,#8a93a3);padding:2px 1px}
+.mt-draft-row{display:flex;align-items:center;gap:8px;border:1px solid rgba(22,65,148,.22);border-radius:10px;background:var(--paper-field,#FBF9F4);padding:6px 8px}
+.mt-draft-thumb{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid rgba(22,65,148,.22);background:#fff;flex:0 0 auto}
+.mt-draft-ico{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:1px solid rgba(22,65,148,.22);font-size:21px;flex:0 0 auto}
+.mt-draft-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mt-draft-info b{font-size:12.5px;font-weight:800;color:var(--paper-ink,#1B2A44);word-break:break-all;line-height:1.35}
+.mt-draft-sub{font-size:10.5px;font-weight:700;color:var(--ink-soft,#556);line-height:1.4}
+.mt-draft-sub.busy{color:var(--brass,#164194)}
+.mt-draft-sub.err{color:#B3261E}
+.mt-draft-row .btn{flex:0 0 auto;min-height:36px}
+body.large-font .mt-att-cap b{font-size:14px}
+body.large-font .mt-att-cap span,body.large-font .mt-att-wait,body.large-font .mt-attach-note{font-size:12.5px}
+body.large-font .mt-draft-info b{font-size:14px}
+body.large-font .mt-draft-sub{font-size:12px}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
@@ -12816,6 +12865,18 @@ html.hr-compact-on #hr-top-toggle-mast:active{background:#D6E9F7}
           <textarea id="meeting-content" class="textarea" rows="6" placeholder="회의에서 나눈 내용을 자유롭게 적어 주세요.&#10;엔터를 치면 노트가 아래로 늘어나고, 복사한 글은 그대로 붙여넣을 수 있습니다."></textarea>
           <p class="note-edit-hint"><b>엔터</b>는 줄 바꿈만 합니다(저장되지 않습니다). <b>📋 클립보드 붙여넣기</b>가 막히면 노트 칸을 길게 눌러 [붙여넣기] 또는 Ctrl+V를 눌러 주세요.</p>
         </div>
+        <!-- 📎 286) 회의록 첨부 — 그림 · PDF(쪽 그림으로 자동 변환) · 한글(.hwp, 원본 파일 첨부) -->
+        <div class="field" id="meeting-attach-field">
+          <span class="label">📎 회의록 첨부 <span class="label-note">그림 · PDF · 한글(.hwp)</span></span>
+          <div class="mt-attach-row1">
+            <label class="btn btn-sm btn-soft-brass mt-attach-pick" for="meeting-attach-input">📎 그림 · PDF · 한글 올리기</label>
+            <input type="file" id="meeting-attach-input" class="photo-file" accept="image/*,.pdf,.hwp,.hwpx" multiple onchange="onMeetingAttachPicked(this)" aria-label="회의록 첨부 파일 고르기" />
+            <span class="mt-attach-note">그림은 자동으로 줄여 저장하고, PDF는 쪽마다 그림으로 바꿔 회의록 카드에서 바로 보여 줍니다.</span>
+          </div>
+          <p class="mt-attach-note">※ 한글(.hwp)은 파일로 첨부됩니다. 앱에서 바로 그림으로 보시려면 한글에서 'PDF로 저장'해 올려 주세요.</p>
+          <div class="mt-attach-progress" id="meeting-attach-progress" style="display:none" aria-live="polite"></div>
+          <div class="mt-attach-draft" id="meeting-attach-list"></div>
+        </div>
         <div class="hint-box" style="justify-content:space-between">
           <span class="k">일정(행사) 안건</span>
           <span>여기에 적은 일정은 저장하면 [행사] 탭에 자동 등록됩니다. 일정마다 <b>👥 세부 담당교사</b>(진행·간식·차량)도 함께 적으면 행사에 그대로 표시됩니다.</span>
@@ -16511,6 +16572,7 @@ window.addEventListener('popstate', function () {
       window.__modalHistFromPop = true;
       try {
         if (top.id === 'guide-viewer-modal') closeGuideViewer();
+        else if (top.id === 'meeting-modal') closeMeetingModal();
         else closeModal(top.id);
       } finally { window.__modalHistFromPop = false; }
       return;
@@ -23959,6 +24021,550 @@ function restoreMeetingEvent(meetingId, scheduleId) {
 const MEETING_CATEGORIES = ['교사회의', '예배/집회', '수련회/캠프', '심방/전도', '행사/생일', '기타'];
 let meetingAttendeeSelection = [];
 
+/* ------------------------------ 📎 286) 교사회의록 첨부 ------------------------------
+   그림(JPG/PNG/WEBP) · PDF(쪽마다 그림으로 변환) · 한글(.hwp/.hwpx, 원본 파일 그대로)
+   · 그림·PDF 쪽 그림·한글 원본은 Firebase 별도 노드 bethel_minute_files/{회의록id}/{첨부id} 에 저장한다.
+     (bethel_state 를 무겁게 만들지 않는다 — 회의록 레코드에는 가벼운 메타 attachMeta 만 둔다)
+   · 회의록 카드에서 바로 보기·확대(그림·PDF 쪽), 한글은 [📥 내려받기]
+   · 올리기·빼기는 기존 회의록 수정 권한(canEditMinutes · 서기·지정 관리자)을 그대로 따른다. */
+const MINUTE_FILES_DB_PATH = '/bethel_minute_files';
+const MINUTE_IMAGE_MAX_W = 1280;
+const MINUTE_IMAGE_Q = 0.78;
+const MINUTE_PDF_W = 900;
+const MINUTE_PDF_Q = 0.74;
+const MINUTE_PDF_MAX_PAGES = 12;
+const MINUTE_HWP_MAX_BYTES = 4 * 1024 * 1024;   /* 한글 원본 첨부 상한 4MB */
+const MINUTE_ATTACH_MAX_CHARS = 8000000;         /* 한 회의록 첨부 글자 수 상한(약 8MB) */
+let minuteFilesCache = {};        /* 회의록id → { 첨부id → { id, kind, name, pages[], dataUrl?, ... } } */
+let minuteFilesPending = {};      /* 회의록id → 불러오는 중 Promise */
+let minuteFilesFetchedAt = {};    /* 회의록id → 마지막 불러온 시각 */
+let minuteFilesErr = {};          /* 회의록id → 불러오기 실패 */
+let minuteAttachDraft = [];       /* 작성·수정 창에 담긴 첨부 목록(아직 올리지 않은 것 포함) */
+let minuteAttachRemoved = [];     /* 수정 창에서 뺀 기존 첨부 id — 저장할 때 노드에서 지운다 */
+let minuteAttachSaveSeq = 0;      /* 저장 중 창을 닫았는지 가려내는 표식 */
+let minuteAttachQueue = Promise.resolve();   /* 첨부는 한 개씩 차례로 바꾼다 */
+
+function minuteFilesDbBase() {
+  try { if (window.BETHEL_MINUTE_FILES_DB_URL) return String(window.BETHEL_MINUTE_FILES_DB_URL); } catch (e) { /* 무시 */ }
+  return 'https://bethel-highschool-default-rtdb.firebaseio.com';
+}
+function minuteFilesUrl(minuteId, fileId) {
+  let u = minuteFilesDbBase() + MINUTE_FILES_DB_PATH + '/' + encodeURIComponent(String(minuteId || ''));
+  if (fileId) u += '/' + encodeURIComponent(String(fileId));
+  return u + '.json';
+}
+function minuteFilesRequest(url, method, body) {
+  return new Promise(function (resolve, reject) {
+    try {
+      if (typeof fetch !== 'function') { reject(new Error('연결할 수 없습니다')); return; }
+      let done = false;
+      const timer = setTimeout(function () { if (!done) { done = true; reject(new Error('시간 초과')); } }, 25000);
+      const opts = { method: method || 'GET', cache: 'no-store' };
+      if (body !== undefined) { opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(body); }
+      fetch(url, opts).then(function (r) {
+        if (done) return null;
+        return r.text().then(function (txt) {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          if (!r.ok) { reject(new Error('HTTP ' + r.status)); return; }
+          let data = null;
+          try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+          resolve(data);
+        });
+      }).catch(function (err) { if (!done) { done = true; clearTimeout(timer); reject(err); } });
+    } catch (e) { reject(e); }
+  });
+}
+
+function normalizeMeetingAttachMeta(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  list.forEach(function (a, i) {
+    const src = (a && typeof a === 'object') ? a : {};
+    const kind = (src.kind === 'image' || src.kind === 'pdf' || src.kind === 'hwp') ? src.kind : '';
+    if (!kind) return;
+    out.push({
+      id: src.id ? String(src.id) : ('mf_' + i),
+      kind: kind,
+      name: String(src.name == null ? '첨부' : src.name),
+      mime: String(src.mime == null ? '' : src.mime),
+      size: Number(src.size) || 0,
+      pageCount: Number(src.pageCount) || 0,
+      nodeKey: String(src.nodeKey == null ? '' : src.nodeKey),
+      uploadedAt: Number(src.uploadedAt) || 0
+    });
+  });
+  return out;
+}
+
+function minuteAttachKindOf(file) {
+  if (!file) return '';
+  const name = String(file.name || '');
+  const type = String(file.type || '');
+  if (/^image\//i.test(type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(name)) return 'image';
+  if (/pdf/i.test(type) || /\.pdf$/i.test(name)) return 'pdf';
+  if (/\.(hwp|hwpx)$/i.test(name) || /hwp/i.test(type)) return 'hwp';
+  return '';
+}
+
+/* 그림 줄이기 — 가로 최대 1280px · JPEG 0.78 */
+function compressMeetingImage(file) {
+  return new Promise(function (resolve, reject) {
+    if (!file) { reject(new Error('그림 파일이 없습니다.')); return; }
+    let url = '';
+    try { url = URL.createObjectURL(file); } catch (e) { reject(new Error('그림을 열지 못했습니다.')); return; }
+    const img = new Image();
+    const fail = function () {
+      try { URL.revokeObjectURL(url); } catch (e) { /* 무시 */ }
+      reject(new Error('그림으로 읽을 수 없는 파일입니다. jpg·png 사진으로 해 보세요.'));
+    };
+    img.onload = function () {
+      try { URL.revokeObjectURL(url); } catch (e) { /* 무시 */ }
+      try {
+        const w = img.naturalWidth || img.width || 0;
+        const h = img.naturalHeight || img.height || 0;
+        if (!w || !h) { reject(new Error('그림 크기를 읽지 못했습니다.')); return; }
+        const scale = Math.min(1, MINUTE_IMAGE_MAX_W / w);
+        const cw = Math.max(1, Math.round(w * scale));
+        const ch = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { reject(new Error('그림을 줄이지 못했습니다.')); return; }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, cw, ch);
+        let out = '';
+        try { out = canvas.toDataURL('image/jpeg', MINUTE_IMAGE_Q); } catch (e) { out = ''; }
+        if (!/^data:image\/jpeg;base64,.+/i.test(out)) { reject(new Error('그림을 저장 모양으로 바꾸지 못했습니다.')); return; }
+        resolve({ dataUrl: out, width: cw, height: ch });
+      } catch (err) { reject(new Error('그림을 줄이지 못했습니다.')); }
+    };
+    img.onerror = fail;
+    try { img.src = url; } catch (e) { fail(); }
+  });
+}
+
+/* PDF → 쪽마다 JPEG 그림 (pdf.js 는 이 파일 안에 들어 있음 · 이 기기 안에서만 바꾼다) */
+function convertMeetingPdf(file, onProgress) {
+  return new Promise(function (resolve, reject) {
+    if (!isPdfFile(file)) { reject(new Error('PDF 파일이 아닙니다.')); return; }
+    const reader = new FileReader();
+    reader.onerror = function () { reject(new Error('PDF 파일을 읽지 못했습니다.')); };
+    reader.onload = function () {
+      const buf = reader.result;
+      const start = function () {
+        try {
+          window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 }).promise.then(function (doc) {
+            const allPages = doc.numPages;
+            const total = Math.min(allPages, MINUTE_PDF_MAX_PAGES);
+            const ratio = Math.min(1.6, Math.max(1.3, window.devicePixelRatio || 1));
+            const width = MINUTE_PDF_W;
+            const pages = [];
+            let chain = Promise.resolve();
+            for (let n = 1; n <= total; n++) {
+              (function (pageNo) {
+                chain = chain.then(function () {
+                  if (onProgress) onProgress(pageNo, total, allPages);
+                  return doc.getPage(pageNo).then(function (page) {
+                    const base = page.getViewport({ scale: 1 });
+                    const viewport = page.getViewport({ scale: (width * ratio) / base.width });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(viewport.width));
+                    canvas.height = Math.max(1, Math.round(viewport.height));
+                    const c2 = canvas.getContext('2d');
+                    c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, canvas.width, canvas.height);
+                    return page.render({ canvasContext: c2, viewport: viewport }).promise.then(function () {
+                      let url = '';
+                      try { url = canvas.toDataURL('image/jpeg', MINUTE_PDF_Q); } catch (e) { url = ''; }
+                      if (!url) { try { url = canvas.toDataURL('image/png'); } catch (e2) { url = ''; } }
+                      pages.push(url);
+                    });
+                  });
+                });
+              })(n);
+            }
+            return chain.then(function () {
+              resolve({ pages: pages.filter(Boolean), total: total, allPages: allPages, truncated: allPages > total });
+            });
+          }).catch(function (err) { reject(new Error('PDF를 그리지 못했습니다' + (err && err.message ? ' (' + err.message + ')' : ''))); });
+        } catch (e) { reject(e); }
+      };
+      try {
+        if (pdfLibReady()) start();
+        else ensurePdfLib().then(start).catch(function () { reject(new Error('PDF 도구를 불러오지 못했습니다.')); });
+      } catch (e) { reject(e); }
+    };
+    try { reader.readAsArrayBuffer(file); } catch (e) { reject(new Error('PDF 파일을 읽지 못했습니다.')); }
+  });
+}
+
+/* ------------------------------ 작성·수정 창 첨부 담기 ------------------------------ */
+function onMeetingAttachPicked(input) {
+  const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+  try { if (input) input.value = ''; } catch (e) { /* 무시 — 같은 파일도 다시 고를 수 있게 */ }
+  if (!files.length) return;
+  if (requireMinutesEditor()) return;
+  addMeetingAttachFiles(files);
+}
+
+function addMeetingAttachFiles(files) {
+  files.forEach(function (file) {
+    const kind = minuteAttachKindOf(file);
+    if (!kind) {
+      showToast('그림(jpg·png) · PDF · 한글(.hwp) 파일만 첨부할 수 있습니다. (' + (file && file.name ? file.name : '파일') + ')', 'warning');
+      return;
+    }
+    if (kind === 'hwp' && (Number(file.size) || 0) > MINUTE_HWP_MAX_BYTES) {
+      showToast('한글 파일은 4MB 이하만 첨부할 수 있습니다. (' + file.name + ' · ' + formatBytes(Number(file.size) || 0) + ') 한글에서 PDF로 저장해 올리면 앱에서 바로 그림으로 보입니다.', 'warning');
+      return;
+    }
+    const draft = {
+      id: 'mf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      kind: kind,
+      name: String(file.name || '첨부'),
+      mime: String(file.type || ''),
+      size: Number(file.size) || 0,
+      pages: [],
+      dataUrl: '',
+      pageCount: 0,
+      truncated: false,
+      status: 'converting',
+      progress: '준비 중…',
+      error: '',
+      existing: false,
+      uploadedAt: Date.now()
+    };
+    minuteAttachDraft.push(draft);
+    renderMeetingAttachDraft();
+    minuteAttachQueue = minuteAttachQueue.then(function () { return convertMeetingAttachOne(file, draft); }).catch(function () { /* 무시 */ });
+  });
+}
+
+function convertMeetingAttachOne(file, draft) {
+  const finish = function () { renderMeetingAttachDraft(); };
+  draft.status = 'converting'; draft.progress = '바꾸는 중…'; finish();
+  if (draft.kind === 'image') {
+    draft.progress = '그림 줄이는 중…'; finish();
+    return compressMeetingImage(file).then(function (out) {
+      draft.pages = [out.dataUrl];
+      draft.pageCount = 1;
+      draft.width = out.width;
+      draft.height = out.height;
+      draft.size = Math.round(out.dataUrl.length * 0.75);
+      draft.status = 'ready'; draft.progress = '';
+      finish();
+    }).catch(function (err) {
+      draft.status = 'error'; draft.error = (err && err.message) || '그림을 바꾸지 못했습니다.'; finish();
+      showToast(draft.name + ' — ' + draft.error, 'warning');
+    });
+  }
+  if (draft.kind === 'pdf') {
+    draft.progress = 'PDF 읽는 중…'; finish();
+    return convertMeetingPdf(file, function (pageNo, total) {
+      draft.progress = pageNo + '/' + total + '쪽 변환 중…';
+      finish();
+    }).then(function (res) {
+      const pages = (res && res.pages) || [];
+      if (!pages.length) throw new Error('PDF 에서 쪽 그림을 만들지 못했습니다.');
+      const chars = pages.reduce(function (n, p) { return n + String(p || '').length; }, 0);
+      if (chars > MINUTE_ATTACH_MAX_CHARS) throw new Error('PDF 가 너무 큽니다(그림 ' + formatBytes(Math.round(chars * 0.75)) + '). 쪽 수가 적은 PDF 로 나눠 올려 주세요.');
+      draft.pages = pages;
+      draft.pageCount = pages.length;
+      draft.truncated = !!res.truncated;
+      draft.size = Math.round(chars * 0.75);
+      draft.status = 'ready'; draft.progress = '';
+      finish();
+      if (res.truncated) showToast(draft.name + ' — PDF 가 ' + res.allPages + '쪽이라 앞 ' + pages.length + '쪽만 첨부했습니다.', 'warning');
+    }).catch(function (err) {
+      draft.status = 'error'; draft.error = (err && err.message) || 'PDF 를 바꾸지 못했습니다.'; finish();
+      showToast(draft.name + ' — ' + draft.error, 'warning');
+    });
+  }
+  /* 한글(.hwp / .hwpx) — 바꾸지 않고 원본 파일을 그대로 첨부(Base64) */
+  draft.progress = '한글 파일 담는 중…'; finish();
+  return new Promise(function (resolve) {
+    try {
+      const fr = new FileReader();
+      fr.onload = function () { draft.dataUrl = String(fr.result || ''); resolve(); };
+      fr.onerror = function () { resolve(); };
+      fr.readAsDataURL(file);
+    } catch (e) { resolve(); }
+  }).then(function () {
+    if (!/^data:/i.test(draft.dataUrl)) {
+      draft.status = 'error'; draft.error = '한글 파일을 읽지 못했습니다.'; finish();
+      showToast(draft.name + ' — ' + draft.error, 'warning');
+      return;
+    }
+    if (draft.dataUrl.length > MINUTE_ATTACH_MAX_CHARS) {
+      draft.status = 'error'; draft.error = '파일이 너무 큽니다(4MB 초과).'; finish();
+      return;
+    }
+    draft.size = Math.max(Number(draft.size) || 0, Math.round(draft.dataUrl.length * 0.75));
+    draft.pageCount = 0;
+    draft.status = 'ready'; draft.progress = '';
+    finish();
+  });
+}
+
+function renderMeetingAttachDraft() {
+  const box = document.getElementById('meeting-attach-list');
+  const prog = document.getElementById('meeting-attach-progress');
+  if (!box) return;
+  const busy = minuteAttachDraft.filter(function (a) { return a.status === 'converting'; });
+  if (prog) {
+    if (busy.length) { prog.style.display = ''; prog.textContent = '⏳ ' + busy[0].name + ' — ' + (busy[0].progress || '변환 중…'); }
+    else { prog.style.display = 'none'; prog.textContent = ''; }
+  }
+  if (!minuteAttachDraft.length) {
+    box.innerHTML = '<div class="mt-att-empty">첨부한 파일이 없습니다.</div>';
+    return;
+  }
+  box.innerHTML = minuteAttachDraft.map(function (a, i) {
+    const thumbSrc = (a.pages && a.pages[0]) ? a.pages[0] : '';
+    const icon = a.kind === 'hwp' ? '📄' : (a.kind === 'pdf' ? '📕' : '🖼️');
+    const thumb = thumbSrc
+      ? '<img class="mt-draft-thumb" src="' + thumbSrc + '" alt="" />'
+      : '<span class="mt-draft-ico" aria-hidden="true">' + icon + '</span>';
+    let sub = '';
+    if (a.status === 'converting') sub = '<span class="mt-draft-sub busy">' + escapeHtml(a.progress || '변환 중…') + '</span>';
+    else if (a.status === 'error') sub = '<span class="mt-draft-sub err">' + escapeHtml(a.error || '바꾸지 못했습니다.') + '</span>';
+    else if (a.kind === 'pdf') sub = '<span class="mt-draft-sub">PDF · ' + (((a.pages || []).length) || a.pageCount || 0) + '쪽' + (a.truncated ? ' (앞 ' + (a.pages || []).length + '쪽만)' : '') + ' · ' + formatBytes(a.size || 0) + '</span>';
+    else if (a.kind === 'hwp') sub = '<span class="mt-draft-sub">한글 파일 · ' + formatBytes(a.size || 0) + ' · 파일로 첨부</span>';
+    else sub = '<span class="mt-draft-sub">그림' + (a.width ? ' ' + a.width + '×' + a.height : '') + ' · ' + formatBytes(a.size || 0) + '</span>';
+    return '<div class="mt-draft-row" data-draft-idx="' + i + '">' + thumb +
+      '<div class="mt-draft-info"><b>' + escapeHtml(a.name) + '</b>' + sub + '</div>' +
+      (a.status === 'converting' ? '' : '<button type="button" class="btn btn-sm btn-soft-red" onclick="removeMeetingAttachDraft(' + i + ')">✕ 빼기</button>') +
+    '</div>';
+  }).join('');
+}
+
+function removeMeetingAttachDraft(index) {
+  const i = Number(index);
+  if (!(i >= 0 && i < minuteAttachDraft.length)) return;
+  if (requireMinutesEditor()) return;
+  const a = minuteAttachDraft[i];
+  if (a && a.existing) minuteAttachRemoved.push(a.id);
+  minuteAttachDraft.splice(i, 1);
+  renderMeetingAttachDraft();
+  showToast(a && a.existing ? '첨부를 뺐습니다. [수정 저장]을 누르면 지워집니다.' : '첨부를 뺐습니다.');
+}
+
+function initMeetingAttachDraft(meeting) {
+  minuteAttachRemoved = [];
+  minuteAttachDraft = [];
+  if (meeting && Array.isArray(meeting.attachMeta)) {
+    const store = minuteFilesCache[meeting.id] || {};
+    meeting.attachMeta.forEach(function (meta) {
+      if (!meta || !meta.id) return;
+      const rec = store[meta.id] || null;
+      minuteAttachDraft.push({
+        id: meta.id,
+        kind: meta.kind,
+        name: meta.name || '첨부',
+        mime: meta.mime || '',
+        size: Number(meta.size) || 0,
+        pageCount: Number(meta.pageCount) || 0,
+        pages: rec && Array.isArray(rec.pages) ? rec.pages.slice() : [],
+        dataUrl: rec && rec.dataUrl ? rec.dataUrl : '',
+        truncated: !!(rec && rec.truncated),
+        status: 'ready', progress: '', error: '',
+        existing: true,
+        uploadedAt: meta.uploadedAt || Date.now()
+      });
+    });
+  }
+  renderMeetingAttachDraft();
+}
+
+function buildMeetingAttachMeta(meetingId) {
+  const meta = [];
+  minuteAttachDraft.forEach(function (a) {
+    if (a.status !== 'ready') return;
+    meta.push({
+      id: a.id,
+      kind: a.kind,
+      name: a.name,
+      mime: a.mime || '',
+      size: Number(a.size) || 0,
+      pageCount: a.kind === 'pdf' ? (((a.pages || []).length) || Number(a.pageCount) || 0) : (a.kind === 'image' ? 1 : 0),
+      nodeKey: 'bethel_minute_files/' + meetingId + '/' + a.id,
+      uploadedAt: a.uploadedAt || Date.now()
+    });
+  });
+  return meta;
+}
+
+function minuteAttachRecordOf(a) {
+  const rec = {
+    id: a.id, kind: a.kind, name: a.name, mime: a.mime || '',
+    size: Number(a.size) || 0,
+    pageCount: a.kind === 'pdf' ? (a.pages || []).length : (a.kind === 'image' ? 1 : 0),
+    updatedAt: Date.now()
+  };
+  if (a.kind === 'pdf' || a.kind === 'image') rec.pages = (a.pages || []).slice();
+  if (a.kind === 'hwp') rec.dataUrl = a.dataUrl || '';
+  if (a.truncated) rec.truncated = true;
+  return rec;
+}
+
+function uploadMeetingAttachFiles(meetingId, items) {
+  const uploaded = {};
+  let chain = Promise.resolve();
+  (items || []).forEach(function (a) {
+    chain = chain.then(function () {
+      const rec = minuteAttachRecordOf(a);
+      return minuteFilesRequest(minuteFilesUrl(meetingId, a.id), 'PUT', rec).then(function () { uploaded[a.id] = rec; },
+        function (err) { throw new Error('“' + a.name + '” 올리기 실패' + (err && err.message ? ' (' + err.message + ')' : '')); });
+    });
+  });
+  return chain.then(function () { return uploaded; });
+}
+
+function minuteFilesRemoveAll(minuteId) {
+  if (!minuteId) return;
+  delete minuteFilesCache[minuteId];
+  delete minuteFilesFetchedAt[minuteId];
+  delete minuteFilesErr[minuteId];
+  delete minuteFilesPending[minuteId];
+  minuteFilesRequest(minuteFilesUrl(minuteId), 'DELETE').catch(function () { /* 무시 */ });
+}
+
+/* ------------------------------ 회의록 카드 — 첨부 보기 ------------------------------ */
+function loadMinuteFiles(minuteId) {
+  if (!minuteId) return Promise.resolve(null);
+  if (minuteFilesPending[minuteId]) return minuteFilesPending[minuteId];
+  const p = minuteFilesRequest(minuteFilesUrl(minuteId), 'GET').then(function (data) {
+    delete minuteFilesPending[minuteId];
+    minuteFilesCache[minuteId] = (data && typeof data === 'object') ? data : {};
+    minuteFilesFetchedAt[minuteId] = Date.now();
+    minuteFilesErr[minuteId] = false;
+    paintMeetingAttach(minuteId);
+    return minuteFilesCache[minuteId];
+  }).catch(function () {
+    delete minuteFilesPending[minuteId];
+    if (!minuteFilesCache[minuteId]) { minuteFilesErr[minuteId] = true; paintMeetingAttach(minuteId); }
+    return null;
+  });
+  minuteFilesPending[minuteId] = p;
+  return p;
+}
+
+function retryMinuteFiles(minuteId) {
+  minuteFilesErr[minuteId] = false;
+  minuteFilesFetchedAt[minuteId] = 0;
+  paintMeetingAttach(minuteId);
+  loadMinuteFiles(minuteId);
+}
+
+function hydrateMeetingAttachments(list) {
+  (list || []).forEach(function (m) {
+    if (!m || !Array.isArray(m.attachMeta) || !m.attachMeta.length) return;
+    if (minuteFilesPending[m.id]) return;
+    const fetchedAt = minuteFilesFetchedAt[m.id] || 0;
+    if (minuteFilesCache[m.id] && (Date.now() - fetchedAt) < 8000) return;
+    loadMinuteFiles(m.id);
+  });
+}
+
+function paintMeetingAttach(minuteId) {
+  const els = document.querySelectorAll('.mt-attach[data-meeting-attach]');
+  for (let i = 0; i < els.length; i++) {
+    if (els[i].getAttribute('data-meeting-attach') !== String(minuteId)) continue;
+    const m = (appState.meetings || []).find(function (x) { return String(x.id) === String(minuteId); });
+    if (!m) continue;
+    els[i].innerHTML = meetingAttachInnerHtml(m);
+  }
+}
+
+function meetingAttachBoxHtml(m) {
+  if (!m || !Array.isArray(m.attachMeta) || !m.attachMeta.length) return '';
+  return '<div class="mt-attach" data-meeting-attach="' + escapeHtml(m.id) + '">' + meetingAttachInnerHtml(m) + '</div>';
+}
+
+function meetingAttachInnerHtml(m) {
+  const metas = (m.attachMeta || []).filter(function (a) { return a && a.id && a.kind; });
+  const store = minuteFilesCache[m.id] || null;
+  const err = !!minuteFilesErr[m.id] && !store;
+  let html = metas.map(function (meta) {
+    const rec = store ? store[meta.id] : null;
+    return meetingOneAttachHtml(m, meta, rec, err);
+  }).join('');
+  if (err) {
+    html += '<div class="mt-att-err">📎 첨부 그림을 불러오지 못했습니다. (인터넷 연결을 확인해 주세요) ' +
+      '<button type="button" class="btn btn-sm btn-soft" onclick="retryMinuteFiles(\'' + escapeHtml(m.id) + '\')">다시 불러오기</button></div>';
+  }
+  return html;
+}
+
+function meetingOneAttachHtml(m, meta, rec, err) {
+  const mid = escapeHtml(m.id);
+  const fid = escapeHtml(meta.id);
+  const name = escapeHtml(meta.name || '첨부');
+  const sizeTxt = meta.size ? formatBytes(meta.size) : '';
+  const pages = (rec && Array.isArray(rec.pages)) ? rec.pages.filter(Boolean) : [];
+  if (meta.kind === 'image') {
+    if (pages.length) {
+      return '<div class="mt-att mt-att-img">' +
+        '<button type="button" class="mt-att-thumb" onclick="openMinuteAttachZoom(\'' + mid + '\',\'' + fid + '\',0)" aria-label="' + name + ' 크게 보기">' +
+          '<img src="' + pages[0] + '" alt="' + name + '" loading="lazy" />' +
+          '<span class="mt-att-zoom">🔍 크게 보기</span>' +
+        '</button>' +
+        '<div class="mt-att-cap"><b>🖼️ ' + name + '</b><span>' + (sizeTxt ? sizeTxt + ' · ' : '') + '눌러서 크게 보기</span></div>' +
+      '</div>';
+    }
+    return '<div class="mt-att mt-att-wait"><span class="mt-att-ico" aria-hidden="true">🖼️</span><span class="mt-att-wait-t">' + name + ' · ' +
+      (err ? '그림을 불러오지 못했습니다' : '그림을 불러오는 중…') + '</span></div>';
+  }
+  if (meta.kind === 'pdf') {
+    if (pages.length) {
+      return '<div class="mt-att mt-att-pdf">' +
+        '<div class="mt-att-cap"><b>📄 ' + name + '</b><span>' + pages.length + '쪽' + (meta.truncated || (rec && rec.truncated) ? ' (앞 ' + pages.length + '쪽만)' : '') + ' · 눌러서 크게 보기</span></div>' +
+        '<div class="mt-att-pages">' + pages.map(function (src, i) {
+          return '<button type="button" class="mt-att-page" onclick="openMinuteAttachZoom(\'' + mid + '\',\'' + fid + '\',' + i + ')" aria-label="' + name + ' ' + (i + 1) + '쪽 크게 보기">' +
+            '<img src="' + src + '" alt="' + name + ' ' + (i + 1) + '쪽" loading="lazy" /><span>' + (i + 1) + '</span></button>';
+        }).join('') + '</div>' +
+      '</div>';
+    }
+    return '<div class="mt-att mt-att-wait"><span class="mt-att-ico" aria-hidden="true">📕</span><span class="mt-att-wait-t">' + name + ' · ' +
+      (err ? 'PDF 쪽 그림을 불러오지 못했습니다' : (meta.pageCount ? 'PDF ' + meta.pageCount + '쪽 · 불러오는 중…' : 'PDF · 불러오는 중…')) + '</span></div>';
+  }
+  /* 한글 파일 — 원본 그대로 내려받기 */
+  const hasData = !!(rec && rec.dataUrl);
+  return '<div class="mt-att mt-att-hwp">' +
+    '<span class="mt-att-ico" aria-hidden="true">📄</span>' +
+    '<div class="mt-att-cap"><b>' + name + '</b><span>한글 파일' + (sizeTxt ? ' · ' + sizeTxt : '') + ' · 앱에서는 파일로 내려받습니다</span></div>' +
+    (hasData
+      ? '<button type="button" class="btn btn-sm btn-soft-brass" onclick="downloadMinuteAttach(\'' + mid + '\',\'' + fid + '\')">📥 내려받기</button>'
+      : '<span class="mt-att-wait-t">' + (err ? '불러오지 못했습니다' : '불러오는 중…') + '</span>') +
+  '</div>';
+}
+
+function openMinuteAttachZoom(meetingId, fileId, index) {
+  const rec = (minuteFilesCache[meetingId] || {})[fileId];
+  if (!rec || !Array.isArray(rec.pages) || !rec.pages.length) { showToast('첨부 그림을 아직 불러오지 못했습니다.', 'warning'); return; }
+  const base = String(rec.name || '회의록 첨부').replace(/\.[^.]+$/, '') || '회의록 첨부';
+  openBulletinPageZoom(rec.pages, Number(index) || 0, rec.name || '회의록 첨부', base);
+}
+
+function downloadMinuteAttach(meetingId, fileId) {
+  const rec = (minuteFilesCache[meetingId] || {})[fileId];
+  if (!rec || !rec.dataUrl) { showToast('내려받을 파일을 아직 불러오지 못했습니다.', 'warning'); return; }
+  try {
+    const a = document.createElement('a');
+    a.href = rec.dataUrl;
+    a.download = String(rec.name || '회의록_첨부.hwp');
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { a.remove(); } catch (e) { /* 무시 */ } }, 500);
+    showToast('📥 ' + a.download + ' 내려받기를 시작합니다.');
+  } catch (e) { showToast('파일을 내려받지 못했습니다.', 'error'); }
+}
+
 function normalizeMeetings(list) {
   if (!Array.isArray(list)) return [];
   return list.map(function (m, i) {
@@ -23986,6 +24592,7 @@ function normalizeMeetings(list) {
       decisions: String(src.decisions == null ? '' : src.decisions),
       prayers: String(src.prayers == null ? '' : src.prayers),
       schedules: schedules,
+      attachMeta: normalizeMeetingAttachMeta(src.attachMeta),
       createdAt: src.createdAt || Date.now()
     };
   });
@@ -24138,6 +24745,7 @@ function meetingCardHtml(m) {
       ? '<div class="mt-chips">' + m.attendees.map(function (a) { return '<span class="mt-chip">' + escapeHtml(a) + '</span>'; }).join('') + '</div>'
       : '') +
     '<div class="mt-note' + (body ? '' : ' none') + '">' + (body ? escapeHtml(body) : '적어 둔 내용이 없습니다.') + '</div>' +
+    meetingAttachBoxHtml(m) +
     ((noteEv || schedules.length || tombCount)
       ? '<div class="mt-scheds">' +
           (noteEv
@@ -24220,6 +24828,7 @@ function renderMeetingsView() {
     return;
   }
   listEl.innerHTML = filtered.map(meetingCardHtml).join('');
+  hydrateMeetingAttachments(filtered);
 }
 
 function renderMeetingAttendeeChips() {
@@ -24379,6 +24988,7 @@ function openMeetingModal(meetingId) {
 
   renderMeetingAttendeeChips();
   initMeetingNoteEditor();
+  initMeetingAttachDraft(meeting);
   openModal('meeting-modal');
   autoGrowMeetingNote();
   setTimeout(function () { autoGrowMeetingNote(); }, 60);
@@ -24386,6 +24996,10 @@ function openMeetingModal(meetingId) {
 
 function closeMeetingModal() {
   meetingAttendeeSelection = [];
+  minuteAttachSaveSeq++;
+  minuteAttachDraft = [];
+  minuteAttachRemoved = [];
+  renderMeetingAttachDraft();
   closeModal('meeting-modal');
 }
 
@@ -24793,6 +25407,13 @@ function confirmMeetingEventCandidates() {
   }
 }
 
+function restoreMeetingSubmitBtn() {
+  const btn = document.getElementById('meeting-submit-btn');
+  if (!btn) return;
+  btn.disabled = false;
+  btn.textContent = document.getElementById('edit-meeting-id').value ? '수정 저장' : '등록';
+}
+
 function saveMeetingForm(e) {
   if (requireMinutesEditor()) return;   /* 🔒 228 */
   if (e && e.preventDefault) e.preventDefault();
@@ -24800,6 +25421,10 @@ function saveMeetingForm(e) {
   const date = document.getElementById('meeting-date').value;
   const title = document.getElementById('meeting-title').value.trim();
   if (!date || !title) { showToast('회의 날짜와 제목을 입력해 주세요.', 'error'); return; }
+  if (minuteAttachDraft.some(function (a) { return a.status === 'converting'; })) {
+    showToast('첨부 파일을 바꾸는 중입니다. 다 되면 다시 저장해 주세요.', 'warning');
+    return;
+  }
 
   const extraNames = String(document.getElementById('meeting-attendees-extra').value || '')
     .split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
@@ -24810,6 +25435,11 @@ function saveMeetingForm(e) {
   const schedules = readMeetingScheduleRows();
   const contentEl = document.getElementById('meeting-content');
   const content = contentEl ? String(contentEl.value).replace(/\r\n?/g, '\n').trim() : '';
+  const meetingId = editId || ('meet_' + Date.now().toString(36));
+  const attachMeta = buildMeetingAttachMeta(meetingId);
+  const newAttach = minuteAttachDraft.filter(function (a) { return a.status === 'ready' && !a.existing; });
+  const badOnes = minuteAttachDraft.filter(function (a) { return a.status === 'error'; }).length;
+  const removals = minuteAttachRemoved.slice();
   const payload = {
     date: date,
     title: title,
@@ -24818,38 +25448,63 @@ function saveMeetingForm(e) {
     agenda: '',
     decisions: '',
     prayers: '',
-    schedules: schedules
+    schedules: schedules,
+    attachMeta: attachMeta
   };
 
-  let meeting = null;
-  if (editId) {
-    meeting = (appState.meetings || []).find(function (m) { return m.id === editId; }) || null;
-    if (!meeting) { showToast('수정할 회의록을 찾지 못했습니다.', 'error'); return; }
-    Object.assign(meeting, payload);
-  } else {
-    meeting = Object.assign({ id: 'meet_' + Date.now().toString(36), createdAt: Date.now() }, payload);
-    if (!Array.isArray(appState.meetings)) appState.meetings = [];
-    appState.meetings.unshift(meeting);
-  }
+  const submitBtn = document.getElementById('meeting-submit-btn');
+  const saveToken = ++minuteAttachSaveSeq;
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = newAttach.length ? '첨부 올리는 중…' : '저장 중…'; }
 
-  const result = syncMeetingEvents(meeting);
-  saveState();
-  closeMeetingModal();
-  renderMeetingsView();
-  renderEventsView();
-  updateGlobalBriefingBar();
+  uploadMeetingAttachFiles(meetingId, newAttach).then(function (uploaded) {
+    if (saveToken !== minuteAttachSaveSeq) {
+      /* 올리는 사이 창을 닫았다 — 방금 올린 파일은 되돌려 지운다 */
+      newAttach.forEach(function (a) { minuteFilesRequest(minuteFilesUrl(meetingId, a.id), 'DELETE').catch(function () { /* 무시 */ }); });
+      return;
+    }
+    let meeting = null;
+    if (editId) {
+      meeting = (appState.meetings || []).find(function (m) { return m.id === editId; }) || null;
+      if (!meeting) { restoreMeetingSubmitBtn(); showToast('수정할 회의록을 찾지 못했습니다.', 'error'); return; }
+      Object.assign(meeting, payload);
+    } else {
+      meeting = Object.assign({ id: meetingId, createdAt: Date.now() }, payload);
+      if (!Array.isArray(appState.meetings)) appState.meetings = [];
+      appState.meetings.unshift(meeting);
+    }
+    /* 별도 노드 캐시 갱신 + 뺀 첨부는 노드에서 지운다 */
+    const cache = Object.assign({}, minuteFilesCache[meetingId] || {});
+    removals.forEach(function (fid) { delete cache[fid]; });
+    Object.keys(uploaded).forEach(function (fid) { cache[fid] = uploaded[fid]; });
+    minuteFilesCache[meetingId] = cache;
+    minuteFilesFetchedAt[meetingId] = Date.now();
+    minuteFilesErr[meetingId] = false;
+    removals.forEach(function (fid) { minuteFilesRequest(minuteFilesUrl(meetingId, fid), 'DELETE').catch(function () { /* 무시 */ }); });
 
-  let msg = editId ? '회의록을 수정했습니다.' : '회의록을 저장했습니다.';
-  msg += ' [행사]에 기록했습니다';
-  if (schedules.length > 0) {
-    const linkedSchedules = (meeting.schedules || []).filter(function (s) { return s.linkedEventId; }).length;
-    msg += ' (일정 ' + linkedSchedules + '건 포함)';
-    if (result.removed > 0) msg += ' · 삭제한 안건 ' + result.removed + '건은 행사에서도 지움';
-    if (linkedSchedules < schedules.length) msg += ' · 일정명과 날짜가 모두 있는 안건만 행사에 올라갑니다';
-  }
-  showToast(msg);
-  /* 📅 279) 회의록에서 날짜가 있는 줄을 찾았으면 [행사]에 1탭 등록할 수 있게 묻는다 */
-  try { maybeOfferMeetingEvents(meeting); } catch (eCand) { /* 무시 */ }
+    const result = syncMeetingEvents(meeting);
+    saveState();
+    closeMeetingModal();
+    renderMeetingsView();
+    renderEventsView();
+    updateGlobalBriefingBar();
+
+    let msg = editId ? '회의록을 수정했습니다.' : '회의록을 저장했습니다.';
+    msg += ' [행사]에 기록했습니다';
+    if (schedules.length > 0) {
+      const linkedSchedules = (meeting.schedules || []).filter(function (s) { return s.linkedEventId; }).length;
+      msg += ' (일정 ' + linkedSchedules + '건 포함)';
+      if (result.removed > 0) msg += ' · 삭제한 안건 ' + result.removed + '건은 행사에서도 지움';
+      if (linkedSchedules < schedules.length) msg += ' · 일정명과 날짜가 모두 있는 안건만 행사에 올라갑니다';
+    }
+    if (attachMeta.length) msg += ' · 첨부 ' + attachMeta.length + '개';
+    if (badOnes) msg += ' · 바꾸지 못한 첨부 ' + badOnes + '개는 빠졌습니다';
+    showToast(msg);
+    /* 📅 279) 회의록에서 날짜가 있는 줄을 찾았으면 [행사]에 1탭 등록할 수 있게 묻는다 */
+    try { maybeOfferMeetingEvents(meeting); } catch (eCand) { /* 무시 */ }
+  }).catch(function (err) {
+    if (saveToken === minuteAttachSaveSeq) restoreMeetingSubmitBtn();
+    showToast('첨부 파일을 서버에 올리지 못해 저장하지 않았습니다. ' + (err && err.message ? err.message : '인터넷 연결을 확인해 주세요.'), 'error');
+  });
 }
 
 function deleteMeetingRecord(meetingId) {
@@ -24864,6 +25519,7 @@ function deleteMeetingRecord(meetingId) {
     function () {
       appState.meetings = (appState.meetings || []).filter(function (m) { return m.id !== meetingId; });
       if (linked > 0) appState.events = appState.events.filter(function (e) { return e.sourceMeetingId !== meetingId; });
+      minuteFilesRemoveAll(meetingId);
       saveState();
       renderMeetingsView();
       renderEventsView();
@@ -32483,13 +33139,13 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 14:35';
+const APP_BUILD = '2026-12-26 15:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
 let bulletinPendingImages = [];
 let bulletinPendingFiles = [];
-let bulletinZoom = { id: '', index: 0, urls: null, title: '' };
+let bulletinZoom = { id: '', index: 0, urls: null, title: '', dlBase: '' };
 let bulletinFileOpen = { bulletinId: '', fileId: '' };
 let bulletinNotesExpanded = false;
 
@@ -33218,17 +33874,17 @@ function openBulletinZoom(id, index) {
   const b = bulletinById(id);
   if (!b || !(b.images || []).length) { showToast('주보 사진이 없습니다.', 'warning'); return false; }
   const i = Number(index) || 0;
-  bulletinZoom = { id: String(id), index: Math.max(0, Math.min(b.images.length - 1, i)), urls: null, title: '' };
+  bulletinZoom = { id: String(id), index: Math.max(0, Math.min(b.images.length - 1, i)), urls: null, title: '', dlBase: '' };
   paintBulletinZoom();
   openModal('bulletin-zoom-modal');
   return true;
 }
 
 /* PDF 페이지 그림도 같은 크게 보기 창에서 본다 (사진이 아니라 그림 목록을 넘긴다) */
-function openBulletinPageZoom(urls, index, title) {
+function openBulletinPageZoom(urls, index, title, dlBase) {
   const list = (urls || []).filter(function (u) { return typeof u === 'string' && u; });
   if (!list.length) { showToast('크게 볼 페이지가 없습니다.', 'warning'); return false; }
-  bulletinZoom = { id: '', index: Math.max(0, Math.min(list.length - 1, Number(index) || 0)), urls: list, title: String(title || '주보 PDF') };
+  bulletinZoom = { id: '', index: Math.max(0, Math.min(list.length - 1, Number(index) || 0)), urls: list, title: String(title || '주보 PDF'), dlBase: String(dlBase || '') };
   paintBulletinZoom();
   openModal('bulletin-zoom-modal');
   return true;
@@ -33266,7 +33922,7 @@ function paintBulletinZoom() {
   if (dl) {
     dl.setAttribute('href', images[i] || '#');
     dl.setAttribute('download', pdfMode
-      ? ('주보PDF_' + (i + 1) + '.jpg')
+      ? ((bulletinZoom.dlBase || '주보PDF') + '_' + (i + 1) + '.jpg')
       : ('주보_' + ((b && b.date) || '') + '_' + (i + 1) + '.jpg'));
   }
 }
@@ -33284,7 +33940,7 @@ function closeBulletinZoom() {
   closeModal('bulletin-zoom-modal');
   const img = document.getElementById('bulletin-zoom-img');
   if (img) img.removeAttribute('src');
-  bulletinZoom = { id: '', index: 0, urls: null, title: '' };
+  bulletinZoom = { id: '', index: 0, urls: null, title: '', dlBase: '' };
 }
 
 function onBulletinZoomBackdrop(e) {
