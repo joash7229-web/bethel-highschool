@@ -9296,6 +9296,12 @@ body.simple-mode #nav-tab-events,body.simple-mode #nav-tab-sms{display:none!impo
 body.admin-mode .tabs-inner .tab#nav-tab-sms:not(.grp-hidden):not(.set-hidden):not(.dept-hidden){display:flex !important}
 body.simple-mode #admin-restore3-card{display:none!important}
 #admin-restore3-card .export-btn{min-height:46px}
+#admin-restore3-card h3{word-break:keep-all}
+/* 🔗 293) 2026-12-26 21:10 — 관리 설정 한눈에 [🔗 교회 홈페이지 연계] → 카드로 이동 + 잠깐 파란 테두리 하이라이트 */
+body.simple-mode #ash-church-admin{display:none!important}
+@keyframes chHpFlashKf{0%{box-shadow:0 0 0 0 rgba(46,116,184,0),var(--shadow)}18%{box-shadow:0 0 0 3px rgba(46,116,184,.62),0 0 26px 5px rgba(46,116,184,.30)}62%{box-shadow:0 0 0 3px rgba(46,116,184,.46),0 0 22px 3px rgba(46,116,184,.22)}100%{box-shadow:0 0 0 0 rgba(46,116,184,0),var(--shadow)}}
+#church-homepage-card.ch-hp-flash{animation:chHpFlashKf 1.7s ease-out 1}
+@media (prefers-reduced-motion: reduce){#church-homepage-card.ch-hp-flash{animation:none;outline:3px solid rgba(46,116,184,.55);outline-offset:2px}}
 </style>
 </head>
 <body>
@@ -11083,7 +11089,7 @@ body.simple-mode #admin-restore3-card{display:none!important}
         <div style="display:flex;align-items:flex-start;gap:11px">
           <div class="export-ico">♻️</div>
           <div>
-            <h3>📅 행사 관리 · 🗳️ 교사 투표 · 💬 단체문자</h3>
+            <h3>📅 행사 · 🗳️ 투표 · 💬 단체문자</h3>
             <p class="hint">관리자모드 전용 — 교사모드 화면에는 보이지 않아요. 원하는 화면을 눌러 바로 여세요.</p>
           </div>
         </div>
@@ -12922,6 +12928,7 @@ body.simple-mode #admin-restore3-card{display:none!important}
         <button type="button" class="ash-btn" id="ash-events-admin" onclick="adminSettingsHubGo('events')"><span class="ash-ic" aria-hidden="true">📅</span><span class="ash-txt"><b>행사 관리</b><small>연간 행사 등록·수정·삭제 (관리자모드)</small></span></button>
         <button type="button" class="ash-btn" id="ash-polls-admin" onclick="adminSettingsHubGo('polls')"><span class="ash-ic" aria-hidden="true">🗳️</span><span class="ash-txt"><b>교사 투표</b><small>새 투표 만들기·보기·마감 (관리자모드)</small></span></button>
         <button type="button" class="ash-btn" id="ash-sms-admin" onclick="adminSettingsHubGo('sms')"><span class="ash-ic" aria-hidden="true">💬</span><span class="ash-txt"><b>단체문자</b><small>교사·학생·학부모에게 문자 한 번에 (관리자모드)</small></span></button>
+        <button type="button" class="ash-btn" id="ash-church-admin" onclick="adminSettingsHubGo('church')"><span class="ash-ic" aria-hidden="true">🔗</span><span class="ash-txt"><b>교회 홈페이지 연계</b><small>명단 받기 · 출석 가져오기 · bedel.or.kr</small></span></button>
       </div>
     </div>
     <div class="modal-foot">
@@ -33066,7 +33073,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 20:20';
+const APP_BUILD = '2026-12-26 21:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -46870,6 +46877,25 @@ function adminSettingsHubGo(which) {
       if (which === 'events') { adminOpenEventsManage(); return; }
       if (which === 'polls') { adminOpenPollsManage(); return; }
       if (which === 'sms') { openBulkSmsModal(); return; }
+      /* 🔗 293) 교회 홈페이지 연계 — 관리·설정 → 백업·엑셀 탭을 열고 #church-homepage-card 로 부드럽게 이동 + 잠깐 하이라이트 */
+      if (which === 'church') {
+        switchTab('export');
+        setTimeout(function () {
+          try {
+            const el = document.getElementById('church-homepage-card');
+            if (!el) return;
+            try {
+              if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (eS) { try { el.scrollIntoView(); } catch (eS2) { /* 무시 */ } }
+            el.classList.remove('ch-hp-flash');
+            void el.offsetWidth;
+            el.classList.add('ch-hp-flash');
+            clearTimeout(window.__chHpFlashTimer);
+            window.__chHpFlashTimer = setTimeout(function () { el.classList.remove('ch-hp-flash'); }, 1800);
+          } catch (eC) { /* 무시 */ }
+        }, 200);
+        return;
+      }
       if (which === 'teachers') { switchTab('teachers'); window.scrollTo(0, 0); return; }
       if (which === 'perms') {
         try { selectAdminGroup('manage'); } catch (e1) { /* 무시 */ }
