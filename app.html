@@ -984,6 +984,16 @@ body.simple-mode .sorter-chip{min-height:32px;padding:5px 10px;font-size:11.5px}
 .eb-sky .cap{background:rgba(0,0,0,.12)}
 .eb-outline{background:transparent;border-color:var(--line-2);color:var(--strong)}
 .eb-outline .cap{background:var(--surface-3);color:var(--muted)}
+/* 🔗 300) 2026-12-26 20:00 — 교회 홈페이지(bedel.or.kr) 연계 카드 (관리자 전용 · 관리·설정 → 백업·엑셀) */
+#church-homepage-card{border-left:4px solid #2E74B8;background:linear-gradient(180deg,#FFFFFF 0%,#F4FAFF 100%)}
+body.simple-mode #church-homepage-card{display:none!important}
+#church-homepage-card .export-btn{min-height:46px}
+.ch-att-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 12px;border-radius:11px;border:1.5px solid #7FB0DC;background:#EBF4FC;color:#1F5E9C;font-size:13px;font-weight:800;text-decoration:none;line-height:1.3}
+.ch-att-link:active{transform:scale(.99)}
+.ch-att-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0}
+.ch-att-dates{display:flex;flex-wrap:wrap;gap:5px}
+.ch-att-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums}
+.ch-att-chip small{font-size:10px;font-weight:700;color:var(--muted)}
 .divider{height:1px;background:var(--line);margin:2px 0}
 .danger-zone{padding-top:10px;border-top:1px solid var(--line)}
 
@@ -10935,6 +10945,30 @@ html.solo-view.admin-solo-full.hr-more-compact-on.overview-room #room-close-btn{
   <section id="section-export" class="tab-section hidden">
     <div class="export-grid">
 
+      <!-- ===== 🔗 300) 교회 홈페이지(bedel.or.kr) 연계 — 관리자 전용 (관리·설정 → 백업·엑셀) ===== -->
+      <div class="export-card" id="church-homepage-card">
+        <div style="display:flex;align-items:flex-start;gap:11px">
+          <div class="export-ico">🔗</div>
+          <div>
+            <h3>🔗 교회 홈페이지 연계</h3>
+            <p class="hint">벧엘교회 홈페이지 출석체크(<b>bedel.or.kr</b>)와 명단·출석을 주고받아요.</p>
+          </div>
+        </div>
+        <div class="export-list">
+          <button type="button" class="export-btn eb-brass" id="church-roster-btn" onclick="downloadChurchHomepageRoster()">
+            <span>📤 교회 홈페이지용 명단 받기</span>
+            <span class="cap">엑셀 .xlsx</span>
+          </button>
+          <button type="button" class="export-btn eb-outline" id="church-att-import-btn" style="cursor:pointer" onclick="document.getElementById('church-att-file-input').click()">
+            <span>📥 교회 출석 엑셀 가져오기</span>
+            <span class="cap">.xlsx / .csv</span>
+          </button>
+          <input type="file" id="church-att-file-input" accept=".xlsx,.csv" onchange="onChurchAttendanceFileChosen(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
+        </div>
+        <p class="ch-att-note">교회 홈페이지 [통계 → 엑셀로 내려받기] 파일을 올리면 미리보기 후 출석부에 반영돼요.</p>
+        <a class="ch-att-link" id="church-att-open-link" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer">⛪ 교회 출석체크 열기 <span aria-hidden="true">↗</span></a>
+      </div>
+
       <!-- 초보자용: 다른 선생님 폰과 기록 맞추기 -->
       <div class="export-card share-match" id="share-match-card">
         <div style="display:flex;align-items:flex-start;gap:11px">
@@ -13254,6 +13288,23 @@ html.solo-view.admin-solo-full.hr-more-compact-on.overview-room #room-close-btn{
     <div class="modal-body" id="schedule-readonly-body"></div>
     <div class="modal-foot">
       <button type="button" class="btn btn-primary" onclick="closeScheduleReadonlyModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 🔗 300) 교회 출석 엑셀 가져오기 — 미리보기(매칭·변동·미매칭) → [적용하기] 눌렀을 때만 반영 ===== -->
+<div id="church-att-preview-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="church-att-preview-title">
+  <div class="modal-box narrow">
+    <div class="modal-head">
+      <div>
+        <h3 id="church-att-preview-title">📥 교회 출석 엑셀 가져오기 — 미리보기</h3>
+        <p>교회 홈페이지 [통계 → 엑셀로 내려받기] 파일을 우리 출석부에 반영하기 전에 먼저 보여 드려요.</p>
+      </div>
+      <button class="modal-close" onclick="closeChurchAttPreview()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="church-att-preview-body"></div>
+    <div class="modal-foot" id="church-att-preview-foot">
+      <button type="button" class="btn btn-outline" onclick="closeChurchAttPreview()">닫기</button>
     </div>
   </div>
 </div>
@@ -32575,7 +32626,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 19:05';
+const APP_BUILD = '2026-12-26 20:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -48290,6 +48341,818 @@ function openScheduleReadonlyModal() {
   openModal('schedule-readonly-modal');
 }
 function closeScheduleReadonlyModal() { closeModal('schedule-readonly-modal'); }
+
+/* ==========================================================================
+   🔗 300) 2026-12-26 20:00 — 교회 홈페이지(bedel.or.kr) 연계 (관리자 전용 카드)
+   관리자모드 [관리·설정 → 백업·엑셀] 안의 #church-homepage-card 에서만 보인다(교사모드 숨김).
+   ① ⛪ 교회 출석체크 열기   https://www.bedel.or.kr/my
+   ② 📤 교회 홈페이지용 명단 받기 — bedel.or.kr '엑셀로 명단 올리기' 16열 양식 .xlsx
+        (외부 라이브러리 없이 이 파일 안에서 ZIP stored · OOXML 로 직접 만든다)
+   ③ 📥 교회 출석 엑셀 가져오기 — bedel.or.kr [통계 → 엑셀로 내려받기] .csv/.xlsx
+        읽어서 → 미리보기 모달(매칭·날짜·변동·미매칭) → [적용하기]를 눌렀을 때만 반영
+   [적용하기] 전에는 appState·Firebase 를 건드리지 않는다.
+   ========================================================================== */
+const CHURCH_HOME_URL = 'https://www.bedel.or.kr/my';
+const CHURCH_ROSTER_HEADERS = ['이름', '반', '연락처', '생년월일', '시작일', '상태', '성별', '아버지', '아버지직분', '아버지연락처', '어머니', '어머니직분', '어머니연락처', '주소', '학교', '특이사항'];
+const CHURCH_CLASS_ORDER = ['1학년 1반', '1학년 2반', '1학년 3반', '2학년 1반', '2학년 2반', '3학년 1반', '3학년 2반', '3학년 3반', '광야'];
+const CHURCH_TITLES = ['안수집사', '은퇴권사', '집사', '권사', '장로', '목사', '전도사', '사모'];
+const CHURCH_STOP_NAME = ['벧엘', '교회', '출석'];
+const CHURCH_GRADE_YEAR = { '1학년': '2011', '2학년': '2010', '3학년': '2009' };
+const CHURCH_BLANK_PARENT_PHONE = ['이서준', '윤진혁'];   /* 부모 연락처 열은 반드시 공란 */
+const CHURCH_GUARDIAN_NOTE = { '이민형': '고모부: 010-5232-3445' };   /* 부모 열 대신 특이사항에 보존 */
+const CHURCH_SCHOOL_FIX = { '동인천': '동인천고' };
+let churchAttendancePlan = null;
+
+function churchGuardAdminCard() {
+  if (adminModeOn()) return true;
+  showToast('교회 홈페이지 연계는 관리자모드에서만 쓸 수 있어요.', 'warning');
+  return false;
+}
+
+/* ------------------------------ ② 명단 .xlsx ------------------------------ */
+function churchHomepageSplitTitle(name) {
+  const n = String(name == null ? '' : name).trim();
+  if (!n) return { name: '', title: '' };
+  const parts = n.split(/\s+/);
+  if (parts.length >= 2 && CHURCH_TITLES.indexOf(parts[parts.length - 1]) !== -1) {
+    return { name: parts.slice(0, -1).join(' ').trim(), title: parts[parts.length - 1] };
+  }
+  return { name: n, title: '' };
+}
+
+function churchHomepageNormPhone(p) {
+  const s = String(p == null ? '' : p).trim();
+  if (!s) return '';
+  const digits = s.replace(/\D/g, '');
+  if (digits.length === 11 && digits.indexOf('010') === 0) return digits.slice(0, 3) + '-' + digits.slice(3, 7) + '-' + digits.slice(7);
+  if (digits.length === 10 && digits.indexOf('010') === 0) return digits.slice(0, 3) + '-' + digits.slice(3, 6) + '-' + digits.slice(6);
+  return s;
+}
+
+/* '이상일 권사 010-3310-4708' → 이름·직분·전화·메모 */
+function churchParseGuardianValue(rest) {
+  const tokens = String(rest == null ? '' : rest).split(/\s+/).filter(Boolean);
+  const phones = tokens.filter(function (t) { return /^01\d-\d{3,4}-\d{4}$/.test(t); });
+  let left = tokens.filter(function (t) { return phones.indexOf(t) === -1; });
+  const phone = phones.length ? churchHomepageNormPhone(phones[0]) : '';
+  let title = '';
+  if (left.length && CHURCH_TITLES.indexOf(left[left.length - 1]) !== -1) { title = left[left.length - 1]; left = left.slice(0, -1); }
+  let gname = '';
+  let noteTokens = left;
+  if (left.length) {
+    const cand = left[0];
+    if (/^[가-힣]{2,4}$/.test(cand) && CHURCH_STOP_NAME.indexOf(cand) === -1 && cand.indexOf('교회') === -1 && cand.indexOf('출석') === -1) {
+      gname = cand;
+      noteTokens = left.slice(1);
+    }
+  }
+  return { name: gname, title: title, phone: phone, note: noteTokens.join(' ').trim() };
+}
+
+function churchHomepageClassLabel(s) {
+  const g = String(s.grade == null ? '' : s.grade).trim();
+  if (g === CANAAN_GRADE || g === CANAAN_GRADE_LEGACY || g === '광야' || g === '가나안') return '광야';
+  return (g + ' ' + String(s.team == null ? '' : s.team).trim()).trim();
+}
+
+function churchHomepageBirthYearGrade(s) {
+  let g = s.grade;
+  if (g === CANAAN_GRADE || g === CANAAN_GRADE_LEGACY || g === '광야' || g === '가나안') g = (s.canaanFrom && s.canaanFrom.grade) || '';
+  return CHURCH_GRADE_YEAR[g] || '';
+}
+
+function churchHomepageNormBirth(s) {
+  const b = String(s.birth == null ? '' : s.birth).trim();
+  if (!b) return '';
+  if (/^\d{4}-\d\d-\d\d$/.test(b)) return b;
+  const m = b.match(/^(\d{1,2})-(\d{1,2})$/);
+  if (m) {
+    const yr = churchHomepageBirthYearGrade(s);
+    if (yr) return yr + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+    return '';
+  }
+  return '';
+}
+
+function churchHomepageRows() {
+  const rows = [];
+  const list = (appState && Array.isArray(appState.students)) ? appState.students : [];
+  list.forEach(function (s) {
+    const name = String(s.name == null ? '' : s.name).trim();
+    const cls = churchHomepageClassLabel(s);
+    const phone = churchHomepageNormPhone(s.phone);
+    const birth = churchHomepageNormBirth(s);
+    const gender = (s.gender === '남' || s.gender === '여') ? s.gender : '';
+    const father = { name: '', title: '', phone: '' };
+    const mother = { name: '', title: '', phone: '' };
+    const notes = [];
+    const memoOut = [];
+
+    /* 1) 대표 보호자(parentName · parentPhone · parentRelation) */
+    const repName = String(s.parentName == null ? '' : s.parentName).trim();
+    const repPhone = churchHomepageNormPhone(s.parentPhone);
+    const repRel = String(s.parentRelation == null ? '' : s.parentRelation).trim();
+    if (repRel === '어머니' || repRel === '모') {
+      const t = churchHomepageSplitTitle(repName);
+      mother.name = t.name; mother.title = t.title; mother.phone = repPhone;
+    } else if (repRel === '아버지' || repRel === '부') {
+      const t = churchHomepageSplitTitle(repName);
+      father.name = t.name; father.title = t.title; father.phone = repPhone;
+    } else if (repRel) {
+      const val = [repName, repPhone].filter(Boolean).join(' ');
+      notes.push((repRel + ': ' + val).trim());
+    } else if (repName || repPhone) {
+      const val = [repName, repPhone].filter(Boolean).join(' ');
+      notes.push('보호자: ' + val);
+    }
+
+    /* 2) memo 안의 부: / 모: / 보호자: 꼬리 분리 */
+    const memo = String(s.memo == null ? '' : s.memo).trim();
+    if (memo) {
+      memo.split('·').forEach(function (segRaw) {
+        const seg = segRaw.trim();
+        if (!seg) return;
+        const m = seg.match(/^(부|모|보호자|아버지|어머니)\s*:\s*(.*)$/);
+        if (!m) { memoOut.push(seg); return; }
+        const rel = m[1];
+        const rest = m[2].trim();
+        const gv = churchParseGuardianValue(rest);
+        let tgt = null;
+        let lbl = rel;
+        if (rel === '부' || rel === '아버지') { tgt = father; lbl = '부'; }
+        else if (rel === '모' || rel === '어머니') { tgt = mother; lbl = '모'; }
+        else { tgt = null; lbl = (rel === '보호자') ? '보호자' : rel; }
+        if (tgt) {
+          if (gv.name && !tgt.name) tgt.name = gv.name;
+          if (gv.title && !tgt.title) tgt.title = gv.title;
+          if (gv.phone && !tgt.phone) tgt.phone = gv.phone;
+        }
+        if (gv.note) memoOut.push(lbl + ': ' + gv.note);
+      });
+    }
+
+    /* 3) 지시된 예외 */
+    if (CHURCH_BLANK_PARENT_PHONE.indexOf(name) !== -1) { father.phone = ''; mother.phone = ''; }
+    if (CHURCH_GUARDIAN_NOTE[name]) {
+      const gnote = CHURCH_GUARDIAN_NOTE[name];
+      const key = gnote.replace(/\s/g, '');
+      for (let i = notes.length - 1; i >= 0; i--) {
+        if (notes[i].replace(/\s/g, '').indexOf(key) === 0) notes.splice(i, 1);
+      }
+      notes.push(gnote);
+    }
+
+    /* 4) 특이사항 */
+    let special = memoOut.concat(notes).join(' · ').trim();
+    if (CHURCH_BLANK_PARENT_PHONE.indexOf(name) !== -1) special = special.replace(/\s*01\d-\d{3,4}-\d{4}/g, '').trim();
+
+    const schoolRaw = String(s.school == null ? '' : s.school).trim();
+    rows.push({
+      '이름': name,
+      '반': cls,
+      '연락처': phone,
+      '생년월일': birth,
+      '시작일': '',
+      '상태': '일반',
+      '성별': gender,
+      '아버지': father.name,
+      '아버지직분': father.title,
+      '아버지연락처': father.phone,
+      '어머니': mother.name,
+      '어머니직분': mother.title,
+      '어머니연락처': mother.phone,
+      '주소': String(s.address == null ? '' : s.address).trim(),
+      '학교': CHURCH_SCHOOL_FIX[schoolRaw] || schoolRaw,
+      '특이사항': special
+    });
+  });
+
+  rows.sort(function (a, b) {
+    let ai = CHURCH_CLASS_ORDER.indexOf(a['반']); if (ai < 0) ai = 99;
+    let bi = CHURCH_CLASS_ORDER.indexOf(b['반']); if (bi < 0) bi = 99;
+    if (ai !== bi) return ai - bi;
+    return a['이름'] < b['이름'] ? -1 : (a['이름'] > b['이름'] ? 1 : 0);
+  });
+  return rows;
+}
+
+/* ---- 아주 가벼운 .xlsx(ZIP stored · OOXML) 만들기 — 외부 라이브러리 0 ---- */
+function churchXmlEsc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+}
+function churchColLetter(n) {   /* 0 → A, 15 → P */
+  let s = '';
+  n = n + 1;
+  while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+let __churchCrcTable = null;
+function churchCrc32(u8) {
+  if (!__churchCrcTable) {
+    __churchCrcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      __churchCrcTable[n] = c >>> 0;
+    }
+  }
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) crc = __churchCrcTable[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function churchZipStore(entries) {   /* entries: [{ name, data: Uint8Array }] → Uint8Array (무압축) */
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = ((((now.getFullYear() - 1980) & 0xFFFF) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  entries.forEach(function (e) {
+    const nameBytes = enc.encode(e.name);
+    const data = e.data;
+    const crc = churchCrc32(data);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const ldv = new DataView(lh.buffer);
+    ldv.setUint32(0, 0x04034b50, true);
+    ldv.setUint16(4, 20, true);
+    ldv.setUint16(6, 0x0800, true);
+    ldv.setUint16(8, 0, true);
+    ldv.setUint16(10, dosTime, true);
+    ldv.setUint16(12, dosDate, true);
+    ldv.setUint32(14, crc, true);
+    ldv.setUint32(18, data.length, true);
+    ldv.setUint32(22, data.length, true);
+    ldv.setUint16(26, nameBytes.length, true);
+    ldv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, data);
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0x0800, true);
+    cdv.setUint16(10, 0, true);
+    cdv.setUint16(12, dosTime, true);
+    cdv.setUint16(14, dosDate, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, data.length, true);
+    cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameBytes.length, true);
+    cdv.setUint16(30, 0, true);
+    cdv.setUint16(32, 0, true);
+    cdv.setUint16(34, 0, true);
+    cdv.setUint16(36, 0, true);
+    cdv.setUint32(38, 0, true);
+    cdv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  });
+  let cdSize = 0;
+  central.forEach(function (c) { cdSize += c.length; });
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(4, 0, true);
+  edv.setUint16(6, 0, true);
+  edv.setUint16(8, entries.length, true);
+  edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, cdSize, true);
+  edv.setUint32(16, offset, true);
+  edv.setUint16(20, 0, true);
+  const out = new Uint8Array(offset + cdSize + 22);
+  let p = 0;
+  parts.forEach(function (x) { out.set(x, p); p += x.length; });
+  central.forEach(function (x) { out.set(x, p); p += x.length; });
+  out.set(eocd, p);
+  return out;
+}
+
+function churchBuildRosterXlsxBytes(rows, sheetTitle) {
+  const headers = CHURCH_ROSTER_HEADERS;
+  const enc = new TextEncoder();
+  const nRows = rows.length + 1;
+  const lastCol = churchColLetter(headers.length - 1);
+  const widths = [10, 12, 15, 12, 9, 7, 6, 10, 9, 15, 10, 9, 15, 34, 14, 44];
+  const centerCols = { '반': 1, '생년월일': 1, '시작일': 1, '상태': 1, '성별': 1, '아버지직분': 1, '어머니직분': 1, '연락처': 1, '아버지연락처': 1, '어머니연락처': 1 };
+  const textCols = { '연락처': 1, '생년월일': 1, '아버지연락처': 1, '어머니연락처': 1 };
+  const wrapCols = { '주소': 1, '특이사항': 1, '학교': 1 };
+  /* 스타일 번호: 0 기본 · 1 머리글 · 2 본문 왼쪽 · 3 본문 가운데 · 4 본문 텍스트(@) · 5 본문 줄바꿈
+     6/7/8/9 = 홀수줄(띠) 변형 */
+  function styleFor(h, banded) {
+    if (textCols[h]) return banded ? 8 : 4;
+    if (centerCols[h]) return banded ? 7 : 3;
+    if (wrapCols[h]) return banded ? 9 : 5;
+    return banded ? 6 : 2;
+  }
+
+  let sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  sheet += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  sheet += '<dimension ref="A1:' + lastCol + nRows + '"/>';
+  sheet += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+  sheet += '<sheetFormatPr defaultRowHeight="17"/>';
+  sheet += '<cols>';
+  widths.forEach(function (w, i) { sheet += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; });
+  sheet += '</cols><sheetData>';
+  sheet += '<row r="1" ht="22" customHeight="1">';
+  headers.forEach(function (h, i) {
+    sheet += '<c r="' + churchColLetter(i) + '1" t="inlineStr" s="1"><is><t>' + churchXmlEsc(h) + '</t></is></c>';
+  });
+  sheet += '</row>';
+  rows.forEach(function (r, ri) {
+    const rn = ri + 2;
+    const banded = (rn % 2 === 0);   /* 엑셀 2행부터 짝수줄 = 옅은 띠 */
+    sheet += '<row r="' + rn + '">';
+    headers.forEach(function (h, i) {
+      const v = r[h] == null ? '' : String(r[h]);
+      const s = styleFor(h, banded);
+      if (v === '') { sheet += '<c r="' + churchColLetter(i) + rn + '" s="' + s + '"/>'; return; }
+      sheet += '<c r="' + churchColLetter(i) + rn + '" t="inlineStr" s="' + s + '"><is><t xml:space="preserve">' + churchXmlEsc(v) + '</t></is></c>';
+    });
+    sheet += '</row>';
+  });
+  sheet += '</sheetData>';
+  sheet += '<autoFilter ref="A1:' + lastCol + nRows + '"/>';
+  sheet += '</worksheet>';
+
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font>' +
+    '<font><b/><sz val="11"/><color rgb="FF17375E"/><name val="맑은 고딕"/></font></fonts>' +
+    '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFD3E5F3"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F8FB"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FFB7C9D9"/></left><right style="thin"><color rgb="FFB7C9D9"/></right>' +
+    '<top style="thin"><color rgb="FFB7C9D9"/></top><bottom style="thin"><color rgb="FFB7C9D9"/></bottom><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="10">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="49" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+
+  const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets><sheet name="' + churchXmlEsc(sheetTitle || '고등부 명단') + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>';
+  const ctypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '</Types>';
+
+  return churchZipStore([
+    { name: '[Content_Types].xml', data: enc.encode(ctypes) },
+    { name: '_rels/.rels', data: enc.encode(rels) },
+    { name: 'xl/workbook.xml', data: enc.encode(wb) },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+    { name: 'xl/worksheets/sheet1.xml', data: enc.encode(sheet) },
+    { name: 'xl/styles.xml', data: enc.encode(styles) }
+  ]);
+}
+
+function churchRosterFileName() {
+  return '벧엘고등부_홈페이지용_명단_' + getTodayString() + '.xlsx';
+}
+
+function downloadChurchHomepageRoster() {
+  if (!churchGuardAdminCard()) return;
+  try {
+    const rows = churchHomepageRows();
+    if (!rows.length) { showToast('명단에 학생이 없습니다.', 'warning'); return; }
+    const bytes = churchBuildRosterXlsxBytes(rows);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = churchRosterFileName();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    showToast('✅ 교회 홈페이지용 명단 엑셀(' + rows.length + '명)을 저장했습니다');
+  } catch (err) {
+    showToast('명단 엑셀을 만들지 못했습니다: ' + (err && err.message ? err.message : err), 'error');
+  }
+}
+
+/* ------------------------------ ③ 교회 출석 엑셀 가져오기 ------------------------------ */
+function churchAttNormHeader(v) { return String(v == null ? '' : v).replace(/\s+/g, '').trim(); }
+
+function churchAttNormDate(v) {
+  if (typeof v === 'number' && isFinite(v) && v > 20000 && v < 80000) {
+    const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  let m = s.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+  if (m) return m[1] + '-' + pad2(parseInt(m[2], 10)) + '-' + pad2(parseInt(m[3], 10));
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  return '';
+}
+
+/* '출석 상태' 와 '셈' 중 '셈'(출석으로 셈 / 결석으로 셈)을 우선한다. 비었으면 건너뜀(''). */
+function churchAttMapStatus(statusRaw, countRaw) {
+  const st = String(statusRaw == null ? '' : statusRaw).replace(/\s+/g, '');
+  const cnt = String(countRaw == null ? '' : countRaw).replace(/\s+/g, '');
+  const base = cnt || st;
+  if (!base) return '';
+  if (base.indexOf('출석') !== -1) return '출석';
+  if (base.indexOf('결석') !== -1) return '결석';
+  if (!cnt && (st === '본당예배' || st === '예배')) return '출석';
+  return '';
+}
+
+function churchAttStudentClassKey(s) {
+  const g = String(s.grade == null ? '' : s.grade).trim();
+  if (g === CANAAN_GRADE || g === CANAAN_GRADE_LEGACY || g === '광야' || g === '가나안') return '광야';
+  const gn = g.replace(/\D/g, '');
+  const tn = String(s.team == null ? '' : s.team).replace(/\D/g, '');
+  if (gn && tn) return gn + '-' + tn;
+  if (tn) return 't:' + tn;
+  return String(g);
+}
+function churchAttRowClassKey(label) {
+  const s = String(label == null ? '' : label).replace(/\s+/g, '');
+  if (!s) return '';
+  if (s.indexOf('광야') !== -1 || s.indexOf('가나안') !== -1) return '광야';
+  const groups = s.match(/\d+/g) || [];
+  if (groups.length >= 2) return String(parseInt(groups[0], 10)) + '-' + String(parseInt(groups[1], 10));
+  if (groups.length === 1) return 't:' + String(parseInt(groups[0], 10));
+  return '';
+}
+function churchAttClassMatches(stu, rowKey) {
+  if (!rowKey) return false;
+  const sk = churchAttStudentClassKey(stu);
+  if (rowKey === '광야') return sk === '광야';
+  if (rowKey.indexOf('t:') === 0) {
+    const tn = String(stu.team == null ? '' : stu.team).replace(/\D/g, '');
+    return tn !== '' && ('t:' + String(parseInt(tn, 10))) === rowKey;
+  }
+  return sk === rowKey;
+}
+
+function churchAnalyzeAttendanceTable(table, fileName) {
+  const plan = {
+    fileName: String(fileName || ''),
+    rowCount: 0, dates: [], matchedStudents: 0, matchedRows: 0,
+    changes: [], sameCount: 0, noStatusCount: 0, roleSkipCount: 0,
+    unmatched: [], outOfClass: 0, dateSummary: [], headerOk: false, error: ''
+  };
+  if (!Array.isArray(table) || !table.length) { plan.error = '파일에 읽을 줄이 없습니다.'; return plan; }
+  let headerRow = -1;
+  let cols = null;
+  for (let i = 0; i < Math.min(table.length, 15); i++) {
+    const r = (table[i] || []).map(churchAttNormHeader);
+    if (r.indexOf('이름') !== -1 && (r.indexOf('날짜') !== -1 || r.indexOf('출석상태') !== -1)) {
+      headerRow = i;
+      cols = {
+        date: r.indexOf('날짜'),
+        cls: r.indexOf('반'),
+        name: r.indexOf('이름'),
+        role: r.indexOf('역할'),
+        status: r.indexOf('출석상태') !== -1 ? r.indexOf('출석상태') : r.indexOf('상태'),
+        count: r.indexOf('셈') !== -1 ? r.indexOf('셈') : r.indexOf('출석셈')
+      };
+      break;
+    }
+  }
+  if (headerRow < 0 || !cols) { plan.error = '교회 홈페이지 [통계 → 엑셀로 내려받기] 파일 모양이 아니에요. (날짜·이름·출석 상태 열을 찾지 못했습니다)'; return plan; }
+  plan.headerOk = true;
+
+  const students = (appState && Array.isArray(appState.students)) ? appState.students : [];
+  const byName = {};
+  students.forEach(function (s) {
+    const nm = String(s.name == null ? '' : s.name).trim();
+    if (!nm) return;
+    (byName[nm] = byName[nm] || []).push(s);
+  });
+  const dateSet = {};
+  const dateAgg = {};
+  const matchedIds = {};
+  const unmatchedSeen = {};
+  let rowCount = 0;
+
+  for (let i = headerRow + 1; i < table.length; i++) {
+    const r = table[i] || [];
+    const nm = String(cols.name >= 0 ? (r[cols.name] == null ? '' : r[cols.name]) : '').trim();
+    if (!nm) continue;
+    rowCount++;
+    const role = String(cols.role >= 0 ? (r[cols.role] == null ? '' : r[cols.role]) : '').trim();
+    if (role && role.indexOf('학생') === -1) { plan.roleSkipCount++; continue; }
+    const date = churchAttNormDate(cols.date >= 0 ? r[cols.date] : '');
+    const stRaw = cols.status >= 0 ? r[cols.status] : '';
+    const cntRaw = cols.count >= 0 ? r[cols.count] : '';
+    const mapped = churchAttMapStatus(stRaw, cntRaw);
+    if (!date) { plan.noStatusCount++; continue; }
+    if (!mapped) { plan.noStatusCount++; continue; }
+    const clsLabel = String(cols.cls >= 0 ? (r[cols.cls] == null ? '' : r[cols.cls]) : '').trim();
+
+    /* 매칭: 이름 → (동명이인) 반 일치 우선 */
+    const cands = byName[nm] || [];
+    let stu = null;
+    if (cands.length === 1) stu = cands[0];
+    else if (cands.length > 1) {
+      const rk = churchAttRowClassKey(clsLabel);
+      const hits = cands.filter(function (s) { return churchAttClassMatches(s, rk); });
+      if (hits.length === 1) stu = hits[0];
+    }
+    if (!stu) {
+      if (!unmatchedSeen[nm]) {
+        unmatchedSeen[nm] = true;
+        plan.unmatched.push({ name: nm, cls: clsLabel, reason: (cands.length ? '동명이인' : '명단에 없음') });
+      }
+      continue;
+    }
+    matchedIds[stu.id] = true;
+    plan.matchedRows++;
+    dateSet[date] = true;
+    dateAgg[date] = dateAgg[date] || { date: date, present: 0, absent: 0, same: 0 };
+    const prev = (appState.attendance && appState.attendance[date] && appState.attendance[date][stu.id]) || null;
+    const prevStatus = prev ? String(prev.status || '') : '';
+    if (prevStatus === mapped) { plan.sameCount++; dateAgg[date].same++; continue; }
+    plan.changes.push({ date: date, id: stu.id, name: stu.name, cls: churchHomepageClassLabel(stu), from: prevStatus, to: mapped });
+    if (mapped === '출석') dateAgg[date].present++; else if (mapped === '결석') dateAgg[date].absent++;
+  }
+
+  plan.rowCount = rowCount;
+  plan.matchedStudents = Object.keys(matchedIds).length;
+  plan.dates = Object.keys(dateSet).sort();
+  plan.dateSummary = plan.dates.map(function (d) { return dateAgg[d]; });
+  return plan;
+}
+
+function churchAttDateShort(d) { return String(d || '').slice(5).replace('-', '/'); }
+
+function renderChurchAttPreview(plan) {
+  const body = document.getElementById('church-att-preview-body');
+  const foot = document.getElementById('church-att-preview-foot');
+  if (!body) return;
+  const pCnt = plan.changes.filter(function (c) { return c.to === '출석'; }).length;
+  const aCnt = plan.changes.filter(function (c) { return c.to === '결석'; }).length;
+  const dateRange = plan.dates.length
+    ? (plan.dates.length === 1 ? plan.dates[0] : (plan.dates[0] + ' ~ ' + plan.dates[plan.dates.length - 1]))
+    : '—';
+  let html = '';
+  html += '<div class="lw-when">📄 <b>' + escapeHtml(plan.fileName) + '</b> · ' + plan.rowCount + '줄</div>';
+  if (plan.error) {
+    html += '<div class="hint-box"><span class="k">안내</span><span>' + escapeHtml(plan.error) + '</span></div>';
+    body.innerHTML = html;
+    if (foot) foot.innerHTML = '<button type="button" class="btn btn-outline" onclick="closeChurchAttPreview()">닫기</button>';
+    return;
+  }
+  html += '<div class="lw-grid">' +
+    '<div class="lw-box"><span>날짜</span><b>' + plan.dates.length + '개 · ' + escapeHtml(dateRange) + '</b><small>교회 홈페이지 출석 날짜</small></div>' +
+    '<div class="lw-box"><span>매칭 학생</span><b>' + plan.matchedStudents + '명</b><small>출석 줄 ' + plan.matchedRows + '개</small></div>' +
+    '<div class="lw-box"><span>변동</span><b>' + plan.changes.length + '건' + (plan.changes.length ? ' (출석 ' + pCnt + ' · 결석 ' + aCnt + ')' : '') + '</b><small>이미 같은 상태라 건너뜀 ' + plan.sameCount + '건</small></div>' +
+    '</div>';
+  if (plan.dateSummary.length) {
+    html += '<div class="ch-att-dates">' + plan.dateSummary.map(function (d) {
+      return '<span class="ch-att-chip">' + escapeHtml(d.date) + '<small>출석 ' + d.present + ' · 결석 ' + d.absent + '</small></span>';
+    }).join('') + '</div>';
+  }
+  if (plan.unmatched.length) {
+    html += '<div class="hint-box"><span class="k">미매칭 ' + plan.unmatched.length + '명</span><span>' +
+      plan.unmatched.slice(0, 40).map(function (u) {
+        return escapeHtml(u.name) + (u.cls ? '(' + escapeHtml(u.cls) + ')' : '') + ' · ' + escapeHtml(u.reason);
+      }).join(', ') + (plan.unmatched.length > 40 ? ' … 외 ' + (plan.unmatched.length - 40) + '명' : '') + '</span></div>';
+  }
+  const skips = [];
+  if (plan.roleSkipCount) skips.push('선생님 등 학생이 아닌 줄 ' + plan.roleSkipCount + '개');
+  if (plan.noStatusCount) skips.push('상태가 비었거나 미체크인 줄 ' + plan.noStatusCount + '개');
+  if (skips.length) html += '<div class="hint-box"><span class="k">건너뜀</span><span>' + escapeHtml(skips.join(' · ')) + '</span></div>';
+  html += '<div class="hint-box"><span class="k">안내</span><span>아래 <b>[적용하기]</b>를 눌러야 출석부에 반영돼요. 결석 사유·메모는 그대로 두고 <b>출석 상태만</b> 바꿉니다.</span></div>';
+  body.innerHTML = html;
+  if (foot) {
+    foot.innerHTML = '<button type="button" class="btn btn-outline" onclick="closeChurchAttPreview()">취소</button>' +
+      (plan.changes.length
+        ? '<button type="button" class="btn btn-green" id="church-att-apply-btn" onclick="applyChurchAttendanceImport()">적용하기 (' + plan.changes.length + '건)</button>'
+        : '<button type="button" class="btn btn-primary" disabled>적용하기</button>');
+  }
+}
+
+function closeChurchAttPreview() {
+  churchAttendancePlan = null;
+  closeModal('church-att-preview-modal');
+}
+
+function churchDecodeText(u8) {
+  let b = u8;
+  if (b.length >= 3 && b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) b = b.subarray(3);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { /* CP949 로 다시 */ }
+  try { return new TextDecoder('euc-kr').decode(b); } catch (e2) { /* 아래 기본값 */ }
+  return new TextDecoder('utf-8').decode(b);
+}
+
+function churchCsvToTable(text) {
+  const rows = [];
+  let row = [];
+  let cur = '';
+  let inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false;
+      } else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (ch === '\r') { /* CRLF 의 CR 은 건너뜀 */ }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ''; }); })
+    .map(function (r) { return r.map(function (v) { return String(v == null ? '' : v).trim(); }); });
+}
+
+function churchInflateRaw(u8) {
+  if (typeof DecompressionStream === 'undefined') {
+    return Promise.reject(new Error('이 브라우저에서는 압축된 엑셀(.xlsx)을 열 수 없어요. 교회 홈페이지에서 받은 .csv 파일을 올려 주세요.'));
+  }
+  try {
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([u8]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  } catch (e) {
+    return Promise.reject(new Error('이 브라우저에서는 압축된 엑셀(.xlsx)을 열 수 없어요. 교회 홈페이지에서 받은 .csv 파일을 올려 주세요.'));
+  }
+}
+
+function churchXlsxReadEntries(u8) {
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4B && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) return Promise.reject(new Error('엑셀(.xlsx) 파일 모양이 아니에요.'));
+  const count = u8[eocd + 10] | (u8[eocd + 11] << 8);
+  const cdOff = (u8[eocd + 16] | (u8[eocd + 17] << 8) | (u8[eocd + 18] << 16) | (u8[eocd + 19] << 24)) >>> 0;
+  const entries = {};
+  const jobs = [];
+  let pos = cdOff;
+  for (let k = 0; k < count; k++) {
+    if (!(u8[pos] === 0x50 && u8[pos + 1] === 0x4B && u8[pos + 2] === 0x01 && u8[pos + 3] === 0x02)) break;
+    const method = u8[pos + 10] | (u8[pos + 11] << 8);
+    const compSize = (u8[pos + 20] | (u8[pos + 21] << 8) | (u8[pos + 22] << 16) | (u8[pos + 23] << 24)) >>> 0;
+    const nameLen = u8[pos + 28] | (u8[pos + 29] << 8);
+    const extraLen = u8[pos + 30] | (u8[pos + 31] << 8);
+    const commentLen = u8[pos + 32] | (u8[pos + 33] << 8);
+    const localOff = (u8[pos + 42] | (u8[pos + 43] << 8) | (u8[pos + 44] << 16) | (u8[pos + 45] << 24)) >>> 0;
+    const name = new TextDecoder('utf-8').decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+    const lnLen = u8[localOff + 26] | (u8[localOff + 27] << 8);
+    const leLen = u8[localOff + 28] | (u8[localOff + 29] << 8);
+    const dataStart = localOff + 30 + lnLen + leLen;
+    const data = u8.subarray(dataStart, dataStart + compSize);
+    if (/^xl\/(worksheets\/sheet\d+\.xml|sharedStrings\.xml|workbook\.xml)$/i.test(name)) {
+      jobs.push({ name: name, method: method, data: data });
+    }
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  return Promise.all(jobs.map(function (j) {
+    if (j.method === 0) { entries[j.name] = j.data; return null; }
+    if (j.method === 8) return churchInflateRaw(j.data).then(function (d) { entries[j.name] = d; });
+    return null;
+  })).then(function () { return entries; });
+}
+
+function churchColIndex(letters) {
+  let n = 0;
+  for (let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return n - 1;
+}
+
+function churchXlsxToTable(u8) {
+  return churchXlsxReadEntries(u8).then(function (entries) {
+    const dec = new TextDecoder('utf-8');
+    const keys = Object.keys(entries);
+    let sheetKey = '';
+    keys.forEach(function (k) { if (/^xl\/worksheets\/sheet1\.xml$/i.test(k)) sheetKey = k; });
+    if (!sheetKey) keys.forEach(function (k) { if (!sheetKey && /^xl\/worksheets\/sheet\d+\.xml$/i.test(k)) sheetKey = k; });
+    if (!sheetKey) throw new Error('엑셀 안에서 첫 번째 시트를 찾지 못했어요.');
+    const parser = new DOMParser();
+    const shared = [];
+    const ssKey = keys.filter(function (k) { return /sharedStrings\.xml$/i.test(k); })[0];
+    if (ssKey) {
+      const sdoc = parser.parseFromString(dec.decode(entries[ssKey]), 'application/xml');
+      const sis = sdoc.getElementsByTagNameNS('*', 'si');
+      for (let i = 0; i < sis.length; i++) {
+        const tEls = sis[i].getElementsByTagNameNS('*', 't');
+        let txt = '';
+        for (let j = 0; j < tEls.length; j++) txt += tEls[j].textContent || '';
+        shared.push(txt);
+      }
+    }
+    const doc = parser.parseFromString(dec.decode(entries[sheetKey]), 'application/xml');
+    const rowEls = doc.getElementsByTagNameNS('*', 'row');
+    const table = [];
+    for (let ri = 0; ri < rowEls.length; ri++) {
+      const rowEl = rowEls[ri];
+      const rNum = parseInt(rowEl.getAttribute('r') || '0', 10) || (ri + 1);
+      if (!table[rNum - 1]) table[rNum - 1] = [];
+      const row = table[rNum - 1];
+      const cells = rowEl.getElementsByTagNameNS('*', 'c');
+      for (let ci = 0; ci < cells.length; ci++) {
+        const c = cells[ci];
+        const ref = c.getAttribute('r') || '';
+        const col = churchColIndex(ref.replace(/\d+/g, ''));
+        const t = c.getAttribute('t') || '';
+        let val = '';
+        const vEl = c.getElementsByTagNameNS('*', 'v')[0];
+        if (t === 's') {
+          const idx = vEl ? parseInt(vEl.textContent, 10) : -1;
+          val = (idx >= 0 && shared[idx] != null) ? shared[idx] : '';
+        } else if (t === 'inlineStr') {
+          const tEls = c.getElementsByTagNameNS('*', 't');
+          let txt = '';
+          for (let j = 0; j < tEls.length; j++) txt += tEls[j].textContent || '';
+          val = txt;
+        } else if (t === 'str' || t === 'b' || t === 'e') {
+          val = vEl ? (vEl.textContent || '') : '';
+        } else if (vEl) {
+          const raw = (vEl.textContent || '').trim();
+          val = (raw !== '' && !isNaN(Number(raw))) ? Number(raw) : raw;
+        }
+        row[col] = val;
+      }
+    }
+    for (let r = 0; r < table.length; r++) if (!table[r]) table[r] = [];
+    return table;
+  });
+}
+
+function churchReadAttendanceFile(file) {
+  return file.arrayBuffer().then(function (buf) {
+    const u8 = new Uint8Array(buf);
+    const isZip = u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4B;
+    if (isZip) return churchXlsxToTable(u8);
+    return churchCsvToTable(churchDecodeText(u8));
+  });
+}
+
+function onChurchAttendanceFileChosen(ev) {
+  if (!churchGuardAdminCard()) return;
+  const input = ev && ev.target;
+  const f = input && input.files && input.files[0];
+  try { if (input) input.value = ''; } catch (e) { /* 같은 파일을 다시 골라도 열리게 */ }
+  if (!f) return;
+  churchReadAttendanceFile(f).then(function (table) {
+    const plan = churchAnalyzeAttendanceTable(table, f.name);
+    churchAttendancePlan = plan;
+    renderChurchAttPreview(plan);
+    openModal('church-att-preview-modal');
+  }).catch(function (err) {
+    showToast('교회 출석 파일을 읽지 못했습니다: ' + (err && err.message ? err.message : err), 'error');
+  });
+}
+
+function applyChurchAttendanceImport() {
+  if (!churchGuardAdminCard()) return;
+  const plan = churchAttendancePlan;
+  if (!plan) { showToast('먼저 교회 출석 엑셀 파일을 골라 주세요.', 'warning'); return; }
+  if (!plan.changes.length) { showToast('반영할 변동이 없습니다.', 'warning'); return; }
+  if (!appState.attendance || typeof appState.attendance !== 'object') appState.attendance = {};
+  let n = 0, p = 0, a = 0;
+  plan.changes.forEach(function (c) {
+    if (!appState.attendance[c.date]) appState.attendance[c.date] = {};
+    const prev = appState.attendance[c.date][c.id] || { status: '', note: '' };
+    appState.attendance[c.date][c.id] = { status: c.to, note: prev.note || '' };
+    n++;
+    if (c.to === '출석') p++; else if (c.to === '결석') a++;
+  });
+  churchAttendancePlan = null;
+  closeModal('church-att-preview-modal');
+  saveState();
+  try { renderAttendanceView(); } catch (e1) { /* 무시 */ }
+  try { updateGlobalBriefingBar(); } catch (e2) { /* 무시 */ }
+  showToast('✅ 교회 출석 엑셀을 출석부에 반영했습니다 (' + n + '건 · 출석 ' + p + ' · 결석 ' + a + ')');
+}
 
 /* ===== Firebase 실시간 공유 ===== */
 /* 이 웹 주소판은 흥국 님 Firebase Realtime Database 와 이어져 있다.
