@@ -3134,6 +3134,25 @@ body.large-font .vqc-slim-acts .btn{min-height:40px;font-size:14px}
 .qv-hist-row .t{font-weight:800;color:var(--brass);flex:0 0 auto}
 .qv-hist-row .c{flex:1 1 100%;min-width:0;color:var(--text);word-break:keep-all}
 .qv-hist-row .f{font-size:10px;font-weight:800;color:var(--red);border:1px solid rgba(190,70,60,.4);border-radius:6px;padding:0 5px}
+/* 🙏 283) 2026-12-26 — 지난 심방 줄 [수정]·[삭제] 소형 단추 + 그 자리 고치기 상자 */
+.qv-hist-row .qv-ha{margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.qv-hist-row .qv-ha button{border:1px solid var(--line-2);background:var(--surface);color:var(--strong);font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:7px;cursor:pointer;min-height:28px;white-space:nowrap}
+.qv-hist-row .qv-ha button.del{border-color:rgba(190,70,60,.38);background:var(--t-red);color:var(--red)}
+.qv-hist-row .qv-ha button:active{transform:scale(.96)}
+.qv-hist-row .qv-hist-prayer{color:var(--muted);font-weight:700}
+.qv-he{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);margin:1px 0 3px;min-width:0}
+.qv-he-head{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--strong)}
+.qv-he-head .d{color:var(--muted)}
+.qv-he select,.qv-he textarea{width:100%;min-width:0;font-family:inherit;font-size:12.5px;line-height:1.45;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--text)}
+.qv-he textarea{resize:vertical;min-height:42px}
+.qv-he-acts{display:flex;justify-content:flex-end;gap:5px}
+.qv-he-acts button{border:1px solid var(--line-2);background:var(--surface-2);color:var(--strong);font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:8px;cursor:pointer;min-height:32px}
+.qv-he-acts button.save{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+.qv-he-acts button:active{transform:scale(.96)}
+/* 283) [삭제]는 canEditVisitationRow 권한을 통과한 기록에만 그려진다 — 교사모드 안심 설계([onclick^="delete"] 숨김)에서 빼 둔다(기존 .row-del-btn 과 같은 방식) */
+body.simple-mode #quick-vis-modal .qv-hist-row .qv-ha button.del{display:inline-flex!important;align-items:center;justify-content:center}
+/* 283) 그 자리 고치기 상자(.qv-he)가 열리면 지난 심방 상자의 26vh 높이 제한을 풀어 모달 본문이 대신 스크롤되게 한다 */
+.qv-history.qv-history-editing{max-height:none;overflow-y:visible}
 .qv-history-empty,.qv-history-more{margin:0;font-size:11px;font-weight:700;color:var(--faint);line-height:1.55;word-break:keep-all}
 
 /* 기본 화면은 한 화면에 학생 명단까지 — 위쪽 카드를 납작하게 */
@@ -32345,7 +32364,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 08:25';
+const APP_BUILD = '2026-12-26 12:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -42203,6 +42222,7 @@ function openQuickVis(studentId) {
   if (p) p.value = '';
   const f = document.getElementById('qv-followup');
   if (f) f.checked = false;
+  quickVisHistEditId = '';
   renderQuickVisContact(stu);
   renderQuickVisHistory(stu);
   syncPrayerNeedChecks();
@@ -42210,6 +42230,69 @@ function openQuickVis(studentId) {
 }
 
 /* 이 학생의 지난 심방 기록 — 출석 화면 하나에서 확인·작성·전화/문자를 다 끝낼 수 있게 */
+/* 🙏 283) 2026-12-26 흥국 님 제보(회의 중 실기) — 지난 심방 각 줄에 [수정]·[삭제] 단추.
+   · 권한: ① 지정 관리자(isDesignatedEditor — 김흥국 본인 + 수정·삭제 허용 관리자)
+           ② 담당 담임 자기 반(이 기기 선생님의 담당 반 = 학생 반)
+           ③ 본인 작성 기록(그 기록의 작성 선생님 = 이 기기 선생님)
+     미인증 새 폰·권한 없는 다른 반 비담임에게는 [수정]·[삭제] 단추를 아예 그리지 않는다.
+   · [수정]은 그 줄 자리에서 방법·심방 내용·기도제목을 고쳐 [저장] → appState.visitations 즉시 갱신 + 저장(실시간 공유) + 화면 다시 그림
+   · [삭제]는 확인 창 → 그 id 만 빼고 저장 → '모두 N건' 자동 감소 */
+let quickVisHistEditId = '';
+function canEditVisitationRow(v) {
+  if (!v) return false;
+  if (isDesignatedEditor()) return true;
+  const t = currentDeviceTeacher();
+  if (!t) return false;   /* 미인증 새 폰 */
+  const stu = (appState.students || []).find(function (s) { return String(s.id) === String(v.studentId); });
+  if (stu) {
+    const my = String(t.classId || '').trim();
+    if (my && my === String(classIdOf(stu) || '').trim()) return true;   /* 담당 담임 자기 반 */
+  }
+  const writer = String(v.teacher || v.author || '').trim();
+  if (!writer) return false;
+  const wPlain = teacherPlainName(writer);
+  return [String(t.name || '').trim(), teacherHonorName(t.name)].some(function (n) {
+    return !!n && (n === writer || teacherPlainName(n) === wPlain);
+  });
+}
+function visitationStudentOf(v) {
+  return (appState.students || []).find(function (s) { return String(s.id) === String(v && v.studentId); }) || null;
+}
+/* 지난 심방 기록을 고치거나 지운 뒤 — 그 기록이 보이는 화면들을 함께 다시 그린다 */
+function refreshAfterVisitationEdit(studentId) {
+  try { renderAttendanceView(); } catch (e) { /* 무시 */ }
+  if (currentTab === 'visitation') { try { renderVisitationView(); } catch (e) { /* 무시 */ } }
+  if (currentTab === 'pastor') { try { renderPastorView(); } catch (e) { /* 무시 */ } }
+  try { refreshAllVisitationModalIfOpen(); } catch (e) { /* 무시 */ }
+  try {
+    if (currentEditingStudentId && String(currentEditingStudentId) === String(studentId)
+        && document.getElementById('student-detail-modal').classList.contains('open')) {
+      renderModalVisitations(studentId);
+      renderModalAttendanceSummary(studentId);
+    }
+  } catch (e) { /* 무시 */ }
+  try {
+    const vr = document.getElementById('visitation-record-modal');
+    if (vr && vr.classList.contains('open')) renderVisitationRecordModal();
+  } catch (e) { /* 무시 */ }
+}
+function quickVisHistEditRowHtml(v) {
+  const types = ['전화심방', '카톡/문자', '대면심방', '가정방문', '보호자연락', '기타'];
+  const cur = String(v.type || '');
+  if (cur && types.indexOf(cur) === -1) types.push(cur);
+  return '<div class="qv-he" data-vis-id="' + escapeHtml(v.id) + '">' +
+    '<div class="qv-he-head"><span class="d">' + escapeHtml(String(v.date || '').slice(5).replace('-', '/')) + '</span> 지난 심방 고치기</div>' +
+    '<select id="qv-he-type" aria-label="심방 방법">' + types.map(function (t) {
+      return '<option value="' + escapeHtml(t) + '"' + (t === cur ? ' selected' : '') + '>' + escapeHtml(t) + '</option>';
+    }).join('') + '</select>' +
+    '<textarea id="qv-he-content" rows="2" placeholder="심방 내용 · 메모" aria-label="심방 내용">' + escapeHtml(v.content || '') + '</textarea>' +
+    '<textarea id="qv-he-prayer" rows="1" placeholder="기도제목 (비워 두어도 됩니다)" aria-label="기도제목">' + escapeHtml(v.prayer || '') + '</textarea>' +
+    '<div class="qv-he-acts">' +
+      '<button type="button" onclick="cancelQuickVisHistEdit()">취소</button>' +
+      '<button type="button" class="save" id="qv-he-save" onclick="saveQuickVisHistEdit(\'' + escapeHtml(v.id) + '\')">저장</button>' +
+    '</div>' +
+  '</div>';
+}
 function renderQuickVisHistory(stu) {
   const box = document.getElementById('qv-history');
   const cnt = document.getElementById('qv-history-count');
@@ -42220,19 +42303,83 @@ function renderQuickVisHistory(stu) {
     });
   if (cnt) cnt.textContent = list.length ? '모두 ' + list.length + '건' : '';
   if (!list.length) {
+    quickVisHistEditId = '';
+    box.classList.remove('qv-history-editing');
     box.innerHTML = '<p class="qv-history-empty">아직 심방 기록이 없습니다. 위에 한 줄 적고 [저장]을 누르면 바로 남습니다.</p>';
     return;
   }
+  if (quickVisHistEditId && !list.some(function (v) { return String(v.id) === String(quickVisHistEditId); })) quickVisHistEditId = '';
+  box.classList.toggle('qv-history-editing', !!quickVisHistEditId);
   box.innerHTML = list.slice(0, 5).map(function (v) {
-    return '<div class="qv-hist-row">' +
+    const canEdit = canEditVisitationRow(v);
+    if (canEdit && quickVisHistEditId && String(quickVisHistEditId) === String(v.id)) return quickVisHistEditRowHtml(v);
+    return '<div class="qv-hist-row" data-vis-id="' + escapeHtml(v.id) + '">' +
       '<span class="d">' + escapeHtml(String(v.date || '').slice(5).replace('-', '/')) + '</span>' +
       '<span class="t">' + escapeHtml(v.type || '심방') + '</span>' +
-      '<span class="c">' + escapeHtml(v.content || '') + '</span>' +
       (v.followup ? '<span class="f">후속</span>' : '') +
+      (canEdit
+        ? '<span class="qv-ha">' +
+          '<button type="button" class="edit" onclick="startQuickVisHistEdit(\'' + escapeHtml(v.id) + '\')">수정</button>' +
+          '<button type="button" class="del" onclick="deleteQuickVisHistRecord(\'' + escapeHtml(v.id) + '\')">삭제</button>' +
+          '</span>'
+        : '') +
+      '<span class="c">' + escapeHtml(v.content || '') + '</span>' +
+      (String(v.prayer || '').trim() ? '<span class="c qv-hist-prayer">🙏 ' + escapeHtml(String(v.prayer).trim()) + '</span>' : '') +
     '</div>';
   }).join('') + (list.length > 5
     ? '<p class="qv-history-more">최근 5건만 보입니다 · 전체는 학생 이름을 눌러 [출석 · 심방 기록]에서 볼 수 있어요.</p>'
     : '');
+}
+function startQuickVisHistEdit(visId) {
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 수정·삭제할 수 있어요.', 'warning'); return; }
+  quickVisHistEditId = String(visId);
+  renderQuickVisHistory(visitationStudentOf(v) || { id: v.studentId, name: '' });
+  const c = document.getElementById('qv-he-content');
+  if (c && c.focus) { try { c.focus(); } catch (e) { /* 무시 */ } }
+}
+function cancelQuickVisHistEdit() {
+  const id = quickVisHistEditId;
+  quickVisHistEditId = '';
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(id); });
+  renderQuickVisHistory(v ? visitationStudentOf(v) : null);
+}
+function saveQuickVisHistEdit(visId) {
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 수정·삭제할 수 있어요.', 'warning'); return; }
+  const contentEl = document.getElementById('qv-he-content');
+  const typeEl = document.getElementById('qv-he-type');
+  const prayerEl = document.getElementById('qv-he-prayer');
+  const content = String((contentEl && contentEl.value) || '').trim();
+  const type = String((typeEl && typeEl.value) || v.type || '기타');
+  const prayer = String((prayerEl && prayerEl.value) || '').trim();
+  if (!content) { showToast('심방 내용을 적어 주세요.', 'warning'); return; }
+  v.type = type;
+  v.content = content;
+  v.prayer = prayer;
+  quickVisHistEditId = '';
+  saveState();
+  renderQuickVisHistory(visitationStudentOf(v));
+  refreshAfterVisitationEdit(v.studentId);
+  showToast('심방 기록을 수정했습니다.');
+}
+function deleteQuickVisHistRecord(visId) {
+  const v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 수정·삭제할 수 있어요.', 'warning'); return; }
+  const stu = visitationStudentOf(v);
+  const firstLine = String(v.content || '').split('\n')[0].slice(0, 60);
+  openConfirmModal('이 심방 기록을 삭제할까요?',
+    (stu ? stu.name + ' 학생 · ' : '') + String(v.date || '') + ' · ' + String(v.type || '') + (firstLine ? '\n' + firstLine : '') + '\n삭제하면 되돌릴 수 없습니다.', function () {
+      appState.visitations = (appState.visitations || []).filter(function (x) { return String(x.id) !== String(visId); });
+      if (String(quickVisHistEditId) === String(visId)) quickVisHistEditId = '';
+      saveState();
+      renderQuickVisHistory(stu);
+      refreshAfterVisitationEdit(v.studentId);
+      showToast('심방 기록을 삭제했습니다.');
+    });
 }
 
 /* 👩‍🏫 교사 심방 한 줄 기록 — 학생 모달을 그대로 쓴다(대상만 선생님으로) */
@@ -42256,11 +42403,16 @@ function openTeacherQuickVis(teacherId) {
   if (p) p.value = '';
   const f = document.getElementById('qv-followup');
   if (f) f.checked = false;
+  quickVisHistEditId = '';
+  const hbox = document.getElementById('qv-history');
+  const hcnt = document.getElementById('qv-history-count');
+  if (hcnt) hcnt.textContent = '';
+  if (hbox) hbox.innerHTML = '<p class="qv-history-empty">선생님 심방은 위에 한 줄 적고 [저장]을 누르면 바로 기록됩니다.</p>';
   renderQuickVisTeacherContact(t);
   syncPrayerNeedChecks();
   openModal('quick-vis-modal');
 }
-function closeQuickVis() { closeModal('quick-vis-modal'); }
+function closeQuickVis() { quickVisHistEditId = ''; closeModal('quick-vis-modal'); }
 
 function renderQuickVisTeacherContact(t) {
   const box = document.getElementById('qv-contact');
