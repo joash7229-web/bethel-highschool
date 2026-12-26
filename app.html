@@ -24491,7 +24491,7 @@ function meetingAttachInnerHtml(m) {
   const err = !!minuteFilesErr[m.id] && !store;
   let html = metas.map(function (meta) {
     const rec = store ? store[meta.id] : null;
-    return meetingOneAttachHtml(m, meta, rec, err);
+    return meetingOneAttachHtml(m, meta, rec, err, !!store);
   }).join('');
   if (err) {
     html += '<div class="mt-att-err">📎 첨부 그림을 불러오지 못했습니다. (인터넷 연결을 확인해 주세요) ' +
@@ -24500,7 +24500,7 @@ function meetingAttachInnerHtml(m) {
   return html;
 }
 
-function meetingOneAttachHtml(m, meta, rec, err) {
+function meetingOneAttachHtml(m, meta, rec, err, loaded) {
   const mid = escapeHtml(m.id);
   const fid = escapeHtml(meta.id);
   const name = escapeHtml(meta.name || '첨부');
@@ -24517,7 +24517,7 @@ function meetingOneAttachHtml(m, meta, rec, err) {
       '</div>';
     }
     return '<div class="mt-att mt-att-wait"><span class="mt-att-ico" aria-hidden="true">🖼️</span><span class="mt-att-wait-t">' + name + ' · ' +
-      (err ? '그림을 불러오지 못했습니다' : '그림을 불러오는 중…') + '</span></div>';
+      (err ? '그림을 불러오지 못했습니다' : (loaded ? '첨부 그림을 찾지 못했습니다' : '그림을 불러오는 중…')) + '</span></div>';
   }
   if (meta.kind === 'pdf') {
     if (pages.length) {
@@ -24530,7 +24530,7 @@ function meetingOneAttachHtml(m, meta, rec, err) {
       '</div>';
     }
     return '<div class="mt-att mt-att-wait"><span class="mt-att-ico" aria-hidden="true">📕</span><span class="mt-att-wait-t">' + name + ' · ' +
-      (err ? 'PDF 쪽 그림을 불러오지 못했습니다' : (meta.pageCount ? 'PDF ' + meta.pageCount + '쪽 · 불러오는 중…' : 'PDF · 불러오는 중…')) + '</span></div>';
+      (err ? 'PDF 쪽 그림을 불러오지 못했습니다' : (loaded ? 'PDF 쪽 그림을 찾지 못했습니다' : (meta.pageCount ? 'PDF ' + meta.pageCount + '쪽 · 불러오는 중…' : 'PDF · 불러오는 중…'))) + '</span></div>';
   }
   /* 한글 파일 — 원본 그대로 내려받기 */
   const hasData = !!(rec && rec.dataUrl);
@@ -24539,7 +24539,7 @@ function meetingOneAttachHtml(m, meta, rec, err) {
     '<div class="mt-att-cap"><b>' + name + '</b><span>한글 파일' + (sizeTxt ? ' · ' + sizeTxt : '') + ' · 앱에서는 파일로 내려받습니다</span></div>' +
     (hasData
       ? '<button type="button" class="btn btn-sm btn-soft-brass" onclick="downloadMinuteAttach(\'' + mid + '\',\'' + fid + '\')">📥 내려받기</button>'
-      : '<span class="mt-att-wait-t">' + (err ? '불러오지 못했습니다' : '불러오는 중…') + '</span>') +
+      : '<span class="mt-att-wait-t">' + (err ? '불러오지 못했습니다' : (loaded ? '첨부 파일을 찾지 못했습니다' : '불러오는 중…')) + '</span>') +
   '</div>';
 }
 
