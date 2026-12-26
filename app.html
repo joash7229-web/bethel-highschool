@@ -8999,10 +8999,72 @@ body.large-font .myname-item small{font-size:14px;}
   .myname-item small{font-size:11.5px;}
 }
 </style>
+<style id="build-285">
+/* ==========================================================================
+   🧹 285) 2026-12-26 14:35 흥국 님 "교사들 들어가면 바로 자기반 이렇게 뜨게 / 위에 아무것도 없이"
+   · 일반 담임 교사(관리자 아님 · 담당 반 있음 · 자기 반 보기)가 출석 체크를 열면
+     헤더 바로 아래 [✅ 출석 한번에 체크]·[🙏 심방 한번에 체크] → 우리 반 학생 카드가 첫 화면.
+   · 위쪽의 날짜 패널·내 반 안내 배너·왕관 순위·요약 줄·온도계는 지우지 않고 접어 둔다(#section-attendance.hr-compact).
+     [📅 날짜·다른 반] 단추(solo 파랑 바 오른쪽 · 일반 화면 머리말 오른쪽 · 학생 목록 맨 아래)를 누르면
+     그대로 펼쳐지고(hr-top-open) 다시 누르면 접힌다.
+   · 관리자·목사·부장·총무·지정 관리자·비담임 교사 화면은 건드리지 않는다(hr-compact 클래스가 없어 CSS 미적용).
+   ========================================================================== */
+#hr-top-toggle-bar,#hr-top-toggle-mast,#hr-top-toggle-bottom{display:none !important}
+
+/* ① solo [🏠 홈으로] 파랑 바 오른쪽 — 작은 반투명 알약 */
+html.solo-view.hr-compact-on.solo-tab-attendance:not(.overview-room) #hr-top-toggle-bar{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  margin-left:auto; flex:0 0 auto; min-height:40px; padding:0 13px; border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.55); background:rgba(255,255,255,.18); color:#FFFFFF;
+  font-family:inherit; font-size:14px; font-weight:900; letter-spacing:-.02em; line-height:1; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+html.solo-view.hr-compact-on.solo-tab-attendance:not(.overview-room) #hr-top-toggle-bar:active{background:rgba(255,255,255,.34)}
+
+/* ② 일반 화면(전체 앱) 머리말 오른쪽 — [가+ 큰 글씨] 옆 */
+html.hr-compact-on #hr-top-toggle-mast{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:4px;
+  min-height:34px; padding:5px 10px; border-radius:10px; border:1px solid #2E74B8;
+  background:#EAF4FB; color:#17324D; font-family:inherit; font-size:12.5px; font-weight:900;
+  white-space:nowrap; flex:0 0 auto; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+html.hr-compact-on #hr-top-toggle-mast:active{background:#D6E9F7}
+
+/* ③ 학생 목록 맨 아래 — 조용한 작은 단추 */
+#section-attendance.hr-compact #hr-top-toggle-bottom{
+  display:inline-flex !important; align-items:center; justify-content:center; gap:5px;
+  margin:4px auto 18px; padding:0 16px; min-height:44px; border-radius:999px;
+  border:1.5px solid #C5DFE2; background:#F3F7F7; color:#2F5361;
+  font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.01em; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#section-attendance.hr-compact #hr-top-toggle-bottom:active{background:#E2EEF0}
+
+/* ④ 접힘(기본) — 헤더와 [✅ 출석 한번에 체크] 사이의 위쪽 요소 전부 숨김 (삭제 아님 · 펼치면 그대로) */
+#section-attendance.hr-compact:not(.hr-top-open) > #att-teacher-scope,
+#section-attendance.hr-compact:not(.hr-top-open) > .panel:not(.panel-flush),
+#section-attendance.hr-compact:not(.hr-top-open) > #att-crown-rank,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-stat-line,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-rate-gauge,
+#section-attendance.hr-compact:not(.hr-top-open) > #morning-card,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-class-chips,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-search-bar,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-birthday-banner,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-absence-alert,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-class-summary,
+#section-attendance.hr-compact:not(.hr-top-open) > #newfamily-panel,
+#section-attendance.hr-compact:not(.hr-top-open) > .stat-grid,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-class-info-banner,
+#section-attendance.hr-compact:not(.hr-top-open) > #att-mybar{display:none !important}
+
+/* 접힘 — 목록 카드 머리의 '2026-12-20(일) · 표시 9명' 줄도 숨겨 단추 바로 아래에 학생 카드가 이어진다 */
+#section-attendance.hr-compact:not(.hr-top-open) > .panel.panel-flush > .panel-note > #att-list-summary-text,
+#section-attendance.hr-compact:not(.hr-top-open) > .panel.panel-flush > .panel-note > .note-long{display:none !important}
+</style>
 </head>
 <body>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
-<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button></div>
+<div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 부서 설정·백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button><button type="button" id="hr-top-toggle-bar" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 다른 반 보기 · 출석 통계 펼치기">📅 날짜·다른 반 ▾</button></div>
 <a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
 <a id="home-fab" href="./" onclick="return appHomeNavClick(event)" aria-label="홈으로 가기" title="홈으로"><span class="fab-ic" aria-hidden="true">🏠</span> 홈</a>
 <header class="masthead">
@@ -9015,6 +9077,8 @@ body.large-font .myname-item small{font-size:14px;}
       </div>
     </a>
     <div class="mast-actions">
+      <!-- 🧹 285) 일반 담임 출석 체크 — 접힌 날짜·다른 반·통계 펼치기 (붙임: section-attendance.hr-compact) -->
+      <button type="button" id="hr-top-toggle-mast" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 다른 반 보기 · 출석 통계 펼치기">📅 날짜·다른 반 ▾</button>
       <button type="button" class="btn btn-sm btn-font" id="btn-large-font" onclick="toggleLargeFont()" aria-pressed="false" title="글씨를 크게 (학생 이름·출석 단추가 커집니다)">가+ 큰 글씨</button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="화면 모드 선택">
         <button type="button" class="mode-btn" id="btn-mode-teacher" onclick="setAdminMode(false)" aria-pressed="true" title="교사모드 — 주일 출석·심방·개인신상·행사·주보">교사모드</button>
@@ -9409,6 +9473,8 @@ body.large-font .myname-item small{font-size:14px;}
         <span>No</span><span>소속 반 · 교사</span><span>이름 · 누적</span><span>주일 출결</span><span>메모</span><span style="text-align:right">관리</span>
       </div>
       <div id="attendance-list"></div>
+      <!-- 🧹 285) 일반 담임 출석 체크 — 접힌 날짜·다른 반·통계 펼치기 (목록 맨 아래 조용한 단추) -->
+      <button type="button" id="hr-top-toggle-bottom" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 다른 반 보기 · 출석 통계 펼치기">📅 날짜 · 다른 반 · 통계 펼치기 ▾</button>
       <div id="attendance-empty-state" class="empty hidden">
         <p>조건에 해당하는 학생이 없습니다.</p>
         <span>필터를 초기화하거나 새 학생을 등록해 주세요.</span>
@@ -16270,7 +16336,11 @@ function updateAttendanceGauge(rate, snap, dateStr) {
       if (crownSpan) crownSpan.textContent = crownInfo ? ('👑 왕관 +1개! (올해 누적 ' + crownInfo.count + '개)') : '';
       if (wrap) wrap.setAttribute('aria-label', '주일 출석률 ' + num + ' — 100% 전원 출석!' + (crownInfo ? ' 왕관 +1개' : ''));
       const key = attendancePerfectKey(dateStr, snap);
-      const visible = !!(wrap && wrap.getBoundingClientRect && wrap.getBoundingClientRect().width > 0 &&
+      /* 🧹 285) 일반 담임 출석 체크는 온도계를 접어 둔 채(hr-compact) 100% 가 될 수 있다 —
+         접힌 화면에서도 출석 체크 탭이 보이는 중이면 100% 폭죽을 그대로 터뜨린다 (흥국 님 "출석 100프로 될때 온축") */
+      const _gaugeShown = !!(wrap && wrap.getBoundingClientRect && wrap.getBoundingClientRect().width > 0);
+      const _foldedAtt = !!(wrap && wrap.closest && wrap.closest('#section-attendance.hr-compact'));
+      const visible = !!(wrap && (_gaugeShown || _foldedAtt) &&
         (typeof currentTab === 'undefined' || currentTab === 'attendance'));
       if (visible && attPerfectShownKey !== key) {
         attPerfectShownKey = key;
@@ -16548,9 +16618,11 @@ function switchTab(tabName) {
     if (!_ovWasInRoom) overviewRoomPushPending = true;   /* 한번에 보기에서 방으로 들어가는 첫 순간 — history 한 단계 쌓기 */
   }
   currentTab = tabName;
+  /* 🧹 285) 출석 체크 탭이 아니면 머리말 [📅 날짜·다른 반] 단추를 감춘다 (출석 탭을 그리면 syncAttendanceTeacherScope 가 다시 붙인다) */
+  try { if (tabName !== 'attendance') document.documentElement.classList.remove('hr-compact-on'); } catch (eHr1) { /* 무시 */ }
   try { if (document.body) document.body.classList.toggle('tab-pastor', tabName === 'pastor'); } catch (e) { /* 무시 — 275) ⚙️ 관리 설정 상단 고정 */ }
   /* 🏫 담임 교사는 ✅ 출석 · 🧑 신상·심방 탭에 들어올 때마다 기본으로 자기 반 화면부터 (2026-12-21) */
-  if (tabName === 'attendance') attTeacherOtherView = false;
+  if (tabName === 'attendance') { attTeacherOtherView = false; try { hrAttTopOpen = false; } catch (eHr0) { /* 무시 */ } }
   if (tabName === 'students') stuTeacherOtherView = false;
   /* 🔒 227) 심방 탭에 들어올 때 다른 반을 보고 있었다면 자기 반부터 */
   if (tabName === 'visitation') {
@@ -19313,6 +19385,51 @@ function onStuScopeTeacherPicked(value) {
 }
 
 let attScopeForcedClassId = '';   /* 교사모드 담임 반 고정 — 다른 모드로 돌아가면 풀어 준다 */
+/* 🧹 285) 2026-12-26 14:35 흥국 님 "교사들 들어가면 바로 자기반 이렇게 뜨게 / 위에 아무것도 없이" —
+   일반 담임(관리자 아님 · 담당 반 있음 · 자기 반 보기)이 출석 체크를 열면
+   헤더 바로 아래 [✅ 출석 한번에 체크]·[🙏 심방 한번에 체크] → 우리 반 학생 카드가 첫 화면.
+   날짜·통계·다른 반 보기는 위쪽을 접어 두고(hr-compact) [📅 날짜·다른 반] 단추로 펼치면(hr-top-open) 그대로 있다.
+   · 조건 = syncAttendanceTeacherScope() 의 isOwnOnly && scope.cls (section-attendance.teacher-scoped)
+   · 접힘/펼침 단추: solo 파랑 바 오른쪽 #hr-top-toggle-bar · 일반 머리말 #hr-top-toggle-mast · 목록 맨 아래 #hr-top-toggle-bottom */
+let hrAttTopOpen = false;
+function hrCompactAttOn() {
+  const sec = document.getElementById('section-attendance');
+  return !!(sec && sec.classList.contains('hr-compact'));
+}
+function paintHrTopToggles() {
+  const sec = document.getElementById('section-attendance');
+  const open = !!(sec && sec.classList.contains('hr-top-open'));
+  ['hr-top-toggle-bar', 'hr-top-toggle-mast', 'hr-top-toggle-bottom'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (id === 'hr-top-toggle-bottom') b.textContent = open ? '▲ 날짜·다른 반·통계 접기' : '📅 날짜 · 다른 반 · 통계 펼치기 ▾';
+    else b.textContent = open ? '▲ 접기' : '📅 날짜·다른 반 ▾';
+  });
+}
+function applyHrCompactAttTop(on) {
+  const sec = document.getElementById('section-attendance');
+  if (!sec) return;
+  sec.classList.toggle('hr-compact', !!on);
+  if (!on) {
+    hrAttTopOpen = false;
+    sec.classList.remove('hr-top-open');
+    try { document.documentElement.classList.remove('hr-compact-on'); } catch (e) { /* 무시 */ }
+  } else {
+    sec.classList.toggle('hr-top-open', !!hrAttTopOpen);
+    try { document.documentElement.classList.add('hr-compact-on'); } catch (e2) { /* 무시 */ }
+  }
+  paintHrTopToggles();
+}
+function toggleHrAttTop() {
+  if (!hrCompactAttOn()) return;
+  hrAttTopOpen = !hrAttTopOpen;
+  const sec = document.getElementById('section-attendance');
+  if (sec) sec.classList.toggle('hr-top-open', hrAttTopOpen);
+  paintHrTopToggles();
+  try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+}
+
 function syncAttendanceTeacherScope() {
   const scope = attendanceTeacherScope();
   const isOther = scope.mode === 'class' && !!scope.other;
@@ -19416,6 +19533,8 @@ function syncAttendanceTeacherScope() {
       attScopeForcedClassId = '';
     }
   }
+  /* 🧹 285) 일반 담임 자기 반 출석부일 때만 상단 접힘(hr-compact) — 그 밖(관리자·총무단·비담임·다른 반)은 기존 그대로 */
+  try { applyHrCompactAttTop(isOwnOnly && !!scope.cls); } catch (eHr) { /* 무시 */ }
   return scope;
 }
 
@@ -32364,7 +32483,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-26 13:10';
+const APP_BUILD = '2026-12-26 14:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 

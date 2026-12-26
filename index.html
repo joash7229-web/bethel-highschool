@@ -778,7 +778,13 @@
     white-space:nowrap;
   }
   .home-name-toast.on{opacity:1;}
+  /* 👤 285) 2026-12-26 14:35 흥국 님 "이름을 고르든지 X하면 다시 안 보이기" — 홈 [내 이름] 칩 숨김 */
+  html.home-chip-off #home-name-chip{display:none !important;}
 </style>
+<script>
+  /* 👤 285) 홈 [👤 내 이름] 칩 — 이미 이름을 골랐거나 모달을 ✕로 닫았으면(bethel_home_name_chip_dismissed) 첫 프레임부터 숨긴다 */
+  (function(){try{var d=localStorage.getItem('bethel_home_name_chip_dismissed')==='1';var c=localStorage.getItem('bethel_current_teacher_v1')||'';var m=localStorage.getItem('bethel_my_teacher_id')||'';if(d||c||m)document.documentElement.classList.add('home-chip-off');}catch(e){}})();
+</script>
 </head>
 <body>
 
@@ -1488,6 +1494,8 @@
     var LOCK_PASS_KEY = 'bethel_lock_pass_v1';
     var ADMIN_KEY = 'bethel_admin_mode';
     var SIMPLE_KEY = 'bethel_simple_mode';
+    /* 👤 285) 홈 [내 이름] 칩 숨김 기억 — 이름을 골랐거나 모달을 ✕로 닫으면 '1' */
+    var DISMISS_KEY = 'bethel_home_name_chip_dismissed';
     var chip = document.getElementById('home-name-chip');
     var modal = document.getElementById('home-name-modal');
     var listEl = document.getElementById('home-name-list');
@@ -1585,6 +1593,29 @@
       return arr.filter(function (t) { return t && typeof t === 'object' && str(t.name).trim(); });
     }
 
+    /* 👤 285) 2026-12-26 14:35 흥국 님 "이름을 고르든지 X하면 다시 안 보이기" —
+       이름을 골랐거나(localStorage 에 내 이름 저장) 모달을 ✕로 닫았으면(bethel_home_name_chip_dismissed='1')
+       홈 오른쪽 위 [👤 내 이름] 칩을 숨겨 다시 홈을 열어도 보이지 않는다.
+       한번에 보기 안쪽 [👤 내 이름 고르기]는 그대로라 나중에 다른 이름으로 바꿀 수 있다. */
+    function isChipDismissed() { try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; } }
+    function setChipDismissed() { try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) { /* 무시 */ } }
+    function applyChipVisibility() {
+      var hide = isChipDismissed() || !!view.identityId;
+      try {
+        if (hide) {
+          document.documentElement.classList.add('home-chip-off');
+          chip.style.display = 'none';
+          chip.setAttribute('aria-hidden', 'true');
+          chip.setAttribute('tabindex', '-1');
+        } else {
+          document.documentElement.classList.remove('home-chip-off');
+          chip.style.display = '';
+          chip.removeAttribute('aria-hidden');
+          chip.removeAttribute('tabindex');
+        }
+      } catch (e) { /* 무시 */ }
+    }
+
     function renderChip() {
       var id = view.identityId;
       var t = id ? findTeacher(id) : null;
@@ -1599,6 +1630,7 @@
         chip.setAttribute('aria-label', '내 이름 고르기 — 선생님 이름을 고르면 그 권한으로 열립니다');
         chip.setAttribute('title', '내 이름 고르기');
       }
+      applyChipVisibility();
     }
 
     function classLabelOf(t) {
@@ -1693,6 +1725,7 @@
         if (isAdminTeacher(t)) { localStorage.setItem(ADMIN_KEY, '1'); localStorage.removeItem(SIMPLE_KEY); }
         else { localStorage.setItem(ADMIN_KEY, '0'); localStorage.removeItem(SIMPLE_KEY); }
       } catch (e) { /* 무시 */ }
+      setChipDismissed();
       view.identityId = str(t.id);
       view.curId = str(t.id);
       renderChip();
@@ -1709,6 +1742,8 @@
         localStorage.setItem(ADMIN_KEY, '0');
         localStorage.removeItem(SIMPLE_KEY);
       } catch (e) { /* 무시 */ }
+      /* 285) 선택을 해제해도 홈 [내 이름] 칩은 계속 숨김 — 바꾸려면 [한번에 보기] 안쪽 [👤 내 이름 고르기] */
+      setChipDismissed();
       view.identityId = ''; view.curId = '';
       renderChip();
       closeModalFn();
@@ -1734,15 +1769,22 @@
       document.body.classList.remove('name-open');
       if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
     }
+    /* 👤 285) 이름을 고르지 않고 ✕·바깥·Esc 로 닫아도 홈 [내 이름] 칩을 숨긴다 (다시 홈을 열어도 안 보임) */
+    function dismissModalFn() {
+      setChipDismissed();
+      applyChipVisibility();
+      closeModalFn();
+      toast('홈 [내 이름] 단추는 숨겨 둡니다');
+    }
     window.homeOpenNameModal = openModalFn;
 
     chip.addEventListener('click', openModalFn);
-    if (closeBtn) closeBtn.addEventListener('click', closeModalFn);
+    if (closeBtn) closeBtn.addEventListener('click', dismissModalFn);
     if (clearBtn) clearBtn.addEventListener('click', window.homeClearTeacher);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeModalFn(); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) dismissModalFn(); });
     document.addEventListener('keydown', function (e) {
       if (!modal.classList.contains('open')) return;
-      if (e.key === 'Escape' || e.key === 'Esc') closeModalFn();
+      if (e.key === 'Escape' || e.key === 'Esc') dismissModalFn();
     });
 
     /* 처음 열 때 — 캐시된 teachers 로 즉시 칩 표시 · 캐시가 없고 내 이름이 저장돼 있으면 명부를 읽어 이름을 찾는다 */
