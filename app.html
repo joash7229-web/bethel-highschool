@@ -9981,7 +9981,6 @@ body.large-font .chcp-summary b{font-size:21px !important}
 <button type="button" class="pq-btn" data-cat="meeting" id="aq-polls" onclick="pastorOpenPolls()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg></span><b>투표</b></button>
 <button type="button" class="pq-btn" data-cat="comm" id="aq-sms" onclick="openBulkSmsModal()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg></span><b>단체문자</b></button>
 <button type="button" class="pq-btn" data-cat="news" id="aq-guide" onclick="openGuideViewer()" title="새나 교사 지침서 — 이 앱 안에서 바로 봅니다 (지정 관리자는 새 월호 PDF 올리기)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><b>교사 지침서</b></button>
-<button type="button" class="pq-btn pqm-span pq-church-row" data-cat="link" id="aq-church-link" onclick="openChurchImportQuickModal()" title="📥 교회 출석 엑셀 바로 반영 — 교회 홈페이지(bedel.or.kr)에서 내려받은 출석 엑셀(.xlsx/.csv)을 골라 미리보기 후 출석부에 바로 반영합니다"><span class="ic" aria-hidden="true">📥</span><b>교회 출석 엑셀<br>바로 반영</b></button>
           </div>
         </section>
         <section class="pqm-card pqm-card-short" aria-label="바로가기">
@@ -33424,7 +33423,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-27 15:09';
+const APP_BUILD = '2026-12-27 15:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -52444,6 +52443,74 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not
 body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox)#aq-church-link b{font-size:19px!important}
 /* 교사 목록 — 지정 관리자가 아닌 교사에게는 [공지 올리기·관리]가 숨으므로 [교사 지침서]가 빈칸 없이 전체 폭 한 줄 */
 body.edit-locked #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-guide{grid-column:1 / -1!important}
+</style>
+
+<style id="build-306">
+/* ==========================================================================
+   🔲 306) 2026-12-27 15:35 흥국 님 "네모 탭들을 잘 보이게" · "탭에 없어도 돼"
+   ① 한번에 보기 [생일·운영·재정·자료] (관리자) / [생일·조직·자료] (교사) 목록:
+      붙은 격자(1.5px 선) → 간격 8px · 둥근 네모(14px) · 1.5px 선명 테두리 · 은은한 그림자 ·
+      분류(data-cat)별 은은한 파스텔 배경·테두리·아이콘 색의 개별 타일 버튼.
+   ② [📥 교회 출석 엑셀 바로 반영] 은 관리자 목록에서 제거 → 5줄 × 2열 = 10칸.
+      기능은 관리·설정 → 🔗 교회 홈페이지 연계 카드와 ?open=church-import 딥링크 그대로.
+   ③ 숨김 규칙(지정 관리자 전용 공지 버튼 · 재정 권한)은 display 를 건드리지 않아 그대로.
+   ========================================================================== */
+
+/* ① 목록 틀 — 격자선 없이 타일 사이 8px 간격 */
+body #pastor-quick-actions.pqm .pqm-list,
+body #pastor-admin-quick-actions.pqm .pqm-list{
+  gap:8px !important; background:transparent !important; border:0 !important;
+  border-radius:0 !important; overflow:visible !important; padding:0 !important;
+}
+
+/* ② 개별 네모 타일 (display 는 기존 규칙 그대로) */
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only{
+  align-items:center !important; justify-content:center !important; gap:7px !important;
+  min-height:58px !important; padding:8px 6px !important;
+  border:1.5px solid var(--tile-bd,#B9D2EA) !important; border-radius:14px !important;
+  background:var(--tile-bg,#EEF5FC) !important;
+  box-shadow:0 2px 7px -5px rgba(23,50,77,.30) !important;
+  text-align:center !important; letter-spacing:-.03em !important;
+  -webkit-tap-highlight-color:rgba(46,116,184,.14);
+  transition:transform .07s ease, filter .07s ease;
+}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) .ic,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) .ic,
+body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only .ic,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only .ic{color:var(--tile-ic,#2E74B8) !important}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):active,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):active,
+body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only:active,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:active{filter:brightness(.96) !important; transform:scale(.985)}
+
+/* ③ 분류별 은은한 파스텔 (생일·행사 하늘 / 공지 인디고 / 헌금·회계 민트 / 임원·교사·반 틸 / 투표 앰버 / 단체문자 로즈 / 교사 지침서 슬레이트) */
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="sched"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="sched"]{--tile-bg:#EEF5FC; --tile-bd:#B9D2EA; --tile-ic:#2E74B8}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="notice"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="notice"]{--tile-bg:#F1F1FD; --tile-bd:#C6C8EE; --tile-ic:#5B63C4}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="fin"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="fin"]{--tile-bg:#ECF7F0; --tile-bd:#A9D8BD; --tile-ic:#1E8F63}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="org"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="org"]{--tile-bg:#EAF6F6; --tile-bd:#A6D3D7; --tile-ic:#1D9499}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="meeting"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="meeting"]{--tile-bg:#FFF6E7; --tile-bd:#E8CD97; --tile-ic:#B07A1E}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="comm"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="comm"]{--tile-bg:#FDF0F1; --tile-bd:#EDC2C6; --tile-ic:#C8556A}
+body #pastor-quick-actions.pqm .pqm-list .pq-btn[data-cat="news"],
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn[data-cat="news"]{--tile-bg:#F2F6F8; --tile-bd:#C2D2DA; --tile-ic:#4E7C8E}
+
+/* ④ 360px대 — 타일이 좁아도 한 줄 유지 (글씨는 기존 16.5 / 공지 15 그대로) */
+@media (max-width:380px){
+  body #pastor-quick-actions.pqm .pqm-list,
+  body #pastor-admin-quick-actions.pqm .pqm-list{gap:7px !important}
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+  body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only,
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only{min-height:54px !important; padding:7px 5px !important; gap:6px !important}
+}
 </style>
 
 
