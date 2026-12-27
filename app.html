@@ -33424,7 +33424,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-27 14:10';
+const APP_BUILD = '2026-12-27 15:09';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -49323,6 +49323,20 @@ function startApp() {
     } catch (eOpen) { /* 무시 */ }
     /* 👤 281) app.html?solo=1&open=my-name — 내 이름 고르기 창을 바로 연다 (index.html 도 자체 모달로 처리) */
     if ((_gq.get('open') || '') === 'my-name') setTimeout(function () { try { openMyNameModal(); } catch (e) { /* 무시 */ } }, 320);
+    /* 🙏👥 305) 홈 [학생 기도제목]·[전체 학생신상] → app.html?solo=1&open=prayer|all-profiles — 해당 창을 바로 열고, 실시간 자료를 받으면 한 번 더 새로 그린다 */
+    if (['prayer', 'all-profiles'].indexOf(String(_gq.get('open') || '')) !== -1) setTimeout(function () {
+      var _pop = String(_gq.get('open') || '');
+      try { if (_pop === 'prayer') openPrayerListModal(); else openAllProfilesModal('students'); } catch (e) { /* 무시 */ }
+      var _pTry = 0, _pTimer = setInterval(function () {
+        try {
+          _pTry += 1;
+          if (_pTry < 40 && !(typeof BethelSync !== 'undefined' && BethelSync.debug && BethelSync.debug().initialPullDone)) return;
+          clearInterval(_pTimer);
+          if (_pop === 'prayer') { if (prayerBoardModalOpen()) renderPrayerListModalBody(true); }
+          else if (document.getElementById('all-profiles-modal').classList.contains('open')) renderAllProfiles();
+        } catch (eP) { clearInterval(_pTimer); }
+      }, 250);
+    }, 320);
     /* ⚙️ 275) 홈 맨 아래 [⚙️] 아이콘 → app.html?solo=1&open=admin-settings — 지정 관리자면 ⚙️ 관리 설정 한눈에 모달을 바로 연다 (아니면 기존 권한 안내) */
     if ((_gq.get('open') || '') === 'admin-settings') setTimeout(function () { try { openAdminSettingsHub(); } catch (e) { /* 무시 */ } }, 320);
     /* 📥 303) 홈 [교회출석 엑셀] → app.html?open=church-import — 관리자·지정 권한이면 관리자모드로 맞추고 바로 열기,

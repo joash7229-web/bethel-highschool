@@ -374,13 +374,15 @@
     white-space:nowrap;
   }
 
-  /* 고등부 바로 들어가기 2×2 타일 */
+  /* 🎨 305) 2026-12-27 흥국 님 — 고등부 바로 들어가기 3줄
+     ① 출석 | 심방 | 신상 | 홈피 (4칸 한 줄)  ② 전체 학생신상 | 학생 기도제목 (2칸 한 줄)
+     ③ 바로가기 (전체 폭 · 예전 '한번에 보기') */
   .apps,.quicks{display:flex;flex-direction:column;}
+  .app-stack{display:flex;flex-direction:column;gap:clamp(5px,0.85dvh,8px);}
   .app-grid{
     display:grid;
-    grid-template-columns:repeat(2, minmax(0,1fr));
-    grid-auto-rows:1fr;
-    gap:clamp(6px,0.95dvh,8px);
+    grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:clamp(5px,0.85dvh,8px);
   }
   .app-tile{
     position:relative;
@@ -389,11 +391,12 @@
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    gap:1px;
-    min-height:clamp(84px, 10.4dvh, 98px);
-    padding:clamp(6px,0.8dvh,8px) 8px clamp(5px,0.7dvh,7px);
-    border-radius:16px;
-    border:2.5px solid var(--tline);
+    gap:2px;
+    min-width:0;
+    min-height:clamp(62px, 8.2dvh, 78px);
+    padding:clamp(5px,0.7dvh,7px) 3px clamp(4px,0.6dvh,6px);
+    border-radius:13px;
+    border:2px solid var(--tline);
     background:linear-gradient(180deg,#FFFFFF 0%, var(--ttint) 100%);
     text-decoration:none;
     box-shadow:0 2px 8px rgba(32,74,102,.08), inset 0 0 0 1px rgba(255,255,255,.65);
@@ -404,12 +407,12 @@
   .app-tile--att{--ttint:#EEF5FC;--tfill:#DCEAF8;--tcd:#2E74B8;--tink:#1B578F;--tline:#2E74B8;--thov:rgba(46,116,184,.46);--tsh:rgba(46,116,184,.34);}
   .app-tile--visit{--ttint:#FDF1F0;--tfill:#FADFDC;--tcd:#D65E5A;--tink:#A8403C;--tline:#D65E5A;--thov:rgba(214,94,90,.44);--tsh:rgba(214,94,90,.30);}
   .app-tile--student{--ttint:#ECF8F8;--tfill:#D4F0F0;--tcd:#1D9499;--tink:#12777C;--tline:#1D9499;--thov:rgba(29,148,153,.44);--tsh:rgba(29,148,153,.32);}
-  .app-tile--all{--ttint:#F1F3FC;--tfill:#E0E4F8;--tcd:#5B6FC7;--tink:#4453A0;--tline:#5B6FC7;--thov:rgba(91,111,199,.44);--tsh:rgba(91,111,199,.32);}
+  .app-tile--home{--ttint:#EAF7F7;--tfill:#D0EEEE;--tcd:#12868A;--tink:#0B6E72;--tline:#1E9599;--thov:rgba(30,149,153,.44);--tsh:rgba(30,149,153,.32);}
   .app-tile-ic{
     flex:none;
-    width:clamp(32px, 4.4dvh, 38px);
-    height:clamp(32px, 4.4dvh, 38px);
-    border-radius:11px;
+    width:clamp(23px, 3.3dvh, 29px);
+    height:clamp(23px, 3.3dvh, 29px);
+    border-radius:8px;
     background:var(--tfill);
     color:var(--tcd);
     box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);
@@ -417,31 +420,61 @@
     align-items:center;
     justify-content:center;
   }
-  .app-tile-ic svg{width:62%; height:62%;}
+  .app-tile-ic svg{width:68%; height:68%;}
   .app-tile-name{
-    margin:2px 0 0;
-    font-size:clamp(21px,5.7vw,24px);
+    margin:0;
+    font-size:clamp(18.5px,4.9vw,21px);
     font-weight:900;
-    line-height:1.16;
-    letter-spacing:-.025em;
+    line-height:1.14;
+    letter-spacing:-.03em;
     color:var(--tink);
     text-align:center;
     white-space:nowrap;
   }
-  .app-tile-tags{
+  /* 2줄 (전체 학생신상 | 학생 기도제목) · 3줄 (바로가기) — 가로 아이콘 + 큰 글씨 채움 버튼 */
+  .app-mid-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:clamp(5px,0.85dvh,8px);
+  }
+  .app-wide{
     display:flex;
-    flex-wrap:wrap;
     align-items:center;
     justify-content:center;
-    column-gap:3px;
-    font-size:clamp(13.5px,3.6vw,15px);
-    font-weight:700;
-    line-height:1.26;
-    letter-spacing:-.015em;
-    color:#35505F;
-    text-align:center;
+    gap:6px;
+    width:100%;
+    min-width:0;
+    min-height:clamp(54px,7.8dvh,66px);
+    padding:8px 6px;
+    border-radius:16px;
+    border:2.5px solid var(--wline);
+    background:linear-gradient(180deg,var(--wtop) 0%, var(--wbot) 100%);
+    color:var(--wink);
+    text-decoration:none;
+    font-size:clamp(19px,5.2vw,23px);
+    font-weight:900;
+    letter-spacing:-.03em;
+    line-height:1.18;
     white-space:nowrap;
+    box-shadow:0 8px 18px -12px var(--wsh), inset 0 1px 0 rgba(255,255,255,.28);
+    transition:transform .15s ease, filter .15s ease;
   }
+  .app-wide:hover{filter:brightness(1.04);}
+  .app-wide:active{transform:scale(.985);}
+  .app-wide--profiles{--wtop:#11979A;--wbot:#0A6A6E;--wline:#08575A;--wink:#FFFFFF;--wsh:rgba(10,106,110,.85);}
+  .app-wide--prayer{--wtop:#F8C64B;--wbot:#EDA51C;--wline:#C88A0E;--wink:#3A2400;--wsh:rgba(200,138,14,.85);}
+  .app-wide--baro{--wtop:#6274D0;--wbot:#4A5BC0;--wline:#3E4EB2;--wink:#FFFFFF;--wsh:rgba(62,78,178,.85);}
+  .app-wide-ic{
+    flex:none;
+    width:clamp(24px,4.0dvh,30px);
+    height:clamp(24px,4.0dvh,30px);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:currentColor;
+  }
+  .app-wide-ic svg{width:100%; height:100%; display:block;}
+  .app-wide-name{display:inline-block; min-width:0; white-space:nowrap;}
 
   /* ───────── 공지사항 ───────── */
   .notices{display:flex;flex-direction:column;}
@@ -600,29 +633,7 @@
   .quick--insta{--qtint:#F1ECFF;--qline:#A99BEA;--qcd:#6D5BD0;--qhov:rgba(109,91,208,.38);}
   /* 🗑️ 289b) 2026-12-26 18:41 흥국 님 — 카톡방 버튼 삭제: 남은 3개(유튜브·홈페이지·인스타)가 빈 구멍 없이 대칭이 되도록 인스타는 두 칸을 꽉 채운다 */
   .quick--insta{grid-column:1 / -1;}
-  /* 🏛️ 303) 2026-12-27 14:10 흥국 님 — 고등부 바로 들어가기 2×2 바로 아래 · 다가오는 일정 위: 전체 폭 큰 [홈피 출석체크] · 자주 쓰는 바로가기(유튜브|홈페이지 · 인스타 전체 폭) */
-  /* 🗑️ 304) 2026-12-27 14:26 흥국 님 — [교회출석 엑셀] 버튼 삭제(관리자모드 한눈에 맨 아래 [📥 교회 출석 엑셀 바로 반영]만 유지) → 자주 쓰는 바로가기 3개 복원 */
-  .quick-hero{
-    display:flex; align-items:center; justify-content:center; gap:10px;
-    width:100%; box-sizing:border-box;
-    min-height:clamp(56px,8.2dvh,68px);
-    padding:8px 12px;
-    border-radius:16px;
-    border:2px solid #0A6A6E;
-    background:linear-gradient(180deg,#1FAFB3 0%,#0C7B80 100%);
-    color:#FFFFFF; text-decoration:none;
-    box-shadow:0 8px 18px -12px rgba(10,106,110,.85), inset 0 1px 0 rgba(255,255,255,.28);
-    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
-  }
-  .quick-hero:hover{filter:brightness(1.03); box-shadow:0 10px 20px -12px rgba(10,106,110,.9), inset 0 1px 0 rgba(255,255,255,.28);}
-  .quick-hero:active{transform:scale(.985);}
-  .quick-hero .quick-ic{width:36px; height:36px; border-radius:11px; background:rgba(255,255,255,.2); color:#FFFFFF;}
-  .quick-hero .quick-ic svg{width:64%; height:64%;}
-  .quick-hero .quick-label{font-size:clamp(21px,5.8vw,24px); font-weight:900; color:#FFFFFF; letter-spacing:-.03em; text-shadow:0 1px 0 rgba(0,0,0,.12);}
-  .quick-hero .quick-go{
-    margin-left:2px; flex:0 0 auto; font-size:clamp(11.5px,3.1vw,13px); font-weight:900; letter-spacing:-.02em;
-    color:#0C6A6E; background:#FFFFFF; border-radius:999px; padding:5px 9px; white-space:nowrap;
-  }
+  /* 🗑️ 305) 2026-12-27 흥국 님 — [홈피 출석체크 열기 ↗] 큰 버튼 삭제(1줄 맨 오른쪽 [홈피] 칸으로 합침) */
 
   /* ───────── 푸터 (밝은 화이트 바탕 + 얇은 구분선) ───────── */
   .footer{
@@ -666,11 +677,14 @@
     .sec-head{margin-bottom:1px;}
     .sec-title{font-size:17px;}
     .sec-sub{font-size:13px;}
+    .app-stack{gap:4px;}
     .app-grid{gap:4px;}
-    .app-tile{min-height:78px;padding:3px 8px 2px;}
-    .app-tile-ic{width:30px;height:30px;border-radius:10px;}
-    .app-tile-name{font-size:21px;}
-    .app-tile-tags{font-size:13.5px;}
+    .app-tile{min-height:60px;padding:3px 3px 2px;}
+    .app-tile-ic{width:24px;height:24px;border-radius:7px;}
+    .app-tile-name{font-size:19px;}
+    .app-mid-grid{gap:4px;}
+    .app-wide{min-height:58px;padding:6px 5px;font-size:21px;}
+    .app-wide-ic{width:26px;height:26px;}
     .notice-card{min-height:50px;padding:3px 9px 3px 12px;}
     .notice-chip{font-size:12px;}
     .notice-date,.notice-more{font-size:12px;}
@@ -691,10 +705,6 @@
     .quick{min-height:40px;padding:2px 8px;}
     .quick-ic{width:29px;height:29px;}
     .quick-label{font-size:18.5px;}
-    .quick-hero{min-height:52px;padding:5px 10px;gap:8px;}
-    .quick-hero .quick-ic{width:33px;height:33px;}
-    .quick-hero .quick-label{font-size:22px;}
-    .quick-hero .quick-go{font-size:12.5px;padding:4px 9px;}
     .footer{min-height:30px;padding:2px 12px calc(2px + env(safe-area-inset-bottom, 0px));font-size:12.5px;}
   }
   @media (max-height: 680px){
@@ -712,10 +722,14 @@
     .sec-title{font-size:16.5px;}
     .sec-sub{font-size:13px;}
     .sec-head{margin-bottom:1px;}
-    .app-tile{min-height:70px;padding:2px 8px 2px;}
-    .app-tile-ic{width:26px;height:26px;}
-    .app-tile-name{font-size:20.5px;}
-    .app-tile-tags{font-size:13px;}
+    .app-stack{gap:4px;}
+    .app-tile{min-height:56px;padding:2px 3px 2px;}
+    .app-tile-ic{width:22px;height:22px;border-radius:7px;}
+    .app-tile-name{font-size:18.5px;}
+    .app-mid-grid{gap:4px;}
+    .app-wide{min-height:52px;padding:5px 4px;font-size:19px;gap:4px;}
+    .app-wide-ic{width:23px;height:23px;}
+    .wrap.has-notice{gap:3px;padding-top:4px;padding-bottom:4px;}
     .notice-card{min-height:44px;}
     .notice-chip{font-size:11.5px;}
     .notice-date,.notice-more{font-size:11.5px;}
@@ -732,9 +746,6 @@
     .quick{min-height:38px;}
     .quick-ic{width:27px;height:27px;}
     .quick-label{font-size:18px;}
-    .quick-hero{min-height:50px;}
-    .quick-hero .quick-ic{width:31px;height:31px;}
-    .quick-hero .quick-label{font-size:21px;}
     .footer{min-height:28px;font-size:12px;}
   }
   @media (prefers-reduced-motion: reduce){
@@ -861,42 +872,50 @@
       </div>
     </section>
 
-    <!-- 고등부 바로 들어가기 -->
+    <!-- 고등부 바로 들어가기 — 🎨 305) 1줄 출석·심방·신상·홈피(4칸) · 2줄 전체 학생신상·학생 기도제목(2칸) · 3줄 바로가기(전체 폭) -->
     <section class="apps" aria-labelledby="apps-title">
       <div class="sec-head">
         <h2 class="sec-title" id="apps-title">고등부 바로 들어가기</h2>
         <span class="sec-sub">누르면 바로 열려요</span>
       </div>
-      <div class="app-grid">
-        <a class="app-tile app-tile--att" href="./app.html?tab=attendance&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 출석 체크 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
-          <span class="app-tile-name">출석 체크</span>
-          <span class="app-tile-tags">출석 · 결석 · 온도계</span>
-        </a>
-        <a class="app-tile app-tile--visit" href="./app.html?tab=visitation&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 심방 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
-          <span class="app-tile-name">심방</span>
-          <span class="app-tile-tags">3주+ 결석 · 새가족</span>
-        </a>
-        <a class="app-tile app-tile--student" href="./app.html?tab=students&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 학생 신상 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7.5" r="4"/></svg></span>
-          <span class="app-tile-name">학생 신상</span>
-          <span class="app-tile-tags">연락처 · 생일 · 기도제목</span>
-        </a>
-        <a class="app-tile app-tile--all" href="./app.html?tab=pastor&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 한번에 보기 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-          <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg></span>
-          <span class="app-tile-name">한번에 보기</span>
-          <span class="app-tile-tags">생일 · 교사 · 지침서</span>
+      <div class="app-stack">
+        <!-- 1줄 (4칸): 출석 | 심방 | 신상 | 홈피 -->
+        <div class="app-grid">
+          <a class="app-tile app-tile--att" href="./app.html?tab=attendance&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 출석 체크 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
+            <span class="app-tile-name">출석</span>
+          </a>
+          <a class="app-tile app-tile--visit" href="./app.html?tab=visitation&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 심방 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+            <span class="app-tile-name">심방</span>
+          </a>
+          <a class="app-tile app-tile--student" href="./app.html?tab=students&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 학생 신상 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7.5" r="4"/></svg></span>
+            <span class="app-tile-name">신상</span>
+          </a>
+          <a class="app-tile app-tile--home" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 홈페이지 출석체크 — bedel.or.kr/my 를 새 창으로 엽니다">
+            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h4"/><path d="M12 7v5"/><path d="M14 22v-4a2 2 0 0 0-4 0v4"/><path d="M18 22V8l-6-4-6 4v14"/><path d="M3 22h18"/></svg></span>
+            <span class="app-tile-name">홈피</span>
+          </a>
+        </div>
+        <!-- 2줄 (2칸): 전체 학생신상 | 학생 기도제목 -->
+        <div class="app-mid-grid">
+          <a class="app-wide app-wide--profiles" id="home-all-profiles" href="./app.html?solo=1&amp;open=all-profiles" target="_blank" rel="noopener noreferrer" title="전체 학생신상 — 전체 학생(광야 포함) 신상을 앱에서 바로 엽니다">
+            <span class="app-wide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="app-wide-name">전체 학생신상</span>
+          </a>
+          <a class="app-wide app-wide--prayer" id="home-prayer" href="./app.html?solo=1&amp;open=prayer" target="_blank" rel="noopener noreferrer" title="학생 기도제목 — 🙏 학생 기도제목 보기 창을 앱에서 바로 엽니다">
+            <span class="app-wide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+            <span class="app-wide-name">학생 기도제목</span>
+          </a>
+        </div>
+        <!-- 3줄 (전체 폭): 바로가기 (예전 '한번에 보기') -->
+        <a class="app-wide app-wide--baro" id="home-baro" href="./app.html?tab=pastor&solo=1" target="_blank" rel="noopener noreferrer" title="바로가기 — 고등부 한번에 보기를 앱에서 새 창으로 엽니다">
+          <span class="app-wide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg></span>
+          <span class="app-wide-name">바로가기</span>
         </a>
       </div>
     </section>
-
-    <!-- ⛪ 303) 2026-12-27 14:15 흥국 님 — 고등부 바로 들어가기 2×2 바로 아래 · 다가오는 일정 위: 전체 폭 큰 [홈피 출석체크] -->
-    <a class="quick quick-hero home-att-hero" id="quick-church-attendance" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 홈페이지 출석체크 — bedel.or.kr/my 를 새 창으로 엽니다">
-      <span class="quick-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h4"/><path d="M12 7v5"/><path d="M14 22v-4a2 2 0 0 0-4 0v4"/><path d="M18 22V8l-6-4-6 4v14"/><path d="M3 22h18"/></svg></span>
-      <span class="quick-label">홈피 출석체크</span>
-      <span class="quick-go" aria-hidden="true">열기 ↗</span>
-    </a>
 
     <!-- 공지사항 — 앱의 최신 공지(실시간 읽기 전용)를 한눈에 보여 주고, 누르면 전체 보기 모달 -->
     <section class="notices hidden" id="notice-section" aria-labelledby="notice-title" hidden>
