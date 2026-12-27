@@ -288,7 +288,7 @@
     letter-spacing:-.015em;
     line-height:1.2;
     white-space:nowrap;
-    box-shadow:0 3px 8px -5px var(--qb-sh), inset 0 1px 0 rgba(255,255,255,.75);
+    box-shadow:inset 0 0 0 .5px var(--qb-line), 0 3px 8px -5px var(--qb-sh), inset 0 1px 0 rgba(255,255,255,.75);
     transition:transform .15s ease, filter .15s ease, box-shadow .15s ease;
   }
   .qt-btn svg{width:15px; height:15px;}
@@ -428,34 +428,37 @@
     gap:2px;
     min-width:0;
     min-height:clamp(62px, 8.2dvh, 78px);
-    padding:clamp(5px,0.7dvh,7px) 3px clamp(4px,0.6dvh,6px);
+    /* 🎨 320) 테두리 2px → 1.5px(Blink은 1px로 반열림 + inset 0.5px 링으로 실제 1.5px 두께) 로 줄어든 1px 을 상·하 패딩으로 보정 → 타일 높이 기존 그대로 */
+    padding:calc(clamp(5px,0.7dvh,7px) + 1px) 3px calc(clamp(4px,0.6dvh,6px) + 1px);
     border-radius:13px;
-    border:2px solid var(--tline);
-    background:linear-gradient(180deg,#FFFFFF 0%, var(--ttint) 100%);
+    border:1.5px solid var(--tline);
+    background:linear-gradient(180deg,var(--ttop) 0%, var(--tbot) 100%);
     text-decoration:none;
-    box-shadow:0 2px 8px rgba(32,74,102,.08), inset 0 0 0 1px rgba(255,255,255,.65);
+    box-shadow:inset 0 0 0 .5px var(--tline), 0 3px 8px -5px var(--tsh), inset 0 1px 0 rgba(255,255,255,.8);
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .app-tile:hover{box-shadow:0 12px 22px -14px var(--tsh), inset 0 0 0 1px rgba(255,255,255,.65);}
+  .app-tile:hover{box-shadow:inset 0 0 0 .5px var(--tline), 0 10px 18px -12px var(--tsh), inset 0 1px 0 rgba(255,255,255,.8);}
   .app-tile:active{transform:scale(.988);}
   /* 🎨 319) 「신상」·「홈피 출석」 칸에도 「출석·심방」 부제와 같은 높이의 빈 자리를 둬
      아이콘 줄·이름 줄이 세 칸 가로로 가지런히 맞는다 (시각적 무게 균형) */
   .app-tile--student::after, .app-tile--home::after{content:""; display:block; height:calc(var(--sub-fs) * var(--sub-lh));}
-  /* 👥 315) 우리 반 = 출석+심방 통합 칸 — 기존 출석 파랑 톤 그대로 */
-  .app-tile--myclass{--ttint:#EEF5FC;--tfill:#DCEAF8;--tcd:#2E74B8;--tink:#1B578F;--tline:#2E74B8;--thov:rgba(46,116,184,.46);--tsh:rgba(46,116,184,.34);}
-  .app-tile--student{--ttint:#ECF8F8;--tfill:#D4F0F0;--tcd:#1D9499;--tink:#12777C;--tline:#1D9499;--thov:rgba(29,148,153,.44);--tsh:rgba(29,148,153,.32);}
-  .app-tile--home{--ttint:#EAF7F7;--tfill:#D0EEEE;--tcd:#12868A;--tink:#0B6E72;--tline:#1E9599;--thov:rgba(30,149,153,.44);--tsh:rgba(30,149,153,.32);}
-  /* 🌟 312) 2026-12-27 흥국 님 "여기를 더 자주 쓸것" — 1줄 4칸 가운데 [홈피 출석]만 꽉 찬 에메랄드 채움 + 흰 글씨·흰 아이콘으로 가장 먼저 눈에 띄게 */
+  /* 🎨 320) 2026-12-28 흥국 님 '② 초심플 — 홈피 출석 1개만 진한 에메랄드, 나머지 5개는 전부 밝은 파스텔'
+     + "홈피출도 너무 진하게 말고" → 홈피 출석은 산뜻하고 부드러운 미디엄 에메랄드(#0E9F78→#0D8C66 · 밝기 28/20% → 34/30%)
+     · 흰 글씨(20~23px fontWeight 900 = 큰 굵은 글씨) WCAG AA 큰 글씨 기준 3:1 이상(3.36/4.23:1) + 미세 text-shadow로 가독성 보강
+     나머지 5개(우리 반·신상·전체 학생신상·학생 기도제목·바로가기)는 1.5px 또렷한 파스텔 테두리 + 고대비 진한 글씨(≥4.5:1) */
+  .app-tile--myclass{--ttop:#EFF6FF;--tbot:#E0EEFF;--tfill:#CDE3FF;--tcd:#1E40AF;--tink:#1E40AF;--tline:#93C5FD;--thov:rgba(59,130,246,.34);--tsh:rgba(59,130,246,.32);}
+  .app-tile--student{--ttop:#F0FDFA;--tbot:#CCFBF1;--tfill:#A7F3E4;--tcd:#0F766E;--tink:#0F766E;--tline:#5EEAD4;--thov:rgba(20,184,166,.32);--tsh:rgba(20,184,166,.30);}
+  /* 🌟 312 → 🎨 320) [홈피 출석] 단 1개만 에메랄드 채움 + 흰 글씨 — 시선 1순위 (너무 어둡지 않은 산뜻한 미디엄 에메랄드) */
   .app-tile--home{
-    --tfill:rgba(0,0,0,.18);--tcd:#FFFFFF;--tink:#FFFFFF;--tline:#05543F;
-    --thov:rgba(6,90,66,.72);--tsh:rgba(6,90,66,.72);
-    background:linear-gradient(180deg,#0C8262 0%, #076148 100%);
-    border-color:#05543F;
-    box-shadow:0 8px 16px -9px rgba(6,90,66,.85), inset 0 1px 0 rgba(255,255,255,.30);
+    --tfill:rgba(0,0,0,.16);--tcd:#FFFFFF;--tink:#FFFFFF;--tline:#0A7A5A;
+    --thov:rgba(13,126,95,.46);--tsh:rgba(13,126,95,.46);
+    background:linear-gradient(180deg,#0E9F78 0%, #0D8C66 100%);
+    border-color:#0A7A5A;
+    box-shadow:inset 0 0 0 .5px #0A7A5A, 0 5px 12px -7px rgba(13,126,95,.50), inset 0 1px 0 rgba(255,255,255,.38);
   }
-  .app-tile--home .app-tile-ic{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42);}
-  .app-tile--home .app-tile-name{color:#FFFFFF;}
-  .app-tile--home:hover{box-shadow:0 12px 22px -12px rgba(6,90,66,.92), inset 0 1px 0 rgba(255,255,255,.30);}
+  .app-tile--home .app-tile-ic{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.46);}
+  .app-tile--home .app-tile-name{color:#FFFFFF; text-shadow:0 1px 2px rgba(4,58,42,.32);}
+  .app-tile--home:hover{box-shadow:inset 0 0 0 .5px #0A7A5A, 0 10px 18px -10px rgba(13,126,95,.55), inset 0 1px 0 rgba(255,255,255,.38);}
   .app-tile-ic{
     flex:none;
     width:clamp(23px, 3.3dvh, 29px);
@@ -486,7 +489,7 @@
     font-weight:800;
     line-height:var(--sub-lh);
     letter-spacing:-.01em;
-    color:#3E6C99;
+    color:#2B50A8;
     text-align:center;
     white-space:nowrap;
   }
@@ -506,7 +509,7 @@
     min-height:clamp(54px,7.8dvh,66px);
     padding:8px 6px;
     border-radius:16px;
-    border:2.5px solid var(--wline);
+    border:1.5px solid var(--wline);
     background:linear-gradient(180deg,var(--wtop) 0%, var(--wbot) 100%);
     color:var(--wink);
     text-decoration:none;
@@ -515,15 +518,16 @@
     letter-spacing:-.03em;
     line-height:1.18;
     white-space:nowrap;
-    box-shadow:0 8px 18px -12px var(--wsh), inset 0 1px 0 rgba(255,255,255,.28);
+    box-shadow:inset 0 0 0 .5px var(--wline), 0 3px 8px -5px var(--wsh), inset 0 1px 0 rgba(255,255,255,.8);
     transition:transform .15s ease, filter .15s ease;
   }
   .app-wide:hover{filter:brightness(1.04);}
   .app-wide:active{transform:scale(.985);}
-  /* 🎨 319) 2026-12-28 전체 밸런스 — 쨍한 노랑 → 세련된 웜 앰버·골드, 틸·인디고도 한 채도로 조율 (글씨 대비 모두 ≥4.5:1) */
-  .app-wide--profiles{--wtop:#0D8286;--wbot:#096367;--wline:#085659;--wink:#FFFFFF;--wsh:rgba(9,99,103,.60);}
-  .app-wide--prayer{--wtop:#F7DB94;--wbot:#EFC568;--wline:#D5A650;--wink:#4A3206;--wsh:rgba(174,128,36,.48);}
-  .app-wide--baro{--wtop:#566BC6;--wbot:#4459B8;--wline:#3B4EAB;--wink:#FFFFFF;--wsh:rgba(59,78,171,.55);}
+  /* 🎨 320) 초심플 파스텔 — 전체 학생신상(밝은 틸) · 학생 기도제목(밝은 크림·앰버) · 바로가기(밝은 인디고·라벤더)
+     1.5px 테두리 + 고대비 진한 글씨 (대비 6.9/6.8/8.9:1) — 홈피 출석(에메랄드)만 진하게 남기고 모두 밝은 파스텔로 */
+  .app-wide--profiles{--wtop:#E6F7F7;--wbot:#D2F0F0;--wline:#7CC8CB;--wink:#0B5D61;--wsh:rgba(13,148,153,.36);}
+  .app-wide--prayer{--wtop:#FFFBEB;--wbot:#FEF3C7;--wline:#F2C96B;--wink:#92400E;--wsh:rgba(217,164,65,.42);}
+  .app-wide--baro{--wtop:#EEF2FF;--wbot:#E0E7FF;--wline:#A5B4FC;--wink:#3730A3;--wsh:rgba(99,102,241,.34);}
   .app-wide-ic{
     flex:none;
     width:clamp(24px,4.0dvh,30px);
@@ -656,6 +660,7 @@
     grid-template-columns:repeat(3, minmax(0,1fr));
     gap:5px;
   }
+  /* 🎨 320) 자주 쓰는 바로가기도 위 파스텔 버튼·QT 칩과 같은 언어 — 1.5px 테두리 · 파스텔 틴트 · 흰 아이콘 배지 · 같은 그림자·하이라이트 */
   .quick{
     display:flex;
     align-items:center;
@@ -665,23 +670,24 @@
     padding:3px 5px;
     border-radius:11px;
     border:1.5px solid var(--qline);
-    background:linear-gradient(180deg,#FFFFFF 0%, var(--qtint) 100%);
+    background:linear-gradient(180deg,var(--qtop) 0%, var(--qbot) 100%);
     text-decoration:none;
-    box-shadow:0 2px 6px rgba(32,74,102,.07), inset 0 0 0 1px rgba(255,255,255,.6);
+    box-shadow:inset 0 0 0 .5px var(--qline), 0 3px 8px -5px var(--qhov), inset 0 1px 0 rgba(255,255,255,.75);
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .quick:hover{box-shadow:0 6px 14px -10px var(--qhov), inset 0 0 0 1px rgba(255,255,255,.6);}
+  .quick:hover{box-shadow:inset 0 0 0 .5px var(--qline), 0 8px 16px -10px var(--qhov), inset 0 1px 0 rgba(255,255,255,.75);}
   .quick:active{transform:scale(.985);}
   .quick-ic{
     flex:none;
     width:21px;
     height:21px;
     border-radius:6px;
-    background:var(--qtint);
+    background:#FFFFFF;
     color:var(--qcd);
     display:flex;
     align-items:center;
     justify-content:center;
+    box-shadow:0 1px 3px rgba(32,74,102,.10);
   }
   .quick-ic svg{width:64%; height:64%;}
   .quick-label{
@@ -689,12 +695,12 @@
     font-weight:800;
     line-height:1.2;
     letter-spacing:-.02em;
-    color:#17324D;
+    color:var(--qink);
     white-space:nowrap;
   }
-  .quick--yt{--qtint:#FFF0EF;--qline:#E58A86;--qcd:#D83A33;--qhov:rgba(224,69,62,.36);}
-  .quick--home{--qtint:#EBF4FC;--qline:#7FB0DC;--qcd:#2E74B8;--qhov:rgba(46,116,184,.40);}
-  .quick--insta{--qtint:#F1ECFF;--qline:#A99BEA;--qcd:#6D5BD0;--qhov:rgba(109,91,208,.38);}
+  .quick--yt{--qtop:#FFF5F5;--qbot:#FFE4E4;--qline:#F5B0AC;--qcd:#B23A34;--qink:#B23A34;--qhov:rgba(224,82,77,.34);}
+  .quick--home{--qtop:#EFF6FF;--qbot:#E0EEFF;--qline:#93C5FD;--qcd:#1E40AF;--qink:#1E40AF;--qhov:rgba(59,130,246,.32);}
+  .quick--insta{--qtop:#F5F3FF;--qbot:#EDE9FE;--qline:#C4B5FD;--qcd:#5B21B6;--qink:#5B21B6;--qhov:rgba(124,58,237,.34);}
   /* 🗑️ 289b) 2026-12-26 18:41 흥국 님 — 카톡방 버튼 삭제로 남은 3개(유튜브·홈페이지·인스타) 한 줄 3칸 (312 에서 전체 폭 인스타 → 1칸으로) */
   .quick--insta{grid-column:auto;}
   /* 자주 쓰는 바로가기 섹션 머리글은 작고 은은하게 */
@@ -750,7 +756,7 @@
     .sec-sub{font-size:13px;}
     .app-stack{gap:4px;}
     .app-grid{gap:4px;}
-    .app-tile{min-height:60px;padding:2px 3px 2px; gap:1px; --sub-fs:11px; --sub-lh:1.05;}
+    .app-tile{min-height:60px;padding:3px 3px; gap:1px; --sub-fs:11px; --sub-lh:1.05;}
     .app-tile-ic{width:21px;height:21px;border-radius:6px;}
     .app-tile-name{font-size:19px;}
     .app-tile-sub{font-size:11px;line-height:1.05;}
@@ -779,7 +785,7 @@
     .quick{min-height:42px;padding:3px 5px;}
     .quick-ic{width:21px;height:21px;}
     .quick-label{font-size:15px;}
-    .wrap.has-notice .app-tile{min-height:56px;padding:1px 3px;gap:0;}
+    .wrap.has-notice .app-tile{min-height:56px;padding:2px 3px;gap:0;}
     .wrap.has-notice .app-wide{min-height:50px;}
     .wrap.has-notice{padding-top:10px;padding-bottom:0;}
     /* 🎨 319) 공지가 함께 뜼은 좁은 높이(412×720)에서도 한 화면 유지 — 공지 상태의 QT만 살짝 좌아준다 */
@@ -806,7 +812,7 @@
     .sec-head{margin-bottom:2px;}
     .quicks .sec-head{margin-bottom:2px;}
     .app-stack{gap:3px;}
-    .app-tile{min-height:56px;padding:1px 3px 1px; gap:1px; --sub-fs:10.5px; --sub-lh:1.05;}
+    .app-tile{min-height:56px;padding:2px 3px; gap:1px; --sub-fs:10.5px; --sub-lh:1.05;}
     .app-tile-ic{width:18px;height:18px;border-radius:6px;}
     .app-tile-name{font-size:18.5px;}
     .app-tile-sub{font-size:10.5px;line-height:1.05;}
@@ -816,7 +822,7 @@
     .app-stack .app-wide{min-height:56px;padding:5px 4px;font-size:20px;}
     .app-stack .app-wide .app-wide-ic{width:26px;height:26px;}
     .wrap.has-notice{padding-top:9px;padding-bottom:0;}
-    .wrap.has-notice .app-tile{min-height:50px;padding:1px 3px;gap:0;}
+    .wrap.has-notice .app-tile{min-height:50px;padding:2px 3px;gap:0;}
     .wrap.has-notice .app-wide{min-height:46px;padding:4px 4px;}
     .wrap.has-notice .quick{min-height:38px;}
     .wrap.has-notice .qt-btn{min-height:30px;}
@@ -997,7 +1003,7 @@
             <span class="app-wide-name">전체 학생신상</span>
           </a>
           <a class="app-wide app-wide--prayer" id="home-prayer" href="./app.html?solo=1&amp;open=prayer" target="_blank" rel="noopener noreferrer" title="학생 기도제목 — 🙏 학생 기도제목 보기 창을 앱에서 바로 엽니다">
-            <span class="app-wide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+            <span class="app-wide-ic" aria-hidden="true"><!-- 🙏 320b) 흥국 님 "학생기도 제목은 탭 기도손으로" — 책 아이콘 → 다른 버튼과 같은 1.9 굵기 단색 라인 기도손 --><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6C10 4.8 8.3 7.3 7.9 9.9c-.3 1.7.4 3.3 1.6 4.6l.5.5v2.8"/><path d="M12 2.6c2 2.2 3.7 4.7 4.1 7.3.3 1.7-.4 3.3-1.6 4.6l-.5.5v2.8"/><path d="M12 4.4v14.8"/><path d="M10 17.8 7.2 20.5l2.9 1.2 1.4-2.3"/><path d="M14 17.8l2.8 2.7-2.9 1.2-1.4-2.3"/></svg></span>
             <span class="app-wide-name">학생 기도제목</span>
           </a>
         </div>
