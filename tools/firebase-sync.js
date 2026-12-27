@@ -78,6 +78,31 @@ var BethelSync = (function () {
   function isObj(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
   function sizeOf(value) { try { return JSON.stringify(value).length; } catch (e) { return 0; } }
 
+  /* 🔑 2026-12-27 덮어쓰기 근본 수정 — 내용이 같으면 키 순서가 달라도 같은 문자열이 되게 정렬해 직렬화한다.
+     배열은 요소 순서를 그대로 두고, 객체만 키를 Object.keys(v).sort() 로 재귀 정렬한다.
+     (protectMediaInState 가 lite 저장본에 사진을 되살릴 때 item.photo 가 키 맨 끝에 붙어 키 순서만 달라지는 것을
+      "바뀐 내용"으로 잘못 판정해 옛 배열을 서버에 덮어쓰던 문제를 막는다) */
+  function canonJson(value) {
+    if (value === null || value === undefined) return 'null';
+    if (Array.isArray(value)) {
+      var arr = [];
+      for (var i = 0; i < value.length; i++) arr.push(canonJson(value[i]));
+      return '[' + arr.join(',') + ']';
+    }
+    if (typeof value === 'object') {
+      var keys = Object.keys(value).sort();
+      var parts = [];
+      for (var j = 0; j < keys.length; j++) {
+        var v = value[keys[j]];
+        if (v === undefined || typeof v === 'function' || typeof v === 'symbol') continue;
+        parts.push(JSON.stringify(keys[j]) + ':' + canonJson(v));
+      }
+      return '{' + parts.join(',') + '}';
+    }
+    var out = JSON.stringify(value);
+    return out === undefined ? 'null' : out;
+  }
+
   function pickState(src) {
     var out = {};
     var i;
@@ -109,7 +134,7 @@ var BethelSync = (function () {
       });
       return;
     }
-    if (JSON.stringify(b) !== JSON.stringify(c)) out[path] = c;
+    if (canonJson(b) !== canonJson(c)) out[path] = c;
   }
 
   function diffState(base, cur) {
@@ -925,8 +950,8 @@ var BethelSync = (function () {
     var candidate = clone(state);
     if (pending) applyDiff(candidate, pending);
 
-    var currentJson = JSON.stringify(pickState(appState));
-    var candidateJson = JSON.stringify(pickState(candidate));
+    var currentJson = canonJson(pickState(appState));
+    var candidateJson = canonJson(pickState(candidate));
     /* 🧩 탭 등록·복원 — pickState 밖(settings.hiddenTabs·settings.customTabs)만 바뀐 경우도 화면에 반영한다 */
     var currentHiddenTabs = JSON.stringify((appState && appState.settings && Array.isArray(appState.settings.hiddenTabs)) ? appState.settings.hiddenTabs : []);
     var candidateHiddenTabs = JSON.stringify((candidate && candidate.settings && Array.isArray(candidate.settings.hiddenTabs)) ? candidate.settings.hiddenTabs : []);
@@ -1076,7 +1101,7 @@ var BethelSync = (function () {
         return;
       }
       if (!initialPullDone) initialPullDone = true;
-      if (remoteSnapshot && JSON.stringify(remote) === JSON.stringify(remoteSnapshot)) {
+      if (remoteSnapshot && canonJson(remote) === canonJson(remoteSnapshot)) {
         setStatus('live');
         var pending = pendingLocalDiff();
         if (pending && Object.keys(pending).length) schedulePush();
