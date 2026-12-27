@@ -9776,6 +9776,7 @@ body.large-font .chcp-summary b{font-size:21px !important}
       </div>
       <div class="classbar-acts">
         <button type="button" class="btn btn-sm btn-brass designated-only" id="att-leader-btn" onclick="openClassLeaderFromFilter('att')" title="이 반 반장·부반장을 바로 정합니다">👑 반장 지정</button>
+        <button type="button" class="btn btn-sm btn-outline admin-only" id="att-school-group-btn" onclick="openSchoolGroupModal()" title="학교별로 학생 명단과 기준 주일 출석을 모아 봅니다 (읽기 전용)">🏫 학교별</button>
         <button class="btn btn-sm btn-outline designated-only" onclick="openQuickClassEditFromFilter('att')">반이름·교사 변경</button>
       </div>
     </div>
@@ -9997,7 +9998,6 @@ body.large-font .chcp-summary b{font-size:21px !important}
           <div class="pqm-grid pqm-core-grid">
 <button type="button" class="pq-btn pq-fill pq-wide pq-all-profiles" data-cat="stu" id="aq-all-profiles" onclick="openAllProfilesModal('students')" title="전체 신상 — 고등부 전체 학생(광야 포함)과 전체 선생님 신상을 학생 | 교사 탭으로 나눠 한눈에 봅니다 (수정·삭제는 기존 권한대로)"><span class="ic" aria-hidden="true">👥</span><b>전체 신상</b><span class="apm-q-count" id="aq-all-profiles-count">학생 88 · 교사 16</span></button>
 <button type="button" class="pq-btn pq-fill pq-wide" data-cat="visit" id="aq-all-visitation" onclick="openAllVisitationModal()" title="고등부 전체(8개 반 + 🏜️ 광야) 학생의 심방 현황을 반별로 한눈에 보고 바로 심방 보고를 남깁니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><b>고등부 전체 심방</b></button>
-<button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="aq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="aq-t2p-comment-count">0</span>)</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="aq-attendance" onclick="switchTab('attendance')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><b>학생 출석체크</b></button>
 <button type="button" class="pq-btn pq-fill" data-cat="att" id="aq-teacher-att" onclick="openTeacherAttendanceManage()" title="교사 출석부 — 이번 주일 교사 출석 현황을 봅니다 (출석 체크·메모 수정은 지정 관리자만)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><b>교사 출석 (<span id="aq-teacher-att-count">16</span>)</b></button>
 <button type="button" class="pq-btn pq-fill pq-wide pq-prayer-top" data-cat="prayer" id="aq-prayer-list" onclick="openPrayerListModal()" title="학생 기도제목 보기 — 모든 반 학생의 기도제목을 한 화면에 모아 봅니다 (모든 교사가 함께 봄)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>학생 기도제목 보기</b></button>
@@ -14102,6 +14102,20 @@ body.large-font .chcp-summary b{font-size:21px !important}
         <button type="submit" class="btn btn-green">전도 기록 저장</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ===== 🏫 318) 학교별 보기 — school 값으로 묶음 · 기준 주일 출석 배지 · 읽기 전용 (학생 1탭 → 통합 창 #student-hub-modal) ===== -->
+<div id="school-group-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="school-group-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="school-group-title">🏫 학교별 보기</h3>
+        <p id="school-group-sub" class="mh-sub"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal('school-group-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="school-group-modal-body"></div>
   </div>
 </div>
 
@@ -18503,6 +18517,128 @@ function renderAttendanceClassSummary(dateStr) {
       (adminModeOn() ? ' · 🏜️ 광야은 현황만 보여 주고 통계(전체 %·보고서·출석 통계)에는 넣지 않습니다.' : '') + '</p>';
   }
   box.innerHTML = html;
+}
+
+/* ------------------------------ 🏫 318) 학교별 보기 (학교명 묶음 · 기준 주일 출석 · 읽기 전용) ------------------------------ */
+/* 흥국 님 2026-12-28 "이곳에서 학교별 보기" — appState.students 의 school 값(앞뒤 공백 제거 · 빈 값 → 미등록)으로 묶어
+   학생 수 내림차순으로 보여 준다. 출석·심방·신상 저장 구조는 건드리지 않는다(읽기 전용 조회). */
+let schoolGroupIncludeCanaan = false;
+let schoolGroupOpenKeys = null;
+
+function schoolGroupNormSchool(stu) {
+  return String((stu && stu.school) || '').trim() || '미등록';
+}
+function schoolGroupRefDate() {
+  const el = document.getElementById('attendance-date');
+  return (el && el.value) || getCurrentOrRecentSundayString();
+}
+function schoolGroupStuBadge(status) {
+  const st = normStatus(status || '');
+  if (st === '본당예배') return { key: 'ok', label: '✅ 본당' };
+  if (st === '출석') return { key: 'ok', label: '✅ 출석' };
+  if (st === '결석') return { key: 'absent', label: '❌ 결석' };
+  return { key: 'none', label: '⚪ 미확인' };
+}
+function schoolGroupData(dateStr) {
+  const all = (appState && Array.isArray(appState.students)) ? appState.students : [];
+  const list = schoolGroupIncludeCanaan ? all.slice() : normalStudents();
+  const day = (appState && appState.attendance && appState.attendance[dateStr]) || {};
+  const map = {};
+  list.forEach(function (s) {
+    const key = schoolGroupNormSchool(s);
+    (map[key] = map[key] || []).push(s);
+  });
+  const keys = Object.keys(map).sort(function (a, b) {
+    if (a === '미등록') return 1;
+    if (b === '미등록') return -1;
+    return (map[b].length - map[a].length) || String(a).localeCompare(String(b), 'ko');
+  });
+  keys.forEach(function (k) {
+    map[k].sort(function (a, b) {
+      const ca = classDisplayLabel(a.grade, classShortLabel(getClassInfo(a.grade, a.team)));
+      const cb = classDisplayLabel(b.grade, classShortLabel(getClassInfo(b.grade, b.team)));
+      return ca.localeCompare(cb, 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+  });
+  return { keys: keys, map: map, list: list, day: day, dateStr: dateStr,
+    allCount: all.length, normalCount: normalStudents().length };
+}
+function setSchoolGroupScope(includeCanaan) {
+  schoolGroupIncludeCanaan = !!includeCanaan;
+  renderSchoolGroupModal(false);
+}
+function toggleSchoolGroup(key) {
+  if (!schoolGroupOpenKeys) schoolGroupOpenKeys = {};
+  schoolGroupOpenKeys[key] = !schoolGroupOpenKeys[key];
+  renderSchoolGroupModal(false);
+}
+function openSchoolGroupModal() {
+  schoolGroupIncludeCanaan = false;
+  schoolGroupOpenKeys = null;
+  renderSchoolGroupModal(true);
+  openModal('school-group-modal');
+  try { const b = document.querySelector('#school-group-modal .modal-body'); if (b) b.scrollTop = 0; } catch (e) { /* 무시 */ }
+}
+function renderSchoolGroupModal(resetOpen) {
+  const body = document.getElementById('school-group-modal-body');
+  if (!body) return;
+  const dateStr = schoolGroupRefDate();
+  const data = schoolGroupData(dateStr);
+  if (!schoolGroupOpenKeys) schoolGroupOpenKeys = {};
+  if (resetOpen) {
+    schoolGroupOpenKeys = {};
+    if (data.keys.length) schoolGroupOpenKeys[data.keys[0]] = true;
+  }
+  const namedN = data.keys.filter(function (k) { return k !== '미등록'; }).length;
+  const unregN = data.map['미등록'] ? data.map['미등록'].length : 0;
+  const sub = document.getElementById('school-group-sub');
+  if (sub) sub.textContent = '학교명으로 묶어 ' + dateStr + '(' + getKoreanDayLabel(dateStr) + ') 기준 주일 출석을 함께 봅니다. · 읽기 전용';
+  let html = '<div class="sg-sum">' +
+    '<div class="sg-sum-line"><b>총 ' + namedN + '개 학교 · 전체 ' + data.list.length + '명</b>' +
+    (unregN ? '<span class="sg-sum-unreg">미등록 ' + unregN + '명</span>' : '') +
+    '<span class="sg-sum-date">기준 주일 ' + escapeHtml(dateStr) + '(' + escapeHtml(getKoreanDayLabel(dateStr)) + ')</span></div>' +
+    '<div class="sg-toggle-row">' +
+    '<button type="button" class="sg-toggle' + (schoolGroupIncludeCanaan ? '' : ' on') + '" id="sg-scope-normal" onclick="setSchoolGroupScope(false)" aria-pressed="' + (schoolGroupIncludeCanaan ? 'false' : 'true') + '">정규·새가족 ' + data.normalCount + '명</button>' +
+    '<button type="button" class="sg-toggle' + (schoolGroupIncludeCanaan ? ' on' : '') + '" id="sg-scope-canaan" onclick="setSchoolGroupScope(true)" aria-pressed="' + (schoolGroupIncludeCanaan ? 'true' : 'false') + '">광야 포함 ' + data.allCount + '명</button>' +
+    '</div></div>';
+  if (!data.keys.length) {
+    html += '<p class="school-empty">등록된 학생이 없습니다.</p>';
+    body.innerHTML = html;
+    return;
+  }
+  html += '<div class="sg-list">';
+  data.keys.forEach(function (key) {
+    const list = data.map[key];
+    let attended = 0;
+    list.forEach(function (s) {
+      const st = normStatus((data.day[s.id] && data.day[s.id].status) || '');
+      if (st === '출석' || st === '본당예배') attended++;
+    });
+    const isOpen = !!schoolGroupOpenKeys[key];
+    const safeKey = escapeHtml(key);
+    html += '<section class="sg-card' + (key === '미등록' ? ' unknown' : '') + '" data-school="' + safeKey + '" data-count="' + list.length + '" data-attended="' + attended + '">' +
+      '<button type="button" class="sg-head" data-school-head="' + safeKey + '" onclick="toggleSchoolGroup(this.dataset.schoolHead)" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+      '<span class="sg-name">' + safeKey + '</span>' +
+      '<span class="sg-cnt">' + list.length + '명</span>' +
+      '<span class="sg-att">출석 ' + attended + ' / ' + list.length + '</span>' +
+      '<span class="sg-caret" aria-hidden="true">' + (isOpen ? '▾' : '▸') + '</span>' +
+      '</button>' +
+      '<div class="sg-body' + (isOpen ? '' : ' hidden') + '">' +
+      list.map(function (s) {
+        const cls = getClassInfo(s.grade, s.team);
+        const clsLabel = classDisplayLabel(s.grade, classShortLabel(cls));
+        const st = (data.day[s.id] && data.day[s.id].status) || '';
+        const bi = schoolGroupStuBadge(st);
+        return '<button type="button" class="sg-stu" data-sid="' + escapeHtml(s.id) + '" data-att="' + escapeHtml(normStatus(st)) + '" onclick="openStudentDetailModal(this.dataset.sid)" title="' + escapeHtml(s.name) + ' 학생 통합 창 열기">' +
+          '<span class="sg-stu-name">' + escapeHtml(s.name) + '</span>' +
+          '<span class="sg-stu-cls">' + escapeHtml(clsLabel) + '</span>' +
+          '<span class="sg-badge ' + bi.key + '">' + bi.label + '</span>' +
+          '</button>';
+      }).join('') +
+      '</div></section>';
+  });
+  html += '</div>';
+  body.innerHTML = html;
 }
 
 /* ------------------------------ 👑 271) 반별 100% 출석 왕관 누적 ------------------------------ */
@@ -35038,7 +35174,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 06:25';
+const APP_BUILD = '2026-12-28 06:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -54755,6 +54891,86 @@ button.myc-att.none{border-style:dashed}
 #myc-viewbar .myc-legend{margin-right:auto;min-width:0;padding-left:2px;color:#64748B;font-size:11.5px;font-weight:700;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;-webkit-user-select:none;user-select:none}
 #myc-viewbar.is-detail .myc-legend{display:none}
 @media (max-width:380px){#myc-viewbar .myc-legend{font-size:11px;letter-spacing:-.04em}}
+</style>
+
+<style id="build-318">
+/* ==========================================================================
+   🏫 318) 2026-12-28 흥국 님 "이곳에서 학교별 보기" — 출석·명단 › 출석 탭 상단 요약 줄
+   [🏫 학교별] 버튼(관리자모드 전용 · classbar-acts 한 줄) + #school-group-modal
+   · 학교명(student.school, trim · 빈 값 = 미등록)으로 묶어 학생 수 내림차순
+   · 학교 카드: 학교명 (K명) · 기준 주일 출석 X / K → 펼치면 학생(1탭 통합 창) + 반 + 출석 배지
+   · 읽기 전용 조회 — 저장·DB 구조 무변경
+   ========================================================================== */
+#school-group-modal .modal-box{max-width:560px}
+#school-group-modal .modal-body{gap:10px}
+.sg-sum{display:flex;flex-direction:column;gap:8px;border:1px solid #C9D9F2;border-radius:14px;padding:10px 11px;background:linear-gradient(180deg,#F8FAFF 0%,#F1F6FF 100%);min-width:0}
+.sg-sum-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.sg-sum-line b{font-size:15.5px;font-weight:900;color:#12304C;letter-spacing:-.02em}
+.sg-sum-unreg{font-size:12px;font-weight:800;color:#64748B;white-space:nowrap}
+.sg-sum-date{margin-left:auto;font-size:11.5px;font-weight:800;color:#5B7C88;white-space:nowrap}
+.sg-toggle-row{display:flex;gap:6px;min-width:0}
+.sg-toggle{flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px;border-radius:11px;border:1.5px solid #B8CFE6;background:#FFFFFF;color:#1E3A5F;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+.sg-toggle.on{background:#2E74B8;border-color:#1E5E9C;color:#FFFFFF}
+.sg-toggle:active{filter:brightness(.97)}
+.sg-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sg-card{border:1px solid #D7E3EC;border-radius:14px;background:#FFFFFF;min-width:0;overflow:hidden}
+.sg-card.unknown{border-style:dashed;border-color:#CBD5E1;background:#FAFCFD}
+.sg-head{display:flex;align-items:center;gap:6px;width:100%;min-height:50px;padding:9px 10px;border:0;background:#F7FAFC;font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.sg-head:active{filter:brightness(.98)}
+.sg-name{font-size:15px;font-weight:900;color:#12304C;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
+.sg-cnt{font-size:12px;font-weight:900;color:#0E4E55;background:#E3F3F4;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sg-att{margin-left:auto;font-size:12.5px;font-weight:900;color:#1E3A5F;white-space:nowrap}
+.sg-caret{font-size:12px;color:#64748B;flex:0 0 auto;width:12px;text-align:center}
+.sg-body{display:flex;flex-direction:column;border-top:1px solid #E1EEEF}
+.sg-body.hidden{display:none}
+.sg-stu{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:7px 10px;border:0;border-bottom:1px solid #EEF4F6;background:#FFFFFF;font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.sg-stu:last-child{border-bottom:0}
+.sg-stu:active{background:#F1F6FF}
+.sg-stu-name{font-size:14.5px;font-weight:900;color:#12304C;letter-spacing:-.02em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-stu-cls{font-size:11.5px;font-weight:800;color:#64748B;white-space:nowrap;flex:0 0 auto}
+.sg-badge{margin-left:auto;display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900;white-space:nowrap;border:1.5px solid transparent;flex:0 0 auto}
+.sg-badge.ok{background:#DCFCE7;border-color:#86EFAC;color:#14532d}
+.sg-badge.absent{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}
+.sg-badge.none{background:#F1F5F9;border-color:#CBD5E1;color:#334155}
+@media (max-width:380px){
+  .sg-sum-line b{font-size:14.5px}
+  .sg-name{font-size:14px}
+  .sg-att{font-size:11.5px}
+  .sg-stu-name{font-size:13.5px}
+  .sg-stu-cls{font-size:10.5px}
+  .sg-badge{font-size:11px;padding:2px 6px}
+  .sg-toggle{font-size:12.5px}
+}
+/* 📖 318) 2026-12-28 흥국 님 "학생기도 제목은 조금더 작게 색은 조화롭게" —
+   관리자 [핵심] 학생 기도제목 보기(#aq-prayer-list)만 컴팩트(높이 ~52px · 글씨 16px) + 은은한 웜 앰버/크림 그라데이션.
+   (교사모드 #pq-prayer-list 는 기존 큰 금색 버튼 그대로) */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{
+  min-height:52px!important; padding:10px 8px!important; border-radius:15px!important; gap:7px!important;
+  border:1.5px solid #EBC77E!important;
+  background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%)!important; color:#92400E!important;
+  box-shadow:0 2px 8px -6px rgba(180,120,20,.30)!important;
+  font-size:16px!important; font-weight:900!important; letter-spacing:-.025em!important;
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list b{
+  font-size:16px!important; font-weight:900!important; color:#92400E!important; letter-spacing:-.025em!important;
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list .ic{
+  font-size:18px!important; color:#B45309!important;
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list .ic svg{
+  width:18px!important; height:18px!important; display:block;
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list:active{filter:brightness(.985)!important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list,
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list b{font-size:19px!important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{min-height:56px!important}
+@media (max-width:401px){
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list,
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list b{font-size:15px!important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{min-height:50px!important; gap:6px!important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list .ic{font-size:17px!important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list .ic svg{width:16px!important; height:16px!important}
+}
 </style>
 
 
