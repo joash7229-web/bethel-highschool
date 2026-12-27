@@ -18600,6 +18600,10 @@ function renderSchoolGroupModal(resetOpen) {
     '<div class="sg-toggle-row">' +
     '<button type="button" class="sg-toggle' + (schoolGroupIncludeCanaan ? '' : ' on') + '" id="sg-scope-normal" onclick="setSchoolGroupScope(false)" aria-pressed="' + (schoolGroupIncludeCanaan ? 'false' : 'true') + '">정규·새가족 ' + data.normalCount + '명</button>' +
     '<button type="button" class="sg-toggle' + (schoolGroupIncludeCanaan ? ' on' : '') + '" id="sg-scope-canaan" onclick="setSchoolGroupScope(true)" aria-pressed="' + (schoolGroupIncludeCanaan ? 'true' : 'false') + '">광야 포함 ' + data.allCount + '명</button>' +
+    '</div>' +
+    '<div class="sg-acts">' +
+    '<button type="button" class="sg-act" id="sg-copy-report" onclick="copySchoolGroupReport()">📋 보고 문구 복사</button>' +
+    '<button type="button" class="sg-act" id="sg-save-image" onclick="saveSchoolGroupImage()">🖼️ 한 장 이미지</button>' +
     '</div></div>';
   if (!data.keys.length) {
     html += '<p class="school-empty">등록된 학생이 없습니다.</p>';
@@ -18639,6 +18643,247 @@ function renderSchoolGroupModal(resetOpen) {
   });
   html += '</div>';
   body.innerHTML = html;
+}
+
+/* ------------------------------ 📋🖼️ 319) 학교별 보기 보고용 — 보고 문구 복사 · 한 장 이미지 ------------------------------ */
+/* 흥국 님 2026-12-28 "보고가능 하게" — 지금 고른 필터(정규·새가족 · 광야 포함)와 기준 주일 그대로
+   카톡·문서에 붙여넣을 보고 문구와 PNG 카드 한 장을 만든다. 외부 라이브러리 0 · 무료 · 읽기 전용(저장 0). */
+function schoolGroupReportStats(data) {
+  const rows = [];
+  let attended = 0;
+  (data.keys || []).forEach(function (key) {
+    const list = data.map[key] || [];
+    let att = 0;
+    list.forEach(function (s) {
+      const st = normStatus((data.day[s.id] && data.day[s.id].status) || '');
+      if (st === '출석' || st === '본당예배') att++;
+    });
+    attended += att;
+    rows.push({ key: key, count: list.length, attended: att });
+  });
+  const named = rows.filter(function (r) { return r.key !== '미등록'; });
+  const unreg = rows.filter(function (r) { return r.key === '미등록'; })[0] || null;
+  const total = data.list.length;
+  const pct = total ? Math.round(attended * 100 / total) : 0;
+  return { rows: rows, named: named, unreg: unreg, attended: attended, total: total, pct: pct };
+}
+function schoolGroupReportFilterLabel() {
+  return schoolGroupIncludeCanaan ? '광야 포함' : '정규·새가족';
+}
+function buildSchoolGroupReportText() {
+  const dateStr = schoolGroupRefDate();
+  const data = schoolGroupData(dateStr);
+  const head = '[' + deptNameText() + '] 학교별 현황 (' + dateStr + ' 주일 기준' + (schoolGroupIncludeCanaan ? ' · 광야 포함' : '') + ')';
+  if (!data.keys.length) return head + '\n등록된 학생이 없습니다.';
+  const st = schoolGroupReportStats(data);
+  let sum = '총 ' + st.named.length + '개 학교 · 전체 ' + st.total + '명 (출석 ' + st.attended + ' / ' + st.total + ' · ' + st.pct + '%';
+  if (st.unreg) sum += ', 미등록 ' + st.unreg.count + '명';
+  sum += ')';
+  const lines = [head, sum, ''];
+  st.named.forEach(function (r, i) {
+    lines.push((i + 1) + '. ' + r.key + ': ' + r.count + '명 (출석 ' + r.attended + ')');
+  });
+  if (st.unreg) lines.push('※ 미등록: ' + st.unreg.count + '명');
+  return lines.join('\n');
+}
+function copySchoolGroupReport() {
+  const text = buildSchoolGroupReportText();
+  let done = false;
+  const finish = function (ok) {
+    if (done) return;
+    done = true;
+    if (ok) showToast('📋 학교별 보고 문구를 복사했어요. 카톡·문서에 붙여넣기만 하면 됩니다.');
+    else showToast('복사하지 못했어요. 잠시 후 다시 눌러 주세요.', 'warning');
+  };
+  const fallback = function () {
+    let ok = false;
+    try { ok = copyTextViaTextarea(text); } catch (e) { ok = false; }
+    finish(ok);
+    return ok;
+  };
+  let p = null;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      p = navigator.clipboard.writeText(text);
+    }
+  } catch (e) { p = null; }
+  if (p && typeof p.then === 'function') {
+    p.then(function () { finish(true); }, function () { fallback(); });
+  } else {
+    fallback();
+  }
+  return text;
+}
+
+/* 🖼️ 학교별 현황 한 장 이미지(1080px PNG) — 총무 보고서 이미지와 같은 무료 캔버스 방식 */
+const SG_IMG_W = 1080;
+const SG_IMG_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif";
+function sgImgFont(size, weight) { return (weight || 500) + ' ' + size + 'px ' + SG_IMG_FONT; }
+function sgImgRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function sgImgFitText(ctx, text, maxW) {
+  const s = String(text == null ? '' : text);
+  if (ctx.measureText(s).width <= maxW) return s;
+  const chars = Array.from(s);
+  let out = '';
+  for (let i = 0; i < chars.length; i++) {
+    if (ctx.measureText(out + chars[i] + '…').width > maxW) break;
+    out += chars[i];
+  }
+  return (out || chars[0] || '') + '…';
+}
+function buildSchoolGroupImageCanvas() {
+  const dateStr = schoolGroupRefDate();
+  const data = schoolGroupData(dateStr);
+  const st = schoolGroupReportStats(data);
+  const dept = deptNameText();
+  const dayLabel = getKoreanDayLabel(dateStr);
+  const filterLabel = schoolGroupReportFilterLabel();
+  const W = SG_IMG_W, PAD = 40, CW = W - PAD * 2;
+  const CARD_R = 24, INNER = 30, LISTW = CW - INNER * 2;
+  const summaryY = 196, sumCardH = 108, sumGap = 20;
+  const rowH = 92, unregH = 74, listPadV = 18;
+  const empty = !st.rows.length;
+  const listH = empty ? (listPadV * 2 + 64) : (listPadV * 2 + st.named.length * rowH + (st.unreg ? unregH : 0));
+  const listY = summaryY + sumCardH + sumGap;
+  const footY = listY + listH + 48;
+  const total = Math.ceil(footY + 44);
+
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = total;
+  const ctx = cv.getContext('2d');
+  const C = { bg: '#EEF5F6', card: '#FFFFFF', border: '#CFE3E6', line: '#E3EEF0', head: '#17324D',
+    muted: '#5F7A88', faint: '#8FA3AE', blue: '#2F76B8', teal: '#27AEB3', track: '#DCEAF0', fill: '#BFD9EC', soft: '#F4F8FA', grey: '#64748B' };
+
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, total);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+
+  /* 상단 그라데이션 바 · 제목 · 기준 주일·필터 */
+  const grad = ctx.createLinearGradient(PAD, 0, PAD + CW, 0);
+  grad.addColorStop(0, '#3B82C4'); grad.addColorStop(1, '#27AEB3');
+  ctx.fillStyle = grad; sgImgRoundRect(ctx, PAD, 40, CW, 10, 5); ctx.fill();
+  ctx.fillStyle = C.head; ctx.font = sgImgFont(50, 800);
+  ctx.fillText(sgImgFitText(ctx, dept + ' · 학교별 현황', CW), PAD, 96);
+  ctx.fillStyle = C.muted; ctx.font = sgImgFont(28, 700);
+  ctx.fillText(sgImgFitText(ctx, dateStr + '(' + dayLabel + ') 주일 기준 · ' + filterLabel, CW), PAD, 146);
+
+  /* 요약 카드 — 총 N개 학교 · 전체 M명 · 출석 X명 (Y%) */
+  ctx.fillStyle = C.card; sgImgRoundRect(ctx, PAD, summaryY, CW, sumCardH, CARD_R); ctx.fill();
+  ctx.strokeStyle = C.border; ctx.lineWidth = 2; sgImgRoundRect(ctx, PAD + 1, summaryY + 1, CW - 2, sumCardH - 2, CARD_R - 1); ctx.stroke();
+  let chipW = 0;
+  if (st.unreg) {
+    ctx.font = sgImgFont(24, 800);
+    chipW = ctx.measureText('미등록 ' + st.unreg.count + '명').width + 34;
+    ctx.fillStyle = '#EEF2F6'; sgImgRoundRect(ctx, PAD + CW - 26 - chipW, summaryY + 30, chipW, 48, 14); ctx.fill();
+    ctx.fillStyle = C.grey; ctx.textAlign = 'center';
+    ctx.fillText('미등록 ' + st.unreg.count + '명', PAD + CW - 26 - chipW / 2, summaryY + 55);
+    ctx.textAlign = 'left';
+  }
+  const sumTxt = '총 ' + st.named.length + '개 학교 · 전체 ' + st.total + '명 · 출석 ' + st.attended + '명 (' + st.pct + '%)';
+  ctx.fillStyle = C.head; ctx.font = sgImgFont(34, 800);
+  ctx.fillText(sgImgFitText(ctx, sumTxt, LISTW + 8 - (chipW ? chipW + 12 : 0)), PAD + INNER, summaryY + 54);
+
+  /* 학교 목록 카드 */
+  ctx.fillStyle = C.card; sgImgRoundRect(ctx, PAD, listY, CW, listH, CARD_R); ctx.fill();
+  ctx.strokeStyle = C.border; ctx.lineWidth = 2; sgImgRoundRect(ctx, PAD + 1, listY + 1, CW - 2, listH - 2, CARD_R - 1); ctx.stroke();
+  if (empty) {
+    ctx.fillStyle = C.faint; ctx.font = sgImgFont(28, 700); ctx.textAlign = 'center';
+    ctx.fillText('등록된 학생이 없습니다.', PAD + CW / 2, listY + listPadV + 32);
+    ctx.textAlign = 'left';
+  }
+  const maxCount = st.named.reduce(function (m, r) { return Math.max(m, r.count); }, 1);
+  st.named.forEach(function (r, i) {
+    const top = listY + listPadV + i * rowH;
+    const textY = top + 30;
+    ctx.textAlign = 'right';
+    ctx.font = sgImgFont(26, 800); ctx.fillStyle = C.blue;
+    const attTxt = '출석 ' + r.attended;
+    ctx.fillText(attTxt, PAD + CW - INNER, textY);
+    const attW = ctx.measureText(attTxt).width;
+    ctx.font = sgImgFont(27, 800); ctx.fillStyle = C.head;
+    const cntTxt = r.count + '명 · ';
+    ctx.fillText(cntTxt, PAD + CW - INNER - attW - 6, textY);
+    const cntW = ctx.measureText(cntTxt).width;
+    ctx.textAlign = 'left';
+    ctx.font = sgImgFont(31, 800); ctx.fillStyle = C.head;
+    ctx.fillText(sgImgFitText(ctx, r.key, LISTW - attW - cntW - 30), PAD + INNER, textY);
+    /* 막대 — 전체 길이 = 인원(가장 많은 학교 기준) · 진한 부분 = 출석 */
+    const barX = PAD + INNER, barY = top + 56, barH = 16;
+    const outerW = Math.max(0, LISTW * r.count / maxCount);
+    ctx.fillStyle = C.track; sgImgRoundRect(ctx, barX, barY, LISTW, barH, 8); ctx.fill();
+    if (outerW > 0) { ctx.fillStyle = C.fill; sgImgRoundRect(ctx, barX, barY, outerW, barH, 8); ctx.fill(); }
+    const innerW = LISTW * r.attended / maxCount;
+    if (innerW > 0) {
+      const bg = ctx.createLinearGradient(barX, 0, barX + Math.max(innerW, 1), 0);
+      bg.addColorStop(0, '#2F76B8'); bg.addColorStop(1, '#27AEB3');
+      ctx.fillStyle = bg; sgImgRoundRect(ctx, barX, barY, innerW, barH, 8); ctx.fill();
+    }
+    if (i < st.named.length - 1 || st.unreg) {
+      ctx.fillStyle = C.line; ctx.fillRect(PAD + INNER, top + rowH - 1, LISTW, 1.5);
+    }
+  });
+  /* 미등록 맨 아래 — 회색 띠 */
+  if (st.unreg) {
+    const top = listY + listPadV + st.named.length * rowH;
+    ctx.save();
+    sgImgRoundRect(ctx, PAD + 1, listY + 1, CW - 2, listH - 2, CARD_R - 1); ctx.clip();
+    ctx.fillStyle = C.soft; ctx.fillRect(PAD, top, CW, unregH);
+    ctx.restore();
+    const textY = top + unregH / 2 + 1;
+    ctx.textAlign = 'left'; ctx.font = sgImgFont(30, 800); ctx.fillStyle = C.grey;
+    ctx.fillText('미등록', PAD + INNER, textY);
+    ctx.textAlign = 'right'; ctx.font = sgImgFont(25, 800); ctx.fillStyle = C.grey;
+    ctx.fillText(st.unreg.count + '명 · 출석 ' + st.unreg.attended, PAD + CW - INNER, textY);
+    ctx.textAlign = 'left';
+  }
+
+  /* 아래 안내 */
+  ctx.textAlign = 'center'; ctx.font = sgImgFont(24, 600); ctx.fillStyle = C.faint;
+  ctx.fillText(sgImgFitText(ctx, dept + ' · ' + dateStr + '(' + dayLabel + ') 주일 기준 · ' + filterLabel, CW), W / 2, footY);
+  return { canvas: cv, filename: '고등부_학교별현황_' + dateStr + '.png', width: W, height: total };
+}
+let schoolGroupImageSaving = false;
+function saveSchoolGroupImage() {
+  if (schoolGroupImageSaving) return;
+  schoolGroupImageSaving = true;
+  let built;
+  try {
+    built = buildSchoolGroupImageCanvas();
+  } catch (e) {
+    schoolGroupImageSaving = false;
+    showToast('학교별 현황 이미지를 만들지 못했어요. ' + (e && e.message ? e.message : ''), 'error');
+    return;
+  }
+  const canvas = built.canvas;
+  window.__lastSchoolGroupImage = { filename: built.filename, width: built.width, height: built.height };
+  const finish = function (blob) {
+    let ok = false;
+    try {
+      const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url; a.download = built.filename; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { a.remove(); } catch (e1) { /* 무시 */ }
+        if (blob) { try { URL.revokeObjectURL(url); } catch (e2) { /* 무시 */ } }
+      }, 6000);
+      ok = true;
+    } catch (e) { ok = false; }
+    schoolGroupImageSaving = false;
+    if (ok) showToast('🖼️ 학교별 현황 이미지를 저장했습니다');
+    else showToast('이미지를 저장하지 못했어요. 화면을 길게 눌러 저장해 보세요.', 'error');
+  };
+  if (canvas.toBlob) canvas.toBlob(function (b) { finish(b); }, 'image/png');
+  else finish(null);
 }
 
 /* ------------------------------ 👑 271) 반별 100% 출석 왕관 누적 ------------------------------ */
@@ -35174,7 +35419,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 06:35';
+const APP_BUILD = '2026-12-28 07:25';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -54971,6 +55216,21 @@ body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq
   body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list .ic{font-size:17px!important}
   body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list .ic svg{width:16px!important; height:16px!important}
 }
+</style>
+
+<style id="build-319">
+/* ==========================================================================
+   📋🖼️ 319) 2026-12-28 흥국 님 "보고가능 하게" — 🏫 학교별 보기 모달 요약 카드 안
+   [정규·새가족 | 광야 포함] 토글 바로 아래 2열 한 줄 [📋 보고 문구 복사 | 🖼️ 한 장 이미지]
+   · 412px·360px 가로 넘침 0 · 높이 40px 컴팩트 · .sg-toggle 과 같은 톤
+   · 한 장 이미지 = HTML Canvas 무료 생성(외부 라이브러리 0) · 읽기 전용
+   ========================================================================== */
+.sg-acts{display:flex;gap:6px;min-width:0}
+.sg-act{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;border-radius:11px;border:1.5px solid #9DBBD8;background:#FFFFFF;color:#12304C;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1.1}
+.sg-act:active{filter:brightness(.96)}
+#sg-save-image{border-color:#8FC6CC;color:#0E4E55}
+body.large-font .sg-act{font-size:14px}
+@media (max-width:380px){.sg-act{font-size:12.5px;letter-spacing:-.04em;padding:6px 2px}}
 </style>
 
 
