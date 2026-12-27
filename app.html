@@ -9884,7 +9884,12 @@ body.large-font .chcp-summary b{font-size:21px !important}
       <button type="button" class="myc-chip" id="myc-filter-memo" data-myc-filter="memo" aria-pressed="false" onclick="setMyClassFilter('memo')">📝 특이사항만</button>
       <button type="button" class="myc-chip" id="myc-filter-present" data-myc-filter="present" aria-pressed="false" onclick="setMyClassFilter('present')">출석</button>
     </div>
-    <div id="myclass-list" class="myc-list" aria-live="polite"></div>
+    <!-- 👥 316b) 보기 전환 [☰ 한눈에 | ▢ 자세히] — 기본은 ☰ 한눈에(슬림 1줄 행) -->
+    <div class="myc-viewbar" id="myc-viewbar" role="group" aria-label="우리 반 보기 방식">
+      <button type="button" class="myc-vbtn on" id="myc-view-compact" data-myc-view="compact" aria-pressed="true" onclick="myclassViewSet('compact')" title="우리 반 전원을 한 화면에 슬림 1줄로 한눈에 보기">☰ 한눈에</button>
+      <button type="button" class="myc-vbtn" id="myc-view-detail" data-myc-view="detail" aria-pressed="false" onclick="myclassViewSet('detail')" title="사진·특이사항 전문·큰 3버튼 카드로 자세히 보기">▢ 자세히</button>
+    </div>
+    <div id="myclass-list" class="myc-list myc-compact" aria-live="polite"></div>
   </section>
 
   <!-- ===== TAB : ⛪ 목사님 한눈에 (관리자모드 전용 종합 현황) ===== -->
@@ -35094,7 +35099,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-27 21:00';
+const APP_BUILD = '2026-12-27 22:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -54740,6 +54745,88 @@ body.admin-mode.tab-attendance #section-attendance{gap:10px !important}
 }
 </style>
 
+<style id="build-316">
+/* ==========================================================================
+   👥 316) 2026-12-27 — 흥국 님 "체크,되돌아가기 안됨  심방" · "탭 눌렀을때 번쩍 후 이동"
+   · 우리 반 카드 오른쪽 출석 배지 = 1탭 버튼 (⚪/❌ → ✅ 출석 · ✅ 다시 탭 → 해제)
+   · 카드 하단 버튼 3개: 📞 전화 | 💬 문자 | 📝 심방 (심방 = 통합 창 한 줄 빠른 기록으로)
+   · 탭·버튼 누름 피드백 — :active 눌림 + 0ms .tap-flash (약 180ms 하이라이트 펄스)
+   ========================================================================== */
+button.myc-att{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .08s ease,box-shadow .08s ease}
+button.myc-att:active{transform:scale(.93);filter:brightness(.93)}
+button.myc-att.none{border-style:dashed}
+.myc-acts .myc-act{min-height:44px;font-size:14px;padding:0 6px;gap:3px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .08s ease}
+.myc-visit{background:#FFF1F2;border:1.5px solid #FDA4AF;color:#9F1239}
+.myc-visit:active{background:#FFE4E6}
+.myc-nophone{flex:1 1 auto !important;min-width:0}
+@media (max-width:380px){
+  .myc-acts{gap:5px}
+  .myc-acts .myc-act{padding:0 3px;font-size:12.5px;min-height:42px;gap:2px}
+  button.myc-att{font-size:12.5px;padding:4px 8px}
+}
+
+/* ---------- 👆 탭·버튼 누름 피드백 — 눌림 + 번쩍(tap-flash) ---------- */
+@keyframes tapFlash{
+  0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(59,130,246,.55)}
+  55%{transform:scale(1.02);box-shadow:0 0 0 6px rgba(59,130,246,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(59,130,246,0)}
+}
+.tab,.myc-chip,.myc-att,.myc-act,.myc-card,.myc-who,.myc-row,.acare-slim,.acare-write,.acare-name,.hub-att-btn,.btn,.acm-chip,.hub-qtype,.pq-btn,.agrp-btn,.chip,.myc-vbtn,.myc-ic,#solo-home-bar a,#home-fab{
+  transition:transform .08s ease,filter .08s ease,box-shadow .08s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab:active,.myc-chip:active,.myc-att:active,.myc-act:active,.myc-card:active,.myc-who:active,.myc-row:active,.acare-slim:active,.acare-write:active,.acare-name:active,.hub-att-btn:active,.btn:active,.acm-chip:active,.hub-qtype:active,.pq-btn:active,.agrp-btn:active,.chip:active,.myc-vbtn:active,.myc-ic:active,#solo-home-bar a:active,#home-fab:active{
+  transform:scale(.95);
+  filter:brightness(.93);
+}
+.myc-card:active,.myc-row:active{transform:scale(.985)}
+.tab.tap-flash,.myc-chip.tap-flash,.myc-att.tap-flash,.myc-act.tap-flash,.myc-card.tap-flash,.myc-who.tap-flash,.myc-row.tap-flash,.acare-slim.tap-flash,.acare-write.tap-flash,.acare-name.tap-flash,.hub-att-btn.tap-flash,.btn.tap-flash,.acm-chip.tap-flash,.hub-qtype.tap-flash,.pq-btn.tap-flash,.agrp-btn.tap-flash,.chip.tap-flash,.myc-vbtn.tap-flash,.myc-ic.tap-flash,#solo-home-bar a.tap-flash,#home-fab.tap-flash{
+  animation:tapFlash .18s ease-out both !important;
+  position:relative;
+  z-index:2;
+}
+@media (prefers-reduced-motion:reduce){
+  .tab,.myc-chip,.myc-att,.myc-act,.myc-card,.myc-who,.myc-row,.acare-slim,.acare-write,.acare-name,.hub-att-btn,.btn,.acm-chip,.hub-qtype,.pq-btn,.agrp-btn,.chip,.myc-vbtn,.myc-ic,#solo-home-bar a,#home-fab{transition:none !important}
+  .tab:active,.myc-chip:active,.myc-att:active,.myc-act:active,.myc-card:active,.myc-who:active,.myc-row:active,.acare-slim:active,.acare-write:active,.acare-name:active,.hub-att-btn:active,.btn:active,.acm-chip:active,.hub-qtype:active,.pq-btn:active,.agrp-btn:active,.chip:active,.myc-vbtn:active,.myc-ic:active,#solo-home-bar a:active,#home-fab:active{transform:none !important;filter:none !important}
+  .tap-flash{animation:none !important}
+}
+
+/* ---------- 👥 316b) 우리 반 보기 전환 [☰ 한눈에 | ▢ 자세히] — 기본은 ☰ 한눈에(슬림 1줄 행) ---------- */
+.myc-viewbar{display:flex;justify-content:flex-end;align-items:center;gap:0;min-width:0}
+.myc-vbtn{min-height:32px;padding:0 11px;border:1.5px solid #C5D2E0;background:#F8FAFC;color:#475569;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.myc-vbtn:first-child{border-radius:999px 0 0 999px}
+.myc-vbtn:last-child{border-radius:0 999px 999px 0;border-left:0}
+.myc-vbtn.on{background:#1D4ED8;border-color:#1E40AF;color:#FFFFFF;box-shadow:0 1px 4px -1px rgba(29,78,216,.45)}
+.myc-list.myc-compact{gap:5px}
+.myc-row{display:flex;align-items:center;gap:4px;min-height:48px;padding:4px 8px;border:2px solid #CBD5E1;border-radius:12px;background:#fff;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.myc-row:active{background:#F8FAFC}
+.myc-row.is-ok{border-color:#9BD4AE;background:linear-gradient(180deg,#FFFFFF 0%,#F6FCF8 100%)}
+.myc-row.is-absent{border-color:#F0A8A8;background:linear-gradient(180deg,#FFFFFF 0%,#FFF8F8 100%)}
+.myc-row.is-none{border-color:#CBD5E1;background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%)}
+.myc-row-name{flex:0 1 auto;min-width:0;border:0;background:none;padding:0;margin:0;font-family:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.myc-row-nm{display:block;font-size:16.5px;font-weight:900;color:#111827;letter-spacing:-.02em;line-height:1.15;text-decoration:underline;text-decoration-color:#C7D2E0;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.myc-row-memo{flex:0 0 auto;font-size:13px;line-height:1}
+.myc-row-vis{flex:0 0 auto;display:inline-flex;align-items:center;font-size:11px;font-weight:900;border-radius:999px;padding:2px 6px;white-space:nowrap;line-height:1.2}
+.myc-row-vis.done{background:#DCFCE7;border:1px solid #86EFAC;color:#166534}
+.myc-row-vis.need{background:#FEF3C7;border:1px solid #F0B429;color:#92400E}
+.myc-row-vis.tag{background:#EEF2F7;border:1px solid #CBD5E1;color:#475569}
+.myc-row-acts{margin-left:auto;display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+.myc-ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;font-size:15px;line-height:1;text-decoration:none;border:1.5px solid transparent;box-sizing:border-box;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;padding:0}
+.myc-ic-call{background:#DCFCE7;border-color:#86EFAC}
+.myc-ic-sms{background:#EFF6FF;border-color:#93C5FD}
+.myc-ic-visit{background:#FFF1F2;border-color:#FDA4AF}
+.myc-row .myc-att{margin-left:2px}
+.myc-att-sm{font-size:12px;padding:3px 7px;min-height:30px;gap:2px}
+@media (max-width:380px){
+  .myc-row{gap:3px;padding:3px 6px;min-height:46px}
+  .myc-row-nm{font-size:15.5px}
+  .myc-ic{width:32px;height:32px;font-size:14px}
+  .myc-att-sm{font-size:11.5px;padding:3px 6px;min-height:29px}
+  .myc-row-vis{font-size:10.5px;padding:2px 5px}
+  .myc-vbtn{min-height:30px;font-size:12px;padding:0 9px}
+}
+</style>
+
 
 
 <script>
@@ -55565,7 +55652,8 @@ function hubSetAttendance(status) {
   appState.attendance[dateStr][stu.id] = { status: next, note: prev.note || '' };
   saveState();
   try { renderStudentHub(); } catch (e2) { /* 무시 */ }
-  try { renderAttendanceView(); } catch (e3) { /* 무시 */ }
+  /* 👆 316) 보고 있지 않은 탭의 무거운 목록은 다시 그리지 않는다 — 지금 보는 탭만 가볍게 */
+  try { if (typeof currentTab !== 'undefined' && currentTab === 'attendance') renderAttendanceView(); } catch (e3) { /* 무시 */ }
   try { if (currentTab === 'visitation') renderVisitationView(); } catch (e4) { /* 무시 */ }
   try { if (currentTab === 'pastor') renderPastorView(); } catch (e5) { /* 무시 */ }
   showToast(next
@@ -55727,6 +55815,19 @@ function openHubProfileEdit() {
 var myclassFilter = 'all';
 var absentModalClass = 'ALL';
 var __mycLiveSig = '';
+/* 👥 316b) 우리 반 보기 — 기본은 ☰ 한눈에(슬림 1줄 행), ▢ 자세히(카드)는 고른 기기에만 기억 */
+function myclassViewStored() {
+  try { return localStorage.getItem('bethel_myclass_view_v1') === 'detail' ? 'detail' : 'compact'; } catch (e) { return 'compact'; }
+}
+var myclassView = myclassViewStored();
+function myclassViewSet(v) {
+  var nv = (v === 'detail') ? 'detail' : 'compact';
+  if (nv === myclassView) return;
+  myclassView = nv;
+  try { localStorage.setItem('bethel_myclass_view_v1', myclassView); } catch (e0) { /* 무시 */ }
+  try { renderMyClassView(); } catch (e1) { /* 무시 */ }
+  try { window.scrollTo(0, 0); } catch (e2) { /* 무시 */ }
+}
 
 function myclassShortDate(d) {
   var s = String(d || '');
@@ -55791,20 +55892,22 @@ function myclassCardHtml(stu, d) {
   var body = visStudentSmsBody(stu, ph.parent ? '보호자' : '결석');
   var smsOpts = smsDataAttrs({ kind: ph.parent ? '보호자' : '학생',
     name: ph.parent ? (stu.name + ' ' + (studentParentLabel(stu) || '보호자')) : stu.name, vars: smsStudentVars(stu) });
+  var visitBtn = '<button type="button" class="myc-act myc-visit" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\', { focusForm: true })" title="' + escapeHtml(stu.name) + ' 학생 심방 — 한 줄 빠른 기록으로 바로 적기">📝 심방</button>';
   var acts;
   if (ph.digits) {
     acts = '<a class="myc-act myc-call" href="tel:' + escapeHtml(ph.digits) + '" onclick="event.stopPropagation()" title="' + escapeHtml(stu.name) + '에게 전화">📞 전화</a>' +
-      '<a class="myc-act myc-sms" href="' + buildSmsHref(ph.digits, body) + '"' + smsOpts + ' title="' + escapeHtml(stu.name) + '에게 문자">💬 문자</a>';
+      '<a class="myc-act myc-sms" href="' + buildSmsHref(ph.digits, body) + '"' + smsOpts + ' title="' + escapeHtml(stu.name) + '에게 문자">💬 문자</a>' + visitBtn;
   } else {
-    acts = '<span class="myc-nophone">📞 번호 없음 — 신상에 먼저 적어 주세요</span>';
+    acts = '<span class="myc-nophone">📞 번호 없음 — 신상에 먼저 적어 주세요</span>' + visitBtn;
   }
-  return '<div class="myc-card ' + cardCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
+  var attTitle = st.key === 'ok' ? '다시 누르면 출석 해제' : '한 번 누르면 출석 체크';
+  return '<div class="myc-card myc-item ' + cardCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
     '<div class="myc-card-top">' +
       studentAvatarHtml(stu, 'sm', 'myc-av') +
       '<button type="button" class="myc-who" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\')" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' +
         '<span class="myc-name">' + escapeHtml(stu.name) + '</span>' +
       '</button>' +
-      '<span class="myc-att ' + st.key + '" data-status="' + escapeHtml(stRaw) + '">' + escapeHtml(st.label) + '</span>' +
+      '<button type="button" class="myc-att ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 출석 체크·해제') + '" title="' + attTitle + '">' + escapeHtml(st.label) + '</button>' +
     '</div>' +
     (tags ? '<div class="myc-tags">' + tags + '</div>' : '') +
     (memo ? '<div class="myc-memo"><span class="memo-k">📝</span><span class="memo-v">' + escapeHtml(memo) + '</span></div>' : '') +
@@ -55817,6 +55920,108 @@ function myclassCardClick(ev, id) {
     if (ev && ev.target && ev.target.closest && ev.target.closest('a,button,[data-zoom-kind]')) return;
   } catch (e) { /* 무시 */ }
   if (id) openStudentHub(String(id));
+}
+
+/* 👥 316b) ☰ 한눈에 — 슬림 1줄 행(~48px) · 이름 1탭 → 통합 창 · 작은 📞 💬 📝 아이콘 · 1탭 출석 배지 */
+function myclassCompactRowHtml(stu, d) {
+  var stRaw = hubStatusOf(stu.id, d.date);
+  var st = hubStatusInfo(stRaw);
+  var v = d.info.contacted[String(stu.id)] || null;
+  var occasion = false;
+  try { occasion = isOccasionalStudent(stu); } catch (e0) { occasion = false; }
+  var need = d.recorded && !occasion && st.key !== 'ok' && !v;
+  var memo = String(stu.memo || '').trim();
+  var ph = myclassPhoneOf(stu);
+  var rowCls = st.key === 'ok' ? 'is-ok' : (st.key === 'absent' ? 'is-absent' : 'is-none');
+  var smLabel = st.key === 'ok' ? (st.short === '본당' ? '✅ 본당' : '✅ 출석') : (st.key === 'absent' ? '❌ 결석' : '⚪ 미확인');
+  var visChip = '';
+  if (v) visChip = '<span class="myc-row-vis done" title="연락 완료">✅ ' + escapeHtml(myclassShortDate(v.date)) + '</span>';
+  else if (need) visChip = '<span class="myc-row-vis need" title="연락 필요">💛</span>';
+  else if (occasion) visChip = '<span class="myc-row-vis tag" title="가끔 출석">🏡</span>';
+  var body = visStudentSmsBody(stu, ph.parent ? '보호자' : '결석');
+  var smsOpts = smsDataAttrs({ kind: ph.parent ? '보호자' : '학생',
+    name: ph.parent ? (stu.name + ' ' + (studentParentLabel(stu) || '보호자')) : stu.name, vars: smsStudentVars(stu) });
+  var icons = '';
+  if (ph.digits) {
+    icons += '<a class="myc-ic myc-ic-call" href="tel:' + escapeHtml(ph.digits) + '" onclick="event.stopPropagation()" aria-label="' + escapeHtml(stu.name) + '에게 전화" title="' + escapeHtml(stu.name) + '에게 전화">📞</a>' +
+      '<a class="myc-ic myc-ic-sms" href="' + buildSmsHref(ph.digits, body) + '"' + smsOpts + ' aria-label="' + escapeHtml(stu.name) + '에게 문자" title="' + escapeHtml(stu.name) + '에게 문자">💬</a>';
+  }
+  icons += '<button type="button" class="myc-ic myc-ic-visit" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\', { focusForm: true })" aria-label="' + escapeHtml(stu.name) + ' 심방" title="' + escapeHtml(stu.name) + ' 심방 — 한 줄 빠른 기록">📝</button>';
+  var attTitle = st.key === 'ok' ? '다시 누르면 출석 해제' : '한 번 누르면 출석 체크';
+  return '<div class="myc-row myc-item ' + rowCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
+    '<button type="button" class="myc-row-name" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\')" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' +
+      '<span class="myc-row-nm">' + escapeHtml(stu.name) + '</span>' +
+    '</button>' +
+    (memo ? '<span class="myc-row-memo" title="' + escapeHtml(memo) + '">📝</span>' : '') +
+    visChip +
+    '<span class="myc-row-acts">' + icons + '</span>' +
+    '<button type="button" class="myc-att myc-att-sm ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 출석 체크·해제') + '" title="' + attTitle + '">' + smLabel + '</button>' +
+  '</div>';
+}
+
+function myclassItemHtml(stu, d) {
+  return myclassView === 'detail' ? myclassCardHtml(stu, d) : myclassCompactRowHtml(stu, d);
+}
+
+/* 👆 316) 카드 오른쪽 출석 배지 1탭 — ⚪/❌ → ✅ 출석 · ✅ 다시 탭 → 해제(⚪ 출석 확인 안 됨)
+   · 권한자(담임 자기 반 · 지정 관리자)만 · 비권한은 기존처럼 안내만
+   · 바뀐 카드 한 장 + 카운터만 가볍게 갱신 (전체 화면을 다시 그리지 않는다) */
+function myclassToggleAttendance(stuId) {
+  var stu = (appState.students || []).find(function (s) { return String(s.id) === String(stuId); });
+  if (!stu) return;
+  if (!hubCanWriteFor(stu)) {
+    try {
+      if (isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast();
+      else showToast('출석 체크는 담당 선생님과 지정된 관리자만 할 수 있어요.', 'warning');
+    } catch (e0) { /* 무시 */ }
+    return;
+  }
+  var dateStr = hubRefSunday();
+  if (!appState.attendance) appState.attendance = {};
+  if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
+  var prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
+  var curKey = hubStatusInfo(prev.status || '').key;
+  var next = (curKey === 'ok') ? '' : '출석';
+  var nextRec = {};
+  for (var k in prev) { if (Object.prototype.hasOwnProperty.call(prev, k)) nextRec[k] = prev[k]; }
+  nextRec.status = next;
+  if (nextRec.note === undefined) nextRec.note = '';
+  appState.attendance[dateStr][stu.id] = nextRec;
+  /* saveState → updateGlobalBadges → refreshMyClassLive 가 목록 전체를 다시 그리지 않도록
+     먼저 지금 화면의 서명을 맞춰 두고, 바뀐 카드만 아래에서 바로 바꾼다 */
+  try { __mycLiveSig = myclassLiveDataSig(); } catch (eS) { /* 무시 */ }
+  saveState();
+  var d = myclassData();
+  var cnt = document.getElementById('myc-counts');
+  if (cnt) cnt.innerHTML = myclassCountsHtml(d);
+  var membershipChanges = (myclassFilter === 'present' || myclassFilter === 'absent');
+  if (membershipChanges) {
+    try { renderMyClassView(); } catch (e1) { /* 무시 */ }
+  } else {
+    try {
+      var cardEl = document.querySelector('#myclass-list .myc-item[data-student-id="' + String(stu.id).replace(/"/g, '\\"') + '"]');
+      if (cardEl && cardEl.parentNode) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = myclassItemHtml(stu, d);
+        var newCard = tmp.firstElementChild;
+        if (newCard) cardEl.parentNode.replaceChild(newCard, cardEl);
+        __mycLiveSig = myclassLiveDataSig();
+        try { renderAbsentCareCard('myclass'); } catch (eB) { /* 무시 */ }
+      } else {
+        renderMyClassView();
+      }
+    } catch (e2) { try { renderMyClassView(); } catch (e3) { /* 무시 */ } }
+  }
+  /* 바뀐 배지에 번쩍 표시 — 방금 누른 감각이 끊기지 않게 */
+  try {
+    if (typeof window.__tapFlashEl === 'function') {
+      var nb = document.querySelector('#myclass-list .myc-item[data-student-id="' + String(stu.id).replace(/"/g, '\\"') + '"] .myc-att');
+      if (nb) window.__tapFlashEl(nb);
+    }
+  } catch (eF) { /* 무시 */ }
+  try { if (document.getElementById('student-hub-modal').classList.contains('open')) renderStudentHub(); } catch (eH) { /* 무시 */ }
+  if (next) showToast(stu.name + ' 학생 · ' + dateStr + '(' + getKoreanDayLabel(dateStr) + ') 출석으로 체크했습니다.');
+  else showToast(stu.name + ' 학생 출석 해제됨 (다시 누르면 출석)');
 }
 
 function myclassIsCounted(stu) {
@@ -55870,6 +56075,10 @@ function myclassLiveDataSig() {
   } catch (e) { return ''; }
 }
 
+function myclassCountsHtml(d) {
+  return '출석 <b class="c-ok">' + d.presentN + '</b> · 결석/미확인 <b class="c-no">' + d.notPresentN + '</b> · 연락 필요 <b class="c-need">' + d.needN + '</b> · 특이사항 <b class="c-memo">' + d.memoN + '</b>';
+}
+
 function renderMyClassView() {
   var sec = document.getElementById('section-myclass');
   if (!sec) return;
@@ -55882,17 +56091,23 @@ function renderMyClassView() {
   var elDate = document.getElementById('myc-refdate');
   if (elDate) elDate.textContent = d.date + '(' + getKoreanDayLabel(d.date) + ') 기준';
   var elCnt = document.getElementById('myc-counts');
-  if (elCnt) elCnt.innerHTML = '출석 <b class="c-ok">' + d.presentN + '</b> · 결석/미확인 <b class="c-no">' + d.notPresentN + '</b> · 연락 필요 <b class="c-need">' + d.needN + '</b> · 특이사항 <b class="c-memo">' + d.memoN + '</b>';
+  if (elCnt) elCnt.innerHTML = myclassCountsHtml(d);
   Array.prototype.forEach.call(sec.querySelectorAll('.myc-chip'), function (b) {
     var on = b.getAttribute('data-myc-filter') === myclassFilter;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  Array.prototype.forEach.call(sec.querySelectorAll('.myc-vbtn'), function (b) {
+    var von = b.getAttribute('data-myc-view') === myclassView;
+    b.classList.toggle('on', von);
+    b.setAttribute('aria-pressed', von ? 'true' : 'false');
+  });
   var list = myclassFilteredList(d);
   var listEl = document.getElementById('myclass-list');
   if (listEl) {
+    listEl.className = 'myc-list' + (myclassView === 'detail' ? '' : ' myc-compact');
     listEl.innerHTML = list.length
-      ? list.map(function (s) { return myclassCardHtml(s, d); }).join('')
+      ? list.map(function (s) { return myclassItemHtml(s, d); }).join('')
       : myclassEmptyHtml(d);
   }
   try { renderAbsentCareCard('myclass'); } catch (eB) { /* 무시 */ }
@@ -55901,7 +56116,10 @@ function renderMyClassView() {
 }
 
 function setMyClassFilter(f) {
-  myclassFilter = (f === 'absent' || f === 'memo' || f === 'present') ? f : 'all';
+  var nf = (f === 'absent' || f === 'memo' || f === 'present') ? f : 'all';
+  /* 👆 316) 흥국 님 "버튼 한번 누르면 체크 다시 누르면 되돌이기" — 고른 필터를 한 번 더 누르면 전체로 */
+  if (nf !== 'all' && nf === myclassFilter) nf = 'all';
+  myclassFilter = nf;
   try { renderMyClassView(); } catch (e) { /* 무시 */ }
 }
 
@@ -56088,6 +56306,53 @@ function setAbsentModalClass(cid) {
     switchTab('myclass');
     try { window.scrollTo(0, 0); } catch (e1) { /* 무시 */ }
   };
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   👆 316) 2026-12-27 — 흥국 님 "탭 눌렀을때 번쩍 후 이동" · "바로 안가고 몇초 걸린다고"
+   · pointerdown / touchstart / click 0ms 즉시 .tap-flash (약 180ms 하이라이트 펄스)
+   · 인위적인 대기(setTimeout) 없음 — 번쩍은 누르는 순간 바로 뜨고,
+     switchTab 은 기존 rAF 뒤 가벼운 목록 그리기 그대로 (번쩍이 먼저 그려진 뒤 이동)
+   · prefers-reduced-motion 이면 애니메이션 없음
+   ========================================================================== */
+(function () {
+  var TAP_SEL = '.tab, .myc-chip, .myc-att, .myc-act, .myc-card, .myc-who, .myc-vbtn, .myc-ic, .myc-row, .acare-slim, .acare-write, .acare-name, .hub-att-btn, .btn, .acm-chip, .hub-qtype, .pq-btn, .agrp-btn, .chip, #solo-home-bar a, #home-fab';
+  var REDUCED = false;
+  try { REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e0) { REDUCED = false; }
+
+  function tapFlash(el) {
+    if (!el || !el.classList) return;
+    try {
+      if (el.classList.contains('tap-flash')) el.classList.remove('tap-flash');
+      void el.offsetWidth;                 /* 같은 버튼을 연달아 눌러도 다시 번쩍 */
+      el.classList.add('tap-flash');
+      if (el.__tapFlashTimer) clearTimeout(el.__tapFlashTimer);
+      el.__tapFlashTimer = setTimeout(function () {
+        try { el.classList.remove('tap-flash'); } catch (e1) { /* 무시 */ }
+        el.__tapFlashTimer = null;
+      }, 230);
+    } catch (e2) { /* 무시 */ }
+  }
+
+  function onTap(ev) {
+    try {
+      if (REDUCED) return;
+      var t = ev && ev.target;
+      if (!t || !t.closest) return;
+      var el = t.closest(TAP_SEL);
+      if (el) tapFlash(el);
+    } catch (e) { /* 무시 */ }
+  }
+  /* 손가락이 닿는 순간(0ms) 번쩍 — click 을 기다리지 않는다 */
+  document.addEventListener('pointerdown', onTap, true);
+  document.addEventListener('touchstart', onTap, { capture: true, passive: true });
+  /* 키보드·프로그램 클릭처럼 pointerdown 이 없을 때도 즉시 번쩍 (지연 없음) */
+  document.addEventListener('click', onTap, true);
+
+  /* 바뀐 배지에 다시 번쩍 붙일 때 쓰는 함수 */
+  window.__tapFlashEl = tapFlash;
 })();
 </script>
 
