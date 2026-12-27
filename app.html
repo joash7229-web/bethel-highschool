@@ -9973,7 +9973,7 @@ body.large-font .chcp-summary b{font-size:21px !important}
           <h4 class="pqm-title"><span class="pqm-t-full">생일 · 운영 · 재정 · 자료</span><span class="pqm-t-lite">생일 · 운영 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
 <button type="button" class="pq-btn" data-cat="sched" id="aq-birthday" onclick="openBirthdayModal()" title="생일 달력 — 이달의 생일자와 1월~12월 생일을 함께 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span><b>생일</b></button>
-<button type="button" class="pq-btn designated-only" data-cat="notice" id="aq-notice-manage" onclick="openQuickNoticeModal()" title="공지 올리기·관리 — 새 공지를 올리고, 지금 떠 있는 공지·공지사항을 고치거나 내립니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>공지 올리기·관리</b></button>
+<button type="button" class="pq-btn" data-cat="meeting" id="aq-meeting-list" onclick="openMeetingListModal()" title="교사회의록 — 우리 교사회의록을 최신순으로 봅니다 (지정 관리자·서기는 추가·수정·삭제, 지정 관리자는 회의록 사진으로 행사 반영)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></svg></span><b>교사회의록</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-offerings" onclick="switchTab('offerings')" title="헌금한 학생·교사 이름을 적고 구분별 명단을 봅니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></span><b>헌금</b></button>
 <button type="button" class="pq-btn" data-cat="fin" id="aq-ledger" onclick="switchTab('ledger')" title="회계 장부 — 수입·지출·영수증 시트와 남은 예산"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg></span><b>회계 장부</b></button>
 <button type="button" class="pq-btn" data-cat="org" id="aq-officers" onclick="switchTab('officers')"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/></svg></span><b>임원</b></button>
@@ -34119,7 +34119,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-27 16:13';
+const APP_BUILD = '2026-12-27 16:32';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -53284,6 +53284,21 @@ body:not(.admin-mode) #ev-ocr-btn{display:none!important}
 #meeting-list-modal .ml-form textarea{width:100%;box-sizing:border-box}
 #meeting-list-modal .modal-foot{align-items:stretch}
 #meeting-list-modal .modal-foot .btn{flex:1 1 auto;min-height:46px;font-weight:800}
+</style>
+
+<style id="build-308">
+/* ==========================================================================
+   📝 308) 2026-12-27 — 흥국 님 "여기도 관리모드" — 관리자모드 한번에 보기 [생일 · 운영 · 재정 · 자료]
+   10칸 5줄×2열 대칭 재배치:
+     [생일 | 교사회의록] / [헌금 | 회계 장부] / [임원 | 교사·반 설정] / [행사 | 투표] / [단체문자 | QT 가이드]
+   · [공지 올리기·관리] 타일(#aq-notice-manage)은 관리자 한번에 보기에서 뺐다 — 기능은 관리·설정 →
+     📢 공지 올리기(#ash-notice-write) · 📢 공지 관리(#ash-notice-manage)와 openQuickNoticeModal() 그대로.
+   · [교사회의록] 타일(#aq-meeting-list)은 1줄 오른쪽(생일 옆) · data-cat=meeting = 306 교사모드 교사회의록 타일과
+     같은 앰버 파스텔 · 클릭 → 기존 openMeetingListModal() 그대로
+     (지정 관리자·서기는 추가·수정·삭제, 지정 관리자는 [📷 회의록 사진으로 행사 반영]).
+   · 10칸(짝수)이라 applyQuickGridSpan 의 전체 폭 span 없음 — 5줄×2열 대칭 그대로.
+   ========================================================================== */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-meeting-list{grid-column:auto}
 </style>
 
 
