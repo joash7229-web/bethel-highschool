@@ -12623,7 +12623,30 @@ body.large-font .chcp-summary b{font-size:21px !important}
       </div>
       <div id="meeting-ocr-candidates" class="ocr-cands"></div>
       <button type="button" class="btn btn-sm btn-outline ocr-add-row" id="meeting-ocr-add-row" onclick="meetingOcrAddRow()">＋ 직접 한 줄 추가</button>
-      <p class="ocr-privacy-note">🔒 비용 0원 · 사진은 기기 안에서만 읽고 서버에 올리지 않습니다. 손글씨·흐린 사진은 오타가 날 수 있으니 등록 전 꼭 확인해 주세요.</p>
+      <!-- 📷 309) OCR 확인 모달 — 이 사진을 교사회의록 원본 사진으로도 함께 저장 (기본 체크) -->
+      <div id="meeting-ocr-save-meeting-box" class="ocr-save-meeting">
+        <label class="ocr-save-chk" for="meeting-ocr-save-meeting">
+          <input type="checkbox" class="check" id="meeting-ocr-save-meeting" checked onchange="updateMeetingOcrSaveMeetingUi()" />
+          <span><span aria-hidden="true">📷</span> 이 사진도 교사회의록에 함께 저장</span>
+        </label>
+        <div id="meeting-ocr-save-meeting-opts" class="ocr-save-opts">
+          <select id="meeting-ocr-save-meeting-target" class="input" onchange="updateMeetingOcrSaveMeetingUi()" aria-label="사진을 저장할 교사회의록 고르기">
+            <option value="__new__">🆕 새 교사회의록으로 저장</option>
+          </select>
+          <div id="meeting-ocr-save-meeting-new" class="form-grid g2">
+            <div class="field">
+              <label class="label" for="meeting-ocr-meeting-date">회의 날짜</label>
+              <input type="date" id="meeting-ocr-meeting-date" class="input" />
+            </div>
+            <div class="field">
+              <label class="label" for="meeting-ocr-meeting-title">회의 제목</label>
+              <input type="text" id="meeting-ocr-meeting-title" class="input" placeholder="예: 12월 교사 전체회의" />
+            </div>
+          </div>
+          <p class="ocr-save-note" id="meeting-ocr-save-meeting-note"></p>
+        </div>
+      </div>
+      <p class="ocr-privacy-note">🔒 비용 0원 · 글자는 기기 안에서만 읽습니다. 회의록 사진도 함께 저장을 체크하면 교사회의록에 사진으로 붙습니다. 손글씨·흐린 사진은 오타가 날 수 있으니 등록 전 꼭 확인해 주세요.</p>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" onclick="closeMeetingOcrModal()">취소</button>
@@ -12673,12 +12696,39 @@ body.large-font .chcp-summary b{font-size:21px !important}
           <label class="label" for="ml-edit-content">회의 내용</label>
           <textarea id="ml-edit-content" class="textarea" rows="8" placeholder="회의에서 나눈 내용을 적어 주세요"></textarea>
         </div>
+        <!-- 📷 309) 회의록 원본 사진 첨부 (최대 5장) — 지정 관리자·서기(canEditMinutes)에게만 보이는 폼 안 -->
+        <div class="field" id="ml-photo-field">
+          <span class="label">📷 회의록 사진 첨부 <span class="label-note" id="ml-photo-count">0 / 5장</span></span>
+          <input type="file" id="ml-photo-input" class="photo-file" accept="image/*" multiple onchange="onMeetingPhotoPicked(this)" aria-label="회의록 사진 첨부" />
+          <button type="button" class="btn btn-soft-brass ml-photo-pick-btn" id="ml-photo-pick-btn" onclick="triggerMeetingPhotoPick()">📷 회의록 사진 고르기 (최대 5장)</button>
+          <div id="ml-photo-progress" class="ml-photo-progress" style="display:none"></div>
+          <div id="ml-photo-grid-edit" class="ml-photo-edit-grid"></div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-outline" id="ml-view-close-btn" onclick="closeMeetingListModal()">닫기</button>
       <button type="button" class="btn btn-outline hidden" id="ml-edit-cancel-btn" onclick="meetingListShowListView()">← 목록으로</button>
       <button type="button" class="btn btn-primary hidden" id="ml-edit-save-btn" onclick="saveMeetingListEdit()">💾 회의록 저장</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== 📷 309) 교사회의록 원본 사진 크게 보기 (전체 화면 라이트박스 · 읽기 전용) =====
+     · 회의록 카드의 썸네일을 누르면 열린다. 이전/다음 장 넘기기 · 저장 · 바깥을 누르거나 ✕ 로 닫기 -->
+<div id="meeting-photo-lightbox" class="modal" onclick="onMeetingPhotoLightboxBackdrop(event)">
+  <div class="mpl-box" role="dialog" aria-modal="true" aria-labelledby="meeting-photo-lightbox-title">
+    <div class="mpl-bar">
+      <b id="meeting-photo-lightbox-title">회의록 사진</b>
+      <span class="mpl-count" id="meeting-photo-lightbox-count">1 / 1</span>
+      <button type="button" class="mpl-close" onclick="closeMeetingPhotoLightbox()" aria-label="사진 크게 보기 닫기">✕</button>
+    </div>
+    <div class="mpl-stage"><img id="meeting-photo-lightbox-img" alt="회의록 사진" /></div>
+    <div class="mpl-foot">
+      <button type="button" class="mpl-nav" id="meeting-photo-lightbox-prev" onclick="meetingPhotoLightboxStep(-1)">‹ 이전</button>
+      <a class="mpl-dl" id="meeting-photo-lightbox-dl" href="#" download="회의록사진.jpg">💾 저장</a>
+      <button type="button" class="mpl-nav" id="meeting-photo-lightbox-next" onclick="meetingPhotoLightboxStep(1)">다음 ›</button>
     </div>
   </div>
 </div>
@@ -21906,6 +21956,7 @@ const MEETING_OCR_TESSERACT_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/d
 let meetingOcrTesseractPromise = null;
 let meetingOcrBusy = false;
 let meetingOcrObjectUrl = '';
+let meetingOcrFile = null;   /* 309) OCR 로 읽은 회의록 사진 — 교사회의록 원본 사진으로도 저장한다 */
 let meetingOcrReparseTimer = null;
 
 function meetingOcrPad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -22098,7 +22149,78 @@ function resetMeetingOcrModal() {
   if (fn) fn.textContent = '아직 고른 사진이 없습니다';
   const f = document.getElementById('meeting-ocr-file');
   if (f) { try { f.value = ''; } catch (e) { /* 무시 */ } }
+  meetingOcrFile = null;
+  const sm = document.getElementById('meeting-ocr-save-meeting');
+  if (sm) sm.checked = true;
+  const md = document.getElementById('meeting-ocr-meeting-date');
+  if (md) md.value = getTodayString();
+  const mt = document.getElementById('meeting-ocr-meeting-title');
+  if (mt) mt.value = '';
+  try { renderMeetingOcrSaveMeetingTargets(); } catch (e2) { /* 무시 */ }
+  try { updateMeetingOcrSaveMeetingUi(); } catch (e3) { /* 무시 */ }
   updateMeetingOcrCount();
+}
+
+/* ---------------------- 📷 309) OCR 사진 → 교사회의록 원본 사진으로 함께 저장 ---------------------- */
+function meetingOcrSaveMeetingOn() {
+  const cb = document.getElementById('meeting-ocr-save-meeting');
+  return !!(cb && cb.checked);
+}
+
+function renderMeetingOcrSaveMeetingTargets() {
+  const sel = document.getElementById('meeting-ocr-save-meeting-target');
+  if (!sel) return;
+  const prev = sel.value || '__new__';
+  const list = (appState.meetings || []).slice().sort(function (a, b) {
+    return String(b.date || '').localeCompare(String(a.date || '')) || ((b.createdAt || 0) - (a.createdAt || 0));
+  });
+  let html = '<option value="__new__">🆕 새 교사회의록으로 저장</option>';
+  list.forEach(function (m) {
+    const n = meetingPhotoIdsOf(m).length;
+    html += '<option value="' + escapeHtml(m.id) + '">기존 회의록에 추가 · ' + escapeHtml((m.date || '') + ' ' + (m.title || '교사회의록')) + ' (사진 ' + n + '/' + MEETING_PHOTOS_MAX + ')</option>';
+  });
+  sel.innerHTML = html;
+  const keep = prev && (prev === '__new__' || list.some(function (m) { return String(m.id) === String(prev); }));
+  sel.value = keep ? prev : '__new__';
+}
+
+function updateMeetingOcrSaveMeetingUi() {
+  const on = meetingOcrSaveMeetingOn();
+  const opts = document.getElementById('meeting-ocr-save-meeting-opts');
+  if (opts) opts.classList.toggle('hidden', !on);
+  const sel = document.getElementById('meeting-ocr-save-meeting-target');
+  const target = (on && sel) ? String(sel.value || '__new__') : '__new__';
+  const isNew = target === '__new__';
+  const newBox = document.getElementById('meeting-ocr-save-meeting-new');
+  if (newBox) newBox.classList.toggle('hidden', !on || !isNew);
+  const note = document.getElementById('meeting-ocr-save-meeting-note');
+  if (!note) return;
+  if (!on) { note.textContent = ''; return; }
+  if (!meetingOcrFile) { note.textContent = '위에서 회의록 사진을 고르면 이 사진도 교사회의록에 함께 저장됩니다. (사진을 안 골랐으면 행사만 등록돼요)'; return; }
+  if (isNew) {
+    note.textContent = '선택한 행사로 새 교사회의록을 만들고 이 사진을 원본 사진으로 붙입니다. (나중에 [교사회의록]에서 제목·날짜를 고칠 수 있어요)';
+    return;
+  }
+  const m = (appState.meetings || []).find(function (x) { return String(x.id) === target; });
+  if (!m) { note.textContent = '고른 회의록을 찾지 못했습니다. [새 교사회의록으로 저장]을 골라 주세요.'; return; }
+  const n = meetingPhotoIdsOf(m).length;
+  note.textContent = n >= MEETING_PHOTOS_MAX
+    ? ('이 회의록은 사진이 이미 ' + MEETING_PHOTOS_MAX + '장이라 더 붙일 수 없어요. 다른 회의록을 고르거나 새 교사회의록으로 저장해 주세요.')
+    : ('이 회의록(' + (m.date || '') + ' · ' + (m.title || '교사회의록') + ')에 사진 ' + (n + 1) + '번째로 붙입니다.');
+}
+
+/* OCR 원문 첫 줄이 회의록 제목처럼 보이면 새 교사회의록 제목 칸에 미리 넣어 준다 */
+function meetingOcrSuggestMeetingTitle(text) {
+  const mt = document.getElementById('meeting-ocr-meeting-title');
+  if (!mt || String(mt.value || '').trim()) return;
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  let guess = '';
+  for (let i = 0; i < lines.length && i < 4; i++) {
+    if (lines[i].length >= 2 && lines[i].length <= 50 && /회의록|교사회의|월례회|교사\s*회의/.test(lines[i])) { guess = lines[i]; break; }
+  }
+  if (!guess && lines[0] && lines[0].length <= 40 && !/\d{1,2}\s*[./월]\s*\d{1,2}/.test(lines[0])) guess = lines[0];
+  if (guess) mt.value = guess;
+  updateMeetingOcrSaveMeetingUi();
 }
 
 function triggerMeetingOcrPhotoPick() {
@@ -22237,6 +22359,8 @@ function onMeetingOcrPhotoPicked(ev) {
   }
   const fn = document.getElementById('meeting-ocr-file-name');
   if (fn) fn.textContent = '고른 사진: ' + (file.name || '회의록 사진');
+  meetingOcrFile = file;
+  try { updateMeetingOcrSaveMeetingUi(); } catch (e0) { /* 무시 */ }
   const prev = document.getElementById('meeting-ocr-preview');
   const img = document.getElementById('meeting-ocr-preview-img');
   if (prev && img && window.URL && URL.createObjectURL) {
@@ -22272,6 +22396,7 @@ async function meetingOcrRun(file) {
     if (det && text) det.classList.remove('hidden');
     const list = meetingOcrParse(text);
     renderMeetingOcrCandidates(list);
+    try { meetingOcrSuggestMeetingTitle(text); } catch (eS) { /* 무시 */ }
     meetingOcrSetProgress(text ? ('✅ 글자를 다 읽었습니다 · 찾은 일정 ' + list.length + '개 — 아래에서 확인·수정한 뒤 등록해 주세요.') : '글자를 찾지 못했습니다. 더 밝고 또렷한 사진으로 다시 해 보세요.', 100);
     if (!text) showToast('사진에서 글자를 찾지 못했어요. 더 밝고 또렷한 사진으로 다시 해 보세요.', 'warning', { ms: 3600 });
     else if (!list.length) showToast('날짜가 들어간 일정을 찾지 못했어요. [📝 인식된 원문 보기 · 고치기]에서 글자를 고치거나 [+ 직접 한 줄 추가]로 넣어 주세요.', 'warning', { ms: 4200 });
@@ -22333,22 +22458,115 @@ function meetingOcrRegisterSelected() {
     showToast('이미 같은 날짜에 같은 이름의 행사가 ' + skipped + '개 있어 새로 등록하지 않았습니다.', 'warning', { ms: 3600 });
     return;
   }
-  const prev = appState.events.slice();
-  added.forEach(function (ev) { appState.events.push(ev); });
-  if (!saveStateVerified()) {
-    appState.events = prev;
-    showToast('이 폰에 저장하지 못해 등록하지 않았습니다. 잠시 뒤 다시 눌러 주세요.', 'error');
-    return;
+
+  /* 📷 309) 이 사진도 교사회의록에 함께 저장 — 체크(기본) + 사진을 골랐을 때만 */
+  const wantPhoto = meetingOcrSaveMeetingOn() && !!meetingOcrFile;
+  let photoPlan = null;
+  if (wantPhoto) {
+    const sel = document.getElementById('meeting-ocr-save-meeting-target');
+    const target = sel ? String(sel.value || '__new__') : '__new__';
+    if (target === '__new__') {
+      const dateEl = document.getElementById('meeting-ocr-meeting-date');
+      const titleEl = document.getElementById('meeting-ocr-meeting-title');
+      const mdate = String((dateEl && dateEl.value) || '').trim() || getTodayString();
+      const mtitle = String((titleEl && titleEl.value) || '').trim() || ('교사회의록 (' + mdate + ')');
+      photoPlan = { mode: 'new', meetingId: 'meet_' + Date.now().toString(36) + 'p', photoId: meetingNewPhotoId(), date: mdate, title: mtitle };
+    } else {
+      const m = (appState.meetings || []).find(function (x) { return String(x.id) === target; });
+      if (!m) { showToast('사진을 저장할 회의록을 찾지 못했습니다. [새 교사회의록으로 저장]을 골라 주세요.', 'warning'); return; }
+      if (meetingPhotoIdsOf(m).length >= MEETING_PHOTOS_MAX) {
+        showToast('선택한 회의록에는 사진이 이미 ' + MEETING_PHOTOS_MAX + '장이라 더 붙일 수 없어요. 다른 회의록을 고르거나 새 교사회의록으로 저장해 주세요.', 'warning', { ms: 4000 });
+        return;
+      }
+      photoPlan = { mode: 'existing', meetingId: String(m.id), photoId: meetingNewPhotoId() };
+    }
   }
-  selectedCalendarDate = added[0].date;
-  const dt = parseDateStr(added[0].date);
-  calendarYear = dt.getFullYear();
-  calendarMonth = dt.getMonth();
-  closeMeetingOcrModal();
-  renderEventsView();
-  if (currentTab === 'meetings') renderMeetingsView();
-  updateGlobalBriefingBar();
-  showToast(skipped ? ('새 행사 ' + added.length + '개를 등록하고, 이미 있던 ' + skipped + '개는 건너뛰었습니다.') : ('선택한 행사 ' + added.length + '개를 등록했습니다.'), 'success', { ms: 3400 });
+
+  const registerBtn = document.getElementById('meeting-ocr-register-btn');
+  const commit = function (photoRec) {
+    const prevEvents = appState.events.slice();
+    const prevMeetings = Array.isArray(appState.meetings) ? appState.meetings.slice() : [];
+    const oldMeeting = (photoRec && photoPlan && photoPlan.mode === 'existing')
+      ? (appState.meetings || []).find(function (x) { return String(x.id) === photoPlan.meetingId; }) : null;
+    const oldPhotoIds = oldMeeting ? meetingPhotoIdsOf(oldMeeting).slice() : null;
+    added.forEach(function (ev) { appState.events.push(ev); });
+    let photoMeeting = null;
+    if (photoRec && photoPlan) {
+      if (!Array.isArray(appState.meetings)) appState.meetings = [];
+      if (photoPlan.mode === 'new') {
+        photoMeeting = {
+          id: photoPlan.meetingId,
+          createdAt: Date.now(),
+          date: photoPlan.date,
+          title: photoPlan.title,
+          attendees: [],
+          content: '',
+          agenda: '', decisions: '', prayers: '',
+          schedules: [],
+          attachMeta: [],
+          photoIds: [photoPlan.photoId],
+          hasPhotos: true
+        };
+        appState.meetings.unshift(photoMeeting);
+      } else {
+        photoMeeting = oldMeeting;
+        photoMeeting.photoIds = meetingPhotoIdsOf(photoMeeting).concat([photoPlan.photoId]);
+        photoMeeting.hasPhotos = true;
+      }
+    }
+    if (!saveStateVerified()) {
+      appState.events = prevEvents;
+      appState.meetings = prevMeetings;
+      if (oldMeeting && oldPhotoIds) { oldMeeting.photoIds = oldPhotoIds; oldMeeting.hasPhotos = oldPhotoIds.length > 0; }
+      if (photoRec && photoPlan) meetingPhotosRequest(meetingPhotosUrl(photoPlan.meetingId, photoPlan.photoId), 'DELETE').catch(function () { /* 무시 */ });
+      updateMeetingOcrCount();
+      showToast('이 폰에 저장하지 못해 등록하지 않았습니다. 잠시 뒤 다시 눌러 주세요.', 'error');
+      return;
+    }
+    if (photoRec && photoPlan) {
+      const store = Object.assign({}, meetingPhotoStore[photoPlan.meetingId] || {});
+      store[photoPlan.photoId] = photoRec;
+      meetingPhotoStore[photoPlan.meetingId] = store;
+      meetingPhotoFetchedAt[photoPlan.meetingId] = Date.now();
+      meetingPhotoErr[photoPlan.meetingId] = false;
+      try { renderMeetingListModal(); } catch (eR) { /* 회의록 창이 닫혀 있으면 그대로 */ }
+    }
+    selectedCalendarDate = added[0].date;
+    const dt = parseDateStr(added[0].date);
+    calendarYear = dt.getFullYear();
+    calendarMonth = dt.getMonth();
+    closeMeetingOcrModal();
+    renderEventsView();
+    if (currentTab === 'meetings') renderMeetingsView();
+    updateGlobalBriefingBar();
+    let msg = skipped ? ('새 행사 ' + added.length + '개를 등록하고, 이미 있던 ' + skipped + '개는 건너뛰었습니다.') : ('선택한 행사 ' + added.length + '개를 등록했습니다.');
+    if (photoRec && photoPlan) {
+      msg += photoPlan.mode === 'new'
+        ? ' · 새 교사회의록에 사진 1장을 저장했습니다.'
+        : (' · [' + ((photoMeeting && photoMeeting.title) || '교사회의록') + ']에 사진 1장을 추가했습니다.');
+    }
+    showToast(msg, 'success', { ms: (photoRec && photoPlan) ? 4200 : 3400 });
+  };
+
+  if (!photoPlan) { commit(null); return; }
+  if (registerBtn) { registerBtn.disabled = true; registerBtn.textContent = '📷 회의록 사진 저장 중…'; }
+  const ocrFile = meetingOcrFile;
+  compressMeetingImage(ocrFile).then(function (out) {
+    const rec = {
+      id: photoPlan.photoId,
+      dataUrl: out.dataUrl,
+      w: out.width,
+      h: out.height,
+      name: String((ocrFile && ocrFile.name) || '회의록 사진'),
+      createdAt: Date.now()
+    };
+    return meetingPhotosRequest(meetingPhotosUrl(photoPlan.meetingId, photoPlan.photoId), 'PUT', rec).then(function () { return rec; });
+  }).then(function (rec) {
+    commit(rec);
+  }).catch(function (err) {
+    try { updateMeetingOcrCount(); } catch (eU) { /* 무시 */ }
+    showToast('회의록 사진을 저장하지 못해 등록하지 않았습니다. ' + (err && err.message ? err.message : '인터넷 연결을 확인해 주세요.'), 'error', { ms: 4200 });
+  });
 }
 
 /* ---------------------- 📝 307) 교사회의록 열람 창 (교사모드 한번에 보기 [교사회의록] 타일) ----------------------
@@ -22359,7 +22577,13 @@ function openMeetingListModal() {
   openModal('meeting-list-modal');
 }
 
-function closeMeetingListModal() { closeModal('meeting-list-modal'); }
+function closeMeetingListModal() {
+  meetingListPhotoSaveSeq++;
+  meetingListPhotoDraft = [];
+  meetingListPhotoRemoved = [];
+  try { const lb = document.getElementById('meeting-photo-lightbox'); if (lb && lb.classList.contains('open')) closeMeetingPhotoLightbox(); } catch (e) { /* 무시 */ }
+  closeModal('meeting-list-modal');
+}
 
 function renderMeetingListModal() {
   const box = document.getElementById('meeting-list-box');
@@ -22378,12 +22602,14 @@ function renderMeetingListModal() {
     return;
   }
   box.innerHTML = list.map(meetingListItemHtml).join('');
+  try { hydrateMeetingPhotos(list); } catch (e) { /* 사진 불러오기 실패는 카드 안에서 안내한다 */ }
 }
 
 function meetingListItemHtml(m) {
   const can = canEditMinutes();
   const dayLabel = getKoreanDayLabel(m.date);
   const body = String(meetingNoteText(m) || '');
+  const hasPhotos = meetingPhotoIdsOf(m).length > 0;
   const schedules = m.schedules || [];
   const mid = escapeHtml(String(m.id || '').replace(/'/g, "\\'"));
   return '<div class="ml-item" data-meeting-id="' + escapeHtml(m.id) + '">' +
@@ -22392,7 +22618,9 @@ function meetingListItemHtml(m) {
       '<span class="ml-title">' + escapeHtml(m.title || '교사회의록') + '</span>' +
     '</div>' +
     ((m.attendees || []).length ? '<div class="ml-att">참석 ' + (m.attendees || []).length + '명 · ' + escapeHtml((m.attendees || []).join(', ')) + '</div>' : '') +
-    '<div class="ml-note' + (body ? '' : ' none') + '">' + (body ? escapeHtml(body).replace(/\n/g, '<br>') : '적어 둔 내용이 없습니다.') + '</div>' +
+    (body ? '<div class="ml-note">' + escapeHtml(body).replace(/\n/g, '<br>') + '</div>' : '') +
+    (hasPhotos ? '<div class="ml-photos" data-meeting-photos="' + escapeHtml(m.id) + '">' + meetingCardPhotosInnerHtml(m) + '</div>' : '') +
+    ((!body && !hasPhotos) ? '<div class="ml-note none">적어 둔 내용이 없습니다.</div>' : '') +
     (schedules.length ? '<div class="ml-scheds">' + schedules.map(function (s) {
       return '<div class="ml-sched"><span class="d">' + escapeHtml(s.date || '날짜 미정') + '</span><span class="t">' + escapeHtml(s.title || '일정') + '</span>' +
         (s.location ? '<span class="m">· ' + escapeHtml(s.location) + '</span>' : '') + '</div>';
@@ -22426,6 +22654,9 @@ function meetingListShowListView() {
   const c = document.getElementById('ml-edit-cancel-btn'); if (c) c.classList.add('hidden');
   const sv = document.getElementById('ml-edit-save-btn'); if (sv) sv.classList.add('hidden');
   const cl = document.getElementById('ml-view-close-btn'); if (cl) cl.classList.remove('hidden');
+  meetingListPhotoDraft = [];
+  meetingListPhotoRemoved = [];
+  try { paintMeetingPhotoEditGrid(); } catch (e) { /* 무시 */ }
   renderMeetingListModal();
 }
 
@@ -22440,6 +22671,7 @@ function openMeetingListEditor(meetingId) {
   document.getElementById('ml-edit-title').value = m ? (m.title || '') : '';
   document.getElementById('ml-edit-attendees').value = m ? (m.attendees || []).join(', ') : '';
   document.getElementById('ml-edit-content').value = m ? meetingNoteText(m) : '';
+  try { initMeetingPhotoDraft(m); } catch (e) { /* 사진 칸을 못 그려도 회의록 저장은 그대로 */ }
   const sub = document.getElementById('meeting-list-sub');
   if (sub) sub.textContent = m ? '내용을 고친 뒤 [💾 회의록 저장]을 눌러 주세요' : '새 교사회의록을 적고 [💾 회의록 저장]을 눌러 주세요';
   const ed = document.getElementById('meeting-list-edit');
@@ -22465,22 +22697,70 @@ function saveMeetingListEdit() {
   if (id) {
     meeting = appState.meetings.find(function (m) { return String(m.id) === String(id); });
     if (!meeting) { showToast('수정할 회의록을 찾지 못했습니다.', 'warning'); return; }
-    Object.assign(meeting, { date: date, title: title, attendees: attendees, content: content });
-  } else {
-    meeting = {
-      id: 'meet_' + Date.now().toString(36),
-      createdAt: Date.now(),
-      date: date, title: title, attendees: attendees, content: content,
-      agenda: '', decisions: '', prayers: '', schedules: [], attachMeta: []
-    };
-    appState.meetings.unshift(meeting);
   }
-  try { syncMeetingEvents(meeting); } catch (e) { /* 행사 연동이 실패해도 회의록은 저장한다 */ }
-  saveState();
-  meetingListShowListView();
-  try { renderEventsView(); } catch (e2) { /* 무시 */ }
-  updateGlobalBriefingBar();
-  showToast(id ? '회의록을 수정했습니다.' : '새 교사회의록을 등록했습니다.');
+  /* 📷 309) 사진 — 아직 줄이는 중이면 기다린다 · 최대 5장 */
+  if (meetingListPhotoDraft.some(function (p) { return p.status === 'converting'; })) {
+    showToast('사진을 줄이는 중입니다. 다 되면 다시 저장해 주세요.', 'warning');
+    return;
+  }
+  if (meetingListPhotoDraft.length > MEETING_PHOTOS_MAX) {
+    showToast('회의록 사진은 최대 ' + MEETING_PHOTOS_MAX + '장까지 첨부할 수 있습니다.', 'warning');
+    return;
+  }
+  const meetingId = id || ('meet_' + Date.now().toString(36));
+  const keepIds = meetingListPhotoDraft.filter(function (p) { return p.existing; }).map(function (p) { return p.id; });
+  const newPhotos = meetingListPhotoDraft.filter(function (p) { return !p.existing && p.status === 'ready' && p.dataUrl; });
+  const photoIds = keepIds.concat(newPhotos.map(function (p) { return p.id; }));
+  const removals = meetingListPhotoRemoved.slice();
+  const saveToken = ++meetingListPhotoSaveSeq;
+  const saveBtn = document.getElementById('ml-edit-save-btn');
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = newPhotos.length ? '📷 사진 올리는 중…' : '💾 저장 중…'; }
+  const restoreSaveBtn = function () {
+    if (saveBtn && saveToken === meetingListPhotoSaveSeq) { saveBtn.disabled = false; saveBtn.textContent = '💾 회의록 저장'; }
+  };
+
+  uploadMeetingPhotos(meetingId, newPhotos).then(function (uploaded) {
+    if (saveToken !== meetingListPhotoSaveSeq) {
+      /* 올리는 사이 창을 닫았다 — 방금 올린 사진은 되돌려 지운다 */
+      newPhotos.forEach(function (p) { meetingPhotosRequest(meetingPhotosUrl(meetingId, p.id), 'DELETE').catch(function () { /* 무시 */ }); });
+      return;
+    }
+    let saved = null;
+    if (id) {
+      saved = appState.meetings.find(function (m) { return String(m.id) === String(id); });
+      if (!saved) { restoreSaveBtn(); showToast('수정할 회의록을 찾지 못했습니다.', 'warning'); return; }
+      Object.assign(saved, { date: date, title: title, attendees: attendees, content: content, photoIds: photoIds, hasPhotos: photoIds.length > 0 });
+    } else {
+      saved = {
+        id: meetingId,
+        createdAt: Date.now(),
+        date: date, title: title, attendees: attendees, content: content,
+        agenda: '', decisions: '', prayers: '', schedules: [], attachMeta: [],
+        photoIds: photoIds, hasPhotos: photoIds.length > 0
+      };
+      appState.meetings.unshift(saved);
+    }
+    /* 별도 노드 캐시 갱신 + 뺀 사진은 노드에서 지운다 */
+    const store = Object.assign({}, meetingPhotoStore[meetingId] || {});
+    removals.forEach(function (pid) { delete store[pid]; });
+    Object.keys(uploaded).forEach(function (pid) { store[pid] = uploaded[pid]; });
+    meetingPhotoStore[meetingId] = store;
+    meetingPhotoFetchedAt[meetingId] = Date.now();
+    meetingPhotoErr[meetingId] = false;
+    removals.forEach(function (pid) { meetingPhotosRequest(meetingPhotosUrl(meetingId, pid), 'DELETE').catch(function () { /* 무시 */ }); });
+    try { syncMeetingEvents(saved); } catch (e) { /* 행사 연동이 실패해도 회의록은 저장한다 */ }
+    saveState();
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 회의록 저장'; }
+    meetingListShowListView();
+    try { renderEventsView(); } catch (e2) { /* 무시 */ }
+    updateGlobalBriefingBar();
+    let msg = id ? '회의록을 수정했습니다.' : '새 교사회의록을 등록했습니다.';
+    if (photoIds.length) msg += ' · 사진 ' + photoIds.length + '장';
+    showToast(msg);
+  }).catch(function (err) {
+    restoreSaveBtn();
+    showToast('회의록 사진을 서버에 올리지 못해 저장하지 않았습니다. ' + (err && err.message ? err.message : '인터넷 연결을 확인해 주세요.'), 'error');
+  });
 }
 
 /* 교사회의록 창 [📷 회의록 사진으로 행사 반영] — 지정 관리자만. 교사모드면 관리자모드로 바꿔 [행사]의 OCR 창을 바로 연다 */
@@ -25482,6 +25762,414 @@ function downloadMinuteAttach(meetingId, fileId) {
   } catch (e) { showToast('파일을 내려받지 못했습니다.', 'error'); }
 }
 
+/* ------------------------------ 📷 309) 교사회의록 원본 사진 ------------------------------
+   · 회의록 원본 사진은 Firebase 별도 노드 bethel_meeting_photos/{회의록id}/{사진id} 에 저장한다.
+     (bethel_state 를 무겁게 만들지 않는다 — 회의록 레코드에는 photoIds · hasPhotos 가벼운 표시만)
+   · 올릴 때 브라우저 canvas 로 가로 1280px · JPEG 0.78 로 줄여 저장 (글자 선명 · 장당 100~250KB)
+   · 최대 5장/회의록 · 누르면 전체 화면 크게 보기(라이트박스) — 일반 교사도 읽기 전용 열람 가능
+   · 올리기·빼기·저장은 기존 회의록 수정 권한(canEditMinutes) 그대로 */
+const MEETING_PHOTOS_DB_PATH = '/bethel_meeting_photos';
+const MEETING_PHOTOS_MAX = 5;
+let meetingPhotoStore = {};          /* 회의록id → { 사진id → { id, dataUrl, w, h, name, createdAt } } */
+let meetingPhotoPending = {};        /* 회의록id → 불러오는 중 Promise */
+let meetingPhotoFetchedAt = {};      /* 회의록id → 마지막 불러온 시각 */
+let meetingPhotoErr = {};            /* 회의록id → 불러오기 실패 */
+let meetingListPhotoDraft = [];      /* 교사회의록 추가·수정 폼에 담긴 사진 목록 */
+let meetingListPhotoDraftMeetingId = '';
+let meetingListPhotoRemoved = [];    /* 수정 폼에서 뺀 기존 사진 id — 저장할 때 노드에서 지운다 */
+let meetingListPhotoSaveSeq = 0;     /* 저장 중 창을 닫았는지 가려내는 표시 */
+let meetingListPhotoQueue = Promise.resolve();   /* 사진은 한 장씩 차례로 줄인다 */
+let meetingPhotoLightboxState = { id: '', index: 0 };
+
+function meetingNewPhotoId() {
+  let s = '';
+  while (s.length < 6) s += Math.random().toString(36).slice(2);
+  return 'p' + s.slice(0, 6);
+}
+function meetingPhotoIdsOf(m) {
+  if (!m || !Array.isArray(m.photoIds)) return [];
+  return m.photoIds.filter(function (x) { return typeof x === 'string' && x; });
+}
+function normalizeMeetingPhotoIds(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  list.forEach(function (x) {
+    const s = String(x == null ? '' : x).trim();
+    if (!s || out.indexOf(s) !== -1 || out.length >= 5) return;
+    out.push(s);
+  });
+  return out;
+}
+function meetingPhotosDbBase() {
+  try { if (window.BETHEL_MEETING_PHOTOS_DB_URL) return String(window.BETHEL_MEETING_PHOTOS_DB_URL); } catch (e) { /* 무시 */ }
+  return 'https://bethel-highschool-default-rtdb.firebaseio.com';
+}
+function meetingPhotosUrl(meetingId, photoId) {
+  let u = meetingPhotosDbBase() + MEETING_PHOTOS_DB_PATH + '/' + encodeURIComponent(String(meetingId || ''));
+  if (photoId) u += '/' + encodeURIComponent(String(photoId));
+  return u + '.json';
+}
+function meetingPhotosRequest(url, method, body) {
+  return new Promise(function (resolve, reject) {
+    try {
+      if (typeof fetch !== 'function') { reject(new Error('연결할 수 없습니다')); return; }
+      let done = false;
+      const timer = setTimeout(function () { if (!done) { done = true; reject(new Error('시간 초과')); } }, 25000);
+      const opts = { method: method || 'GET', cache: 'no-store' };
+      if (body !== undefined) { opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(body); }
+      fetch(url, opts).then(function (r) {
+        if (done) return null;
+        return r.text().then(function (txt) {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          if (!r.ok) { reject(new Error('HTTP ' + r.status)); return; }
+          let data = null;
+          try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+          resolve(data);
+        });
+      }).catch(function (err) { if (!done) { done = true; clearTimeout(timer); reject(err); } });
+    } catch (e) { reject(e); }
+  });
+}
+
+function loadMeetingPhotos(meetingId) {
+  if (!meetingId) return Promise.resolve(null);
+  if (meetingPhotoPending[meetingId]) return meetingPhotoPending[meetingId];
+  const p = meetingPhotosRequest(meetingPhotosUrl(meetingId), 'GET').then(function (data) {
+    delete meetingPhotoPending[meetingId];
+    meetingPhotoStore[meetingId] = (data && typeof data === 'object') ? data : {};
+    meetingPhotoFetchedAt[meetingId] = Date.now();
+    meetingPhotoErr[meetingId] = false;
+    paintMeetingPhotos(meetingId);
+    if (meetingListPhotoDraftMeetingId === String(meetingId)) { syncMeetingPhotoDraftFromStore(meetingId); paintMeetingPhotoEditGrid(); }
+    return meetingPhotoStore[meetingId];
+  }).catch(function () {
+    delete meetingPhotoPending[meetingId];
+    if (!meetingPhotoStore[meetingId]) { meetingPhotoErr[meetingId] = true; paintMeetingPhotos(meetingId); }
+    return null;
+  });
+  meetingPhotoPending[meetingId] = p;
+  return p;
+}
+
+function retryMeetingPhotos(meetingId) {
+  meetingPhotoErr[meetingId] = false;
+  meetingPhotoFetchedAt[meetingId] = 0;
+  paintMeetingPhotos(meetingId);
+  loadMeetingPhotos(meetingId);
+}
+
+function hydrateMeetingPhotos(list) {
+  (list || []).forEach(function (m) {
+    if (!m || !meetingPhotoIdsOf(m).length) return;
+    if (meetingPhotoPending[m.id]) return;
+    const fetchedAt = meetingPhotoFetchedAt[m.id] || 0;
+    if (meetingPhotoStore[m.id] && (Date.now() - fetchedAt) < 8000) return;
+    loadMeetingPhotos(m.id);
+  });
+}
+
+/* 회의록 카드 안 썸네일 격자 */
+function meetingCardPhotosInnerHtml(m) {
+  const ids = meetingPhotoIdsOf(m);
+  if (!ids.length) return '';
+  const store = meetingPhotoStore[m.id] || null;
+  const err = !!meetingPhotoErr[m.id] && !store;
+  const mid = String(m.id || '').replace(/'/g, "\\'");
+  if (err) {
+    return '<div class="ml-photos-err">📷 회의록 사진을 불러오지 못했습니다. (인터넷 연결을 확인해 주세요) ' +
+      '<button type="button" class="btn btn-sm btn-soft" onclick="retryMeetingPhotos(\'' + mid + '\')">다시 불러오기</button></div>';
+  }
+  if (!store) {
+    return '<div class="ml-photos-wait">📷 사진 ' + ids.length + '장 불러오는 중…</div>';
+  }
+  const items = [];
+  ids.forEach(function (pid, i) {
+    const rec = store[pid];
+    if (!rec || !rec.dataUrl) return;
+    items.push('<button type="button" class="ml-photo-thumb" data-photo-index="' + i + '" onclick="openMeetingPhotoLightbox(\'' + mid + '\',' + i + ')" aria-label="회의록 사진 ' + (i + 1) + ' 크게 보기">' +
+      '<img src="' + rec.dataUrl + '" alt="회의록 사진 ' + (i + 1) + '" loading="lazy" />' +
+      '<span class="ml-photo-zoom" aria-hidden="true">🔍</span></button>');
+  });
+  if (!items.length) {
+    return '<div class="ml-photos-err">📷 회의록 사진을 찾지 못했습니다. ' +
+      '<button type="button" class="btn btn-sm btn-soft" onclick="retryMeetingPhotos(\'' + mid + '\')">다시 불러오기</button></div>';
+  }
+  const cols = items.length === 1 ? ' one' : (items.length === 2 ? ' two' : '');
+  return '<div class="ml-photo-grid' + cols + '">' + items.join('') + '</div>' +
+    '<div class="ml-photo-hint">📷 사진 ' + items.length + '장 · 사진을 누르면 크게 볼 수 있어요</div>';
+}
+
+function paintMeetingPhotos(meetingId) {
+  const els = document.querySelectorAll('.ml-photos[data-meeting-photos]');
+  for (let i = 0; i < els.length; i++) {
+    if (els[i].getAttribute('data-meeting-photos') !== String(meetingId)) continue;
+    const m = (appState.meetings || []).find(function (x) { return String(x.id) === String(meetingId); });
+    if (!m) continue;
+    els[i].innerHTML = meetingCardPhotosInnerHtml(m);
+  }
+}
+
+/* 회의록 사진 전체 화면 라이트박스 (읽기 전용) */
+function meetingPhotoLightboxItems(meetingId) {
+  const m = (appState.meetings || []).find(function (x) { return String(x.id) === String(meetingId); }) || null;
+  const store = meetingPhotoStore[meetingId] || {};
+  const items = [];
+  meetingPhotoIdsOf(m).forEach(function (pid) {
+    const rec = store[pid];
+    if (rec && rec.dataUrl) items.push(rec);
+  });
+  return { meeting: m, items: items };
+}
+
+function openMeetingPhotoLightbox(meetingId, index) {
+  const pack = meetingPhotoLightboxItems(String(meetingId));
+  if (!pack.items.length) { showToast('회의록 사진을 아직 불러오지 못했습니다.', 'warning'); return; }
+  const i = Math.max(0, Math.min(pack.items.length - 1, Number(index) || 0));
+  meetingPhotoLightboxState = { id: String(meetingId), index: i };
+  paintMeetingPhotoLightbox();
+  openModal('meeting-photo-lightbox');
+}
+
+function paintMeetingPhotoLightbox() {
+  const pack = meetingPhotoLightboxItems(meetingPhotoLightboxState.id);
+  if (!pack.items.length) return;
+  const i = Math.max(0, Math.min(pack.items.length - 1, meetingPhotoLightboxState.index));
+  meetingPhotoLightboxState.index = i;
+  const rec = pack.items[i];
+  const m = pack.meeting;
+  const baseTitle = m ? ((m.title || '교사회의록') + (m.date ? ' · ' + m.date : '')) : '회의록 사진';
+  const titleEl = document.getElementById('meeting-photo-lightbox-title');
+  if (titleEl) titleEl.textContent = baseTitle;
+  const img = document.getElementById('meeting-photo-lightbox-img');
+  if (img) { img.src = rec.dataUrl; img.alt = baseTitle + ' 사진 ' + (i + 1); }
+  const count = document.getElementById('meeting-photo-lightbox-count');
+  if (count) count.textContent = (i + 1) + ' / ' + pack.items.length;
+  const prev = document.getElementById('meeting-photo-lightbox-prev');
+  const next = document.getElementById('meeting-photo-lightbox-next');
+  if (prev) prev.disabled = i <= 0;
+  if (next) next.disabled = i >= pack.items.length - 1;
+  const dl = document.getElementById('meeting-photo-lightbox-dl');
+  if (dl) {
+    dl.setAttribute('href', rec.dataUrl || '#');
+    dl.setAttribute('download', '회의록사진_' + ((m && m.date) || '') + '_' + (i + 1) + '.jpg');
+  }
+}
+
+function meetingPhotoLightboxStep(step) {
+  const pack = meetingPhotoLightboxItems(meetingPhotoLightboxState.id);
+  const total = pack.items.length;
+  if (!total) return;
+  const next = meetingPhotoLightboxState.index + (Number(step) || 0);
+  if (next < 0 || next >= total) return;
+  meetingPhotoLightboxState.index = next;
+  paintMeetingPhotoLightbox();
+}
+
+function closeMeetingPhotoLightbox() {
+  closeModal('meeting-photo-lightbox');
+  const img = document.getElementById('meeting-photo-lightbox-img');
+  if (img) img.removeAttribute('src');
+  meetingPhotoLightboxState = { id: '', index: 0 };
+}
+
+function onMeetingPhotoLightboxBackdrop(e) {
+  if (e && e.target === e.currentTarget) closeMeetingPhotoLightbox();
+}
+
+document.addEventListener('keydown', function (e) {
+  if (!e) return;
+  const lb = document.getElementById('meeting-photo-lightbox');
+  if (!lb || !lb.classList.contains('open')) return;
+  if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeMeetingPhotoLightbox(); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); meetingPhotoLightboxStep(-1); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); meetingPhotoLightboxStep(1); return; }
+});
+
+/* ------------------------------ 교사회의록 추가·수정 폼의 사진 담기 ------------------------------ */
+function initMeetingPhotoDraft(meeting) {
+  meetingListPhotoRemoved = [];
+  meetingListPhotoDraft = [];
+  meetingListPhotoDraftMeetingId = meeting ? String(meeting.id) : '';
+  meetingListPhotoDraftMeetingId = String(meetingListPhotoDraftMeetingId);
+  const ids = meetingPhotoIdsOf(meeting);
+  const store = meeting ? (meetingPhotoStore[meeting.id] || {}) : {};
+  ids.forEach(function (pid, i) {
+    const rec = store[pid] || null;
+    meetingListPhotoDraft.push({
+      id: pid,
+      existing: true,
+      status: 'ready',
+      dataUrl: rec && rec.dataUrl ? rec.dataUrl : '',
+      w: rec && rec.w ? rec.w : 0,
+      h: rec && rec.h ? rec.h : 0,
+      name: rec && rec.name ? rec.name : ('회의록 사진 ' + (i + 1)),
+      createdAt: rec && rec.createdAt ? rec.createdAt : (meeting.createdAt || Date.now())
+    });
+  });
+  if (meeting && ids.length) {
+    const fetchedAt = meetingPhotoFetchedAt[meeting.id] || 0;
+    if (!meetingPhotoStore[meeting.id] || (Date.now() - fetchedAt) > 8000) loadMeetingPhotos(meeting.id);
+  }
+  paintMeetingPhotoEditGrid();
+}
+
+function syncMeetingPhotoDraftFromStore(meetingId) {
+  const store = meetingPhotoStore[meetingId];
+  if (!store) return;
+  meetingListPhotoDraft.forEach(function (p) {
+    if (!p.existing) return;
+    const rec = store[p.id];
+    if (rec && rec.dataUrl && !p.dataUrl) { p.dataUrl = rec.dataUrl; p.w = rec.w || 0; p.h = rec.h || 0; }
+  });
+}
+
+function triggerMeetingPhotoPick() {
+  if (requireMinutesEditor()) return;
+  const inp = document.getElementById('ml-photo-input');
+  if (meetingListPhotoDraft.length >= MEETING_PHOTOS_MAX) {
+    showToast('회의록 사진은 최대 ' + MEETING_PHOTOS_MAX + '장까지 첨부할 수 있습니다.', 'warning');
+    return;
+  }
+  if (inp) { try { inp.value = ''; } catch (e) { /* 무시 — 같은 사진도 다시 고를 수 있게 */ } inp.click(); }
+}
+
+function onMeetingPhotoPicked(input) {
+  const files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+  try { if (input) input.value = ''; } catch (e) { /* 무시 */ }
+  if (!files.length) return;
+  if (requireMinutesEditor()) return;
+  addMeetingListPhotoFiles(files);
+}
+
+function addMeetingListPhotoFiles(files) {
+  let remain = MEETING_PHOTOS_MAX - meetingListPhotoDraft.length;
+  if (remain <= 0) { showToast('회의록 사진은 최대 ' + MEETING_PHOTOS_MAX + '장까지 첨부할 수 있습니다.', 'warning'); return; }
+  let skipped = 0;
+  files.forEach(function (file) {
+    if (remain <= 0) { skipped++; return; }
+    const isImg = /^image\//i.test(String((file && file.type) || '')) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(String((file && file.name) || ''));
+    if (!isImg) { showToast('사진 파일(jpg·png)만 첨부할 수 있습니다. (' + ((file && file.name) || '파일') + ')', 'warning'); return; }
+    remain--;
+    const draft = {
+      id: meetingNewPhotoId(),
+      existing: false,
+      status: 'converting',
+      progress: '사진 줄이는 중…',
+      dataUrl: '',
+      w: 0,
+      h: 0,
+      name: String((file && file.name) || '회의록 사진'),
+      createdAt: Date.now()
+    };
+    meetingListPhotoDraft.push(draft);
+    paintMeetingPhotoEditGrid();
+    meetingListPhotoQueue = meetingListPhotoQueue.then(function () { return convertMeetingPhotoOne(file, draft); }).catch(function () { /* 무시 */ });
+  });
+  if (skipped) showToast('회의록 사진은 최대 ' + MEETING_PHOTOS_MAX + '장까지라 ' + skipped + '장은 넣지 않았습니다.', 'warning');
+}
+
+function convertMeetingPhotoOne(file, draft) {
+  draft.status = 'converting'; draft.progress = '사진 줄이는 중…'; paintMeetingPhotoEditGrid();
+  return compressMeetingImage(file).then(function (out) {
+    draft.dataUrl = out.dataUrl;
+    draft.w = out.width;
+    draft.h = out.height;
+    draft.size = Math.round(out.dataUrl.length * 0.75);
+    draft.status = 'ready';
+    draft.progress = '';
+    draft.error = '';
+    paintMeetingPhotoEditGrid();
+  }).catch(function (err) {
+    draft.status = 'error';
+    draft.error = (err && err.message) || '사진을 줄이지 못했습니다.';
+    paintMeetingPhotoEditGrid();
+    showToast(draft.name + ' — ' + draft.error, 'warning');
+  });
+}
+
+function paintMeetingPhotoEditGrid() {
+  const box = document.getElementById('ml-photo-grid-edit');
+  if (!box) return;
+  const prog = document.getElementById('ml-photo-progress');
+  const busy = meetingListPhotoDraft.filter(function (p) { return p.status === 'converting'; });
+  if (prog) {
+    if (busy.length) { prog.style.display = ''; prog.textContent = '⏳ ' + (busy[0].name || '사진') + ' — ' + (busy[0].progress || '줄이는 중…'); }
+    else { prog.style.display = 'none'; prog.textContent = ''; }
+  }
+  const n = meetingListPhotoDraft.length;
+  const cnt = document.getElementById('ml-photo-count');
+  if (cnt) cnt.textContent = n + ' / ' + MEETING_PHOTOS_MAX + '장';
+  const pick = document.getElementById('ml-photo-pick-btn');
+  if (pick) {
+    pick.disabled = n >= MEETING_PHOTOS_MAX;
+    pick.textContent = n >= MEETING_PHOTOS_MAX ? '📷 사진 ' + MEETING_PHOTOS_MAX + '장 가득 참' : (n ? '📷 사진 더 고르기 (' + n + '/' + MEETING_PHOTOS_MAX + ')' : '📷 회의록 사진 고르기 (최대 ' + MEETING_PHOTOS_MAX + '장)');
+  }
+  box.innerHTML = '';
+  box.classList.toggle('few', n > 0 && n <= 2);
+  if (!n) {
+    box.innerHTML = '<div class="ml-photo-edit-empty">아직 첨부한 사진이 없습니다. 회의록 원본 사진을 고르면 가볍게 줄여서 저장합니다.</div>';
+    return;
+  }
+  box.innerHTML = meetingListPhotoDraft.map(function (p, i) {
+    const thumb = p.dataUrl
+      ? '<img src="' + p.dataUrl + '" alt="회의록 사진 ' + (i + 1) + '" />'
+      : '<span class="ml-photo-ph" aria-hidden="true">' + (p.status === 'converting' ? '⏳' : (p.status === 'error' ? '⚠️' : '📷')) + '</span>';
+    let sub = '';
+    if (p.status === 'converting') sub = '<span class="ml-pe-sub">' + escapeHtml(p.progress || '줄이는 중…') + '</span>';
+    else if (p.status === 'error') sub = '<span class="ml-pe-sub err">' + escapeHtml(p.error || '사진을 넣지 못했습니다.') + '</span>';
+    else sub = '<span class="ml-pe-sub">사진 ' + (i + 1) + (p.w ? ' · ' + p.w + '×' + p.h : '') + '</span>';
+    return '<div class="ml-pe-item' + (p.status === 'error' ? ' err' : '') + '" data-photo-idx="' + i + '">' +
+      '<div class="ml-pe-thumb">' + thumb + '</div>' + sub +
+      '<button type="button" class="ml-pe-del" onclick="removeMeetingListPhoto(' + i + ')" aria-label="사진 ' + (i + 1) + ' 빼기" title="사진 빼기">✕</button>' +
+    '</div>';
+  }).join('');
+}
+
+function removeMeetingListPhoto(index) {
+  if (requireMinutesEditor()) return;
+  const i = Number(index);
+  if (!(i >= 0 && i < meetingListPhotoDraft.length)) return;
+  const p = meetingListPhotoDraft[i];
+  if (p && p.existing && p.id) meetingListPhotoRemoved.push(p.id);
+  meetingListPhotoDraft.splice(i, 1);
+  paintMeetingPhotoEditGrid();
+  showToast(p && p.existing ? '사진을 뺐습니다. [💾 회의록 저장]을 누르면 지워집니다.' : '사진을 뺐습니다.');
+}
+
+function meetingPhotoRecordOf(p) {
+  return {
+    id: p.id,
+    dataUrl: p.dataUrl,
+    w: Number(p.w) || 0,
+    h: Number(p.h) || 0,
+    name: String(p.name || '회의록 사진'),
+    createdAt: p.createdAt || Date.now()
+  };
+}
+
+function uploadMeetingPhotos(meetingId, items) {
+  const uploaded = {};
+  let chain = Promise.resolve();
+  (items || []).forEach(function (p) {
+    chain = chain.then(function () {
+      const rec = meetingPhotoRecordOf(p);
+      return meetingPhotosRequest(meetingPhotosUrl(meetingId, p.id), 'PUT', rec).then(function () { uploaded[p.id] = rec; },
+        function (err) { throw new Error('사진 올리기 실패' + (err && err.message ? ' (' + err.message + ')' : '')); });
+    });
+  });
+  return chain.then(function () { return uploaded; });
+}
+
+function meetingPhotosRemoveAll(meetingId) {
+  if (!meetingId) return;
+  delete meetingPhotoStore[meetingId];
+  delete meetingPhotoFetchedAt[meetingId];
+  delete meetingPhotoErr[meetingId];
+  delete meetingPhotoPending[meetingId];
+  meetingPhotosRequest(meetingPhotosUrl(meetingId), 'DELETE').catch(function () { /* 무시 */ });
+}
+
 function normalizeMeetings(list) {
   if (!Array.isArray(list)) return [];
   return list.map(function (m, i) {
@@ -25510,6 +26198,8 @@ function normalizeMeetings(list) {
       prayers: String(src.prayers == null ? '' : src.prayers),
       schedules: schedules,
       attachMeta: normalizeMeetingAttachMeta(src.attachMeta),
+      photoIds: normalizeMeetingPhotoIds(src.photoIds),
+      hasPhotos: normalizeMeetingPhotoIds(src.photoIds).length > 0,
       createdAt: src.createdAt || Date.now()
     };
   });
@@ -26437,6 +27127,7 @@ function deleteMeetingRecord(meetingId) {
       appState.meetings = (appState.meetings || []).filter(function (m) { return m.id !== meetingId; });
       if (linked > 0) appState.events = appState.events.filter(function (e) { return e.sourceMeetingId !== meetingId; });
       minuteFilesRemoveAll(meetingId);
+      try { meetingPhotosRemoveAll(meetingId); } catch (eP) { /* 사진 정리가 실패해도 회의록은 지운다 */ }
       saveState();
       renderMeetingsView();
       renderEventsView();
@@ -34119,7 +34810,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-27 16:32';
+const APP_BUILD = '2026-12-27 16:52';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -53299,6 +53990,70 @@ body:not(.admin-mode) #ev-ocr-btn{display:none!important}
    · 10칸(짝수)이라 applyQuickGridSpan 의 전체 폭 span 없음 — 5줄×2열 대칭 그대로.
    ========================================================================== */
 body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-meeting-list{grid-column:auto}
+</style>
+
+<style id="build-309">
+/* ==========================================================================
+   📷 309) 2026-12-27 — 흥국 님 "회의록 이미지" — 교사회의록 원본 사진 첨부·크게 보기
+   · 회의록 열람 창(#meeting-list-modal) 추가·수정 폼에 [📷 회의록 사진 첨부 (최대 5장)]
+   · 회의록 카드에 썸네일 격자 → 누르면 #meeting-photo-lightbox 전체 화면 라이트박스
+   · OCR 확인 모달(#meeting-ocr-modal)에 [이 사진도 교사회의록에 함께 저장] 체크(기본)
+   ========================================================================== */
+/* ① 회의록 카드 — 썸네일 격자 */
+#meeting-list-modal .ml-photos{display:flex;flex-direction:column;gap:5px;min-width:0}
+#meeting-list-modal .ml-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+#meeting-list-modal .ml-photo-grid.one{grid-template-columns:minmax(0,1fr)}
+#meeting-list-modal .ml-photo-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#meeting-list-modal .ml-photo-thumb{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;margin:0;border:1.5px solid #C5D4E4;border-radius:10px;overflow:hidden;background:#FFFFFF;cursor:zoom-in;font-family:inherit;line-height:0}
+#meeting-list-modal .ml-photo-thumb:active{transform:scale(.995)}
+#meeting-list-modal .ml-photo-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+#meeting-list-modal .ml-photo-zoom{position:absolute;right:4px;bottom:4px;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:rgba(15,23,42,.72);color:#FFFFFF;font-size:13px;line-height:1;box-sizing:border-box}
+#meeting-list-modal .ml-photo-hint{font-size:12px;font-weight:800;color:var(--muted);line-height:1.4;word-break:keep-all}
+#meeting-list-modal .ml-photos-wait,#meeting-list-modal .ml-photos-err{padding:9px 10px;border:1.5px dashed #C5D4E4;border-radius:10px;background:#FFFFFF;font-size:13px;font-weight:800;color:var(--muted);line-height:1.45;word-break:keep-all}
+#meeting-list-modal .ml-photos-err{color:#9A5B00;border-color:#E8CD97;background:#FFF8EC}
+#meeting-list-modal .ml-photos-err .btn{min-height:34px!important;margin-top:4px}
+/* ② 추가·수정 폼 — 사진 고르기 · 썸네일 미리보기 · ✕ 빼기 */
+#meeting-list-modal .ml-photo-pick-btn{width:100%;min-height:44px!important;font-weight:800}
+#meeting-list-modal .ml-photo-pick-btn:disabled{opacity:.55}
+#meeting-list-modal .ml-photo-progress{font-size:13px;font-weight:800;color:#164194;padding:6px 8px;border:1.5px solid #BFD4EA;border-radius:10px;background:#F4F9FF;line-height:1.4;word-break:keep-all}
+#meeting-list-modal .ml-photo-edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;padding-top:2px}
+#meeting-list-modal .ml-photo-edit-grid.few{grid-template-columns:repeat(2,minmax(0,1fr))}
+#meeting-list-modal .ml-photo-edit-grid .ml-photo-edit-empty{grid-column:1 / -1}
+#meeting-list-modal .ml-pe-item{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
+#meeting-list-modal .ml-pe-thumb{position:relative;width:100%;aspect-ratio:1;border:1.5px solid #C5D4E4;border-radius:10px;overflow:hidden;background:#F1F5F9;display:flex;align-items:center;justify-content:center}
+#meeting-list-modal .ml-pe-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+#meeting-list-modal .ml-pe-item.err .ml-pe-thumb{border-color:#E5B8B8;background:#FFF1F1}
+#meeting-list-modal .ml-photo-ph{font-size:22px;line-height:1}
+#meeting-list-modal .ml-pe-sub{font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meeting-list-modal .ml-pe-sub.err{color:#C0392B;white-space:normal}
+#meeting-list-modal .ml-pe-del{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0!important;padding:0!important;border-radius:999px;border:2px solid #FFFFFF;background:#C0392B;color:#FFFFFF;font-size:13px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.25);box-sizing:border-box}
+#meeting-list-modal .ml-photo-edit-empty{font-size:13px;font-weight:700;color:var(--muted);line-height:1.5;padding:10px;border:1.5px dashed #C5D4E4;border-radius:10px;background:#FAFCFE;text-align:center;word-break:keep-all}
+/* ③ 전체 화면 라이트박스 — 회의록 원본 사진 크게 보기 */
+#meeting-photo-lightbox{align-items:center;justify-content:center;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));z-index:84;background:rgba(9,12,20,.94);overflow:hidden}
+#meeting-photo-lightbox .mpl-box{position:relative;display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(96vw,720px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-bottom));min-height:0;overflow:hidden;box-sizing:border-box}
+#meeting-photo-lightbox .mpl-bar{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+#meeting-photo-lightbox .mpl-bar b{flex:1 1 auto;min-width:0;font-size:15px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meeting-photo-lightbox .mpl-count{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#DFE4EE;font-variant-numeric:tabular-nums;white-space:nowrap}
+#meeting-photo-lightbox .mpl-close{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#FFFFFF;font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}
+#meeting-photo-lightbox .mpl-stage{flex:1 1 auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:rgba(255,255,255,.05);padding:6px}
+#meeting-photo-lightbox .mpl-stage img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px - env(safe-area-inset-bottom));object-fit:contain;margin:0 auto;border-radius:8px;background:#FFFFFF}
+#meeting-photo-lightbox .mpl-foot{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;flex-wrap:wrap;padding-bottom:2px}
+#meeting-photo-lightbox .mpl-nav,#meeting-photo-lightbox .mpl-dl{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#FFFFFF;font-family:inherit;font-size:13px;font-weight:900;text-decoration:none;box-sizing:border-box;white-space:nowrap;cursor:pointer}
+#meeting-photo-lightbox .mpl-nav:disabled{opacity:.32;cursor:default}
+@media (min-width:760px){
+  #meeting-photo-lightbox .mpl-box{max-width:min(90vw,860px)}
+}
+/* ④ OCR 확인 모달 — 이 사진도 교사회의록에 함께 저장 */
+#meeting-ocr-modal .ocr-save-meeting{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border:1.5px solid #D9C38F;border-radius:12px;background:#FFFBF2;min-width:0}
+#meeting-ocr-modal .ocr-save-chk{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;color:var(--strong);line-height:1.4;word-break:keep-all;cursor:pointer}
+#meeting-ocr-modal .ocr-save-chk .check{width:24px!important;height:24px!important;min-height:24px!important;flex:0 0 24px;margin:0;accent-color:#C98A12}
+#meeting-ocr-modal .ocr-save-opts{display:flex;flex-direction:column;gap:7px;min-width:0}
+#meeting-ocr-modal .ocr-save-opts select{width:100%;min-width:0;box-sizing:border-box;font-size:14.5px;font-weight:800}
+#meeting-ocr-modal .ocr-save-opts .form-grid{gap:7px}
+#meeting-ocr-modal .ocr-save-opts .field{gap:3px;min-width:0}
+#meeting-ocr-modal .ocr-save-opts .label{font-size:12.5px;font-weight:800;color:var(--muted)}
+#meeting-ocr-modal .ocr-save-opts .input{width:100%;min-width:0;box-sizing:border-box;font-size:14.5px}
+#meeting-ocr-modal .ocr-save-note{margin:0;font-size:12.5px;font-weight:700;color:#7A5B16;line-height:1.5;word-break:keep-all}
 </style>
 
 
