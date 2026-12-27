@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """미니앱 원본 → 웹 주소판 전체 앱(app.html) 만들기.
 
+   🧊 동결됨 (2026-12-28) — 2026-12-27 12:58 이후 app.html 은 이 스크립트로 만들지 않고 직접 수정합니다.
+      이 스크립트는 구판 미니앱 원본으로 app.html 을 덮어써 313~319판 변경을 소실시키므로,
+      --force-dangerously-overwrite 플래그 없이는 실행 즉시 중단합니다.
+
    🏠 242) 루트 주소(/)는 새 한 화면 홈(index.html)이 차지하고, 전체 앱은 app.html 에 쓴다.
    (예전에는 전체 앱을 index.html 에 썼으니 이 스크립트를 돌려도 포털 홈을 덮어쓰지 않는다.)
 
@@ -261,6 +265,11 @@ def apply_site_icons(html):
 
 
 def main():
+    # 🧊 동결 가드 (2026-12-28 P0 안정화) — 구판 스크립트가 app.html 을 덮어쓰는 사고 방지.
+    #    --force-dangerously-overwrite 를 명시하지 않으면 무조건 실행을 중단한다.
+    if "--force-dangerously-overwrite" not in sys.argv:
+        sys.exit("동결됨: 2026-12-27 12:58 이후 app.html을 직접 수정합니다. 실행 시 313~319판 변경이 소실됩니다.")
+
     if "--from-state" in sys.argv:
         refresh_from_mini_app()
 
