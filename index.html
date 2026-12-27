@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261224" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261224" />
 <link rel="manifest" href="manifest.json?v=20261224" />
-<!-- ⚡ 280) 앱 미리 받기 — 홈 타일(출석·심방·신상·한번에 보기)을 누를 때 큰 앱(app.html)을 기다리지 않도록 낮은 우선순위로 미리 받아 둔다 (홈 첫 화면·스크롤에는 영향 없음) -->
+<!-- ⚡ 280) 앱 미리 받기 — 홈 타일(우리 반·신상·홈피 출석·전체 학생신상·기도제목·바로가기)을 누를 때 큰 앱(app.html)을 기다리지 않도록 낮은 우선순위로 미리 받아 둔다 (홈 첫 화면·스크롤에는 영향 없음) -->
 <link rel="prefetch" href="./app.html" as="document" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
@@ -380,15 +380,15 @@
     white-space:nowrap;
   }
 
-  /* 🎨 305) 2026-12-27 흥국 님 — 고등부 바로 들어가기 3줄
-     ① 출석 | 심방 | 신상 | 홈피 (4칸 한 줄)  ② 전체 학생신상 | 학생 기도제목 (2칸 한 줄)
+  /* 🎨 305 → 315) 2026-12-27 흥국 님 '홈화면에서 출석,심방 한탭에서 관리' — 고등부 바로 들어가기 3줄
+     ① 우리 반(출석·심방) | 신상 | 홈피 출석 (3칸 한 줄)  ② 전체 학생신상 | 학생 기도제목 (2칸 한 줄)
      ③ 바로가기 (전체 폭 · 예전 '한번에 보기') */
   .apps,.quicks{display:flex;flex-direction:column;}
   .app-stack{display:flex;flex-direction:column;gap:clamp(5px,0.85dvh,8px);}
   .app-grid{
     display:grid;
-    /* 312) [홈피 출석] 칸을 1fr → 1.42fr 로 살짝 넓게 (360px·412px 한 줄 유지) */
-    grid-template-columns:repeat(3, minmax(0,1fr)) minmax(0,1.42fr);
+    /* 315) 4칸(출석·심방·신상·홈피) → 3칸(우리 반·신상·홈피 출석) — 홈피 출석 칸을 살짝 넓게 (360px·412px 한 줄 유지) */
+    grid-template-columns:minmax(0,1.15fr) minmax(0,0.95fr) minmax(0,1.25fr);
     gap:clamp(5px,0.85dvh,8px);
   }
   .app-tile{
@@ -411,8 +411,8 @@
   }
   .app-tile:hover{box-shadow:0 12px 22px -14px var(--tsh), inset 0 0 0 1px rgba(255,255,255,.65);}
   .app-tile:active{transform:scale(.988);}
-  .app-tile--att{--ttint:#EEF5FC;--tfill:#DCEAF8;--tcd:#2E74B8;--tink:#1B578F;--tline:#2E74B8;--thov:rgba(46,116,184,.46);--tsh:rgba(46,116,184,.34);}
-  .app-tile--visit{--ttint:#FDF1F0;--tfill:#FADFDC;--tcd:#D65E5A;--tink:#A8403C;--tline:#D65E5A;--thov:rgba(214,94,90,.44);--tsh:rgba(214,94,90,.30);}
+  /* 👥 315) 우리 반 = 출석+심방 통합 칸 — 기존 출석 파랑 톤 그대로 */
+  .app-tile--myclass{--ttint:#EEF5FC;--tfill:#DCEAF8;--tcd:#2E74B8;--tink:#1B578F;--tline:#2E74B8;--thov:rgba(46,116,184,.46);--tsh:rgba(46,116,184,.34);}
   .app-tile--student{--ttint:#ECF8F8;--tfill:#D4F0F0;--tcd:#1D9499;--tink:#12777C;--tline:#1D9499;--thov:rgba(29,148,153,.44);--tsh:rgba(29,148,153,.32);}
   .app-tile--home{--ttint:#EAF7F7;--tfill:#D0EEEE;--tcd:#12868A;--tink:#0B6E72;--tline:#1E9599;--thov:rgba(30,149,153,.44);--tsh:rgba(30,149,153,.32);}
   /* 🌟 312) 2026-12-27 흥국 님 "여기를 더 자주 쓸것" — 1줄 4칸 가운데 [홈피 출석]만 꽉 찬 에메랄드 채움 + 흰 글씨·흰 아이콘으로 가장 먼저 눈에 띄게 */
@@ -446,6 +446,17 @@
     line-height:1.14;
     letter-spacing:-.03em;
     color:var(--tink);
+    text-align:center;
+    white-space:nowrap;
+  }
+  /* 👥 315) 우리 반 칸의 작은 부제 「출석·심방」 — 한 줄 · 넘침 0 */
+  .app-tile-sub{
+    margin:0;
+    font-size:clamp(11px,2.9vw,12.5px);
+    font-weight:800;
+    line-height:1.08;
+    letter-spacing:-.01em;
+    color:#3E6C99;
     text-align:center;
     white-space:nowrap;
   }
@@ -706,9 +717,10 @@
     .sec-sub{font-size:13px;}
     .app-stack{gap:4px;}
     .app-grid{gap:4px;}
-    .app-tile{min-height:60px;padding:3px 3px 2px;}
-    .app-tile-ic{width:24px;height:24px;border-radius:7px;}
+    .app-tile{min-height:60px;padding:2px 3px 2px; gap:1px;}
+    .app-tile-ic{width:21px;height:21px;border-radius:6px;}
     .app-tile-name{font-size:19px;}
+    .app-tile-sub{font-size:11px;line-height:1.05;}
     .app-mid-grid{gap:4px;}
     .app-wide{min-height:58px;padding:6px 5px;font-size:21px;}
     .app-wide-ic{width:26px;height:26px;}
@@ -753,10 +765,11 @@
     .sec-title{font-size:16.5px;}
     .sec-sub{font-size:13px;}
     .sec-head{margin-bottom:1px;}
-    .app-stack{gap:4px;}
-    .app-tile{min-height:56px;padding:2px 3px 2px;}
-    .app-tile-ic{width:22px;height:22px;border-radius:7px;}
+    .app-stack{gap:3px;}
+    .app-tile{min-height:56px;padding:1px 3px 1px; gap:1px;}
+    .app-tile-ic{width:18px;height:18px;border-radius:6px;}
     .app-tile-name{font-size:18.5px;}
+    .app-tile-sub{font-size:10.5px;line-height:1.05;}
     .app-mid-grid{gap:4px;}
     .app-wide{min-height:52px;padding:5px 4px;font-size:19px;gap:4px;}
     .app-wide-ic{width:23px;height:23px;}
@@ -909,22 +922,19 @@
       </div>
     </section>
 
-    <!-- 고등부 바로 들어가기 — 🎨 305) 1줄 출석·심방·신상·홈피(4칸) · 2줄 전체 학생신상·학생 기도제목(2칸) · 3줄 바로가기(전체 폭) -->
+    <!-- 고등부 바로 들어가기 — 👥 315) 1줄 우리 반(출석·심방)·신상·홈피 출석(3칸) · 2줄 전체 학생신상·학생 기도제목(2칸) · 3줄 바로가기(전체 폭) -->
     <section class="apps" aria-labelledby="apps-title">
       <div class="sec-head">
         <h2 class="sec-title" id="apps-title">고등부 바로 들어가기</h2>
         <span class="sec-sub">누르면 바로 열려요</span>
       </div>
       <div class="app-stack">
-        <!-- 1줄 (4칸): 출석 | 심방 | 신상 | 홈피 -->
+        <!-- 1줄 (3칸): 👥 우리 반(출석·심방 통합) | 신상 | 홈피 출석 -->
         <div class="app-grid">
-          <a class="app-tile app-tile--att" href="./app.html?tab=attendance&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 출석 체크 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
-            <span class="app-tile-name">출석</span>
-          </a>
-          <a class="app-tile app-tile--visit" href="./app.html?tab=visitation&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 심방 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
-            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
-            <span class="app-tile-name">심방</span>
+          <a class="app-tile app-tile--myclass" id="home-myclass" href="./app.html?tab=myclass&solo=1" target="_blank" rel="noopener noreferrer" title="우리 반 — 출석·심방·특이사항을 한 화면에서 (벧엘교회 고등부 앱을 새 창으로 엽니다)">
+            <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="app-tile-name">우리 반</span>
+            <span class="app-tile-sub">출석·심방</span>
           </a>
           <a class="app-tile app-tile--student" href="./app.html?tab=students&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 학생 신상 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
             <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7.5" r="4"/></svg></span>
@@ -1575,7 +1585,7 @@
   <script>
   /* 👤 281) 홈 상단 [내 이름] 칩 + 큰 글씨 2열 교사 이름 선택 모달
      앱(app.html)과 똑같은 localStorage 키(bethel_current_teacher_v1 · bethel_my_teacher_id · bethel_my_teacher_device)로
-     이 기기의 교사 신원을 저장해, 홈 타일(출석 체크·심방·신상·한번에 보기)이 그 선생님 권한으로 바로 열리게 한다. */
+     이 기기의 교사 신원을 저장해, 홈 타일(우리 반·신상·홈피 출석·한번에 보기)이 그 선생님 권한으로 바로 열리게 한다. */
   (function () {
     var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
     var CACHE_KEY = 'bethel_home_events_cache_v1';
