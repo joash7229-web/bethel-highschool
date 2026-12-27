@@ -9640,6 +9640,9 @@ body.large-font .chcp-summary b{font-size:21px !important}
     <!-- 🏫 교사모드에서는 담임 교사 자기 반 출석부만 (관리자모드는 전체) -->
     <div id="att-teacher-scope" class="att-scope-banner hidden" role="status" aria-live="polite"></div>
 
+    <!-- 💛 313) 결석생 자동 심방 안내 — 가장 최근 주일 기준, 우리 반 결석생 연락 원터치 -->
+    <div id="absent-care-card-att" class="acare-card hidden" aria-live="polite"></div>
+
     <div class="panel">
       <div class="att-top">
         <div class="att-date-block">
@@ -9895,6 +9898,9 @@ body.large-font .chcp-summary b{font-size:21px !important}
       </div>
       <div id="pastor-search-panel" class="qsearch-panel hidden" aria-label="검색 결과"></div>
     </div>
+
+    <!-- 💛 313) 한번에 보기 우리 반 구역 — 담임 선생님 자기 반 결석생 연락 -->
+    <div id="absent-care-card-pastor" class="acare-card hidden" aria-live="polite"></div>
 
     <!-- ✨ 272) 2026-12-25 흥국 님 "교사모드 홈 화면이 허접 모던하게 정리" —
          컬러 이모지 → 단색 Lucide 인라인 SVG · 핵심 2×2(sena 블루/틸) + 흰 카드 그룹(기도·일정·회의 / 재정·조직·자료) + 바로가기 칩.
@@ -10430,6 +10436,9 @@ body.large-font .chcp-summary b{font-size:21px !important}
 
     <!-- 🔒 227) 다른 반은 신상·기도제목만 보기 — 일반 담임이 다른 반 심방을 고르면 안내 배너 -->
     <div id="vis-other-readonly-banner" class="stu-scope-banner other other-readonly hidden" role="status" aria-live="polite"></div>
+
+    <!-- 💛 313) 결석생 자동 심방 안내 — 심방 탭 상단 -->
+    <div id="absent-care-card-vis" class="acare-card hidden" aria-live="polite"></div>
 
     <!-- 🙏 우리 반 심방·기도제목 모음 (고른 반 학생을 한 화면에) -->
     <div id="vis-care-panel" class="care-panel" style="margin-top:12px">
@@ -14126,6 +14135,82 @@ body.large-font .chcp-summary b{font-size:21px !important}
         <button type="submit" class="btn btn-green">전도 기록 저장</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ===== 💛 313) 학생 원터치 통합 창 — 신상 + 출석 확인 + 최근 4주 출석 + 기도제목·심방 기록 + 한 줄 빠른 기록 ===== -->
+<div id="student-hub-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hub-name">
+  <div class="modal-box hub-box">
+    <div class="modal-head hub-head">
+      <div class="mh-who">
+        <span id="hub-avatar" class="stu-avatar lg" aria-hidden="true"></span>
+        <div style="min-width:0">
+          <div class="hub-head-row">
+            <h3 id="hub-name">학생</h3>
+            <span id="hub-officer" class="b-officer hidden"></span>
+            <span id="hub-baptism" class="badge b-sun hidden"></span>
+          </div>
+          <p id="hub-sub" class="hub-sub"></p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeStudentHub()" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body hub-body">
+      <p id="hub-readonly-note" class="hub-ro hidden"></p>
+
+      <section class="hub-sec hub-att-sec" id="hub-att-sec" aria-label="이번 주 출석 확인">
+        <div class="hub-att-top">
+          <span class="hub-sec-title">✅ 이번 주 출석 확인</span>
+          <span id="hub-att-date" class="hub-date"></span>
+        </div>
+        <div class="hub-att-state-row">
+          <span id="hub-att-badge" class="hub-att-badge none" data-status="">⚪ 출석 확인 안 됨</span>
+          <span id="hub-att-note" class="hub-att-note"></span>
+        </div>
+        <div id="hub-att-actions" class="hub-att-actions">
+          <button type="button" class="hub-att-btn present" id="hub-att-present" onclick="hubSetAttendance('출석')" aria-pressed="false" title="이 주일 출석으로 체크 (다시 누르면 해제)">✅ 출석 체크</button>
+          <button type="button" class="hub-att-btn absent" id="hub-att-absent" onclick="hubSetAttendance('결석')" aria-pressed="false" title="이 주일 결석으로 체크 (다시 누르면 해제)">❌ 결석</button>
+        </div>
+        <div class="hub-weeks-wrap">
+          <span class="hub-weeks-label">최근 4주</span>
+          <div id="hub-weeks" class="hub-weeks"></div>
+        </div>
+      </section>
+
+      <section class="hub-sec" aria-label="연락처">
+        <div class="hub-sec-title">📞 연락처 · 원터치 전화/문자</div>
+        <div id="hub-contacts" class="hub-contacts"></div>
+      </section>
+
+      <section class="hub-sec" aria-label="기도제목과 심방 기록">
+        <div class="hub-sec-head">
+          <span class="hub-sec-title">🙏 기도제목 · 💬 심방 기록</span>
+          <span id="hub-rec-count" class="badge b-count">0건</span>
+        </div>
+        <div id="hub-rec-list" class="hub-rec-list"></div>
+        <div id="hub-quick-form-wrap" class="hub-quick">
+          <div class="hub-quick-title">📝 한 줄 빠른 기록</div>
+          <div class="hub-qtypes" role="group" aria-label="기록 유형">
+            <button type="button" class="chip hub-qtype on" data-type="전화" aria-pressed="true" onclick="hubSetQuickType('전화')">📞 전화</button>
+            <button type="button" class="chip hub-qtype" data-type="문자" aria-pressed="false" onclick="hubSetQuickType('문자')">💬 문자</button>
+            <button type="button" class="chip hub-qtype" data-type="만남" aria-pressed="false" onclick="hubSetQuickType('만남')">🤝 만남</button>
+            <button type="button" class="chip hub-qtype" data-type="기도" aria-pressed="false" onclick="hubSetQuickType('기도')">🙏 기도</button>
+          </div>
+          <label class="label" for="hub-q-content" id="hub-q-content-label">심방 내용 · 메모 <span class="req">*</span></label>
+          <textarea id="hub-q-content" class="textarea" rows="2" maxlength="300" placeholder="예: 전화로 안부 인사드림 · 이번 주 예배 함께하기로 함"></textarea>
+          <div id="hub-q-prayer-row">
+            <label class="label" for="hub-q-prayer">기도제목 <span class="label-note">비워 두어도 됩니다</span></label>
+            <input type="text" id="hub-q-prayer" class="input" maxlength="200" placeholder="예: 시험 기간 건강, 가족 구원" autocomplete="off" />
+          </div>
+          <button type="button" class="btn btn-primary hub-q-save" id="hub-q-save" onclick="hubSaveQuick()">💾 저장</button>
+          <p id="hub-q-hint" class="hub-q-hint"></p>
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot hub-foot">
+      <button type="button" class="btn btn-soft-brass" id="hub-edit-profile-btn" onclick="openHubProfileEdit()">✏️ 신상 수정</button>
+      <button type="button" class="btn btn-outline" onclick="closeStudentHub()">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -34962,7 +35047,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-27 18:12';
+const APP_BUILD = '2026-12-27 20:02';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -54319,6 +54404,126 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-guide{--tile-bg:linear
 body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only#pq-notice-publish{--tile-bg:linear-gradient(180deg,#FCDCDD 0%,#F9D0D0 100%); --tile-bd:#CD7274; --tile-ic:#A82A2A}
 </style>
 
+<style id="build-313">
+/* ==========================================================================
+   💛 313) 2026-12-27 — 흥국 님 "1번 + 2번 둘 다 넣기" · "2번에서 출석확인 안되었습니다 체크"
+   ① 결석생 자동 심방 안내 카드 — #absent-care-card-att · #absent-care-card-vis · #absent-care-card-pastor
+      가장 최근 주일 기준 · 연락할 친구 N명 · 이름/전화/문자/[심방 적기] 1탭 · ✅ 연락 완료 배지 · 🎉 전원 출석
+   ② 학생 원터치 통합 창 — #student-hub-modal
+      사진·이름·학년/반·직분/세례 · 출석 상태(✅ 출석 / ❌ 결석 / ⚪ 출석 확인 안 됨) + 1탭 출석 체크 ·
+      최근 4주 출석 · 연락처 원터치 전화/문자 · 기도제목·심방 기록 최신순 · 한 줄 빠른 기록(전화/문자/만남/기도)
+   ========================================================================== */
+
+/* ---------- ① 결석생 자동 심방 안내 카드 ---------- */
+.acare-card{margin:10px 0 12px;padding:12px 12px 11px;border:2px solid #E9B84A;border-radius:16px;background:linear-gradient(180deg,#FFFBF0 0%,#FFF5DB 100%);box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 18px -16px rgba(180,83,9,.35);min-width:0;max-width:100%;box-sizing:border-box}
+.acare-card.hidden{display:none!important}
+.acare-head{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.acare-mark{font-size:22px;line-height:1.15;flex:0 0 auto}
+.acare-head > div{min-width:0;flex:1 1 auto}
+.acare-title{font-size:16.5px;font-weight:900;color:#5b3b00;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.acare-title b{font-size:19px;color:#B45309;font-variant-numeric:tabular-nums}
+.acare-date{font-size:12.5px;font-weight:800;color:#7a5a12;white-space:nowrap}
+.acare-sub{margin-top:3px;font-size:12.5px;font-weight:700;color:#6b5320;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.acare-goto{margin-left:4px;border:1px solid #C59549;background:#fff;color:#5b3b00;border-radius:999px;padding:2px 9px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.acare-card.acare-allclear{border-color:#86C79A;background:linear-gradient(180deg,#F3FBF5 0%,#E7F6EC 100%)}
+.acare-card.acare-allclear .acare-title{color:#14532d}
+.acare-card.acare-allclear .acare-sub{color:#166534}
+.acare-card.acare-norecord{border-style:dashed}
+.acare-card.acare-norecord .acare-title{color:#475569}
+.acare-list{margin-top:9px;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:1px}
+.acare-row{display:flex;flex-direction:column;gap:7px;padding:9px 10px;border:1px solid #EBCB7C;border-radius:12px;background:#fff;min-width:0}
+.acare-row.done{background:#F6FBF7;border-color:#BFE3C9}
+.acare-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.acare-name{border:0;background:none;padding:0;font-family:inherit;font-size:17px;font-weight:900;color:#111827;cursor:pointer;text-decoration:underline;text-decoration-color:#E9B84A;text-underline-offset:3px}
+.acare-cls{font-size:12px;font-weight:800;color:#6b5320;background:#FEF3C7;border:1px solid #EBCB7C;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.acare-num{font-size:12.5px;font-weight:800;color:#334155;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.acare-badge{margin-left:auto;font-size:12px;font-weight:900;color:#166534;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.acare-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+.acare-acts .btn{min-height:40px;padding:0 12px;font-size:13.5px;font-weight:800;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;text-decoration:none;line-height:1.1}
+.acare-call{background:#DCFCE7;border:1px solid #86EFAC;color:#14532d}
+.acare-sms{background:#EFF6FF;border:1px solid #93C5FD;color:#1E3A8A}
+.acare-write{background:#B45309;border:1px solid #92400E;color:#fff}
+.acare-nophone{font-size:12.5px;font-weight:700;color:#92400E}
+@media (max-width:380px){
+  .acare-card{padding:10px 9px 9px}
+  .acare-title{font-size:15.5px}
+  .acare-acts .btn{padding:0 9px;font-size:12.5px;min-height:38px}
+}
+
+/* ---------- ② 학생 원터치 통합 창 ---------- */
+#student-hub-modal .modal-box{max-width:560px}
+#student-hub-modal .mh-who{display:flex;align-items:center;gap:10px;min-width:0}
+.hub-head-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#hub-name{font-size:20px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.hub-sub{margin-top:2px;font-size:12.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.hub-body{gap:11px}
+.hub-sec{border:1px solid var(--line);border-radius:14px;padding:10px 11px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-width:0}
+.hub-sec.hub-att-sec{background:linear-gradient(180deg,#F8FAFF 0%,#F1F6FF 100%);border-color:#C9D9F2}
+.hub-sec-title{font-size:13.5px;font-weight:900;color:var(--strong)}
+.hub-sec-head{display:flex;align-items:center;gap:6px;justify-content:space-between;min-width:0}
+.hub-date{font-size:12px;font-weight:800;color:var(--muted);margin-left:auto;white-space:nowrap}
+.hub-att-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hub-att-state-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.hub-att-badge{display:inline-flex;align-items:center;gap:4px;font-size:15.5px;font-weight:900;border-radius:999px;padding:6px 13px;border:2px solid transparent;white-space:nowrap}
+.hub-att-badge.ok{background:#DCFCE7;border-color:#22C55E;color:#14532d}
+.hub-att-badge.absent{background:#FEE2E2;border-color:#EF4444;color:#991B1B}
+.hub-att-badge.none{background:#F1F5F9;border-color:#94A3B8;color:#334155}
+.hub-att-note{font-size:12px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.hub-att-actions{display:flex;gap:7px;flex-wrap:wrap}
+.hub-att-actions.hidden{display:none!important}
+.hub-att-btn{flex:1 1 0;min-width:0;min-height:46px;border-radius:12px;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;border:2px solid;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.hub-att-btn.present{background:#F0FDF4;border-color:#86EFAC;color:#14532d}
+.hub-att-btn.present.on{background:#16A34A;border-color:#15803D;color:#fff}
+.hub-att-btn.absent{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.hub-att-btn.absent.on{background:#DC2626;border-color:#B91C1C;color:#fff}
+.hub-weeks-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.hub-weeks-label{font-size:11.5px;font-weight:900;color:var(--muted);white-space:nowrap}
+.hub-weeks{display:flex;gap:5px;flex-wrap:wrap;min-width:0}
+.hub-wk{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;padding:4px 6px;border-radius:10px;border:1px solid var(--line-2);background:#fff;font-size:11.5px;font-weight:800;line-height:1.25}
+.hub-wk i{font-style:normal;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hub-wk.ok{background:#ECFDF3;border-color:#86EFAC;color:#166534}
+.hub-wk.absent{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.hub-wk.none{background:#F8FAFC;border-color:#CBD5E1;color:#64748B}
+.hub-contacts{display:flex;flex-direction:column;gap:7px}
+.hub-contact-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.hub-c-label{font-size:12px;font-weight:900;color:var(--muted);min-width:44px}
+.hub-c-num{font-size:14px;font-weight:800;color:var(--strong);font-variant-numeric:tabular-nums}
+.hub-c-btns{display:flex;gap:5px;margin-left:auto}
+.hub-c-btns .btn{min-height:38px;padding:0 11px;font-size:12.5px;font-weight:800;border-radius:10px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.hub-c-missing{font-size:12.5px;font-weight:700;color:var(--faint)}
+.hub-rec-list{display:flex;flex-direction:column;gap:7px;min-width:0}
+.hub-rec{border:1px solid var(--line);border-radius:11px;padding:8px 9px;background:var(--surface-2);display:flex;flex-direction:column;gap:4px;min-width:0}
+.hub-rec.prayer{background:#FFFBF0;border-color:#EBCB7C}
+.hub-rec-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;font-size:12px;font-weight:800;color:var(--muted)}
+.hub-rec-date{font-variant-numeric:tabular-nums;color:var(--strong)}
+.hub-rec-type{color:var(--brass);background:var(--brass-bg);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.hub-rec-by{overflow-wrap:anywhere}
+.hub-rec-acts{margin-left:auto;display:flex;gap:5px}
+.hub-rec-acts button{min-height:32px;padding:0 10px;font-size:12px;font-weight:800;border-radius:9px;border:1px solid var(--line-2);background:#fff;color:var(--strong);cursor:pointer;font-family:inherit}
+.hub-rec-acts button.del{color:#B91C1C;border-color:#FCA5A5;background:#FEF2F2}
+.hub-rec-body{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.hub-rec-prayer{font-size:13px;font-weight:800;color:#166534;background:var(--t-green);border-radius:9px;padding:5px 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hub-rec-empty{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);padding:4px 2px;line-height:1.5}
+.hub-quick{border-top:1px dashed var(--line-2);padding-top:9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.hub-quick.hidden{display:none!important}
+.hub-quick-title{font-size:13px;font-weight:900;color:var(--strong)}
+.hub-qtypes{display:flex;gap:6px;flex-wrap:wrap}
+.hub-qtypes .chip{min-height:38px;padding:0 12px;font-size:13px;font-weight:800;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;color:var(--strong);cursor:pointer;font-family:inherit}
+.hub-qtypes .chip.on{background:var(--primary-bg);border-color:var(--primary-bg);color:#fff}
+.hub-q-save{min-height:48px;font-size:15px;font-weight:900;border-radius:12px}
+.hub-q-hint{margin:0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5;word-break:keep-all}
+.hub-ro{margin:0;font-size:12.5px;font-weight:800;color:#7a5a12;background:#FFF7E0;border:1px solid #EBCB7C;border-radius:10px;padding:7px 10px;line-height:1.5;word-break:keep-all}
+#hub-q-prayer-row.hidden{display:none!important}
+.hub-foot .btn{min-height:44px;font-weight:800}
+#hub-edit-profile-btn.hidden{display:none!important}
+@media (max-width:380px){
+  #hub-name{font-size:18px}
+  .hub-att-badge{font-size:14px;padding:5px 10px}
+  .hub-wk{min-width:46px}
+}
+</style>
+
+
 
 <script>
 /* ==========================================================================
@@ -54557,6 +54762,736 @@ function onChurchAttendanceFileChosenFromQuick(ev) {
 function openChurchCardFromQuick() {
   closeChurchImportQuickModal();
   if (typeof adminSettingsHubGo === 'function') adminSettingsHubGo('church');
+}
+</script>
+
+<script>
+/* 💛 313) 기존 함수를 감싸기 —
+   ① 화면을 그릴 때마다 결석생 자동 심방 안내 카드도 함께 새로 그린다
+   ② 학생 이름/카드를 누르면 어느 화면에서든 통합 학생 창(#student-hub-modal)을 연다
+   ③ 🙏 심방 버튼들도 같은 통합 창의 한 줄 빠른 기록으로 이어 준다 (기존 수정 창 openQuickVis 는 그대로) */
+(function () {
+  var orig = {
+    renderAttendanceView: window.renderAttendanceView,
+    renderVisitationView: window.renderVisitationView,
+    renderPastorView: window.renderPastorView,
+    openStudentDetailModal: window.openStudentDetailModal,
+    quickVisitFor: window.quickVisitFor,
+    selectStudentForQuickVisitation: window.selectStudentForQuickVisitation,
+    quickVisBtnHtml: window.quickVisBtnHtml,
+    setStudentAttendance: window.setStudentAttendance,
+    openAllProfileStudentEdit: window.openAllProfileStudentEdit
+  };
+  window.__hubLegacy = orig;
+
+  window.renderAttendanceView = function () {
+    var r = orig.renderAttendanceView.apply(this, arguments);
+    try { renderAbsentCareCards(); } catch (e) { /* 무시 */ }
+    return r;
+  };
+  window.renderVisitationView = function () {
+    var r = orig.renderVisitationView.apply(this, arguments);
+    try { renderAbsentCareCards(); } catch (e) { /* 무시 */ }
+    return r;
+  };
+  window.renderPastorView = function () {
+    var r = orig.renderPastorView.apply(this, arguments);
+    try { renderAbsentCareCards(); } catch (e) { /* 무시 */ }
+    return r;
+  };
+  window.setStudentAttendance = function () {
+    var r = orig.setStudentAttendance.apply(this, arguments);
+    try { renderAbsentCareCards(); } catch (e) { /* 무시 */ }
+    return r;
+  };
+
+  /* 🧑 학생 이름·카드 → 통합 학생 창 (예전 파편화된 #student-detail-modal 대신) */
+  window.openStudentDetailModal = function (studentId, initialSubtab) {
+    openStudentHub(studentId, { initial: initialSubtab });
+  };
+  /* 🙏 [+ 심방 기록]·[심방 기록·보기]·[🙏 심방] 버튼 → 통합 학생 창, 빠른 기록 칸으로 */
+  window.quickVisitFor = function (studentId) {
+    if (!studentId) return;
+    openStudentHub(String(studentId), { focusForm: true });
+  };
+  window.selectStudentForQuickVisitation = function (studentId) {
+    if (!studentId) return;
+    openStudentHub(String(studentId), { focusForm: true });
+  };
+  window.quickVisBtnHtml = function (studentId, dateStr) {
+    var day = dateStr || currentAttendanceSunday();
+    var n = (appState.visitations || []).filter(function (v) {
+      return v.studentId === studentId && visitationCountsOnSunday(v, day);
+    }).length;
+    return '<button type="button" class="st-btn vis' + (n ? ' on' : '') + '"' +
+      ' onclick="openStudentHub(\'' + studentId + '\', { focusForm: true })"' +
+      ' title="' + (n ? '이 주일 심방 ' + n + '건 · 눌러서 더 적기' : '이 학생 심방을 바로 적습니다') + '">' +
+      '<span class="ic">🙏</span> 심방' + (n ? ' ' + n : '') + '</button>';
+  };
+  /* 목록의 [번호 입력] — 예전 개인신상 편집 창을 열고 연락처 칸으로 이동 (지정 관리자 전용) */
+  window.jumpToStudentPhoneFromList = function (studentId, target) {
+    if (requireDesignatedEditor()) return;
+    if (orig.openStudentDetailModal) orig.openStudentDetailModal(studentId, 'profile');
+    setTimeout(function () { jumpToStudentPhoneField(target || 'student'); }, 120);
+  };
+  /* 전체 신상의 [✏️ 신상 수정] 은 예전 개인신상 편집 창을 그대로 연다 */
+  window.openAllProfileStudentEdit = function (id) {
+    var stu = (appState.students || []).filter(function (s) { return String(s.id) === String(id); })[0];
+    if (!stu) return;
+    if (!canEditStudentProfile(stu)) { showToast('이 학생의 신상은 지정된 관리자와 담당 선생님만 수정할 수 있어요.', 'warning'); return; }
+    try { closeModal('all-profiles-modal'); } catch (e2) { /* 무시 */ }
+    if (orig.openStudentDetailModal) orig.openStudentDetailModal(String(id), 'profile');
+  };
+})();
+</script>
+
+<script>
+/* ==========================================================================
+   💛 313) 2026-12-27 — 흥국 님 "1번 + 2번 둘 다 넣기" · "2번에서 출석확인 안되었습니다 체크"
+   ① 결석생 자동 심방 안내 카드
+      · 기준 주일 = 출석 기록(상태값)이 있는 가장 최근 일요일, 없으면 이번 주 일요일 (hubRefSunday)
+      · 결석자 = 그 반 학생 중 그 주일 출석(출석·본당예배)이 아닌 학생 — 미기록·결석 모두
+      · 그 주일~오늘 심방 기록(visitations)이 있으면 ✅ 연락 완료 배지 (두 번 연락 안 하게)
+      · 이름 · 📞 전화(tel:) · 💬 문자(sms:) · 📝 심방 적기 1탭 → 통합 학생 창(#student-hub-modal)
+      · 출석 기록이 0건인 날짜는 "아직 출석 기록이 없어요" · 결석 0명은 "🎉 이번 주 전원 출석했어요!"
+      · 광야 등 일반 담임이 보지 않는 반은 기존 권한 규칙(isOtherClassRestricted) 그대로
+   ② 학생 원터치 통합 창(#student-hub-modal)
+      · 상단 사진·이름·학년/반·직분/세례 · 이번 주 출석 상태(✅ 출석 / ❌ 결석 / ⚪ 출석 확인 안 됨)
+        + 권한자(담임 자기 반·관리자)는 1탭 [✅ 출석 체크] [❌ 결석] → state.attendance[날짜][학생] 저장
+      · 최근 4주 출석 · 본인/보호자 연락처 원터치 전화·문자 · 기도제목·심방 기록 최신순
+      · 한 줄 빠른 기록: 전화/문자/만남/기도 + 내용/기도제목 → [💾 저장]
+        (전화·문자·만남 = visitations, 기도 = prayerRequests(kind 'student') 기존 구조 그대로)
+      · 다른 반 학생은 읽기 전용 (수정·삭제·신상 편집·출석 버튼 숨김)
+   ========================================================================== */
+
+/* ============================== ① 결석생 자동 심방 안내 ============================== */
+
+/* 기준 주일 — 출석 기록(상태값이 있는 기록)이 있는 가장 최근 일요일. 없으면 이번 주 일요일 */
+function hubRefSunday() {
+  var map = (appState && appState.attendance) || {};
+  var today = getTodayString();
+  var best = '';
+  Object.keys(map).forEach(function (d) {
+    var ds = String(d || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+    if (ds > today) return;
+    if (!isSundayDate(ds)) return;
+    var recs = map[ds] || {};
+    var has = Object.keys(recs).some(function (sid) {
+      var r = recs[sid];
+      return !!(r && normStatus(r.status || ''));
+    });
+    if (has && ds > best) best = ds;
+  });
+  return best || getCurrentOrRecentSundayString();
+}
+
+function hubDayRecords(dateStr) { return ((appState && appState.attendance && appState.attendance[dateStr]) || {}); }
+
+function hubStatusOf(stuId, dateStr) {
+  var rec = hubDayRecords(dateStr)[stuId];
+  return normStatus((rec && rec.status) || '');
+}
+
+/* 출석 상태 표시 — ✅ 출석 · ❌ 결석 · ⚪ 출석 확인 안 됨 (본당예배는 출석 인정) */
+function hubStatusInfo(status) {
+  var st = normStatus(status || '');
+  if (st === '본당예배') return { key: 'ok', label: '✅ 본당예배', short: '본당' };
+  if (st === '출석') return { key: 'ok', label: '✅ 출석', short: '출석' };
+  if (st === '결석') return { key: 'absent', label: '❌ 결석', short: '결석' };
+  return { key: 'none', label: '⚪ 출석 확인 안 됨', short: '-' };
+}
+
+/* 기준 주일부터 거꾸로 n개 주일 (오래된 것 → 최신) */
+function hubRecentSundays(refDate, n) {
+  var out = [];
+  var base = parseDateStr(refDate || hubRefSunday());
+  for (var i = (n || 4) - 1; i >= 0; i--) {
+    var d = new Date(base.getTime());
+    d.setDate(d.getDate() - i * 7);
+    out.push(formatDateObj(d));
+  }
+  return out;
+}
+
+/* 기준 주일 ~ 오늘 사이 심방 기록이 있는 학생 (연락 완료) */
+function hubContactedMap(refDate) {
+  var from = String(refDate || hubRefSunday());
+  var today = getTodayString();
+  var map = {};
+  (appState.visitations || []).forEach(function (v) {
+    if (!v || !v.studentId) return;
+    var d = String(v.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    if (d < from || d > today) return;
+    var sid = String(v.studentId);
+    var cur = map[sid];
+    if (!cur || d > String(cur.date || '') || (d === String(cur.date || '') && (Number(v.createdAt) || 0) > (Number(cur.createdAt) || 0))) map[sid] = v;
+  });
+  return map;
+}
+
+function hubAbsentInfo(students, refDate) {
+  var dateStr = refDate || hubRefSunday();
+  var day = hubDayRecords(dateStr);
+  /* 날짜 전체에 상태값 있는 출석 기록이 0건인가 */
+  var dateRecorded = Object.keys(day).filter(function (sid) {
+    var r = day[sid];
+    return !!(r && normStatus(r.status || ''));
+  }).length;
+  var pool = (students || []).filter(function (s) { return !!s && !isOccasionalStudent(s); });
+  var recorded = 0, attended = 0;
+  var absent = [];
+  pool.forEach(function (stu) {
+    var rec = day[stu.id];
+    var st = normStatus((rec && rec.status) || '');
+    if (st) recorded++;
+    if (isPresentStatus(st)) { attended++; return; }
+    absent.push(stu);
+  });
+  var contacted = hubContactedMap(dateStr);
+  var pending = [], done = [];
+  absent.forEach(function (stu) {
+    if (contacted[String(stu.id)]) done.push(stu); else pending.push(stu);
+  });
+  var byName = function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ko'); };
+  pending.sort(byName); done.sort(byName);
+  return { date: dateStr, dateRecorded: dateRecorded, total: pool.length, recorded: recorded,
+    attended: attended, absent: absent, pending: pending, done: done, contacted: contacted };
+}
+
+/* 카드에 넣을 학생 범위 — 화면마다 지금 보고 있는 반/학년 그대로, 권한 규칙 그대로 */
+function hubScopeStudents(kind) {
+  var all = appState.students || [];
+  if (kind === 'pastor') {
+    /* 한번에 보기 우리 반 구역 — 담임 선생님(자기 반)에게만 */
+    var my = '';
+    try { my = teacherHomeroomClassId(); } catch (e0) { my = ''; }
+    if (!my) return null;
+    if (!getClassById(my)) return null;
+    return studentsInClass(my);
+  }
+  if (kind === 'vis') {
+    var chip = (typeof visClassChip !== 'undefined' && visClassChip) ? String(visClassChip) : 'ALL';
+    if (chip !== 'ALL') {
+      /* 일반 담임이 다른 반(보지 않는 반)을 보고 있으면 카드 숨김 — 기존 권한 규칙 그대로 */
+      try { if (isOtherClassViewRestricted(chip)) return []; } catch (e1) { /* 무시 */ }
+      if (isCanaanClassId(chip)) return canaanRoomAllowed() ? canaanStudents() : [];
+      return studentsInClass(chip);
+    }
+    return normalStudents();
+  }
+  /* att */
+  try { if (attendanceViewIsOtherRestricted()) return []; } catch (e2) { /* 무시 */ }
+  var f = null;
+  try { f = readAttendanceFilters(); } catch (e3) { f = null; }
+  f = f || {};
+  var team = f.team || 'ALL';
+  if (team !== 'ALL') {
+    if (isCanaanClassId(team)) return canaanRoomAllowed() ? canaanStudents() : [];
+    return studentsInClass(team);
+  }
+  var grade = f.grade || 'ALL';
+  var base = normalStudents();
+  if (grade !== 'ALL') base = base.filter(function (s) { return s.grade === grade; });
+  return base;
+}
+
+function hubAbsentRowHtml(stu, info) {
+  var cls = getClassInfo(stu.grade, stu.team);
+  var clsText = quickClassLabelOf(cls) || classDisplayLabel(stu.grade, classShortLabel(cls));
+  var v = info.contacted[String(stu.id)];
+  var done = !!v;
+  var ownPhone = splitPhoneText(stu.phone || '');
+  var parentOnly = !ownPhone.digits && !!studentParentPhone(stu);
+  var infoPh = ownPhone.digits ? ownPhone : splitPhoneText(studentParentPhone(stu) || '');
+  var digits = infoPh.digits;
+  var body = visStudentSmsBody(stu, parentOnly ? '보호자' : '결석');
+  var smsOpts = smsDataAttrs({ kind: parentOnly ? '보호자' : '학생',
+    name: parentOnly ? (stu.name + ' ' + studentParentLabel(stu)) : stu.name, vars: smsStudentVars(stu) });
+  var phoneText = digits ? (infoPh.display + (parentOnly ? ' (' + studentParentLabel(stu) + ')' : '')) : '번호 없음';
+  return '<div class="acare-row' + (done ? ' done' : '') + '" data-student-id="' + escapeHtml(stu.id) + '" data-done="' + (done ? '1' : '0') + '">' +
+    '<div class="acare-top">' +
+      '<button type="button" class="acare-name" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기" onclick="openStudentHub(\'' + escapeHtml(stu.id) + '\')">' + escapeHtml(stu.name) + '</button>' +
+      '<span class="acare-cls">' + escapeHtml(clsText) + '</span>' +
+      '<span class="acare-num">' + escapeHtml(phoneText) + '</span>' +
+      (done ? '<span class="acare-badge">✅ 연락 완료' + (v && v.date ? ' · ' + escapeHtml(String(v.date).slice(5).replace('-', '/')) : '') + '</span>' : '') +
+    '</div>' +
+    '<div class="acare-acts">' +
+      (digits
+        ? '<a class="btn acare-call" href="tel:' + escapeHtml(digits) + '" title="' + escapeHtml(stu.name) + '에게 전화">📞 전화</a>' +
+          '<a class="btn acare-sms" href="' + buildSmsHref(digits, body) + '"' + smsOpts + ' title="' + escapeHtml(stu.name) + '에게 문자">💬 문자</a>'
+        : '<span class="acare-nophone">📞 번호 없음 — 신상에 먼저 적어 주세요</span>') +
+      '<button type="button" class="btn acare-write" onclick="openStudentHub(\'' + escapeHtml(stu.id) + '\', { focusForm: true })">📝 심방 적기</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderAbsentCareCard(kind) {
+  var box = document.getElementById('absent-care-card-' + kind);
+  if (!box) return;
+  var students = null;
+  try { students = hubScopeStudents(kind); } catch (e) { students = null; }
+  if (students === null || !students.length) { box.className = 'acare-card hidden'; box.innerHTML = ''; return; }
+  var info = hubAbsentInfo(students);
+  var dateLabel = info.date + '(' + getKoreanDayLabel(info.date) + ')';
+
+  /* 출석 기록이 0건인 날짜 — 아직 아무도 체크 안 한 주일 */
+  if (info.dateRecorded === 0) {
+    box.className = 'acare-card acare-norecord';
+    box.innerHTML = '<div class="acare-head"><div>' +
+      '<div class="acare-title">💛 이번 주 연락할 친구 <b class="acare-count">0</b>명 <span class="acare-date">(' + escapeHtml(info.date) + ' 기준)</span></div>' +
+      '<div class="acare-sub">아직 출석 기록이 없어요 · <b>' + escapeHtml(dateLabel) + '</b> 주일 출석을 먼저 체크해 주세요.' +
+      (kind === 'att' ? '' : ' <button type="button" class="acare-goto" onclick="switchTab(\'attendance\')">출석 탭으로 →</button>') +
+      '</div></div></div>';
+    return;
+  }
+
+  /* 결석 0명 — 전원 출석 */
+  if (info.absent.length === 0) {
+    box.className = 'acare-card acare-allclear';
+    box.innerHTML = '<div class="acare-head"><div>' +
+      '<div class="acare-title">🎉 이번 주 전원 출석했어요!</div>' +
+      '<div class="acare-sub">' + escapeHtml(dateLabel) + ' 기준 · ' + info.total + '명 모두 출석했어요.</div>' +
+      '</div></div>';
+    return;
+  }
+
+  var rows = info.pending.concat(info.done).map(function (stu) { return hubAbsentRowHtml(stu, info); }).join('');
+  box.className = 'acare-card';
+  box.innerHTML = '<div class="acare-head"><div>' +
+      '<div class="acare-title">💛 이번 주 연락할 친구 <b class="acare-count">' + info.pending.length + '</b>명 <span class="acare-date">(' + escapeHtml(info.date) + ' 기준)</span></div>' +
+      '<div class="acare-sub">결석 ' + info.absent.length + '명 · 연락 완료 ' + info.done.length + '명 · <b>' + escapeHtml(dateLabel) + '</b> 주일' +
+        (info.pending.length ? ' · 이름이나 [📝 심방 적기]를 누르면 한 창에서 기록합니다.' : ' · 모두 연락했어요 ✅') +
+      '</div></div></div>' +
+    '<div class="acare-list">' + rows + '</div>';
+}
+
+function renderAbsentCareCards() {
+  renderAbsentCareCard('att');
+  renderAbsentCareCard('vis');
+  renderAbsentCareCard('pastor');
+}
+
+/* ============================== ② 학생 원터치 통합 창 ============================== */
+
+var hubStudentId = '';
+var hubQuickType = '전화';
+var hubFocusFormOnOpen = false;
+var HUB_QUICK_VIS_TYPE = { '전화': '전화심방', '문자': '카톡/문자', '만남': '대면심방' };
+
+function hubStudentOf() {
+  return (appState.students || []).find(function (s) { return String(s.id) === String(hubStudentId); }) || null;
+}
+
+/* 통합 창에서 출석·심방·기도제목을 쓰고 '✏️ 신상 수정'을 누를 수 있는가 —
+   담임 자기 반·지정 관리자만. 다른 반 학생은 읽기 전용 (기존 권한 규칙 그대로). */
+function hubCanWriteFor(stu) {
+  if (!stu) return false;
+  try { if (isOtherClassRestricted(classIdOf(stu))) return false; } catch (e) { return false; }
+  try { if (attendanceUnverifiedTeacher()) return false; } catch (e2) { /* 무시 */ }
+  try { if (isDesignatedEditor()) return true; } catch (e3) { /* 무시 */ }
+  try { return canEditStudentProfile(stu); } catch (e4) { return false; }
+}
+
+function openStudentHub(studentId, opts) {
+  var stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); });
+  if (!stu) return;
+  var o = opts || {};
+  hubStudentId = String(stu.id);
+  hubQuickType = '전화';
+  hubFocusFormOnOpen = !!(o.focusForm || o.focus === true || String(o.initial || '') === 'visitation');
+  var c = document.getElementById('hub-q-content');
+  if (c) c.value = '';
+  var p = document.getElementById('hub-q-prayer');
+  if (p) p.value = '';
+  renderStudentHub();
+  openModal('student-hub-modal');
+  try { var b = document.querySelector('#student-hub-modal .modal-body'); if (b) b.scrollTop = 0; } catch (e1) { /* 무시 */ }
+  if (hubFocusFormOnOpen) {
+    setTimeout(function () {
+      try {
+        var el = document.getElementById('hub-quick-form-wrap');
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+        var ta = document.getElementById('hub-q-content');
+        if (ta && ta.focus) ta.focus({ preventScroll: true });
+      } catch (e2) { /* 무시 */ }
+    }, 160);
+  }
+}
+
+function closeStudentHub() {
+  closeModal('student-hub-modal');
+  hubStudentId = '';
+  /* 이 창 위에 떠 있던 [🙏 학생 기도제목 보기]가 열려 있으면 새 기록을 바로 반영한다 */
+  try {
+    var pl = document.getElementById('prayer-list-modal');
+    if (pl && pl.classList.contains('open') && typeof renderPrayerListModalBody === 'function') renderPrayerListModalBody(true);
+  } catch (e) { /* 무시 */ }
+}
+
+function hubContactRowHtml(label, rawPhone, stu, target) {
+  var info = splitPhoneText(rawPhone || '');
+  var heading = '<span class="hub-c-label">' + escapeHtml(label) + '</span>';
+  if (!info.digits) return '<div class="hub-contact-row" data-target="' + target + '">' + heading + '<span class="hub-c-missing">번호 없음</span></div>';
+  var parentOnly = target === 'parent';
+  var body = visStudentSmsBody(stu, parentOnly ? '보호자' : '안부');
+  var opts = smsDataAttrs({ kind: parentOnly ? '보호자' : '학생',
+    name: parentOnly ? (stu.name + ' ' + studentParentLabel(stu)) : stu.name, vars: smsStudentVars(stu) });
+  return '<div class="hub-contact-row" data-target="' + target + '">' + heading +
+    '<b class="hub-c-num">' + escapeHtml(info.display) + '</b>' +
+    '<span class="hub-c-btns">' +
+      '<a class="btn hub-call" href="tel:' + escapeHtml(info.digits) + '" title="' + escapeHtml(stu.name) + ' ' + escapeHtml(label) + '에게 전화">📞 전화</a>' +
+      '<a class="btn hub-sms" href="' + buildSmsHref(info.digits, body) + '"' + opts + ' title="문자 보내기">💬 문자</a>' +
+    '</span></div>';
+}
+
+function renderHubContacts(stu) {
+  var box = document.getElementById('hub-contacts');
+  if (!box) return;
+  var html = hubContactRowHtml('본인', stu.phone, stu, 'student');
+  html += hubContactRowHtml(studentParentLabel(stu) || '보호자', studentParentPhone(stu), stu, 'parent');
+  box.innerHTML = html;
+}
+
+function renderHubRecords(stu, ro, canWrite) {
+  var box = document.getElementById('hub-rec-list');
+  var cnt = document.getElementById('hub-rec-count');
+  if (!box) return;
+  if (ro) {
+    /* 다른 반 학생 — 신상·기도제목만 (심방 내용은 담당 선생님만 본다) */
+    var items = (typeof otherClassPrayerItemsOf === 'function') ? otherClassPrayerItemsOf(stu.id) : [];
+    if (cnt) cnt.textContent = items.length + '건';
+    box.innerHTML = items.length
+      ? items.map(function (it) {
+          return '<div class="hub-rec prayer"><div class="hub-rec-top"><span class="hub-rec-date">' + escapeHtml(it.date || '날짜 없음') + '</span><span class="hub-rec-type">🙏 기도제목</span></div><div class="hub-rec-body">🙏 ' + escapeHtml(it.prayer) + '</div></div>';
+        }).join('') + '<p class="hub-rec-empty">🔒 다른 반의 심방 내용은 담당 선생님만 볼 수 있어요.</p>'
+      : '<p class="hub-rec-empty">🔒 다른 반 학생은 기도제목만 볼 수 있어요 · 아직 등록된 기도제목이 없습니다.</p>';
+    return;
+  }
+  var recs = [];
+  try {
+    quickVisHistoryVisible(stu).forEach(function (v) {
+      recs.push({ kind: 'vis', date: String(v.date || ''), createdAt: Number(v.createdAt) || 0, v: v });
+    });
+  } catch (e1) { /* 무시 */ }
+  studentPrayerRequestsOf(stu.id).forEach(function (r) {
+    recs.push({ kind: 'req', date: String(r.date || ''), createdAt: Number(r.createdAt) || 0, r: r });
+  });
+  recs.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (b.createdAt - a.createdAt); });
+  if (cnt) cnt.textContent = recs.length + '건';
+  if (!recs.length) {
+    box.innerHTML = '<p class="hub-rec-empty">아직 기도제목·심방 기록이 없어요. 아래 [📝 한 줄 빠른 기록]으로 바로 남겨 보세요.</p>';
+    return;
+  }
+  var shown = recs.slice(0, 8);
+  box.innerHTML = shown.map(function (it) {
+    if (it.kind === 'vis') {
+      var v = it.v;
+      var canEdit = canWrite && ((typeof canEditVisitationRow === 'function') ? canEditVisitationRow(v) : false);
+      return '<div class="hub-rec vis" data-vis-id="' + escapeHtml(v.id) + '">' +
+        '<div class="hub-rec-top">' +
+          '<span class="hub-rec-date">' + escapeHtml(String(v.date || '').slice(5).replace('-', '/')) + '</span>' +
+          '<span class="hub-rec-type">' + escapeHtml(visTypeOptionLabel(v.type || '심방')) + '</span>' +
+          (v.followup ? '<span class="vfu">후속</span>' : '') +
+          (v.teacher ? '<span class="hub-rec-by">' + escapeHtml(v.teacher) + '</span>' : '') +
+          (canEdit ? '<span class="hub-rec-acts">' +
+            '<button type="button" onclick="hubEditVisitation(\'' + escapeHtml(v.id) + '\')">수정</button>' +
+            '<button type="button" class="del" onclick="hubDeleteVisitation(\'' + escapeHtml(v.id) + '\')">삭제</button>' +
+          '</span>' : '') +
+        '</div>' +
+        '<div class="hub-rec-body">' + escapeHtml(v.content || '') + '</div>' +
+        (String(v.prayer || '').trim() ? '<div class="hub-rec-prayer">🙏 ' + escapeHtml(String(v.prayer).trim()) + '</div>' : '') +
+      '</div>';
+    }
+    var r = it.r;
+    return '<div class="hub-rec prayer" data-req-id="' + escapeHtml(r.id) + '">' +
+      '<div class="hub-rec-top">' +
+        '<span class="hub-rec-date">' + escapeHtml(String(r.date || '').slice(5).replace('-', '/')) + '</span>' +
+        '<span class="hub-rec-type">🙏 기도제목</span>' +
+        (r.teacherName ? '<span class="hub-rec-by">작성 ' + escapeHtml(r.teacherName) + '</span>' : '') +
+        (canWrite ? '<span class="hub-rec-acts"><button type="button" class="del" onclick="hubDeletePrayerRequest(\'' + escapeHtml(r.id) + '\')">삭제</button></span>' : '') +
+      '</div>' +
+      '<div class="hub-rec-body">🙏 ' + escapeHtml(r.prayer) + '</div>' +
+    '</div>';
+  }).join('') + (recs.length > shown.length ? '<p class="hub-rec-empty">최근 8건만 보입니다 · 전체는 [🙏 학생 기도제목 보기]에서 볼 수 있어요.</p>' : '');
+}
+
+function applyHubQuickTypeUI() {
+  Array.prototype.forEach.call(document.querySelectorAll('#student-hub-modal .hub-qtype'), function (b) {
+    var on = b.getAttribute('data-type') === hubQuickType;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  var label = document.getElementById('hub-q-content-label');
+  var content = document.getElementById('hub-q-content');
+  var prayerRow = document.getElementById('hub-q-prayer-row');
+  if (hubQuickType === '기도') {
+    if (label) label.innerHTML = '기도제목 <span class="req">*</span>';
+    if (content) content.placeholder = '예: 시험 기간 건강, 가족 구원, 다음 주 예배 참석';
+    if (prayerRow) prayerRow.classList.add('hidden');
+  } else {
+    if (label) label.innerHTML = '심방 내용 · 메모 <span class="req">*</span>';
+    if (content) content.placeholder = (hubQuickType === '전화')
+      ? '예: 전화로 안부 인사드림 · 이번 주 예배 함께하기로 함'
+      : (hubQuickType === '문자' ? '예: 문자로 안부 인사드림 · 주일 예배 초대' : '예: 교회에서 만나 이야기 나눔');
+    if (prayerRow) prayerRow.classList.remove('hidden');
+  }
+  var hint = document.getElementById('hub-q-hint');
+  if (hint) hint.textContent = (hubQuickType === '기도')
+    ? '저장하면 🙏 학생 기도제목 보기에 바로 모입니다.'
+    : '저장하면 이 학생 심방 기록에 남고, 이번 주 연락한 학생은 ✅ 연락 완료로 바뀝니다. 기도제목을 적으면 🙏 학생 기도제목 보기에도 함께 모입니다.';
+}
+
+function hubSetQuickType(t) {
+  hubQuickType = (t === '문자' || t === '만남' || t === '기도') ? t : '전화';
+  applyHubQuickTypeUI();
+}
+
+function renderStudentHub() {
+  var stu = hubStudentOf();
+  var modal = document.getElementById('student-hub-modal');
+  if (!stu || !modal) return;
+  var cls = getClassInfo(stu.grade, stu.team);
+  var ro = false;
+  try { ro = isOtherClassRestricted(classIdOf(stu)); } catch (e0) { ro = false; }
+  var canWrite = hubCanWriteFor(stu);
+  modal.classList.toggle('hub-readonly', !canWrite);
+
+  /* 상단 — 사진 · 이름 · 학년/반·담당 · 직분/세례 */
+  var av = document.getElementById('hub-avatar');
+  if (av) paintStudentAvatar(av, stu.name, studentPhotoOf(stu), 'lg', studentPhotoZoomInfo(stu));
+  var nameEl = document.getElementById('hub-name');
+  if (nameEl) nameEl.textContent = stu.name;
+  var offEl = document.getElementById('hub-officer');
+  var offRoles = (typeof officerRolesOf === 'function') ? officerRolesOf(stu) : [];
+  if (offEl) { offEl.textContent = offRoles.length ? ('👑 ' + offRoles.join(' · ')) : ''; offEl.classList.toggle('hidden', !offRoles.length); }
+  var bapEl = document.getElementById('hub-baptism');
+  var bap = String(stu.baptism || '').trim();
+  if (bapEl) { bapEl.textContent = bap ? ('✝️ ' + bap) : ''; bapEl.classList.toggle('hidden', !bap); }
+  var subEl = document.getElementById('hub-sub');
+  if (subEl) subEl.textContent = classDisplayLabel(stu.grade, classShortLabel(cls)) + (cls.teacher ? ' · 담당 ' + cls.teacher : '');
+  var roNote = document.getElementById('hub-readonly-note');
+  if (roNote) {
+    if (!canWrite) {
+      roNote.classList.remove('hidden');
+      roNote.textContent = ro
+        ? '🔒 다른 반 학생은 신상·기도제목만 볼 수 있어요 (읽기 전용).'
+        : '🔒 보기 전용 — 출석·심방 기록은 담당 선생님과 지정된 관리자만 남길 수 있어요.';
+    } else roNote.classList.add('hidden');
+  }
+
+  /* 이번 주 출석 확인 (기준 주일) — ✅ 출석 / ❌ 결석 / ⚪ 출석 확인 안 됨 */
+  var dateStr = hubRefSunday();
+  var stRaw = hubStatusOf(stu.id, dateStr);
+  var stInfo = hubStatusInfo(stRaw);
+  var badge = document.getElementById('hub-att-badge');
+  if (badge) { badge.className = 'hub-att-badge ' + stInfo.key; badge.textContent = stInfo.label; badge.setAttribute('data-status', stRaw); }
+  var dateEl = document.getElementById('hub-att-date');
+  if (dateEl) dateEl.textContent = dateStr + '(' + getKoreanDayLabel(dateStr) + ') 주일';
+  var acts = document.getElementById('hub-att-actions');
+  if (acts) acts.classList.toggle('hidden', !canWrite);
+  var bp = document.getElementById('hub-att-present');
+  if (bp) { bp.classList.toggle('on', stRaw === '출석'); bp.setAttribute('aria-pressed', stRaw === '출석' ? 'true' : 'false'); }
+  var ba = document.getElementById('hub-att-absent');
+  if (ba) { ba.classList.toggle('on', stRaw === '결석'); ba.setAttribute('aria-pressed', stRaw === '결석' ? 'true' : 'false'); }
+  var noteEl = document.getElementById('hub-att-note');
+  var rec = hubDayRecords(dateStr)[stu.id] || {};
+  if (noteEl) noteEl.textContent = String(rec.note || '').trim() ? ('사유: ' + String(rec.note).trim()) : '';
+  var weeksBox = document.getElementById('hub-weeks');
+  if (weeksBox) {
+    weeksBox.innerHTML = hubRecentSundays(dateStr, 4).map(function (d) {
+      var s = hubStatusOf(stu.id, d);
+      var si = hubStatusInfo(s);
+      return '<span class="hub-wk ' + si.key + '" data-date="' + d + '" data-status="' + escapeHtml(s) + '" title="' + d + ' ' + escapeHtml(si.label) + '">' +
+        '<i>' + d.slice(5).replace('-', '/') + '</i><b>' + escapeHtml(si.short) + '</b></span>';
+    }).join('');
+  }
+
+  /* 연락처 — 본인 · 보호자 원터치 전화/문자 */
+  renderHubContacts(stu);
+
+  /* 기도제목 & 심방 기록 최신순 */
+  renderHubRecords(stu, ro, canWrite);
+
+  /* 한 줄 빠른 기록 폼 */
+  var qwrap = document.getElementById('hub-quick-form-wrap');
+  if (qwrap) qwrap.classList.toggle('hidden', !canWrite);
+  applyHubQuickTypeUI();
+
+  /* ✏️ 신상 수정 — 기존 권한 규칙 그대로 (지정 관리자 · 담임 자기 반만) */
+  var editBtn = document.getElementById('hub-edit-profile-btn');
+  if (editBtn) {
+    var canProfileEdit = false;
+    try { canProfileEdit = (!ro) && canEditStudentProfile(stu); } catch (e1) { canProfileEdit = false; }
+    editBtn.classList.toggle('hidden', !canProfileEdit);
+  }
+}
+
+/* 권한자(담임 자기 반 / 관리자) 1탭 출석 체크 — state.attendance[날짜][학생] 저장 (기존 동기화 구조 그대로) */
+function hubSetAttendance(status) {
+  var stu = hubStudentOf();
+  if (!stu) return;
+  if (!hubCanWriteFor(stu)) {
+    try {
+      if (isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast();
+      else showToast('출석 체크는 담당 선생님과 지정된 관리자만 할 수 있어요.', 'warning');
+    } catch (e) { /* 무시 */ }
+    return;
+  }
+  var st = (status === '결석') ? '결석' : '출석';
+  var dateStr = hubRefSunday();
+  if (!appState.attendance) appState.attendance = {};
+  if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
+  var prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
+  var next = normStatus(prev.status || '') === st ? '' : st;
+  appState.attendance[dateStr][stu.id] = { status: next, note: prev.note || '' };
+  saveState();
+  try { renderStudentHub(); } catch (e2) { /* 무시 */ }
+  try { renderAttendanceView(); } catch (e3) { /* 무시 */ }
+  try { if (currentTab === 'visitation') renderVisitationView(); } catch (e4) { /* 무시 */ }
+  try { if (currentTab === 'pastor') renderPastorView(); } catch (e5) { /* 무시 */ }
+  showToast(next
+    ? (stu.name + ' 학생 · ' + dateStr + '(' + getKoreanDayLabel(dateStr) + ') ' + next + '으로 체크했습니다.')
+    : (dateStr + ' 출석 기록을 지웠습니다.'));
+}
+
+/* 한 줄 빠른 기록 저장 — 전화/문자/만남 = visitations · 기도 = prayerRequests(kind 'student') */
+function hubSaveQuick() {
+  var stu = hubStudentOf();
+  if (!stu) return;
+  if (!hubCanWriteFor(stu)) {
+    try {
+      if (isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast();
+      else showToast('기록은 담당 선생님과 지정된 관리자만 남길 수 있어요.', 'warning');
+    } catch (e) { /* 무시 */ }
+    return;
+  }
+  var contentEl = document.getElementById('hub-q-content');
+  var prayerEl = document.getElementById('hub-q-prayer');
+  var content = String(contentEl ? contentEl.value : '').trim();
+  var prayer = String(prayerEl ? prayerEl.value : '').trim();
+  if (!content) {
+    showToast(hubQuickType === '기도' ? '기도제목을 적어 주세요.' : '내용을 적어 주세요.', 'warning');
+    if (contentEl) { try { contentEl.focus(); } catch (e1) { /* 무시 */ } }
+    return;
+  }
+  var me = (typeof myTeacher === 'function' && myTeacher()) ? myTeacher() : null;
+  var cls = getClassInfo(stu.grade, stu.team);
+  var teacher = (me && me.name) ? me.name : (cls.teacher || appState.lastTeacherName || '담당 선생님');
+  var today = getTodayString();
+  var savedKind = 'vis';
+  if (hubQuickType === '기도') {
+    if (!Array.isArray(appState.prayerRequests)) appState.prayerRequests = [];
+    appState.prayerRequests.push({
+      id: 'prq_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      teacherId: String(me ? me.id : ''),
+      teacherName: String(teacher),
+      kind: 'student',
+      classId: String(cls.id || ''),
+      classLabel: classDisplayLabel(stu.grade, classShortLabel(cls)),
+      studentId: String(stu.id),
+      studentName: String(stu.name || ''),
+      date: today,
+      prayer: (content + (prayer ? '\n' + prayer : '')).slice(0, 500),
+      createdAt: Date.now()
+    });
+    savedKind = 'prayer';
+  } else {
+    if (!Array.isArray(appState.visitations)) appState.visitations = [];
+    appState.visitations.push({
+      id: 'vis_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      studentId: stu.id,
+      date: today,
+      type: (HUB_QUICK_VIS_TYPE[hubQuickType] || '전화심방'),
+      teacher: teacher,
+      content: content,
+      prayer: prayer,
+      followup: false,
+      createdAt: Date.now()
+    });
+    savedKind = 'vis';
+  }
+  appState.lastTeacherName = teacher;
+  saveState();
+  if (contentEl) contentEl.value = '';
+  if (prayerEl) prayerEl.value = '';
+  refreshAfterHubSave(stu.id);
+  showToast(savedKind === 'prayer'
+    ? ('🙏 ' + stu.name + ' 학생 기도제목을 저장했습니다. [학생 기도제목 보기]에도 함께 모입니다.')
+    : ('💬 ' + stu.name + ' 학생 심방 기록을 저장했습니다.' + (prayer ? ' 🙏 기도제목도 [학생 기도제목 보기]에 함께 모입니다.' : '')));
+}
+
+function refreshAfterHubSave(studentId) {
+  try { renderStudentHub(); } catch (e0) { /* 무시 */ }
+  try { refreshAfterVisitationEdit(studentId); } catch (e1) { /* 무시 */ }
+  try { renderAbsentCareCards(); } catch (e2) { /* 무시 */ }
+  try {
+    var pl = document.getElementById('prayer-list-modal');
+    if (pl && pl.classList.contains('open') && typeof renderPrayerListModalBody === 'function') renderPrayerListModalBody(true);
+  } catch (e3) { /* 무시 */ }
+}
+
+function hubEditVisitation(visId) {
+  var v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 수정할 수 있어요.', 'warning'); return; }
+  closeModal('student-hub-modal');
+  if (typeof openQuickVis === 'function' && typeof startQuickVisHistEdit === 'function') {
+    openQuickVis(String(v.studentId));
+    try { setQuickVisTab('history'); } catch (e0) { /* 무시 */ }
+    startQuickVisHistEdit(String(visId));
+  }
+}
+
+function hubDeleteVisitation(visId) {
+  var v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
+  if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 삭제할 수 있어요.', 'warning'); return; }
+  var stu = hubStudentOf();
+  var firstLine = String(v.content || '').split('\n')[0].slice(0, 60);
+  openConfirmModal('이 심방 기록을 삭제할까요?',
+    (stu ? stu.name + ' 학생 · ' : '') + String(v.date || '') + ' · ' + String(v.type || '') + (firstLine ? '\n' + firstLine : '') + '\n삭제하면 되돌릴 수 없습니다.', function () {
+      appState.visitations = (appState.visitations || []).filter(function (x) { return String(x.id) !== String(visId); });
+      saveState();
+      try { refreshAfterVisitationEdit(v.studentId); } catch (e1) { /* 무시 */ }
+      try { if (document.getElementById('student-hub-modal').classList.contains('open')) renderStudentHub(); } catch (e2) { /* 무시 */ }
+      showToast('심방 기록을 삭제했습니다.');
+    });
+}
+
+function hubDeletePrayerRequest(reqId) {
+  var rec = (appState.prayerRequests || []).find(function (r) { return String(r.id) === String(reqId); });
+  if (!rec) return;
+  var stu = hubStudentOf();
+  if (!stu || !hubCanWriteFor(stu)) { showToast('기도제목은 담당 선생님과 지정된 관리자만 삭제할 수 있어요.', 'warning'); return; }
+  openConfirmModal('기도제목 삭제', (rec.studentName ? rec.studentName + ' 학생의 ' : '') + (rec.date || '') + ' 기도제목을 지울까요? 되돌릴 수 없습니다.', function () {
+    appState.prayerRequests = (appState.prayerRequests || []).filter(function (r) { return String(r.id) !== String(reqId); });
+    saveState();
+    try { renderStudentHub(); } catch (e1) { /* 무시 */ }
+    try { refreshAfterVisitationEdit(stu.id); } catch (e2) { /* 무시 */ }
+    try {
+      var pl = document.getElementById('prayer-list-modal');
+      if (pl && pl.classList.contains('open') && typeof renderPrayerListModalBody === 'function') renderPrayerListModalBody(true);
+    } catch (e3) { /* 무시 */ }
+    showToast('기도제목을 삭제했습니다.');
+  });
+}
+
+/* ✏️ 신상 수정 — 기존 개인신상 카드(편집) 창을 그대로 연다 (권한 규칙도 그대로) */
+function openHubProfileEdit() {
+  var stu = hubStudentOf();
+  if (!stu) return;
+  var ro = isOtherClassRestricted(classIdOf(stu));
+  if (ro || !canEditStudentProfile(stu)) {
+    if (ro) blockOtherClassEditToast(); else blockEditLockToast();
+    return;
+  }
+  var sid = String(stu.id);
+  closeModal('student-hub-modal');
+  if (window.__hubLegacy && typeof window.__hubLegacy.openStudentDetailModal === 'function') {
+    window.__hubLegacy.openStudentDetailModal(sid, 'profile');
+  }
 }
 </script>
 
