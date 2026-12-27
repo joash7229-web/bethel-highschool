@@ -141,16 +141,18 @@
   .hero-name-chip:active{transform:scale(.97); background:#EAF3FC;}
 
   /* ───────── 본문 ───────── */
+  /* 📐 312) 2026-12-27 흥국 님 "여백이 넓은 듯 / 이 간격이 자꾸 바뀌어" — 구역 사이 간격을 항상 14px 고정으로 잠근다.
+     (예전 flex:1 + justify-content:space-between 이 남는 높이를 구역 사이로 나눠 화면 높이·일정 수에 따라 간격이 3~60px 로 변했다) */
   .wrap{
     width:100%;
     max-width:520px;
     margin:0 auto;
-    flex:1;
+    flex:0 0 auto;
     display:flex;
     flex-direction:column;
-    justify-content:space-between;
-    gap:clamp(6px,1.1dvh,10px);
-    padding:clamp(8px,1.2dvh,12px) 12px;
+    justify-content:flex-start;
+    gap:14px;
+    padding:clamp(8px,1.2dvh,12px) 12px 0;
   }
   @media (min-width:521px){
     .wrap{padding-left:0;padding-right:0;}
@@ -293,7 +295,8 @@
   }
   .sched-card:hover{box-shadow:0 8px 18px -10px rgba(34,166,171,.30);}
   .sched-card:active{transform:scale(.99);}
-  .sched-rows{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; gap:clamp(1px,0.4dvh,5px);}
+  /* 📐 312) 일정 줄 사이도 space-evenly(유동) → 고정 4px 간격 */
+  .sched-rows{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:flex-start; gap:4px;}
   .sched-row{display:flex; align-items:center; gap:9px; min-width:0; padding:1px 0;}
   .sched-row + .sched-row{border-top:1px solid #E1EFF0;}
   .sched-date{
@@ -328,7 +331,10 @@
     font-size:clamp(14px,3.6vw,15px); font-weight:700; line-height:1.35; letter-spacing:-.01em; color:var(--muted);
   }
   /* 공지사항이 함께 보일 때 — 자동으로 컴팩트 */
-  .wrap.has-notice{gap:clamp(4px,0.75dvh,8px); padding-top:clamp(5px,0.8dvh,8px); padding-bottom:clamp(5px,0.8dvh,8px);}
+  /* 📐 312) 공지가 보여도 구역 사이 간격은 그대로 14px 고정 — 대신 공지 카드 미리보기 줄을 접고(2줄), 짧은 화면에서는 타일 높이만 살짝 줄여 한 화면(스크롤 0) 유지 */
+  .wrap.has-notice{padding-top:clamp(4px,0.7dvh,7px); padding-bottom:0;}
+  .wrap.has-notice .notice-preview{display:none;}
+  .wrap.has-notice .notice-card{min-height:46px; padding-top:5px; padding-bottom:5px;}
   .sched.is-compact .sched-card{padding:4px 8px 4px 10px; gap:6px; border-radius:15px;}
   .sched.is-compact .sched-row{gap:7px; padding:1px 0;}
   .sched.is-compact .sched-row + .sched-row{padding-top:2px;}
@@ -381,7 +387,8 @@
   .app-stack{display:flex;flex-direction:column;gap:clamp(5px,0.85dvh,8px);}
   .app-grid{
     display:grid;
-    grid-template-columns:repeat(4, minmax(0,1fr));
+    /* 312) [홈피 출석] 칸을 1fr → 1.42fr 로 살짝 넓게 (360px·412px 한 줄 유지) */
+    grid-template-columns:repeat(3, minmax(0,1fr)) minmax(0,1.42fr);
     gap:clamp(5px,0.85dvh,8px);
   }
   .app-tile{
@@ -408,6 +415,17 @@
   .app-tile--visit{--ttint:#FDF1F0;--tfill:#FADFDC;--tcd:#D65E5A;--tink:#A8403C;--tline:#D65E5A;--thov:rgba(214,94,90,.44);--tsh:rgba(214,94,90,.30);}
   .app-tile--student{--ttint:#ECF8F8;--tfill:#D4F0F0;--tcd:#1D9499;--tink:#12777C;--tline:#1D9499;--thov:rgba(29,148,153,.44);--tsh:rgba(29,148,153,.32);}
   .app-tile--home{--ttint:#EAF7F7;--tfill:#D0EEEE;--tcd:#12868A;--tink:#0B6E72;--tline:#1E9599;--thov:rgba(30,149,153,.44);--tsh:rgba(30,149,153,.32);}
+  /* 🌟 312) 2026-12-27 흥국 님 "여기를 더 자주 쓸것" — 1줄 4칸 가운데 [홈피 출석]만 꽉 찬 에메랄드 채움 + 흰 글씨·흰 아이콘으로 가장 먼저 눈에 띄게 */
+  .app-tile--home{
+    --tfill:rgba(0,0,0,.18);--tcd:#FFFFFF;--tink:#FFFFFF;--tline:#05543F;
+    --thov:rgba(6,90,66,.72);--tsh:rgba(6,90,66,.72);
+    background:linear-gradient(180deg,#0C8262 0%, #076148 100%);
+    border-color:#05543F;
+    box-shadow:0 8px 16px -9px rgba(6,90,66,.85), inset 0 1px 0 rgba(255,255,255,.30);
+  }
+  .app-tile--home .app-tile-ic{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42);}
+  .app-tile--home .app-tile-name{color:#FFFFFF;}
+  .app-tile--home:hover{box-shadow:0 12px 22px -12px rgba(6,90,66,.92), inset 0 1px 0 rgba(255,255,255,.30);}
   .app-tile-ic{
     flex:none;
     width:clamp(23px, 3.3dvh, 29px);
@@ -474,6 +492,9 @@
     color:currentColor;
   }
   .app-wide-ic svg{width:100%; height:100%; display:block;}
+  /* 🌟 312) 흥국 님 "전체신상과 기도" — 자주 쓰는 바로가기를 1줄 3칸으로 줄여 아낀 높이로 2칸 버튼을 더 시원·또렷하게 */
+  .app-mid-grid .app-wide{min-height:64px; padding:8px 6px; font-size:clamp(20px,5.2vw,23px);}
+  .app-mid-grid .app-wide .app-wide-ic{width:clamp(26px,4.4dvh,30px); height:clamp(26px,4.4dvh,30px);}
   .app-wide-name{display:inline-block; min-width:0; white-space:nowrap;}
 
   /* ───────── 공지사항 ───────── */
@@ -586,53 +607,58 @@
   .notice-empty{padding:26px 12px; text-align:center; font-size:13.5px; font-weight:600; line-height:1.6; color:var(--muted);}
   .notice-empty.is-error{color:#B45309;}
 
-  /* 자주 쓰는 바로가기 2×2 */
+  /* 자주 쓰는 바로가기 1줄 3칸 (🌟 312 · 2026-12-27 흥국 님 "여기는 중요하지 않음" — 슬림·컴팩트) */
   .quick-grid{
     display:grid;
-    grid-template-columns:repeat(2, minmax(0,1fr));
-    gap:clamp(5px,0.9dvh,8px);
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:5px;
   }
   .quick{
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:7px;
-    min-height:clamp(44px,5.6dvh,50px);
-    padding:5px 8px;
-    border-radius:14px;
-    border:2px solid var(--qline);
+    gap:5px;
+    min-height:42px;
+    padding:3px 5px;
+    border-radius:11px;
+    border:1.5px solid var(--qline);
     background:linear-gradient(180deg,#FFFFFF 0%, var(--qtint) 100%);
     text-decoration:none;
-    box-shadow:0 2px 8px rgba(32,74,102,.08), inset 0 0 0 1px rgba(255,255,255,.6);
+    box-shadow:0 2px 6px rgba(32,74,102,.07), inset 0 0 0 1px rgba(255,255,255,.6);
     transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .quick:hover{box-shadow:0 8px 16px -10px var(--qhov), inset 0 0 0 1px rgba(255,255,255,.6);}
+  .quick:hover{box-shadow:0 6px 14px -10px var(--qhov), inset 0 0 0 1px rgba(255,255,255,.6);}
   .quick:active{transform:scale(.985);}
   .quick-ic{
     flex:none;
-    width:32px;
-    height:32px;
-    border-radius:9px;
+    width:21px;
+    height:21px;
+    border-radius:6px;
     background:var(--qtint);
     color:var(--qcd);
     display:flex;
     align-items:center;
     justify-content:center;
   }
-  .quick-ic svg{width:62%; height:62%;}
+  .quick-ic svg{width:64%; height:64%;}
   .quick-label{
-    font-size:clamp(18px,5.0vw,19px);
-    font-weight:900;
+    font-size:clamp(14.5px,4.0vw,16px);
+    font-weight:800;
     line-height:1.2;
-    letter-spacing:-.025em;
+    letter-spacing:-.02em;
     color:#17324D;
     white-space:nowrap;
   }
   .quick--yt{--qtint:#FFF0EF;--qline:#E58A86;--qcd:#D83A33;--qhov:rgba(224,69,62,.36);}
   .quick--home{--qtint:#EBF4FC;--qline:#7FB0DC;--qcd:#2E74B8;--qhov:rgba(46,116,184,.40);}
   .quick--insta{--qtint:#F1ECFF;--qline:#A99BEA;--qcd:#6D5BD0;--qhov:rgba(109,91,208,.38);}
-  /* 🗑️ 289b) 2026-12-26 18:41 흥국 님 — 카톡방 버튼 삭제: 남은 3개(유튜브·홈페이지·인스타)가 빈 구멍 없이 대칭이 되도록 인스타는 두 칸을 꽉 채운다 */
-  .quick--insta{grid-column:1 / -1;}
+  /* 🗑️ 289b) 2026-12-26 18:41 흥국 님 — 카톡방 버튼 삭제로 남은 3개(유튜브·홈페이지·인스타) 한 줄 3칸 (312 에서 전체 폭 인스타 → 1칸으로) */
+  .quick--insta{grid-column:auto;}
+  /* 자주 쓰는 바로가기 섹션 머리글은 작고 은은하게 */
+  .quicks .sec-head{margin-bottom:3px; align-items:center;}
+  .quicks .sec-title{font-size:clamp(13px,3.5vw,14.5px); font-weight:800; color:#5E7A8A;}
+  .quicks .sec-title::before{width:3px; background:linear-gradient(180deg,#B7D9DC,#9BCBD0);}
+  .quicks .sec-sub{font-size:11.5px; font-weight:600; color:#8AA0AD;}
   /* 🗑️ 305) 2026-12-27 흥국 님 — [홈피 출석체크 열기 ↗] 큰 버튼 삭제(1줄 맨 오른쪽 [홈피] 칸으로 합침) */
 
   /* ───────── 푸터 (밝은 화이트 바탕 + 얇은 구분선) ───────── */
@@ -647,6 +673,7 @@
     text-align:center;
     color:var(--muted);
     background:transparent;
+    margin-top:12px; /* 📐 312) 푸터는 내용 바로 아래 12px 고정 간격으로 배치 */
     border-top:1px solid #E1EEF0;
     font-size:clamp(12.5px,3.25vw,13.5px);
     font-weight:500;
@@ -666,7 +693,7 @@
     .hero-title{font-size:22px;}
     .hero-welcome{margin-top:1px;font-size:12.5px;line-height:1.25;}
     .hero-name-chip{min-height:32px;padding:3px 9px;font-size:12px;}
-    .wrap{gap:8px;padding:8px 12px;}
+    .wrap{padding:8px 12px 0;}
     .qt{padding:3px 10px;border-radius:15px;}
     .qt-label,.qt-date{font-size:12.5px;}
     .qt-line{margin-top:1px;}
@@ -685,6 +712,8 @@
     .app-mid-grid{gap:4px;}
     .app-wide{min-height:58px;padding:6px 5px;font-size:21px;}
     .app-wide-ic{width:26px;height:26px;}
+    .app-mid-grid .app-wide{min-height:62px;}
+    .app-mid-grid .app-wide .app-wide-ic{width:28px;height:28px;}
     .notice-card{min-height:50px;padding:3px 9px 3px 12px;}
     .notice-chip{font-size:12px;}
     .notice-date,.notice-more{font-size:12px;}
@@ -701,10 +730,12 @@
     .sched.is-compact .sched-card{padding:3px 8px 3px 10px;}
     .sched.is-compact .sched-title{font-size:14px;}
     .sched.is-compact .sched-meta{font-size:11.5px;}
-    .quick-grid{gap:4px;}
-    .quick{min-height:40px;padding:2px 8px;}
-    .quick-ic{width:29px;height:29px;}
-    .quick-label{font-size:18.5px;}
+    .quick-grid{gap:5px;}
+    .quick{min-height:42px;padding:3px 5px;}
+    .quick-ic{width:21px;height:21px;}
+    .quick-label{font-size:15px;}
+    .wrap.has-notice .app-tile{min-height:56px;}
+    .wrap.has-notice .app-wide{min-height:54px;}
     .footer{min-height:30px;padding:2px 12px calc(2px + env(safe-area-inset-bottom, 0px));font-size:12.5px;}
   }
   @media (max-height: 680px){
@@ -713,7 +744,7 @@
     .hero-title{font-size:21px;}
     .hero-welcome{font-size:12px;}
     .hero-name-chip{min-height:30px;padding:2px 8px;font-size:11.5px;}
-    .wrap{gap:6px;padding:7px 12px;}
+    .wrap{padding:7px 12px 0;}
     .qt{padding:3px 10px;}
     .qt-label,.qt-date{font-size:11.5px;}
     .qt-title{font-size:17px;}
@@ -729,7 +760,13 @@
     .app-mid-grid{gap:4px;}
     .app-wide{min-height:52px;padding:5px 4px;font-size:19px;gap:4px;}
     .app-wide-ic{width:23px;height:23px;}
-    .wrap.has-notice{gap:3px;padding-top:4px;padding-bottom:4px;}
+    .app-mid-grid .app-wide{min-height:62px;}
+    .app-mid-grid .app-wide .app-wide-ic{width:26px;height:26px;}
+    .wrap.has-notice{padding-top:4px;padding-bottom:0;}
+    .wrap.has-notice .app-tile{min-height:50px;padding:2px 3px;}
+    .wrap.has-notice .app-wide{min-height:46px;padding:4px 4px;}
+    .wrap.has-notice .quick{min-height:38px;}
+    .wrap.has-notice .qt-btn{min-height:32px;}
     .notice-card{min-height:44px;}
     .notice-chip{font-size:11.5px;}
     .notice-date,.notice-more{font-size:11.5px;}
@@ -743,9 +780,9 @@
     .sched-meta{font-size:12.5px;}
     .sched-arrow{width:26px;height:26px;}
     .sched-arrow svg{width:15px;height:15px;}
-    .quick{min-height:38px;}
-    .quick-ic{width:27px;height:27px;}
-    .quick-label{font-size:18px;}
+    .quick{min-height:40px;}
+    .quick-ic{width:20px;height:20px;}
+    .quick-label{font-size:14.5px;}
     .footer{min-height:28px;font-size:12px;}
   }
   @media (prefers-reduced-motion: reduce){
@@ -895,7 +932,7 @@
           </a>
           <a class="app-tile app-tile--home" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 홈페이지 출석체크 — bedel.or.kr/my 를 새 창으로 엽니다">
             <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h4"/><path d="M12 7v5"/><path d="M14 22v-4a2 2 0 0 0-4 0v4"/><path d="M18 22V8l-6-4-6 4v14"/><path d="M3 22h18"/></svg></span>
-            <span class="app-tile-name">홈피</span>
+            <span class="app-tile-name">홈피 출석</span>
           </a>
         </div>
         <!-- 2줄 (2칸): 전체 학생신상 | 학생 기도제목 -->
