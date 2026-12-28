@@ -300,6 +300,36 @@
   .qt-btn:hover{filter:brightness(1.03);}
   .qt-btn:active{transform:scale(.985);}
 
+  /* 🙏 320) 오늘의 1명 + 익명 기도 불빛 — QT 카드 맨 아래 슬림 기도 바 (초심플 파스텔 톤)
+     왼쪽: 🎲 오늘의 1명: 이름 (학년) / 🤍 오늘 N명 함께 기도 · 오른쪽: [🙏 기도했어요] */
+  .qt-prayer{
+    display:flex; align-items:center; gap:8px; min-width:0;
+    margin-top:clamp(4px,0.7dvh,6px);
+    padding:4px 8px 4px 10px;
+    border-radius:12px;
+    border:1.5px solid #C9D9F2;
+    background:linear-gradient(180deg,#F8FBFF 0%,#EEF5FF 100%);
+    box-shadow:inset 0 0 0 .5px #C9D9F2;
+  }
+  .qt-prayer[hidden]{display:none !important;}
+  .qpr-info{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:0;}
+  .qpr-who{display:flex; align-items:center; gap:4px; min-width:0; font-size:clamp(12px,3.2vw,13.5px); font-weight:800; color:#17324D; letter-spacing:-.02em; line-height:1.22; white-space:nowrap; overflow:hidden;}
+  .qpr-dice{flex:0 0 auto; font-size:.95em; line-height:1;}
+  .qpr-tag{flex:0 0 auto; color:#5B7386; font-weight:800;}
+  .qpr-who b{min-width:0; font-weight:900; color:#12304C; white-space:nowrap;}
+  .qpr-grade{flex:0 0 auto; font-size:.9em; font-weight:800; color:#1E5D9C; white-space:nowrap;}
+  .qpr-count{display:block; font-size:clamp(11px,2.9vw,12px); font-weight:800; color:#5B7386; letter-spacing:-.01em; line-height:1.22; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .qpr-btn{
+    flex:0 0 auto; min-height:34px; padding:4px 10px; border-radius:10px;
+    border:1.5px solid #F2C96B; background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%);
+    color:#92400E; font-family:inherit; font-size:clamp(12px,3.2vw,13px); font-weight:900; letter-spacing:-.035em; line-height:1.12; white-space:nowrap; cursor:pointer;
+    box-shadow:inset 0 0 0 .5px #F2C96B, 0 3px 8px -5px rgba(217,164,65,.42);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .qpr-btn:active{transform:scale(.985);}
+  .qpr-btn.done{border-color:#86EFAC; background:linear-gradient(180deg,#F3FBF5 0%,#DCFCE7 100%); color:#14532D; box-shadow:inset 0 0 0 .5px #86EFAC; cursor:default;}
+
   /* 📅 278) 다가오는 일정 — 공지사항 카드와 같은 섹션 카드 (기본 최대 3건 · 공지 있으면 컴팩트 1~2건) */
   /* 📐 288) 2026-12-26 17:05 흥국 님 "이렇게 크게 보여" — 일정이 1건이어도 카드가 남는 높이를 늘려 큰 흰 여백이 생기지 않도록,
      일정 카드는 내용 높이에 딱 맞춘다(flex:0 0 auto · max-height 없음). 남는 화면 높이는 .wrap 정렬이 나눠 맡는다. */
@@ -750,6 +780,10 @@
     .qt-passage{font-size:13.5px;}
     .qt-btn{min-height:32px;padding:3px 6px;font-size:15.5px;}
     .qt-btn svg{width:14px;height:14px;}
+    .qt-prayer{margin-top:3px; padding:2px 7px 2px 8px; gap:6px;}
+    .qpr-who{font-size:11.5px;}
+    .qpr-count{font-size:10.5px;}
+    .qpr-btn{min-height:30px; padding:3px 8px; font-size:11.5px;}
     .sec-head{margin-bottom:2px;}
     .quicks .sec-head{margin-bottom:2px;}
     .sec-title{font-size:17px;}
@@ -807,6 +841,10 @@
     .qt-title{font-size:17px;}
     .qt-passage{font-size:13px;}
     .qt-btn{min-height:30px;font-size:15px;}
+    .qt-prayer{margin-top:2px; padding:2px 6px 2px 7px; gap:5px;}
+    .qpr-who{font-size:11px;}
+    .qpr-count{font-size:10px;}
+    .qpr-btn{min-height:28px; padding:2px 7px; font-size:11px;}
     .sec-title{font-size:16.5px;}
     .sec-sub{font-size:13px;}
     .sec-head{margin-bottom:2px;}
@@ -970,6 +1008,14 @@
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6"/><path d="M9 11h4"/></svg></span>
           <span>QT 가이드</span>
         </a>
+      </div>
+      <!-- 🙏 320) 오늘의 1명 + 익명 기도 불빛 — QT 카드 맨 아래 슬림 기도 바 (학생 이름·학년만 · 누가 눌렀는지는 표시하지 않음) -->
+      <div class="qt-prayer" id="qt-prayer" hidden aria-label="오늘의 1명 기도">
+        <div class="qpr-info">
+          <div class="qpr-who"><span class="qpr-dice" aria-hidden="true">🎲</span><span class="qpr-tag">오늘의 1명:</span><b id="qpr-name"></b><span class="qpr-grade" id="qpr-grade"></span></div>
+          <span class="qpr-count" id="qpr-count">🤍 오늘 함께 기도를 시작해요</span>
+        </div>
+        <button type="button" class="qpr-btn" id="qpr-btn" aria-pressed="false" title="오늘의 1명을 위해 기도했어요">🙏 기도했어요</button>
       </div>
     </section>
 
@@ -1153,6 +1199,200 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(apply)
       .catch(function () { /* 오프라인·파일이 없을 때는 정적 기본값 유지 */ });
+  })();
+  </script>
+
+  <script>
+  /* 🙏 320) 오늘의 1명 + 익명 기도 불빛 — 첫 화면 QT 카드 맨 아래 슬림 기도 바
+     · bethel_state/students.json 읽기 전용 GET — 이름·학년만 쓰고 연락처 등 민감 정보는 버린다 (캐시에도 id·name·grade 만)
+     · 날짜(KST YYYY-MM-DD) + 기기 로컬 랜덤 시드(localStorage.bethel_prayer_seed)로 매일 다른 1명 · 학생 전원 골고루
+     · [🙏 기도했어요] → localStorage(bethel_prayer_done_v1)에 오늘 날짜+학생 id 저장(같은 날 중복 카운트 방지)
+       + bethel_daily_prayer/{YYYY-MM-DD}.json 의 total 만 PATCH(1 증가) — 누가 눌랄는지는 저장·표시하지 않는다 */
+  (function () {
+    var DB_ROOT = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+    var CACHE_KEY = 'bethel_prayer_students_cache_v1';
+    var SEED_KEY = 'bethel_prayer_seed';
+    var DONE_KEY = 'bethel_prayer_done_v1';
+    var bar = document.getElementById('qt-prayer');
+    if (!bar || typeof fetch !== 'function') return;
+    var nameEl = document.getElementById('qpr-name');
+    var gradeEl = document.getElementById('qpr-grade');
+    var btnEl = document.getElementById('qpr-btn');
+    var cntEl = document.getElementById('qpr-count');
+    var state = { date: '', student: null, total: null, done: false, busy: false };
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    /* KST(Asia/Seoul) 날짜 — 기기 시간대와 상관없이 한국 날짜 기준 */
+    function kstDateStr() {
+      var k = new Date(Date.now() + 9 * 3600 * 1000);
+      return k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate());
+    }
+    function cleanText(v) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : (v == null ? '' : String(v).trim()); }
+    /* students.json 응답에서 id·name·grade 만 뽑아 둔다 — 연락처·주소·사진 등은 절대 들고 오지 않는다 */
+    function cleanStudents(raw) {
+      var arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : []);
+      var out = [];
+      arr.forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        var id = cleanText(s.id), nm = cleanText(s.name), gr = cleanText(s.grade);
+        if (!id || !nm) return;
+        out.push({ id: id, name: nm, grade: gr });
+      });
+      return out;
+    }
+    function readCache() {
+      try {
+        var o = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (!o || !Array.isArray(o.students) || !o.students.length) return null;
+        return cleanStudents(o.students);
+      } catch (e) { return null; }
+    }
+    function writeCache(list) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), students: list })); } catch (e) { /* 무시 */ }
+    }
+    function readSeed() {
+      try {
+        var s = parseInt(localStorage.getItem(SEED_KEY) || '', 10);
+        if (s && s > 0) return s;
+        s = 0;
+        if (window.crypto && window.crypto.getRandomValues) {
+          var a = new Uint32Array(1);
+          window.crypto.getRandomValues(a);
+          s = (a[0] % 2147483646) + 1;
+        }
+        if (!s) s = (Math.floor(Math.random() * 2147483646) + 1) || 1;
+        localStorage.setItem(SEED_KEY, String(s));
+        return s;
+      } catch (e) { return 20261228; }
+    }
+    /* 시드 기반 섞기(mulberry32) — 같은 기기·같은 날이면 항상 같은 1명, 날마다 다음 사람으로 골고루 */
+    function pickStudent(list, seed, dateStr) {
+      var arr = list.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+      var a = seed >>> 0;
+      function rnd() {
+        a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(rnd() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      var dayIdx = Math.floor(Date.parse(dateStr + 'T00:00:00Z') / 86400000);
+      return arr[((dayIdx % arr.length) + arr.length) % arr.length];
+    }
+    function readDone(dateStr) {
+      try {
+        var o = JSON.parse(localStorage.getItem(DONE_KEY) || 'null');
+        if (o && o.date === dateStr && o.studentId) return o;
+      } catch (e) { /* 무시 */ }
+      return null;
+    }
+    function saveDone(dateStr, sid) {
+      try { localStorage.setItem(DONE_KEY, JSON.stringify({ date: dateStr, studentId: String(sid) })); } catch (e) { /* 무시 */ }
+    }
+    function renderCount() {
+      if (!cntEl) return;
+      if (state.total == null) { cntEl.textContent = '🤍 오늘 함께 기도'; return; }
+      if (state.total > 0) cntEl.textContent = '🤍 오늘 ' + state.total + '명 함께 기도';
+      else cntEl.textContent = '🤍 오늘 함께 기도를 시작해요';
+    }
+    function render() {
+      if (!state.student) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.setAttribute('data-prayer-date', state.date);
+      bar.setAttribute('data-done', state.done ? '1' : '0');
+      nameEl.textContent = state.student.name;
+      gradeEl.textContent = state.student.grade ? '(' + state.student.grade + ')' : '';
+      if (state.done) {
+        btnEl.textContent = '✅ 오늘 기도 완료';
+        btnEl.classList.add('done');
+        btnEl.setAttribute('aria-pressed', 'true');
+        btnEl.disabled = true;
+      } else {
+        btnEl.textContent = '🙏 기도했어요';
+        btnEl.classList.remove('done');
+        btnEl.setAttribute('aria-pressed', 'false');
+        btnEl.disabled = false;
+      }
+      renderCount();
+    }
+    function applyStudents(list) {
+      if (!list || !list.length) { bar.hidden = true; return; }
+      state.student = pickStudent(list, readSeed(), state.date);
+      var d = readDone(state.date);
+      state.done = !!(d && String(d.studentId) === String(state.student.id));
+      render();
+    }
+    function fetchCount() {
+      var url = DB_ROOT + '/bethel_daily_prayer/' + state.date + '.json?t=' + Date.now();
+      return fetch(url, { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (o) {
+          var t = (o && typeof o.total === 'number' && isFinite(o.total)) ? o.total : 0;
+          state.total = t;
+          renderCount();
+        })
+        .catch(function () { /* 못 읽으면 숫자 없이 조용히 */ });
+    }
+    function onPrayClick() {
+      if (state.busy || state.done || !state.student) return;
+      state.busy = true;
+      btnEl.disabled = true;
+      var dateStr = state.date, sid = state.student.id;
+      var url = DB_ROOT + '/bethel_daily_prayer/' + dateStr + '.json';
+      /* 익명 카운트 — 지금 total 을 다시 읽어 1만 더해 PATCH (이름·교사 정보 저장 안 함) */
+      fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
+        .catch(function () { return null; })
+        .then(function (res) { return res && res.ok ? res.json() : null; })
+        .then(function (cur) {
+          var base = (cur && typeof cur.total === 'number' && isFinite(cur.total)) ? cur.total : 0;
+          var next = base + 1;
+          return fetch(url, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ total: next })
+          }).then(function (res2) {
+            if (!res2.ok) throw new Error('prayer patch ' + res2.status);
+            return res2.json().catch(function () { return null; });
+          }).then(function (out) {
+            state.total = (out && typeof out.total === 'number' && isFinite(out.total)) ? out.total : next;
+            state.done = true;
+            state.busy = false;
+            saveDone(dateStr, sid);
+            render();
+          });
+        })
+        .catch(function () {
+          state.busy = false;
+          btnEl.disabled = false;
+          if (cntEl) cntEl.textContent = '🤍 잠시 후 다시 눌러 주세요';
+          window.setTimeout(renderCount, 2500);
+        });
+    }
+    state.date = kstDateStr();
+    /* 🗓️ 320b) 흥국 님 "그리고 토요일, 일요일은 제외" — 월~금(평일, KST)에만 표시. 토·일은 기도 바를 완전히 숨긴다 */
+    var kstDow = new Date(state.date + 'T00:00:00Z').getUTCDay();
+    if (kstDow === 0 || kstDow === 6) {
+      bar.hidden = true;
+      bar.setAttribute('data-weekend', '1');
+      return;
+    }
+    btnEl.addEventListener('click', onPrayClick);
+    var cached = readCache();
+    if (cached) applyStudents(cached);
+    fetchCount();
+    /* 최신 학생 명단(읽기 전용 GET) — 실패하면 기존 캐시 유지, 캐시도 없으면 바를 숨긴다 */
+    fetch(DB_ROOT + '/bethel_state/students.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (raw) {
+        var list = cleanStudents(raw);
+        if (!list.length) return;
+        writeCache(list);
+        applyStudents(list);
+      })
+      .catch(function () { /* 캐시 유지 / 없으면 숨김 */ });
   })();
   </script>
 

@@ -9645,6 +9645,9 @@ body.large-font .chcp-summary b{font-size:21px !important}
     <!-- 💛 313) 결석생 자동 심방 안내 — 가장 최근 주일 기준, 우리 반 결석생 연락 원터치 -->
     <div id="absent-care-card-att" class="acare-card hidden" aria-live="polite"></div>
 
+    <!-- 🕯️ 320) 오래 잊힌 친구 — 4주 이상 출석 없고 심방도 없는 친구 (4주 기록 쌓였을 때만 조용히 슬림 배너) -->
+    <div id="forgotten-card-att" class="forgotten-card hidden" aria-live="polite"></div>
+
     <div class="panel">
       <div class="att-top">
         <div class="att-date-block">
@@ -9878,6 +9881,8 @@ body.large-font .chcp-summary b{font-size:21px !important}
     </div>
     <!-- 💛 314) 슬림 1줄 배너 — 누르면 [결석·연락 필요] 필터로 -->
     <div id="absent-care-card-myclass" class="acare-card hidden" aria-live="polite"></div>
+    <!-- 🕯️ 320) 오래 잊힌 친구 — 4주 이상 출석 없고 심방도 없는 친구 (4주 기록 쌓였을 때만 조용히 슬림 배너) -->
+    <div id="forgotten-card-myclass" class="forgotten-card hidden" aria-live="polite"></div>
     <div class="myc-chips" id="myc-chips" role="group" aria-label="우리 반 필터">
       <button type="button" class="myc-chip on" id="myc-filter-all" data-myc-filter="all" aria-pressed="true" onclick="setMyClassFilter('all')">전체</button>
       <button type="button" class="myc-chip" id="myc-filter-absent" data-myc-filter="absent" aria-pressed="false" onclick="setMyClassFilter('absent')">결석·연락 필요</button>
@@ -14116,6 +14121,26 @@ body.large-font .chcp-summary b{font-size:21px !important}
       <button class="modal-close" onclick="closeModal('school-group-modal')" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body" id="school-group-modal-body"></div>
+  </div>
+</div>
+
+<!-- ===== 🕯️ 320) 오래 잊힌 친구 — 4주 이상 출석·심방 없는 친구 목록 (읽기 전용 · 이름 1탭 → 통합 창) ===== -->
+<div id="forgotten-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="fgm-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="fgm-title">🕯️ 4주 이상 연락 없는 친구</h3>
+        <p id="fgm-sub" class="fgm-sub"></p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal('forgotten-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="fgm-scope" class="fgm-scope" role="group" aria-label="포함 범위"></div>
+      <div id="fgm-list" class="fgm-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeModal('forgotten-modal')">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -18573,11 +18598,38 @@ function toggleSchoolGroup(key) {
   renderSchoolGroupModal(false);
 }
 function openSchoolGroupModal() {
+  /* 🕯️ 320) 학교별 기도 짝은 관리자모드 전용 — 일반 교사는 열지 않는다 */
+  if (!adminModeOn()) return;
   schoolGroupIncludeCanaan = false;
   schoolGroupOpenKeys = null;
   renderSchoolGroupModal(true);
   openModal('school-group-modal');
   try { const b = document.querySelector('#school-group-modal .modal-body'); if (b) b.scrollTop = 0; } catch (e) { /* 무시 */ }
+}
+/* 🤝 320) 학교별 기도 짝 추천 — 같은 학교(trim) 학생을 반·이름 순으로 2명씩 묶고,
+   홀수면 마지막 1명을 앞 조에 붙여 3명 한 조로 자연스럽게 묶는다. (2명 이상 학교만 · 미등록 제외) */
+function schoolGroupPrayerGroups(list) {
+  var out = [];
+  if (!list || list.length < 2) return out;
+  for (var i = 0; i < list.length; i += 2) out.push(list.slice(i, i + 2));
+  if (out.length >= 2 && out[out.length - 1].length === 1) {
+    var last = out.pop();
+    out[out.length - 1] = out[out.length - 1].concat(last);
+  }
+  return out;
+}
+function schoolGroupPrayerPairsHtml(key, list) {
+  if (key === '미등록' || !list || list.length < 2) return '';
+  var groups = schoolGroupPrayerGroups(list);
+  if (!groups.length) return '';
+  var inner = groups.map(function (grp) {
+    return '<span class="sg-pair">' + grp.map(function (s) {
+      return '<button type="button" class="sg-pair-name" data-sid="' + escapeHtml(s.id) + '" onclick="event.stopPropagation(); openStudentHub(this.dataset.sid)" title="' + escapeHtml(s.name) + ' 학생 통합 창 열기">' + escapeHtml(s.name) + '</button>';
+    }).join('<span class="sg-pair-dot" aria-hidden="true">·</span>') + '</span>';
+  }).join('<span class="sg-pair-sep" aria-hidden="true"> / </span>');
+  return '<div class="sg-pairs" data-school-pairs="' + escapeHtml(key) + '">' +
+    '<span class="sg-pairs-ic" aria-hidden="true">🤝</span>' +
+    '<span class="sg-pairs-label">기도 짝 추천:</span>' + inner + '</div>';
 }
 function renderSchoolGroupModal(resetOpen) {
   const body = document.getElementById('school-group-modal-body');
@@ -18628,6 +18680,7 @@ function renderSchoolGroupModal(resetOpen) {
       '<span class="sg-caret" aria-hidden="true">' + (isOpen ? '▾' : '▸') + '</span>' +
       '</button>' +
       '<div class="sg-body' + (isOpen ? '' : ' hidden') + '">' +
+      schoolGroupPrayerPairsHtml(key, list) +
       list.map(function (s) {
         const cls = getClassInfo(s.grade, s.team);
         const clsLabel = classDisplayLabel(s.grade, classShortLabel(cls));
@@ -35419,7 +35472,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 07:25';
+const APP_BUILD = '2026-12-28 16:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -55233,6 +55286,52 @@ body.large-font .sg-act{font-size:14px}
 @media (max-width:380px){.sg-act{font-size:12.5px;letter-spacing:-.04em;padding:6px 2px}}
 </style>
 
+<style id="build-320">
+/* ==========================================================================
+   🕯️ 320) 2026-12-28 흥국 님 부흥 기능 — ① 오래 잊힌 친구(우리 반 · 관리자 출석 상단 슬림 배너)
+   · attendance 에 서로 다른 주일 4개 이상 기록이 쌓이기 전에는 숨김(1/1 리셋 직후 오작동 0)
+   · 최근 4주 모두 출석(present) 없고 그 28일 내 심방 기록도 없는 학생만 조용히 알림
+   · ② 학교별 기도 짝 — 관리자 전용 #school-group-modal 안 각 학교 그룹(2명 이상) 1줄 추천
+   ========================================================================== */
+.forgotten-card{min-width:0}
+.forgotten-card.hidden{display:none !important}
+.fgt-slim{display:flex;align-items:center;gap:7px;width:100%;min-height:44px;padding:7px 10px;border:1.5px solid #C7C0E8;border-radius:14px;background:linear-gradient(180deg,#FAF8FF 0%,#F0ECFB 100%);color:#3B3160;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.02em;cursor:pointer;text-align:left;box-shadow:inset 0 0 0 .5px #C7C0E8;-webkit-tap-highlight-color:transparent}
+.fgt-slim > *{flex:0 0 auto}
+.fgt-slim .fs-ic{font-size:17px;line-height:1}
+.fgt-slim .fs-txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgt-slim .fs-txt b{font-weight:900;font-size:15.5px;color:#5B3EA8;font-variant-numeric:tabular-nums}
+.fgt-slim .fs-go{font-size:12.5px;font-weight:900;color:#FFFFFF;background:#6D5BB5;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.fgt-slim:active{filter:brightness(.98)}
+@media (max-width:380px){.fgt-slim{padding:6px 8px;gap:6px;font-size:12.5px;min-height:42px}.fgt-slim .fs-ic{font-size:16px}.fgt-slim .fs-txt b{font-size:14.5px}.fgt-slim .fs-go{font-size:12px;padding:3px 8px}}
+#forgotten-modal{z-index:58}
+#forgotten-modal .modal-box{max-width:580px}
+#forgotten-modal .modal-head{background:linear-gradient(180deg,#F3F0FF 0%,#E7E2FA 100%);color:#2F2650}
+#forgotten-modal .modal-head h3{font-size:17px;font-weight:900;color:#2F2650}
+.fgm-sub{margin-top:3px;font-size:12.5px;font-weight:800;color:#54497A;line-height:1.45}
+#forgotten-modal .modal-close{background:#FFFFFF;color:#2F2650}
+.fgm-scope{display:flex;gap:6px;min-width:0}
+.fgm-toggle{flex:1 1 0;min-width:0;min-height:40px;padding:6px 8px;border-radius:11px;border:1.5px solid #C7C0E8;background:#FFFFFF;color:#3B3160;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
+.fgm-toggle.on{background:#6D5BB5;border-color:#5A48A0;color:#FFFFFF}
+.fgm-list{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fgm-row{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 10px;border:1px solid #D9D3F0;border-radius:12px;background:#FFFFFF;font-weight:800}
+.fgm-row-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fgm-line{display:flex;align-items:center;gap:5px;min-width:0}
+.fgm-name{border:0;background:none;padding:0;font-family:inherit;font-size:16px;font-weight:900;color:#1F1740;text-decoration:underline;text-decoration-color:#C7C0E8;text-underline-offset:3px;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgm-cls{font-size:11.5px;font-weight:800;color:#54497A;background:#F1EEFB;border:1px solid #D9D3F0;border-radius:999px;padding:1px 7px;white-space:nowrap;flex:0 0 auto}
+.fgm-meta{font-size:11.5px;font-weight:700;color:#64748B;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgm-empty{padding:18px 10px;text-align:center;font-size:14px;font-weight:800;color:#475569;border:1.5px dashed #CBD5E1;border-radius:14px;background:#F8FAFC}
+/* 🤝 학교별 기도 짝 — 각 학교 그룹 안 1줄(작은 칩으로 자연스럽게 줄바꿈) */
+.sg-pairs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:7px 10px;border-bottom:1px solid #E1EEEF;background:#F8F7FF;font-size:12px;font-weight:800;color:#3B3160;line-height:1.35;min-width:0}
+.sg-pairs-ic{flex:0 0 auto;font-size:14px;line-height:1}
+.sg-pairs-label{flex:0 0 auto;font-weight:900;color:#4C3D8F;white-space:nowrap}
+.sg-pair{display:inline-flex;align-items:center;gap:1px;padding:2px 6px;border-radius:999px;border:1px solid #D9D3F0;background:#FFFFFF;white-space:nowrap}
+.sg-pair-name{border:0;background:none;padding:1px;font-family:inherit;font-size:12px;font-weight:900;color:#2F2650;cursor:pointer;text-decoration:underline;text-decoration-color:#C7C0E8;text-underline-offset:2px}
+.sg-pair-name:active{color:#6D5BB5}
+.sg-pair-dot{color:#9A93B8;font-weight:900;padding:0 1px}
+.sg-pair-sep{color:#B8B2CF;font-weight:900}
+@media (max-width:380px){.sg-pairs{padding:6px 8px;gap:3px 4px;font-size:11px}.sg-pair{padding:1px 4px}.sg-pair-name{font-size:11px}}
+</style>
+
 
 
 <script>
@@ -56586,6 +56685,7 @@ function absentSlimHtml(kind, info) {
 /* 313 의 크게 펼친 결석생 카드 대신 — 슬림 1줄 배너만 (흥국 님 "이번주 연락할 친구는 한탭에서 보는 것이") */
 function renderAbsentCareCard(kind) {
   var box = document.getElementById('absent-care-card-' + kind);
+  if (kind === 'att' || kind === 'myclass') { try { renderForgottenCard(kind); } catch (eF) { /* 무시 */ } }
   if (!box) return;
   var students = null;
   try {
@@ -56602,6 +56702,172 @@ function renderAbsentCareCards() {
   renderAbsentCareCard('vis');
   renderAbsentCareCard('pastor');
   renderAbsentCareCard('myclass');
+}
+
+/* ============================== 🕯️ 320) 오래 잊힌 친구 — 조용한 슬림 배너 + 목록 모달 ============================== */
+/* 흥국 님 부흥 기능 2번 — 결석 체크가 늦어져도 4주 이상 안 보이고 심방도 없는 친구를 티 나지 않게 알려 준다.
+   ① 2027-01-01 기준 리셋 직후 오작동 방지 — attendance 에 서로 다른 주일이 4개 이상 쌓이기 전에는 0명/비노출
+   ② 최근 4주(기준 주일 포함 4주일) 모두 출석(present)이 없고 그 28일 안에 visitations 기록도 없는 학생만
+   ③ 교사모드 = 자기 반(myclassScope) · 관리자모드 = 정규·새가족(기본) / 광야 포함 선택 가능 · 읽기 전용 조회(저장 0) */
+var forgottenModalKind = 'myclass';
+var forgottenIncludeCanaan = false;
+
+function forgottenRecordedSundays() {
+  var map = (appState && appState.attendance) || {};
+  var today = getTodayString();
+  var out = [];
+  Object.keys(map).forEach(function (d) {
+    var ds = String(d || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+    if (ds > today) return;
+    if (!isSundayDate(ds)) return;
+    var recs = map[ds] || {};
+    var has = Object.keys(recs).some(function (sid) {
+      var r = recs[sid];
+      return !!(r && normStatus(r.status || ''));
+    });
+    if (has) out.push(ds);
+  });
+  out.sort();
+  return out;
+}
+
+function forgottenScopeStudents(kind) {
+  if (kind === 'myclass') {
+    try { return myclassScope().roster || []; } catch (e) { return []; }
+  }
+  if (adminModeOn()) {
+    if (forgottenIncludeCanaan) return (appState.students || []).slice();
+    try { return normalStudents(); } catch (e2) {
+      return (appState.students || []).filter(function (s) { return !isCanaanStudent(s); });
+    }
+  }
+  try { return myclassScope().roster || []; } catch (e3) { return []; }
+}
+
+function forgottenInfoFor(students) {
+  var sundays = forgottenRecordedSundays();
+  var today = getTodayString();
+  var res = { eligible: sundays.length >= 4, weeks: sundays.length, recent: [], startDate: '', endDate: today, students: [], total: 0 };
+  if (!res.eligible) return res;
+  var refDate = sundays[sundays.length - 1];
+  var recent = hubRecentSundays(refDate, 4);   /* 오래된 것 → 기준 주일 */
+  res.recent = recent;
+  res.startDate = recent[0];
+  var startDate = recent[0];
+  /* 그 28일 안(오래된 4주일 ~ 오늘)에 심방 기록이 있는 학생은 제외 */
+  var visited = {};
+  (appState.visitations || []).forEach(function (v) {
+    if (!v || !v.studentId) return;
+    var d = String(v.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    if (d < startDate || d > today) return;
+    visited[String(v.studentId)] = true;
+  });
+  var pool = (students || []).filter(function (s) { return !!s && !isOccasionalStudent(s); });
+  var out = [];
+  pool.forEach(function (stu) {
+    var wasPresent = recent.some(function (d) { return isPresentStatus(hubStatusOf(stu.id, d)); });
+    if (wasPresent) return;
+    if (visited[String(stu.id)]) return;
+    out.push(stu);
+  });
+  out.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
+  res.students = out;
+  res.total = out.length;
+  return res;
+}
+
+function forgottenLastDate(sid, type) {
+  var best = '';
+  var today = getTodayString();
+  if (type === 'visit') {
+    (appState.visitations || []).forEach(function (v) {
+      if (!v || String(v.studentId) !== String(sid)) return;
+      var d = String(v.date || '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today && d > best) best = d;
+    });
+    return best;
+  }
+  var map = (appState && appState.attendance) || {};
+  Object.keys(map).forEach(function (d) {
+    var ds = String(d || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds) || ds > today) return;
+    if (isPresentStatus(hubStatusOf(sid, ds)) && ds > best) best = ds;
+  });
+  return best;
+}
+
+function renderForgottenCard(kind) {
+  var box = document.getElementById('forgotten-card-' + kind);
+  if (!box) return;
+  var info;
+  try { info = forgottenInfoFor(forgottenScopeStudents(kind)); } catch (e) { info = { eligible: false, weeks: 0, total: 0 }; }
+  box.setAttribute('data-weeks', String(info.weeks || 0));
+  if (!info.eligible || !info.total) { box.className = 'forgotten-card hidden'; box.innerHTML = ''; return; }
+  box.className = 'forgotten-card';
+  box.innerHTML = '<button type="button" class="fgt-slim" data-fgt-kind="' + escapeHtml(kind) + '" data-fgt-count="' + info.total + '" onclick="openForgottenModal(\'' + escapeHtml(kind) + '\')" title="4주 이상 연락 없는 친구 보기">' +
+    '<span class="fs-ic" aria-hidden="true">🕯️</span>' +
+    '<span class="fs-txt">4주 이상 연락 없는 친구 <b>' + info.total + '</b>명</span>' +
+    '<span class="fs-go">보기 ›</span>' +
+    '</button>';
+}
+
+function forgottenClassLabel(stu) {
+  try { return classDisplayLabel(stu.grade, classShortLabel(getClassInfo(stu.grade, stu.team))); } catch (e) { return ''; }
+}
+function openForgottenModal(kind) {
+  forgottenModalKind = (kind === 'att') ? 'att' : 'myclass';
+  forgottenIncludeCanaan = false;
+  openModal('forgotten-modal');
+  renderForgottenModal();
+  try { var b = document.querySelector('#forgotten-modal .modal-body'); if (b) b.scrollTop = 0; } catch (e) { /* 무시 */ }
+}
+function setForgottenCanaan(flag) {
+  forgottenIncludeCanaan = !!flag;
+  renderForgottenModal();
+}
+function renderForgottenModal() {
+  var modal = document.getElementById('forgotten-modal');
+  if (!modal || !modal.classList.contains('open')) return;
+  var students = forgottenScopeStudents(forgottenModalKind);
+  var info = forgottenInfoFor(students);
+  var sub = document.getElementById('fgm-sub');
+  if (sub) {
+    sub.textContent = info.eligible
+      ? ('최근 4주(' + myclassShortDate(info.startDate) + '~' + myclassShortDate(info.recent[3]) + ') 출석 없음 · 28일 내 심방 없음 · 기준 주일 ' + info.recent[3] + ' · 읽기 전용')
+      : '출석 기록이 4주 이상 쌓이면 보여 줍니다. (지금 ' + (info.weeks || 0) + '주)';
+  }
+  var title = document.getElementById('fgm-title');
+  if (title) title.textContent = '🕯️ 4주 이상 연락 없는 친구 ' + (info.total || 0) + '명';
+  var scope = document.getElementById('fgm-scope');
+  if (scope) {
+    var showToggle = adminModeOn() && forgottenModalKind === 'att';
+    scope.style.display = showToggle ? 'flex' : 'none';
+    scope.innerHTML = showToggle
+      ? '<button type="button" class="fgm-toggle' + (forgottenIncludeCanaan ? '' : ' on') + '" id="fgm-scope-normal" aria-pressed="' + (forgottenIncludeCanaan ? 'false' : 'true') + '" onclick="setForgottenCanaan(false)">정규·새가족</button>' +
+        '<button type="button" class="fgm-toggle' + (forgottenIncludeCanaan ? ' on' : '') + '" id="fgm-scope-canaan" aria-pressed="' + (forgottenIncludeCanaan ? 'true' : 'false') + '" onclick="setForgottenCanaan(true)">광야 포함</button>'
+      : '';
+  }
+  var list = document.getElementById('fgm-list');
+  if (!list) return;
+  if (!info.eligible) { list.innerHTML = '<div class="fgm-empty">출석 기록이 4주 이상 쌓이면 이곳에 보여 드려요.</div>'; return; }
+  if (!info.total) { list.innerHTML = '<div class="fgm-empty">4주 이상 연락이 끊긴 친구가 없어요. 🌱</div>'; return; }
+  list.innerHTML = info.students.map(function (stu) {
+    var lastA = forgottenLastDate(stu.id, 'att');
+    var lastV = forgottenLastDate(stu.id, 'visit');
+    var cls = forgottenClassLabel(stu);
+    return '<div class="fgm-row" data-sid="' + escapeHtml(stu.id) + '">' +
+      '<div class="fgm-row-main">' +
+        '<div class="fgm-line">' +
+          '<button type="button" class="fgm-name" data-sid="' + escapeHtml(stu.id) + '" onclick="openStudentHub(this.dataset.sid)" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' + escapeHtml(stu.name) + '</button>' +
+          (cls ? '<span class="fgm-cls">' + escapeHtml(cls) + '</span>' : '') +
+        '</div>' +
+        '<span class="fgm-meta">마지막 출석 ' + (lastA ? escapeHtml(myclassShortDate(lastA)) : '기록 없음') + ' · 마지막 심방 ' + (lastV ? escapeHtml(myclassShortDate(lastV)) : '없음') + '</span>' +
+      '</div>' +
+      '<button type="button" class="btn btn-outline" data-sid="' + escapeHtml(stu.id) + '" onclick="openStudentHub(this.dataset.sid)" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">보기 ›</button>' +
+    '</div>';
+  }).join('');
 }
 
 function onAbsentSlimClick(kind) {
