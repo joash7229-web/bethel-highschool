@@ -321,7 +321,8 @@
   .qpr-tag{flex:0 0 auto; color:#4E6577; font-weight:800;}
   .qpr-link{display:inline-flex; align-items:center; gap:3px; min-width:0; max-width:100%; color:inherit; text-decoration:none; border-radius:6px; -webkit-tap-highlight-color:transparent;}
   .qpr-link:active{opacity:.65;}
-  .qpr-link b{min-width:0; font-weight:900; color:#12304C; text-decoration:underline; text-decoration-color:#7FA7D9; text-decoration-thickness:2px; text-underline-offset:3px;}
+  /* 🔍 330) 흥국 님 "그곳을 짠하게" · "지금 탭안에 있는 이름" — QT 카드 「오늘의 1명」 줄 학생 이름을 더 진하고 선명하게(딜 네이비 #0F3D5E · 900 · 17px대 · 굵은 밑줄) */
+  .qpr-link b{min-width:0; font-size:clamp(16.5px,4.5vw,17.5px); font-weight:900; color:#0F3D5E; letter-spacing:-.04em; text-decoration:underline; text-decoration-color:#1E5D9C; text-decoration-thickness:2.5px; text-underline-offset:3px;}
   .qpr-grade{flex:0 0 auto; font-size:.86em; font-weight:800; color:#1E5D9C; white-space:nowrap;}
   .qpr-go{flex:0 0 auto; margin-left:-1px; font-size:1.05em; font-weight:900; color:#1E5D9C; line-height:1;}
   .qpr-sub{display:block; min-width:0;}
@@ -1097,7 +1098,37 @@
   }
   .hp-more:active{filter:brightness(.94); transform:scale(.99);}
   .hp-more:focus-visible{outline:3px solid #0B8462; outline-offset:2px;}
+  /* 🙏 330) 상세 창 안 미리보기 안내 한 줄 (2027-01-04 전 평일일 때만) */
+  .hp-preview{margin:0; align-self:center; padding:4px 11px; border-radius:999px; border:1px solid #B5CEE9; background:#FFFFFF; color:#2D5E93; font-size:12px; font-weight:800; letter-spacing:-.02em; line-height:1.35; text-align:center;}
+  .hp-preview[hidden]{display:none !important;}
   @media (prefers-reduced-motion: reduce){.hp-box{animation:none;}}
+
+  /* 🙏 330) 오늘의 1명 자동 플로팅 카드 — 평일 하루 1회 · 화면을 가리지 않는다(배경 차단 0 · pointer-events:none 레이어 위 카드만 터치) */
+  .hpf-layer{position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:1100; display:none; justify-content:center; padding:0 12px; pointer-events:none;}
+  .hpf-layer.open{display:flex;}
+  .hpf-card{pointer-events:auto; width:100%; max-width:440px; box-sizing:border-box; display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px; border-radius:18px; border:1.5px solid #B5CEE9; background:linear-gradient(180deg,#FFFFFF 0%,#F2F8FD 100%); box-shadow:0 20px 44px -18px rgba(18,42,66,.5), 0 4px 12px -6px rgba(18,42,66,.2); animation:hpf-up .22s ease-out;}
+  @keyframes hpf-up{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  .hpf-head{display:flex; align-items:center; gap:9px;}
+  .hpf-avatar{flex:none; width:42px; height:42px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#E3F0FA; color:#1E5D9C; font-size:15px; font-weight:900; letter-spacing:-.04em;}
+  .hpf-avatar img{width:100%; height:100%; object-fit:cover; display:block;}
+  .hpf-who{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:1px;}
+  .hpf-label{display:flex; align-items:center; flex-wrap:wrap; gap:3px 5px; font-size:12px; font-weight:800; color:#4E6577; letter-spacing:-.02em; line-height:1.25;}
+  .hpf-preview{display:inline-flex; align-items:center; padding:1px 6px; border-radius:999px; border:1px solid #B5CEE9; background:#FFFFFF; color:#2D5E93; font-size:10.5px; font-weight:800; line-height:1.35; white-space:nowrap;}
+  .hpf-preview[hidden]{display:none !important;}
+  .hpf-name-line{display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; min-width:0;}
+  .hpf-name{font-size:18px; font-weight:900; color:#12304C; letter-spacing:-.03em; line-height:1.2; overflow-wrap:anywhere;}
+  .hpf-grade{font-size:13px; font-weight:800; color:#1E5D9C; white-space:nowrap;}
+  .hpf-close{flex:none; width:32px; height:32px; border-radius:50%; border:1px solid #C9DAEC; background:#FFFFFF; color:#17324D; font-family:inherit; font-size:15px; font-weight:900; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .hpf-close:active{background:#EAF3FC;}
+  .hpf-btns{display:flex; gap:7px;}
+  .hpf-btn{flex:1 1 0; min-width:0; min-height:40px; padding:6px 8px; border-radius:12px; font-family:inherit; font-size:14.5px; font-weight:900; letter-spacing:-.02em; cursor:pointer; -webkit-tap-highlight-color:transparent; line-height:1.15;}
+  .hpf-view{flex:0 0 auto; padding:6px 16px; border:1.5px solid #C9DAEC; background:#FFFFFF; color:#17324D;}
+  .hpf-view:active{background:#EAF3FC;}
+  .hpf-pray{border:1.5px solid #86C9B4; background:linear-gradient(180deg,#F0FBF6 0%,#DCF5EA 100%); color:#0B6B52;}
+  .hpf-pray:active{transform:scale(.985);}
+  .hpf-pray.done{border-color:#86EFAC; background:linear-gradient(180deg,#F3FBF5 0%,#DCFCE7 100%); color:#14532D; cursor:default;}
+  .hpf-pray:disabled{opacity:1;}
+  @media (prefers-reduced-motion: reduce){.hpf-card{animation:none;}}
 
   /* 🤍 327) 하루 한 번 첫 화면 인사 팝업 — 뒤로 가기 가로채기 없음 · KST 날짜 1회만 · 34개 위로 말씀 순환 */
   body.dc-open{overflow:hidden;}
@@ -1339,6 +1370,7 @@
         <button type="button" class="hp-close" id="hp-close" aria-label="닫기"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
       </div>
       <div class="hp-body" id="hp-body">
+        <p class="hp-preview" id="hp-preview" hidden>미리보기 · 1/4 정식 시작</p>
         <div class="hp-top">
           <div class="hp-avatar" id="hp-avatar" aria-hidden="true"></div>
           <div class="hp-who">
@@ -1359,6 +1391,24 @@
           <button type="button" class="hp-close-btn" id="hp-close-btn">닫기</button>
           <a class="hp-more" id="hp-more" href="./app.html">📋 상세 출석 기록은 앱에서 보기 ›</a>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🙏 330) 오늘의 1명 자동 플로팅 카드 — 평일 하루 1회 · 확인/닫기를 안 눌러도 뒤 화면 바로 사용(배경 차단 0 · 12초 뒤 자동 사라짐) -->
+  <div class="hpf-layer" id="home-prayer-float" aria-hidden="true">
+    <div class="hpf-card" id="hpf-card" role="region" aria-label="오늘의 1명 기도">
+      <div class="hpf-head">
+        <span class="hpf-avatar" id="hpf-avatar" aria-hidden="true"></span>
+        <div class="hpf-who">
+          <span class="hpf-label">🙏 오늘의 1명 <span class="hpf-preview" id="hpf-preview" hidden>미리보기 · 1/4 시작</span></span>
+          <span class="hpf-name-line"><b class="hpf-name" id="hpf-name"></b><span class="hpf-grade" id="hpf-grade"></span></span>
+        </div>
+        <button type="button" class="hpf-close" id="hpf-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="hpf-btns">
+        <button type="button" class="hpf-btn hpf-view" id="hpf-view">보기</button>
+        <button type="button" class="hpf-btn hpf-pray" id="hpf-pray" aria-pressed="false">🙏 기도했어요</button>
       </div>
     </div>
   </div>
@@ -1566,6 +1616,7 @@
       }
       renderCount();
       if (hp.open) renderHpModal();   /* 🙏 327) 모달이 열려 있으면 이름·학년 즉시 반영 */
+      if (floatOpen) renderFloat();   /* 🙏 330) 플로팅 카드가 떠 있으면 함께 반영 */
     }
     function applyStudents(list) {
       if (!list || !list.length) { bar.hidden = true; return; }
@@ -1573,6 +1624,8 @@
       var d = readDone(state.date);
       state.done = !!(d && String(d.studentId) === String(state.student.id));
       render();
+      /* 🙏 330) 명단 준비 완료 → 자동 플로팅 카드 1회 시도 (다음 태스크에서 — 환영 인사 팝업의 open 상태를 본 뒤) */
+      window.setTimeout(tryAutoFloat, 0);
     }
     function fetchCount() {
       var url = DB_ROOT + '/bethel_daily_prayer/' + state.date + '.json?t=' + Date.now();
@@ -1670,6 +1723,7 @@
     var hpRecList = document.getElementById('hp-rec-list');
     var hpRecCount = document.getElementById('hp-rec-count');
     var hpMore = document.getElementById('hp-more');
+    var hpPreview = document.getElementById('hp-preview');
     var hp = { open: false, lastFocus: null };
     var recCache = { prayerRequests: undefined, visitations: undefined, pending: {}, failed: {} };
 
@@ -1841,6 +1895,7 @@
         var moreHref = './app.html?hub=' + encodeURIComponent(id);
         if (hpMore.getAttribute('href') !== moreHref) hpMore.setAttribute('href', moreHref);
       }
+      if (hpPreview) hpPreview.hidden = !state.preview;
 
       /* 🙏 기도제목 — 최신순 */
       if (hpPrayerList) {
@@ -1921,7 +1976,9 @@
     }
     function openHpModal() {
       if (!hpModal || !state.student) return;
-      hp.lastFocus = document.activeElement;
+      if (floatOpen) hideFloat();      /* 🙏 330) 자동 플로팅 카드가 떠 있으면 상세 창을 열며 함께 닫는다 */
+      var ae = document.activeElement;
+      hp.lastFocus = (ae && ae !== document.body && ae.offsetParent !== null) ? ae : null;
       hp.open = true;
       hpModal.classList.add('open');
       hpModal.setAttribute('aria-hidden', 'false');
@@ -1960,12 +2017,142 @@
         if (ev.key === 'Escape' || ev.key === 'Esc') { ev.preventDefault(); closeHpModal(); }
       });
     }
+    /* ════════════════════════════════════════════════════════════════════
+       🙏 330) 오늘의 1명 자동 플로팅 카드 (#home-prayer-float)
+       · 흥국 님 "오늘의 한명이 창으로 뜨게 그러나 확인 안해도 앱은 이용할수 있도록" · "안눌려도 되게"
+       · 평일(KST 월~금) 하루 1회만 자동 노출 — localStorage bethel_daily_prayer_popup_date_v1
+       · 배경 차단 0 (레이어 pointer-events:none · 카드만 터치) → 닫기를 안 눌러도 뒤쪽 첫 화면 버튼·스크롤 그대로 사용
+       · 그냥 두면 12초 뒤 스스로 사라지고, 화면의 다른 곳을 누르면 함께 닫힌다 · ✕ 닫기 · 보기(상세 창) · 🙏 기도했어요
+       · 하루 1회 환영 인사 팝업(#daily-comfort-modal)이 열려 있으면 닫힌 뒤에 노출
+       · history 조작 0 · DB 쓰기 0(기도했어요는 기존 onPrayClick 그대로 — 미리보기에서는 저장도 0)
+       ════════════════════════════════════════════════════════════════════ */
+    var POPUP_KEY = 'bethel_daily_prayer_popup_date_v1';
+    var FLOAT_MS = 12000;
+    var floatLayer = document.getElementById('home-prayer-float');
+    var floatCard = document.getElementById('hpf-card');
+    var floatClose = document.getElementById('hpf-close');
+    var floatView = document.getElementById('hpf-view');
+    var floatPray = document.getElementById('hpf-pray');
+    var floatAvatar = document.getElementById('hpf-avatar');
+    var floatName = document.getElementById('hpf-name');
+    var floatGrade = document.getElementById('hpf-grade');
+    var floatPreview = document.getElementById('hpf-preview');
+    var floatOpen = false;
+    var floatTimer = null;
+    var floatPending = false;
+    function readPopupDate() {
+      try { return localStorage.getItem(POPUP_KEY) || ''; } catch (e) { return ''; }
+    }
+    function writePopupDate(d) {
+      try { localStorage.setItem(POPUP_KEY, d); } catch (e) { /* 무시 */ }
+    }
+    function clearFloatTimer() {
+      if (floatTimer) { window.clearTimeout(floatTimer); floatTimer = null; }
+    }
+    function renderFloat() {
+      if (!floatLayer || !state.student) return;
+      var id = String(state.student.id);
+      var rec = fullStudentMap[id] || null;
+      var nm = (rec && rec.name) || state.student.name || '';
+      if (floatName) floatName.textContent = nm;
+      if (floatGrade) floatGrade.textContent = state.student.grade ? '(' + state.student.grade + ')' : '';
+      if (floatAvatar) {
+        floatAvatar.textContent = '';
+        if (rec && rec.photo) {
+          var img = document.createElement('img');
+          img.src = rec.photo; img.alt = '';
+          floatAvatar.appendChild(img);
+        } else {
+          floatAvatar.textContent = nm.length > 2 ? nm.slice(-2) : nm;
+        }
+      }
+      if (floatPreview) floatPreview.hidden = !state.preview;
+      if (floatPray) {
+        if (state.done) {
+          floatPray.textContent = '✅ 오늘 기도 완료';
+          floatPray.classList.add('done');
+          floatPray.setAttribute('aria-pressed', 'true');
+          floatPray.disabled = !state.preview;
+        } else {
+          floatPray.textContent = '🙏 기도했어요';
+          floatPray.classList.remove('done');
+          floatPray.setAttribute('aria-pressed', 'false');
+          floatPray.disabled = false;
+        }
+      }
+    }
+    function showFloatAuto() {
+      if (!floatLayer || floatOpen || !state.student) return false;
+      if (readPopupDate() === state.date) return false;
+      writePopupDate(state.date);         /* 오늘 1회 — 닫은 뒤 재방문에는 자동으로 다시 안 뜬다 */
+      floatOpen = true;
+      renderFloat();
+      floatLayer.classList.add('open');
+      floatLayer.setAttribute('aria-hidden', 'false');
+      ensureFullStudent(String(state.student.id));
+      clearFloatTimer();
+      floatTimer = window.setTimeout(function () { floatTimer = null; hideFloat(); }, FLOAT_MS);
+      return true;
+    }
+    function hideFloat() {
+      if (!floatLayer) return;
+      clearFloatTimer();
+      if (!floatOpen) return;
+      floatOpen = false;
+      floatLayer.classList.remove('open');
+      floatLayer.setAttribute('aria-hidden', 'true');
+    }
+    function tryAutoFloat() {
+      if (floatOpen || hp.open || !state.student) return;
+      if (readPopupDate() === state.date) return;
+      var dc = document.getElementById('daily-comfort-modal');
+      if (dc && dc.classList.contains('open')) { floatPending = true; return; }  /* 환영 인사가 닫힌 뒤에 노출 */
+      showFloatAuto();
+    }
+    document.addEventListener('bethel:daily-comfort-closed', function () {
+      if (!floatPending) return;
+      floatPending = false;
+      showFloatAuto();
+    });
+    if (floatLayer) {
+      floatLayer.setAttribute('data-auto-date', state.date);
+      if (floatClose) floatClose.addEventListener('click', hideFloat);
+      if (floatView) floatView.addEventListener('click', function () {
+        hideFloat();
+        openHpModal();
+      });
+      if (floatPray) floatPray.addEventListener('click', function () {
+        if (!state.student || floatPray.disabled) return;
+        onPrayClick();
+        /* 기도했어요 — 잠깐 ✅ 로 보여 주고 스르륵 사라진다 */
+        clearFloatTimer();
+        floatTimer = window.setTimeout(function () { floatTimer = null; hideFloat(); }, 2500);
+        renderFloat();
+      });
+      if (floatCard) {
+        floatCard.addEventListener('pointerdown', function () {
+          clearFloatTimer();     /* 카드를 만지면 자동 닫힘 예약을 멈춘다 */
+        });
+      }
+      /* 확인/닫기를 안 눌러도 — 화면의 다른 곳(다른 버튼 포함)을 누르면 함께 닫힌다 */
+      document.addEventListener('pointerdown', function (ev) {
+        if (!floatOpen) return;
+        if (floatCard && floatCard.contains(ev.target)) return;
+        hideFloat();
+      }, true);
+      document.addEventListener('keydown', function (ev) {
+        if (!floatOpen) return;
+        if (ev.key === 'Escape' || ev.key === 'Esc') hideFloat();
+      });
+    }
     var cached = readCache();
     if (cached) applyStudents(cached);
     /* 미리보기에서는 오늘 카운트를 읽지도 쓰지도 않는다 */
     if (!state.preview) fetchCount();
     /* 최신 학생 명단(읽기 전용 GET) — loadStudents() 로 1회만 (인라인 모달과 같은 요청을 재사용) */
     loadStudents();
+    /* 🙏 330) 평일 하루 1회 자동 플로팅 카드 — students 준비된 뒤(빈 카드 깜빡임 0) */
+    window.setTimeout(tryAutoFloat, 0);
   })();
   </script>
 
@@ -2169,6 +2356,8 @@
       dcModal.classList.remove('open');
       dcModal.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('dc-open');
+      /* 🙏 330) 환영 인사가 닫히면 — 기다리던 오늘의 1명 플로팅 카드를 이어서 보여 준다 */
+      try { document.dispatchEvent(new CustomEvent('bethel:daily-comfort-closed')); } catch (e7) { /* 무시 */ }
     }
     dcModal.classList.add('open');
     dcModal.setAttribute('aria-hidden', 'false');
