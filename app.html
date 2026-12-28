@@ -16318,6 +16318,8 @@ function openModal(id) {
 }
 function closeModal(id) {
   const m = document.getElementById(id); if (m) m.classList.remove('open');
+  /* 🔒 322b) 학생 통합 창을 닫으면 '오늘의 1명 기도 보기' 읽기 전용 잠금도 함께 푼다 — 이후 앱 안에서 열면 기존 권한대로 */
+  if (id === 'student-hub-modal') { try { hubReadOnlyMode = false; } catch (eR) { /* 무시 */ } }
   try {
     const st = window.__modalHistStack || [];
     const at = st.lastIndexOf(id);
@@ -35481,7 +35483,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 16:32';
+const APP_BUILD = '2026-12-28 16:55';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -51428,7 +51430,8 @@ function startApp() {
   } catch (e) { /* 무시 */ }
   /* 🔗 321) 홈 [오늘의 1명] 이름 → app.html?hub={studentId} — 자료를 받으면 학생 통합 창(#student-hub-modal)을 바로 연다
      · 주소의 hub 파라미터는 한 번만 쓰고 history.replaceState 로 정리 → 닫은 뒤 새로고침해도 다시 열리지 않는다
-     · 권한은 기존 #student-hub-modal 규칙 그대로 (일반 교사가 광야·다른 반 학생을 열면 읽기 전용 안내 · 수정 버튼 숨김) */
+     · 🔒 322b) 흥국 님 "수정 ,저장은 안돼게" — 이 링크로 연 학생 창은 관리자여도 무조건 읽기 전용
+       (빠른 기록·저장·신상 수정·출석 체크·새가족 체크 잠금 · 닫으면 hubReadOnlyMode 해제) */
   try {
     const _hubQ = new URLSearchParams(location.search);
     const _hubId = String(_hubQ.get('hub') || '').trim();
@@ -51451,7 +51454,7 @@ function startApp() {
             const _np = document.getElementById('notice-popup-modal');
             if (_np && _np.classList.contains('open')) closeModal('notice-popup-modal');
           } catch (eHub1) { /* 무시 */ }
-          openStudentHub(_hubStu.id);
+          openStudentHub(_hubStu.id, { readOnly: true });
         } catch (eHub2) { clearInterval(_hubTimer); }
       }, 250);
     }
@@ -55005,6 +55008,9 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only#pq-notice-publi
 .hub-nf-step.on{background:#059669;border-color:#047857;box-shadow:0 2px 6px -3px rgba(4,120,87,.45)}
 .hub-nf-step.on b,.hub-nf-step.on span{color:#FFFFFF}
 .hub-nf-step:active{transform:scale(.97)}
+/* 🔒 322b) 오늘의 1명 기도 보기 — 새가족 4주 정착 체크는 보기만 (disabled) */
+.hub-nf-step[disabled]{cursor:default;opacity:.92}
+.hub-nf-step[disabled]:active{transform:none}
 body.large-font .hub-nf-step{min-height:56px}
 body.large-font .hub-nf-step b{font-size:12.5px}
 body.large-font .hub-nf-step span{font-size:14px}
@@ -55949,6 +55955,9 @@ function renderAbsentCareCards() {
 var hubStudentId = '';
 var hubQuickType = '전화';
 var hubFocusFormOnOpen = false;
+/* 🔒 322b) 오늘의 1명 기도 링크(app.html?hub=)로 연 학생 창 — 관리자여도 무조건 읽기 전용.
+   openStudentHub 가 열 때마다 opts.readOnly 로 정하고, closeModal('student-hub-modal') 에서 풀린다. */
+var hubReadOnlyMode = false;
 var HUB_QUICK_VIS_TYPE = { '전화': '전화심방', '문자': '카톡/문자', '만남': '대면심방' };
 
 function hubStudentOf() {
@@ -55958,6 +55967,7 @@ function hubStudentOf() {
 /* 통합 창에서 출석·심방·기도제목을 쓰고 '✏️ 신상 수정'을 누를 수 있는가 —
    담임 자기 반·지정 관리자만. 다른 반 학생은 읽기 전용 (기존 권한 규칙 그대로). */
 function hubCanWriteFor(stu) {
+  if (hubReadOnlyMode) return false;
   if (!stu) return false;
   try { if (isOtherClassRestricted(classIdOf(stu))) return false; } catch (e) { return false; }
   try { if (attendanceUnverifiedTeacher()) return false; } catch (e2) { /* 무시 */ }
@@ -55970,6 +55980,7 @@ function openStudentHub(studentId, opts) {
   if (!stu) return;
   var o = opts || {};
   hubStudentId = String(stu.id);
+  hubReadOnlyMode = (o.readOnly === true);
   hubQuickType = '전화';
   hubFocusFormOnOpen = !!(o.focusForm || o.focus === true || String(o.initial || '') === 'visitation');
   var c = document.getElementById('hub-q-content');
@@ -56139,14 +56150,16 @@ function isHubNewFamilyStudent(stu) {
   if (cn === '새가족반' || cn.toLowerCase() === NEW_FAMILY_CLASS_ID) return true;
   return false;
 }
-function hubNewfamStepsHtml(stu) {
+function hubNewfamStepsHtml(stu, readOnly) {
   var a = normalizeNewcomerSteps(stu && stu.newcomerSteps);
+  var ro = !!readOnly;
   return HUB_NEWFAM_STEPS.map(function (step, i) {
-    return '<button type="button" class="hub-nf-step' + (a[i] ? ' on' : '') + '" data-step="' + (i + 1) + '"' +
+    return '<button type="button" class="hub-nf-step' + (a[i] ? ' on' : '') + (ro ? ' ro' : '') + '" data-step="' + (i + 1) + '"' +
+      (ro ? ' disabled aria-disabled="true"' : '') +
       ' aria-pressed="' + (a[i] ? 'true' : 'false') + '"' +
       ' aria-label="' + escapeHtml(step.week + ' ' + step.label + (a[i] ? ' 완료' : '')) + '"' +
-      ' title="' + escapeHtml(step.week + ' ' + step.label) + '"' +
-      ' onclick="hubToggleNewcomerStep(\'' + escapeHtml(stu.id) + '\',' + i + ')">' +
+      ' title="' + escapeHtml(step.week + ' ' + step.label + (ro ? ' (읽기 전용)' : '')) + '"' +
+      (ro ? '' : ' onclick="hubToggleNewcomerStep(\'' + escapeHtml(stu.id) + '\',' + i + ')"') + '>' +
       (a[i] ? '<i class="hub-nf-check" aria-hidden="true">✓</i>' : '') +
       '<b>' + escapeHtml(step.week) + '</b><span>' + escapeHtml(step.label) + '</span>' +
     '</button>';
@@ -56160,7 +56173,7 @@ function renderHubNewcomer(stu) {
   sec.hidden = !show;
   var box = document.getElementById('hub-newfam-steps');
   if (!show) { if (box) box.innerHTML = ''; return; }
-  if (box) box.innerHTML = hubNewfamStepsHtml(stu);
+  if (box) box.innerHTML = hubNewfamStepsHtml(stu, hubReadOnlyMode);
   var p = newcomerProgress(stu);
   var prog = document.getElementById('hub-newfam-prog');
   if (prog) {
@@ -56172,6 +56185,7 @@ function renderHubNewcomer(stu) {
 function hubToggleNewcomerStep(studentId, index) {
   var stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); }) || null;
   if (!stu) return false;
+  if (hubReadOnlyMode) return false;
   if (requireStudentProfileEditor(stu)) return false;
   var i = Number(index);
   if (!(i >= 0 && i < HUB_NEWFAM_STEPS.length)) return false;
@@ -56220,9 +56234,11 @@ function renderStudentHub() {
   if (roNote) {
     if (!canWrite) {
       roNote.classList.remove('hidden');
-      roNote.textContent = ro
-        ? '🔒 다른 반 학생은 신상·기도제목만 볼 수 있어요 (읽기 전용).'
-        : '🔒 보기 전용 — 출석·심방 기록은 담당 선생님과 지정된 관리자만 남길 수 있어요.';
+      roNote.textContent = hubReadOnlyMode
+        ? '🙏 오늘의 1명 기도 보기 · 읽기 전용'
+        : (ro
+          ? '🔒 다른 반 학생은 신상·기도제목만 볼 수 있어요 (읽기 전용).'
+          : '🔒 보기 전용 — 출석·심방 기록은 담당 선생님과 지정된 관리자만 남길 수 있어요.');
     } else roNote.classList.add('hidden');
   }
 
@@ -56268,7 +56284,7 @@ function renderStudentHub() {
   var editBtn = document.getElementById('hub-edit-profile-btn');
   if (editBtn) {
     var canProfileEdit = false;
-    try { canProfileEdit = (!ro) && canEditStudentProfile(stu); } catch (e1) { canProfileEdit = false; }
+    try { canProfileEdit = canWrite && (!ro) && canEditStudentProfile(stu); } catch (e1) { canProfileEdit = false; }
     editBtn.classList.toggle('hidden', !canProfileEdit);
   }
 }
@@ -56382,6 +56398,7 @@ function refreshAfterHubSave(studentId) {
 function hubEditVisitation(visId) {
   var v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
   if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (hubReadOnlyMode) { showToast('오늘의 1명 기도 보기는 읽기 전용이에요.', 'warning'); return; }
   if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 수정할 수 있어요.', 'warning'); return; }
   closeModal('student-hub-modal');
   if (typeof openQuickVis === 'function' && typeof startQuickVisHistEdit === 'function') {
@@ -56394,6 +56411,7 @@ function hubEditVisitation(visId) {
 function hubDeleteVisitation(visId) {
   var v = (appState.visitations || []).find(function (x) { return String(x.id) === String(visId); });
   if (!v) { showToast('심방 기록을 찾지 못했습니다.', 'error'); return; }
+  if (hubReadOnlyMode) { showToast('오늘의 1명 기도 보기는 읽기 전용이에요.', 'warning'); return; }
   if (!canEditVisitationRow(v)) { showToast('이 심방 기록은 작성한 선생님·담당 담임·지정 관리자만 삭제할 수 있어요.', 'warning'); return; }
   var stu = hubStudentOf();
   var firstLine = String(v.content || '').split('\n')[0].slice(0, 60);
@@ -56429,6 +56447,7 @@ function hubDeletePrayerRequest(reqId) {
 function openHubProfileEdit() {
   var stu = hubStudentOf();
   if (!stu) return;
+  if (hubReadOnlyMode) { showToast('오늘의 1명 기도 보기는 읽기 전용이에요.', 'warning'); return; }
   var ro = isOtherClassRestricted(classIdOf(stu));
   if (ro || !canEditStudentProfile(stu)) {
     if (ro) blockOtherClassEditToast(); else blockEditLockToast();
@@ -56683,21 +56702,58 @@ function myclassIsCounted(stu) {
   try { return !isOccasionalStudent(stu); } catch (e) { return true; }
 }
 
+/* 👥 322) 2026-12-28 — 흥국 님 "출석이 가나다순?" → 학년·반순(1-1 → 1-2 → … → 3-3 → 새가족반 → 기타)으로
+   묶고 그 안에서 이름 가나다순. 반 번호는 appState.classes 의 반 정보(grade·code/name)에서 읽는다. */
+function myclassClassRankOf(stu) {
+  if (!stu) return [9, 999];
+  var cls = null;
+  try { cls = getClassInfo(stu.grade, stu.team); } catch (e0) { cls = null; }
+  if (isCanaanStudent(stu) || isCanaanClass(cls)) return [8, 0];
+  var sg = String(stu.grade == null ? '' : stu.grade).trim();
+  var stm = String(stu.team == null ? '' : stu.team).trim();
+  if (sg === NEW_FAMILY_GRADE || stm === NEW_FAMILY_TEAM_CODE || stm === NEW_FAMILY_CLASS_ID ||
+      (cls && (cls.id === NEW_FAMILY_CLASS_ID || String(cls.grade || '').trim() === NEW_FAMILY_GRADE))) return [4, 0];
+  var g = String((cls && cls.grade) || sg || '').trim();
+  var gm = g.match(/(\d+)\s*학년/);
+  if (gm) {
+    var numSrc = String((cls && (cls.code || cls.name)) || stm || '');
+    var cm = numSrc.match(/\d+/);
+    return [parseInt(gm[1], 10), cm ? parseInt(cm[0], 10) : 999];
+  }
+  return [5, 0];
+}
+function myclassSortKey(stu) {
+  var r = myclassClassRankOf(stu);
+  return [r[0], r[1], String((stu && stu.name) || '')];
+}
+function myclassStudentCompare(a, b) {
+  var ka = myclassClassRankOf(a), kb = myclassClassRankOf(b);
+  if (ka[0] !== kb[0]) return ka[0] - kb[0];
+  if (ka[1] !== kb[1]) return ka[1] - kb[1];
+  var na = String((a && a.name) || ''), nb = String((b && b.name) || '');
+  var c = na.localeCompare(nb, 'ko');
+  if (c !== 0) return c;
+  return String((a && a.id) || '').localeCompare(String((b && b.id) || ''));
+}
+function myclassSortByClass(arr) {
+  return (arr || []).slice().sort(myclassStudentCompare);
+}
+
 function myclassFilteredList(d) {
   var roster = d.scope.roster.slice();
-  if (myclassFilter === 'memo') return d.memoStudents.slice();
+  if (myclassFilter === 'memo') return myclassSortByClass(d.memoStudents);
   if (myclassFilter === 'present') {
-    return roster.filter(function (s) { return myclassIsCounted(s) && hubStatusInfo(hubStatusOf(s.id, d.date)).key === 'ok'; });
+    return myclassSortByClass(roster.filter(function (s) { return myclassIsCounted(s) && hubStatusInfo(hubStatusOf(s.id, d.date)).key === 'ok'; }));
   }
   if (myclassFilter === 'absent') {
     var needIds = {};
     d.info.pending.forEach(function (s) { needIds[String(s.id)] = 1; });
     var base = roster.filter(function (s) { return myclassIsCounted(s) && hubStatusInfo(hubStatusOf(s.id, d.date)).key !== 'ok'; });
-    var pend = base.filter(function (s) { return !!needIds[String(s.id)]; }).sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
-    var done = base.filter(function (s) { return !needIds[String(s.id)]; }).sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
+    var pend = myclassSortByClass(base.filter(function (s) { return !!needIds[String(s.id)]; }));
+    var done = myclassSortByClass(base.filter(function (s) { return !needIds[String(s.id)]; }));
     return pend.concat(done);
   }
-  return roster;
+  return myclassSortByClass(roster);
 }
 
 function myclassEmptyHtml(d) {
