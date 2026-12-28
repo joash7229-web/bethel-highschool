@@ -1245,7 +1245,7 @@
   <div class="exit-comfort" id="exit-comfort-modal" role="dialog" aria-modal="true" aria-labelledby="exit-comfort-title" aria-hidden="true">
     <div class="exit-comfort-box">
       <h3 class="exit-comfort-title" id="exit-comfort-title">🤍 오늘도 수고 많으셨어요!</h3>
-      <p class="exit-comfort-msg" id="exit-comfort-msg">오늘도 아이들 곁에 서 계셔 주셔서 감사해요. 수고 많으셨어요.</p>
+      <p class="exit-comfort-msg" id="exit-comfort-msg">오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.</p>
       <p class="exit-comfort-verse"><b id="exit-comfort-ref">갈 6:9</b><span id="exit-comfort-verse">우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라</span></p>
       <div class="exit-comfort-btns">
         <button type="button" class="exit-comfort-btn stay" id="exit-comfort-stay">계속 보기</button>
@@ -1550,7 +1550,14 @@
      · 🤍 321d) 흥국 님 "아니 나갈때 마다" — 하루 건너뛰기(localStorage 날짜) 폐지!
        · [나가기] = 이탈 중 메모리 플래그(exitBypassing=true)만 세우고 window.close() 시도 → 안 닫히면 history.go(-1)
          (popstate 는 exitBypassing 이면 무시 → 무한 팝업 0) · 다음에 다시 들어오면 guard 를 새로 심어 매번 팝업
-       · pageshow(bfcache 복귀 e.persisted) = exitBypassing 리셋 + guard 복구 · 옛 bypass 키는 1회 지워 정리 */
+       · pageshow(bfcache 복귀 e.persisted) = exitBypassing 리셋 + guard 복구 · 옛 bypass 키는 1회 지워 정리
+     · 🤍 325) 흥국 님 재제보 "나가기 할때 안뜨고 있어" — 안드로이드 크롬 History Manipulation Intervention
+       (사용자 제스처 없이 심은 pushState 칸은 뒤로 가기에서 건너뛰고 popstate 도 안 옴) 방지 보강
+       · pushGuard(): history.state.bethelExitGuard === 1 이면 중복 pushState 0 (이중 스택 금지 — 뒤로 가기 여러 번 방지)
+       · Real user-activation guard: pointerdown · touchstart · click (캡처, passive) 에서 guard 가 없고 !exitBypassing 이면 즉시 pushGuard()
+         (팝업이 열려 있을 때의 탭은 각 버튼이 처리 — [나가기] 직전에 guard 를 다시 심지 않게 건너뜀)
+       · pageshow(전체 — persisted 여부 무관) · visibilitychange(visible) → exitBypassing=false · 모달 닫기 · guard 없으면 pushGuard()
+       · popstate → data-exit-guard=0 표시 + 모달 열기 (다음 [계속 보기] keepWatching → pushGuard 로 다시 심음) */
   (function () {
     var box = document.getElementById('sun-comfort');
     var modal = document.getElementById('exit-comfort-modal');
@@ -1559,6 +1566,8 @@
     var LAST_VERSE_KEY = 'bethel_exit_comfort_last_verse_v1';   /* 마지막으로 보여 준 구절 인덱스(다음에 열 때 그 다음 구절) */
     try { localStorage.removeItem(GUARD_KEY); } catch (e0) { /* 무시 */ }
     var MSG = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요. 수고 많으셨어요.';
+    /* 325) 흥국 님 "수고가 윗줄에 걸려 어색" — 뒤로 가기 팝업 본문은 「감사해요.」 뒤에서 두 줄로 반듯하게 */
+    var EXIT_MSG_HTML = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.';
     /* 🤍 321c) 흥국 님 "말씀 한구절은 매번 바뀌면" — 위로 말씀 34구절 풀(개역개정 짧은 핵심 문구 + 장절)
        · 주일 오후 배너 = 날짜(KST) 순환 · 뒤로 가기 팝업 = 열릴 때마다 다음 구절로(직전 구절과 절대 안 겹침) */
     var VERSES = [
@@ -1641,7 +1650,7 @@
     var mRef = document.getElementById('exit-comfort-ref');
     var mVer = document.getElementById('exit-comfort-verse');
     var mMsg = document.getElementById('exit-comfort-msg');
-    if (mMsg) mMsg.textContent = MSG;
+    if (mMsg) mMsg.innerHTML = EXIT_MSG_HTML;
     /* 팝업이 열릴 때마다 다음 구절로 — 직전 구절과 절대 겹치지 않는 순환 인덱스
        · 마지막으로 보여 준 인덱스를 localStorage(LAST_VERSE_KEY)에 남겨 같은 날 다시 들어와도 새 구절부터 */
     var exitVerseIdx = ((dayIdx % VERSES.length) + VERSES.length) % VERSES.length;
@@ -1658,7 +1667,12 @@
     }
     paintExitVerse();
     modal.setAttribute('data-exit-date', dateStr);
+    function hasExitGuard() {
+      return !!(history.state && history.state.bethelExitGuard === 1);
+    }
     function pushGuard() {
+      /* 325) 이중 스택 금지 — 이미 guard 칸이면 다시 pushState 하지 않는다(뒤로 가기를 여러 번 눌러야 하는 일 방지) */
+      if (hasExitGuard()) { document.documentElement.setAttribute('data-exit-guard', '1'); return false; }
       try {
         history.pushState({ bethelExitGuard: 1 }, '');
         document.documentElement.setAttribute('data-exit-guard', '1');
@@ -1713,16 +1727,33 @@
     });
     window.addEventListener('popstate', function () {
       if (exitBypassing) return;   /* [나가기]로 나가는 중 — 팝업을 다시 띄우지 않고 바로 빠져나간다 */
+      /* 325) 뒤로 가기로 guard 칸을 벗어났다 — 표시를 내리고, 다음 [계속 보기] 가 반드시 pushGuard() 로 다시 심게 한다 */
+      document.documentElement.setAttribute('data-exit-guard', '0');
       openExitModal();
     });
-    /* bfcache 로 되돌아온 경우(e.persisted) — 이탈 플래그를 풀고 guard 를 다시 심는다 */
-    window.addEventListener('pageshow', function (ev) {
-      if (ev && ev.persisted) {
-        exitBypassing = false;
-        document.documentElement.removeAttribute('data-exit-leave');
-        closeExitModal();
-        pushGuard();
-      }
+    /* 325) 복귀(pageshow 전체 — persisted 여부 무관 · visibilitychange visible) — 이탈 플래그를 풀고 모달을 닫고, guard 가 없으면 다시 심는다 */
+    function restoreExitGuard() {
+      exitBypassing = false;
+      document.documentElement.removeAttribute('data-exit-leave');
+      closeExitModal();
+      if (!hasExitGuard()) pushGuard();
+    }
+    window.addEventListener('pageshow', function () { restoreExitGuard(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') restoreExitGuard();
+    });
+    /* 325) Real user-activation guard — 안드로이드 크롬 History Manipulation Intervention 은 사용자 제스처 없이 심은 pushState 칸을
+       뒤로 가기에서 건너뛴다. 화면을 만지는 순간(캡처 단계) guard 가 없고 이탈 중이 아니면 즉시 pushGuard() 로 다시 심는다.
+       · 팝업이 열려 있을 때의 탭([계속 보기]→keepWatching · [나가기]→leaveNow · 배경 탭→keepWatching)은 각자 처리하므로 건너뛴다
+         ([나가기] 직전에 guard 칸이 새로 쌓여 history.go(-1) 이 한 칸만 뒤로 가는 일 방지) */
+    function armExitGuardOnGesture() {
+      if (exitBypassing) return;
+      if (modal.classList.contains('open')) return;
+      if (hasExitGuard()) return;
+      pushGuard();
+    }
+    ['pointerdown', 'touchstart', 'click'].forEach(function (type) {
+      window.addEventListener(type, armExitGuardOnGesture, { capture: true, passive: true });
     });
     /* 진입할 때마다(새로 열기·새로고침·복귀) guard 를 심는다 — 그래서 뒤로 가기 팝업이 매번 뜬다 */
     pushGuard();
