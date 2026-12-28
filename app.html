@@ -37,6 +37,25 @@
 <script>
 (function(){try{var _q=new URLSearchParams(location.search);var _c=document.documentElement.classList;if(_q.get('open')==='guide')_c.add('solo-guide');if(_q.get('solo')!=='1')return;var _t=_q.get('tab')||'pastor';var _o=String(_q.get('open')||'');if(_o==='attendance'||_o==='visitation'||_o==='myclass')_t=_o;var _adm=false;try{_adm=(localStorage.getItem('bethel_admin_mode')==='1')||(localStorage.getItem('bethel_simple_mode')==='0');}catch(_e){}var _base=['attendance','visitation','students','pastor','myclass'];var _ov=['attendance','visitation','students','offerings','officers','announcements','ledger','teachers','myclass'];var _from=_q.get('from')==='pastor';if(_base.indexOf(_t)<0&&!(_from&&_ov.indexOf(_t)>=0))_t='pastor';if(!_adm&&(_t==='attendance'||_t==='visitation'))_t='myclass';_c.add('solo-view');_c.add('solo-tab-'+_t);if(_from&&_ov.indexOf(_t)>=0&&_t!=='pastor')_c.add('overview-room');}catch(e){}})();
 </script>
+<!-- ⚡ 324) 홈 [오늘의 1명] 이름 → app.html?hub= 첫 프레임 깜빡임(FOUC) 제거 — 본문 CSS·DOM 보다 먼저 실행되어
+     html 에 hub-direct-boot 를 붙인다. 그러면 CSS 가 로딩 가림막(#hub-boot-splash)만 보여 주고 출석·명단 등 본 앱은 전부 숨긴다.
+     · student-hub-modal 이 열리면(hub-modal-shown) 가림막 문구는 사라지고 뒤 배경만 남는다.
+     · 8초 안에 모달이 안 열리면(학생 ID 없음·연결 실패) hub-direct-boot 를 풀고 hub-boot-failed 안내 + [🏠 첫 화면으로] 버튼.
+     · hub= 이 없으면 아무것도 하지 않는다(일반 app.html 100% 그대로). -->
+<script>
+(function(){try{var _q=new URLSearchParams(location.search);var _hub=String(_q.get('hub')||'').trim();if(!_hub)return;
+var _de=document.documentElement,_c=_de.classList;_c.add('hub-direct-boot');
+window.__hubBootWatch=setTimeout(function(){try{
+  var _m=document.getElementById('student-hub-modal');
+  if(_m&&_m.classList.contains('open'))return;
+  _c.remove('hub-direct-boot');_c.remove('hub-modal-shown');_c.add('hub-boot-failed');
+  var _s=document.getElementById('hub-boot-splash');
+  if(_s){var _t=_s.querySelector('.hub-boot-msg');if(_t)_t.textContent='학생 정보를 불러오지 못했어요';}
+}catch(e){}},8000);
+window.addEventListener('pageshow',function(_ev){try{if(_ev&&_ev.persisted){var _m=document.getElementById('student-hub-modal');
+  if(!(_m&&_m.classList.contains('open'))){_c.remove('hub-direct-boot');_c.remove('hub-modal-shown');_c.remove('hub-boot-failed');}}}catch(e){}});
+}catch(e){}})();
+</script>
 <style>
 /* ===== 벧엘교회 고등부 — 주일 출석·심방 수첩 (자체 완결형 스타일) ===== */
 /* 📱 아이폰·카톡 안쪽 창의 시스템 다크모드에서도 항상 밝은 벧엘 라이트 테마로 고정한다 (2026-12-21) */
@@ -9465,8 +9484,49 @@ body.large-font .chcp-summary b{font-size:21px !important}
   .chcp-foot .btn{font-size:13px !important}
 }
 </style>
+<style id="hub-boot-style">
+/* ===== ⚡ 324) 홈 [오늘의 1명] → app.html?hub= 첫 프레임 깜빡임(FOUC) 제거 =====
+   <head> 동기 스크립트가 html.hub-direct-boot 를 붙이면, 학생 창(#student-hub-modal)이 열리기 전까지
+   본 앱(헤더·탭·#main·#home-fab 등 body 바로 아래 모든 요소)을 숨기고 깔끔한 소프트 블루 가림막만 보여 준다.
+   · hub-modal-shown: 학생 창이 열리면 가림막 문구(카드)만 사라지고 배경은 그대로 남아, 닫을 때도 출석·명단이 1프레임도 안 보인다.
+   · hub-boot-failed: 8초 안에 못 열면 본 앱 위에 안내 + [🏠 첫 화면으로] / [앱에서 계속 보기] 를 띄운다(빈 화면에 갇히지 않게). */
+#hub-boot-splash{display:none}
+html.hub-direct-boot body > *:not(#hub-boot-splash):not(#student-hub-modal){display:none !important}
+html.hub-direct-boot body > #student-hub-modal{display:none !important}
+html.hub-direct-boot body > #student-hub-modal.open{display:flex !important}
+html.hub-direct-boot #hub-boot-splash,
+html.hub-boot-failed #hub-boot-splash{display:flex;align-items:center;justify-content:center;position:fixed;inset:0;z-index:40;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#F8FBFF 0%,#EAF2FC 100%);pointer-events:none}
+html.hub-boot-failed #hub-boot-splash{z-index:200;pointer-events:auto}
+html.hub-direct-boot.hub-modal-shown #hub-boot-splash .hub-boot-card{display:none !important}
+.hub-boot-card{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:340px;text-align:center}
+.hub-boot-spin{width:42px;height:42px;border-radius:50%;border:4px solid #D5E3F6;border-top-color:#164194;animation:hub-boot-rot .8s linear infinite}
+@keyframes hub-boot-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hub-boot-spin{animation-duration:2.4s}}
+.hub-boot-msg{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.45;color:#1c3a63}
+.hub-boot-sub{display:none;margin:0;font-size:13.5px;font-weight:600;line-height:1.5;color:#5f6b7c}
+.hub-boot-actions{display:none;flex-direction:column;align-items:center;gap:8px;width:100%;margin-top:4px}
+.hub-boot-home,.hub-boot-continue{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:-.02em;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hub-boot-home{background:#164194;color:#FFFFFF;border:2px solid #164194;box-shadow:0 6px 16px rgba(22,65,148,.22)}
+.hub-boot-continue{background:#FFFFFF;color:#1c3a63;border:2px solid #CFDBEB}
+html.hub-boot-failed .hub-boot-spin{display:none}
+html.hub-boot-failed .hub-boot-msg{font-size:17px}
+html.hub-boot-failed .hub-boot-sub{display:block}
+html.hub-boot-failed .hub-boot-actions{display:flex}
+</style>
 </head>
 <body>
+<!-- ⚡ 324) 홈 [오늘의 1명] → app.html?hub= 로딩 가림막 (html.hub-direct-boot 일 때만 보인다 · 평소에는 display:none) -->
+<div id="hub-boot-splash" role="status" aria-live="polite">
+  <div class="hub-boot-card">
+    <div class="hub-boot-spin" aria-hidden="true"></div>
+    <p class="hub-boot-msg">🙏 학생 정보 불러오는 중…</p>
+    <p class="hub-boot-sub">잠시 후 다시 시도하거나 첫 화면으로 돌아가 주세요.</p>
+    <div class="hub-boot-actions">
+      <a class="hub-boot-home" href="./index.html">🏠 첫 화면으로</a>
+      <button type="button" class="hub-boot-continue" onclick="document.documentElement.classList.remove('hub-boot-failed')">앱에서 계속 보기</button>
+    </div>
+  </div>
+</div>
 <!-- 🏠 228) 탭 단독 창(solo=1)에서만 보이는 슬림 [← 홈으로] 버튼 -->
 <div id="solo-home-bar"><a id="solo-back-overview" href="#" onclick="return backToOverviewClick(event)"><span class="shb-ic" aria-hidden="true">←</span> 한번에 보기</a><a id="solo-home-link" href="./" onclick="return appHomeNavClick(event)"><span class="shb-ic" aria-hidden="true">🏠</span> 홈으로</a><button type="button" id="solo-admin-mode-btn" onclick="soloAdminModeEnter()" title="관리자모드로 바로 열기 — 일반 app.html 관리자모드 화면"><span class="shb-ic" aria-hidden="true">🛠️</span> 관리자모드</button><button type="button" id="solo-admin-settings" onclick="openAdminSettingsHub()" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 관리자·수정삭제 권한 · 탭 등록·복원 · 공지 · 백업"><span class="shb-ic" aria-hidden="true">⚙️</span> 관리 설정</button><button type="button" id="room-close-btn" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</button><button type="button" id="hr-top-toggle-bar" onclick="toggleHrAttTop()" aria-expanded="false" aria-controls="section-attendance" title="날짜 바꾸기 · 출석 통계 펼치기">📅 날짜·통계 ▾</button><button type="button" id="hr-more-toggle-bar" onclick="toggleHrMoreTop()" aria-expanded="false" aria-controls="section-visitation section-students" title="검색·필터 펼치기">🔍 검색·필터 ▾</button></div>
 <a id="room-close-float" href="#" onclick="return backToOverviewClick(event)" aria-label="닫고 한번에 보기로" title="닫고 한번에 보기로"><span aria-hidden="true">✕</span> 닫기</a>
@@ -16301,6 +16361,8 @@ function openModal(id) {
   const m = document.getElementById(id); if (!m) return;
   const wasOpen = m.classList.contains('open');
   m.classList.add('open');
+  /* ⚡ 324) 홈 [오늘의 1명](?hub=) 첫 프레임 가림막 — 학생 통합 창이 열리면 가림막 문구를 치우고(뒤 배경은 유지) 8초 안전망을 끈다 */
+  if (id === 'student-hub-modal') { try { var _hde = document.documentElement; if (_hde.classList.contains('hub-direct-boot') || _hde.classList.contains('hub-boot-failed')) { _hde.classList.add('hub-modal-shown'); _hde.classList.remove('hub-boot-failed'); } if (window.__hubBootWatch) { clearTimeout(window.__hubBootWatch); window.__hubBootWatch = null; } } catch (eHb) { /* 무시 */ } }
   /* 🔙 274) 모달을 열면 history 한 단계를 쌓는다 — 휴대폰 뒤로가기로는 모달만 닫히게
      (저절로 뜨는 공지 팝업 notice-popup-modal 은 사용자가 연 것이 아니므로 history 에 쌓지 않는다) */
   try {
@@ -35486,7 +35548,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 18:10';
+const APP_BUILD = '2026-12-28 18:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
