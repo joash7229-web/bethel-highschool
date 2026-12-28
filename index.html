@@ -343,8 +343,8 @@
   .qpr-btn:active{transform:scale(.985);}
   .qpr-btn.done{border-color:#86EFAC; background:linear-gradient(180deg,#F3FBF5 0%,#DCFCE7 100%); color:#14532D; box-shadow:inset 0 0 0 .5px #86EFAC; cursor:default;}
 
-  /* 🤍 321) 교사 위로 한 마디 — 주일 오후(12:00~23:59 KST)에만 첫 화면에 조용히 뜨는 파스텔 슬림 카드
-     월~토·주일 오전에는 hidden(display:none)이라 높이 0 · 평일 화면에 영향 0
+  /* 🤍 321) 교사 위로 한 마디 — 주일 하루 종일(00:00~23:59 KST)에만 첫 화면에 조용히 뜨는 파스텔 슬림 카드
+     월~토에는 hidden(display:none)이라 높이 0 · 평일 화면에 영향 0
      ✕ 를 누르면 그날 하루만 숨김(localStorage bethel_sunday_comfort_hidden_v1) */
   .sun-comfort{
     display:flex; align-items:flex-start; gap:8px; min-width:0;
@@ -1061,8 +1061,8 @@
 
   <main class="wrap">
 
-    <!-- 🤍 321) 교사 위로 한 마디 — 주일 오후(12:00~23:59 KST)에만 조용히 뜨는 파스텔 슬림 카드
-         월~토·주일 오전에는 hidden(높이 0) · ✕ 누르면 그날 하루만 숨김 · 서버 요청 0 -->
+    <!-- 🤍 321) 교사 위로 한 마디 — 주일 하루 종일(00:00~23:59 KST)에만 조용히 뜨는 파스텔 슬림 카드
+         월~토에는 hidden(높이 0) · ✕ 누르면 그날 하루만 숨김 · 서버 요청 0 -->
     <section class="sun-comfort" id="sun-comfort" hidden role="note" aria-label="주일 교사 위로 한 마디" data-sunday-comfort="off">
       <span class="sc-heart" aria-hidden="true">🤍</span>
       <div class="sc-body">
@@ -1539,8 +1539,8 @@
   </script>
 
   <script>
-  /* 🤍 321) 교사 위로 한 마디 — 주일 오후(12:00~23:59 KST)에만 첫 화면에 조용히 뜨는 파스텔 슬림 카드
-     · 월~토·주일 오전에는 hidden 유지(높이 0) — 평일 화면에 영향 0
+  /* 🤍 321) 교사 위로 한 마디 — 주일 하루 종일(00:00~23:59 KST)에만 첫 화면에 조용히 뜨는 파스텔 슬림 카드
+     · 월~토에는 hidden 유지(높이 0) — 평일 화면에 영향 0
      · 날짜(주차)별로 짧은 말씀 1구절 6개가 순환 · ✕ 누르면 그날 하루만 숨김(localStorage bethel_sunday_comfort_hidden_v1)
      · 서버 요청·DB 쓰기 0 (화면 표시만)
      🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를"
@@ -1569,7 +1569,7 @@
     /* 325) 흥국 님 "수고가 윗줄에 걸려 어색" — 뒤로 가기 팝업 본문은 「감사해요.」 뒤에서 두 줄로 반듯하게 */
     var EXIT_MSG_HTML = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.';
     /* 🤍 321c) 흥국 님 "말씀 한구절은 매번 바뀌면" — 위로 말씀 34구절 풀(개역개정 짧은 핵심 문구 + 장절)
-       · 주일 오후 배너 = 날짜(KST) 순환 · 뒤로 가기 팝업 = 열릴 때마다 다음 구절로(직전 구절과 절대 안 겹침) */
+       · 주일 배너 = 날짜(KST) 순환 · 뒤로 가기 팝업 = 열릴 때마다 다음 구절로(직전 구절과 절대 안 겹침) */
     var VERSES = [
       { ref: '갈 6:9', text: '우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라' },
       { ref: '살후 3:13', text: '형제들아 너희는 선을 행하다가 낙심하지 말라' },
@@ -1609,15 +1609,14 @@
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     var k = new Date(Date.now() + 9 * 3600 * 1000);
     var dow = k.getUTCDay();
-    var hour = k.getUTCHours();
     var dateStr = k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate());
     var dayIdx = Math.floor(Date.parse(dateStr + 'T00:00:00Z') / 86400000);
     var v = VERSES[((dayIdx % VERSES.length) + VERSES.length) % VERSES.length];
 
-    /* ───────── ① 주일 오후 교사 위로 슬림 배너 ───────── */
+    /* ───────── ① 주일 교사 위로 슬림 배너 ───────── */
     if (box) {
-      /* KST 주일(일요일) 오후 12:00 ~ 23:59 에만 — 그 밖에는 hidden 그대로(높이 0) */
-      if (dow !== 0 || hour < 12) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'off'); }
+      /* KST 주일(일요일) 하루 종일(00:00 ~ 23:59)에만 — 그 밖에는 hidden 그대로(높이 0) */
+      if (dow !== 0) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'off'); }
       else {
         var hiddenToday = false;
         try {
