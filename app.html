@@ -14183,6 +14183,15 @@ body.large-font .chcp-summary b{font-size:21px !important}
         </div>
       </section>
 
+      <!-- 🌱 321) 새가족 4주 정착 체크 — 새가족반 학생 창에만 표시 (1주차 인사 · 2주차 짝 연결 · 3주차 부모님 안부 · 4주차 반 배정) -->
+      <section class="hub-sec hub-nf-sec hidden" id="hub-newfam-sec" aria-label="새가족 4주 정착 체크" hidden>
+        <div class="hub-sec-head">
+          <span class="hub-sec-title">🌱 새가족 4주 정착 체크</span>
+          <span id="hub-newfam-prog" class="hub-nf-prog">🌱 0/4</span>
+        </div>
+        <div id="hub-newfam-steps" class="hub-nf-steps" role="group" aria-label="새가족 4주 정착 체크"></div>
+      </section>
+
       <section class="hub-sec" aria-label="연락처">
         <div class="hub-sec-title">📞 연락처 · 원터치 전화/문자</div>
         <div id="hub-contacts" class="hub-contacts"></div>
@@ -35472,7 +35481,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 16:00';
+const APP_BUILD = '2026-12-28 16:22';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -51417,6 +51426,36 @@ function startApp() {
       } catch (e) { /* 무시 */ }
     }, 520);
   } catch (e) { /* 무시 */ }
+  /* 🔗 321) 홈 [오늘의 1명] 이름 → app.html?hub={studentId} — 자료를 받으면 학생 통합 창(#student-hub-modal)을 바로 연다
+     · 주소의 hub 파라미터는 한 번만 쓰고 history.replaceState 로 정리 → 닫은 뒤 새로고침해도 다시 열리지 않는다
+     · 권한은 기존 #student-hub-modal 규칙 그대로 (일반 교사가 광야·다른 반 학생을 열면 읽기 전용 안내 · 수정 버튼 숨김) */
+  try {
+    const _hubQ = new URLSearchParams(location.search);
+    const _hubId = String(_hubQ.get('hub') || '').trim();
+    if (_hubId) {
+      try {
+        const _hu = new URL(location.href);
+        _hu.searchParams.delete('hub');
+        history.replaceState(history.state, '', _hu.pathname + (_hu.search || '') + (_hu.hash || ''));
+      } catch (eHub0) { /* 무시 */ }
+      let _hubTry = 0;
+      const _hubTimer = setInterval(function () {
+        try {
+          _hubTry += 1;
+          const _hubReady = (typeof BethelSync !== 'undefined' && BethelSync.debug && BethelSync.debug().initialPullDone);
+          if (!_hubReady && _hubTry < 60) return;
+          clearInterval(_hubTimer);
+          const _hubStu = (appState.students || []).find(function (s) { return String(s.id) === _hubId; });
+          if (!_hubStu) return;
+          try {
+            const _np = document.getElementById('notice-popup-modal');
+            if (_np && _np.classList.contains('open')) closeModal('notice-popup-modal');
+          } catch (eHub1) { /* 무시 */ }
+          openStudentHub(_hubStu.id);
+        } catch (eHub2) { clearInterval(_hubTimer); }
+      }, 250);
+    }
+  } catch (eHub) { /* 무시 */ }
   /* ⚡ 280) 부팅 마무리 — 탭이 바뀌지 않아 아직 안 그린 지금 화면(기본 출석 등)만 여기서 그린다 */
   try {
     if (currentTab === 'myclass' && !__tabRenderStamp['myclass']) renderMyClassView();
@@ -54952,6 +54991,29 @@ body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only#pq-notice-publi
   .hub-att-badge{font-size:14px;padding:5px 10px}
   .hub-wk{min-width:46px}
 }
+
+/* ---------- 🌱 321) 새가족 4주 정착 체크 — #student-hub-modal 안 새가족반 학생 전용 4칸 ---------- */
+.hub-nf-sec{background:linear-gradient(180deg,#F6FEF9 0%,#ECFDF5 100%);border-color:#A7F3D0}
+.hub-nf-sec.hidden{display:none!important}
+.hub-nf-prog{font-size:12px;font-weight:900;color:#047857;white-space:nowrap}
+.hub-nf-prog.done{color:#B45309}
+.hub-nf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-width:0}
+.hub-nf-step{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:50px;padding:6px 3px;border-radius:11px;border:1.5px solid #A7F3D0;background:#FFFFFF;color:#065F46;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.18;text-align:center}
+.hub-nf-step b{font-size:11px;font-weight:800;color:#059669;letter-spacing:-.02em;white-space:nowrap}
+.hub-nf-step span{font-size:12.5px;font-weight:900;color:#065F46;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+.hub-nf-step .hub-nf-check{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;font-weight:900;line-height:1;color:#FFFFFF}
+.hub-nf-step.on{background:#059669;border-color:#047857;box-shadow:0 2px 6px -3px rgba(4,120,87,.45)}
+.hub-nf-step.on b,.hub-nf-step.on span{color:#FFFFFF}
+.hub-nf-step:active{transform:scale(.97)}
+body.large-font .hub-nf-step{min-height:56px}
+body.large-font .hub-nf-step b{font-size:12.5px}
+body.large-font .hub-nf-step span{font-size:14px}
+@media (max-width:380px){
+  .hub-nf-steps{gap:4px}
+  .hub-nf-step{padding:5px 2px;min-height:48px}
+  .hub-nf-step b{font-size:10.5px}
+  .hub-nf-step span{font-size:11.5px}
+}
 </style>
 
 <style id="build-314">
@@ -56057,6 +56119,78 @@ function hubSetQuickType(t) {
   applyHubQuickTypeUI();
 }
 
+/* 🌱 321) 새가족 4주 정착 체크 — 새가족반 학생 창(#student-hub-modal) 안 4칸
+   · 기존 학생 객체의 newcomerSteps([true/false × 4]) 배열을 그대로 재사용한다 (새 저장 구조 없음)
+   · 표시 이름: 1주차 인사 · 2주차 짝 연결 · 3주차 부모님 안부 · 4주차 반 배정
+   · 1탭 토글 → 기존 저장(saveState) · 기존 권한 규칙(requireStudentProfileEditor) 그대로 */
+var HUB_NEWFAM_STEPS = [
+  { key: 'w1', week: '1주차', label: '인사' },
+  { key: 'w2', week: '2주차', label: '짝 연결' },
+  { key: 'w3', week: '3주차', label: '부모님 안부' },
+  { key: 'w4', week: '4주차', label: '반 배정' }
+];
+function isHubNewFamilyStudent(stu) {
+  if (!stu) return false;
+  try { if (isNewFamilyStudent(stu)) return true; } catch (e0) { /* 무시 */ }
+  var g = String(stu.grade || '').trim();
+  var t = String(stu.team || '').trim();
+  var cn = String(stu.className || stu.class || '').trim();
+  if (g === '새가족반' || g === NEW_FAMILY_GRADE || t === '새가족반' || t === NEW_FAMILY_CLASS_ID) return true;
+  if (cn === '새가족반' || cn.toLowerCase() === NEW_FAMILY_CLASS_ID) return true;
+  return false;
+}
+function hubNewfamStepsHtml(stu) {
+  var a = normalizeNewcomerSteps(stu && stu.newcomerSteps);
+  return HUB_NEWFAM_STEPS.map(function (step, i) {
+    return '<button type="button" class="hub-nf-step' + (a[i] ? ' on' : '') + '" data-step="' + (i + 1) + '"' +
+      ' aria-pressed="' + (a[i] ? 'true' : 'false') + '"' +
+      ' aria-label="' + escapeHtml(step.week + ' ' + step.label + (a[i] ? ' 완료' : '')) + '"' +
+      ' title="' + escapeHtml(step.week + ' ' + step.label) + '"' +
+      ' onclick="hubToggleNewcomerStep(\'' + escapeHtml(stu.id) + '\',' + i + ')">' +
+      (a[i] ? '<i class="hub-nf-check" aria-hidden="true">✓</i>' : '') +
+      '<b>' + escapeHtml(step.week) + '</b><span>' + escapeHtml(step.label) + '</span>' +
+    '</button>';
+  }).join('');
+}
+function renderHubNewcomer(stu) {
+  var sec = document.getElementById('hub-newfam-sec');
+  if (!sec) return;
+  var show = isHubNewFamilyStudent(stu);
+  sec.classList.toggle('hidden', !show);
+  sec.hidden = !show;
+  var box = document.getElementById('hub-newfam-steps');
+  if (!show) { if (box) box.innerHTML = ''; return; }
+  if (box) box.innerHTML = hubNewfamStepsHtml(stu);
+  var p = newcomerProgress(stu);
+  var prog = document.getElementById('hub-newfam-prog');
+  if (prog) {
+    var full = p.done >= HUB_NEWFAM_STEPS.length;
+    prog.textContent = full ? '🎉 정착 완료' : '🌱 ' + p.done + '/4';
+    prog.classList.toggle('done', full);
+  }
+}
+function hubToggleNewcomerStep(studentId, index) {
+  var stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); }) || null;
+  if (!stu) return false;
+  if (requireStudentProfileEditor(stu)) return false;
+  var i = Number(index);
+  if (!(i >= 0 && i < HUB_NEWFAM_STEPS.length)) return false;
+  var steps = normalizeNewcomerSteps(stu.newcomerSteps);
+  steps[i] = !steps[i];
+  stu.newcomerSteps = steps;
+  saveState();
+  if (currentEditingStudentId && String(currentEditingStudentId) === String(stu.id)) {
+    editNewcomerSteps = steps.slice();
+    paintEditNewcomerUI();
+  }
+  refreshNewcomerViews();
+  try { renderStudentHub(); } catch (e1) { /* 무시 */ }
+  var p = newcomerProgress(stu);
+  showToast(stu.name + ' · ' + HUB_NEWFAM_STEPS[i].week + ' ' + HUB_NEWFAM_STEPS[i].label + ' ' +
+    (steps[i] ? '완료' : '해제') + ' (' + p.done + '/4)');
+  return steps[i];
+}
+
 function renderStudentHub() {
   var stu = hubStudentOf();
   var modal = document.getElementById('student-hub-modal');
@@ -56066,6 +56200,8 @@ function renderStudentHub() {
   try { ro = isOtherClassRestricted(classIdOf(stu)); } catch (e0) { ro = false; }
   var canWrite = hubCanWriteFor(stu);
   modal.classList.toggle('hub-readonly', !canWrite);
+  /* 🌱 321) 새가족반 학생에게만 — 새가족 4주 정착 체크 4칸 (정규반·광야 학생은 숨김) */
+  try { renderHubNewcomer(stu); } catch (eNf) { /* 무시 */ }
 
   /* 상단 — 사진 · 이름 · 학년/반·담당 · 직분/세례 */
   var av = document.getElementById('hub-avatar');
