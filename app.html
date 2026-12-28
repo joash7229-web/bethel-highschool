@@ -9584,6 +9584,8 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <button id="nav-tab-events" data-simple="0" onclick="switchTab('events')" class="tab tab-core" title="행사 관리 — 연간 행사 등록·수정·삭제·완료 체크 (관리자모드 전용)"><span class="ic">📅</span> 행사
         <span id="badge-events-count" class="tab-badge">0</span>
       </button>
+      <!-- ⚙️ 331) 관리 설정 한눈에 — 관리자모드 + 지정 관리자 전용 탭. 누르면 #admin-settings-hub-modal 바로 열기(화면은 그대로) -->
+      <button type="button" id="nav-tab-adminhub" data-simple="0" onclick="openAdminSettingsHub()" class="tab tab-core designated-only" title="관리 설정 한눈에 — 링크 수정 · 교사·반 설정 · 권한 · 백업 · 주일 바로가기"><span class="ic" aria-hidden="true">⚙️</span> 관리</button>
     </div>
   </nav>
   <!-- 📖 생명의 삶 슬림 바 — 교사모드 4개 탭 바로 밑 (관리자모드에서는 숨김 · 2026-12-22) -->
@@ -9728,10 +9730,15 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           </div>
         </div>
         <div class="att-bulk">
+          <!-- 🌐📥📋 331) 관리자 전용 주일 3종 세트 — 홈피 열기 · 홈피 엑셀 반영 · 보고 요약 복사 (관리자모드에서만 보임) -->
+          <div class="att-hompi-3set admin-only" id="att-hompi-3set" role="group" aria-label="관리자 주일 3종 세트">
+            <a class="btn att-hompi-btn" id="att-hompi-open-btn" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 창으로 엽니다">🌐 홈피 열기</a>
+            <button type="button" class="btn att-hompi-btn" id="att-hompi-import-btn" onclick="triggerChurchAttImportFromTop()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다">📥 홈피 엑셀 반영</button>
+            <!-- 📋 326) 보고 요약 복사 — 관리자모드 · 출석 체크 기록이 1명 이상일 때만 활성 -->
+            <button type="button" class="btn btn-brief att-hompi-btn" id="att-brief-copy-btn" onclick="copyBriefReport('att')" title="이 주일 출석을 단톡방에 붙여넣을 3줄 요약으로 복사합니다">📋 보고 요약 복사</button>
+            <span class="bbc-hint" id="att-brief-hint">출석 체크 후 복사 가능</span>
+          </div>
           <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석 문구를 복사합니다">📋 출석 요약 복사</button>
-      <!-- 📋 326) 보고 요약 복사 — 관리자모드 · 출석 체크 기록이 1명 이상일 때만 활성 -->
-      <button type="button" class="btn btn-brief admin-only" id="att-brief-copy-btn" onclick="copyBriefReport('att')" title="이 주일 출석을 단톡방에 붙여넣을 3줄 요약으로 복사합니다">📋 보고 요약 복사</button>
-      <span class="bbc-hint" id="att-brief-hint">출석 체크 후 복사 가능</span>
           <button type="button" class="btn btn-primary designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
           <button type="button" class="btn btn-outline att-more-toggle" id="att-more-toggle" onclick="toggleAttMore()" aria-expanded="false">⋯ 더보기</button>
           <div id="att-bulk-more" class="att-bulk-more">
@@ -11737,6 +11744,9 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       </div>
       <p class="hint" style="margin-top:9px">학부모 번호는 [👤 개인신상]의 보호자 연락처에서 가져옵니다. 같은 번호는 한 번만 들어갑니다.<br />문자 앱이 열리지 않는 화면(앱·PC)에서는 [📋 문자 내용 복사]와 [📋 번호 목록 복사]로 직접 보내면 됩니다.</p>
     </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" id="bulk-sms-close-foot" onclick="closeBulkSmsModal()">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -13294,7 +13304,23 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <button class="modal-close" onclick="closeAdminSettingsHub(true)" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <div class="ash-grid" role="group" aria-label="관리 설정 바로가기">
+      <!-- 📌 331) 주일·보고 바로가기 — 핵심 관리자 도구 8개를 기존 핸들러 그대로 연결해 한곳에 모음 -->
+      <div class="ash-sec" id="ash-sec-week">
+        <div class="ash-sec-head"><b>📌 주일·보고 바로가기</b><small>주일 업무를 한 화면에서 바로</small></div>
+        <div class="ash-grid" role="group" aria-label="주일·보고 바로가기">
+          <a class="ash-btn" id="ash-homepi-open" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="closeAdminSettingsHub()" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 탭으로 엽니다"><span class="ash-ic" aria-hidden="true">🌐</span><span class="ash-txt"><b>홈피 출석 열기</b><small>bedel.or.kr/my · 새 탭</small></span></a>
+          <button type="button" class="ash-btn" id="ash-homepi-import" onclick="adminHubChurchImport()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다"><span class="ash-ic" aria-hidden="true">📥</span><span class="ash-txt"><b>홈피 엑셀 반영</b><small>출석 엑셀 .xlsx · .csv</small></span></button>
+          <button type="button" class="ash-btn" id="ash-school-group" onclick="adminSettingsHubGo('school-group')" title="학교별 출석 현황 · 보고 문구 복사 · 한 장 이미지 · 기도 짝 추천"><span class="ash-ic" aria-hidden="true">🏫</span><span class="ash-txt"><b>학교별·기도짝</b><small>학교별 현황 · 보고 문구 · 기도 짝</small></span></button>
+          <button type="button" class="ash-btn" id="ash-freshman" onclick="adminSettingsHubGo('freshman')" title="1학년 신입생·새가족 환영 카드와 준비 현황"><span class="ash-ic" aria-hidden="true">🎒</span><span class="ash-txt"><b>신입생 환영 카드</b><small>1학년 준비 현황 · 환영 인사</small></span></button>
+          <button type="button" class="ash-btn" id="ash-year-calendar" onclick="adminSettingsHubGo('year-calendar')" title="1~12월 고등부 행사를 한 장으로 보는 연중 달력"><span class="ash-ic" aria-hidden="true">📅</span><span class="ash-txt"><b>연중 달력</b><small>1~12월 행사 한 장 보기</small></span></button>
+          <button type="button" class="ash-btn" id="ash-meetings" onclick="adminSettingsHubGo('meetings')" title="교사회의록 보기 · 새 회의록 쓰기"><span class="ash-ic" aria-hidden="true">📝</span><span class="ash-txt"><b>교사회의록</b><small>회의록 보기 · 새로 쓰기</small></span></button>
+          <button type="button" class="ash-btn" id="ash-offerings" onclick="adminSettingsHubGo('offerings')" title="헌금 관리 — 헌금한 학생·교사 이름과 구분별 명단"><span class="ash-ic" aria-hidden="true">💰</span><span class="ash-txt"><b>헌금 관리</b><small>헌금 명단 · 구분별 결산</small></span></button>
+          <button type="button" class="ash-btn" id="ash-ledger" onclick="adminSettingsHubGo('ledger')" title="회계장부 — 수입·지출·영수증과 남은 예산"><span class="ash-ic" aria-hidden="true">📊</span><span class="ash-txt"><b>회계장부</b><small>수입·지출 · 영수증 · 예산</small></span></button>
+        </div>
+      </div>
+      <div class="ash-sec" id="ash-sec-admin">
+        <div class="ash-sec-head"><b>⚙️ 관리 설정</b><small>설정은 여기서 한 번에</small></div>
+        <div class="ash-grid" role="group" aria-label="관리 설정 바로가기">
         <button type="button" class="ash-btn" id="ash-links" onclick="adminSettingsHubGo('links')"><span class="ash-ic" aria-hidden="true">⚙️</span><span class="ash-txt"><b>링크 수정</b><small>인스타·네이버 카페·생명의 삶(QT) 주소</small></span></button>
         <button type="button" class="ash-btn" id="ash-teachers" onclick="adminSettingsHubGo('teachers')"><span class="ash-ic" aria-hidden="true">👩‍🏫</span><span class="ash-txt"><b>교사·반 설정</b><small>교사 관리 · 교사 출석 · 교사 신상</small></span></button>
         <button type="button" class="ash-btn" id="ash-perms" onclick="adminSettingsHubGo('perms')"><span class="ash-ic" aria-hidden="true">🔐</span><span class="ash-txt"><b>관리자·수정삭제 권한</b><small>관리자모드 · 전체 수정·삭제 체크 — 수정·삭제는 김흥국 본인 전용</small></span></button>
@@ -13306,6 +13332,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
         <button type="button" class="ash-btn" id="ash-polls-admin" onclick="adminSettingsHubGo('polls')"><span class="ash-ic" aria-hidden="true">🗳️</span><span class="ash-txt"><b>교사 투표</b><small>새 투표 만들기·보기·마감 (관리자모드)</small></span></button>
         <button type="button" class="ash-btn" id="ash-sms-admin" onclick="adminSettingsHubGo('sms')"><span class="ash-ic" aria-hidden="true">💬</span><span class="ash-txt"><b>단체문자</b><small>교사·학생·학부모에게 문자 한 번에 (관리자모드)</small></span></button>
         <button type="button" class="ash-btn" id="ash-church-admin" onclick="adminSettingsHubGo('church')"><span class="ash-ic" aria-hidden="true">🔗</span><span class="ash-txt"><b>교회 홈페이지 연계</b><small>명단 받기 · 출석 가져오기 · bedel.or.kr</small></span></button>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -14207,6 +14234,9 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <button class="modal-close" onclick="closeModal('school-group-modal')" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body" id="school-group-modal-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" id="school-group-close-foot" onclick="closeModal('school-group-modal')">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -35714,7 +35744,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 05:06';
+const APP_BUILD = '2026-12-29 08:24';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -49763,6 +49793,13 @@ function adminSettingsHubGo(which) {
       if (which === 'notice-write') { openQuickNoticeModal(); return; }
       if (which === 'notice-manage') { switchTab('announcements'); window.scrollTo(0, 0); return; }
       if (which === 'backup') { switchTab('export'); window.scrollTo(0, 0); return; }   /* 👥 317) 부서 설정·백업 고르기 창 삭제 — 백업·엑셀 화면으로 바로 */
+      /* 📌 331) 주일·보고 바로가기 — 기존 핸들러 그대로 연결 (중복 구현 0) */
+      if (which === 'school-group') { openSchoolGroupModal(); return; }
+      if (which === 'freshman') { openFreshmanWelcomeModal(); return; }
+      if (which === 'year-calendar') { openYearCalendarModal(); return; }
+      if (which === 'meetings') { openMeetingListModal(); return; }
+      if (which === 'offerings') { switchTab('offerings'); window.scrollTo(0, 0); return; }
+      if (which === 'ledger') { switchTab('ledger'); window.scrollTo(0, 0); return; }
       if (which === 'admin-full') {
         let okWeb = false;
         try { const p = location.protocol; okWeb = (p === 'http:' || p === 'https:'); } catch (e4) { okWeb = false; }
@@ -58820,6 +58857,78 @@ function freshmanWelcomeMsgForSms() {
 #all-profiles-modal .apm-stu-card .apm-card-foot .btn{min-height:35px !important;height:35px;font-size:13.5px !important;padding:0 10px !important;border-radius:10px !important;gap:4px}
 #all-profiles-modal .apm-stu-card .apm-card-foot .apm-lock{font-size:12px !important}
 </style>
+
+<style id="build-331">
+/* ==========================================================================
+   🌐📥📋 331) 2026-12-29 — 관리자 출석 탭 맨 위 [주일 3종 세트]
+   🌐 홈피 열기 · 📥 홈피 엑셀 반영 · 📋 보고 요약 복사
+   · 관리자 모드 전용(body.admin-mode #att-hompi-3set) · 일반 교사 모드 완전 숨김
+   · 14px · 높이 38px · 412 한 줄 / 360 자연스러운 2줄 · 가로 넘침 0
+   · 📥 홈피 엑셀 반영 = 기존 #church-att-file-input · onChurchAttendanceFileChosen 재사용(새 파싱 로직 0)
+   ========================================================================== */
+body:not(.admin-mode) #att-hompi-3set{display:none !important}
+body.admin-mode #att-hompi-3set.admin-only{display:flex !important;flex-wrap:wrap;align-items:stretch;gap:5px;flex:0 0 100%;min-width:0;width:100%;box-sizing:border-box}
+body.admin-mode #att-hompi-3set.admin-only.hidden{display:none !important}
+#att-hompi-3set .att-hompi-btn{
+  display:inline-flex !important;align-items:center;justify-content:center;gap:3px;
+  flex:1 1 auto;min-width:0;max-width:100%;box-sizing:border-box;
+  min-height:38px !important;height:38px !important;padding:0 7px !important;
+  font-size:14px !important;font-weight:900 !important;line-height:1.15 !important;letter-spacing:-.02em;
+  border-radius:11px !important;white-space:nowrap;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#att-hompi-3set #att-hompi-open-btn{
+  border:1.5px solid #9EC1E6 !important;background:linear-gradient(180deg,#FFFFFF 0%,#EEF6FF 100%) !important;color:#0E4A86 !important;
+}
+#att-hompi-3set #att-hompi-import-btn{
+  border:1.5px solid #08575A !important;background:linear-gradient(180deg,#12999C 0%,#0A6A6E 100%) !important;color:#FFFFFF !important;
+  box-shadow:0 5px 10px -8px rgba(10,106,110,.85);
+}
+#att-hompi-3set #att-hompi-open-btn:active,
+#att-hompi-3set #att-hompi-import-btn:active{filter:brightness(.96)}
+#att-hompi-3set #att-brief-hint{flex:0 0 100%;justify-content:flex-start;padding:0 2px;line-height:1.3}
+/* ---------- ⚙️ 331) 관리 설정 한눈에(#admin-settings-hub-modal) — 📌 주일·보고 바로가기 8개 추가 ---------- */
+#admin-settings-hub-modal .modal-body{gap:12px}
+.ash-sec{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ash-sec-head{display:flex;align-items:baseline;gap:6px;min-width:0;padding:0 2px}
+.ash-sec-head b{font-size:14px;font-weight:900;color:#123A4E;letter-spacing:-.02em;white-space:nowrap}
+.ash-sec-head small{font-size:11.5px;font-weight:700;color:#5B7A89;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#admin-settings-hub-modal a.ash-btn{text-decoration:none;box-sizing:border-box}
+#admin-settings-hub-modal .ash-btn{min-width:0;box-sizing:border-box}
+#admin-settings-hub-modal .ash-btn b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#admin-settings-hub-modal #ash-homepi-open{background:linear-gradient(180deg,#FFFFFF 0%,#EEF6FF 100%);border-color:#9EC1E6}
+#admin-settings-hub-modal #ash-homepi-open b{color:#0E4A86}
+#admin-settings-hub-modal #ash-homepi-import{background:linear-gradient(180deg,#12999C 0%,#0A6A6E 100%);border-color:#08575A;box-shadow:0 5px 12px -7px rgba(10,106,110,.75)}
+#admin-settings-hub-modal #ash-homepi-import b{color:#FFFFFF}
+#admin-settings-hub-modal #ash-homepi-import small{color:#D6F4F5}
+/* ---------- 🎂 331) 신상 탭(#section-students) — 🎂 이번 달 생일 박스 숨김 (학생 목록이 바로 보이게 · 생일 달력 모달·한번에 보기 생일 버튼은 그대로) ---------- */
+#section-students #student-birthday-panel{display:none !important}
+/* ---------- ⚙️ 331) 관리자모드 상단 탭 줄 — ⚙️ 관리 탭(관리자모드 + 지정 관리자 전용 · 누르면 관리 설정 한눈에) ---------- */
+body:not(.admin-mode) #nav-tab-adminhub{display:none !important}
+body.edit-locked #nav-tab-adminhub{display:none !important}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-adminhub{grid-column:1 / -1 !important;min-height:40px !important;font-size:14px !important;font-weight:800 !important;letter-spacing:-.02em !important}
+@media (max-width:401px){
+  body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-adminhub{min-height:38px !important;font-size:13px !important}
+}
+</style>
+<script>
+/* 🌐📥📋 331) 관리자 출석 맨 위 [📥 홈피 엑셀 반영] — 기존 교회 출석 엑셀 가져오기(#church-att-file-input) 재사용.
+   파일을 고르면 기존 onChurchAttendanceFileChosen(event) 이 미리보기 → [적용하기] 로 이어진다(새 파싱 로직 0). */
+function triggerChurchAttImportFromTop() {
+  if (typeof churchGuardAdminCard === 'function' && !churchGuardAdminCard()) return false;
+  var inp = document.getElementById('church-att-file-input');
+  if (!inp) return false;
+  try { inp.click(); } catch (e) { return false; }
+  return true;
+}
+/* ⚙️ 331) 관리 설정 한눈에 [📥 홈피 엑셀 반영] — 허브를 닫고 바로 기존 출석 엑셀 파일 선택 창을 연다.
+   사용자 클릭 안에서 바로 열어야 브라우저가 파일 창을 막지 않으므로 setTimeout 없이 동기로 호출한다. */
+function adminHubChurchImport() {
+  if (typeof isDesignatedEditor === 'function' && !isDesignatedEditor()) { showToast('관리 설정은 지정된 관리자만 열 수 있어요.', 'warning'); return false; }
+  closeAdminSettingsHub();
+  return triggerChurchAttImportFromTop();
+}
+</script>
 
 </body>
 </html>
