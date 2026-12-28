@@ -16320,6 +16320,9 @@ function closeModal(id) {
   const m = document.getElementById(id); if (m) m.classList.remove('open');
   /* 🔒 322b) 학생 통합 창을 닫으면 '오늘의 1명 기도 보기' 읽기 전용 잠금도 함께 푼다 — 이후 앱 안에서 열면 기존 권한대로 */
   if (id === 'student-hub-modal') { try { hubReadOnlyMode = false; } catch (eR) { /* 무시 */ } }
+  /* 🏠 323) 홈 [오늘의 1명] 이름 → app.html?hub= 로 연 학생 창은 [닫기]·X·배경 탭·Esc·뒤로 가기 어느 경로로 닫아도
+     앱 안 출석·명단 화면이 아니라 첫 화면(index.html)으로 바로 돌아간다 (앱 안에서 연 창은 hubReturnToHome=false 그대로) */
+  if (id === 'student-hub-modal') { try { if (hubReturnHomeNow()) return; } catch (eHm) { /* 무시 */ } }
   try {
     const st = window.__modalHistStack || [];
     const at = st.lastIndexOf(id);
@@ -35483,7 +35486,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 16:55';
+const APP_BUILD = '2026-12-28 18:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -51431,7 +51434,8 @@ function startApp() {
   /* 🔗 321) 홈 [오늘의 1명] 이름 → app.html?hub={studentId} — 자료를 받으면 학생 통합 창(#student-hub-modal)을 바로 연다
      · 주소의 hub 파라미터는 한 번만 쓰고 history.replaceState 로 정리 → 닫은 뒤 새로고침해도 다시 열리지 않는다
      · 🔒 322b) 흥국 님 "수정 ,저장은 안돼게" — 이 링크로 연 학생 창은 관리자여도 무조건 읽기 전용
-       (빠른 기록·저장·신상 수정·출석 체크·새가족 체크 잠금 · 닫으면 hubReadOnlyMode 해제) */
+       (빠른 기록·저장·신상 수정·출석 체크·새가족 체크 잠금 · 닫으면 hubReadOnlyMode 해제)
+     · 🏠 323) 흥국 님 "이정진 신상을 보고 뒤돌아갈때 어디로가" — 닫으면 첫 화면(index.html)으로 돌아간다(returnToHome) */
   try {
     const _hubQ = new URLSearchParams(location.search);
     const _hubId = String(_hubQ.get('hub') || '').trim();
@@ -51454,7 +51458,7 @@ function startApp() {
             const _np = document.getElementById('notice-popup-modal');
             if (_np && _np.classList.contains('open')) closeModal('notice-popup-modal');
           } catch (eHub1) { /* 무시 */ }
-          openStudentHub(_hubStu.id, { readOnly: true });
+          openStudentHub(_hubStu.id, { readOnly: true, returnToHome: true });
         } catch (eHub2) { clearInterval(_hubTimer); }
       }, 250);
     }
@@ -55958,6 +55962,9 @@ var hubFocusFormOnOpen = false;
 /* 🔒 322b) 오늘의 1명 기도 링크(app.html?hub=)로 연 학생 창 — 관리자여도 무조건 읽기 전용.
    openStudentHub 가 열 때마다 opts.readOnly 로 정하고, closeModal('student-hub-modal') 에서 풀린다. */
 var hubReadOnlyMode = false;
+/* 🏠 323) 홈 [오늘의 1명] 링크(app.html?hub=)로 연 학생 창인가 — 이 창은 어떻게 닫든 첫 화면(index.html)으로 돌아간다.
+   앱 안(우리 반·출석·신상 등)에서 연 창은 false 그대로 → 닫아도 그 화면에 머문다. */
+var hubReturnToHome = false;
 var HUB_QUICK_VIS_TYPE = { '전화': '전화심방', '문자': '카톡/문자', '만남': '대면심방' };
 
 function hubStudentOf() {
@@ -55981,6 +55988,7 @@ function openStudentHub(studentId, opts) {
   var o = opts || {};
   hubStudentId = String(stu.id);
   hubReadOnlyMode = (o.readOnly === true);
+  hubReturnToHome = (o.returnToHome === true);
   hubQuickType = '전화';
   hubFocusFormOnOpen = !!(o.focusForm || o.focus === true || String(o.initial || '') === 'visitation');
   var c = document.getElementById('hub-q-content');
@@ -56011,6 +56019,65 @@ function closeStudentHub() {
     if (pl && pl.classList.contains('open') && typeof renderPrayerListModalBody === 'function') renderPrayerListModalBody(true);
   } catch (e) { /* 무시 */ }
 }
+
+/* 🏠 323) 홈 [오늘의 1명] 이름 → app.html?hub= 로 연 학생 창을 닫을 때 — 첫 화면(index.html)으로 돌아간다.
+   · 홈에서 링크로 넘어왔으면(referrer 가 홈) history 2칸(홈→app 1칸 + openModal 이 쌓은 1칸) 뒤가 홈이라
+     history.go(-2) 로 원래 홈 화면에 그대로 되돌아간다(뒤로 가기 기록이 꼬이지 않는다 · bfcache 복귀 포함).
+   · 직접 주소로 열었거나 referrer 가 없으면 location.replace('./index.html') 로 첫 화면에 자리바꿈한다.
+   · go(-2) 가 안 먹고 앱 화면에 그대로 남아 있으면(기록이 모자람) 450ms 뒤 index.html 로 확실히 보낸다.
+   · return true = 첫 화면으로 보내는 중(closeModal 은 history 정리 없이 끝난다). 앱 안에서 연 창은 false. */
+var hubHomeFallbackTimer = null;
+function hubReturnHomeNow() {
+  if (!hubReturnToHome) return false;
+  hubReturnToHome = false;
+  try { hubReadOnlyMode = false; } catch (e0) { /* 무시 */ }
+  var fromHome = false;
+  try {
+    var ref = String(document.referrer || '');
+    if (ref) {
+      var ru = new URL(ref);
+      /* 같은 폴더의 첫 화면: /bethel-highschool/ · /bethel-highschool/index.html (로컬은 / · /index.html) */
+      var dir = String(location.pathname || '').replace(/[^\/]*$/, '');
+      var dirNo = dir.replace(/\/+$/, '');
+      fromHome = (ru.origin === location.origin) &&
+        (ru.pathname === dir || ru.pathname === dirNo || ru.pathname === dirNo + '/index.html' || ru.pathname === '/');
+    }
+  } catch (e1) { fromHome = false; }
+  var goHome = function () {
+    try { location.replace('./index.html'); } catch (e2) { try { location.href = './index.html'; } catch (e3) { /* 무시 */ } }
+  };
+  if (fromHome) {
+    try { history.go(-2); } catch (e4) { goHome(); return true; }
+    try {
+      if (hubHomeFallbackTimer) clearTimeout(hubHomeFallbackTimer);
+      hubHomeFallbackTimer = setTimeout(function () {
+        hubHomeFallbackTimer = null;
+        try { if (document.visibilityState !== 'hidden') goHome(); } catch (e5) { /* 무시 */ }
+      }, 450);
+      window.addEventListener('pagehide', function () {
+        try { if (hubHomeFallbackTimer) { clearTimeout(hubHomeFallbackTimer); hubHomeFallbackTimer = null; } } catch (e6) { /* 무시 */ }
+      }, { once: true });
+    } catch (e7) { /* 무시 */ }
+    return true;
+  }
+  goHome();
+  return true;
+}
+/* 🏠 323) 홈에서 연 학생 창은 배경 탭·Esc 로도 닫힌다 — 닫으면 closeModal → hubReturnHomeNow 로 첫 화면 복귀.
+   앱 안에서 연 창(hubReturnToHome=false)에서는 예전처럼 아무 영향 없다. */
+try {
+  document.addEventListener('keydown', function (e) {
+    if (!e || !hubReturnToHome) return;
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    var m = document.getElementById('student-hub-modal');
+    if (m && m.classList.contains('open')) { e.preventDefault(); closeStudentHub(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!hubReturnToHome) return;
+    var m = document.getElementById('student-hub-modal');
+    if (m && m.classList.contains('open') && e && e.target === m) { try { closeStudentHub(); } catch (e2) { /* 무시 */ } }
+  }, true);
+} catch (eH323) { /* 무시 */ }
 
 function hubContactRowHtml(label, rawPhone, stu, target) {
   var info = splitPhoneText(rawPhone || '');
