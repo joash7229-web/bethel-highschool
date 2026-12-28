@@ -1553,13 +1553,43 @@
     var HIDE_KEY = 'bethel_sunday_comfort_hidden_v1';
     var GUARD_KEY = 'bethel_exit_comfort_bypass_v1';   /* 하루 중 한 번 [나가기]를 누른 날짜(YYYY-MM-DD) */
     var MSG = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요. 수고 많으셨어요.';
+    /* 🤍 321c) 흥국 님 "말씀 한구절은 매번 바뀌면" — 위로 말씀 34구절 풀(개역개정 짧은 핵심 문구 + 장절)
+       · 주일 오후 배너 = 날짜(KST) 순환 · 뒤로 가기 팝업 = 열릴 때마다 다음 구절로(직전 구절과 절대 안 겹침) */
     var VERSES = [
       { ref: '갈 6:9', text: '우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라' },
       { ref: '살후 3:13', text: '형제들아 너희는 선을 행하다가 낙심하지 말라' },
       { ref: '고전 15:58', text: '항상 주의 일에 더욱 힘쓰는 자들이 되라 너희 수고가 주 안에서 헛되지 않은 줄 앎이라' },
       { ref: '잠 11:25', text: '구제를 좋아하는 자는 풍족하여질 것이요 남을 윤택하게 하는 자는 자기도 윤택하여지리라' },
       { ref: '마 25:40', text: '지극히 작은 자 하나에게 한 것이 곧 내게 한 것이니라' },
-      { ref: '빌 4:13', text: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라' }
+      { ref: '빌 4:13', text: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라' },
+      { ref: '사 40:31', text: '오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개치며 올라감 같을 것이요' },
+      { ref: '사 41:10', text: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라' },
+      { ref: '수 1:9', text: '강하고 담대하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라' },
+      { ref: '시 23:1', text: '여호와는 나의 목자시니 내게 부족함이 없으리로다' },
+      { ref: '시 46:1', text: '하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라' },
+      { ref: '시 121:2', text: '나의 도움은 천지를 지으신 여호와에게서로다' },
+      { ref: '사 43:2', text: '네가 물 가운데로 지날 때에 내가 함께 할 것이라 강을 건널 때에 물이 너를 침몰하지 못할 것이며' },
+      { ref: '마 11:28', text: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라' },
+      { ref: '마 6:33', text: '너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라' },
+      { ref: '마 28:20', text: '내가 세상 끝날까지 너희와 항상 함께 있으리라' },
+      { ref: '요 14:27', text: '평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라' },
+      { ref: '요 16:33', text: '세상에서는 너희가 환난을 당하나 담대하라 내가 세상을 이기었노라' },
+      { ref: '요일 4:19', text: '우리가 사랑하는 것은 하나님이 먼저 우리를 사랑하셨음이라' },
+      { ref: '롬 8:28', text: '하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라' },
+      { ref: '롬 8:31', text: '만일 하나님이 우리를 위하시면 누가 우리를 대적하리요' },
+      { ref: '롬 12:12', text: '소망 중에 즐거워하며 환난 중에 참으며 기도에 항상 힘쓰며' },
+      { ref: '엡 2:8', text: '너희는 그 은혜에 의하여 믿음으로 말미암아 구원을 받았으니 이것은 하나님의 선물이라' },
+      { ref: '엡 4:32', text: '서로 친절하게 하며 불쌍히 여기며 서로 용서하기를 하나님이 그리스도 안에서 너희를 용서하심과 같이 하라' },
+      { ref: '골 3:23', text: '무슨 일을 하든지 마음을 다하여 주께 하듯 하고 사람에게 하듯 하지 말라' },
+      { ref: '히 12:1', text: '모든 무거운 것과 얽매이기 쉬운 죄를 벗어 버리고 인내로써 우리 앞에 당한 경주를 하며' },
+      { ref: '히 13:5', text: '내가 절대로 너를 떠나지 아니하며 버리지 아니하리라' },
+      { ref: '벧전 5:7', text: '너희 염려를 다 주께 맡겨 버리라 이는 그가 너희를 돌보심이라' },
+      { ref: '렘 29:11', text: '너희를 향한 나의 생각을 내가 아노니 평안의 생각이요 재앙의 생각이 아니라 너희에게 소망을 주려는 것이라' },
+      { ref: '애 3:23', text: '아침마다 새로우니 주의 성실하심이 크시도소이다' },
+      { ref: '시 118:24', text: '이 날은 여호와께서 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다' },
+      { ref: '잠 3:5', text: '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라' },
+      { ref: '사 26:3', text: '평안히 지키시는 자는 마음이 든든히 전하옵나니 이는 주를 의지하는 자니이다' },
+      { ref: '빌 1:6', text: '너희 안에서 착한 일을 시작하신 이가 그리스도 예수의 날까지 이루실 줄을 우리는 확신하노라' }
     ];
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     var k = new Date(Date.now() + 9 * 3600 * 1000);
@@ -1606,9 +1636,15 @@
     var mVer = document.getElementById('exit-comfort-verse');
     var mMsg = document.getElementById('exit-comfort-msg');
     if (mMsg) mMsg.textContent = MSG;
-    if (mRef) mRef.textContent = v.ref;
-    if (mVer) mVer.textContent = v.text;
-    modal.setAttribute('data-verse-ref', v.ref);
+    /* 팝업이 열릴 때마다 다음 구절로 — 직전 구절과 절대 겹치지 않는 순환 인덱스 */
+    var exitVerseIdx = ((dayIdx % VERSES.length) + VERSES.length) % VERSES.length;
+    function paintExitVerse() {
+      var ev = VERSES[exitVerseIdx];
+      if (mRef) mRef.textContent = ev.ref;
+      if (mVer) mVer.textContent = ev.text;
+      modal.setAttribute('data-verse-ref', ev.ref);
+    }
+    paintExitVerse();
     modal.setAttribute('data-exit-date', dateStr);
     function bypassedToday() {
       try { return localStorage.getItem(GUARD_KEY) === dateStr; } catch (e) { return false; }
@@ -1621,6 +1657,9 @@
       } catch (e) { return false; }
     }
     function openExitModal() {
+      /* 열릴 때마다 다음 구절 — 연속으로 눌러도 직전 구절과 겹치지 않는다 */
+      exitVerseIdx = (exitVerseIdx + 1) % VERSES.length;
+      paintExitVerse();
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('exit-comfort-open');
