@@ -9843,7 +9843,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <div class="classbar-acts">
         <button type="button" class="btn btn-sm btn-brass designated-only" id="att-leader-btn" onclick="openClassLeaderFromFilter('att')" title="이 반 반장·부반장을 바로 정합니다">👑 반장 지정</button>
         <button type="button" class="btn btn-sm btn-outline admin-only" id="att-school-group-btn" onclick="openSchoolGroupModal()" title="학교별로 학생 명단과 기준 주일 출석을 모아 봅니다 (읽기 전용)">🏫 학교별</button>
-        <button type="button" class="btn btn-sm btn-outline admin-only" id="att-freshman-card-btn" onclick="openFreshmanWelcomeModal()" title="1학년(예비 고1)·새가족반 신입생 환영 카드 — 준비 현황과 환영 인사 (읽기 전용)">🎒 신입생 환영</button>
+        <button type="button" class="btn btn-sm btn-outline admin-only" id="att-freshman-card-btn" onclick="openFreshmanWelcomeModal()" title="1학년(예비 고1)·새가족반 신입생 환영 카드 — 준비 현황과 환영 인사(직접 수정)">🎒 신입생 환영</button>
         <button class="btn btn-sm btn-outline designated-only" onclick="openQuickClassEditFromFilter('att')">반이름·교사 변경</button>
       </div>
     </div>
@@ -14297,8 +14297,12 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
         <summary><span id="nfw-ready-sum">📋 신입생 준비 현황 (반 배정 · 전화 · 보호자)</span></summary>
         <div id="nfw-ready-body" class="nfw-ready-body"></div>
       </details>
-      <div class="nfw-group-head">📋 환영 인사 미리보기</div>
-      <p class="nfw-msg" id="nfw-msg"></p>
+      <div class="nfw-group-head nfw-msg-head">
+        <span class="nfw-msg-title">📋 환영 인사 미리보기</span>
+        <button type="button" class="nfw-msg-reset" id="nfw-msg-reset-btn" onclick="resetFreshmanWelcomeMsg()" title="학생 명단으로 만든 기본 환영 인사로 되돌립니다">↺ 기본 문구로</button>
+      </div>
+      <p class="nfw-msg-hint" id="nfw-msg-hint">✏️ 직접 고칠 수 있어요 · 고친 문구는 이 기기에 자동 저장돼요</p>
+      <textarea class="nfw-msg" id="nfw-msg" rows="10" oninput="onFreshmanWelcomeMsgInput()" spellcheck="false" autocomplete="off" aria-label="환영 인사 (직접 수정할 수 있어요)" placeholder="환영 인사를 직접 적어 보세요"></textarea>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-primary" id="nfw-copy-btn" onclick="copyFreshmanWelcome()" title="학부모·신입생 단톡방에 붙여넣을 환영 인사를 복사합니다">📋 환영 인사 복사</button>
@@ -35710,7 +35714,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 22:16';
+const APP_BUILD = '2026-12-28 22:45';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -58055,7 +58059,8 @@ function renderFreshmanWelcomeModal() {
   var body = document.getElementById('nfw-ready-body');
   var sumEl = document.getElementById('nfw-ready-sum');
   var msgEl = document.getElementById('nfw-msg');
-  if (msgEl) msgEl.textContent = freshmanWelcomeText();
+  /* ✏️ 328) 환영 인사는 직접 고칠 수 있는 <textarea> — 저장된 수정 문구가 있으면 그대로, 없으면 기본 생성 문구로 채운다 */
+  if (msgEl) { if (typeof fillFreshmanWelcomeMsgEditor === 'function') fillFreshmanWelcomeMsgEditor(msgEl); else msgEl.value = freshmanWelcomeText(); }
   if (!body) return;
   var list = freshmanStudents();
   if (!list.length) {
@@ -58084,15 +58089,18 @@ function openFreshmanWelcomeModal() {
   try { if (typeof nfwCardEnsureInit === 'function') { nfwCardEnsureInit(); drawFreshmanWelcomeCard(); } } catch (eC) { /* 무시 */ }
   openModal('new-freshman-modal');
   try { var b = document.querySelector('#new-freshman-modal .modal-body'); if (b) b.scrollTop = 0; } catch (eB) { /* 무시 */ }
+  /* ✏️ 328) 모달이 보이기 시작하면 환영 인사 칸 높이를 내용에 맞춘다 */
+  try { if (typeof nfwMsgAutoGrow === 'function') nfwMsgAutoGrow(document.getElementById('nfw-msg')); } catch (eM) { /* 무시 */ }
 }
 function closeFreshmanWelcomeModal() { closeModal('new-freshman-modal'); }
 function copyFreshmanWelcome() {
-  var text = freshmanWelcomeText();
+  /* ✏️ 328) 기본 문구가 아니라 지금 환영 인사 칸에 적힌(수정된) 문구 그대로 복사한다 */
+  var text = (typeof freshmanWelcomeMsgCurrent === 'function') ? freshmanWelcomeMsgCurrent() : freshmanWelcomeText();
   var done = false;
   var finish = function (ok) {
     if (done) return;
     done = true;
-    showToast(ok ? '✅ 환영 인사 복사 완료! 단톡방에 붙여넣으세요' : '복사하지 못했어요. 잠시 후 다시 눌러 주세요.', ok ? undefined : 'warning');
+    showToast(ok ? '✅ 복사됐어요! 단톡방에 붙여넣으세요' : '복사하지 못했어요. 잠시 후 다시 눌러 주세요.', ok ? undefined : 'warning');
   };
   var fallback = function () { var ok = false; try { ok = copyTextViaTextarea(text); } catch (e) { ok = false; } finish(ok); };
   var p = null;
@@ -58615,7 +58623,8 @@ function openFreshmanBulkSms() {
   if (sel) sel.value = 'freshman';
   resetBulkSmsPicks();
   var textEl = document.getElementById('bulk-sms-text');
-  if (textEl) textEl.value = freshmanSmsMessage();
+  /* ✏️ 328) 환영 인사를 직접 고친 상태면 그 문구를 그대로, 기본 상태면 기존 환영 문자 문구를 채운다 */
+  if (textEl) textEl.value = (typeof freshmanWelcomeMsgForSms === 'function') ? freshmanWelcomeMsgForSms() : freshmanSmsMessage();
   var prefixEl = document.getElementById('bulk-sms-prefix');
   if (prefixEl) prefixEl.checked = true;
   renderBulkSms();
@@ -58623,6 +58632,105 @@ function openFreshmanBulkSms() {
   try { var body = document.querySelector('#bulk-sms-modal .modal-body'); if (body) body.scrollTop = 0; } catch (e1) { /* 무시 */ }
   var cnt = bulkSmsNumbers().length;
   showToast('💬 ' + (nfwSmsWho === 'both' ? '신입생·보호자' : '신입생') + '에게 보낼 환영 단체문자를 열었어요 (받는 번호 ' + cnt + '개)', undefined, { big: true });
+}
+</script>
+<style id="build-328">
+/* ---------- ✏️ 328) 신입생 환영 인사 직접 수정 — #nfw-msg textarea + ↺ 기본 문구로 ---------- */
+#new-freshman-modal .nfw-msg-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+#new-freshman-modal .nfw-msg-title{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+#new-freshman-modal .nfw-msg-hint{margin:-4px 0 0;font-size:11.5px;font-weight:800;color:#64748B;line-height:1.4}
+#new-freshman-modal .nfw-msg-reset{margin-left:auto;flex:0 0 auto;min-height:32px;font-size:12px !important;font-weight:800;padding:4px 10px;border-radius:9px;border:1px solid #E3D3C0;background:#FFFBF6;color:#8A5A2B;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.2}
+#new-freshman-modal .nfw-msg-reset:active{background:#FDF2E3}
+#new-freshman-modal textarea.nfw-msg{display:block;flex:0 0 auto;width:100%;box-sizing:border-box;margin:0;resize:vertical;min-height:200px !important;max-height:460px;overflow-y:auto;white-space:pre-wrap;font-family:inherit;font-size:14.5px !important;font-weight:700;color:#334155;line-height:1.6;letter-spacing:-.01em;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 11px;background:#FAFCFE;overflow-wrap:anywhere}
+#new-freshman-modal textarea.nfw-msg:focus{outline:none;border-color:#E7A65C;background:#FFFFFF;box-shadow:0 0 0 3px rgba(231,166,92,.18)}
+</style>
+<script>
+/* ==========================================================================
+   ✏️ 328) 2026-12-28 — 흥국 님 "수정 가능하게"
+     · 🎒 신입생 환영 카드(#new-freshman-modal) 맨 아래 📋 환영 인사 미리보기(#nfw-msg)를
+       읽기 전용 <p> 대신 직접 고칠 수 있는 <textarea> 로 바꾼다.
+     · 고친 문구는 이 기기의 localStorage('bethel_freshman_welcome_msg_v1')에만 자동 저장한다.
+       (라이브 DB·appState 쓰기 0 — 화면 표시용 메모일 뿐이다)
+     · 저장된 수정 문구가 없으면 지금 학생 명단(1학년 + 새가족반)으로 만든 기본 문구를 채운다.
+     · [↺ 기본 문구로] → 기본 문구로 복원 + 저장값 삭제
+     · [📋 환영 인사 복사] → 지금 칸에 적힌 문구 그대로 클립보드 복사
+     · [💬 단체문자 보내기] → 직접 고친 문구가 있으면 단체문자 문자 내용에 그대로 채운다 (기본 상태는 기존 그대로)
+   ========================================================================== */
+var NFW_MSG_KEY = 'bethel_freshman_welcome_msg_v1';
+var NFW_MSG_MIN_H = 200;
+var NFW_MSG_MAX_H = 460;
+
+function nfwMsgDefault() {
+  try { return freshmanWelcomeText(); } catch (e) { return ''; }
+}
+function nfwMsgLoad() {
+  try {
+    var v = localStorage.getItem(NFW_MSG_KEY);
+    return (v == null) ? '' : String(v);
+  } catch (e) { return ''; }
+}
+function nfwMsgStore(text) {
+  try {
+    if (text == null || text === '') localStorage.removeItem(NFW_MSG_KEY);
+    else localStorage.setItem(NFW_MSG_KEY, String(text));
+  } catch (e) { /* 저장 공간이 없으면 이번 화면에서만 유지 */ }
+}
+function nfwMsgAutoGrow(el) {
+  if (!el) el = document.getElementById('nfw-msg');
+  if (!el) return;
+  try {
+    el.style.height = 'auto';
+    var h = (el.scrollHeight || 0) + 4;
+    if (h < NFW_MSG_MIN_H) h = NFW_MSG_MIN_H;
+    if (h > NFW_MSG_MAX_H) h = NFW_MSG_MAX_H;
+    el.style.height = h + 'px';
+  } catch (e) { /* 무시 */ }
+}
+/* 모달을 열 때 환영 인사 칸 채우기 — 저장된 수정 문구가 있으면 그것, 없으면 기본 문구 */
+function fillFreshmanWelcomeMsgEditor(el) {
+  if (!el) el = document.getElementById('nfw-msg');
+  if (!el) return '';
+  var def = nfwMsgDefault();
+  var stored = nfwMsgLoad();
+  var val = (String(stored).trim() && stored !== def) ? stored : def;
+  if (el.value !== val) el.value = val;
+  nfwMsgAutoGrow(el);
+  return val;
+}
+/* 지금 환영 인사 칸에 적힌(또는 저장된) 문구 — 수정했으면 수정 문구, 아니면 기본 문구 */
+function freshmanWelcomeMsgCurrent() {
+  var el = document.getElementById('nfw-msg');
+  if (el && typeof el.value === 'string' && String(el.value).trim()) return el.value;
+  var stored = nfwMsgLoad();
+  if (String(stored).trim()) return stored;
+  return nfwMsgDefault();
+}
+function freshmanWelcomeMsgIsCustom() {
+  var cur = String(freshmanWelcomeMsgCurrent() || '');
+  var def = String(nfwMsgDefault() || '');
+  return !!cur.trim() && cur !== def;
+}
+function onFreshmanWelcomeMsgInput() {
+  var el = document.getElementById('nfw-msg');
+  if (!el) return;
+  nfwMsgAutoGrow(el);
+  var v = String(el.value || '');
+  var def = nfwMsgDefault();
+  if (!v.trim() || v === def) nfwMsgStore(null);
+  else nfwMsgStore(v);
+}
+function resetFreshmanWelcomeMsg() {
+  var el = document.getElementById('nfw-msg');
+  var def = nfwMsgDefault();
+  if (el) { el.value = def; nfwMsgAutoGrow(el); }
+  nfwMsgStore(null);
+  try { showToast('↺ 환영 인사를 기본 문구로 되돌렸어요'); } catch (e) { /* 무시 */ }
+  return def;
+}
+/* 단체문자 창에 채울 문구 — 직접 고친 상태면 고친 문구 그대로, 기본 상태면 기존 환영 문자 문구 */
+function freshmanWelcomeMsgForSms() {
+  if (freshmanWelcomeMsgIsCustom()) return freshmanWelcomeMsgCurrent();
+  return freshmanSmsMessage();
 }
 </script>
 
