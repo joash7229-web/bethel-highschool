@@ -368,37 +368,6 @@
   }
   .sc-close:active{background:#FBE3EC; color:#7A3E56;}
 
-  /* 🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를"
-     차가운 종료 확인 대신 중앙 팝업: 🤍 오늘도 수고 많으셨어요! + 짧은 위로 + 오늘의 말씀 1구절
-     [계속 보기] 모달 닫고 다시 guard push · [나가기] window.close() 시도 후 안 닫히면 history.go(-1) */
-  .exit-comfort{
-    position:fixed; inset:0; z-index:1200; display:none; align-items:center; justify-content:center;
-    padding:18px; background:rgba(26,42,58,.52);
-    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
-  }
-  .exit-comfort.open{display:flex;}
-  .exit-comfort-box{
-    width:100%; max-width:380px; min-width:0; display:flex; flex-direction:column; gap:9px;
-    padding:22px 18px 16px; border-radius:22px; border:1.5px solid #F3D3DF;
-    background:linear-gradient(180deg,#FFF9FB 0%,#FDF1F6 100%);
-    box-shadow:0 24px 50px -22px rgba(90,42,62,.55), inset 0 0 0 .5px #F3D3DF;
-    text-align:center; animation:exit-comfort-pop .18s ease-out;
-  }
-  @keyframes exit-comfort-pop{from{opacity:0; transform:translateY(8px) scale(.98);} to{opacity:1; transform:none;}}
-  .exit-comfort-title{margin:0; font-size:clamp(19px,5.2vw,21px); font-weight:900; color:#5A2A3E; letter-spacing:-.03em; line-height:1.3; word-break:keep-all;}
-  .exit-comfort-msg{margin:0; font-size:clamp(13.5px,3.7vw,14.5px); font-weight:800; color:#6E3A50; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;}
-  .exit-comfort-verse{margin:2px 0 0; padding:10px 11px; border-radius:13px; border:1px solid #F3D3DF; background:#FFFFFF; font-size:clamp(12.5px,3.4vw,13.5px); font-weight:700; color:#8A5A6C; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;}
-  .exit-comfort-verse b{display:block; margin-bottom:2px; font-weight:900; color:#B4547A; font-size:.95em;}
-  .exit-comfort-btns{display:flex; gap:8px; margin-top:4px;}
-  .exit-comfort-btn{flex:1 1 0; min-width:0; min-height:48px; padding:8px 10px; border-radius:14px; font-family:inherit; font-size:clamp(14.5px,4vw,16px); font-weight:900; letter-spacing:-.03em; cursor:pointer; -webkit-tap-highlight-color:transparent; border:1.5px solid; line-height:1.15; white-space:nowrap;}
-  .exit-comfort-btn.stay{background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%); border-color:#F2C96B; color:#92400E; box-shadow:inset 0 0 0 .5px #F2C96B;}
-  .exit-comfort-btn.leave{background:#FFFFFF; border-color:#E7C4D2; color:#8A4E66;}
-  .exit-comfort-btn:active{transform:scale(.97);}
-  /* 🤍 326) [나가기] 후 브라우저가 탭을 닫지 못하고 이전 페이지도 없을 때 — 따뜻한 안내 모드(말씀·[나가기] 숨김, [계속 보기] 1개) */
-  .exit-comfort.notice-mode .exit-comfort-verse{display:none;}
-  .exit-comfort.notice-mode .exit-comfort-btn.leave{display:none;}
-  body.exit-comfort-open{overflow:hidden;}
-  @media (prefers-reduced-motion: reduce){.exit-comfort-box{animation:none;}}
 
   /* 📅 278) 다가오는 일정 — 공지사항 카드와 같은 섹션 카드 (기본 최대 3건 · 공지 있으면 컴팩트 1~2건) */
   /* 📐 288) 2026-12-26 17:05 흥국 님 "이렇게 크게 보여" — 일정이 1건이어도 카드가 남는 높이를 늘려 큰 흰 여백이 생기지 않도록,
@@ -1041,6 +1010,113 @@
   .home-name-toast.on{opacity:1;}
   /* 👤 285) 2026-12-26 14:35 흥국 님 "이름을 고르든지 X하면 다시 안 보이기" — 홈 [내 이름] 칩 숨김 */
   html.home-chip-off #home-name-chip{display:none !important;}
+  /* 🙏 327) 오늘의 1명 인라인 읽기 전용 학생 창 — app.html 로 이동하지 않고 0ms 로 열린다 (수정·저장·출석 체크·삭제 버튼 0개) */
+  body.hp-open{overflow:hidden;}
+  .hp-modal{
+    position:fixed; inset:0; z-index:1150; display:none;
+    align-items:flex-end; justify-content:center;
+    background:rgba(18,42,66,.46);
+    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  }
+  .hp-modal.open{display:flex;}
+  .hp-box{
+    width:100%; max-width:480px; max-height:88dvh;
+    display:flex; flex-direction:column; overflow:hidden;
+    background:#F4F8F9; border-radius:22px 22px 0 0;
+    box-shadow:0 -18px 50px -20px rgba(18,42,66,.5);
+    animation:notice-up .22s ease;
+  }
+  @media (min-width:521px){
+    .hp-modal{align-items:center; padding:16px;}
+    .hp-box{border-radius:22px;}
+  }
+  .hp-head{
+    flex:none; display:flex; align-items:center; gap:8px;
+    padding:12px 10px 12px 16px; color:#fff;
+    background:linear-gradient(110deg,#3B82C4 0%, #4897C8 55%, #68C2C4 100%);
+  }
+  .hp-badge{min-width:0; font-size:14px; font-weight:800; letter-spacing:-.02em; line-height:1.25; overflow-wrap:anywhere;}
+  .hp-close{
+    margin-left:auto; flex:none; width:38px; height:38px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); color:#fff;
+    display:flex; align-items:center; justify-content:center; line-height:1; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .hp-close svg{width:17px; height:17px;}
+  .hp-close:active{transform:scale(.95);}
+  .hp-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); display:flex; flex-direction:column; gap:10px;}
+  .hp-top{display:flex; align-items:center; gap:12px; padding:12px 13px; background:#fff; border:1px solid var(--line); border-radius:16px;}
+  .hp-avatar{
+    flex:none; width:64px; height:64px; border-radius:50%; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    background:#E3F0FA; color:#1E5D9C; font-size:22px; font-weight:900; letter-spacing:-.04em;
+  }
+  .hp-avatar img{width:100%; height:100%; object-fit:cover; display:block;}
+  .hp-who{min-width:0; flex:1 1 auto;}
+  .hp-name{margin:0; font-size:22px; font-weight:900; color:#12304C; letter-spacing:-.03em; line-height:1.25; word-break:keep-all; overflow-wrap:anywhere;}
+  .hp-sub{margin:2px 0 0; font-size:14.5px; font-weight:800; color:#1E5D9C; line-height:1.3;}
+  .hp-meta{margin:3px 0 0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:13px; font-weight:700; color:#4E6577; line-height:1.35;}
+  .hp-meta[hidden]{display:none !important;}
+  .hp-bap{display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px; border:1px solid #B5CEE9; background:#F2F8FE; color:#2D5E93; font-size:11.5px; font-weight:800; white-space:nowrap;}
+  .hp-bap[hidden]{display:none !important;}
+  .hp-sec{background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 12px 12px; box-shadow:0 8px 18px -18px rgba(45,92,130,.38);}
+  .hp-sec-title{margin:0 0 7px; display:flex; align-items:center; gap:6px; font-size:15px; font-weight:900; color:#17324D; letter-spacing:-.02em; line-height:1.3;}
+  .hp-sec-count{margin-left:auto; font-size:11.5px; font-weight:700; color:#64748B;}
+  .hp-prayer{display:flex; flex-direction:column; gap:7px;}
+  .hp-prayer-item{padding:9px 11px; border-radius:12px; border:1px solid #CFE2F3; background:linear-gradient(135deg,#F4FAFF 0%,#FFFFFF 70%);}
+  .hp-prayer-text{margin:0; font-size:14.5px; font-weight:800; color:#14324F; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; white-space:pre-line;}
+  .hp-prayer-meta{margin-top:4px; display:flex; flex-wrap:wrap; gap:2px 6px; font-size:11.5px; font-weight:700; color:#5B7386; line-height:1.3;}
+  .hp-rec{display:flex; flex-direction:column; gap:7px;}
+  .hp-rec-item{padding:9px 11px; border-radius:12px; border:1px solid var(--line); background:#FBFDFE;}
+  .hp-rec-top{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-bottom:4px; font-size:11.5px; font-weight:800; color:#5B7386; line-height:1.3;}
+  .hp-rec-date{font-variant-numeric:tabular-nums;}
+  .hp-rec-type{padding:1px 7px; border-radius:999px; background:#E8F2FB; color:#1E5D9C; font-weight:800;}
+  .hp-rec-type.req{background:#F1EAFB; color:#6B3FA0;}
+  .hp-rec-by{margin-left:auto; font-weight:700; color:#7A8FA1;}
+  .hp-rec-body{margin:0; font-size:13.5px; font-weight:600; color:#2B455C; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere; white-space:pre-line;}
+  .hp-rec-prayer{margin-top:5px; padding-top:5px; border-top:1px dashed #D9E5EF; font-size:13px; font-weight:700; color:#1E5D9C; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; white-space:pre-line;}
+  .hp-empty{margin:0; padding:10px 4px; text-align:center; font-size:13.5px; font-weight:700; color:#5B7386; line-height:1.55; word-break:keep-all;}
+  .hp-empty.is-error{color:#B45309;}
+  .hp-foot{flex:none; display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:2px;}
+  .hp-close-btn{
+    width:100%; min-height:46px; padding:8px 12px; border-radius:14px; border:1.5px solid #C9DAEC;
+    background:#FFFFFF; color:#17324D; font-family:inherit; font-size:15.5px; font-weight:900; letter-spacing:-.02em; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .hp-close-btn:active{background:#EAF3FC;}
+  .hp-more{font-size:12.5px; font-weight:800; color:#2D5E93; text-decoration:underline; text-underline-offset:3px; padding:4px 6px; border-radius:8px;}
+  .hp-more:active{opacity:.65;}
+  @media (prefers-reduced-motion: reduce){.hp-box{animation:none;}}
+
+  /* 🤍 327) 하루 한 번 첫 화면 인사 팝업 — 뒤로 가기 가로채기 없음 · KST 날짜 1회만 · 34개 위로 말씀 순환 */
+  body.dc-open{overflow:hidden;}
+  .dc-modal{
+    position:fixed; inset:0; z-index:1250; display:none; align-items:center; justify-content:center;
+    padding:18px; background:rgba(26,42,58,.52);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  }
+  .dc-modal.open{display:flex;}
+  .dc-box{
+    width:100%; max-width:380px; min-width:0; display:flex; flex-direction:column; gap:9px;
+    padding:22px 18px 16px; border-radius:22px; border:1.5px solid #F3D3DF;
+    background:linear-gradient(180deg,#FFF9FB 0%,#FDF1F6 100%);
+    box-shadow:0 24px 50px -22px rgba(90,42,62,.55), inset 0 0 0 .5px #F3D3DF;
+    text-align:center; animation:dc-pop .18s ease-out;
+  }
+  @keyframes dc-pop{from{opacity:0; transform:translateY(8px) scale(.98);} to{opacity:1; transform:none;}}
+  .dc-title{margin:0; font-size:clamp(19px,5.2vw,21px); font-weight:900; color:#5A2A3E; letter-spacing:-.03em; line-height:1.3; word-break:keep-all;}
+  .dc-msg{margin:0; font-size:clamp(13.5px,3.7vw,14.5px); font-weight:800; color:#6E3A50; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;}
+  .dc-verse{margin:2px 0 0; padding:10px 11px; border-radius:13px; border:1px solid #F3D3DF; background:#FFFFFF; font-size:clamp(12.5px,3.4vw,13.5px); font-weight:700; color:#8A5A6C; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; text-align:left;}
+  .dc-verse b{display:block; margin-bottom:2px; font-weight:900; color:#B4547A; font-size:.95em;}
+  .dc-btns{display:flex; margin-top:4px;}
+  .dc-ok{
+    flex:1 1 0; min-width:0; min-height:48px; padding:8px 10px; border-radius:14px;
+    background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%); border:1.5px solid #F2C96B; color:#92400E;
+    font-family:inherit; font-size:clamp(15px,4.2vw,16.5px); font-weight:900; letter-spacing:-.03em; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; line-height:1.15; box-shadow:inset 0 0 0 .5px #F2C96B;
+  }
+  .dc-ok:active{transform:scale(.97);}
+  @media (prefers-reduced-motion: reduce){.dc-box{animation:none;}}
 </style>
 <script>
   /* 👤 285) 홈 [👤 내 이름] 칩 — 이미 이름을 골랐거나 모달을 ✕로 닫았으면(bethel_home_name_chip_dismissed) 첫 프레임부터 숨긴다 */
@@ -1055,7 +1131,7 @@
         <span class="hero-logo" aria-hidden="true"><img src="bedel-mark.png" alt="" width="48" height="48" /></span>
         <div class="hero-brand-txt">
           <h1 class="hero-title"><span class="hero-church">벧엘감리교회</span> 고등부</h1>
-          <p class="hero-welcome">말씀으로 자라고 사랑으로 섬기는 공동체</p>
+          <p class="hero-welcome">말씀과 기도로 자라고 사랑으로 섬기는 공동체</p>
         </div>
         <button type="button" class="hero-name-chip" id="home-name-chip" aria-haspopup="dialog" aria-controls="home-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름</button>
       </div>
@@ -1102,7 +1178,7 @@
       <!-- 🙏 320) 오늘의 1명 + 익명 기도 불빛 — QT 카드 맨 아래 슬림 기도 바 (학생 이름·학년만 · 누가 눌렀는지는 표시하지 않음) -->
       <div class="qt-prayer" id="qt-prayer" hidden aria-label="오늘의 1명 기도">
         <div class="qpr-info">
-          <div class="qpr-who"><span class="qpr-dice" aria-hidden="true">🎲</span><span class="qpr-tag">오늘의 1명:</span><a class="qpr-link" id="qpr-link" href="./app.html" title="학생 통합 창 열기 — 얼굴·출석·기도제목·심방"><b id="qpr-name"></b><span class="qpr-grade" id="qpr-grade"></span><span class="qpr-go" aria-hidden="true">›</span></a></div>
+          <div class="qpr-who"><span class="qpr-dice" aria-hidden="true">🎲</span><span class="qpr-tag">오늘의 1명:</span><a class="qpr-link" id="qpr-link" href="./app.html" title="오늘의 1명 기도 보기 — 바로 열려요"><b id="qpr-name"></b><span class="qpr-grade" id="qpr-grade"></span><span class="qpr-go" aria-hidden="true">›</span></a></div>
           <div class="qpr-sub">
             <span class="qpr-count" id="qpr-count">🤍 오늘 함께 기도를 시작해요</span>
             <span class="qpr-preview" id="qpr-preview" hidden>미리보기 · 1/4 시작</span>
@@ -1244,15 +1320,46 @@
     </div>
   </div>
 
-  <!-- 🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를" -->
-  <div class="exit-comfort" id="exit-comfort-modal" role="dialog" aria-modal="true" aria-labelledby="exit-comfort-title" aria-hidden="true">
-    <div class="exit-comfort-box">
-      <h3 class="exit-comfort-title" id="exit-comfort-title">🤍 오늘도 수고 많으셨어요!</h3>
-      <p class="exit-comfort-msg" id="exit-comfort-msg">오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.</p>
-      <p class="exit-comfort-verse"><b id="exit-comfort-ref">갈 6:9</b><span id="exit-comfort-verse">우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라</span></p>
-      <div class="exit-comfort-btns">
-        <button type="button" class="exit-comfort-btn stay" id="exit-comfort-stay">계속 보기</button>
-        <button type="button" class="exit-comfort-btn leave" id="exit-comfort-leave">나가기</button>
+  <!-- 🙏 327) 오늘의 1명 인라인 읽기 전용 학생 창 — app.html 로 이동하지 않고 0ms 로 열린다 (수정·저장·출석 체크·삭제 버튼 0개) -->
+  <div class="hp-modal" id="home-prayer-student-modal" role="dialog" aria-modal="true" aria-labelledby="hp-name" aria-hidden="true">
+    <div class="hp-box">
+      <div class="hp-head">
+        <div class="hp-badge" id="hp-badge">🙏 오늘의 1명 기도 보기 · 읽기 전용</div>
+        <button type="button" class="hp-close" id="hp-close" aria-label="닫기"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
+      </div>
+      <div class="hp-body" id="hp-body">
+        <div class="hp-top">
+          <div class="hp-avatar" id="hp-avatar" aria-hidden="true"></div>
+          <div class="hp-who">
+            <h3 class="hp-name" id="hp-name"></h3>
+            <p class="hp-sub" id="hp-sub"></p>
+            <p class="hp-meta" id="hp-meta" hidden><span id="hp-school"></span><span class="hp-bap" id="hp-bap" hidden></span></p>
+          </div>
+        </div>
+        <section class="hp-sec" aria-labelledby="hp-prayer-title">
+          <h4 class="hp-sec-title" id="hp-prayer-title">🙏 기도제목</h4>
+          <div class="hp-prayer" id="hp-prayer-list"></div>
+        </section>
+        <section class="hp-sec" aria-labelledby="hp-rec-title">
+          <h4 class="hp-sec-title" id="hp-rec-title">최근 심방·기도 기록 <span class="hp-sec-count" id="hp-rec-count"></span></h4>
+          <div class="hp-rec" id="hp-rec-list"></div>
+        </section>
+        <div class="hp-foot">
+          <button type="button" class="hp-close-btn" id="hp-close-btn">닫기</button>
+          <a class="hp-more" id="hp-more" href="./app.html">상세 출석 기록은 앱에서 보기 ›</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🤍 327) 하루 한 번 첫 화면 인사 팝업 — KST 하루 1회만 · history 조작 0 (뒤로 가기와 무관) -->
+  <div class="dc-modal" id="daily-comfort-modal" role="dialog" aria-modal="true" aria-labelledby="daily-comfort-title" aria-hidden="true">
+    <div class="dc-box">
+      <h3 class="dc-title" id="daily-comfort-title">🤍 오늘도 수고 많으셨어요!</h3>
+      <p class="dc-msg" id="daily-comfort-msg">오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.</p>
+      <p class="dc-verse"><b id="daily-comfort-ref">갈 6:9</b><span id="daily-comfort-verse">우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라</span></p>
+      <div class="dc-btns">
+        <button type="button" class="dc-ok" id="daily-comfort-ok">감사해요 · 시작하기</button>
       </div>
     </div>
   </div>
@@ -1420,14 +1527,17 @@
       bar.setAttribute('data-prayer-date', state.date);
       bar.setAttribute('data-done', state.done ? '1' : '0');
       bar.setAttribute('data-preview', state.preview ? '1' : '0');
-      nameEl.textContent = state.student.name;
-      gradeEl.textContent = state.student.grade ? '(' + state.student.grade + ')' : '';
-      /* 🔗 321) 이름을 누르면 학생 통합 창(app.html?hub={studentId})으로 바로 이동 — 주소에는 id 만 */
+      /* 🗂️ 327) 같은 학생이면 글자·링크를 다시 쓰지 않는다 — 캐시 표시 뒤 백그라운드 갱신 때 깜빡임 0 */
+      if (nameEl.textContent !== state.student.name) nameEl.textContent = state.student.name;
+      var gradeTxt = state.student.grade ? '(' + state.student.grade + ')' : '';
+      if (gradeEl.textContent !== gradeTxt) gradeEl.textContent = gradeTxt;
+      /* 🔗 321) 이름을 누르면 학생 기도 창 — 327) app.html 이동 대신 index.html 안 인라인 모달(0ms) · href 는 새 탭용 대체 링크로 유지 */
       if (linkEl) {
         var href = './app.html?hub=' + encodeURIComponent(state.student.id);
-        linkEl.setAttribute('href', href);
-        linkEl.setAttribute('data-hub-id', state.student.id);
-        linkEl.setAttribute('aria-label', state.student.name + (state.student.grade ? ' (' + state.student.grade + ')' : '') + ' 학생 통합 창 열기');
+        if (linkEl.getAttribute('href') !== href) linkEl.setAttribute('href', href);
+        if (linkEl.getAttribute('data-hub-id') !== String(state.student.id)) linkEl.setAttribute('data-hub-id', state.student.id);
+        var ariaLbl = state.student.name + (state.student.grade ? ' (' + state.student.grade + ')' : '') + ' 학생 기도 보기 열기';
+        if (linkEl.getAttribute('aria-label') !== ariaLbl) linkEl.setAttribute('aria-label', ariaLbl);
       }
       if (state.done) {
         btnEl.textContent = '✅ 오늘 기도 완료';
@@ -1444,6 +1554,7 @@
         btnEl.title = state.preview ? '미리보기 — 눌러도 저장·전송되지 않아요' : '오늘의 1명을 위해 기도했어요';
       }
       renderCount();
+      if (hp.open) renderHpModal();   /* 🙏 327) 모달이 열려 있으면 이름·학년 즉시 반영 */
     }
     function applyStudents(list) {
       if (!list || !list.length) { bar.hidden = true; return; }
@@ -1524,57 +1635,341 @@
       prevEl.textContent = '미리보기 · 1/4 시작';
     }
     btnEl.addEventListener('click', onPrayClick);
+
+    /* ════════════════════════════════════════════════════════════════════
+       🙏 327) 오늘의 1명 인라인 읽기 전용 학생 창 (#home-prayer-student-modal)
+       · 흥국 님 "학생 불려오는데 시간차가" — app.html(4.9MB) 로 이동하지 않고 index.html 안에서 0ms 로 연다
+       · 이미 받은 students.json 을 메모리 fullStudentMap 에 최소 필드만 보관해 재사용 → students.json 중복 GET 0
+         (저장 캐시는 기존 그대로 id·name·grade 3키만)
+       · 기도제목·심방 기록은 작은 노드(bethel_state/prayerRequests · visitations)만 병렬 읽기 전용 GET(메모리 1회)
+       · 수정·저장·출석 체크·삭제 버튼 0개 · history 조작 0 (뒤로 가기 가로채기 없음)
+       ════════════════════════════════════════════════════════════════════ */
+    var fullStudentMap = {};
+    var studentsLoading = null;
+    var hpModal = document.getElementById('home-prayer-student-modal');
+    var hpClose = document.getElementById('hp-close');
+    var hpCloseBtn = document.getElementById('hp-close-btn');
+    var hpAvatar = document.getElementById('hp-avatar');
+    var hpName = document.getElementById('hp-name');
+    var hpSub = document.getElementById('hp-sub');
+    var hpMeta = document.getElementById('hp-meta');
+    var hpSchool = document.getElementById('hp-school');
+    var hpBap = document.getElementById('hp-bap');
+    var hpPrayerList = document.getElementById('hp-prayer-list');
+    var hpRecList = document.getElementById('hp-rec-list');
+    var hpRecCount = document.getElementById('hp-rec-count');
+    var hpMore = document.getElementById('hp-more');
+    var hp = { open: false, lastFocus: null };
+    var recCache = { prayerRequests: undefined, visitations: undefined, pending: {}, failed: {} };
+
+    function cleanPhoto(v) {
+      var ps = String(v == null ? '' : v);
+      return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ps) ? ps : '';
+    }
+    function multiText(v) {
+      return String(v == null ? '' : v).replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 500);
+    }
+    function nodeArray(raw) {
+      if (Array.isArray(raw)) return raw.filter(function (x) { return x && typeof x === 'object'; });
+      if (raw && typeof raw === 'object') return Object.keys(raw).map(function (k) { return raw[k]; }).filter(function (x) { return x && typeof x === 'object'; });
+      return [];
+    }
+    /* students.json 원본에서 최소 필드만 메모리에 남긴다 — 연락처·주소·생년월일·부모 연락처 등 민감 정보는 버린다 */
+    function indexFullStudents(raw) {
+      var arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : []);
+      arr.forEach(function (st) {
+        if (!st || typeof st !== 'object') return;
+        var sid = cleanText(st.id), nm = cleanText(st.name);
+        if (!sid || !nm) return;
+        fullStudentMap[sid] = {
+          id: sid, name: nm, grade: cleanText(st.grade),
+          className: cleanText(st.className || st.team),
+          school: cleanText(st.school),
+          baptism: cleanText(st.baptism),
+          photo: cleanPhoto(st.photo),
+          prayer: multiText(st.prayer || st['기도제목'] || st.prayerNote),
+          note: cleanText(st.note || st.memo)
+        };
+      });
+    }
+    /* 최신 학생 명단(읽기 전용 GET) — 실패하면 기존 캐시 유지, 캐시도 없으면 바를 숨긴다 · 이미 받은 요청은 재사용 */
+    function loadStudents() {
+      if (studentsLoading) return studentsLoading;
+      studentsLoading = fetch(DB_ROOT + '/bethel_state/students.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (raw) {
+          if (!raw) return;
+          indexFullStudents(raw);
+          var list = cleanStudents(raw);
+          if (list.length) { writeCache(list); applyStudents(list); }
+          if (hp.open) renderHpModal();
+        })
+        .catch(function () { /* 캐시 유지 / 없으면 숨김 */ })
+        .then(function () { studentsLoading = null; });
+      return studentsLoading;
+    }
+    function ensureFullStudent(id) {
+      if (fullStudentMap[id]) return;
+      loadStudents();
+    }
+    function loadNode(name) {
+      if (recCache[name] !== undefined) return Promise.resolve(recCache[name]);
+      if (recCache.pending[name]) return recCache.pending[name];
+      var p = fetch(DB_ROOT + '/bethel_state/' + name + '.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (raw) { recCache[name] = nodeArray(raw); recCache.failed[name] = false; return recCache[name]; })
+        .catch(function () { recCache.failed[name] = true; return null; })
+        .then(function (v) { recCache.pending[name] = null; if (hp.open) renderHpModal(); return v; });
+      recCache.pending[name] = p;
+      return p;
+    }
+    function hpClassLabel(stu) {
+      if (!stu) return '';
+      var g = cleanText(stu.grade), c = cleanText(stu.className);
+      if (g === '광야' || g === '가나안' || c === 'canaan' || c === 'cls_canaan') return '광야';
+      if (g === '새가족반' || c === '새가족반' || c === 'nf' || c === 'newfamily') return '새가족반';
+      if (!c) return g;
+      if (/^\d+$/.test(c)) c = c + '반';
+      if (!g || g === c) return c;
+      return g + ' ' + c;
+    }
+    function hpDateShort(d) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+      return m ? (Number(m[2]) + '/' + Number(m[3])) : '';
+    }
+    function hpDateLong(d) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+      return m ? (Number(m[2]) + '월 ' + Number(m[3]) + '일') : '';
+    }
+    function hpVisType(t) { var vs = cleanText(t) || '심방'; return vs === '카톡/문자' ? '문자' : vs; }
+    function hpPrayerText(rec) {
+      if (!rec || typeof rec !== 'object') return '';
+      return multiText(rec.prayer || rec['기도제목'] || rec.prayerNote);
+    }
+    function hpPrayerItems(id) {
+      var items = [], seen = {};
+      function add(text, date, teacher, createdAt) {
+        var t = multiText(text);
+        if (!t) return;
+        var d = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : '';
+        var key = d + '|' + t.replace(/\s+/g, ' ');
+        if (seen[key]) return;
+        seen[key] = true;
+        items.push({ text: t, date: d, teacher: cleanText(teacher), createdAt: Number(createdAt) || 0 });
+      }
+      (recCache.prayerRequests || []).forEach(function (r) {
+        if (!r || r.kind !== 'student' || String(r.studentId) !== String(id)) return;
+        add(hpPrayerText(r), r.date, r.teacherName || r.teacher, r.createdAt);
+      });
+      (recCache.visitations || []).forEach(function (v) {
+        if (!v || String(v.studentId) !== String(id)) return;
+        add(hpPrayerText(v), v.date, v.teacher || v.author, v.createdAt);
+      });
+      var mapRec = fullStudentMap[id];
+      if (mapRec && mapRec.prayer) add(mapRec.prayer, '', '', 0);
+      items.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.createdAt - a.createdAt); });
+      return items;
+    }
+    function hpRecordItems(id) {
+      var recs = [];
+      (recCache.visitations || []).forEach(function (v) {
+        if (!v || String(v.studentId) !== String(id)) return;
+        recs.push({
+          kind: 'vis', date: String(v.date || ''), createdAt: Number(v.createdAt) || 0,
+          type: hpVisType(v.type), teacher: cleanText(v.teacher || v.author),
+          content: multiText(v.content), prayer: hpPrayerText(v)
+        });
+      });
+      (recCache.prayerRequests || []).forEach(function (r) {
+        if (!r || r.kind !== 'student' || String(r.studentId) !== String(id)) return;
+        var p = hpPrayerText(r);
+        if (!p) return;
+        recs.push({
+          kind: 'req', date: String(r.date || ''), createdAt: Number(r.createdAt) || 0,
+          type: '기도제목', teacher: cleanText(r.teacherName || r.teacher), content: p, prayer: ''
+        });
+      });
+      recs.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.createdAt - a.createdAt); });
+      return recs;
+    }
+    function hpSetEmpty(box, text, isErr) {
+      box.textContent = '';
+      var p = document.createElement('p');
+      p.className = 'hp-empty' + (isErr ? ' is-error' : '');
+      p.textContent = text;
+      box.appendChild(p);
+    }
+    function hpNodePending(name) {
+      return recCache[name] === undefined && !recCache.failed[name];
+    }
+    function renderHpModal() {
+      if (!hpModal || !state.student) return;
+      var id = String(state.student.id);
+      var rec = fullStudentMap[id] || null;
+      var name = (rec && rec.name) || state.student.name || '';
+      var grade = (rec && rec.grade) || state.student.grade || '';
+      if (hpName) hpName.textContent = name;
+      if (hpAvatar) {
+        hpAvatar.textContent = '';
+        if (rec && rec.photo) {
+          var img = document.createElement('img');
+          img.src = rec.photo;
+          img.alt = '';
+          hpAvatar.appendChild(img);
+        } else {
+          hpAvatar.textContent = name.length > 2 ? name.slice(-2) : name;
+        }
+      }
+      if (hpSub) hpSub.textContent = hpClassLabel({ grade: grade, className: rec ? rec.className : cleanText(state.student.className || state.student.team) }) || '고등부';
+      var school = rec ? rec.school : '';
+      var bap = rec ? rec.baptism : '';
+      if (hpSchool) hpSchool.textContent = school;
+      if (hpBap) { hpBap.hidden = !bap; hpBap.textContent = bap ? ('✝️ ' + bap) : ''; }
+      if (hpMeta) hpMeta.hidden = !school && !bap;
+      if (hpMore) {
+        var moreHref = './app.html?hub=' + encodeURIComponent(id);
+        if (hpMore.getAttribute('href') !== moreHref) hpMore.setAttribute('href', moreHref);
+      }
+
+      /* 🙏 기도제목 — 최신순 */
+      if (hpPrayerList) {
+        var prayers = hpPrayerItems(id);
+        if (prayers.length) {
+          hpPrayerList.textContent = '';
+          prayers.slice(0, 5).forEach(function (it) {
+            var box = document.createElement('div');
+            box.className = 'hp-prayer-item';
+            var t = document.createElement('p');
+            t.className = 'hp-prayer-text';
+            t.textContent = it.text;
+            box.appendChild(t);
+            if (it.date || it.teacher) {
+              var meta = document.createElement('div');
+              meta.className = 'hp-prayer-meta';
+              meta.textContent = [it.date ? hpDateLong(it.date) : '', it.teacher].filter(Boolean).join(' · ');
+              box.appendChild(meta);
+            }
+            hpPrayerList.appendChild(box);
+          });
+        } else if (hpNodePending('prayerRequests') || hpNodePending('visitations') || (!rec && !!studentsLoading)) {
+          hpSetEmpty(hpPrayerList, '기도제목을 불러오는 중…', false);
+        } else if (recCache.failed.prayerRequests && recCache.failed.visitations) {
+          hpSetEmpty(hpPrayerList, '지금은 기도제목을 불러오지 못했어요. 잠시 후 다시 열어 주세요.', true);
+        } else {
+          hpSetEmpty(hpPrayerList, '아직 등록된 기도제목이 없어요. 이름으로 함께 기도해 주세요!', false);
+        }
+      }
+
+      /* 최근 심방·기도 기록 — 최신 5건 */
+      if (hpRecList) {
+        var recs = hpRecordItems(id);
+        if (hpRecCount) hpRecCount.textContent = recs.length ? (recs.length > 5 ? '최근 5건 · 전체 ' + recs.length + '건' : recs.length + '건') : '';
+        if (recs.length) {
+          hpRecList.textContent = '';
+          recs.slice(0, 5).forEach(function (r) {
+            var box = document.createElement('div');
+            box.className = 'hp-rec-item';
+            var top = document.createElement('div');
+            top.className = 'hp-rec-top';
+            var d = document.createElement('span');
+            d.className = 'hp-rec-date';
+            d.textContent = hpDateShort(r.date) || '날짜 없음';
+            if (hpDateLong(r.date)) d.title = hpDateLong(r.date);
+            top.appendChild(d);
+            var ty = document.createElement('span');
+            ty.className = 'hp-rec-type' + (r.kind === 'req' ? ' req' : '');
+            ty.textContent = (r.kind === 'req' ? '🙏 ' : '💬 ') + r.type;
+            top.appendChild(ty);
+            if (r.teacher) {
+              var by = document.createElement('span');
+              by.className = 'hp-rec-by';
+              by.textContent = r.teacher;
+              top.appendChild(by);
+            }
+            box.appendChild(top);
+            var body = document.createElement('p');
+            body.className = 'hp-rec-body';
+            body.textContent = r.content || '내용이 없습니다.';
+            box.appendChild(body);
+            if (r.prayer) {
+              var pr = document.createElement('div');
+              pr.className = 'hp-rec-prayer';
+              pr.textContent = '🙏 ' + r.prayer;
+              box.appendChild(pr);
+            }
+            hpRecList.appendChild(box);
+          });
+        } else if (hpNodePending('prayerRequests') || hpNodePending('visitations')) {
+          hpSetEmpty(hpRecList, '심방·기도 기록을 불러오는 중…', false);
+        } else if (recCache.failed.prayerRequests && recCache.failed.visitations) {
+          hpSetEmpty(hpRecList, '지금은 기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.', true);
+        } else {
+          hpSetEmpty(hpRecList, '아직 심방·기도 기록이 없어요.', false);
+        }
+      }
+    }
+    function openHpModal() {
+      if (!hpModal || !state.student) return;
+      hp.lastFocus = document.activeElement;
+      hp.open = true;
+      hpModal.classList.add('open');
+      hpModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('hp-open');
+      renderHpModal();                    /* 0ms — 이름·학년은 이미 state.student 에 있다 */
+      var id = String(state.student.id);
+      ensureFullStudent(id);              /* 메모리에 없을 때만 students.json 1회 읽기 */
+      loadNode('prayerRequests');         /* 작은 노드만 병렬 읽기 전용 GET */
+      loadNode('visitations');
+      if (hpClose) { try { hpClose.focus({ preventScroll: true }); } catch (e1) { try { hpClose.focus(); } catch (e2) { /* 무시 */ } } }
+    }
+    function closeHpModal() {
+      if (!hpModal || !hpModal.classList.contains('open')) return;
+      hp.open = false;
+      hpModal.classList.remove('open');
+      hpModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('hp-open');
+      var f = hp.lastFocus;
+      hp.lastFocus = null;
+      if (f && typeof f.focus === 'function') { try { f.focus({ preventScroll: true }); } catch (ef) { /* 무시 */ } }
+    }
+    if (linkEl && hpModal) {
+      /* 이름 링크는 페이지 이동 대신 인라인 모달 — 새 탭/길게 누르기용 href 는 그대로 둔다 · history 조작 0 */
+      linkEl.addEventListener('click', function (ev) {
+        if (!state.student) return;
+        ev.preventDefault();
+        openHpModal();
+      });
+    }
+    if (hpModal) {
+      hpModal.addEventListener('click', function (ev) { if (ev.target === hpModal) closeHpModal(); });
+      if (hpClose) hpClose.addEventListener('click', closeHpModal);
+      if (hpCloseBtn) hpCloseBtn.addEventListener('click', closeHpModal);
+      document.addEventListener('keydown', function (ev) {
+        if (!hpModal.classList.contains('open')) return;
+        if (ev.key === 'Escape' || ev.key === 'Esc') { ev.preventDefault(); closeHpModal(); }
+      });
+    }
     var cached = readCache();
     if (cached) applyStudents(cached);
     /* 미리보기에서는 오늘 카운트를 읽지도 쓰지도 않는다 */
     if (!state.preview) fetchCount();
-    /* 최신 학생 명단(읽기 전용 GET) — 실패하면 기존 캐시 유지, 캐시도 없으면 바를 숨긴다 */
-    fetch(DB_ROOT + '/bethel_state/students.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (raw) {
-        var list = cleanStudents(raw);
-        if (!list.length) return;
-        writeCache(list);
-        applyStudents(list);
-      })
-      .catch(function () { /* 캐시 유지 / 없으면 숨김 */ });
+    /* 최신 학생 명단(읽기 전용 GET) — loadStudents() 로 1회만 (인라인 모달과 같은 요청을 재사용) */
+    loadStudents();
   })();
   </script>
 
   <script>
   /* 🤍 321) 교사 위로 한 마디 — 주일 하루 종일(00:00~23:59 KST)에만 첫 화면에 조용히 뜨는 파스텔 슬림 카드
      · 월~토에는 hidden 유지(높이 0) — 평일 화면에 영향 0
-     · 날짜(주차)별로 짧은 말씀 1구절 6개가 순환 · ✕ 누르면 그날 하루만 숨김(localStorage bethel_sunday_comfort_hidden_v1)
+     · 날짜(주차)별 짧은 말씀 1구절 34개가 순환 · ✕ 누르면 그날 하루만 숨김(localStorage bethel_sunday_comfort_hidden_v1)
      · 서버 요청·DB 쓰기 0 (화면 표시만)
-     🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를"
-     · 진입할 때마다 history.pushState({bethelExitGuard:1}, '') 1회 · popstate(뒤로 가기) → 따뜻한 중앙 팝업
-     · 일요일·평일 공통 위로 말씀 34구절 풀 · 열릴 때마다 직전과 다른 다음 구절로 순환(같은 날 다시 들어와도 새 구절)
-     · [계속 보기] = 모달 닫고 다시 guard push
-     · 🤍 321d) 흥국 님 "아니 나갈때 마다" — 하루 건너뛰기(localStorage 날짜) 폐지!
-       · [나가기] = 이탈 중 메모리 플래그(exitBypassing=true)만 세우고 window.close() 시도 → 안 닫히면 history.go(-1)
-         (popstate 는 exitBypassing 이면 무시 → 무한 팝업 0) · 다음에 다시 들어오면 guard 를 새로 심어 매번 팝업
-       · pageshow(bfcache 복귀 e.persisted) = exitBypassing 리셋 + guard 복구 · 옛 bypass 키는 1회 지워 정리
-     · 🤍 325) 흥국 님 재제보 "나가기 할때 안뜨고 있어" — 안드로이드 크롬 History Manipulation Intervention
-       (사용자 제스처 없이 심은 pushState 칸은 뒤로 가기에서 건너뛰고 popstate 도 안 옴) 방지 보강
-       · pushGuard(): history.state.bethelExitGuard === 1 이면 중복 pushState 0 (이중 스택 금지 — 뒤로 가기 여러 번 방지)
-       · Real user-activation guard: pointerdown · touchstart · click (캡처, passive) 에서 guard 가 없고 !exitBypassing 이면 즉시 pushGuard()
-         (팝업이 열려 있을 때의 탭은 각 버튼이 처리 — [나가기] 직전에 guard 를 다시 심지 않게 건너뜀)
-       · pageshow(전체 — persisted 여부 무관) · visibilitychange(visible) → exitBypassing=false · 모달 닫기 · guard 없으면 pushGuard()
-       · popstate → data-exit-guard=0 표시 + 모달 열기 (다음 [계속 보기] keepWatching → pushGuard 로 다시 심음)
-     · 🤍 326) 흥국 님 "나가기가 잘 안돼" — [나가기] 뒤 160ms 에 history.go(-1), 450ms 뒤에도 이 화면이면(탭 강제 종료 불가 & 이전 페이지 없음)
-       조용히 guard 만 재설치하지 않고 모달 안 안내 모드(🤍 오늘도 수고 많으셨어요! + 「브라우저 보안상 이 탭은 직접 닫아 주셔야 해요. 홈 버튼이나 탭 닫기(×)로 나가시면 돼요.」 + [계속 보기] 1개 → 원래 팝업 복원 + pushGuard) */
+     · ⚡ 327) 흥국 님 "나가기가 복잡해 그냥 편하게 할수 있도록" — 뒤로 가기를 가로채던 팝업·가드·안내 모드·
+       이탈 우회 플래그를 **완전히 제거**했다.
+       이제 휴대폰 뒤로 가기는 아무 팝업·멈춤 없이 한 번에 바로 나간다 (history 조작 0). */
   (function () {
     var box = document.getElementById('sun-comfort');
-    var modal = document.getElementById('exit-comfort-modal');
     var HIDE_KEY = 'bethel_sunday_comfort_hidden_v1';
-    var GUARD_KEY = 'bethel_exit_comfort_bypass_v1';   /* 옛 하루 건너뛰기 키 — 더 이상 쓰지 않고 1회 지운다 */
-    var LAST_VERSE_KEY = 'bethel_exit_comfort_last_verse_v1';   /* 마지막으로 보여 준 구절 인덱스(다음에 열 때 그 다음 구절) */
-    try { localStorage.removeItem(GUARD_KEY); } catch (e0) { /* 무시 */ }
     var MSG = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요. 수고 많으셨어요.';
-    /* 325) 흥국 님 "수고가 윗줄에 걸려 어색" — 뒤로 가기 팝업 본문은 「감사해요.」 뒤에서 두 줄로 반듯하게 */
-    var EXIT_MSG_HTML = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.';
-    /* 🤍 321c) 흥국 님 "말씀 한구절은 매번 바뀌면" — 위로 말씀 34구절 풀(개역개정 짧은 핵심 문구 + 장절)
-       · 주일 배너 = 날짜(KST) 순환 · 뒤로 가기 팝업 = 열릴 때마다 다음 구절로(직전 구절과 절대 안 겹침) */
     var VERSES = [
       { ref: '갈 6:9', text: '우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라' },
       { ref: '살후 3:13', text: '형제들아 너희는 선을 행하다가 낙심하지 말라' },
@@ -1617,19 +2012,19 @@
     var dateStr = k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate());
     var dayIdx = Math.floor(Date.parse(dateStr + 'T00:00:00Z') / 86400000);
     var v = VERSES[((dayIdx % VERSES.length) + VERSES.length) % VERSES.length];
-
-    /* ───────── ① 주일 교사 위로 슬림 배너 ───────── */
+    /* ① 주일 하루 종일 감사 배너 — KST 주일(일요일) 00:00~23:59 에만, 그 밖에는 hidden 그대로(높이 0) */
     if (box) {
-      /* KST 주일(일요일) 하루 종일(00:00 ~ 23:59)에만 — 그 밖에는 hidden 그대로(높이 0) */
-      if (dow !== 0) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'off'); }
-      else {
+      if (dow !== 0) {
+        box.hidden = true; box.setAttribute('data-sunday-comfort', 'off');
+      } else {
         var hiddenToday = false;
         try {
           var h = JSON.parse(localStorage.getItem(HIDE_KEY) || 'null');
           if (h && h.date === dateStr) hiddenToday = true;
         } catch (e) { hiddenToday = false; }
-        if (hiddenToday) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'hidden-today'); }
-        else {
+        if (hiddenToday) {
+          box.hidden = true; box.setAttribute('data-sunday-comfort', 'hidden-today');
+        } else {
           var msgEl = document.getElementById('sun-comfort-msg');
           var refEl = document.getElementById('sun-comfort-ref');
           var vEl = document.getElementById('sun-comfort-verse');
@@ -1649,149 +2044,52 @@
       }
     }
 
-    /* ───────── ② 뒤로 가기 교사 위로 팝업 ───────── */
-    if (!modal) return;
-    var mRef = document.getElementById('exit-comfort-ref');
-    var mVer = document.getElementById('exit-comfort-verse');
-    var mMsg = document.getElementById('exit-comfort-msg');
-    if (mMsg) mMsg.innerHTML = EXIT_MSG_HTML;
-    /* 팝업이 열릴 때마다 다음 구절로 — 직전 구절과 절대 겹치지 않는 순환 인덱스
-       · 마지막으로 보여 준 인덱스를 localStorage(LAST_VERSE_KEY)에 남겨 같은 날 다시 들어와도 새 구절부터 */
-    var exitVerseIdx = ((dayIdx % VERSES.length) + VERSES.length) % VERSES.length;
+    /* ───────── ② 하루 한 번 첫 화면 인사 팝업 (KST 날짜 1회 · history 조작 0) ─────────
+       · bethel_daily_comfort_seen_v1 = 오늘 KST 날짜면 다시 안 뜬다
+       · bethel_daily_comfort_last_verse_v1 로 직전 구절 다음 구절을 매일 순환(직전과 절대 겹치지 않음) */
+    var dcModal = document.getElementById('daily-comfort-modal');
+    if (!dcModal) return;
+    var SEEN_KEY = 'bethel_daily_comfort_seen_v1';
+    var LAST_KEY = 'bethel_daily_comfort_last_verse_v1';
+    var LEGACY_LAST_KEY = 'bethel_exit_comfort_last_verse_v1';
+    var seen = '';
+    try { seen = localStorage.getItem(SEEN_KEY) || ''; } catch (e3) { seen = ''; }
+    if (seen === dateStr) return;   /* 오늘 이미 봤으면 다시 띄우지 않는다 */
+    var dcIdx = ((dayIdx % VERSES.length) + VERSES.length) % VERSES.length;
     try {
-      var savedLast = parseInt(localStorage.getItem(LAST_VERSE_KEY), 10);
-      if (!isNaN(savedLast) && savedLast >= 0 && savedLast < VERSES.length) exitVerseIdx = savedLast;
-    } catch (e) { /* 무시 */ }
-    function paintExitVerse() {
-      var ev = VERSES[exitVerseIdx];
-      if (mRef) mRef.textContent = ev.ref;
-      if (mVer) mVer.textContent = ev.text;
-      modal.setAttribute('data-verse-ref', ev.ref);
-      try { localStorage.setItem(LAST_VERSE_KEY, String(exitVerseIdx)); } catch (e1) { /* 무시 */ }
+      var savedLast = parseInt(localStorage.getItem(LAST_KEY), 10);
+      if (isNaN(savedLast)) savedLast = parseInt(localStorage.getItem(LEGACY_LAST_KEY), 10);
+      if (!isNaN(savedLast) && savedLast >= 0 && savedLast < VERSES.length) dcIdx = (savedLast + 1) % VERSES.length;
+    } catch (e4) { /* 무시 */ }
+    var dcVerse = VERSES[dcIdx];
+    var dcRef = document.getElementById('daily-comfort-ref');
+    var dcVer = document.getElementById('daily-comfort-verse');
+    var dcMsg = document.getElementById('daily-comfort-msg');
+    var dcOk = document.getElementById('daily-comfort-ok');
+    if (dcMsg) dcMsg.innerHTML = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요.<br>수고 많으셨어요.';
+    if (dcRef) dcRef.textContent = dcVerse.ref;
+    if (dcVer) dcVer.textContent = dcVerse.text;
+    dcModal.setAttribute('data-verse-ref', dcVerse.ref);
+    dcModal.setAttribute('data-comfort-date', dateStr);
+    try { localStorage.setItem(LAST_KEY, String(dcIdx)); localStorage.setItem(SEEN_KEY, dateStr); } catch (e5) { /* 무시 */ }
+    function closeDailyComfort() {
+      if (!dcModal.classList.contains('open')) return;
+      dcModal.classList.remove('open');
+      dcModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('dc-open');
     }
-    paintExitVerse();
-    modal.setAttribute('data-exit-date', dateStr);
-    function hasExitGuard() {
-      return !!(history.state && history.state.bethelExitGuard === 1);
+    dcModal.classList.add('open');
+    dcModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('dc-open');
+    if (dcOk) {
+      dcOk.addEventListener('click', closeDailyComfort);
+      try { dcOk.focus({ preventScroll: true }); } catch (e6) { /* 무시 */ }
     }
-    function pushGuard() {
-      /* 325) 이중 스택 금지 — 이미 guard 칸이면 다시 pushState 하지 않는다(뒤로 가기를 여러 번 눌러야 하는 일 방지) */
-      if (hasExitGuard()) { document.documentElement.setAttribute('data-exit-guard', '1'); return false; }
-      try {
-        history.pushState({ bethelExitGuard: 1 }, '');
-        document.documentElement.setAttribute('data-exit-guard', '1');
-        return true;
-      } catch (e) { return false; }
-    }
-    function openExitModal() {
-      clearExitNotice();
-      /* 열릴 때마다 다음 구절 — 연속으로 눌러도, 같은 날 다시 들어와도 직전 구절과 겹치지 않는다 */
-      exitVerseIdx = (exitVerseIdx + 1) % VERSES.length;
-      paintExitVerse();
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('exit-comfort-open');
-    }
-    function closeExitModal() {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('exit-comfort-open');
-    }
-    function keepWatching() {
-      closeExitModal();
-      pushGuard();
-    }
-    /* 321d) 이번 이탈에서만 참인 메모리 플래그 — 저장하지 않으므로 다시 들어오면 매번 팝업이 뜬다 */
-    var exitBypassing = false;
-    /* 🤍 326) 흥국 님 "나가기가 잘 안돼" — [나가기] 뒤 브라우저가 탭을 닫지 못하고(정책상 강제 종료 불가)
-       이전 페이지도 없을 때, 조용히 guard 만 다시 심어 갇히게 두지 않고 따뜻한 안내 모드를 보여 준다
-       · 제목 그대로 + 본문 안내 + [계속 보기] 1개(누르면 원래 팝업 내용 복원 → closeExitModal + pushGuard) */
-    var exitNoticeMode = false;
-    var NOTICE_MSG_HTML = '브라우저 보안상 이 탭은 직접 닫아 주셔야 해요.<br>홈 버튼이나 탭 닫기(×)로 나가시면 돼요.';
-    function clearExitNotice() {
-      if (!exitNoticeMode) return;
-      exitNoticeMode = false;
-      modal.classList.remove('notice-mode');
-      document.documentElement.removeAttribute('data-exit-notice');
-      if (mMsg) mMsg.innerHTML = EXIT_MSG_HTML;
-    }
-    function showExitNotice() {
-      exitBypassing = false;
-      document.documentElement.removeAttribute('data-exit-leave');
-      exitNoticeMode = true;
-      modal.classList.add('notice-mode');
-      document.documentElement.setAttribute('data-exit-notice', '1');
-      if (mMsg) mMsg.innerHTML = NOTICE_MSG_HTML;
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('exit-comfort-open');
-    }
-    function leaveNow() {
-      clearExitNotice();
-      closeExitModal();
-      exitBypassing = true;
-      document.documentElement.setAttribute('data-exit-leave', '1');
-      /* ① 설치형 PWA·팝업이면 window.close() 로 즉시 종료 */
-      try { window.close(); } catch (e2) { /* 무시 */ }
-      /* ② 160ms 뒤 아직 이 화면이 보이면 — 이전 페이지가 있는 탭/앱에서 온 경우 한 칸 뒤로 가서 자연스럽게 나간다
-            (exitBypassing 이라 popstate 무시 = 무한 팝업 0) */
-      window.setTimeout(function () {
-        if (!exitBypassing || document.visibilityState !== 'visible') return;
-        try { history.go(-1); } catch (e3) { /* 무시 */ }
-        /* 450ms 뒤에도 여전히 이 화면에 남아 있으면 = 브라우저 정책상 탭 강제 종료 불가 & 이전 페이지 없음 → 안내 모드 */
-        window.setTimeout(function () {
-          if (!exitBypassing || document.visibilityState !== 'visible') return;
-          showExitNotice();
-        }, 290);
-      }, 160);
-    }
-    var stayBtn = document.getElementById('exit-comfort-stay');
-    var leaveBtn = document.getElementById('exit-comfort-leave');
-    function stayFromModal() {
-      clearExitNotice();
-      keepWatching();
-    }
-    if (stayBtn) stayBtn.addEventListener('click', stayFromModal);
-    if (leaveBtn) leaveBtn.addEventListener('click', leaveNow);
-    modal.addEventListener('click', function (ev) { if (ev.target === modal) stayFromModal(); });
+    dcModal.addEventListener('click', function (ev) { if (ev.target === dcModal) closeDailyComfort(); });
     document.addEventListener('keydown', function (ev) {
-      if (ev && (ev.key === 'Escape' || ev.key === 'Esc') && modal.classList.contains('open')) { ev.preventDefault(); stayFromModal(); }
+      if (!dcModal.classList.contains('open')) return;
+      if (ev.key === 'Escape' || ev.key === 'Esc') { ev.preventDefault(); closeDailyComfort(); }
     });
-    window.addEventListener('popstate', function () {
-      if (exitBypassing) return;   /* [나가기]로 나가는 중 — 팝업을 다시 띄우지 않고 바로 빠져나간다 */
-      /* 325) 뒤로 가기로 guard 칸을 벗어났다 — 표시를 내리고, 다음 [계속 보기] 가 반드시 pushGuard() 로 다시 심게 한다 */
-      document.documentElement.setAttribute('data-exit-guard', '0');
-      openExitModal();
-    });
-    /* 325) 복귀(pageshow 전체 — persisted 여부 무관 · visibilitychange visible) — 이탈 플래그를 풀고 모달을 닫고, guard 가 없으면 다시 심는다 */
-    function restoreExitGuard() {
-      exitBypassing = false;
-      document.documentElement.removeAttribute('data-exit-leave');
-      clearExitNotice();
-      closeExitModal();
-      if (!hasExitGuard()) pushGuard();
-    }
-    window.addEventListener('pageshow', function () { restoreExitGuard(); });
-    /* 326) history.go(-1) 로 실제 이탈이 시작되면(pagehide) 450ms 안내 타이머가 헛돌지 않게 이탈 플래그를 내린다 */
-    window.addEventListener('pagehide', function () { exitBypassing = false; });
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') restoreExitGuard();
-    });
-    /* 325) Real user-activation guard — 안드로이드 크롬 History Manipulation Intervention 은 사용자 제스처 없이 심은 pushState 칸을
-       뒤로 가기에서 건너뛴다. 화면을 만지는 순간(캡처 단계) guard 가 없고 이탈 중이 아니면 즉시 pushGuard() 로 다시 심는다.
-       · 팝업이 열려 있을 때의 탭([계속 보기]→keepWatching · [나가기]→leaveNow · 배경 탭→keepWatching)은 각자 처리하므로 건너뛴다
-         ([나가기] 직전에 guard 칸이 새로 쌓여 history.go(-1) 이 한 칸만 뒤로 가는 일 방지) */
-    function armExitGuardOnGesture() {
-      if (exitBypassing) return;
-      if (modal.classList.contains('open')) return;
-      if (hasExitGuard()) return;
-      pushGuard();
-    }
-    ['pointerdown', 'touchstart', 'click'].forEach(function (type) {
-      window.addEventListener(type, armExitGuardOnGesture, { capture: true, passive: true });
-    });
-    /* 진입할 때마다(새로 열기·새로고침·복귀) guard 를 심는다 — 그래서 뒤로 가기 팝업이 매번 뜬다 */
-    pushGuard();
   })();
   </script>
 
