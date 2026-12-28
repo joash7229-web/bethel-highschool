@@ -368,6 +368,35 @@
   }
   .sc-close:active{background:#FBE3EC; color:#7A3E56;}
 
+  /* 🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를"
+     차가운 종료 확인 대신 중앙 팝업: 🤍 오늘도 수고 많으셨어요! + 짧은 위로 + 오늘의 말씀 1구절
+     [계속 보기] 모달 닫고 다시 guard push · [나가기] window.close() 시도 후 안 닫히면 history.go(-1) */
+  .exit-comfort{
+    position:fixed; inset:0; z-index:1200; display:none; align-items:center; justify-content:center;
+    padding:18px; background:rgba(26,42,58,.52);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  }
+  .exit-comfort.open{display:flex;}
+  .exit-comfort-box{
+    width:100%; max-width:380px; min-width:0; display:flex; flex-direction:column; gap:9px;
+    padding:22px 18px 16px; border-radius:22px; border:1.5px solid #F3D3DF;
+    background:linear-gradient(180deg,#FFF9FB 0%,#FDF1F6 100%);
+    box-shadow:0 24px 50px -22px rgba(90,42,62,.55), inset 0 0 0 .5px #F3D3DF;
+    text-align:center; animation:exit-comfort-pop .18s ease-out;
+  }
+  @keyframes exit-comfort-pop{from{opacity:0; transform:translateY(8px) scale(.98);} to{opacity:1; transform:none;}}
+  .exit-comfort-title{margin:0; font-size:clamp(19px,5.2vw,21px); font-weight:900; color:#5A2A3E; letter-spacing:-.03em; line-height:1.3; word-break:keep-all;}
+  .exit-comfort-msg{margin:0; font-size:clamp(13.5px,3.7vw,14.5px); font-weight:800; color:#6E3A50; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;}
+  .exit-comfort-verse{margin:2px 0 0; padding:10px 11px; border-radius:13px; border:1px solid #F3D3DF; background:#FFFFFF; font-size:clamp(12.5px,3.4vw,13.5px); font-weight:700; color:#8A5A6C; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;}
+  .exit-comfort-verse b{display:block; margin-bottom:2px; font-weight:900; color:#B4547A; font-size:.95em;}
+  .exit-comfort-btns{display:flex; gap:8px; margin-top:4px;}
+  .exit-comfort-btn{flex:1 1 0; min-width:0; min-height:48px; padding:8px 10px; border-radius:14px; font-family:inherit; font-size:clamp(14.5px,4vw,16px); font-weight:900; letter-spacing:-.03em; cursor:pointer; -webkit-tap-highlight-color:transparent; border:1.5px solid; line-height:1.15; white-space:nowrap;}
+  .exit-comfort-btn.stay{background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%); border-color:#F2C96B; color:#92400E; box-shadow:inset 0 0 0 .5px #F2C96B;}
+  .exit-comfort-btn.leave{background:#FFFFFF; border-color:#E7C4D2; color:#8A4E66;}
+  .exit-comfort-btn:active{transform:scale(.97);}
+  body.exit-comfort-open{overflow:hidden;}
+  @media (prefers-reduced-motion: reduce){.exit-comfort-box{animation:none;}}
+
   /* 📅 278) 다가오는 일정 — 공지사항 카드와 같은 섹션 카드 (기본 최대 3건 · 공지 있으면 컴팩트 1~2건) */
   /* 📐 288) 2026-12-26 17:05 흥국 님 "이렇게 크게 보여" — 일정이 1건이어도 카드가 남는 높이를 늘려 큰 흰 여백이 생기지 않도록,
      일정 카드는 내용 높이에 딱 맞춘다(flex:0 0 auto · max-height 없음). 남는 화면 높이는 .wrap 정렬이 나눠 맡는다. */
@@ -1212,6 +1241,19 @@
     </div>
   </div>
 
+  <!-- 🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를" -->
+  <div class="exit-comfort" id="exit-comfort-modal" role="dialog" aria-modal="true" aria-labelledby="exit-comfort-title" aria-hidden="true">
+    <div class="exit-comfort-box">
+      <h3 class="exit-comfort-title" id="exit-comfort-title">🤍 오늘도 수고 많으셨어요!</h3>
+      <p class="exit-comfort-msg" id="exit-comfort-msg">오늘도 아이들 곁에 서 계셔 주셔서 감사해요. 수고 많으셨어요.</p>
+      <p class="exit-comfort-verse"><b id="exit-comfort-ref">갈 6:9</b><span id="exit-comfort-verse">우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라</span></p>
+      <div class="exit-comfort-btns">
+        <button type="button" class="exit-comfort-btn stay" id="exit-comfort-stay">계속 보기</button>
+        <button type="button" class="exit-comfort-btn leave" id="exit-comfort-leave">나가기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
   /* 오늘의 QT — qt.json(매일 05:00 자동 갱신)을 페이지가 열릴 때마다 새로 읽어 부드럽게 갱신 */
   (function () {
@@ -1500,11 +1542,16 @@
   /* 🤍 321) 교사 위로 한 마디 — 주일 오후(12:00~23:59 KST)에만 첫 화면에 조용히 뜨는 파스텔 슬림 카드
      · 월~토·주일 오전에는 hidden 유지(높이 0) — 평일 화면에 영향 0
      · 날짜(주차)별로 짧은 말씀 1구절 6개가 순환 · ✕ 누르면 그날 하루만 숨김(localStorage bethel_sunday_comfort_hidden_v1)
-     · 서버 요청·DB 쓰기 0 (화면 표시만) */
+     · 서버 요청·DB 쓰기 0 (화면 표시만)
+     🤍 321b) 뒤로 가기 교사 위로 팝업 — 흥국 님 "뒤로 가기 누르면 이렇게 교사들 위로를"
+     · 진입 시 history.pushState({bethelExitGuard:1}, '') 1회 · popstate(뒤로 가기) → 따뜻한 중앙 팝업
+     · 일요일·평일 공통 오늘의 말씀 1구절 6개 순환 · [계속 보기] = 모달 닫고 다시 guard push
+     · [나가기] = window.close() 시도 → 안 닫히면 history.go(-1) · 하루 한 번 나가면 그날은 다시 guard 안 심음 */
   (function () {
     var box = document.getElementById('sun-comfort');
-    if (!box) return;
+    var modal = document.getElementById('exit-comfort-modal');
     var HIDE_KEY = 'bethel_sunday_comfort_hidden_v1';
+    var GUARD_KEY = 'bethel_exit_comfort_bypass_v1';   /* 하루 중 한 번 [나가기]를 누른 날짜(YYYY-MM-DD) */
     var MSG = '오늘도 아이들 곁에 서 계셔 주셔서 감사해요. 수고 많으셨어요.';
     var VERSES = [
       { ref: '갈 6:9', text: '우리에게 선을 행하고 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라' },
@@ -1519,31 +1566,99 @@
     var dow = k.getUTCDay();
     var hour = k.getUTCHours();
     var dateStr = k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate());
-    /* KST 주일(일요일) 오후 12:00 ~ 23:59 에만 — 그 밖에는 hidden 그대로(높이 0) */
-    if (dow !== 0 || hour < 12) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'off'); return; }
-    var hiddenToday = false;
-    try {
-      var h = JSON.parse(localStorage.getItem(HIDE_KEY) || 'null');
-      if (h && h.date === dateStr) hiddenToday = true;
-    } catch (e) { hiddenToday = false; }
-    if (hiddenToday) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'hidden-today'); return; }
     var dayIdx = Math.floor(Date.parse(dateStr + 'T00:00:00Z') / 86400000);
     var v = VERSES[((dayIdx % VERSES.length) + VERSES.length) % VERSES.length];
-    var msgEl = document.getElementById('sun-comfort-msg');
-    var refEl = document.getElementById('sun-comfort-ref');
-    var vEl = document.getElementById('sun-comfort-verse');
-    if (msgEl) msgEl.textContent = MSG;
-    if (refEl) refEl.textContent = v.ref;
-    if (vEl) vEl.textContent = v.text;
-    box.hidden = false;
-    box.setAttribute('data-sunday-comfort', dateStr);
-    box.setAttribute('data-verse-ref', v.ref);
-    var closeBtn = document.getElementById('sun-comfort-close');
-    if (closeBtn) closeBtn.addEventListener('click', function () {
-      box.hidden = true;
-      box.setAttribute('data-sunday-comfort', 'hidden-today');
-      try { localStorage.setItem(HIDE_KEY, JSON.stringify({ date: dateStr })); } catch (e2) { /* 무시 */ }
+
+    /* ───────── ① 주일 오후 교사 위로 슬림 배너 ───────── */
+    if (box) {
+      /* KST 주일(일요일) 오후 12:00 ~ 23:59 에만 — 그 밖에는 hidden 그대로(높이 0) */
+      if (dow !== 0 || hour < 12) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'off'); }
+      else {
+        var hiddenToday = false;
+        try {
+          var h = JSON.parse(localStorage.getItem(HIDE_KEY) || 'null');
+          if (h && h.date === dateStr) hiddenToday = true;
+        } catch (e) { hiddenToday = false; }
+        if (hiddenToday) { box.hidden = true; box.setAttribute('data-sunday-comfort', 'hidden-today'); }
+        else {
+          var msgEl = document.getElementById('sun-comfort-msg');
+          var refEl = document.getElementById('sun-comfort-ref');
+          var vEl = document.getElementById('sun-comfort-verse');
+          if (msgEl) msgEl.textContent = MSG;
+          if (refEl) refEl.textContent = v.ref;
+          if (vEl) vEl.textContent = v.text;
+          box.hidden = false;
+          box.setAttribute('data-sunday-comfort', dateStr);
+          box.setAttribute('data-verse-ref', v.ref);
+          var closeBtn = document.getElementById('sun-comfort-close');
+          if (closeBtn) closeBtn.addEventListener('click', function () {
+            box.hidden = true;
+            box.setAttribute('data-sunday-comfort', 'hidden-today');
+            try { localStorage.setItem(HIDE_KEY, JSON.stringify({ date: dateStr })); } catch (e2) { /* 무시 */ }
+          });
+        }
+      }
+    }
+
+    /* ───────── ② 뒤로 가기 교사 위로 팝업 ───────── */
+    if (!modal) return;
+    var mRef = document.getElementById('exit-comfort-ref');
+    var mVer = document.getElementById('exit-comfort-verse');
+    var mMsg = document.getElementById('exit-comfort-msg');
+    if (mMsg) mMsg.textContent = MSG;
+    if (mRef) mRef.textContent = v.ref;
+    if (mVer) mVer.textContent = v.text;
+    modal.setAttribute('data-verse-ref', v.ref);
+    modal.setAttribute('data-exit-date', dateStr);
+    function bypassedToday() {
+      try { return localStorage.getItem(GUARD_KEY) === dateStr; } catch (e) { return false; }
+    }
+    function pushGuard() {
+      try {
+        history.pushState({ bethelExitGuard: 1 }, '');
+        document.documentElement.setAttribute('data-exit-guard', '1');
+        return true;
+      } catch (e) { return false; }
+    }
+    function openExitModal() {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('exit-comfort-open');
+    }
+    function closeExitModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('exit-comfort-open');
+    }
+    function keepWatching() {
+      closeExitModal();
+      pushGuard();
+    }
+    var exiting = false;
+    function leaveNow() {
+      closeExitModal();
+      try { localStorage.setItem(GUARD_KEY, dateStr); } catch (e) { /* 무시 */ }
+      exiting = true;
+      document.documentElement.setAttribute('data-exit-leave', '1');
+      try { window.close(); } catch (e2) { /* 무시 */ }
+      /* window.close() 가 먹히지 않는 일반 브라우저 탭 — 지금은 원래 홈 기록(index)에 있으니 한 칸 뒤로 가면 자연스럽게 나간다 */
+      window.setTimeout(function () { if (exiting) { try { history.go(-1); } catch (e3) { /* 무시 */ } } }, 180);
+    }
+    var stayBtn = document.getElementById('exit-comfort-stay');
+    var leaveBtn = document.getElementById('exit-comfort-leave');
+    if (stayBtn) stayBtn.addEventListener('click', keepWatching);
+    if (leaveBtn) leaveBtn.addEventListener('click', leaveNow);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) keepWatching(); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev && (ev.key === 'Escape' || ev.key === 'Esc') && modal.classList.contains('open')) { ev.preventDefault(); keepWatching(); }
     });
+    window.addEventListener('popstate', function () {
+      if (exiting) return;
+      if (bypassedToday()) return;   /* 오늘 이미 [나가기]를 골랐으면 그냥 자연스럽게 나가게 둔다 */
+      openExitModal();
+    });
+    /* 진입 시 guard 1회 — 오늘 [나가기]로 나간 적이 없을 때만 심는다 */
+    if (!bypassedToday()) pushGuard();
   })();
   </script>
 
