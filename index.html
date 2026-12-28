@@ -394,6 +394,9 @@
   .exit-comfort-btn.stay{background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%); border-color:#F2C96B; color:#92400E; box-shadow:inset 0 0 0 .5px #F2C96B;}
   .exit-comfort-btn.leave{background:#FFFFFF; border-color:#E7C4D2; color:#8A4E66;}
   .exit-comfort-btn:active{transform:scale(.97);}
+  /* 🤍 326) [나가기] 후 브라우저가 탭을 닫지 못하고 이전 페이지도 없을 때 — 따뜻한 안내 모드(말씀·[나가기] 숨김, [계속 보기] 1개) */
+  .exit-comfort.notice-mode .exit-comfort-verse{display:none;}
+  .exit-comfort.notice-mode .exit-comfort-btn.leave{display:none;}
   body.exit-comfort-open{overflow:hidden;}
   @media (prefers-reduced-motion: reduce){.exit-comfort-box{animation:none;}}
 
@@ -1557,7 +1560,9 @@
        · Real user-activation guard: pointerdown · touchstart · click (캡처, passive) 에서 guard 가 없고 !exitBypassing 이면 즉시 pushGuard()
          (팝업이 열려 있을 때의 탭은 각 버튼이 처리 — [나가기] 직전에 guard 를 다시 심지 않게 건너뜀)
        · pageshow(전체 — persisted 여부 무관) · visibilitychange(visible) → exitBypassing=false · 모달 닫기 · guard 없으면 pushGuard()
-       · popstate → data-exit-guard=0 표시 + 모달 열기 (다음 [계속 보기] keepWatching → pushGuard 로 다시 심음) */
+       · popstate → data-exit-guard=0 표시 + 모달 열기 (다음 [계속 보기] keepWatching → pushGuard 로 다시 심음)
+     · 🤍 326) 흥국 님 "나가기가 잘 안돼" — [나가기] 뒤 160ms 에 history.go(-1), 450ms 뒤에도 이 화면이면(탭 강제 종료 불가 & 이전 페이지 없음)
+       조용히 guard 만 재설치하지 않고 모달 안 안내 모드(🤍 오늘도 수고 많으셨어요! + 「브라우저 보안상 이 탭은 직접 닫아 주셔야 해요. 홈 버튼이나 탭 닫기(×)로 나가시면 돼요.」 + [계속 보기] 1개 → 원래 팝업 복원 + pushGuard) */
   (function () {
     var box = document.getElementById('sun-comfort');
     var modal = document.getElementById('exit-comfort-modal');
@@ -1679,6 +1684,7 @@
       } catch (e) { return false; }
     }
     function openExitModal() {
+      clearExitNotice();
       /* 열릴 때마다 다음 구절 — 연속으로 눌러도, 같은 날 다시 들어와도 직전 구절과 겹치지 않는다 */
       exitVerseIdx = (exitVerseIdx + 1) % VERSES.length;
       paintExitVerse();
@@ -1697,32 +1703,59 @@
     }
     /* 321d) 이번 이탈에서만 참인 메모리 플래그 — 저장하지 않으므로 다시 들어오면 매번 팝업이 뜬다 */
     var exitBypassing = false;
+    /* 🤍 326) 흥국 님 "나가기가 잘 안돼" — [나가기] 뒤 브라우저가 탭을 닫지 못하고(정책상 강제 종료 불가)
+       이전 페이지도 없을 때, 조용히 guard 만 다시 심어 갇히게 두지 않고 따뜻한 안내 모드를 보여 준다
+       · 제목 그대로 + 본문 안내 + [계속 보기] 1개(누르면 원래 팝업 내용 복원 → closeExitModal + pushGuard) */
+    var exitNoticeMode = false;
+    var NOTICE_MSG_HTML = '브라우저 보안상 이 탭은 직접 닫아 주셔야 해요.<br>홈 버튼이나 탭 닫기(×)로 나가시면 돼요.';
+    function clearExitNotice() {
+      if (!exitNoticeMode) return;
+      exitNoticeMode = false;
+      modal.classList.remove('notice-mode');
+      document.documentElement.removeAttribute('data-exit-notice');
+      if (mMsg) mMsg.innerHTML = EXIT_MSG_HTML;
+    }
+    function showExitNotice() {
+      exitBypassing = false;
+      document.documentElement.removeAttribute('data-exit-leave');
+      exitNoticeMode = true;
+      modal.classList.add('notice-mode');
+      document.documentElement.setAttribute('data-exit-notice', '1');
+      if (mMsg) mMsg.innerHTML = NOTICE_MSG_HTML;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('exit-comfort-open');
+    }
     function leaveNow() {
+      clearExitNotice();
       closeExitModal();
       exitBypassing = true;
       document.documentElement.setAttribute('data-exit-leave', '1');
+      /* ① 설치형 PWA·팝업이면 window.close() 로 즉시 종료 */
       try { window.close(); } catch (e2) { /* 무시 */ }
-      /* window.close() 가 먹히지 않는 일반 브라우저 탭 — 한 칸 뒤로 가면 자연스럽게 나간다 (exitBypassing 이라 popstate 무시 = 무한 팝업 0) */
+      /* ② 160ms 뒤 아직 이 화면이 보이면 — 이전 페이지가 있는 탭/앱에서 온 경우 한 칸 뒤로 가서 자연스럽게 나간다
+            (exitBypassing 이라 popstate 무시 = 무한 팝업 0) */
       window.setTimeout(function () {
-        if (!exitBypassing) return;
+        if (!exitBypassing || document.visibilityState !== 'visible') return;
         try { history.go(-1); } catch (e3) { /* 무시 */ }
-        /* 뒤로 갈 기록이 없어 이 화면에 그대로 남았다면, 이탈 플래그를 풀고 guard 를 다시 심어 다음 뒤로 가기에 또 팝업 */
+        /* 450ms 뒤에도 여전히 이 화면에 남아 있으면 = 브라우저 정책상 탭 강제 종료 불가 & 이전 페이지 없음 → 안내 모드 */
         window.setTimeout(function () {
-          if (exitBypassing) {
-            exitBypassing = false;
-            document.documentElement.removeAttribute('data-exit-leave');
-            pushGuard();
-          }
-        }, 600);
-      }, 180);
+          if (!exitBypassing || document.visibilityState !== 'visible') return;
+          showExitNotice();
+        }, 290);
+      }, 160);
     }
     var stayBtn = document.getElementById('exit-comfort-stay');
     var leaveBtn = document.getElementById('exit-comfort-leave');
-    if (stayBtn) stayBtn.addEventListener('click', keepWatching);
+    function stayFromModal() {
+      clearExitNotice();
+      keepWatching();
+    }
+    if (stayBtn) stayBtn.addEventListener('click', stayFromModal);
     if (leaveBtn) leaveBtn.addEventListener('click', leaveNow);
-    modal.addEventListener('click', function (ev) { if (ev.target === modal) keepWatching(); });
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) stayFromModal(); });
     document.addEventListener('keydown', function (ev) {
-      if (ev && (ev.key === 'Escape' || ev.key === 'Esc') && modal.classList.contains('open')) { ev.preventDefault(); keepWatching(); }
+      if (ev && (ev.key === 'Escape' || ev.key === 'Esc') && modal.classList.contains('open')) { ev.preventDefault(); stayFromModal(); }
     });
     window.addEventListener('popstate', function () {
       if (exitBypassing) return;   /* [나가기]로 나가는 중 — 팝업을 다시 띄우지 않고 바로 빠져나간다 */
@@ -1734,10 +1767,13 @@
     function restoreExitGuard() {
       exitBypassing = false;
       document.documentElement.removeAttribute('data-exit-leave');
+      clearExitNotice();
       closeExitModal();
       if (!hasExitGuard()) pushGuard();
     }
     window.addEventListener('pageshow', function () { restoreExitGuard(); });
+    /* 326) history.go(-1) 로 실제 이탈이 시작되면(pagehide) 450ms 안내 타이머가 헛돌지 않게 이탈 플래그를 내린다 */
+    window.addEventListener('pagehide', function () { exitBypassing = false; });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') restoreExitGuard();
     });
