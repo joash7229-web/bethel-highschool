@@ -10027,8 +10027,6 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
 <button type="button" class="pq-btn pq-fill pq-wide t2p-comment-short" data-cat="comment" id="pq-t2p-comments" onclick="openTeacherCommentShortcut()" title="목사님·부장·총무·관리자 — 교사가 목사님께 남긴 반별 심방 코멘트를 한 번에 엽니다"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b>교사 코멘트 (<span id="pq-t2p-comment-count">0</span>)</b></button>
           </div>
         </section>
-        <!-- 🎂 326) 선생님 생일 · 안부 챙기기 — 이번 달 / 7일 안 / 오늘 생일인 선생님 (📞 전화 | 💬 문자) -->
-        <div id="pq-teacher-bday" class="tbd-card" role="group" aria-label="선생님 생일"></div>
         <section class="pqm-card" aria-label="생일·조직·자료">
           <h4 class="pqm-title"><span class="pqm-t-full">생일 · 조직 · 자료</span><span class="pqm-t-lite">생일 · 조직 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
@@ -10082,8 +10080,6 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
 <button type="button" class="pq-btn pq-fill pq-wide pq-prayer-top" data-cat="prayer" id="aq-prayer-list" onclick="openPrayerListModal()" title="학생 기도제목 보기 — 모든 반 학생의 기도제목을 한 화면에 모아 봅니다 (모든 교사가 함께 봄)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>학생 기도제목 보기</b></button>
           </div>
         </section>
-        <!-- 🎂 326) 선생님 생일 · 안부 챙기기 — 이번 달 / 7일 안 / 오늘 생일인 선생님 (📞 전화 | 💬 문자) -->
-        <div id="aq-teacher-bday" class="tbd-card" role="group" aria-label="선생님 생일"></div>
         <section class="pqm-card" aria-label="생일·운영·재정·자료">
           <h4 class="pqm-title"><span class="pqm-t-full">생일 · 운영 · 재정 · 자료</span><span class="pqm-t-lite">생일 · 운영 · 자료</span></h4>
           <div class="pqm-grid pqm-list">
@@ -13342,6 +13338,12 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
         <button type="button" id="bd-chip-month" class="chip chip-on" onclick="setBirthdayQuick('month')">이번 달</button>
         <button type="button" id="bd-share-btn" class="btn btn-sm btn-kakao" onclick="shareBirthdayMonth()" title="이 달 생일자 명단을 붙여넣을 글로 만듭니다">📋 이달 생일자 복사</button>
       </div>
+      <!-- 🎂 327) 전체 | 학생 | 교사 필터 칩 — 교사 생일은 아래 은은한 분홍 박스에서 따로 눈에 띄게 -->
+      <div class="bd-kind-chips" id="bd-kind-chips" role="group" aria-label="학생·교사 골라 보기">
+        <button type="button" class="chip chip-on" id="bd-kind-all" onclick="setBirthdayKindFilter('all')" title="학생과 교사 생일을 함께 봅니다">전체</button>
+        <button type="button" class="chip" id="bd-kind-student" onclick="setBirthdayKindFilter('student')" title="학생 생일만 봅니다">학생</button>
+        <button type="button" class="chip" id="bd-kind-teacher" onclick="setBirthdayKindFilter('teacher')" title="선생님 생일만 따로 봅니다">교사</button>
+      </div>
       <div id="bd-month-grid" class="bd-month-grid" role="group" aria-label="1월부터 12월까지 월별 생일 한번에 보기"></div>
       <div id="bd-summary" class="bd-summary"></div>
       <div id="bd-student-list"></div>
@@ -14252,17 +14254,52 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
   </div>
 </div>
 
-<!-- ===== 🎒 326) 신입생 환영 카드 — 1학년(예비 고1)·새가족반 준비 현황 + 환영 인사 복사 (읽기 전용) ===== -->
+<!-- ===== 🎒 327) 신입생 환영 카드 — 예쁜 환영 카드 이미지(Canvas PNG) + 단체문자 바로 보내기 + 23명 준비 현황 ===== -->
 <div id="new-freshman-modal" class="modal nfw-modal" role="dialog" aria-modal="true" aria-labelledby="nfw-title">
   <div class="modal-box">
     <div class="modal-head">
       <div>
         <h3 id="nfw-title">🎒 신입생 환영 카드</h3>
-        <p>1학년(예비 고1)·새가족반 친구들의 환영 준비 현황(반 배정 · 전화 · 보호자 연락처)을 한눈에 보고, 환영 인사를 복사합니다. (읽기 전용)</p>
+        <p>2027 고등부 신입생(예비 고1·새가족반)에게 보낼 예쁜 환영 카드를 만들고, 문자·카톡으로 바로 보냅니다.</p>
       </div>
       <button type="button" class="modal-close" onclick="closeFreshmanWelcomeModal()" aria-label="닫기">✕</button>
     </div>
-    <div class="modal-body" id="nfw-body"></div>
+    <div class="modal-body" id="nfw-body">
+      <section class="nfw-card-sec" aria-label="신입생 환영 카드 미리보기">
+        <div class="nfw-canvas-wrap">
+          <canvas id="nfw-canvas" width="1080" height="1350" aria-label="신입생 환영 카드 미리보기"></canvas>
+        </div>
+        <div class="nfw-card-btns">
+          <button type="button" class="btn btn-primary" id="nfw-save-png-btn" onclick="saveFreshmanCardPng()" title="환영 카드를 PNG 이미지로 저장합니다 (벧엘고등부_신입생환영카드_2027.png)">🖼️ 카드 이미지 저장</button>
+          <button type="button" class="btn btn-outline" id="nfw-share-btn" onclick="shareFreshmanCard()" title="카톡·문자 공유창을 바로 엽니다">📤 카드 공유하기</button>
+        </div>
+        <details class="nfw-edit" id="nfw-edit-details">
+          <summary>✏️ 카드 문구 고치기 (제목 · 부제 · 본문 · 서명 · 개별 이름)</summary>
+          <div class="nfw-edit-body">
+            <label class="nfw-field" for="nfw-in-title">제목<input type="text" id="nfw-in-title" oninput="onFreshmanCardInput()" autocomplete="off" /></label>
+            <label class="nfw-field" for="nfw-in-sub">부제<input type="text" id="nfw-in-sub" oninput="onFreshmanCardInput()" autocomplete="off" /></label>
+            <label class="nfw-field" for="nfw-in-body">본문 (줄바꿈 그대로)<textarea id="nfw-in-body" rows="4" oninput="onFreshmanCardInput()"></textarea></label>
+            <label class="nfw-field" for="nfw-in-sign">서명<input type="text" id="nfw-in-sign" oninput="onFreshmanCardInput()" autocomplete="off" /></label>
+            <label class="nfw-field" for="nfw-in-name">개별 이름 (선택 — 비워 두면 전체 환영 카드)<input type="text" id="nfw-in-name" oninput="onFreshmanCardInput()" placeholder="예: 손예은 (비워 두면 이름 없는 공용 카드)" autocomplete="off" /></label>
+            <div class="nfw-edit-foot"><button type="button" class="nfw-reset-btn" id="nfw-reset-btn" onclick="resetFreshmanCardText()">↺ 기본 문구로</button></div>
+          </div>
+        </details>
+      </section>
+      <section class="nfw-sms-sec" aria-label="단체문자로 보내기">
+        <div class="nfw-sms-who" role="group" aria-label="단체문자 받는 사람">
+          <button type="button" class="nfw-who-chip on" id="nfw-who-student" onclick="setFreshmanSmsWho('student')" title="1학년·새가족반 학생 번호로 보냅니다">🎓 학생에게</button>
+          <button type="button" class="nfw-who-chip" id="nfw-who-both" onclick="setFreshmanSmsWho('both')" title="학생 번호와 보호자 번호를 함께 고릅니다">👨‍👩‍👧 학생+보호자</button>
+        </div>
+        <button type="button" class="btn btn-brass btn-block" id="nfw-sms-btn" onclick="openFreshmanBulkSms()" title="1학년·새가족반 전화번호를 미리 고르고 환영 문구를 채운 단체문자 창을 엽니다">💬 단체문자 보내기</button>
+        <p class="nfw-sms-note" id="nfw-sms-note">※ 웹 보안상 문자 앱에 사진은 자동 첨부되지 않아요. [카드 이미지 저장] 후 문자에서 사진(+)을 붙여 보내세요!</p>
+      </section>
+      <details class="nfw-ready" id="nfw-ready-details">
+        <summary><span id="nfw-ready-sum">📋 신입생 준비 현황 (반 배정 · 전화 · 보호자)</span></summary>
+        <div id="nfw-ready-body" class="nfw-ready-body"></div>
+      </details>
+      <div class="nfw-group-head">📋 환영 인사 미리보기</div>
+      <p class="nfw-msg" id="nfw-msg"></p>
+    </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-primary" id="nfw-copy-btn" onclick="copyFreshmanWelcome()" title="학부모·신입생 단톡방에 붙여넣을 환영 인사를 복사합니다">📋 환영 인사 복사</button>
       <button type="button" class="btn btn-outline" onclick="closeFreshmanWelcomeModal()">닫기</button>
@@ -15186,7 +15223,7 @@ function upcomingBirthdays(entries, days) {
 function birthdayRowHtml(e, opts) {
   const i = e.info;
   const stateCls = i.isToday ? ' today' : (i.daysUntil <= 7 ? ' soon' : '');
-  const tag = i.isToday ? '오늘' : (i.daysUntil <= 7 ? 'D-' + i.daysUntil : (i.ageTurning ? i.ageTurning + '세' : ''));
+  const tag = i.isToday ? (e.kind === 'teacher' ? '오늘 🎉' : '오늘') : (i.daysUntil <= 7 ? 'D-' + i.daysUntil : (i.ageTurning ? i.ageTurning + '세' : ''));
   /* ✨ 326) 선생님 생일 안부 — 오늘·7일 안이면 [📞 전화 | 💬 문자] 바로 보내기 (교사 목록에서만 opts.teacherCare) */
   let careHtml = '';
   if (opts && opts.teacherCare && e.kind === 'teacher' && e.id && i.daysUntil <= 7) {
@@ -15249,10 +15286,13 @@ function renderBirthdayPanels() {
 /* ----- 생일 달력 모달 ----- */
 let birthdayMode = 'month';
 let birthdayMonth = new Date().getMonth() + 1;
+/* 🎂 327) 전체 | 학생 | 교사 — 교사 생일을 따로 모아 보는 필터 (기본 전체) */
+let birthdayKindFilter = 'all';
 
 function openBirthdayModal() {
   birthdayMode = 'month';
   birthdayMonth = new Date().getMonth() + 1;
+  birthdayKindFilter = 'all';
   const sel = document.getElementById('bd-month');
   if (sel) {
     let html = '';
@@ -15265,6 +15305,12 @@ function openBirthdayModal() {
 }
 
 function closeBirthdayModal() { closeModal('birthday-modal'); }
+
+/* 🎂 327) 생일 달력 안에서 [전체 | 학생 | 교사] 골라 보기 */
+function setBirthdayKindFilter(kind) {
+  birthdayKindFilter = (kind === 'student' || kind === 'teacher') ? kind : 'all';
+  renderBirthdayModal();
+}
 
 function onBirthdayMonthChange(value) {
   birthdayMode = 'month';
@@ -15389,21 +15435,53 @@ function renderBirthdayModal() {
   if (bdSel && birthdayMode === 'month') bdSel.value = String(birthdayMonth);
 
   const sum = document.getElementById('bd-summary');
-  if (sum) sum.textContent = label + ' · 총 ' + (sList.length + tList.length) + '명 (학생 ' + sList.length + '명 · 교사 ' + tList.length + '명)';
+  /* 🎂 327) 전체 | 학생 | 교사 골라 보기 — 교사 섹션은 은은한 분홍 박스로 따로 눈에 띄게 */
+  const kindF = (birthdayKindFilter === 'student' || birthdayKindFilter === 'teacher') ? birthdayKindFilter : 'all';
+  const showStudentBox = kindF !== 'teacher';
+  const showTeacherBox = kindF !== 'student';
+  if (sum) {
+    sum.textContent = kindF === 'student'
+      ? label + ' · 학생 ' + sList.length + '명'
+      : (kindF === 'teacher'
+        ? label + ' · 선생님 ' + tList.length + '명'
+        : label + ' · 총 ' + (sList.length + tList.length) + '명 (학생 ' + sList.length + '명 · 교사 ' + tList.length + '명)');
+  }
   renderBirthdayMonthGrid();
 
   const sBox = document.getElementById('bd-student-list');
   if (sBox) {
-    sBox.innerHTML = '<div class="bd-sec-title">학생</div>' + (sList.length
+    sBox.style.display = showStudentBox ? '' : 'none';
+    sBox.innerHTML = !showStudentBox ? '' : ('<div class="bd-sec-title">🎓 학생 <span class="bd-sec-count">' + sList.length + '명</span></div>' + (sList.length
       ? '<div class="bd-list">' + sList.map(birthdayRowHtml).join('') + '</div>'
-      : '<p class="bd-empty">해당하는 학생이 없습니다.</p>');
+      : '<p class="bd-empty">해당하는 학생이 없습니다.</p>'));
   }
   const tBox = document.getElementById('bd-teacher-list');
   if (tBox) {
-    tBox.innerHTML = '<div class="bd-sec-title">교사</div>' + (tList.length
-      ? '<div class="bd-list">' + tList.map(function (e) { return birthdayRowHtml(e, { teacherCare: true }); }).join('') + '</div>'
-      : '<p class="bd-empty">해당하는 교사가 없습니다.</p>');
+    tBox.style.display = showTeacherBox ? '' : 'none';
+    if (!showTeacherBox) {
+      tBox.innerHTML = '';
+    } else {
+      let regT = 0;
+      try { regT = birthdayEntriesOf(teacherBirthdayItems()).length; } catch (eT) { regT = 0; }
+      const allT = (appState.teachers || []).length;
+      const regNote = (typeof teacherBdayRegNote === 'function')
+        ? teacherBdayRegNote(regT, allT)
+        : ('생일 등록된 선생님 ' + regT + '/' + allT + '명' + (regT < allT ? ' · 교사 정보에서 생일을 추가해 보세요' : ''));
+      tBox.innerHTML = '<div class="bd-teacher-box" id="bd-teacher-box">' +
+        '<div class="bd-sec-title bd-teacher-title">👩‍🏫 선생님 생일 <span class="bd-teacher-count">' + tList.length + '명</span></div>' +
+        (tList.length
+          ? '<div class="bd-list">' + tList.map(function (e) { return birthdayRowHtml(e, { teacherCare: true }); }).join('') + '</div>'
+          : '<p class="bd-empty">해당하는 선생님이 없습니다.</p>') +
+        '<p class="tbd-note tbd-reg-note" id="bd-teacher-reg-note">' + escapeHtml(regNote) + '</p>' +
+        '</div>';
+    }
   }
+
+  const kindChips = { all: 'bd-kind-all', student: 'bd-kind-student', teacher: 'bd-kind-teacher' };
+  Object.keys(kindChips).forEach(function (k) {
+    const kc = document.getElementById(kindChips[k]);
+    if (kc) kc.classList.toggle('chip-on', kindF === k);
+  });
 
   const chips = { today: 'bd-chip-today', week: 'bd-chip-week', month: 'bd-chip-month' };
   Object.keys(chips).forEach(function (k) {
@@ -35632,7 +35710,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-28 20:35';
+const APP_BUILD = '2026-12-28 22:16';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -50522,6 +50600,8 @@ function renderBulkSmsClassOptions() {
     if (s.grade && grades.indexOf(s.grade) === -1) grades.push(s.grade);
   });
   let html = '<option value="all">전체 학생</option>';
+  /* 🎒 327) 신입생(1학년 + 새가족반) — 신입생 환영 카드의 [💬 단체문자 보내기]가 이 칩으로 바로 연다 */
+  html += '<option value="freshman">🎒 신입생 (1학년·새가족반)</option>';
   grades.forEach(function (g) { html += '<option value="grade:' + escapeHtml(g) + '">' + escapeHtml(g) + ' 전체</option>'; });
   (appState.classes || []).forEach(function (c) {
     html += '<option value="class:' + escapeHtml(c.id) + '">' + escapeHtml(classDisplayName(c)) + '</option>';
@@ -50536,6 +50616,7 @@ function renderBulkSmsClassOptions() {
     const list = quickOrderedClasses().filter(function (c) { return c.grade !== NEW_FAMILY_GRADE && c.id !== NEW_FAMILY_CLASS_ID; });
     const nf = (appState.classes || []).filter(function (c) { return c.grade === NEW_FAMILY_GRADE || c.id === NEW_FAMILY_CLASS_ID; })[0];
     let ch = '<button type="button" class="bsms-class-chip on" data-sms-class="all" onclick="pickBulkSmsClassChip(\'all\')">전체</button>';
+    ch += '<button type="button" class="bsms-class-chip" data-sms-class="freshman" onclick="pickBulkSmsClassChip(\'freshman\')">🎒 신입생</button>';
     if (nf) ch += '<button type="button" class="bsms-class-chip" data-sms-class="class:' + escapeHtml(nf.id) + '" onclick="pickBulkSmsClassChip(\'class:' + escapeHtml(nf.id) + '\')">새가족</button>';
     list.forEach(function (c) {
       ch += '<button type="button" class="bsms-class-chip" data-sms-class="class:' + escapeHtml(c.id) + '" onclick="pickBulkSmsClassChip(\'class:' + escapeHtml(c.id) + '\')">' + escapeHtml(quickClassLabelOf(c)) + '</button>';
@@ -50560,6 +50641,7 @@ function pickBulkSmsClassChip(value) {
 
 function bulkSmsInClassPick(s) {
   if (!bulkSmsClassPick || bulkSmsClassPick === 'all') return true;
+  if (bulkSmsClassPick === 'freshman') return isFreshmanStudent(s);
   if (bulkSmsClassPick.indexOf('grade:') === 0) return String(s.grade || '') === bulkSmsClassPick.slice(6);
   if (bulkSmsClassPick.indexOf('class:') === 0) return classIdOf(s) === bulkSmsClassPick.slice(6);
   return true;
@@ -57882,12 +57964,14 @@ function openTeacherBdaySms(id) {
 }
 
 /* ---------- ④ 🎒 신입생(예비 고1·새가족반) 환영 카드 ---------- */
+/* 327) 신입생 판별 — 단체문자 창의 '🎒 신입생' 칩(bulkSmsInClassPick)도 이 함수를 쓴다 */
+function isFreshmanStudent(s) {
+  var g = String((s && s.grade) || '');
+  return g === '1학년' || g === '새가족반' || /신입생|예비\s*고?\s*1/.test(g);
+}
 function freshmanStudents() {
   var order = { '1학년': 0, '새가족반': 1 };
-  return (appState.students || []).filter(function (s) {
-    var g = String((s && s.grade) || '');
-    return g === '1학년' || g === '새가족반' || /신입생|예비\s*고?\s*1/.test(g);
-  }).sort(function (a, b) {
+  return (appState.students || []).filter(isFreshmanStudent).sort(function (a, b) {
     var oa = order[a.grade] != null ? order[a.grade] : 2;
     var ob = order[b.grade] != null ? order[b.grade] : 2;
     if (oa !== ob) return oa - ob;
@@ -57968,11 +58052,15 @@ function freshmanRowHtml(s) {
     badges + '</div>';
 }
 function renderFreshmanWelcomeModal() {
-  var body = document.getElementById('nfw-body');
+  var body = document.getElementById('nfw-ready-body');
+  var sumEl = document.getElementById('nfw-ready-sum');
+  var msgEl = document.getElementById('nfw-msg');
+  if (msgEl) msgEl.textContent = freshmanWelcomeText();
   if (!body) return;
   var list = freshmanStudents();
   if (!list.length) {
     body.innerHTML = '<div class="nfw-empty">1학년·새가족반 학생이 아직 없습니다.</div>';
+    if (sumEl) sumEl.textContent = '📋 신입생 0명 준비 현황';
     return;
   }
   var st = freshmanWelcomeStats(list);
@@ -57986,12 +58074,14 @@ function renderFreshmanWelcomeModal() {
       '<span class="nfw-pill ' + (st.hasParent === st.total ? 'ok' : 'no') + '">👨‍👩‍👧 보호자 ' + st.hasParent + '/' + st.total + '</span>' +
     '</div></div>';
   html += '<div class="nfw-list" id="nfw-list">' + list.map(freshmanRowHtml).join('') + '</div>';
-  html += '<div class="nfw-group-head">📋 환영 인사 미리보기</div>';
-  html += '<p class="nfw-msg" id="nfw-msg">' + escapeHtml(freshmanWelcomeText()) + '</p>';
   body.innerHTML = html;
+  if (sumEl) sumEl.textContent = '📋 신입생 ' + st.total + '명 준비 현황 — 반 배정 ' + st.classAssigned + '/' + st.total +
+    ' · 전화 ' + st.hasPhone + '/' + st.total + ' · 보호자 ' + st.hasParent + '/' + st.total;
 }
 function openFreshmanWelcomeModal() {
   renderFreshmanWelcomeModal();
+  /* 327) 모달을 열면 맨 위 환영 카드 미리보기를 바로 그린다 */
+  try { if (typeof nfwCardEnsureInit === 'function') { nfwCardEnsureInit(); drawFreshmanWelcomeCard(); } } catch (eC) { /* 무시 */ }
   openModal('new-freshman-modal');
   try { var b = document.querySelector('#new-freshman-modal .modal-body'); if (b) b.scrollTop = 0; } catch (eB) { /* 무시 */ }
 }
@@ -58034,5 +58124,507 @@ function copyFreshmanWelcome() {
   try { renderTeacherBdayCare(); updateBriefCopyButtons(); } catch (e) { /* 무시 */ }
 })();
 </script>
+<style id="build-327">
+/* ---------- 🎒 327) 신입생 환영 카드 — 예쁜 카드(Canvas PNG 1080×1350) + 단체문자 연결 ---------- */
+#new-freshman-modal .modal-box{max-width:600px}
+.nfw-card-sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nfw-canvas-wrap{width:100%;max-width:340px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid #F1D8C0;box-shadow:0 12px 26px -14px rgba(120,80,40,.5);background:#FFF7EF;line-height:0}
+#nfw-canvas{display:block;width:100%;height:auto;aspect-ratio:1080/1350}
+.nfw-card-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.nfw-card-btns .btn{min-height:46px;font-size:13.5px;font-weight:900;padding:6px 8px;white-space:nowrap}
+.nfw-edit{border:1px solid #EAD7C2;border-radius:12px;background:#FFFBF6}
+.nfw-edit > summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:13px;font-weight:900;color:#8A5A2B}
+.nfw-edit > summary::-webkit-details-marker{display:none}
+.nfw-edit > summary::after{content:'▾';float:right;color:#B58B5E}
+.nfw-edit[open] > summary::after{content:'▴'}
+.nfw-edit-body{display:flex;flex-direction:column;gap:9px;padding:2px 12px 12px}
+.nfw-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#7A5A3A}
+.nfw-field input,.nfw-field textarea{width:100%;font-family:inherit;font-size:13.5px;font-weight:700;color:#243B53;padding:9px 10px;border-radius:10px;border:1px solid #E3D3C0;background:#FFFFFF;resize:vertical;line-height:1.5}
+.nfw-field textarea{min-height:84px}
+.nfw-field input:focus,.nfw-field textarea:focus{outline:none;border-color:#E7A65C;box-shadow:0 0 0 3px rgba(231,166,92,.18)}
+.nfw-edit-foot{display:flex;justify-content:flex-end}
+.nfw-reset-btn{min-height:34px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:9px;border:1px solid #E3D3C0;background:#FFFFFF;color:#8A5A2B;cursor:pointer;font-family:inherit}
+.nfw-sms-sec{display:flex;flex-direction:column;gap:8px;padding:11px 12px;border-radius:14px;border:1.5px solid #B9D9E4;background:linear-gradient(180deg,#F6FCFF 0%,#EAF6FB 100%)}
+.nfw-sms-who{display:flex;gap:6px}
+.nfw-who-chip{flex:1 1 0;min-height:42px;border-radius:999px;border:1.5px solid #C7DCE6;background:#FFFFFF;color:#33556B;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.nfw-who-chip.on{background:#1E7CA6;border-color:#1E7CA6;color:#FFFFFF}
+.nfw-sms-btn{min-height:50px;font-size:15.5px;font-weight:900}
+.nfw-sms-note{margin:0;font-size:11.5px;font-weight:800;color:#3F6379;line-height:1.5;word-break:keep-all}
+.nfw-ready{border:1px solid #D7E3EC;border-radius:12px;background:#FAFCFE}
+.nfw-ready > summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:13px;font-weight:900;color:#12304C;line-height:1.4}
+.nfw-ready > summary::-webkit-details-marker{display:none}
+.nfw-ready > summary::after{content:'▾';float:right;color:#7E98AD}
+.nfw-ready[open] > summary::after{content:'▴'}
+.nfw-ready-body{display:flex;flex-direction:column;gap:8px;padding:2px 10px 10px}
+/* ---------- 🎂 327) 생일 달력 — 전체 | 학생 | 교사 필터 + 선생님 생일 별도 박스 ---------- */
+.bd-kind-chips{display:flex;gap:6px}
+.bd-kind-chips .chip{flex:1 1 0;min-height:42px;font-size:14.5px;font-weight:900;border-radius:999px;justify-content:center}
+.bd-kind-chips .chip.chip-on{background:#164194;border-color:#164194;color:#FFFFFF}
+.bd-sec-count{font-size:11px;font-weight:900;color:#64748B;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:999px;padding:1px 7px;margin-left:4px}
+#bd-teacher-list{margin-top:2px}
+.bd-teacher-box{border:2px solid #F3B7C8;border-radius:16px;padding:11px 10px 9px;background:linear-gradient(180deg,#FFF7FA 0%,#FFEEF4 100%);box-shadow:0 6px 18px -14px rgba(190,60,110,.55)}
+.bd-teacher-box .bd-teacher-title{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14.5px;font-weight:900;color:#A43D60;letter-spacing:-.02em}
+.bd-teacher-count{font-size:11.5px;font-weight:900;color:#A43D60;background:#FFFFFF;border:1px solid #F3B7C8;border-radius:999px;padding:1px 8px}
+.bd-teacher-box .bd-row{border-color:#F5D0DB;background:#FFFFFF;row-gap:6px}
+.bd-teacher-box .bd-row.today{border-color:#F3A6BC;background:#FFF1F5}
+.bd-teacher-box .bd-day{min-width:46px;font-size:14px}
+.bd-teacher-box .bd-who{flex:1 1 55%;min-width:132px}
+.bd-teacher-box .bd-who b{font-size:13.5px;font-weight:900;color:#3A1F2B}
+.bd-teacher-box .bd-who span{font-size:10.5px;color:#8A5A6A}
+.bd-teacher-box .tbd-row-acts{flex-wrap:wrap}
+.bd-teacher-box .tbd-reg-note{display:block;margin:9px 2px 0;color:#8A5A6A;font-size:11px;font-weight:800;line-height:1.45}
+</style>
+<script>
+/* ==========================================================================
+   🎒🎂 327) 2026-12-28 — 흥국 님 두 가지 요청
+     1) "삭제 대신 환영 카드로 만들어줘 단체문자로 보낼 수 있도록"
+        · #new-freshman-modal 맨 위에 예쁜 환영 카드(Canvas PNG 1080×1350) 미리보기
+        · 🖼️ 카드 이미지 저장(벧엘고등부_신입생환영카드_2027.png) · 📤 카드 공유하기
+        · 💬 단체문자 보내기 → 기존 단체문자 창(openBulkSmsModal 흐름)에
+          '🎒 신입생(1학년+새가족반)'만 골라 번호 선택 + 환영 문구 미리 채움
+     2) "두개가 비슷한데 한군데 선생님만 별도로 표시되게"
+        · 한번에 보기의 중복 🎂 선생님 생일 카드(#pq-teacher-bday·#aq-teacher-bday)는 뺐고,
+          🎂 생일 달력 모달 한 곳에서 [전체 | 학생 | 교사] 필터 + 👩‍🏫 선생님 생일 박스로 따로 표시
+   · 모두 읽기 전용 계산(라이브 DB 쓰기 0) · appState 저장 구조 무변경
+   ========================================================================== */
+
+/* ---------- 🎒 신입생 환영 카드 (Canvas PNG) ---------- */
+var NFW_CARD_FONT = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif";
+var NFW_CARD_FILE = '벧엘고등부_신입생환영카드_2027.png';
+var NFW_CARD_W = 1080, NFW_CARD_H = 1350;
+var nfwCard = null;          /* { title, sub, body, sign, name } — 메모리 값만 (DB 저장 없음) */
+var nfwSmsWho = 'student';   /* student | both — 단체문자 받는 사람 기본값 */
+
+function nfwCardDefault() {
+  return {
+    title: '환영해요, 2027 고등부! 🎉',
+    sub: '벧엘감리교회 고등부에 온 것을 진심으로 축복합니다',
+    body: '처음 만나는 오늘,\n우리의 새로운 시작을 함께해요.\n매주 주일, 벧엘감리교회 고등부에서\n따뜻한 예배로 기다리고 있을게요.',
+    sign: '벧엘감리교회 고등부 교사 일동 드림',
+    name: ''
+  };
+}
+function nfwCardValues() {
+  if (!nfwCard) nfwCard = nfwCardDefault();
+  return nfwCard;
+}
+function nfwCardInputEls() {
+  return {
+    title: document.getElementById('nfw-in-title'),
+    sub: document.getElementById('nfw-in-sub'),
+    body: document.getElementById('nfw-in-body'),
+    sign: document.getElementById('nfw-in-sign'),
+    name: document.getElementById('nfw-in-name')
+  };
+}
+function nfwCardSyncInputs() {
+  var c = nfwCardValues(), el = nfwCardInputEls();
+  if (el.title) el.title.value = c.title;
+  if (el.sub) el.sub.value = c.sub;
+  if (el.body) el.body.value = c.body;
+  if (el.sign) el.sign.value = c.sign;
+  if (el.name) el.name.value = c.name;
+}
+function nfwCardReadInputs() {
+  var c = nfwCardValues(), el = nfwCardInputEls();
+  if (el.title) c.title = String(el.title.value || '');
+  if (el.sub) c.sub = String(el.sub.value || '');
+  if (el.body) c.body = String(el.body.value || '');
+  if (el.sign) c.sign = String(el.sign.value || '');
+  if (el.name) c.name = String(el.name.value || '');
+  return c;
+}
+function nfwCardEnsureInit() {
+  if (!nfwCard) {
+    nfwCard = nfwCardDefault();
+    nfwCardSyncInputs();
+  }
+}
+function onFreshmanCardInput() {
+  nfwCardReadInputs();
+  drawFreshmanWelcomeCard();
+}
+function resetFreshmanCardText() {
+  nfwCard = nfwCardDefault();
+  nfwCardSyncInputs();
+  drawFreshmanWelcomeCard();
+  showToast('↺ 카드 문구를 기본값으로 되돌렸어요');
+}
+
+function nfwFont(size, weight) { return (weight || 700) + ' ' + size + 'px ' + NFW_CARD_FONT; }
+function nfwRoundRect(ctx, x, y, w, h, r) {
+  var rr = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+/* 한글 줄바꿈 — 띄어쓰기(단어) 우선, 한 단어가 너무 길면 글자 단위로 나눈다 */
+function nfwWrapLines(ctx, text, maxW) {
+  var out = [];
+  var paras = String(text == null ? '' : text).split('\n');
+  paras.forEach(function (para) {
+    var t = String(para).replace(/\s+$/, '');
+    if (!t.trim()) { out.push(''); return; }
+    var words = t.replace(/^\s+/, '').split(/\s+/);
+    var line = '';
+    words.forEach(function (w) {
+      var cand = line ? (line + ' ' + w) : w;
+      if (ctx.measureText(cand).width <= maxW) { line = cand; return; }
+      if (line) { out.push(line); line = ''; }
+      if (ctx.measureText(w).width <= maxW) { line = w; return; }
+      var chars = Array.from(w), part = '';
+      chars.forEach(function (ch) {
+        if (ctx.measureText(part + ch).width > maxW && part) { out.push(part); part = ''; }
+        part += ch;
+      });
+      line = part;
+    });
+    if (line) out.push(line);
+  });
+  if (!out.length) out.push('');
+  return out;
+}
+function nfwTrimLines(lines, maxN) {
+  if (lines.length <= maxN) return lines;
+  var out = lines.slice(0, maxN);
+  var last = out[maxN - 1];
+  out[maxN - 1] = (last.length > 1 ? last.slice(0, last.length - 1) : last) + '…';
+  return out;
+}
+
+/* 예쁜 신입생 환영 카드 그리기 — 1080×1350 파스텔 가랜드 카드 */
+function drawFreshmanWelcomeCard() {
+  var cv = document.getElementById('nfw-canvas');
+  if (!cv || !cv.getContext) return null;
+  var c = nfwCardValues();
+  var W = NFW_CARD_W, H = NFW_CARD_H;
+  if (cv.width !== W) cv.width = W;
+  if (cv.height !== H) cv.height = H;
+  var ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+
+  /* 1) 파스텔 배경 — 크림 → 블러시 → 스카이 */
+  var bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#FFF4E6');
+  bg.addColorStop(0.45, '#FFECF2');
+  bg.addColorStop(1, '#E9F5FF');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  /* 2) 배경 몽글몽글 파스텔 원 */
+  function blob(x, y, r, color, a) {
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  blob(70, 90, 300, '#FFD9C2', 0.55);
+  blob(1030, 150, 270, '#D9CCFF', 0.45);
+  blob(60, 1290, 280, '#C9EFE2', 0.55);
+  blob(1020, 1280, 300, '#FFC9DB', 0.5);
+
+  /* 3) 카드(흰색 반투명) + 그림자 + 금빛 테두리 + 안쪽 점선 */
+  var CX = 48, CY = 48, CW = W - 96, CH = H - 96, CR = 62;
+  ctx.save();
+  ctx.shadowColor = 'rgba(150, 100, 60, 0.22)'; ctx.shadowBlur = 46; ctx.shadowOffsetY = 16;
+  nfwRoundRect(ctx, CX, CY, CW, CH, CR);
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fill();
+  ctx.restore();
+  nfwRoundRect(ctx, CX, CY, CW, CH, CR);
+  ctx.strokeStyle = '#EAC07E'; ctx.lineWidth = 7; ctx.stroke();
+  ctx.save();
+  ctx.setLineDash([16, 12]);
+  nfwRoundRect(ctx, CX + 24, CY + 24, CW - 48, CH - 48, CR - 22);
+  ctx.strokeStyle = '#F3D7AC'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.restore();
+
+  /* 4) 위쪽 가랜드(알록달록 깃발) */
+  (function () {
+    var x0 = CX + 70, x1 = CX + CW - 70, y0 = CY + 74, ctrlY = CY + 160;
+    ctx.save();
+    ctx.strokeStyle = '#DDB784'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2, ctrlY, x1, y0); ctx.stroke();
+    var cols = ['#FFB3C7', '#FFD59E', '#B9E6C9', '#BBD9F5', '#DCC9FF', '#FFC7A8'];
+    var n = 9;
+    for (var i = 0; i < n; i++) {
+      var t = (i + 0.5) / n;
+      var px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x1) / 2) + t * t * x1;
+      var py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * ctrlY + t * t * y0;
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.beginPath();
+      ctx.moveTo(px - 30, py + 2);
+      ctx.lineTo(px + 30, py + 2);
+      ctx.lineTo(px, py + 74);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  })();
+
+  /* 5) 위쪽 작은 배지 + 반짝이 */
+  var chipTxt = '벧엘교회 고등부 · 2027 NEW FRIENDS';
+  ctx.font = nfwFont(27, 800);
+  var chipW = ctx.measureText(chipTxt).width + 64;
+  var chipY = CY + 204;
+  nfwRoundRect(ctx, (W - chipW) / 2, chipY, chipW, 56, 28);
+  ctx.fillStyle = '#FFEFF4'; ctx.fill();
+  ctx.strokeStyle = '#F5C6D3'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#C2547A';
+  ctx.fillText(chipTxt, W / 2, chipY + 29);
+  function sparkle(x, y, r, color) {
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var ang = -Math.PI / 2 + i * Math.PI / 4;
+      var rr = (i % 2 === 0) ? r : r * 0.32;
+      var sx = x + Math.cos(ang) * rr, sy = y + Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  sparkle(W / 2 - chipW / 2 - 42, chipY + 28, 20, '#F7C66B');
+  sparkle(W / 2 + chipW / 2 + 42, chipY + 28, 15, '#F7A8C0');
+
+  /* 6) 본문 블록 — 제목·부제·이름 리본·구분선·인사말 (세로 가운데 정렬) */
+  var maxW = 860;
+  var TOP = CY + 296;
+  var LIMIT = H - 262;          /* 서명 띠 위 */
+  var gapTitle = 24, gapName = 26, gapDiv = 30;
+
+  function layout(s) {
+    var ts = [94, 84, 74, 66, 58];
+    var titleSize = ts[ts.length - 1], titleLines = [];
+    for (var i = Math.min(s, ts.length - 1); i < ts.length; i++) {
+      ctx.font = nfwFont(ts[i], 900);
+      titleLines = nfwWrapLines(ctx, c.title || '', maxW);
+      titleSize = ts[i];
+      if (titleLines.length <= 2) break;
+    }
+    var ss = [38, 34, 30];
+    var subSize = ss[ss.length - 1], subLines = [];
+    for (var j = Math.min(s, ss.length - 1); j < ss.length; j++) {
+      ctx.font = nfwFont(ss[j], 800);
+      subLines = nfwWrapLines(ctx, c.sub || '', maxW);
+      subSize = ss[j];
+      if (subLines.length <= 2) break;
+    }
+    var nameLines = [], nSize = 40, nLh = 54, nameH = 0;
+    var nameVal = String(c.name || '').trim();
+    if (nameVal) {
+      ctx.font = nfwFont(nSize, 800);
+      nameLines = nfwTrimLines(nfwWrapLines(ctx, '💛 ' + nameVal + ' 친구, 환영해요!', maxW - 80), 2);
+      nameH = nameLines.length * nLh + 32;
+    }
+    var bs = [40, 36, 32, 28, 24];
+    var bodySize = bs[bs.length - 1], bodyLines = [];
+    for (var k = Math.min(s, bs.length - 1); k < bs.length; k++) {
+      ctx.font = nfwFont(bs[k], 600);
+      bodyLines = nfwWrapLines(ctx, c.body || '', maxW);
+      bodySize = bs[k];
+      var lhTry = Math.round(bodySize * 1.55);
+      if (bodyLines.length * lhTry <= 440) break;
+    }
+    bodyLines = nfwTrimLines(bodyLines, 9);
+    var tLh = Math.round(titleSize * 1.22);
+    var sLh = Math.round(subSize * 1.45);
+    var bLh = Math.round(bodySize * 1.55);
+    var total = titleLines.length * tLh;
+    if (subLines.length) total += gapTitle + subLines.length * sLh;
+    if (nameLines.length) total += gapName + nameH;
+    if (bodyLines.length) total += gapDiv + 46 + gapDiv + bodyLines.length * bLh;
+    return { titleSize: titleSize, titleLines: titleLines, tLh: tLh, subSize: subSize, subLines: subLines, sLh: sLh,
+      nameLines: nameLines, nSize: nSize, nLh: nLh, nameH: nameH, bodySize: bodySize, bodyLines: bodyLines, bLh: bLh, total: total };
+  }
+  var L = layout(0);
+  for (var sh = 1; sh <= 4 && L.total > (LIMIT - TOP); sh++) L = layout(sh);
+
+  var y = TOP + Math.max(0, Math.floor((LIMIT - TOP - L.total) / 2));
+
+  /* 제목 */
+  ctx.fillStyle = '#1C3A5C';
+  ctx.font = nfwFont(L.titleSize, 900);
+  L.titleLines.forEach(function (ln) { ctx.fillText(ln, W / 2, y + L.tLh / 2); y += L.tLh; });
+
+  /* 부제 */
+  if (L.subLines.length) {
+    y += gapTitle;
+    ctx.fillStyle = '#B04F76';
+    ctx.font = nfwFont(L.subSize, 800);
+    L.subLines.forEach(function (ln) { ctx.fillText(ln, W / 2, y + L.sLh / 2); y += L.sLh; });
+  }
+
+  /* 이름 리본 (선택 — 비워 두면 전체 환영 카드) */
+  if (L.nameLines.length) {
+    y += gapName;
+    ctx.font = nfwFont(L.nSize, 800);
+    var maxLineW = 0;
+    L.nameLines.forEach(function (ln) { maxLineW = Math.max(maxLineW, ctx.measureText(ln).width); });
+    var namePw = Math.min(CW - 120, maxLineW + 86);
+    nfwRoundRect(ctx, (W - namePw) / 2, y, namePw, L.nameH, 28);
+    var pg = ctx.createLinearGradient(0, y, 0, y + L.nameH);
+    pg.addColorStop(0, '#FFF7DF'); pg.addColorStop(1, '#FFEBBE');
+    ctx.fillStyle = pg; ctx.fill();
+    ctx.strokeStyle = '#F0C878'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#7A4A10';
+    var ny = y + 16;
+    L.nameLines.forEach(function (ln) { ctx.fillText(ln, W / 2, ny + L.nLh / 2); ny += L.nLh; });
+    y += L.nameH;
+  }
+
+  /* 구분선 — 하트와 실선 */
+  if (L.bodyLines.length) {
+    y += gapDiv;
+    var midY = y + 22;
+    ctx.save();
+    ctx.strokeStyle = '#EBC993'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(W / 2 - 240, midY); ctx.lineTo(W / 2 - 44, midY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 + 44, midY); ctx.lineTo(W / 2 + 240, midY); ctx.stroke();
+    var hx = W / 2, hy = midY, hs = 24;
+    ctx.fillStyle = '#F48FA9';
+    ctx.beginPath();
+    ctx.moveTo(hx, hy + hs * 0.9);
+    ctx.bezierCurveTo(hx - hs * 1.7, hy - hs * 0.15, hx - hs * 0.85, hy - hs * 1.25, hx, hy - hs * 0.35);
+    ctx.bezierCurveTo(hx + hs * 0.85, hy - hs * 1.25, hx + hs * 1.7, hy - hs * 0.15, hx, hy + hs * 0.9);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    y += 46 + gapDiv;
+    ctx.fillStyle = '#33475B';
+    ctx.font = nfwFont(L.bodySize, 600);
+    L.bodyLines.forEach(function (ln) { ctx.fillText(ln, W / 2, y + L.bLh / 2); y += L.bLh; });
+  }
+
+  /* 7) 서명 — 아래쪽 둥근 띠 */
+  var signTxt = String(c.sign || '').trim() || '벧엘감리교회 고등부 교사 일동 드림';
+  ctx.font = nfwFont(36, 800);
+  var signLines = nfwWrapLines(ctx, signTxt, maxW - 60);
+  if (signLines.length > 1) { ctx.font = nfwFont(30, 800); signLines = nfwWrapLines(ctx, signTxt, maxW - 60); }
+  signLines = nfwTrimLines(signLines, 2);
+  var sLineH = 46, signH = signLines.length * sLineH + 30;
+  var signBottom = H - 136;
+  var signTop = signBottom - signH;
+  var sw = 0;
+  signLines.forEach(function (ln) { sw = Math.max(sw, ctx.measureText(ln).width); });
+  var signPw = Math.min(CW - 100, sw + 96);
+  nfwRoundRect(ctx, (W - signPw) / 2, signTop, signPw, signH, Math.min(44, signH / 2));
+  ctx.fillStyle = '#FFF3F7'; ctx.fill();
+  ctx.strokeStyle = '#F3B7C8'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#A43D60';
+  var sy = signTop + 15;
+  signLines.forEach(function (ln) { ctx.fillText(ln, W / 2, sy + sLineH / 2); sy += sLineH; });
+
+  /* 8) 맨 아래 작은 안내 */
+  ctx.font = nfwFont(27, 800);
+  ctx.fillStyle = '#9AA6B8';
+  ctx.fillText('벧엘감리교회 고등부 · 매주 주일 예배', W / 2, H - 96);
+  ctx.restore();
+  return { width: W, height: H, filename: NFW_CARD_FILE };
+}
+
+function nfwCardBlob(cb) {
+  var cv = document.getElementById('nfw-canvas');
+  if (!cv) { cb(null); return; }
+  try {
+    if (cv.toBlob) { cv.toBlob(function (b) { cb(b); }, 'image/png'); return; }
+  } catch (e) { /* 아래 */ }
+  cb(null);
+}
+function saveFreshmanCardPng() {
+  try { nfwCardReadInputs(); } catch (e0) { /* 무시 */ }
+  drawFreshmanWelcomeCard();
+  var cv = document.getElementById('nfw-canvas');
+  if (!cv) return;
+  window.__lastFreshmanCard = { filename: NFW_CARD_FILE, width: cv.width, height: cv.height };
+  var finish = function (blob) {
+    var ok = false;
+    try {
+      var url = blob ? URL.createObjectURL(blob) : cv.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url; a.download = NFW_CARD_FILE; a.rel = 'noopener';
+      a.style.position = 'fixed'; a.style.left = '-999px';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { a.remove(); } catch (e1) { /* 무시 */ }
+        if (blob) { try { URL.revokeObjectURL(url); } catch (e2) { /* 무시 */ } }
+      }, 6000);
+      ok = true;
+    } catch (e) { ok = false; }
+    if (ok) showToast('🖼️ 환영 카드를 저장했어요! 문자·카톡에서 사진(+)을 눌러 붙여 보내세요', undefined, { big: true });
+    else showToast('카드를 저장하지 못했어요. 화면을 길게 눌러 [이미지 저장]을 눌러 보세요.', 'error');
+  };
+  nfwCardBlob(finish);
+}
+function shareFreshmanCard() {
+  try { nfwCardReadInputs(); } catch (e0) { /* 무시 */ }
+  drawFreshmanWelcomeCard();
+  nfwCardBlob(function (blob) {
+    var file = null;
+    try { if (blob) file = new File([blob], NFW_CARD_FILE, { type: 'image/png' }); } catch (e) { file = null; }
+    if (file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+      try {
+        navigator.share({ files: [file], title: '벧엘교회 고등부 신입생 환영 카드', text: '2027 고등부 신입생 환영 카드' }).then(function () {
+          showToast('공유를 마쳤습니다.');
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          showToast('공유창을 열지 못했어요. [🖼️ 카드 이미지 저장] 후 카톡·문자에 사진(+)을 붙여 보내세요.', 'warning');
+        });
+      } catch (e2) {
+        showToast('공유창을 열지 못했어요. [🖼️ 카드 이미지 저장] 후 카톡·문자에 사진(+)을 붙여 보내세요.', 'warning');
+      }
+      return;
+    }
+    showToast('이 기기는 사진 바로 공유가 안 돼요. [🖼️ 카드 이미지 저장] 후 카톡·문자에서 사진(+)을 붙여 보내세요.', 'warning', { big: true });
+  });
+}
+
+/* ---------- 💬 단체문자 보내기 연결 (기존 단체문자 창 그대로 사용) ---------- */
+function freshmanSmsMessage() {
+  return [
+    '안녕하세요, 벧엘감리교회 고등부입니다 😊',
+    '2027년 고등부에 오신 것을 진심으로 환영합니다! 🎉',
+    '',
+    '매주 주일, 벧엘감리교회 고등부에서 함께 예배해요.',
+    '궁금한 점은 편하게 연락 주세요. 주일 예배에서 만나요! 🙏',
+    '- 벧엘감리교회 고등부 교사 일동 드림'
+  ].join('\n');
+}
+function setFreshmanSmsWho(who) {
+  nfwSmsWho = (who === 'both') ? 'both' : 'student';
+  try {
+    var a = document.getElementById('nfw-who-student'), b = document.getElementById('nfw-who-both');
+    if (a) a.classList.toggle('on', nfwSmsWho === 'student');
+    if (b) b.classList.toggle('on', nfwSmsWho === 'both');
+  } catch (e) { /* 무시 */ }
+}
+function openFreshmanBulkSms() {
+  var list = freshmanStudents();
+  if (!list.length) { showToast('1학년·새가족반 학생이 아직 없어요.', 'warning'); return; }
+  try { closeFreshmanWelcomeModal(); } catch (e0) { /* 무시 */ }
+  /* 기존 단체문자 창의 흐름(renderBulkSmsClassOptions → resetBulkSmsPicks → renderBulkSms → openModal)을 그대로 쓴다.
+     받는 사람 = 학년·반별 → '🎒 신입생'(1학년 + 새가족반) · who = 학생 / 학생+보호자 */
+  bulkSmsScope = 'class';
+  bulkSmsClassPick = 'freshman';
+  bulkSmsWho = (nfwSmsWho === 'both') ? 'both' : 'student';
+  bulkSmsPicked = {};
+  renderBulkSmsClassOptions();
+  var sel = document.getElementById('bulk-sms-class');
+  if (sel) sel.value = 'freshman';
+  resetBulkSmsPicks();
+  var textEl = document.getElementById('bulk-sms-text');
+  if (textEl) textEl.value = freshmanSmsMessage();
+  var prefixEl = document.getElementById('bulk-sms-prefix');
+  if (prefixEl) prefixEl.checked = true;
+  renderBulkSms();
+  openModal('bulk-sms-modal');
+  try { var body = document.querySelector('#bulk-sms-modal .modal-body'); if (body) body.scrollTop = 0; } catch (e1) { /* 무시 */ }
+  var cnt = bulkSmsNumbers().length;
+  showToast('💬 ' + (nfwSmsWho === 'both' ? '신입생·보호자' : '신입생') + '에게 보낼 환영 단체문자를 열었어요 (받는 번호 ' + cnt + '개)', undefined, { big: true });
+}
+</script>
+
 </body>
 </html>
