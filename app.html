@@ -35798,7 +35798,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 22:04';
+const APP_BUILD = '2026-12-29 22:58';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -40026,7 +40026,19 @@ function prayerBoardItemOfKey(key, students) {
   return null;
 }
 /* 🔒 기도제목 수정·삭제 권한 — 심방 기록은 canEditVisitationRow(지정 관리자·담당 담임·기록 작성자),
-   학생 신상 기도제목은 canEditStudentProfile(지정 관리자·담당 담임) */
+   학생 신상 기도제목은 canEditStudentProfile(지정 관리자·담당 담임) + ✏️ 341) prayerRequests 기록은 작성자 본인도 */
+function prayerRequestWrittenByMe(r) {
+  if (!r) return false;
+  const t = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  if (!t) return false;
+  if (r.teacherId && String(r.teacherId) === String(t.id)) return true;
+  const writer = String(r.teacherName || r.teacher || '').trim();
+  if (!writer) return false;
+  const wPlain = teacherPlainName(writer);
+  return [String(t.name || '').trim(), (typeof teacherHonorName === 'function' ? teacherHonorName(t.name) : '')].some(function (n) {
+    return !!n && (n === writer || teacherPlainName(n) === wPlain);
+  });
+}
 function prayerBoardItemEditable(it) {
   if (!it || it.prayerNeedOnly) return false;
   if (it.sourceKey === 'visitation') {
@@ -40034,7 +40046,12 @@ function prayerBoardItemEditable(it) {
     return !!(v && canEditVisitationRow(v));
   }
   const stu = (appState.students || []).find(function (s) { return String(s.id) === String(it.personId); });
-  return !!(stu && canEditStudentProfile(stu));
+  if (stu && canEditStudentProfile(stu)) return true;
+  if (it.reqId) {
+    const r = (appState.prayerRequests || []).find(function (x) { return String(x.id) === String(it.reqId); });
+    return !!(r && prayerRequestWrittenByMe(r));
+  }
+  return false;
 }
 
 /* 기도제목 모아보기 — 학생(심방 기록의 기도제목 · 학생 신상 기도제목 · 🙏 기도 필요 표시)
@@ -40192,6 +40209,38 @@ function buildPrayerBoardText(students) {
   return lines.join('\n');
 }
 
+/* ✏️ 341) 한눈에 보기 — 콤팩트 노트 줄 (줄을 누르면 그 자리에서 펼쳐지고, 펼치면 전체 내용 + ✏️ 수정 · 🗑️ 삭제 카드) */
+let prayerBoardCompactOpenKey = '';
+function prayerBoardCompactSummary(it) {
+  const t = String((it && it.prayer) || '').replace(/\s+/g, ' ').trim();
+  return t || '기도 필요로 표시한 학생';
+}
+function prayerBoardCompactRowHtml(it) {
+  const key = String(prayerBoardItemKey(it));
+  const expanded = !!((prayerBoardCompactOpenKey && String(prayerBoardCompactOpenKey) === key) ||
+    (prayerBoardEditingKey && String(prayerBoardEditingKey) === key));
+  const d = String(it.date || '');
+  let dateTxt = '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) dateTxt = d.slice(5, 7).replace(/^0/, '') + '/' + d.slice(8, 10);
+  else if (d) dateTxt = d;
+  const sum = prayerBoardCompactSummary(it);
+  return '<div class="pb-row' + (expanded ? ' open' : '') + (it.prayerNeedOnly ? ' need' : '') + '" data-pb-key="' + escapeHtml(key) + '" data-pb-source="' + escapeHtml(it.sourceKey || '') + '" data-person-id="' + escapeHtml(it.personId || '') + '">' +
+    '<button type="button" class="pb-row-main" aria-expanded="' + (expanded ? 'true' : 'false') + '" aria-label="' + escapeHtml(String(it.name || '') + ' 기도제목 ' + (expanded ? '접기' : '펼쳐 보기')) + '" onclick="togglePrayerBoardCompactRow(this.getAttribute(\'data-pb-key\'))" data-pb-key="' + escapeHtml(key) + '">' +
+      '<span class="pb-row-name">' + escapeHtml(it.name) + '</span>' +
+      '<span class="pb-row-cls">(' + escapeHtml(it.classLabel) + ')</span>' +
+      '<span class="pb-row-sum">' + escapeHtml(sum) + '</span>' +
+      '<span class="pb-row-date">' + escapeHtml(dateTxt) + '</span>' +
+    '</button>' +
+    (expanded ? '<div class="pb-row-detail">' + prayerBoardCardHtml(it, { manage: true }) + '</div>' : '') +
+  '</div>';
+}
+function togglePrayerBoardCompactRow(key) {
+  const k = String(key || '');
+  prayerBoardCompactOpenKey = (String(prayerBoardCompactOpenKey) === k) ? '' : k;
+  prayerBoardEditingKey = '';
+  renderPrayerListModalBody(true);
+}
+
 function prayerBoardHtml(students, opts) {
   opts = opts || {};
   const items = prayerBoardItems(students);
@@ -40200,6 +40249,8 @@ function prayerBoardHtml(students, opts) {
     '<button type="button" class="btn btn-sm btn-kakao" id="prayer-board-copy" onclick="copyPrayerBoardText()">📋 기도제목 복사</button></div>';
   if (!items.length) {
     html += '<div class="care-empty">아직 모아 둔 학생 기도제목이 없습니다.<br>학생 심방 기록의 <b>🙏 기도제목</b>과 학생 신상의 기도제목이 여기에 모입니다.</div>';
+  } else if (opts.compact) {
+    html += '<div class="pb-rows" id="prayer-board-rows">' + items.map(prayerBoardCompactRowHtml).join('') + '</div>';
   } else {
     html += items.map(function (it) { return prayerBoardCardHtml(it, opts); }).join('');
   }
@@ -40273,6 +40324,7 @@ function startPrayerBoardEdit(key) {
   if (!it) { showToast('기도제목을 찾지 못했습니다.', 'error'); return; }
   if (!prayerBoardItemEditable(it)) { showToast('수정·삭제는 지정된 관리자·담당 선생님·기록 작성자만 할 수 있어요.', 'warning'); return; }
   prayerBoardEditingKey = String(key || '');
+  prayerBoardCompactOpenKey = String(key || '');   /* 341) 한눈에 보기에서도 누른 줄이 그 자리에서 펼쳐진 채 수정칸이 열린다 */
   renderPrayerListModalBody(true);
   const ta = document.getElementById('pb-edit-text');
   if (ta) { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { /* 무시 */ } }
@@ -48086,6 +48138,215 @@ function openTeacherPrayerModal() {
    ♻️ 302) 2026-12-27 흥국 님 "심방기록 기도제목도 자동으로 함께 · 수정·삭제"
    · 모든 교사(담임·비담임·관리자·목사·부장·총무)가 전체 학생 기도제목을 함께 본다.
    · 수정·삭제 버튼은 지정된 관리자·담당 선생님·기록 작성자에게만 보인다(비권한 교사는 보기 전용). */
+/* ==========================================================================
+   ✏️ 341) 2026-12-29 — 🙏 학생 기도제목 보기 맨 위 · 「우리 반 기도제목 한 번에 적기」
+   · 담임 교사: 자기 반(currentDeviceTeacher().classId) 학생(가나다순)만 — 반 선택 숨김
+   · 관리자(teacherIsAdmin): 반 선택 드롭다운(1학년 1반 ~ 3학년 3반, 새가족반)으로 어느 반이든
+   · 학생별 1줄 입력 → 빈 칸은 건너뛰고 적은 학생만 appState.prayerRequests 표준 스키마(kind:'student')로 추가
+   · 저장은 기존 저장 경로(saveStateVerified → saveState → BethelSync.schedulePush) 그대로 = 실시간 서버 공유
+   · requireDesignatedEditor 로 막지 않는다 — 담임 교사의 자기 반 학생 기도제목 작성은 기존 허용 규칙 그대로
+   ========================================================================== */
+let prayerBulkOpen = false;        /* 접기/펼치기 */
+let prayerBulkClassId = '';        /* 관리자가 고른 반 (비어 있으면 자기 반·첫 반) */
+let prayerBulkDraft = {};          /* 학생별 적던 글 — 다시 그려도 입력칸이 비지 않게 */
+
+function prayerBulkIsAdmin(t) {
+  try { return !!(t && teacherIsAdmin(t)); } catch (e) { return false; }
+}
+function prayerBulkSortedClasses() {
+  const rank = { '1학년': 1, '2학년': 2, '3학년': 3, '새가족반': 4 };
+  return (appState.classes || []).filter(function (c) { return c && c.id; }).slice().sort(function (a, b) {
+    const ra = rank[String(a.grade || '').trim()] || 9;
+    const rb = rank[String(b.grade || '').trim()] || 9;
+    if (ra !== rb) return ra - rb;
+    return String(classShortLabel(a)).localeCompare(String(classShortLabel(b)), 'ko');
+  });
+}
+function prayerBulkClassLabel(cls) {
+  return cls ? classDisplayLabel(cls.grade, classShortLabel(cls)) : '';
+}
+function prayerBulkContext() {
+  const t = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+  const admin = prayerBulkIsAdmin(t);
+  let cid = '';
+  let cls = null;
+  if (t) {
+    if (admin) {
+      const classes = prayerBulkSortedClasses();
+      const want = String(prayerBulkClassId || t.classId || '').trim();
+      cls = classes.filter(function (c) { return String(c.id) === want; })[0] || classes[0] || null;
+      cid = cls ? String(cls.id) : '';
+    } else {
+      cid = String(t.classId || '').trim();
+      cls = cid ? getClassById(cid) : null;
+      if (!cls) cid = '';
+    }
+  }
+  const list = cid ? studentsInClass(cid).slice().sort(function (a, b) {
+    return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+  }) : [];
+  return { teacher: t, isAdmin: admin, classId: cid, cls: cls, students: list };
+}
+function prayerBulkRecentHtml(stu) {
+  let last = null;
+  try { last = latestPrayerRecordOf(stu.id); } catch (e) { last = null; }
+  if (!last) return '';
+  const txt = String(last.prayer || '').replace(/\s+/g, ' ').trim();
+  if (!txt) return '';
+  const d = String(last.date || '');
+  const dateTxt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5, 7).replace(/^0/, '') + '/' + d.slice(8, 10) : '';
+  const shown = txt.length > 70 ? (txt.slice(0, 70) + '…') : txt;
+  return '<div class="pwb-recent" title="' + escapeHtml(txt) + '"><span class="pwb-recent-k">최근:</span> ' + escapeHtml(shown) +
+    (dateTxt ? ' <span class="pwb-recent-d">(' + escapeHtml(dateTxt) + ')</span>' : '') + '</div>';
+}
+function prayerBulkRowHtml(stu) {
+  const sid = String(stu.id || '');
+  const draft = Object.prototype.hasOwnProperty.call(prayerBulkDraft, sid) ? String(prayerBulkDraft[sid] || '') : '';
+  return '<div class="pwb-row" data-stu-id="' + escapeHtml(sid) + '">' +
+    '<label class="pwb-name" for="pwb-in-' + escapeHtml(sid) + '">' + escapeHtml(String(stu.name || '')) + '</label>' +
+    '<div class="pwb-field">' +
+      prayerBulkRecentHtml(stu) +
+      '<textarea class="pwb-input" id="pwb-in-' + escapeHtml(sid) + '" data-stu-id="' + escapeHtml(sid) + '" rows="1" maxlength="500" ' +
+        'placeholder="기도제목을 적어 주세요" aria-label="' + escapeHtml(String(stu.name || '')) + ' 기도제목" ' +
+        'oninput="onPrayerBulkInput(this)">' + escapeHtml(draft) + '</textarea>' +
+    '</div></div>';
+}
+function prayerBulkBoxHtml() {
+  const ctx = prayerBulkContext();
+  const open = !!prayerBulkOpen;
+  let html = '<div class="pwb-box' + (open ? ' open' : '') + '" id="prayer-bulk-box">' +
+    '<button type="button" class="pwb-toggle" id="prayer-bulk-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="prayer-bulk-panel" onclick="togglePrayerBulkWrite()">' +
+      '<span class="pwb-toggle-t">✏️ 우리 반 기도제목 적기</span>' +
+      '<span class="pwb-toggle-a" aria-hidden="true">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span>' +
+    '</button>';
+  if (!open) return html + '</div>';
+  html += '<div class="pwb-panel" id="prayer-bulk-panel">';
+  html += '<div class="pwb-title">🙏 우리 반 기도제목 한 번에 적기</div>';
+  if (!ctx.teacher) {
+    html += '<div class="pwb-empty">선생님 이름을 먼저 골라 주세요.<br>이름을 고르면 담당 반 학생이 여기에 나옵니다.</div>';
+    return html + '</div></div>';
+  }
+  if (ctx.isAdmin) {
+    html += '<div class="pwb-class-row"><label for="prayer-bulk-class">반 선택</label>' +
+      '<select id="prayer-bulk-class" class="pwb-class-sel" onchange="onPrayerBulkClassChange(this.value)">' +
+      prayerBulkSortedClasses().map(function (c) {
+        const id = String(c.id);
+        return '<option value="' + escapeHtml(id) + '"' + (id === ctx.classId ? ' selected' : '') + '>' + escapeHtml(classDisplayLabel(c.grade, classShortLabel(c))) + '</option>';
+      }).join('') +
+      '</select></div>';
+  } else {
+    html += '<div class="pwb-class-fixed">📚 <b>' + escapeHtml(prayerBulkClassLabel(ctx.cls) || '담당 반 미지정') + '</b> · ' + escapeHtml(String(ctx.teacher.name || '')) + '</div>';
+  }
+  if (!ctx.cls) {
+    html += '<div class="pwb-empty">담당 반이 지정되어 있지 않아 우리 반 학생을 불러오지 못했습니다.<br>반 배정은 관리자모드에서 할 수 있습니다.</div>';
+    return html + '</div></div>';
+  }
+  if (!ctx.students.length) {
+    html += '<div class="pwb-empty">' + escapeHtml(prayerBulkClassLabel(ctx.cls)) + '에 등록된 학생이 없습니다.</div>';
+    return html + '</div></div>';
+  }
+  html += '<div class="pwb-sub">' + escapeHtml(prayerBulkClassLabel(ctx.cls)) + ' 학생 ' + ctx.students.length + '명 · 가나다순 · 빈 칸은 건너뛰고 적은 학생만 저장합니다.</div>';
+  html += '<div class="pwb-rows" id="prayer-bulk-rows">' + ctx.students.map(prayerBulkRowHtml).join('') + '</div>';
+  html += '<button type="button" class="pwb-save" id="prayer-bulk-save" onclick="savePrayerBulkWrite()">🙏 적은 기도제목 저장</button>';
+  html += '</div></div>';
+  return html;
+}
+function onPrayerBulkInput(el) {
+  if (!el) return;
+  const sid = String(el.getAttribute('data-stu-id') || '');
+  if (sid) prayerBulkDraft[sid] = String(el.value || '');
+  try { el.style.height = 'auto'; el.style.height = Math.min(120, Math.max(44, el.scrollHeight || 44)) + 'px'; } catch (e) { /* 무시 */ }
+}
+function togglePrayerBulkWrite() {
+  prayerBulkOpen = !prayerBulkOpen;
+  renderPrayerListModalBody(true);
+  if (prayerBulkOpen) {
+    try { const mb = document.getElementById('prayer-list-modal-body'); if (mb) mb.scrollTop = 0; } catch (e) { /* 무시 */ }
+  }
+}
+function onPrayerBulkClassChange(cid) {
+  prayerBulkClassId = String(cid || '');
+  renderPrayerListModalBody(true);
+}
+function savePrayerBulkWrite() {
+  const ctx = prayerBulkContext();
+  if (!ctx.teacher) { showToast('선생님 이름을 먼저 골라 주세요.', 'warning'); return; }
+  if (!ctx.cls) { showToast('반을 골라 주세요.', 'warning'); return; }
+  /* 🔒 권한 — 관리자가 아니면 자기 반 학생만 (화면에 없는 학생은 읽지도, 저장하지도 않는다) */
+  if (!ctx.isAdmin && String(ctx.teacher.classId || '').trim() !== String(ctx.cls.id)) {
+    showToast('우리 반 학생만 적을 수 있어요.', 'warning'); return;
+  }
+  const entries = [];
+  ctx.students.forEach(function (stu) {
+    const sid = String(stu.id || '');
+    const el = document.getElementById('pwb-in-' + sid);
+    const raw = el ? String(el.value || '') : (Object.prototype.hasOwnProperty.call(prayerBulkDraft, sid) ? String(prayerBulkDraft[sid] || '') : '');
+    const prayer = raw.replace(/\r\n/g, '\n').trim().slice(0, 500);
+    if (prayer) entries.push({ stu: stu, prayer: prayer });
+  });
+  if (!entries.length) {
+    showToast('적은 기도제목이 없어요. 학생 옆 칸에 기도제목을 적어 주세요.', 'warning');
+    return;
+  }
+  const t = ctx.teacher;
+  const cls = ctx.cls;
+  const classLabel = prayerBulkClassLabel(cls);
+  const baseTs = Date.now();
+  const recs = entries.map(function (e, i) {
+    return {
+      id: 'prq_' + baseTs + '_' + i + '_' + Math.floor(Math.random() * 1000),
+      teacherId: String(t.id || ''), teacherName: String(t.name || '선생님'),
+      kind: 'student', classId: String(cls.id || ''), classLabel: classLabel,
+      studentId: String(e.stu.id || ''), studentName: String(e.stu.name || ''),
+      date: getTodayString(), prayer: e.prayer, createdAt: baseTs + i
+    };
+  });
+  if (!Array.isArray(appState.prayerRequests)) appState.prayerRequests = [];
+  recs.forEach(function (r) { appState.prayerRequests.push(r); });
+  if (!saveStateVerified()) {
+    appState.prayerRequests.splice(appState.prayerRequests.length - recs.length, recs.length);
+    showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error');
+    return;
+  }
+  appState.lastTeacherName = String(t.name || appState.lastTeacherName || '');
+  saveState();
+  entries.forEach(function (e) { delete prayerBulkDraft[String(e.stu.id || '')]; });
+  prayerBulkOpen = true;
+  try { refreshAfterPrayerBoardEdit(); } catch (e) { /* 무시 */ }
+  showToast('🙏 ' + recs.length + '명 기도제목을 저장했어요!');
+}
+
+/* [한눈에 | 자세히] — 기본은 건수가 적으면(10건 미만) 자세히, 10건 이상이면 한눈에. 직접 고른 방식은 localStorage 에 기억 */
+const PRAYER_BOARD_VIEW_KEY = 'bethel_prayer_board_view_v1';
+let prayerBoardViewPref = '';
+function prayerBoardStoredView() {
+  if (prayerBoardViewPref === 'detail' || prayerBoardViewPref === 'compact') return prayerBoardViewPref;
+  try { const v = localStorage.getItem(PRAYER_BOARD_VIEW_KEY); if (v === 'detail' || v === 'compact') return v; } catch (e) { /* 무시 */ }
+  return '';
+}
+function prayerBoardViewMode(items) {
+  const pref = prayerBoardStoredView();
+  if (pref) return pref;
+  const n = items ? items.length : 0;
+  return n >= 10 ? 'compact' : 'detail';
+}
+function setPrayerBoardView(mode) {
+  prayerBoardViewPref = (mode === 'compact') ? 'compact' : 'detail';
+  try { localStorage.setItem(PRAYER_BOARD_VIEW_KEY, prayerBoardViewPref); } catch (e) { /* 무시 */ }
+  prayerBoardCompactOpenKey = '';
+  prayerBoardEditingKey = '';
+  renderPrayerListModalBody(true);
+}
+function prayerBoardViewToggleHtml(mode, count) {
+  return '<div class="pb-viewtoggle-row" id="prayer-view-toggle-row">' +
+    '<div class="pb-viewtoggle" role="tablist" aria-label="기도제목 보기 방식">' +
+      '<button type="button" role="tab" id="pb-view-compact" class="pb-vt' + (mode === 'compact' ? ' on' : '') + '" aria-selected="' + (mode === 'compact' ? 'true' : 'false') + '" onclick="setPrayerBoardView(\'compact\')">한눈에</button>' +
+      '<button type="button" role="tab" id="pb-view-detail" class="pb-vt' + (mode === 'detail' ? ' on' : '') + '" aria-selected="' + (mode === 'detail' ? 'true' : 'false') + '" onclick="setPrayerBoardView(\'detail\')">자세히</button>' +
+    '</div>' +
+    '<span class="pb-vt-count">' + count + '건</span>' +
+  '</div>';
+}
+
 function renderPrayerListModalBody(keepScroll) {
   const body = document.getElementById('prayer-list-modal-body');
   if (!body) return;
@@ -48097,12 +48358,24 @@ function renderPrayerListModalBody(keepScroll) {
   const stuN = items.filter(function (it) { return it.sourceKey === 'student'; }).length;
   const sub = document.getElementById('prayer-list-sub');
   if (sub) sub.textContent = '학생 기도제목 ' + items.length + '건 (심방 기록 ' + visN + ' · 학생 신상 ' + stuN + ') · 최신 날짜순 · 모든 교사가 전체 학생을 함께 봅니다';
-  body.innerHTML = '<p class="pl-note">🙏 <b>심방 기록</b>에 적은 기도제목과 <b>학생 신상</b>에 적은 기도제목을 자동으로 모았습니다. ✏️ 수정 · 🗑️ 삭제는 지정된 관리자·담당 선생님·기록 작성자만 할 수 있고, 다른 선생님은 함께 보기만 합니다. 카드를 누르면 학생 심방 기록 창이 열립니다.</p>' +
-    prayerBoardHtml(students, { manage: true }).replace(/id="prayer-board/g, 'data-pb-id="prayer-board');
+  const viewMode = prayerBoardViewMode(items);
+  const noteTail = viewMode === 'compact'
+    ? ' ✏️ 수정 · 🗑️ 삭제는 지정된 관리자·담당 선생님·기록 작성자만 할 수 있고, 다른 선생님은 함께 보기만 합니다. 한 줄을 누르면 그 자리에서 펼쳐집니다.'
+    : ' ✏️ 수정 · 🗑️ 삭제는 지정된 관리자·담당 선생님·기록 작성자만 할 수 있고, 다른 선생님은 함께 보기만 합니다. 카드를 누르면 학생 심방 기록 창이 열립니다.';
+  body.innerHTML = prayerBulkBoxHtml() +
+    '<p class="pl-note">🙏 <b>심방 기록</b>에 적은 기도제목과 <b>학생 신상</b>에 적은 기도제목을 자동으로 모았습니다.' + noteTail + '</p>' +
+    (items.length ? prayerBoardViewToggleHtml(viewMode, items.length) : '') +
+    prayerBoardHtml(students, { manage: true, compact: viewMode === 'compact' }).replace(/id="prayer-board/g, 'data-pb-id="prayer-board');
   if (keepScroll) { try { body.scrollTop = top; } catch (e) { /* 무시 */ } }
 }
 function openPrayerListModal() {
   prayerBoardEditingKey = '';
+  if (!prayerBoardModalOpen()) {
+    prayerBulkOpen = false;
+    prayerBulkClassId = '';
+    prayerBulkDraft = {};
+    prayerBoardCompactOpenKey = '';
+  }
   renderPrayerListModalBody(false);
   openModal('prayer-list-modal');
   try { const mb = document.getElementById('prayer-list-modal-body'); if (mb) mb.scrollTop = 0; } catch (e) { /* 무시 */ }
@@ -54929,6 +55202,103 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-church-link .ic{color:
 .pb-edit-box .btn{min-height:44px;font-size:14px;font-weight:900;padding:6px 14px}
 .prayer-card.pb-editing{border-left-color:#0A6A6E;cursor:default}
 @media (max-width:400px){.pb-acts .btn{padding:6px 10px;font-size:13px}}
+</style>
+
+<style id="build-341">
+/* ==========================================================================
+   ✏️ 341) 2026-12-29 — 🙏 학생 기도제목 보기
+   ① 맨 위 [✏️ 우리 반 기도제목 적기] 접기/펼치기 — 학생별 한 줄 입력 → 한 번에 저장
+   ② 기도제목 노트 목록 바로 위 [한눈에 | 자세히] 1탭 전환
+   ③ 노트식 메모 카드 + 큰 [✏️ 수정] · [🗑️ 삭제] 버튼
+   ========================================================================== */
+/* ① 우리 반 기도제목 한 번에 적기 */
+#prayer-bulk-box{flex:0 0 auto;border-radius:14px;background:#FFFFFF;border:1.6px solid #C88A0E;box-shadow:0 6px 16px -12px rgba(200,138,14,.85);min-width:0}
+.pwb-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:58px;padding:12px 14px;border:0;border-radius:13px;background:linear-gradient(180deg,#FBE6A6 0%,#F2C651 100%);color:#3A2400;font-family:inherit;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.25;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.pwb-toggle:active{filter:brightness(.97)}
+.pwb-toggle .pwb-toggle-a{flex:0 0 auto;font-size:12.5px;font-weight:900;white-space:nowrap;background:rgba(255,255,255,.6);border:1px solid rgba(200,138,14,.55);border-radius:999px;padding:4px 9px;color:#5A3C00;letter-spacing:-.02em}
+.pwb-box.open .pwb-toggle{border-bottom:0;border-radius:13px 13px 0 0}
+.pwb-panel{display:flex;flex-direction:column;gap:10px;padding:12px 13px 13px;background:#FFFEF9;border-top:1.5px solid #E8D39A;border-radius:0 0 13px 13px;min-width:0}
+.pwb-title{font-size:17px;font-weight:900;color:#3A2400;letter-spacing:-.03em;line-height:1.3}
+.pwb-class-row{display:flex;align-items:center;gap:8px;min-width:0}
+.pwb-class-row label{flex:0 0 auto;font-size:14px;font-weight:800;color:#5A4A20;white-space:nowrap}
+.pwb-class-sel{flex:1 1 auto;min-width:0;min-height:46px;border-radius:11px;border:1.6px solid #D9A93A;background:#FFFFFF;color:#3A2A06;font-family:inherit;font-size:16px;font-weight:800;padding:6px 10px}
+.pwb-class-fixed{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;max-width:100%;font-size:14.5px;font-weight:800;color:#3A2400;background:#FBF0CC;border:1px solid #E8D39A;border-radius:999px;padding:6px 12px;line-height:1.3;box-sizing:border-box;overflow-wrap:anywhere}
+.pwb-sub{font-size:12.5px;font-weight:700;color:#7A6A3A;line-height:1.5;word-break:keep-all}
+.pwb-empty{font-size:14px;font-weight:700;color:#7A6A3A;line-height:1.6;background:#FBF6E6;border:1px dashed #E0CF9A;border-radius:11px;padding:12px;word-break:keep-all}
+.pwb-rows{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pwb-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:start;min-width:0;background:#FFFFFF;border:1.4px solid #EADFB5;border-radius:12px;padding:9px 10px}
+.pwb-name{font-size:17px;font-weight:900;color:#3A2A06;line-height:1.3;padding-top:9px;min-width:0;overflow-wrap:anywhere;letter-spacing:-.02em}
+.pwb-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pwb-recent{font-size:12px;font-weight:700;color:#8A8A8A;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pwb-recent .pwb-recent-k{font-weight:900;color:#8A8A8A}
+.pwb-recent .pwb-recent-d{color:#A8A8A8}
+.pwb-input{display:block;width:100%;min-height:44px;max-height:120px;box-sizing:border-box;resize:none;overflow-y:auto;padding:8px 10px;border-radius:10px;border:1.5px solid #D9C48A;background:#FFFDF4;color:#2E2408;font-family:inherit;font-size:16px;font-weight:700;line-height:1.45}
+.pwb-input:focus{outline:none;border-color:#C88A0E;box-shadow:0 0 0 3px rgba(200,138,14,.18);background:#FFFFFF}
+.pwb-input::placeholder{color:#A79A78;font-weight:600}
+.pwb-save{position:sticky;bottom:-2px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:2px;border:0;border-radius:14px;background:linear-gradient(180deg,#F8C64B 0%,#EDA51C 100%);color:#3A2400;font-family:inherit;font-size:19px;font-weight:900;letter-spacing:-.03em;cursor:pointer;box-shadow:0 8px 18px -10px rgba(200,138,14,.9);-webkit-tap-highlight-color:transparent}
+.pwb-save:active{filter:brightness(.97)}
+@media (max-width:380px){
+  .pwb-toggle{font-size:17px;padding:11px 12px}
+  .pwb-panel{padding:11px 10px 12px}
+  .pwb-row{grid-template-columns:60px minmax(0,1fr);gap:6px;padding:8px 8px}
+  .pwb-name{font-size:16px;padding-top:10px}
+}
+/* ② [한눈에 | 자세히] 1탭 전환 */
+.pb-viewtoggle-row{display:flex;align-items:center;gap:8px;min-width:0;flex:0 0 auto}
+.pb-viewtoggle{display:inline-flex;border:1.6px solid #C88A0E;border-radius:999px;overflow:hidden;background:#FFFDF4;flex:0 0 auto}
+.pb-vt{appearance:none;border:0;background:transparent;color:#7A5200;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.02em;min-height:44px;padding:8px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.pb-vt + .pb-vt{border-left:1.4px solid #E3C477}
+.pb-vt.on{background:linear-gradient(180deg,#F8C64B 0%,#EDA51C 100%);color:#3A2400}
+.pb-vt:active{filter:brightness(.96)}
+.pb-vt-count{margin-left:auto;font-size:12.5px;font-weight:800;color:#8A7A4A;white-space:nowrap}
+/* ③ 노트식 메모 카드 (자세히) */
+#prayer-list-modal .pb-board{gap:10px}
+#prayer-list-modal .prayer-card{position:relative;background:#FFFCF0;border:1.5px solid #E8D9A6;border-left:5px solid #D9A93A;border-radius:14px;padding:12px 13px 11px;gap:8px;box-shadow:0 5px 14px -10px rgba(126,92,15,.55)}
+#prayer-list-modal .prayer-card.pb-editing{border-left-color:#0A6A6E;background:#F7FEFB}
+#prayer-list-modal .prayer-card .vis-top{gap:6px;align-items:flex-start}
+#prayer-list-modal .prayer-card .vis-who{gap:5px 7px;font-size:12.5px;color:#7A6A3E}
+#prayer-list-modal .prayer-card .vis-who .date{background:#F5E6B8;border:1px solid #E0CC8A;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:900;color:#5A4208}
+#prayer-list-modal .prayer-card .pb-name{font-size:18px;font-weight:900;color:#332405;letter-spacing:-.02em;line-height:1.3}
+#prayer-list-modal .prayer-card .vis-who > span:not(.badge):not(.date):not(.care-rec-open):not(.pb-src){font-size:13px;font-weight:700;color:#7A6A3E}
+#prayer-list-modal .prayer-card .care-rec-open{flex:0 0 auto;font-size:12px;font-weight:800;color:#A37B15;background:rgba(255,255,255,.75);border:1px solid #E8D9A6;border-radius:999px;padding:2px 8px}
+#prayer-list-modal .prayer-card .pb-prayer{margin-top:0;padding:10px 12px;background:#FFFFFF;border:1.4px dashed #E3D3A0;border-radius:11px;color:#33280A;font-size:16px;font-weight:700;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+#prayer-list-modal .prayer-card .pb-prayer.need{color:#8A8A8A;font-weight:700;font-size:14px;border-style:dotted}
+#prayer-list-modal .prayer-card .pb-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+#prayer-list-modal .prayer-card .pb-acts .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 10px;border-radius:11px;font-size:15px;font-weight:900;letter-spacing:-.02em;gap:6px;white-space:nowrap}
+#prayer-list-modal .prayer-card .pb-acts .pb-edit-btn{background:#FFF1C9;color:#7A5200;border:1.5px solid #E0B443}
+#prayer-list-modal .prayer-card .pb-acts .pb-del-btn{background:#FDECEC;color:#B42318;border:1.5px solid #F0B4AE}
+#prayer-list-modal .prayer-card .pb-edit-box{margin-top:2px;gap:8px}
+#prayer-list-modal .prayer-card .pb-edit-box textarea{min-height:96px;font-size:16px;line-height:1.6;font-weight:700;color:#33280A;background:#FFFFFF;border:1.6px solid #D9A93A;border-radius:11px;padding:10px 11px}
+#prayer-list-modal .prayer-card .pb-edit-box .pb-edit-acts{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+#prayer-list-modal .prayer-card .pb-edit-box .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;font-size:15px;font-weight:900;border-radius:11px;padding:8px 10px;white-space:nowrap}
+#prayer-list-modal .prayer-card .pb-edit-box #pb-edit-save{background:#C88A0E;border-color:#C88A0E;color:#FFFFFF}
+#prayer-list-modal .prayer-card .stu-ph-strip{background:rgba(255,255,255,.7);border-color:#EBDFB8}
+/* ④ 한눈에 — 콤팩트 노트 줄 (줄을 누르면 그 자리에서 펼쳐짐) */
+#prayer-list-modal .pb-rows{display:flex;flex-direction:column;gap:6px;min-width:0}
+#prayer-list-modal .pb-row{background:#FFFCF0;border:1.4px solid #E8D9A6;border-left:4px solid #D9A93A;border-radius:12px;min-width:0;overflow:hidden}
+#prayer-list-modal .pb-row.need{border-left-color:#B9B9B9}
+#prayer-list-modal .pb-row.open{box-shadow:0 6px 14px -10px rgba(126,92,15,.6)}
+#prayer-list-modal .pb-row-main{display:flex;align-items:center;gap:5px;width:100%;min-width:0;min-height:46px;padding:8px 10px;border:0;background:transparent;color:#332405;font-family:inherit;font-size:14px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+#prayer-list-modal .pb-row.open .pb-row-main{background:#FFF4D2;border-bottom:1px dashed #E0CC8A}
+#prayer-list-modal .pb-row-name{flex:0 0 auto;font-size:15.5px;font-weight:900;color:#332405;letter-spacing:-.02em;white-space:nowrap}
+#prayer-list-modal .pb-row-cls{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#8A7A4A;white-space:nowrap}
+#prayer-list-modal .pb-row-sum{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:#3F3308;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prayer-list-modal .pb-row.need .pb-row-sum{color:#8A8A8A;font-weight:700}
+#prayer-list-modal .pb-row-date{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#A08A50;white-space:nowrap;margin-left:4px}
+#prayer-list-modal .pb-row-detail{padding:9px 9px 10px;background:#FFF9E6;min-width:0}
+#prayer-list-modal .pb-row-detail .prayer-card{background:#FFFFFF}
+@media (max-width:380px){
+  #prayer-list-modal .pb-vt{padding:8px 13px;font-size:14.5px}
+  #prayer-list-modal .pb-row-main{padding:8px 8px;gap:4px}
+  #prayer-list-modal .pb-row-name{font-size:15px}
+  #prayer-list-modal .pb-row-sum{font-size:13px}
+  #prayer-list-modal .pb-row-detail{padding:7px 6px 8px}
+}
+body.large-font .pwb-toggle{font-size:19px}
+body.large-font .pwb-name{font-size:18px}
+body.large-font .pwb-input{font-size:17px}
+body.large-font #prayer-list-modal .pb-row-name{font-size:17px}
+body.large-font #prayer-list-modal .pb-row-sum{font-size:15px}
 </style>
 
 <style id="build-303">
