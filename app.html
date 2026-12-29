@@ -9732,7 +9732,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
         <div class="att-bulk">
           <!-- 🌐📥📋 331) 관리자 전용 주일 3종 세트 — 홈피 열기 · 홈피 엑셀 반영 · 보고 요약 복사 (관리자모드에서만 보임) -->
           <div class="att-hompi-3set admin-only" id="att-hompi-3set" role="group" aria-label="관리자 주일 3종 세트">
-            <a class="btn att-hompi-btn" id="att-hompi-open-btn" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 창으로 엽니다">🌐 홈피 열기</a>
+            <a class="btn att-hompi-btn" id="att-hompi-open-btn" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('att')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 창으로 엽니다 · 통계 → 엑셀 내려받기">🌐 홈피 열기</a>
             <button type="button" class="btn att-hompi-btn" id="att-hompi-import-btn" onclick="triggerChurchAttImportFromTop()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다">📥 홈피 엑셀 반영</button>
             <!-- 📋 326) 보고 요약 복사 — 관리자모드 · 출석 체크 기록이 1명 이상일 때만 활성 -->
             <button type="button" class="btn btn-brief att-hompi-btn" id="att-brief-copy-btn" onclick="copyBriefReport('att')" title="이 주일 출석을 단톡방에 붙여넣을 3줄 요약으로 복사합니다">📋 보고 요약 복사</button>
@@ -13308,8 +13308,8 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <div class="ash-sec" id="ash-sec-week">
         <div class="ash-sec-head"><b>📌 주일·보고 바로가기</b><small>주일 업무를 한 화면에서 바로</small></div>
         <div class="ash-grid" role="group" aria-label="주일·보고 바로가기">
-          <a class="ash-btn" id="ash-homepi-open" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="closeAdminSettingsHub()" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 탭으로 엽니다"><span class="ash-ic" aria-hidden="true">🌐</span><span class="ash-txt"><b>홈피 출석 열기</b><small>bedel.or.kr/my · 새 탭</small></span></a>
-          <button type="button" class="ash-btn" id="ash-homepi-import" onclick="adminHubChurchImport()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다"><span class="ash-ic" aria-hidden="true">📥</span><span class="ash-txt"><b>홈피 엑셀 반영</b><small>출석 엑셀 .xlsx · .csv</small></span></button>
+          <a class="ash-btn" id="ash-homepi-open" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('hub')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 탭으로 엽니다 · 통계 → 엑셀 내려받기"><span class="ash-ic" aria-hidden="true">🌐</span><span class="ash-txt"><b>홈피 출석 열기</b><small>bedel.or.kr/my<br> → 통계 → 엑셀 내려받기</small></span></a>
+          <button type="button" class="ash-btn" id="ash-homepi-import" onclick="adminHubChurchImport()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다"><span class="ash-ic" aria-hidden="true">📥</span><span class="ash-txt"><b>홈피 엑셀 반영</b><small>내려받은 .xlsx / .csv<br> 바로 반영</small></span></button>
           <button type="button" class="ash-btn" id="ash-school-group" onclick="adminSettingsHubGo('school-group')" title="학교별 출석 현황 · 보고 문구 복사 · 한 장 이미지 · 기도 짝 추천"><span class="ash-ic" aria-hidden="true">🏫</span><span class="ash-txt"><b>학교별·기도짝</b><small>학교별 현황 · 보고 문구 · 기도 짝</small></span></button>
           <button type="button" class="ash-btn" id="ash-freshman" onclick="adminSettingsHubGo('freshman')" title="1학년 신입생·새가족 환영 카드와 준비 현황"><span class="ash-ic" aria-hidden="true">🎒</span><span class="ash-txt"><b>신입생 환영 카드</b><small>1학년 준비 현황 · 환영 인사</small></span></button>
           <button type="button" class="ash-btn" id="ash-year-calendar" onclick="adminSettingsHubGo('year-calendar')" title="1~12월 고등부 행사를 한 장으로 보는 연중 달력"><span class="ash-ic" aria-hidden="true">📅</span><span class="ash-txt"><b>연중 달력</b><small>1~12월 행사 한 장 보기</small></span></button>
@@ -35744,7 +35744,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 08:24';
+const APP_BUILD = '2026-12-29 09:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -58927,6 +58927,36 @@ function adminHubChurchImport() {
   if (typeof isDesignatedEditor === 'function' && !isDesignatedEditor()) { showToast('관리 설정은 지정된 관리자만 열 수 있어요.', 'warning'); return false; }
   closeAdminSettingsHub();
   return triggerChurchAttImportFromTop();
+}
+</script>
+
+<style id="build-332">
+/* ==========================================================================
+   🌐📥 332) 2026-12-29 — 홈피 출석 엑셀 내려받기 1줄 안내 (최소 수정)
+   · 관리 설정 한눈에 › 📌 주일·보고 바로가기 › 🌐 홈피 출석 열기 · 📥 홈피 엑셀 반영 부제 2줄 정리
+   · 🌐 클릭(허브·출석 탭) → 새 탭 열기 그대로 + 가벼운 토스트 안내 (새 탭 열기 방해 0)
+   ========================================================================== */
+#admin-settings-hub-modal #ash-homepi-open small,
+#admin-settings-hub-modal #ash-homepi-import small{line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
+#admin-settings-hub-modal #ash-homepi-open .ash-txt,
+#admin-settings-hub-modal #ash-homepi-import .ash-txt{gap:3px}
+@media (max-width:380px){
+  #admin-settings-hub-modal #ash-homepi-open small,
+  #admin-settings-hub-modal #ash-homepi-import small{letter-spacing:-.03em}
+}
+</style>
+<script>
+/* 🌐📥 332) 2026-12-29 — 홈피 출석 열기 클릭 시 [통계 → 엑셀 내려받기] 1줄 안내 토스트.
+   · where='hub' — 관리 설정 한눈에 창을 기존처럼 닫고, 가벼운 토스트 표시 (새 탭 열기는 기존 <a target="_blank"> 그대로)
+   · where='att' — 관리자 출석 탭 맨 위 [🌐 홈피 열기] 클릭 시 토스트만 표시 (새 탭 열기 방해 0) */
+function homepiExcelHint(where) {
+  if (where === 'hub') {
+    try { closeAdminSettingsHub(); } catch (e) { /* 무시 */ }
+    showToast('홈피 [통계 → 엑셀 내려받기] 후 옆 버튼으로 반영하세요!');
+  } else {
+    showToast('홈피 [통계 → 엑셀 내려받기] 후 옆 [홈피 엑셀 반영] 누르세요!');
+  }
+  return true;
 }
 </script>
 
