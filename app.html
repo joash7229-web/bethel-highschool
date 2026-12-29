@@ -35965,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 08:21';
+const APP_BUILD = '2026-12-30 08:36';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -62350,6 +62350,130 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
 #care-list .care-card.care-stu.v345-visited .stu-meta .cbtn-sms{background:#eff6ff !important;border:2px solid #2563eb !important;color:#1e3a8a !important;font-weight:800 !important;box-shadow:none !important}
 #care-list .care-card.care-stu.v345-visited .stu-meta .cbtn-sms *{color:#1e3a8a !important}
 #care-list .care-card.care-stu.v345-visited .stu-meta .cbtn-sms:active{background:#dbeafe !important}
+</style>
+<script id="build-351">
+/* ==========================================================================
+   👩‍🏫 351) 2026-12-30 — 흥국 님 "담임이름이 있으면  전화, 문자 한쪽으로 빼서"
+   · 우리 반 ▢ 자세히 학생 카드: 배지 줄(연락 필요 · 1-3 · 💬 카톡 …) 바로 아래
+     얇은 담임 줄 — 왼쪽 「담임 민혜진」 · 오른쪽 작은 [📞] [💬] (담임 번호 tel:/sms:)
+   · 담임이 있는 반 학생에게만 — 광야 · 새가족반 · 담임 없는 반 · 내가 그 반 담임이면 생략
+   · 학생 아래 큰 [📞 전화] [💬 문자] [✅ 완료 / 📝 심방] 는 그대로 학생 번호
+   · 화면 장식 전용 — 저장·DB 쓰기 0 · 340 BethelSync 그대로
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__bethel351HrRow) return;
+  window.__bethel351HrRow = true;
+
+  function esc(s) {
+    try { if (typeof escapeHtml === 'function') return escapeHtml(String(s == null ? '' : s)); } catch (e) {}
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function digitsOf(raw) {
+    try { var p = splitPhoneText(String(raw == null ? '' : raw)); if (p && p.digits) return p.digits; } catch (e) {}
+    return String(raw == null ? '' : raw).replace(/[^0-9+]/g, '');
+  }
+  function shortName(name) {
+    var s = String(name == null ? '' : name).trim();
+    var t = s.replace(/\s*선생님\s*$/, '').trim();
+    return t || s;
+  }
+  function viewer() {
+    try { return (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null; } catch (e) { return null; }
+  }
+  /* 학생의 반 담임 { cls, name, short, digits, tid } — 담임이 없으면 null */
+  function homeroomOf(stu) {
+    if (!stu) return null;
+    try { if (typeof isCanaanStudent === 'function' && isCanaanStudent(stu)) return null; } catch (e0) {}
+    var cls = null;
+    try { cls = (typeof getClassInfo === 'function') ? getClassInfo(stu.grade, stu.team) : null; } catch (e1) { cls = null; }
+    if (!cls || !cls.id) return null;
+    try { if (typeof isCanaanClassId === 'function' && isCanaanClassId(cls.id)) return null; } catch (e1b) {}
+    var teachers = (appState && Array.isArray(appState.teachers)) ? appState.teachers : [];
+    var declared = String(cls.teacher || '').trim();
+    var matched = null, k;
+    for (k = 0; k < teachers.length; k++) {
+      var t = teachers[k];
+      if (!t || String(t.classId || '') !== String(cls.id)) continue;
+      if (declared && String(t.name || '').trim() === declared) { matched = t; break; }
+      if (!matched) matched = t;
+    }
+    var tname = declared || (matched && matched.name) || '';
+    if (!tname) return null;
+    var digits = '';
+    if (matched && matched.phone) digits = digitsOf(matched.phone);
+    if (!digits && cls.teacherPhone) digits = digitsOf(cls.teacherPhone);
+    /* 내가 이 반 담임이면(본인에게 전화·문자할 일 없음) 이 줄은 생략 */
+    var vt = viewer();
+    if (vt) {
+      if (String(vt.classId || '') !== '' && String(vt.classId || '') === String(cls.id)) return null;
+      if (matched && String(vt.id || '') !== '' && String(vt.id || '') === String(matched.id || '')) return null;
+      if (String(vt.name || '').trim() !== '' && String(vt.name || '').trim() === tname) return null;
+    }
+    return { cls: cls, name: tname, short: shortName(tname) || tname, digits: digits, tid: matched ? String(matched.id || '') : '' };
+  }
+
+  function hrRowHtml(stu) {
+    var hr = homeroomOf(stu);
+    if (!hr) return '';
+    var nm = esc(hr.short);
+    var btns = '';
+    if (hr.digits) {
+      var d = esc(hr.digits);
+      btns = '<span class="myc-hr-acts">' +
+        '<a class="myc-hr-btn myc-hr-call" href="tel:' + d + '" onclick="event.stopPropagation()" aria-label="' + esc('담임 ' + hr.short + ' 선생님께 전화') + '" title="' + esc('담임 ' + hr.name + '께 전화') + '">📞</a>' +
+        '<a class="myc-hr-btn myc-hr-sms" href="sms:' + d + '" onclick="event.stopPropagation()" aria-label="' + esc('담임 ' + hr.short + ' 선생님께 문자') + '" title="' + esc('담임 ' + hr.name + '께 문자') + '">💬</a>' +
+      '</span>';
+    }
+    return '<div class="myc-hr" data-hr-class="' + esc(hr.cls.id) + '" data-hr-teacher="' + esc(hr.tid) + '" data-hr-phone="' + esc(hr.digits) + '">' +
+      '<span class="myc-hr-who"><span class="myc-hr-k">담임</span><span class="myc-hr-n">' + nm + '</span></span>' +
+      btns +
+    '</div>';
+  }
+
+  function inject(html, stu) {
+    var row = hrRowHtml(stu);
+    if (!row) return html;
+    var i = html.indexOf('<div class="myc-memo"');
+    if (i < 0) i = html.indexOf('<div class="myc-acts"');
+    if (i < 0) return html;
+    return html.slice(0, i) + row + html.slice(i);
+  }
+
+  var orig = window.myclassCardHtml;
+  if (typeof orig === 'function' && !orig.__b351) {
+    var wrapped = function (stu, d) {
+      var html = orig.call(this, stu, d);
+      try { return inject(String(html || ''), stu); } catch (e) { return html; }
+    };
+    wrapped.__b351 = true;
+    window.myclassCardHtml = wrapped;
+  }
+  /* 이미 그려 둔 우리 반 카드가 있는데 담임 줄이 없으면 한 번만 다시 그린다 */
+  try {
+    if (typeof currentTab !== 'undefined' && currentTab === 'myclass' && typeof renderMyClassView === 'function') {
+      var l = document.getElementById('myclass-list');
+      if (l && l.querySelector('.myc-card') && !l.querySelector('.myc-hr')) renderMyClassView();
+    }
+  } catch (e2) {}
+})();
+</script>
+<style id="build-351">
+/* ① 우리 반 ▢ 자세히 — 배지 줄 바로 아래 얇은 담임 줄 (담임 민혜진 · 오른쪽 [📞] [💬]) */
+.myc-list .myc-card .myc-hr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:38px;box-sizing:border-box;padding:3px 5px 3px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#334155}
+.myc-list .myc-card .myc-hr-who{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;overflow:hidden}
+.myc-list .myc-card .myc-hr-k{flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.myc-list .myc-card .myc-hr-n{min-width:0;font-size:14px;font-weight:800;color:#1e293b;letter-spacing:-.02em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myc-list .myc-card .myc-hr-acts{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}
+.myc-list .myc-card .myc-hr-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:34px;padding:0;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:16px;line-height:1;text-decoration:none;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.myc-list .myc-card .myc-hr-btn:active{background:#eef2f7}
+@media (max-width:380px){
+  .myc-list .myc-card .myc-hr{padding:3px 4px 3px 8px;gap:6px}
+  .myc-list .myc-card .myc-hr-n{font-size:13.5px}
+  .myc-list .myc-card .myc-hr-btn{width:38px;min-width:38px;height:32px;font-size:15px}
+}
 </style>
 </body>
 </html>
