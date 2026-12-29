@@ -35965,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 06:44';
+const APP_BUILD = '2026-12-30 07:07';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -62252,5 +62252,54 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
   try { window.addEventListener('load', function () { try { paintPastorNotes(); } catch (e1) {} }); } catch (eL) {}
 })();
 </script>
+
+<style id="build-348">
+/* ==========================================================================
+   🎨 348) 2026-12-30 — 흥국 님 "테두리랑 안에 색이 같아서 구분이"
+     · 345판: 심방 완료 카드가 연민트 바탕 + 연민트 테두리 + 연초록 버튼이 모두 한 색이라
+       경계가 뭉개짐 → 흰 바탕(#ffffff) + 얇은 초록 테두리 + 왼쪽 진초록 6px 막대(#16a34a)
+     · [✅ 완료] 는 진초록 꽉 찬 버튼(흰 글씨·900) → 흰 카드 위에서 한눈에 띄는 '완료' 표시
+     · 심방 완료 카드의 [📞 전화] 는 흰 바탕 + 슬레이트 테두리(진초록 [✅ 완료]와 경쟁하지 않음)
+       [💬 문자] 는 흰 바탕 + 하늘색 테두리
+     · 💬 카톡 · 📞 전화 배지 = 연초록 바탕 + 진초록 1.5px 테두리 + 짙은 초록 글씨
+       ✅ (앱 심방) 배지 = 진초록 꽉 찬 배지(흰 글씨)
+     · 출석 탭 · 심방 탭의 심방 완료 줄도 같은 결(흰 바탕 + 왼쪽 진초록 막대 + 진초록 완료 표시)
+     · 화면 장식 전용 CSS — 저장·DB 쓰기 0 · 344/345/346/347 동작(클래스·배지·버튼 이름) 그대로
+   ========================================================================== */
+/* ① 우리 반 ▢ 자세히 — 심방 완료 카드: 흰 바탕 + 얇은 초록 테두리 + 진초록 6px 왼쪽 막대 */
+.myc-list .myc-card.v345-visited{background:#ffffff !important;border:1.5px solid #bbf7d0 !important;border-left:6px solid #16a34a !important;box-shadow:0 2px 10px -6px rgba(22,163,74,.3) !important}
+.myc-list .myc-card.v345-visited:active{background:#f0fdf4 !important}
+/* ① 우리 반 ☰ 한눈에 — 심방 완료 줄 */
+.myc-list .myc-row.v345-visited{background:#ffffff !important;border:1.5px solid #bbf7d0 !important;border-left:6px solid #16a34a !important}
+.myc-list .myc-row.v345-visited:active{background:#f0fdf4 !important}
+.myc-list .myc-row.v345-visited .myc-ic-call{background:#ffffff !important;border-color:#94a3b8 !important}
+.myc-list .myc-row .myc-ic.myc-ic-visit.v345-done{background:linear-gradient(135deg,#16a34a,#15803d) !important;border-color:#15803d !important;box-shadow:0 2px 6px rgba(22,163,74,.3) !important}
+
+/* ② [✅ 완료] — 진초록 꽉 찬 버튼 (흰 글씨 · font-weight 900) */
+.myc-list .myc-card .myc-acts .myc-visit.v345-done{background:linear-gradient(135deg,#16a34a,#15803d) !important;color:#ffffff !important;border:none !important;font-weight:900 !important;box-shadow:0 3px 8px rgba(22,163,74,.28) !important}
+.myc-list .myc-card .myc-acts .myc-visit.v345-done:active{background:linear-gradient(135deg,#15803d,#166534) !important}
+
+/* ③ 심방 완료 카드의 [📞 전화] · [💬 문자] — 흰 바탕 + 얇은 테두리 (완료 버튼과 경쟁하지 않게) */
+.myc-list .myc-card.v345-visited .myc-acts .myc-call{background:#ffffff !important;border:1.5px solid #94a3b8 !important;color:#1e293b !important}
+.myc-list .myc-card.v345-visited .myc-acts .myc-call:active{background:#f1f5f9 !important}
+.myc-list .myc-card.v345-visited .myc-acts .myc-sms{background:#ffffff !important;border:1.5px solid #93c5fd !important;color:#1e3a8a !important}
+.myc-list .myc-card.v345-visited .myc-acts .myc-sms:active{background:#eff6ff !important}
+
+/* ④ 배지 — 💬 카톡 · 📞 전화 = 연초록 바탕 + 진초록 테두리 · ✅ 앱 심방 = 진초록 꽉 찬 배지 */
+.v345-badge.kakao{background:#f0fdf4 !important;border:1.5px solid #16a34a !important;color:#166534 !important;font-weight:800 !important}
+.v345-badge.app{background:#15803d !important;border:1.5px solid #166534 !important;color:#ffffff !important;font-weight:900 !important}
+.myc-list .myc-row .v345-badge{border-width:1px !important}
+
+/* ⑤ 출석 탭 — 심방 완료 줄: 흰 바탕 + 진초록 6px 왼쪽 막대 */
+#section-attendance .att-row.att-row.v345-visited:nth-child(n){background:#ffffff !important;border:1.5px solid #bbf7d0 !important;border-left:6px solid #16a34a !important;box-shadow:0 2px 8px -5px rgba(22,163,74,.3) !important}
+
+/* ⑥ 심방 탭 — 심방 완료 카드: 흰 바탕 + 진초록 6px 왼쪽 막대 + 진초록 [📝 심방 기록·보기] 버튼 */
+#care-list .care-card.care-stu.v345-visited{background:#ffffff !important;border:1.5px solid #bbf7d0 !important;border-left:6px solid #16a34a !important;box-shadow:0 2px 10px -6px rgba(22,163,74,.28) !important}
+#care-list .care-card.care-stu.v345-visited .care-acts .care-vis-open{background:linear-gradient(135deg,#16a34a,#15803d) !important;border:none !important;color:#ffffff !important;font-weight:900 !important;box-shadow:0 3px 8px rgba(22,163,74,.28) !important}
+#care-list .care-card.care-stu.v345-visited .care-acts .care-vis-open *{color:#ffffff !important}
+#care-list .care-card.care-stu.v345-visited .care-acts .care-vis-open:active{background:linear-gradient(135deg,#15803d,#166534) !important}
+#care-list .care-card.care-stu.v345-visited .stu-meta .cbtn-call{background:#ffffff !important;border:1.5px solid #94a3b8 !important}
+#care-list .care-card.care-stu.v345-visited .stu-meta .cbtn-call *{color:#1e293b !important}
+</style>
 </body>
 </html>
