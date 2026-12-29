@@ -11415,22 +11415,31 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           </div>
         </div>
         <div class="export-list">
-          <button type="button" class="export-btn eb-brass" id="church-roster-btn" onclick="downloadChurchHomepageRoster()">
-            <span>📤 교회 홈페이지용 명단 받기</span>
-            <span class="cap">엑셀 .xlsx</span>
-          </button>
-          <button type="button" class="export-btn eb-outline ch-hp-import-btn" id="church-att-import-btn" style="cursor:pointer" onclick="triggerChurchAttImportFromTop()">
+          <!-- 🔗📥 335) 맨 위 1번 — 큰 파란 주요 버튼: 홈피에서 내려받은 출석 엑셀을 골라 바로 반영 -->
+          <button type="button" class="export-btn ch-hp-primary" id="church-att-import-btn" style="cursor:pointer" onclick="triggerChurchAttImportFromTop()">
             <span class="ch-hp-main">📥 교회 출석 엑셀 반영</span>
             <span class="ch-hp-sub">내려받은 .xlsx / .csv 자동 반영</span>
           </button>
           <input type="file" id="church-att-file-input" accept=".xlsx,.csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*" onchange="onChurchAttendanceFileChosen(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
+          <!-- 🔗🏫 335) 2번 — 흰 보조 버튼: 홈피 출석 열기 -->
+          <a class="ch-att-link ch-hp-secondary" id="church-att-open-link" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('card')"><span class="ch-hp-main">🏫 홈피 출석 열기 <span aria-hidden="true">↗</span></span><span class="ch-hp-sub">부서 → 통계 → 엑셀로 내려받기</span></a>
+          <!-- 🔗📋 335) 3번 — 흰 보조 버튼: 주일 출석 옮겨 적기 표 -->
+          <button type="button" class="ch-hp-secondary" id="church-att-copy-open-btn" onclick="openChurchAttendanceCopyModal()" title="주일 출석을 반별 출석·결석·미체크 이름으로 한눈에 모아 교회 홈페이지(bedel.or.kr)에 옮겨 적게 해 줍니다 (관리자 전용)">
+            <span class="ch-copy-main">📋 주일 출석 옮겨 적기 표</span>
+            <span class="ch-copy-sub">반별 출석·결석·미체크 이름만 한눈에 · bedel.or.kr</span>
+          </button>
         </div>
-        <button type="button" id="church-att-copy-open-btn" onclick="openChurchAttendanceCopyModal()" title="주일 출석을 반별 출석·결석·미체크 이름으로 한눈에 모아 교회 홈페이지(bedel.or.kr)에 옮겨 적게 해 줍니다 (관리자 전용)">
-          <span class="ch-copy-main">📋 주일 출석 옮겨 적기 표</span>
-          <span class="ch-copy-sub">반별 출석·결석·미체크 이름만 한눈에 · bedel.or.kr</span>
-        </button>
         <p class="ch-att-note">교회 홈페이지 [부서 → 통계 → 엑셀로 내려받기] 파일을 올리면 미리보기 후 출석부에 자동 반영돼요.</p>
-        <a class="ch-att-link" id="church-att-open-link" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('card')"><span class="ch-hp-main">⛪ 홈피 출석 열기 <span aria-hidden="true">↗</span></span><span class="ch-hp-sub">부서 → 통계 → 엑셀로 내려받기</span></a>
+        <!-- 🔗 335) 맨 아래 접힌 <details> — 처음 한 번만 쓰는 명단 받기 (기본 닫힘 · 기존 #church-roster-btn 그대로 작동) -->
+        <details class="ch-hp-details" id="church-roster-details">
+          <summary><span class="ch-hp-care" aria-hidden="true">▸</span><span>처음 한 번만: 교회 홈페이지용 명단 다시 받기 (엑셀 .xlsx)</span></summary>
+          <div class="ch-hp-detail-body">
+            <button type="button" class="export-btn eb-brass" id="church-roster-btn" onclick="downloadChurchHomepageRoster()">
+              <span>📤 교회 홈페이지용 명단 받기</span>
+              <span class="cap">엑셀 .xlsx</span>
+            </button>
+          </div>
+        </details>
       </div>
 
       <!-- 초보자용: 다른 선생님 폰과 기록 맞추기 -->
@@ -35746,7 +35755,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 11:52';
+const APP_BUILD = '2026-12-29 12:28';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -59049,6 +59058,52 @@ function adminHubChurchCopy() {
   });
 })();
 </script>
+
+<style id="build-335">
+/* ==========================================================================
+   🔗 335) 2026-12-29 — 교회 홈페이지 연계 카드 정리 (명단 받기는 맨 아래 접기)
+   · 1번 큰 파란 주요 버튼: 📥 교회 출석 엑셀 반영
+   · 2·3번 흰 보조 버튼: 🏫 홈피 출석 열기 ↗ · 📋 주일 출석 옮겨 적기 표
+   · 맨 아래 <details> 기본 닫힘(작고 차분한 회색): 처음 한 번만 명단 다시 받기
+   · 기존 id·onclick·accept·triggerChurchAttImportFromTop·build-334 그대로
+   ========================================================================== */
+#church-homepage-card .export-list{gap:8px}
+/* 1번 — 큰 파란 주요 버튼 */
+#church-homepage-card #church-att-import-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:11px 14px;border:0;border-radius:13px;background:linear-gradient(180deg,#3A86CB 0%,#2E74B8 100%);color:#fff;text-align:center;box-shadow:0 5px 14px -6px rgba(46,116,184,.7)}
+#church-homepage-card #church-att-import-btn:active{transform:scale(.99);filter:brightness(.98)}
+#church-homepage-card #church-att-import-btn .ch-hp-main{font-size:17.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;color:#fff}
+#church-homepage-card #church-att-import-btn .ch-hp-sub{font-size:12px;font-weight:700;line-height:1.3;color:rgba(255,255,255,.95);opacity:1}
+/* 2·3번 — 흰 보조 버튼 */
+#church-homepage-card #church-att-open-link,
+#church-homepage-card #church-att-copy-open-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:54px;padding:8px 12px;border:1.5px solid #C9D8E8;border-radius:13px;background:#fff;color:#1F4E79;text-align:center;text-decoration:none;box-shadow:none;cursor:pointer;font-family:inherit}
+#church-homepage-card #church-att-open-link:active,
+#church-homepage-card #church-att-copy-open-btn:active{transform:scale(.99);background:#F4F8FC}
+#church-homepage-card #church-att-open-link .ch-hp-main,
+#church-homepage-card #church-att-copy-open-btn .ch-copy-main{font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:#1F4E79}
+#church-homepage-card #church-att-open-link .ch-hp-sub,
+#church-homepage-card #church-att-copy-open-btn .ch-copy-sub{font-size:11.5px;font-weight:700;line-height:1.3;color:#5B7896;opacity:1;word-break:keep-all}
+/* 맨 아래 접힌 details — 기본 닫힘 · 작고 차분한 회색 */
+#church-homepage-card .ch-hp-details{margin-top:0;padding-top:8px;border-top:1px dashed #D5E3F1}
+#church-homepage-card .ch-hp-details > summary{display:flex;align-items:flex-start;gap:5px;list-style:none;cursor:pointer;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:-.01em;color:#7A8B9C;-webkit-user-select:none;user-select:none}
+#church-homepage-card .ch-hp-details > summary::-webkit-details-marker{display:none}
+#church-homepage-card .ch-hp-details > summary::marker{content:''}
+#church-homepage-card .ch-hp-details > summary .ch-hp-care{flex:0 0 auto;display:inline-block;font-size:11px;line-height:1.5;color:#93A5B6;transition:transform .15s ease}
+#church-homepage-card .ch-hp-details[open] > summary .ch-hp-care{transform:rotate(90deg)}
+#church-homepage-card .ch-hp-details[open] > summary{color:#5B7896}
+#church-homepage-card .ch-hp-details .ch-hp-detail-body{margin-top:8px}
+#church-homepage-card .ch-hp-details #church-roster-btn{gap:6px;padding:10px 12px}
+#church-homepage-card .ch-hp-details #church-roster-btn .cap{flex:0 0 auto;white-space:nowrap}
+#church-homepage-card .ch-att-note{word-break:keep-all}
+@media (max-width:380px){
+  #church-homepage-card #church-att-import-btn .ch-hp-main{font-size:16.5px}
+  #church-homepage-card #church-att-open-link .ch-hp-main,
+  #church-homepage-card #church-att-copy-open-btn .ch-copy-main{font-size:14.5px}
+  #church-homepage-card #church-att-open-link .ch-hp-sub,
+  #church-homepage-card #church-att-copy-open-btn .ch-copy-sub{font-size:11px}
+  #church-homepage-card .ch-hp-details #church-roster-btn{flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:12px;min-height:52px}
+  #church-homepage-card .ch-hp-details #church-roster-btn .cap{font-size:10px;padding:2px 6px}
+}
+</style>
 
 </body>
 </html>
