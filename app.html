@@ -10546,6 +10546,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
     <!-- 📤 344) 반별 카톡 심방 입력 링크 — 반 선생님께 링크·카톡 문구를 복사해 보냅니다 -->
     <div id="vis-link-bar">
       <button type="button" id="vis-link-btn" onclick="openVisitFormLinkModal()" title="반별 카톡 심방 입력 링크 — 링크·카톡 문구를 복사해 선생님께 보냅니다">📤 반별 심방 링크</button>
+      <button type="button" id="vis-pastor-report-btn" onclick="openPastorReportModal()" title="주일 심방 기록을 목사님 보고 글로 복사합니다 (목사님·관리자만)" style="display:none">📋 목사님 보고 복사</button>
       <span class="vis-link-bar-hint">카톡으로 받은 심방 기록은 아래에 <b>💬 카톡 링크</b> 표시로 모입니다.</span>
     </div>
 
@@ -10566,6 +10567,9 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
 
     <!-- 💛 313) 결석생 자동 심방 안내 — 심방 탭 상단 -->
     <div id="absent-care-card-vis" class="acare-card hidden" aria-live="polite"></div>
+
+    <!-- 🙏 346) 담당 목사님께 전하는 말씀 — _pastorNote · 목사님·관리자만 -->
+    <div id="vis-pastor-notes" class="vis-pastor-notes hidden" aria-live="polite"></div>
 
     <!-- 💬 344) 카톡 링크로 들어온 심방 기록 — 읽기 전용 요약 (bethel_visit_inbox) -->
     <div id="vis-inbox-strip" class="vis-inbox-strip hidden" aria-live="polite"></div>
@@ -35961,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 06:18';
+const APP_BUILD = '2026-12-30 06:28';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -60936,7 +60940,8 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     var list = visitFormClassList();
     var myCid = '';
     try { if (typeof teacherHomeroomClassId === 'function') myCid = teacherHomeroomClassId() || ''; } catch (e) {}
-    var html = '<p class="vl-intro">반마다 <b>고정 주소</b>라 매주 같은 링크로 입력합니다. 선생님께 <b>[💬 카톡 문구]</b>를 복사해 보내면 카톡에서 바로 열립니다. 한 번 보낸 링크는 카톡에 <b>고정</b>해 두고 매주 같은 주소로 쓰세요.</p><div class="vl-list">';
+    var html = '<p class="vl-tip">먼저 [💬 카톡 문구]를 보내고, [🔗 링크 복사]로 주소만 따로 보내 카톡 공지로 고정하면 가장 편해요!</p>' +
+      '<p class="vl-intro">반마다 <b>고정 주소</b>라 매주 같은 링크로 입력합니다. 선생님께 <b>[💬 카톡 문구]</b>를 복사해 보내면 카톡에서 바로 열립니다. 한 번 보낸 링크는 카톡에 <b>고정</b>해 두고 매주 같은 주소로 쓰세요.</p><div class="vl-list">';
     list.forEach(function (it) {
       var mine = myCid && String(myCid) === String(it.classKey);
       html += '<div class="vl-row' + (mine ? ' mine' : '') + '" data-class-key="' + esc(it.classKey) + '">' +
@@ -60982,6 +60987,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
         var byStu = byDate[dateKey];
         if (!byStu || typeof byStu !== 'object') return;
         Object.keys(byStu).forEach(function (sid) {
+          if (String(sid).charAt(0) === '_') return;   /* 🙏 346) _pastorNote 등 내부 키는 학생 심방 기록이 아니다 */
           var p = byStu[sid];
           if (!p || typeof p !== 'object') return;
           var studentId = String(p.studentId || sid);
@@ -61016,6 +61022,40 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     });
     return out;
   }
+  /* 🙏 346) 담당 목사님께 한마디(_pastorNote) — 학생 기록과 따로 모은다 */
+  window._bethelVisitPastorNotes = [];
+  function normalizeVisitPastorNotes(raw) {
+    var out = [];
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (classKey) {
+      var byDate = raw[classKey];
+      if (!byDate || typeof byDate !== 'object') return;
+      Object.keys(byDate).forEach(function (dateKey) {
+        var byStu = byDate[dateKey];
+        if (!byStu || typeof byStu !== 'object') return;
+        var pn = byStu['_pastorNote'];
+        if (!pn || typeof pn !== 'object') return;
+        var text = String(pn.text || '').trim();
+        if (!text) return;
+        var date = /^\d{4}-\d{2}-\d{2}$/.test(String(pn.date || '')) ? String(pn.date) : String(dateKey);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        var cls = findVisitClass(String(pn.classKey || classKey));
+        out.push({
+          classKey: String(pn.classKey || classKey),
+          className: String(pn.className || (cls && cls.className) || ''),
+          date: date,
+          teacherName: String(pn.teacherName || (cls && cls.teacherName) || ''),
+          text: text,
+          updatedAt: Number(pn.updatedAt) || 0
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      return String(b.date).localeCompare(String(a.date)) || String(a.className).localeCompare(String(b.className), 'ko') || (b.updatedAt - a.updatedAt);
+    });
+    return out;
+  }
+  window.normalizeVisitPastorNotes346 = normalizeVisitPastorNotes;
   function allInboxItems() {
     return Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems : [];
   }
@@ -61047,6 +61087,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
       var raw = (data && typeof data === 'object') ? data : {};
       window._bethelVisitInboxRaw = raw;
       window._bethelVisitInboxItems = normalizeVisitInbox(raw);
+      window._bethelVisitPastorNotes = normalizeVisitPastorNotes(raw);
       inboxLoaded = true;
       window._bethelVisitInboxLoaded = true;
       inboxFetching = false;
@@ -61836,6 +61877,379 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
   try { window.addEventListener('load', function () { schedulePaint(); }); } catch (eL) {}
   window._v345Paint = paintAll;
   window._v345VisitInfo = visitInfo;
+})();
+</script>
+
+<style id="build-346">
+/* ==========================================================================
+   🙏📋 346) 2026-12-30 — 담당 목사님께 한마디(_pastorNote) · [📋 목사님 보고 복사]
+     · 심방 탭: 목사님·관리자만 보이는 [📋 목사님 보고 복사] 버튼 + 말씀 카드
+     · 카톡 문구 창 맨 위 안내 한 줄 (.vl-tip)
+     · 읽기 전용 — bethel_state · bethel_visit_inbox 쓰기 0
+   ========================================================================== */
+.vl-tip{margin:0 0 4px;padding:9px 11px;border-radius:12px;background:#FFF7E6;border:1.5px solid #FCD34D;color:#713F12;font-size:13.5px;font-weight:800;line-height:1.5;word-break:keep-all}
+#vis-pastor-report-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#7C3AED 0%,#5B21B6 100%);color:#FFFFFF;font-family:inherit;font-size:15.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;box-shadow:0 8px 16px -10px rgba(91,33,182,.8)}
+#vis-pastor-report-btn:active{filter:brightness(.96)}
+@media (max-width:380px){ #vis-pastor-report-btn{min-height:46px;padding:0 12px;font-size:15px} }
+
+/* 🙏 담당 목사님께 전하는 말씀 카드 (목사님·관리자만) */
+#vis-pastor-notes{margin:10px 0 4px;padding:11px 12px;border-radius:16px;background:linear-gradient(180deg,#FAF5FF 0%,#FFF7ED 100%);border:1.5px solid #DDD6FE;min-width:0}
+#vis-pastor-notes.hidden{display:none}
+.vpn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vpn-head b{font-size:15px;font-weight:900;color:#4C1D95;letter-spacing:-.02em}
+.vpn-count{font-size:12px;font-weight:900;color:#5B21B6;background:#EDE9FE;border:1px solid #C4B5FD;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.vpn-cards{display:flex;flex-direction:column;gap:7px;min-width:0}
+.vpn-card{background:#FFFFFF;border:1.4px solid #E9D5FF;border-left:4px solid #A78BFA;border-radius:12px;padding:9px 10px;min-width:0}
+.vpn-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.vpn-cls{font-size:14.5px;font-weight:900;color:#0f172a;letter-spacing:-.02em}
+.vpn-teacher{font-size:12.5px;font-weight:800;color:#6D28D9}
+.vpn-date{font-size:11.5px;font-weight:900;color:#5A4208;background:#F5E6B8;border:1px solid #E0CC8A;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.vpn-text{margin-top:5px;font-size:15.5px;font-weight:700;color:#33280A;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+@media (max-width:380px){ .vpn-text{font-size:15px} }
+
+/* 📋 목사님 보고 복사 창 */
+#pastor-report-modal .modal-box{max-width:620px}
+#pastor-report-modal .modal-body{display:flex;flex-direction:column;gap:9px;min-width:0}
+.vpr-datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.vpr-nav{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:11px;border:1.6px solid #DDD6FE;background:#FFFFFF;color:#5B21B6;font-family:inherit;font-size:13.5px;font-weight:900;white-space:nowrap;cursor:pointer}
+.vpr-nav:active{background:#F5F3FF}
+.vpr-date{flex:1 1 auto;min-width:0;text-align:center;font-size:16px;font-weight:900;color:#4C1D95;letter-spacing:-.02em;white-space:nowrap}
+.vpr-hint{margin:0;font-size:12.5px;font-weight:700;color:#64748b;line-height:1.45;word-break:keep-all}
+#pastor-report-text{width:100%;min-height:300px;padding:11px 12px;border-radius:12px;border:1.6px solid #DDD6FE;background:#FFFDF8;color:#0f172a;font-family:inherit;font-size:14px;font-weight:600;line-height:1.6;white-space:pre-wrap;resize:vertical;box-sizing:border-box}
+#pastor-report-text:focus{outline:none;border-color:#A78BFA;box-shadow:0 0 0 3px rgba(167,139,250,.2)}
+#pastor-report-copy-btn{background:linear-gradient(135deg,#7C3AED 0%,#5B21B6 100%);border:0;color:#FFFFFF;font-weight:900;min-height:48px;padding:0 18px}
+#pastor-report-copy-btn:active{filter:brightness(.96)}
+@media (max-width:380px){ #pastor-report-text{min-height:260px;font-size:13.5px} .vpr-nav{padding:0 9px;font-size:13px} .vpr-date{font-size:15px} }
+</style>
+
+<!-- ===== 📋 346) 목사님 보고 복사 창 — 선택한 주일 심방 기록을 카톡 보고 글로 ===== -->
+<div id="pastor-report-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pastor-report-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="pastor-report-title">📋 목사님 보고 복사</h3>
+        <p id="pastor-report-sub" class="mh-sub">주일 심방 기록을 카카오톡에 바로 붙여넣을 수 있는 보고 글로 만듭니다.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal('pastor-report-modal')" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="pastor-report-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeModal('pastor-report-modal')">닫기</button>
+      <button type="button" class="btn btn-primary" id="pastor-report-copy-btn">📋 보고 글 복사하기</button>
+    </div>
+  </div>
+</div>
+
+<script id="build-346">
+/* ==========================================================================
+   🙏📋 346) 2026-12-30 — 담당 목사님께 한마디(_pastorNote) + [📋 목사님 보고 복사]
+     ① 목사님·관리자만: 심방 탭 말씀 카드 · [📋 목사님 보고 복사] 버튼 · 보고 창
+     ② 보고 글: 선택한 주일의 카톡 링크 심방 기록을 카톡에 바로 붙일 글로 만든다
+     ③ 읽기 전용 — bethel_state · bethel_visit_inbox 쓰기 0
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var METHODS = ['전화', '문자', '만남', '기도'];
+  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var GRADE_ORDER = { '1학년': 1, '2학년': 2, '3학년': 3, '새가족반': 4 };
+  var DOW = ['주일', '월', '화', '수', '목', '금', '토'];
+  var reportDate = '';
+  var copyBound = false;
+
+  function esc(s) {
+    if (typeof escapeHtml === 'function') return escapeHtml(s);
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(msg, type) {
+    try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) {}
+  }
+  function dShort(d) {
+    var s = String(d || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5).replace('-', '/') : s;
+  }
+  function addDays(s, n) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return s;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+    d.setDate(d.getDate() + n);
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function dayName(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+    if (!m) return '';
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+    return DOW[dt.getDay()] || '';
+  }
+
+  /* ① 목사님·관리자만 — 앱의 기존 권한 도우미 그대로 사용 */
+  function canSeePastorNotes() {
+    try {
+      var t = (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null;
+      if (!t) return false;
+      if (typeof isPastorTeacher === 'function' && isPastorTeacher(t)) return true;   /* 이병문 목사님 · 직분 목사 */
+      if (typeof teacherIsAdmin === 'function' && teacherIsAdmin(t)) return true;    /* 부장·총무 등 관리자모드 허용 */
+      if (typeof isDesignatedEditor === 'function' && isDesignatedEditor(t)) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+  window.canSeePastorNotes346 = canSeePastorNotes;
+
+  function pastorNotes() {
+    return Array.isArray(window._bethelVisitPastorNotes) ? window._bethelVisitPastorNotes : [];
+  }
+  function inboxItems() {
+    return Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems : [];
+  }
+  function classOfKey(classKey) {
+    try { if (typeof findVisitClass === 'function') return findVisitClass(classKey); } catch (e) {}
+    return null;
+  }
+  function classSortOf(key, name) {
+    var label = String(name || '');
+    var g = /^(1학년|2학년|3학년|새가족반)/.exec(label);
+    var grade = g ? (GRADE_ORDER[g[1]] || 9) : 9;
+    if (grade === 9) {
+      var c = classOfKey(key);
+      if (c && c.className) {
+        var g2 = /^(1학년|2학년|3학년|새가족반)/.exec(String(c.className));
+        if (g2) grade = GRADE_ORDER[g2[1]] || 9;
+      }
+    }
+    return grade;
+  }
+
+  /* ② 심방 탭 — 목사님·관리자만 보이는 말씀 카드 + [📋 목사님 보고 복사] 버튼 */
+  function paintPastorNotes() {
+    var gate = canSeePastorNotes();
+    var btn = document.getElementById('vis-pastor-report-btn');
+    var box = document.getElementById('vis-pastor-notes');
+    if (btn) btn.style.display = gate ? '' : 'none';
+    if (!box) return;
+    if (!gate) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    var chip = 'ALL';
+    try { if (typeof visClassChip !== 'undefined' && visClassChip) chip = String(visClassChip); } catch (e) {}
+    var list = pastorNotes().filter(function (n) {
+      if (!n || !String(n.text || '').trim()) return false;
+      if (chip && chip !== 'ALL' && String(n.classKey) !== chip) return false;
+      return true;
+    });
+    if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = '<div class="vpn-head"><b>🙏 담당 목사님께 전하는 말씀</b><span class="vpn-count">' + list.length + '건</span></div>' +
+      '<div class="vpn-cards">' + list.map(function (n) {
+        var cls = classOfKey(n.classKey);
+        var className = String(n.className || (cls && cls.className) || n.classKey || '');
+        var teacherName = String(n.teacherName || (cls && cls.teacherName) || '');
+        return '<div class="vpn-card" data-class-key="' + esc(n.classKey) + '" data-date="' + esc(n.date) + '">' +
+          '<div class="vpn-meta">' +
+            '<b class="vpn-cls">' + esc(className) + '</b>' +
+            (teacherName ? '<span class="vpn-teacher">' + esc(teacherName) + '</span>' : '') +
+            '<span class="vpn-date">' + esc(dShort(n.date)) + '</span>' +
+          '</div>' +
+          '<div class="vpn-text">' + esc(n.text) + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+  window.paintPastorNotes346 = paintPastorNotes;
+
+  /* ③ 보고 글 만들기 — 선택한 주일 기준 */
+  function defaultReportDate() {
+    var d = '';
+    try { if (typeof hubRefSunday === 'function') d = String(hubRefSunday() || ''); } catch (e) {}
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      var dates = inboxItems().map(function (it) { return String(it.date || ''); })
+        .concat(pastorNotes().map(function (n) { return String(n.date || ''); }))
+        .filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x); }).sort();
+      d = dates.length ? dates[dates.length - 1] : '';
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      try { if (typeof getCurrentOrRecentSundayString === 'function') d = String(getCurrentOrRecentSundayString() || ''); } catch (e2) {}
+    }
+    return d;
+  }
+  function methodsOfItem(it) {
+    var ms = [];
+    var raw = Array.isArray(it.methods) ? it.methods : (it.method ? [it.method] : []);
+    METHODS.forEach(function (m) { if (raw.indexOf(m) >= 0) ms.push(m); });
+    return ms;
+  }
+  function methodsLabel(ms) {
+    if (!ms || !ms.length) return '심방';
+    return ms.map(function (m) { return (METHOD_ICON[m] || '') + ' ' + m; }).join('·');
+  }
+  function buildPastorReport(date) {
+    var items = inboxItems().filter(function (it) { return it && String(it.date) === String(date); });
+    var notes = pastorNotes().filter(function (n) { return n && String(n.date) === String(date); });
+    var byClass = {};
+    function slot(key) {
+      if (!byClass[key]) byClass[key] = { classKey: key, className: '', teacherName: '', students: [], note: '' };
+      return byClass[key];
+    }
+    items.forEach(function (it) {
+      var s = slot(String(it.classKey || ''));
+      if (!s.className && it.className) s.className = String(it.className);
+      if (!s.teacherName && it.teacherName) s.teacherName = String(it.teacherName);
+      s.students.push(it);
+    });
+    notes.forEach(function (n) {
+      var s = slot(String(n.classKey || ''));
+      if (!s.className && n.className) s.className = String(n.className);
+      if (!s.teacherName && n.teacherName) s.teacherName = String(n.teacherName);
+      if (!s.note) s.note = String(n.text || '').trim();
+    });
+    var keys = Object.keys(byClass).filter(function (k) { return byClass[k].students.length || byClass[k].note; });
+    keys.forEach(function (k) {
+      var cls = classOfKey(k);
+      if (!byClass[k].className && cls) byClass[k].className = cls.className;
+      if (!byClass[k].teacherName && cls) byClass[k].teacherName = cls.teacherName;
+    });
+    keys.sort(function (a, b) {
+      var ga = classSortOf(a, byClass[a].className), gb = classSortOf(b, byClass[b].className);
+      if (ga !== gb) return ga - gb;
+      return String(byClass[a].className || '').localeCompare(String(byClass[b].className || ''), 'ko');
+    });
+    var totalStudents = items.length;
+    var counts = { '전화': 0, '문자': 0, '만남': 0, '기도': 0 };
+    items.forEach(function (it) { methodsOfItem(it).forEach(function (m) { counts[m]++; }); });
+    var lines = [];
+    lines.push('[벧엘교회 고등부 주간 심방 보고] ' + date + '(' + dayName(date) + ')');
+    lines.push('총 제출: ' + keys.length + '개 반 · 심방 ' + totalStudents + '명 (' +
+      METHODS.map(function (m) { return METHOD_ICON[m] + ' ' + m + ' ' + counts[m]; }).join(' · ') + ')');
+    lines.push('');
+    if (!keys.length) {
+      lines.push('이 주일에는 제출된 심방 기록이 없습니다.');
+      return lines.join('\n');
+    }
+    keys.forEach(function (k) {
+      var s = byClass[k];
+      var stu = s.students.slice().sort(function (a, b) {
+        return String(a.studentName || '').localeCompare(String(b.studentName || ''), 'ko');
+      });
+      var teacher = String(s.teacherName || '').trim() || '담당 선생님 미지정';
+      lines.push('■ ' + (String(s.className || k)) + ' (' + teacher + ' · ' + stu.length + '명)');
+      var prayed = [], groups = {}, groupOrder = [];
+      stu.forEach(function (it) {
+        var ms = methodsOfItem(it);
+        var prayer = String(it.prayer || '').trim();
+        var name = String(it.studentName || '');
+        if (prayer) { prayed.push('- ' + name + ' (' + methodsLabel(ms) + ') 🙏 ' + prayer.replace(/\n+/g, ' ')); return; }
+        var label = methodsLabel(ms);
+        if (!groups[label]) { groups[label] = []; groupOrder.push(label); }
+        groups[label].push(name);
+      });
+      prayed.forEach(function (l) { lines.push(l); });
+      groupOrder.sort(function (a, b) { return a < b ? -1 : (a > b ? 1 : 0); });
+      if (groupOrder.length) {
+        lines.push('- ' + groupOrder.map(function (label) {
+          return groups[label].join('·') + ' (' + label + ')';
+        }).join(', '));
+      }
+      if (s.note) lines.push('🙏 목사님께: ' + s.note.replace(/\n+/g, ' / '));
+      lines.push('');
+    });
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines.join('\n');
+  }
+  window.buildPastorReport346 = buildPastorReport;
+
+  function renderPastorReportModal() {
+    var body = document.getElementById('pastor-report-body');
+    if (!body) return;
+    var date = reportDate || defaultReportDate();
+    reportDate = date;
+    var text = buildPastorReport(date);
+    body.innerHTML =
+      '<div class="vpr-datebar">' +
+        '<button type="button" class="vpr-nav" id="pastor-report-prev" aria-label="이전 주">‹ 이전 주</button>' +
+        '<div class="vpr-date" id="pastor-report-date">' + esc(date) + '(' + esc(dayName(date)) + ')</div>' +
+        '<button type="button" class="vpr-nav" id="pastor-report-next" aria-label="다음 주">다음 주 ›</button>' +
+      '</div>' +
+      '<p class="vpr-hint">아래 글을 그대로 카카오톡에 붙여넣을 수 있어요. 필요하면 고쳐서 복사하세요.</p>' +
+      '<textarea id="pastor-report-text" aria-label="목사님 보고 글" rows="14" spellcheck="false"></textarea>';
+    var ta = document.getElementById('pastor-report-text');
+    if (ta) ta.value = text;
+    var prev = document.getElementById('pastor-report-prev');
+    var next = document.getElementById('pastor-report-next');
+    if (prev) prev.onclick = function () { reportDate = addDays(reportDate, -7); renderPastorReportModal(); };
+    if (next) next.onclick = function () { reportDate = addDays(reportDate, 7); renderPastorReportModal(); };
+    var cb = document.getElementById('pastor-report-copy-btn');
+    if (cb && !copyBound) { copyBound = true; cb.onclick = copyPastorReport; }
+  }
+  function execCopy346(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e0) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e1) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyPastorReport() {
+    var ta = document.getElementById('pastor-report-text');
+    var text = ta ? String(ta.value || '') : '';
+    window._bethelLastCopied346 = text;
+    function done(ok) {
+      if (ok) toast('📋 목사님 보고 글을 복사했어요. 카톡에 붙여넣어 보내 주세요.');
+      else toast('복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요.', 'warning');
+      return ok;
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(function () { return done(true); }, function () { return done(execCopy346(text)); });
+      }
+    } catch (e) {}
+    return Promise.resolve(done(execCopy346(text)));
+  }
+  window.copyPastorReport346 = copyPastorReport;
+  window.openPastorReportModal = function () {
+    if (!canSeePastorNotes()) { toast('📋 목사님 보고 복사는 목사님·관리자만 쓸 수 있어요.', 'warning'); return; }
+    reportDate = defaultReportDate();
+    try { if (typeof fetchVisitInbox === 'function') fetchVisitInbox(false); } catch (e) {}
+    renderPastorReportModal();
+    try { if (typeof openModal === 'function') openModal('pastor-report-modal'); } catch (e2) {}
+  };
+  window.closePastorReportModal = function () { try { if (typeof closeModal === 'function') closeModal('pastor-report-modal'); } catch (e) {} };
+
+  /* ④ 기존 그리기 감싸기 — 심방 탭을 그릴 때마다 다시 칠한다 */
+  function wrapFn(name) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__v346) return;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { paintPastorNotes(); } catch (e) {}
+      return r;
+    };
+    wrapped.__v346 = true;
+    window[name] = wrapped;
+  }
+  ['renderVisitationView', 'switchTab'].forEach(wrapFn);
+
+  function hookInbox() {
+    var origFetch = window.fetchVisitInbox;
+    if (typeof origFetch !== 'function' || origFetch.__v346) return;
+    var wf = function () {
+      var p = origFetch.apply(this, arguments);
+      try { if (p && typeof p.then === 'function') p.then(function () { try { paintPastorNotes(); } catch (e) {} }, function () {}); } catch (e) {}
+      return p;
+    };
+    wf.__v346 = true;
+    window.fetchVisitInbox = wf;
+  }
+  hookInbox();
+  try { paintPastorNotes(); } catch (e0) {}
+  try { window.addEventListener('load', function () { try { paintPastorNotes(); } catch (e1) {} }); } catch (eL) {}
 })();
 </script>
 </body>

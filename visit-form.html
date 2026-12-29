@@ -112,6 +112,23 @@
   .vf-save-btn:active{filter:brightness(.97)}
   .vf-save-btn:disabled{background:#e2e8f0;color:#334155;border:2px solid #94a3b8;box-shadow:none;cursor:default}
 
+  /* ---------- 🙏 346) 담당 목사님께 한마디 (선택) — 저장 막대 바로 위 접는 카드 ---------- */
+  .vf-pn{margin:4px 14px 12px;border-radius:18px;background:linear-gradient(180deg,#faf5ff 0%,#fff7ed 100%);border:1.6px solid #ddd6fe;box-shadow:0 6px 16px -14px rgba(76,29,149,.4);overflow:hidden}
+  .vf-pn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;padding:10px 14px;border:0;background:transparent;text-align:left;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .vf-pn-head:active{background:#f3e8ff}
+  .vf-pn-title{font-size:16.5px;font-weight:900;letter-spacing:-.02em;color:#4c1d95;line-height:1.3;min-width:0}
+  .vf-pn-opt{font-size:13px;font-weight:800;color:#7c3aed}
+  .vf-pn-toggle-txt{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #c4b5fd;background:#ffffff;color:#5b21b6;font-size:13.5px;font-weight:900;white-space:nowrap}
+  .vf-pn-head.expanded .vf-pn-toggle-txt{background:#ede9fe;border-color:#a78bfa;color:#4c1d95}
+  .vf-pn-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:7px}
+  .vf-pn-body[hidden]{display:none}
+  .vf-pn-text{min-height:84px;resize:vertical;font-size:16px;font-weight:600;border-color:#ddd6fe;background:#ffffff}
+  .vf-pn-text:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.2)}
+  .vf-pn-help{margin:0;font-size:13px;font-weight:800;color:#6d28d9;line-height:1.4}
+  .done-count-chip.vf-pn-chip{border-color:#c4b5fd;color:#5b21b6;background:#faf5ff}
+  .done-row.vf-pn-done{border-color:#c4b5fd;background:#faf5ff}
+  .done-row.vf-pn-done .done-row-line{color:#4c1d95;font-weight:800;white-space:pre-line}
+
   /* ---------- 저장 완료 화면 ---------- */
   .done-screen{max-width:560px;margin:0 auto;padding:22px 14px 40px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
   .done-card{background:#f0fdf4;border:2px solid #86efac;border-radius:22px;padding:22px 16px 18px;box-shadow:0 14px 30px -22px rgba(6,95,70,.6)}
@@ -167,6 +184,19 @@
 
   <div id="vf-list" class="vf-list"></div>
 
+  <!-- 🙏 346) 담당 목사님께 한마디 (선택) — 저장 막대 바로 위 접는 카드 -->
+  <div id="vf-pastor-note" class="vf-pn" data-open="0">
+    <button type="button" class="vf-pn-head" id="vf-pn-toggle" aria-expanded="false" aria-controls="vf-pn-body">
+      <span class="vf-pn-title">🙏 담당 목사님께 한마디 <span class="vf-pn-opt">(선택)</span></span>
+      <span class="vf-pn-toggle-txt" id="vf-pn-toggle-txt">+ 적기</span>
+    </button>
+    <div id="vf-pn-body" class="vf-pn-body" hidden>
+      <label class="sr-only" for="vf-pn-text">담당 목사님께 한마디</label>
+      <textarea id="vf-pn-text" class="in vf-pn-text" rows="3" maxlength="500" placeholder="예: ○○ 학생 이번 주 가정 심방 부탁드립니다 · 함께 기도해 주세요"></textarea>
+      <p class="vf-pn-help">목사님과 관리자만 볼 수 있어요.</p>
+    </div>
+  </div>
+
   <div class="vf-savebar" id="vf-savebar">
     <div class="vf-savebar-inner">
       <div id="vf-save-hint" class="vf-save-hint">전화·문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.</div>
@@ -219,6 +249,8 @@
     entries: {},       /* studentId -> { methods:[], prayer:'', note:'' } */
     server: {},        /* studentId -> 마지막으로 서버에 저장된 payload */
     expanded: {},      /* studentId -> true (특이사항 펼침) */
+    pastorNote: '',    /* 🙏 346) 담당 목사님께 한마디 — 입력 중인 글 */
+    serverPastorNote: '', /* 마지막으로 서버에 저장된 글 */
     loading: false,
     loadError: false,
     saving: false,
@@ -340,6 +372,33 @@
   }
   function dateUrl() {
     return INBOX_ROOT + '/' + encodeURIComponent(state.cls.key) + '/' + encodeURIComponent(state.date) + '.json';
+  }
+  /* 🙏 346) 담당 목사님께 한마디 — 학생 기록과 섞이지 않는 별도 칸 (_pastorNote) */
+  function pastorNoteText() { return String(state.pastorNote || '').trim(); }
+  function noteUrl() {
+    return INBOX_ROOT + '/' + encodeURIComponent(state.cls.key) + '/' + encodeURIComponent(state.date) + '/_pastorNote.json';
+  }
+  function buildPastorNotePayload(text) {
+    return {
+      text: text,
+      classKey: state.cls.key,
+      className: state.cls.className,
+      date: state.date,
+      teacherName: state.cls.teacherName || '',
+      updatedAt: Date.now()
+    };
+  }
+  function setPastorNoteOpen(open) {
+    var card = $('vf-pastor-note');
+    var btn = $('vf-pn-toggle');
+    var body = $('vf-pn-body');
+    var p = $('vf-pn-text');
+    var txt = $('vf-pn-toggle-txt');
+    if (card) card.setAttribute('data-open', open ? '1' : '0');
+    if (btn) { btn.classList.toggle('expanded', !!open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    if (txt) txt.textContent = open ? '접기' : '+ 적기';
+    if (body) body.hidden = !open;
+    if (p && String(p.value) !== String(state.pastorNote || '')) p.value = String(state.pastorNote || '');
   }
   function studentUrl(sid) {
     return INBOX_ROOT + '/' + encodeURIComponent(state.cls.key) + '/' + encodeURIComponent(state.date) + '/' + encodeURIComponent(sid) + '.json';
@@ -463,17 +522,21 @@
 
   function updateSaveBar() {
     var n = countEntered();
+    var pn = pastorNoteText();
     var btn = $('vf-save-btn');
     var hint = $('vf-save-hint');
-    btn.textContent = state.saving ? '💾 저장하는 중…' : ('💾 저장하기 (' + n + '명)');
-    var disabled = (n === 0) || state.loading || state.loadError || state.saving || !state.loadedDate;
+    var label = '💾 저장하기 (' + n + '명)';
+    if (pn) label = n ? ('💾 저장하기 (' + n + '명 · 🙏 한마디 포함)') : '💾 저장하기 (🙏 목사님께 한마디)';
+    btn.textContent = state.saving ? '💾 저장하는 중…' : label;
+    var canSave = (n > 0) || (pn !== String(state.serverPastorNote || ''));
+    var disabled = !canSave || state.loading || state.loadError || state.saving || !state.loadedDate;
     btn.disabled = !!disabled;
-    if (n === 0) {
-      hint.textContent = '전화·문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.';
-      hint.classList.remove('hidden');
-    } else if (state.loadError) {
+    if (state.loadError) {
       hint.textContent = '기록을 불러온 뒤 저장할 수 있어요. [다시 시도]를 눌러 주세요.';
       hint.classList.remove('hidden');
+    } else if (n === 0) {
+      if (pn) { hint.textContent = '🙏 담당 목사님께 한마디만 저장할 수 있어요.'; hint.classList.remove('hidden'); }
+      else { hint.textContent = '전화·문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.'; hint.classList.remove('hidden'); }
     } else {
       hint.classList.add('hidden');
     }
@@ -490,7 +553,10 @@
     state.entries = {};
     state.server = {};
     state.expanded = {};
+    state.pastorNote = '';
+    state.serverPastorNote = '';
     state.loadedDate = '';
+    setPastorNoteOpen(false);
     updateDateUI();
     renderList();
     renderStatus();
@@ -507,13 +573,24 @@
         state.loadError = false;
         state.server = {};
         state.entries = {};
+        state.pastorNote = '';
+        state.serverPastorNote = '';
         if (data && typeof data === 'object') {
           Object.keys(data).forEach(function (sid) {
+            if (String(sid).charAt(0) === '_') return;   /* 🙏 346) _pastorNote 등 내부 키는 학생 기록이 아니다 */
             var p = data[sid];
             if (!p || typeof p !== 'object') return;
             state.server[sid] = p;
             state.entries[sid] = entryFromPayload(p);
           });
+          var pn = data._pastorNote;
+          if (pn && typeof pn === 'object' && String(pn.text || '').trim()) {
+            state.pastorNote = String(pn.text || '');
+            state.serverPastorNote = String(pn.text || '').trim();
+            setPastorNoteOpen(true);   /* 저장된 한마디가 있으면 펼쳐서 보여 준다 */
+          } else {
+            setPastorNoteOpen(false);
+          }
         }
         state.loadedDate = state.date;
         renderList();
@@ -582,7 +659,11 @@
   function saveAll() {
     if (state.saving || state.loading || state.loadError || !state.loadedDate) return;
     var saved = enteredStudents();
-    if (!saved.length) return;
+    var pnText = pastorNoteText();
+    var pnServer = String(state.serverPastorNote || '');
+    var pnChanged = pnText !== pnServer;
+    /* 🙏 346) 학생을 한 명도 체크하지 않아도 목사님께 한마디만 있으면 저장한다 */
+    if (!saved.length && !pnChanged) return;
     var ops = [];
     saved.forEach(function (x) {
       var payload = buildPayload(x.stu, x.e);
@@ -594,6 +675,11 @@
       var e = state.entries[sid];
       if (!entryHasData(e)) ops.push({ sid: sid, method: 'DELETE', body: null, payload: null });
     });
+    /* 🙏 346) 담당 목사님께 한마디 — 새 글이 있으면 PUT, 지웠으면 DELETE */
+    if (pnChanged) {
+      if (pnText) ops.push({ sid: '_pastorNote', url: noteUrl(), method: 'PUT', body: JSON.stringify(buildPastorNotePayload(pnText)), payload: null, note: true });
+      else ops.push({ sid: '_pastorNote', url: noteUrl(), method: 'DELETE', body: null, payload: null, note: true });
+    }
 
     state.saving = true;
     state.saveError = false;
@@ -608,11 +694,12 @@
       var op = ops[i++];
       var init = { method: op.method, cache: 'no-store' };
       if (op.body != null) { init.headers = { 'Content-Type': 'application/json' }; init.body = op.body; }
-      return fetch(studentUrl(op.sid), init).then(function (res) {
+      return fetch(op.url || studentUrl(op.sid), init).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text ? res.text() : '';
       }).then(function () {
-        if (op.method === 'PUT') putSuccess[op.sid] = op.payload;
+        if (op.note) state.serverPastorNote = (op.method === 'PUT') ? pnText : '';
+        else if (op.method === 'PUT') putSuccess[op.sid] = op.payload;
         else delSuccess[op.sid] = true;
         return next();
       });
@@ -639,12 +726,16 @@
   /* ---------------- 저장 완료 화면 ---------------- */
   function showDone() {
     var saved = enteredStudents();
+    var pnText = pastorNoteText();
     var counts = { '전화': 0, '문자': 0, '만남': 0, '기도': 0 };
     saved.forEach(function (x) { x.e.methods.forEach(function (m) { if (counts[m] != null) counts[m]++; }); });
-    $('vf-done-title').textContent = '✅ ' + state.cls.className + ' 심방 기록 ' + saved.length + '명 저장 완료!';
-    $('vf-done-counts').innerHTML = METHODS.map(function (m) {
+    $('vf-done-title').textContent = saved.length
+      ? ('✅ ' + state.cls.className + ' 심방 기록 ' + saved.length + '명 저장 완료!')
+      : ('✅ ' + state.cls.className + ' 담당 목사님께 한마디 저장 완료!');
+    $('vf-done-counts').innerHTML = (saved.length ? METHODS.map(function (m) {
       return '<span class="done-count-chip">' + METHOD_ICON[m] + ' ' + m + ' ' + counts[m] + '</span>';
-    }).join('');
+    }).join('') : '') +
+      (pnText ? '<span class="done-count-chip vf-pn-chip">🙏 목사님께 한마디</span>' : '');
     $('vf-done-list').innerHTML = saved.map(function (x) {
       var chips = x.e.methods.length ? x.e.methods.map(function (m) { return METHOD_ICON[m] + ' ' + m; }).join(' · ') : '';
       var lines = '';
@@ -656,7 +747,8 @@
         '<div class="done-row-top"><span class="done-row-name">' + esc(x.stu.name) + '</span>' +
         (chips ? '<span class="done-row-chips">' + esc(chips) + '</span>' : '') + '</div>' +
         lines + '</li>';
-    }).join('');
+    }).join('') +
+      (pnText ? '<li class="done-row vf-pn-done"><div class="done-row-top"><span class="done-row-name">🙏 담당 목사님께 한마디</span></div><div class="done-row-line">' + esc(pnText) + '</div></li>' : '');
     $('vf-app').classList.add('hidden');
     $('vf-done').classList.remove('hidden');
     try { window.scrollTo(0, 0); } catch (err) {}
@@ -708,6 +800,16 @@
       e[f] = el.value;
       if (f === 'note' && !state.expanded[sid]) syncNoteToggle(sid);
       syncCardWritten(sid);
+      updateSaveBar();
+    });
+    $('vf-pn-toggle').addEventListener('click', function () {
+      var body = $('vf-pn-body');
+      var open = body ? body.hidden : true;
+      setPastorNoteOpen(open);
+      if (open) { var ta = $('vf-pn-text'); if (ta) { try { ta.focus(); } catch (err) {} } }
+    });
+    $('vf-pn-text').addEventListener('input', function () {
+      state.pastorNote = this.value;
       updateSaveBar();
     });
     $('vf-prev-week').addEventListener('click', function () { if (!state.loading) loadDate(addDays(state.date, -7)); });
