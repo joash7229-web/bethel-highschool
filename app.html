@@ -35798,7 +35798,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 22:58';
+const APP_BUILD = '2026-12-29 23:24';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -48149,6 +48149,7 @@ function openTeacherPrayerModal() {
 let prayerBulkOpen = false;        /* 접기/펼치기 */
 let prayerBulkClassId = '';        /* 관리자가 고른 반 (비어 있으면 자기 반·첫 반) */
 let prayerBulkDraft = {};          /* 학생별 적던 글 — 다시 그려도 입력칸이 비지 않게 */
+let prayerBulkEdit = {};           /* ✏️ 342) 학생 줄 [✏️] 로 기존 기도제목을 수정 중 → 학생id: 기도제목 키 */
 
 function prayerBulkIsAdmin(t) {
   try { return !!(t && teacherIsAdmin(t)); } catch (e) { return false; }
@@ -48187,22 +48188,124 @@ function prayerBulkContext() {
   }) : [];
   return { teacher: t, isAdmin: admin, classId: cid, cls: cls, students: list };
 }
-function prayerBulkRecentHtml(stu) {
+/* ✏️ 342) 학생 줄의 「최근:」 기도제목에 해당하는 기도제목 항목을 찾는다
+   · latestPrayerRecordOf(stu) 가 보여 주는 최신 기도제목(심방 기록 또는 prayerRequests)과
+     같은 항목을 prayerBoardItems([stu]) 에서 골라 sourceKey·visId·reqId 를 함께 돌려준다
+   · 항목을 찾으면 기존 수정·삭제 권한(prayerBoardItemEditable)을 그대로 따른다 */
+function prayerBulkRecentOf(stu) {
+  if (!stu) return null;
   let last = null;
   try { last = latestPrayerRecordOf(stu.id); } catch (e) { last = null; }
-  if (!last) return '';
-  const txt = String(last.prayer || '').replace(/\s+/g, ' ').trim();
-  if (!txt) return '';
-  const d = String(last.date || '');
+  if (!last) return null;
+  function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  const txt = norm(last.prayer);
+  if (!txt) return null;
+  const items = prayerBoardItems([stu]);
+  const lastId = String(last.id || '');
+  let item = null;
+  /* ① 같은 id 의 기도제목(prayerRequests) · 심방 기록 */
+  if (lastId) {
+    item = items.filter(function (it) {
+      return (it.sourceKey === 'student' && String(it.reqId || '') === lastId) ||
+        (it.sourceKey === 'visitation' && String(it.visId || '') === lastId);
+    })[0] || null;
+  }
+  /* ② 같은 글(중복 묶임 등) — 날짜가 같으면 먼저, 없으면 글이 같은 항목 */
+  if (!item) {
+    const lastDate = String(last.date || '');
+    item = items.filter(function (it) {
+      return !it.prayerNeedOnly && norm(it.prayer) === txt && String(it.date || '') === lastDate;
+    })[0] || null;
+  }
+  if (!item) {
+    item = items.filter(function (it) { return !it.prayerNeedOnly && norm(it.prayer) === txt; })[0] || null;
+  }
+  return { txt: txt, date: String(last.date || ''), item: item };
+}
+function prayerBulkRecentHtml(stu) {
+  const rec = prayerBulkRecentOf(stu);
+  if (!rec) return '';
+  const sid = String(stu.id || '');
+  const txt = rec.txt;
+  const d = rec.date;
   const dateTxt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5, 7).replace(/^0/, '') + '/' + d.slice(8, 10) : '';
   const shown = txt.length > 70 ? (txt.slice(0, 70) + '…') : txt;
-  return '<div class="pwb-recent" title="' + escapeHtml(txt) + '"><span class="pwb-recent-k">최근:</span> ' + escapeHtml(shown) +
-    (dateTxt ? ' <span class="pwb-recent-d">(' + escapeHtml(dateTxt) + ')</span>' : '') + '</div>';
+  const editable = !!(rec.item && prayerBoardItemEditable(rec.item));
+  const editing = !!(editable && prayerBulkEdit[sid] && String(prayerBulkEdit[sid]) === String(prayerBoardItemKey(rec.item)));
+  let acts = '';
+  if (editable) {
+    if (editing) {
+      acts = '<span class="pwb-recent-acts">' +
+        '<button type="button" class="pwb-mini pwb-mini-cancel" data-stu-id="' + escapeHtml(sid) + '" aria-label="수정 취소" title="수정 취소" onclick="cancelPrayerBulkEdit(this.getAttribute(\'data-stu-id\'))">✖</button>' +
+        '<button type="button" class="pwb-mini pwb-mini-del" data-stu-id="' + escapeHtml(sid) + '" aria-label="삭제" title="기도제목 삭제" onclick="event.stopPropagation();deletePrayerBulkRecent(this.getAttribute(\'data-stu-id\'))">🗑️</button>' +
+      '</span>';
+    } else {
+      acts = '<span class="pwb-recent-acts">' +
+        '<button type="button" class="pwb-mini pwb-mini-edit" data-stu-id="' + escapeHtml(sid) + '" aria-label="수정" title="기도제목 수정" onclick="startPrayerBulkEdit(this.getAttribute(\'data-stu-id\'))">✏️</button>' +
+        '<button type="button" class="pwb-mini pwb-mini-del" data-stu-id="' + escapeHtml(sid) + '" aria-label="삭제" title="기도제목 삭제" onclick="event.stopPropagation();deletePrayerBulkRecent(this.getAttribute(\'data-stu-id\'))">🗑️</button>' +
+      '</span>';
+    }
+  }
+  return '<div class="pwb-recent-row' + (editing ? ' editing' : '') + '">' +
+    (editing ? '<span class="pwb-edit-flag">✏️ 수정 중</span>' : '') +
+    '<div class="pwb-recent" title="' + escapeHtml(txt) + '"><span class="pwb-recent-k">최근:</span> ' + escapeHtml(shown) +
+    (dateTxt ? ' <span class="pwb-recent-d">(' + escapeHtml(dateTxt) + ')</span>' : '') + '</div>' + acts + '</div>';
+}
+/* ✏️ 342) 학생 줄 [✏️] — 최신 기도제목을 그 학생 입력칸에 채우고 기존 항목 수정 상태로 전환 */
+function startPrayerBulkEdit(sid) {
+  sid = String(sid || '');
+  const stu = (appState.students || []).filter(function (s) { return String(s.id) === sid; })[0];
+  if (!stu) { showToast('학생을 찾지 못했습니다.', 'error'); return; }
+  const rec = prayerBulkRecentOf(stu);
+  if (!rec || !rec.item) { showToast('수정할 기도제목을 찾지 못했습니다.', 'warning'); return; }
+  if (!prayerBoardItemEditable(rec.item)) { showToast('수정·삭제는 지정된 관리자·담당 선생님·기록 작성자만 할 수 있어요.', 'warning'); return; }
+  prayerBulkEdit[sid] = String(prayerBoardItemKey(rec.item));
+  prayerBulkDraft[sid] = String(rec.item.prayer || '');
+  prayerBulkOpen = true;
+  renderPrayerListModalBody(true);
+  try {
+    const el = document.getElementById('pwb-in-' + sid);
+    if (el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(120, Math.max(44, el.scrollHeight || 44)) + 'px';
+      try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) { /* 무시 */ }
+      try { el.scrollIntoView({ block: 'nearest' }); } catch (e3) { /* 무시 */ }
+    }
+  } catch (e) { /* 무시 */ }
+}
+function cancelPrayerBulkEdit(sid) {
+  sid = String(sid || '');
+  delete prayerBulkEdit[sid];
+  delete prayerBulkDraft[sid];
+  renderPrayerListModalBody(true);
+}
+/* ✏️ 342) 학생 줄 [🗑️] — 기존 삭제 확인 창(「기도제목 삭제」) 그대로 → 확인 시 삭제 */
+function deletePrayerBulkRecent(sid) {
+  sid = String(sid || '');
+  const stu = (appState.students || []).filter(function (s) { return String(s.id) === sid; })[0];
+  const rec = stu ? prayerBulkRecentOf(stu) : null;
+  if (!stu || !rec || !rec.item) { showToast('기도제목을 찾지 못했습니다.', 'error'); return; }
+  const it = rec.item;
+  if (!prayerBoardItemEditable(it)) { showToast('삭제는 지정된 관리자·담당 선생님·기록 작성자만 할 수 있어요.', 'warning'); return; }
+  const srcLabel = it.sourceKey === 'visitation' ? '심방 기록' : '학생 신상';
+  const preview = String(it.prayer || '').replace(/\s+/g, ' ').slice(0, 60);
+  openConfirmModal('기도제목 삭제', it.name + ' 학생의 ' + (it.date ? it.date + ' ' : '') + srcLabel + ' 기도제목을 지울까요?\n' + preview +
+    (it.sourceKey === 'visitation' ? '\n(심방 내용은 그대로 남고 기도제목 칸만 비웁니다.)' : '') + '\n되돌릴 수 없습니다.',
+    function () {
+      if (!clearPrayerBoardItem(it)) { showToast('이미 지워졌거나 찾지 못했습니다.', 'warning'); return; }
+      delete prayerBulkEdit[sid];
+      delete prayerBulkDraft[sid];
+      prayerBoardEditingKey = '';
+      saveState();
+      refreshAfterPrayerBoardEdit();
+      showToast('🙏 ' + it.name + ' 학생의 기도제목을 삭제했습니다.');
+    });
 }
 function prayerBulkRowHtml(stu) {
   const sid = String(stu.id || '');
   const draft = Object.prototype.hasOwnProperty.call(prayerBulkDraft, sid) ? String(prayerBulkDraft[sid] || '') : '';
-  return '<div class="pwb-row" data-stu-id="' + escapeHtml(sid) + '">' +
+  const editing = !!prayerBulkEdit[sid];
+  return '<div class="pwb-row' + (editing ? ' editing' : '') + '" data-stu-id="' + escapeHtml(sid) + '">' +
     '<label class="pwb-name" for="pwb-in-' + escapeHtml(sid) + '">' + escapeHtml(String(stu.name || '')) + '</label>' +
     '<div class="pwb-field">' +
       prayerBulkRecentHtml(stu) +
@@ -48276,15 +48379,33 @@ function savePrayerBulkWrite() {
   if (!ctx.isAdmin && String(ctx.teacher.classId || '').trim() !== String(ctx.cls.id)) {
     showToast('우리 반 학생만 적을 수 있어요.', 'warning'); return;
   }
-  const entries = [];
+  const entries = [];   /* 새로 추가할 기도제목 */
+  const updates = [];   /* ✏️ 342) 학생 옆 [✏️] 로 수정 중인 기존 항목 — prayer 만 갱신, 중복 생성 금지 */
+  let emptyEditSid = '';
   ctx.students.forEach(function (stu) {
     const sid = String(stu.id || '');
     const el = document.getElementById('pwb-in-' + sid);
     const raw = el ? String(el.value || '') : (Object.prototype.hasOwnProperty.call(prayerBulkDraft, sid) ? String(prayerBulkDraft[sid] || '') : '');
     const prayer = raw.replace(/\r\n/g, '\n').trim().slice(0, 500);
+    const editKey = prayerBulkEdit[sid] ? String(prayerBulkEdit[sid]) : '';
+    if (editKey) {
+      if (!prayer) { if (!emptyEditSid) emptyEditSid = sid; return; }
+      let it = null;
+      try { it = prayerBoardItemOfKey(editKey); } catch (e) { it = null; }
+      if (it && prayerBoardItemEditable(it)) {
+        updates.push({ stu: stu, prayer: prayer, it: it, before: String(it.prayer || '') });
+        return;
+      }
+      delete prayerBulkEdit[sid];
+    }
     if (prayer) entries.push({ stu: stu, prayer: prayer });
   });
-  if (!entries.length) {
+  if (emptyEditSid) {
+    showToast('기도제목을 적어 주세요. 지우려면 🗑️ 삭제를 눌러 주세요.', 'warning');
+    try { const el = document.getElementById('pwb-in-' + emptyEditSid); if (el) el.focus(); } catch (e) { /* 무시 */ }
+    return;
+  }
+  if (!entries.length && !updates.length) {
     showToast('적은 기도제목이 없어요. 학생 옆 칸에 기도제목을 적어 주세요.', 'warning');
     return;
   }
@@ -48302,18 +48423,23 @@ function savePrayerBulkWrite() {
     };
   });
   if (!Array.isArray(appState.prayerRequests)) appState.prayerRequests = [];
+  updates.forEach(function (u) { applyPrayerBoardText(u.it, u.prayer); });
   recs.forEach(function (r) { appState.prayerRequests.push(r); });
   if (!saveStateVerified()) {
     appState.prayerRequests.splice(appState.prayerRequests.length - recs.length, recs.length);
+    updates.forEach(function (u) { applyPrayerBoardText(u.it, u.before); });
     showToast('저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', 'error');
     return;
   }
   appState.lastTeacherName = String(t.name || appState.lastTeacherName || '');
   saveState();
-  entries.forEach(function (e) { delete prayerBulkDraft[String(e.stu.id || '')]; });
+  entries.forEach(function (e) { delete prayerBulkDraft[String(e.stu.id || '')]; delete prayerBulkEdit[String(e.stu.id || '')]; });
+  updates.forEach(function (u) { delete prayerBulkDraft[String(u.stu.id || '')]; delete prayerBulkEdit[String(u.stu.id || '')]; });
   prayerBulkOpen = true;
   try { refreshAfterPrayerBoardEdit(); } catch (e) { /* 무시 */ }
-  showToast('🙏 ' + recs.length + '명 기도제목을 저장했어요!');
+  if (updates.length && !recs.length) showToast('🙏 ' + updates.length + '명 기도제목을 수정했어요!');
+  else if (updates.length) showToast('🙏 ' + recs.length + '명 새로 저장 · ' + updates.length + '명 수정했어요!');
+  else showToast('🙏 ' + recs.length + '명 기도제목을 저장했어요!');
 }
 
 /* [한눈에 | 자세히] — 기본은 건수가 적으면(10건 미만) 자세히, 10건 이상이면 한눈에. 직접 고른 방식은 localStorage 에 기억 */
@@ -48374,6 +48500,7 @@ function openPrayerListModal() {
     prayerBulkOpen = false;
     prayerBulkClassId = '';
     prayerBulkDraft = {};
+    prayerBulkEdit = {};
     prayerBoardCompactOpenKey = '';
   }
   renderPrayerListModalBody(false);
@@ -55299,6 +55426,29 @@ body.large-font .pwb-name{font-size:18px}
 body.large-font .pwb-input{font-size:17px}
 body.large-font #prayer-list-modal .pb-row-name{font-size:17px}
 body.large-font #prayer-list-modal .pb-row-sum{font-size:15px}
+</style>
+
+<style id="build-342">
+/* ==========================================================================
+   ✏️ 342) 2026-12-29 — 🙏 우리 반 기도제목 한 번에 적기 · 학생 줄 바로 옆 [✏️] [🗑️]
+   · 최근: 기도제목이 있는 학생 줄 오른쪽에만 콤팩트 버튼 2개 (기록 없는 학생은 깔끔 그대로)
+   · 터치 영역 36px(≤380px 34px) · 360px/412px 가로 넘침 0
+   ========================================================================== */
+.pwb-recent-row{display:flex;align-items:center;gap:5px;min-width:0}
+.pwb-recent-row .pwb-recent{flex:1 1 auto;min-width:0}
+.pwb-recent-acts{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.pwb-mini{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:9px;font-family:inherit;font-size:16px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.pwb-mini:active{filter:brightness(.95)}
+.pwb-mini-edit{background:#FFF1C9;border:1.5px solid #E0B443;color:#7A5200}
+.pwb-mini-del{background:#FDECEC;border:1.5px solid #F0B4AE;color:#B42318}
+.pwb-mini-cancel{background:#EEF3FB;border:1.5px solid #B8CBE6;color:#1E3A63;font-size:14px;font-weight:900}
+.pwb-edit-flag{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;color:#0A6A6E;background:#E3F5F4;border:1px solid #9BD3D1;border-radius:999px;padding:2px 6px;white-space:nowrap;letter-spacing:-.02em}
+.pwb-row.editing{border-color:#0A6A6E;background:#F7FEFB;box-shadow:0 0 0 1.5px rgba(10,106,110,.12)}
+.pwb-row.editing .pwb-input{border-color:#0A6A6E;background:#FFFFFF;box-shadow:0 0 0 3px rgba(10,106,110,.1)}
+@media (max-width:380px){
+  .pwb-mini{width:34px;height:34px;min-width:34px;min-height:34px;font-size:15px}
+}
+body.large-font .pwb-edit-flag{font-size:11.5px}
 </style>
 
 <style id="build-303">
