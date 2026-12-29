@@ -35965,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 06:28';
+const APP_BUILD = '2026-12-30 06:44';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -60871,13 +60871,13 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     for (var i = 0; i < list.length; i++) if (String(list[i].classKey) === String(classKey)) return list[i];
     return null;
   }
+  /* ✂️ 347) 카톡 문구에는 주소(URL)를 넣지 않는다 — ① 문구 먼저, ② 주소는 [🔗 링크 복사]로 따로 */
   function buildVisitKakaoText(classKey) {
     var info = findVisitClass(classKey);
     if (!info) return '';
-    return '[벧엘교회 고등부] ' + info.className + ' 심방 기록 고정 링크입니다 😊\n' +
+    return '[벧엘교회 고등부] ' + info.className + ' 심방 기록 고정 링크 안내입니다 😊\n' +
       '작성 후 저장하시면 고등부 앱에도 자동 저장됩니다!\n' +
-      '이 링크를 카톡 공지나 나와의 채팅방에 고정해 두시면, 매주 똑같은 주소로 간편하게 입력하실 수 있어요.\n' +
-      info.url;
+      '바로 아래에 보내드리는 주소를 카톡 공지나 나와의 채팅방에 고정해 두시면, 매주 똑같은 주소로 간편하게 입력하실 수 있어요.';
   }
   function execCopy344(text) {
     try {
@@ -60918,7 +60918,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     var info = findVisitClass(classKey);
     if (!info) return Promise.resolve(false);
     return copyText344(info.url).then(function (ok) {
-      if (ok) toast('🔗 ' + info.className + ' 심방 링크를 복사했어요.');
+      if (ok) toast('🔗 ' + info.className + ' 심방 주소만 복사했어요. 카톡에 붙여넣어 보내 주세요.');
       else { try { openShareTextModal(info.url, false); } catch (e) {} }
       return ok;
     });
@@ -60928,7 +60928,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     if (!info) return Promise.resolve(false);
     var text = buildVisitKakaoText(classKey);
     return copyText344(text).then(function (ok) {
-      if (ok) toast('💬 ' + info.className + ' 카톡 문구를 복사했어요. 카톡에 붙여넣어 보내 주세요.');
+      if (ok) toast('💬 ' + info.className + ' 카톡 문구를 복사했어요. 보내신 뒤 [🔗 링크 복사]로 주소도 따로 보내 주세요.');
       else { try { openShareTextModal(text, false); } catch (e) {} }
       return ok;
     });
@@ -60940,8 +60940,8 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     var list = visitFormClassList();
     var myCid = '';
     try { if (typeof teacherHomeroomClassId === 'function') myCid = teacherHomeroomClassId() || ''; } catch (e) {}
-    var html = '<p class="vl-tip">먼저 [💬 카톡 문구]를 보내고, [🔗 링크 복사]로 주소만 따로 보내 카톡 공지로 고정하면 가장 편해요!</p>' +
-      '<p class="vl-intro">반마다 <b>고정 주소</b>라 매주 같은 링크로 입력합니다. 선생님께 <b>[💬 카톡 문구]</b>를 복사해 보내면 카톡에서 바로 열립니다. 한 번 보낸 링크는 카톡에 <b>고정</b>해 두고 매주 같은 주소로 쓰세요.</p><div class="vl-list">';
+    var html = '<p class="vl-tip">① [💬 카톡 문구] 눌러 안내 글 먼저 보내기 → ② [🔗 링크 복사] 눌러 주소만 따로 보내 카톡 공지로 고정!</p>' +
+      '<p class="vl-intro">반마다 <b>고정 주소</b>라 매주 같은 링크로 입력합니다. <b>[💬 카톡 문구]</b>에는 주소가 들어가지 않으니 안내 글 먼저, <b>[🔗 링크 복사]</b>로 주소만 따로 보내 카톡에 <b>고정</b>해 두세요.</p><div class="vl-list">';
     list.forEach(function (it) {
       var mine = myCid && String(myCid) === String(it.classKey);
       html += '<div class="vl-row' + (mine ? ' mine' : '') + '" data-class-key="' + esc(it.classKey) + '">' +
