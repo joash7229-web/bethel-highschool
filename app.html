@@ -33337,9 +33337,17 @@ function readCurrentTeacherId() {
   if (!obj || typeof obj !== 'object') return '';
   const id = String(obj.id || '');
   if (!id) return '';
-  const dev = String(obj.dev == null ? '' : obj.dev);
-  if (dev && dev !== myDeviceTag()) return '';
+  /* 🔓 339) 2026-12-29 흥국 님 "기기 미인증 없이 안돼 그동안 한번은 다 들어 왔어" —
+     기기 표식(dev = UA+화면크기+DPR+언어 해시)은 크롬 업데이트·화면 크기·배율이 바뀌면 쉽게 달라진다.
+     이미 이름을 고른 담임 선생님이 그 때문에 '미확인 읽기 전용'으로 튕기지 않도록,
+     명부(teachers)에 실제로 있는 교사 ID 면 표식이 달라도 그대로 인정하고 dev 표식만 조용히 최신 값으로 맞춘다.
+     (명부에 없는 삭제된 교사 ID·깨진 값은 기존처럼 '' · restrictAdminMode·editDeleteAllowed·다른 반/삭제 잠금 등 권한 규칙은 하나도 완화하지 않는다) */
   if (!getTeacherById(id)) return '';
+  const dev = String(obj.dev == null ? '' : obj.dev);
+  const tag = myDeviceTag();
+  if (dev !== tag && tag) {
+    try { localStorage.setItem(CURRENT_TEACHER_KEY, JSON.stringify({ id: id, dev: tag, at: obj.at || Date.now() })); } catch (e) { /* 무시 */ }
+  }
   return id;
 }
 
@@ -33674,6 +33682,8 @@ function onMyTeacherPicked(value) {
   if (!t) { showToast('선생님을 찾지 못했습니다.', 'error'); populateMyTeacherSelect(); renderMyBar(); return; }
   myTeacherId = t.id;
   writeMyTeacherId(t.id);
+  /* 🔓 339) 상단 이름 고르기(select)에서도 bethel_current_teacher_v1 을 함께 갱신 — 앱 신원과 336판 접속 집계가 항상 같은 이름을 본다 */
+  try { writeCurrentTeacherId(t.id); } catch (e) { /* 무시 */ }
   populateMyTeacherSelect();
   try { applyEditLockUI(); } catch (e) { /* 무시 — 🔒 228) 지정자 여부가 바뀌면 수정 잠금 단추도 바로 맞춘다 */ }
   /* 🧑‍💼 반 미배정 총무단 교사(teacherIsNoClassAdmin)를 고르면 교사 인증 직후 관리자모드로 연다 */
@@ -35787,7 +35797,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 17:31';
+const APP_BUILD = '2026-12-29 17:41';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
