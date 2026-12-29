@@ -28101,6 +28101,7 @@ function deleteMeetingRecord(meetingId) {
     (linked > 0 ? ' 이 회의록으로 등록된 행사 ' + linked + '건도 함께 지워집니다.' : '') +
     ' 되돌릴 수 없습니다.',
     function () {
+      try { markExplicitMeetingDelete(); } catch (e) { /* 무시 */ }
       appState.meetings = (appState.meetings || []).filter(function (m) { return m.id !== meetingId; });
       if (linked > 0) appState.events = appState.events.filter(function (e) { return e.sourceMeetingId !== meetingId; });
       minuteFilesRemoveAll(meetingId);
@@ -35797,7 +35798,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 17:41';
+const APP_BUILD = '2026-12-29 22:04';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -39470,6 +39471,11 @@ function markExplicitVisitationDelete(count) {
     window._bethelExplicitVisDeleteUntil = Date.now() + 15000;
     window._bethelExplicitVisDeleteCount = Math.max(0, Number(count) || 0);
   } catch (e) { /* 무시 */ }
+}
+/* 🗒️ 명시적 회의록 삭제 허가 (340) — 사용자가 회의록 [삭제]를 누른 순간에만
+   BethelSync 의 meetings 감소 차단(guardDiff)을 15초·1회 push 동안 풀어 준다. */
+function markExplicitMeetingDelete() {
+  try { window._bethelExplicitMeetingDeleteUntil = Date.now() + 15000; } catch (e) { /* 무시 */ }
 }
 /* 🙏 심방 한번에 체크 ↔ 해제 토글 (2026-12-22 흥국 님 "심방체크 안돼" → "1")
    — 지금 화면(#section-attendance .att-row)에 보이는 학생 기준, 선택한 주일(currentAttendanceSunday()).
@@ -52980,6 +52986,14 @@ var BethelSync = (function () {
   var lastStaleMergedAt = 0;
   var lastRemoteSignalAt = 0;   /* 마지막으로 서버 소식(SSE 이벤트·폴링)을 받은 시각 — 이게 오래됐으면 보내기 전에 _meta 를 확인한다 */
   var suppressPendingOnce = false;   /* ⚡ 280) 오래된 탭 쓰기 차단 뒤 최신 자료로 갈아끼울 때 — 이 탭의 옛 로컬 변경은 얹지 않는다 */
+  /* ⚡ 340) 2026-12-29 19:48 s=205 덮어쓰기 근본 차단 도구
+     - hasAcceptedRemoteState : 이 탭이 서버 자료를 한 번이라도 받아들였는지 — 첫 pull 에서만 옛 로컬 배열 차이를 버린다
+     - pendingArraysDiscarded  : 첫 pull 에서 자동 push 를 막고 버린 최상위 배열 키 수(진단용)
+     - lastPullMetaS          : 이 탭이 마지막으로 받아들인(또는 내 PATCH 로 만든) 서버 _meta.s — 보내기 전 낙관적 락 */
+  var hasAcceptedRemoteState = false;
+  var pendingArraysDiscarded = 0;
+  var lastPullMetaS = null;
+  var initialArraySigs = null;   /* ⚡ 340) 탭을 연 순간의 배열별 서명(저장값 vs 스냅샷) — 열 때 이미 어긋나 있던 옛 사본 배열만 첫 pull 에서 버린다 */
 
   /* ------------------------------ 작은 도구 ------------------------------ */
   function clone(value) { return value === undefined || value === null ? value : JSON.parse(JSON.stringify(value)); }
@@ -53009,6 +53023,36 @@ var BethelSync = (function () {
     }
     var out = JSON.stringify(value);
     return out === undefined ? 'null' : out;
+  }
+
+  /* ⚡ 340) 사진·첨부 칸을 뺀 서명 — 경량 저장(lite)본과 원본이 사진 칸만 달라서 "다른 내용"으로 잘못 보지 않는다.
+     (buildLiteStateForStorage 가 빼는 칸: photo·image·images·files·receipt·dataUrl·imageOmitted) */
+  var MEDIA_COMPARE_SKIP = { photo: 1, image: 1, images: 1, files: 1, receipt: 1, dataUrl: 1, imageOmitted: 1 };
+  function canonJsonNoMedia(value) {
+    if (value === null || value === undefined) return 'null';
+    if (Array.isArray(value)) {
+      var arr = [];
+      for (var i = 0; i < value.length; i++) arr.push(canonJsonNoMedia(value[i]));
+      return '[' + arr.join(',') + ']';
+    }
+    if (typeof value === 'object') {
+      var keys = Object.keys(value).sort();
+      var parts = [];
+      for (var j = 0; j < keys.length; j++) {
+        if (MEDIA_COMPARE_SKIP[keys[j]]) continue;
+        var v = value[keys[j]];
+        if (v === undefined || typeof v === 'function' || typeof v === 'symbol') continue;
+        parts.push(JSON.stringify(keys[j]) + ':' + canonJsonNoMedia(v));
+      }
+      return '{' + parts.join(',') + '}';
+    }
+    var out = JSON.stringify(value);
+    return out === undefined ? 'null' : out;
+  }
+  function sigOfText(text) {
+    var h = 5381;
+    for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+    return text.length + ':' + (h >>> 0).toString(36);
   }
 
   function pickState(src) {
@@ -53207,6 +53251,14 @@ var BethelSync = (function () {
       window._bethelExplicitVisDeleteCount = 0;
     } catch (e) { /* 무시 */ }
   }
+  /* 🗒️ 명시적 회의록 삭제 허가 (340) — 회의록 [삭제] 단추를 누른 순간에만 meetings 감소 가드를 15초·1회 push 동안 푼다. */
+  function explicitMeetingDeleteFlagOn() {
+    try { return Number(window._bethelExplicitMeetingDeleteUntil || 0) > Date.now(); }
+    catch (e) { return false; }
+  }
+  function consumeExplicitMeetingDeleteFlag() {
+    try { window._bethelExplicitMeetingDeleteUntil = 0; } catch (e) { /* 무시 */ }
+  }
 
   /* 핵심 배열이 서버보다 갑자기 크게 줄어드는 비정상 변경은 자동으로 올리지 않는다.
      (예: 96명→88명, 신상 정보 0건, 심방 0건 — 오래된/기본값 기기가 서버를 덮는 사고 방지)
@@ -53229,6 +53281,11 @@ var BethelSync = (function () {
         if (sFilled >= 8 && cFilled < sFilled * 0.5 && (sFilled - cFilled) >= 5) { block(key, '신상 ' + sFilled + '→' + cFilled); return; }
       } else if (key === 'teachers') {
         if (sLen >= 5 && cLen < sLen - Math.max(1, Math.floor(sLen * 0.1))) block(key, sLen + '→' + cLen);
+      } else if (key === 'meetings') {
+        /* ⚡ 340) 2026-12-29 s=205 사고 — 옛 탭의 12/20 1건짜리 meetings 가 서버 3건을 덮었다.
+           teachers 처럼 감소를 차단하되, 사용자가 회의록 [삭제] 단추(deleteMeetingRecord → markExplicitMeetingDelete)로
+           직접 지운 경우만 15초·1회 push 동안 허용한다(visitations 명시적 해제와 같은 방식). */
+        if (sLen >= 2 && cLen < sLen && !explicitMeetingDeleteFlagOn()) block(key, sLen + '→' + cLen);
       } else if (key === 'visitations' || key === 'teacherVisitations') {
         if (key === 'visitations' && explicitVisDeleteFlagOn()) {
           /* 🙏 명시적 해제 — 차단하지 않고 허용한다(실제 PATCH 가 나간 뒤 pushNow 가 플래그를 소비) */
@@ -53737,7 +53794,7 @@ var BethelSync = (function () {
   /* 아직 서버에 못 올린 내 변경(이 폰에서만 바뀐 칸).
      서버에 실제로 들어 있는 자료(serverState)를 기준으로 사진·첨부를 채워 비교하고,
      비정상적으로 크게 줄어드는 변경은 빼 버린다. */
-  function pendingLocalDiff(serverState) {
+  function pendingLocalDiff(serverState, initialPull) {
     var base = syncedSnapshot || prePullBase;
     if (!base) return null;
     var basePicked = pickState(base);
@@ -53746,6 +53803,28 @@ var BethelSync = (function () {
     var safeBase = protectMediaInState(rich, basePicked);
     var safeCur = protectMediaInState(rich, pickState(appState));
     var pending = diffState(safeBase, safeCur);
+    /* ⚡ 340) 2026-12-29 19:48 s=205 덮어쓰기 근본 차단 —
+       이 탭이 서버 자료를 받기 전에 폰에 남아 있던 스냅샷과 저장값이 배열 칸(teachers·meetings 등)에서
+       어긋나 있으면 그 차이는 "아직 못 올린 내 수정"이 아니라 옛 사본이다. 첫 pull 에서는 서버 최신 배열을
+       무조건 우선해 자동 push 하지 않는다(delete pending[k]).
+       페이지를 연 뒤 사용자가 실제로 고친 내용은 schedulePush/pushNow 가 그대로 올린다. */
+    if (initialPull) {
+      Object.keys(pending).forEach(function (k) {
+        if (k.indexOf('/') >= 0) return;
+        if (ARRAY_FIELDS.indexOf(k) < 0 && !Array.isArray(pending[k])) return;
+        /* 이 탭을 열 때 폰 저장값과 스냅샷이 이미 어긋나 있던 배열이면서 그 뒤 사용자가 건드리지 않았다면 —
+           "아직 못 올린 내 수정"이 아니라 옛 사본이다 → 자동 push 금지(서버 최신 배열이 이긴다).
+           페이지를 연 뒤 사용자가 실제로 고친 배열(오프라인 편집 등)이면 그대로 둔다 → 정상 push(PATCH). */
+        var sig = initialArraySigs && initialArraySigs[k];
+        var nowSig = sigOfText(canonJsonNoMedia(Array.isArray(appState[k]) ? appState[k] : []));
+        var mismatchAtOpen = !!(sig && sig.snap !== null && sig.snap !== sig.cur);
+        var untouchedSinceOpen = !!(sig && sig.cur === nowSig);
+        if (mismatchAtOpen && untouchedSinceOpen) {
+          delete pending[k];
+          pendingArraysDiscarded += 1;
+        }
+      });
+    }
     return guardDiff(rich, safeCur, pending);
   }
 
@@ -53775,6 +53854,8 @@ var BethelSync = (function () {
     if (!keys.length) { if (statusKind !== 'offline') setStatus('live'); return; }
     /* 이번 PATCH 에 명시적 해제 허가로 통과한 visitations 변경이 들어 있으면, 서버로 나간 뒤 소비한다 */
     var explicitVisPush = Object.prototype.hasOwnProperty.call(diff, 'visitations') && explicitVisDeleteFlagOn();
+    /* 🗒️ 회의록 [삭제] 로 통과한 meetings 변경도 서버로 나간 뒤 허가 플래그를 소비한다 (340) */
+    var explicitMeetingPush = Object.prototype.hasOwnProperty.call(diff, 'meetings') && explicitMeetingDeleteFlagOn();
 
     var pushed = baseFull ? clone(safeBase) : {};
     applyDiff(pushed, diff);
@@ -53786,7 +53867,11 @@ var BethelSync = (function () {
        서버가 더 새로우면 전체 쓰기를 차단한 뒤 최신 자료를 먼저 pull(blockStalePush) 한다. */
     var baseMeta = (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null;
     fetchRemoteMeta().then(function (freshMeta) {
-      if (isRemoteMetaStale(freshMeta, baseMeta)) {
+      /* ⚡ 340) 낙관적 락 보강 — pull 직후 remoteSnapshot._meta 가 방금 fresh 값으로 덮여 비교가 무력해지지 않도록,
+         이 탭이 마지막으로 받아들인 서버 s(lastPullMetaS)와 방금 읽은 서버 s 가 다르면 뒤처진 탭으로 본다. */
+      var freshS = (isObj(freshMeta) && freshMeta.s != null && isFinite(Number(freshMeta.s))) ? Number(freshMeta.s) : null;
+      var lockStale = (freshS !== null && lastPullMetaS !== null && freshS !== lastPullMetaS);
+      if (lockStale || isRemoteMetaStale(freshMeta, baseMeta)) {
         pushInFlight = false;
         /* 🚨 289b) 바뀐 깊은 칸 하나(출석/<날짜>/<학생> 등)만 고친 동시 편집이면 — 최신을 먼저 pull 해 맞춘 뒤 그 칸만 다시 보낸다.
            그 밖(전체 덮어쓰기·배열·문자열 통째 쓰기)은 절대 보내지 않고 차단한다. */
@@ -53806,7 +53891,9 @@ var BethelSync = (function () {
         pushInFlight = false;
         /* 서버 PATCH 가 실제로 끝난 뒤에만 명시적 해제 허가를 소비한다(실패하면 남아 있어 재시도에 쓴다) */
         if (explicitVisPush) consumeExplicitVisDeleteFlag();
+        if (explicitMeetingPush) consumeExplicitMeetingDeleteFlag();
         lastSentOkSeq = seq;
+        lastPullMetaS = seq;
         noteRemoteSignal();
         stateEpoch += 1;
         syncedSnapshot = pickState(pushed);
@@ -53823,13 +53910,13 @@ var BethelSync = (function () {
         pushInFlight = false;
         setStatus('offline', err);
         /* 명시적 심방 해제가 실패하면 15초 허가가 살아 있는 동안은 짧게 다시 시도해 재시도로 마무리되게 한다 */
-        scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
+        scheduleRetry(((explicitVisPush && explicitVisDeleteFlagOn()) || (explicitMeetingPush && explicitMeetingDeleteFlagOn())) ? 2500 : undefined);
       });
     }, function (err) {
       /* _meta 확인 자체가 안 되면(연결 불안정) 보내지 않고 다음에 다시 시도한다 */
       pushInFlight = false;
       setStatus('offline', err);
-      scheduleRetry((explicitVisPush && explicitVisDeleteFlagOn()) ? 2500 : undefined);
+      scheduleRetry(((explicitVisPush && explicitVisDeleteFlagOn()) || (explicitMeetingPush && explicitMeetingDeleteFlagOn())) ? 2500 : undefined);
     });
   }
 
@@ -53851,10 +53938,11 @@ var BethelSync = (function () {
     }
     var state = remoteToState(remote);
     if (!state) return;
+    var isInitialPull = !hasAcceptedRemoteState;
     initialPullDone = true;
     serverEmptyConfirmed = false;
     noteRemoteSignal();
-    var pending = suppressPendingOnce ? null : pendingLocalDiff(state);
+    var pending = suppressPendingOnce ? null : pendingLocalDiff(state, isInitialPull);
     var candidate = clone(state);
     if (pending) applyDiff(candidate, pending);
 
@@ -53879,6 +53967,8 @@ var BethelSync = (function () {
     syncedSnapshot = pickState(state);       /* 서버에 실제로 들어 있는 것 */
     prePullBase = null;
     pendingPushAfterPull = false;
+    hasAcceptedRemoteState = true;
+    lastPullMetaS = (isObj(rm) && rm.s != null && isFinite(Number(rm.s))) ? Number(rm.s) : null;
     saveSnapshot();
 
     if (candidateJson === currentJson && currentHiddenTabs === candidateHiddenTabs && currentCustomTabs === candidateCustomTabs && currentNhHome === candidateNhHome && currentTeacherTabs === candidateTeacherTabs && currentEdAllow === candidateEdAllow) {
@@ -54112,6 +54202,19 @@ var BethelSync = (function () {
     if (syncedSnapshot && !isObj(syncedSnapshot)) syncedSnapshot = null;
     /* 최초 동기화 전에 이 폰이 들고 있던 상태 — 동기화가 끝나기 전에 고친 칸만 서버 위에 얹으려고 찍어 둔다 */
     prePullBase = (typeof appState !== 'undefined' && appState) ? pickState(appState) : null;
+    /* ⚡ 340) 탭을 연 순간 폰 저장값(appState)과 스냅샷(bethel_sync_snapshot_v1)의 배열 칸을 사진·첨부를 뺀 서명으로 찍어 둔다.
+       → 첫 pull 에서 "열 때부터 이미 옛 사본이던 배열"만 자동 push 에서 버리고, 연 뒤 사용자가 고친 배열은 지킨다. */
+    initialArraySigs = {};
+    (function () {
+      var snapPicked = isObj(syncedSnapshot) ? pickState(syncedSnapshot) : null;
+      var curPicked = prePullBase || pickState(appState);
+      for (var ai = 0; ai < ARRAY_FIELDS.length; ai++) {
+        var ak = ARRAY_FIELDS[ai];
+        var ac = Array.isArray(curPicked[ak]) ? curPicked[ak] : [];
+        var as = snapPicked ? (Array.isArray(snapPicked[ak]) ? snapPicked[ak] : []) : null;
+        initialArraySigs[ak] = { cur: sigOfText(canonJsonNoMedia(ac)), snap: as ? sigOfText(canonJsonNoMedia(as)) : null };
+      }
+    })();
 
     fetchRemote().then(onFirstFetch, function (err) {
       setStatus('offline', err);
@@ -54166,6 +54269,9 @@ var BethelSync = (function () {
         staleBlocked: staleBlockedCount, lastStaleBlockedAt: lastStaleBlockedAt,
         staleMerged: staleMergedCount, lastStaleMergedAt: lastStaleMergedAt,
         remoteMeta: (remoteSnapshot && isObj(remoteSnapshot._meta)) ? remoteSnapshot._meta : null,
+        lastPullMetaS: lastPullMetaS,
+        hasAcceptedRemoteState: hasAcceptedRemoteState,
+        pendingArraysDiscarded: pendingArraysDiscarded,
         explicitVisUntil: (function () { try { return Number(window._bethelExplicitVisDeleteUntil || 0); } catch (e) { return 0; } })()
       };
     }
