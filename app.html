@@ -12287,7 +12287,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           <span id="stu-photo-preview" class="stu-avatar lg" aria-hidden="true">?</span>
           <div class="photo-side">
             <span class="photo-title">📷 프로필 사진</span>
-            <p class="photo-hint" id="stu-photo-hint">사진을 넣으면 카드·명단·검색·학생 창에서 동그랗게 보입니다. 고른 사진은 작게 줄여서 저장합니다.</p>
+            <p class="photo-hint" id="stu-photo-hint">사진을 넣으면 카드·명단·검색·학생 창에서 동그랗게 보입니다. 큰 원본 사진도 자동으로 작게 줄여서 저장합니다.</p>
             <div class="photo-acts">
               <input type="file" id="edit-stu-photo-input" class="photo-file" accept="image/*" onchange="onStudentPhotoPicked(event)" aria-label="학생 사진 넣기 / 변경" />
               <button type="button" id="btn-stu-photo-pick" class="btn btn-sm btn-outline designated-only" onclick="pickStudentPhotoFile()">📷 사진 넣기 / 변경</button>
@@ -13121,7 +13121,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           <span id="tch-photo-preview" class="stu-avatar lg" aria-hidden="true">?</span>
           <div class="photo-side">
             <span class="photo-title">📷 프로필 사진</span>
-            <p class="photo-hint" id="tch-photo-hint">사진을 넣으면 교사 명단·검색·한눈에 보기에서 동그랗게 보입니다. 고른 사진은 작게 줄여서 저장합니다.</p>
+            <p class="photo-hint" id="tch-photo-hint">사진을 넣으면 교사 명단·검색·한눈에 보기에서 동그랗게 보입니다. 큰 원본 사진도 자동으로 작게 줄여서 저장합니다.</p>
             <div class="photo-acts">
               <input type="file" id="edit-tch-photo-input" class="photo-file" accept="image/*" onchange="onTeacherPhotoPicked(event)" aria-label="교사 사진 넣기 / 변경" />
               <button type="button" id="btn-tch-photo-pick" class="btn btn-sm btn-outline" onclick="pickTeacherPhotoFile()">📷 사진 넣기 / 변경</button>
@@ -30923,6 +30923,14 @@ function populateEditStudentTeamSelect(selectedCode) {
    저장값은 student.photo 에 담기는 작은 data:image/jpeg;base64 글자 하나다. */
 const PROFILE_PHOTO_SIZE = 400;
 const PROFILE_PHOTO_QUALITY = 0.82;
+/* 343) 큰 원본 사진도 바로 올릴 수 있게 — 디코드 메모리·저장 길이 안전장치 */
+const PROFILE_PHOTO_MAX_CHARS = 90000;                 /* dataUrl 길이 상한(≈67KB 원본 JPEG) — Firebase·localStorage 안전 */
+const PROFILE_PHOTO_LOW_MEM_BYTES = 4 * 1024 * 1024;   /* 4MB 넘는 원본은 디코드 단계부터 줄여서 읽는다 */
+const PROFILE_PHOTO_DECODE_CAP = 1600;                 /* 그때 긴 변을 1600px 로 제한(비율 유지 · 원본보다 키우지 않음) */
+const PROFILE_PHOTO_LOADING_BYTES = 2 * 1024 * 1024;   /* 2MB 넘으면 「줄이는 중」 안내를 먼저 띄운다 */
+const PROFILE_PHOTO_QUALITY_STEPS = [PROFILE_PHOTO_QUALITY, 0.72, 0.62, 0.52];   /* 1차: 같은 크기에서 화질만 낮춤 */
+const PROFILE_PHOTO_FALLBACK_SIZE = 320;               /* 2차: 그래도 길면 320px */
+const PROFILE_PHOTO_FALLBACK_STEPS = [0.65, 0.55];
 /* 이름마다 늘 같은 색이 나오는 이니셜 아바타 색 */
 const STUDENT_AVATAR_TONES = [
   { bg: '#efe3c8', fg: '#7a5a19' },
@@ -31023,49 +31031,192 @@ function paintStudentAvatar(el, name, photo, size, info) {
   el.textContent = studentInitials(name);
 }
 
-/* 이미지 파일을 읽어 가운데를 정사각형으로 잘라 줄인 JPEG 글자로 만든다 */
+/* 아이폰 원본 HEIC/HEIF 파일인지 (파일 이름 또는 MIME) */
+function isHeicPhotoFile(file) {
+  const name = String(file && file.name || '');
+  const type = String(file && file.type || '');
+  return /\.heic$|\.heif$/i.test(name) || /image\/hei[cf]/i.test(type);
+}
+
+/* 파일 앞부분(1MB)만 읽어 원본 가로·세로를 미리 본다 — 큰 사진을 「긴 변 1600px」로 줄여 디코드할 방향을 고르려고(원본보다 키우지 않는다) */
+function readImageSizeFromBytes(b) {
+  const n = b.length;
+  if (n < 24) return null;
+  /* PNG: 8바이트 서명 뒤 IHDR 가로·세로(빅엔디언) */
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) {
+    const w = ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0;
+    const h = ((b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]) >>> 0;
+    return (w && h) ? { w: w, h: h } : null;
+  }
+  /* JPEG: SOF 표시자(FFC0~CF 중 C4·C8·CC 제외) 안의 세로·가로 */
+  if (b[0] === 0xFF && b[1] === 0xD8) {
+    let i = 2;
+    while (i + 9 < n) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      const m = b[i + 1];
+      if (m === 0xFF) { i++; continue; }
+      if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+      if (m === 0xD9 || m === 0xDA) return null;
+      const len = (b[i + 2] << 8) | b[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        const h = (b[i + 5] << 8) | b[i + 6];
+        const w = (b[i + 7] << 8) | b[i + 8];
+        return (w && h) ? { w: w, h: h } : null;
+      }
+      if (len < 2) return null;
+      i += 2 + len;
+    }
+    return null;
+  }
+  /* WebP: RIFF....WEBP — VP8X(확장) · VP8(손실) · VP8L(무손실) */
+  if (n >= 30 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) {
+    const fourcc = String.fromCharCode(b[12], b[13], b[14], b[15]);
+    if (fourcc === 'VP8X') {
+      const w = 1 + (b[24] | (b[25] << 8) | (b[26] << 16));
+      const h = 1 + (b[27] | (b[28] << 8) | (b[29] << 16));
+      return (w && h) ? { w: w, h: h } : null;
+    }
+    if (fourcc === 'VP8 ') {
+      const w = (b[26] | (b[27] << 8)) & 0x3FFF;
+      const h = (b[28] | (b[29] << 8)) & 0x3FFF;
+      return (w && h) ? { w: w, h: h } : null;
+    }
+    if (fourcc === 'VP8L') {
+      const bits = (b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24)) >>> 0;
+      const w = 1 + (bits & 0x3FFF);
+      const h = 1 + ((bits >> 14) & 0x3FFF);
+      return (w && h) ? { w: w, h: h } : null;
+    }
+    return null;
+  }
+  /* GIF: 「GIF87a」·「GIF89a」 뒤 가로·세로(리틀엔디언) */
+  if (n >= 10 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) {
+    const w = b[6] | (b[7] << 8);
+    const h = b[8] | (b[9] << 8);
+    return (w && h) ? { w: w, h: h } : null;
+  }
+  /* BMP: 「BM」 뒤 가로(18)·세로(22, 음수면 위아래 뒤집힘) */
+  if (b[0] === 0x42 && b[1] === 0x4D) {
+    const w = (b[18] | (b[19] << 8) | (b[20] << 16) | (b[21] << 24)) >>> 0;
+    const rawH = (b[22] | (b[23] << 8) | (b[24] << 16) | (b[25] << 24)) | 0;
+    const h = Math.abs(rawH);
+    return (w && h) ? { w: w, h: h } : null;
+  }
+  return null;
+}
+
+function peekImageSize(file) {
+  return new Promise(function (resolve) {
+    try {
+      const head = file && typeof file.slice === 'function' ? file.slice(0, 1048576) : file;
+      if (!head || typeof head.arrayBuffer !== 'function') { resolve(null); return; }
+      head.arrayBuffer().then(function (buf) {
+        try { resolve(readImageSizeFromBytes(new Uint8Array(buf))); }
+        catch (e) { resolve(null); }
+      }).catch(function () { resolve(null); });
+    } catch (e) { resolve(null); }
+  });
+}
+
+/* 이미지 파일을 읽어 가운데를 정사각형으로 잘라 줄인 JPEG 글자로 만든다
+   343) ① createImageBitmap + close() 로 큰 원본도 메모리를 적게 쓴다(4MB 넘는 원본은 긴 변 1600px 로 미리 줄여 디코드) → 실패하면 기존 <img> 방식
+        ② dataUrl 이 90,000자를 넘으면 화질 0.72 → 0.62 → 0.52, 그래도 길면 320px · 0.65 → 0.55 로 낮춰 저장 크기를 보장한다
+        ③ HEIC/HEIF 를 못 읽으면 아이폰 사진 안내를 내려 준다 */
 function compressProfilePhoto(file) {
   return new Promise(function (resolve, reject) {
-    let url = '';
-    try { url = URL.createObjectURL(file); } catch (e) { reject(new Error('사진 파일을 열지 못했습니다.')); return; }
-    const img = new Image();
-    const fail = function () {
-      try { URL.revokeObjectURL(url); } catch (e) { /* 무시 */ }
+    if (file && Number(file.size || 0) > PROFILE_PHOTO_LOADING_BYTES) {
+      try { showToast('사진 용량을 자동으로 줄이고 있어요...'); } catch (e) { /* 무시 */ }
+    }
+    const decodeFail = function () {
+      if (isHeicPhotoFile(file)) {
+        reject(new Error('아이폰 원본(HEIC) 사진은 이 기기에서 바로 읽지 못했어요. 사진을 캡처하거나 카카오톡으로 한 번 보낸 뒤 올려 주세요.'));
+        return;
+      }
       reject(new Error('사진으로 읽을 수 없는 파일입니다. jpg·png·webp 사진을 골라 주세요.'));
     };
-    img.onload = function () {
-      try { URL.revokeObjectURL(url); } catch (e) { /* 무시 */ }
-      try {
-        const w = img.naturalWidth || img.width || 0;
-        const h = img.naturalHeight || img.height || 0;
-        if (!w || !h) { reject(new Error('사진 크기를 읽지 못했습니다. 다른 사진으로 해 보세요.')); return; }
-        const side = Math.min(w, h);
-        const sx = Math.floor((w - side) / 2);
-        const sy = Math.floor((h - side) / 2);
-        const out = Math.max(1, Math.min(PROFILE_PHOTO_SIZE, side));
-        const canvas = document.createElement('canvas');
+
+    /* source(ImageBitmap 또는 <img>)를 가운데 정사각형으로 잘라 JPEG 글자로 — 길면 화질·크기를 단계적으로 낮춘다 */
+    const encodeSquare = function (source) {
+      const w = source.naturalWidth || source.width || 0;
+      const h = source.naturalHeight || source.height || 0;
+      if (!w || !h) throw new Error('사진 크기를 읽지 못했습니다. 다른 사진으로 해 보세요.');
+      const side = Math.min(w, h);
+      const sx = Math.floor((w - side) / 2);
+      const sy = Math.floor((h - side) / 2);
+      const startOut = Math.max(1, Math.min(PROFILE_PHOTO_SIZE, side));
+      const smallOut = Math.min(PROFILE_PHOTO_FALLBACK_SIZE, startOut);
+      const canvas = document.createElement('canvas');
+      let drawnOut = 0;
+      const paint = function (out) {
+        if (drawnOut === out) return true;
         canvas.width = out;
         canvas.height = out;
         const ctx = canvas.getContext('2d');
-        if (!ctx) { reject(new Error('사진을 줄이지 못했습니다. 다른 사진으로 해 보세요.')); return; }
+        if (!ctx) return false;
         ctx.fillStyle = '#ffffff'; /* 투명한 PNG도 하얀 바탕 위에 놓는다(JPEG에는 투명이 없다) */
         ctx.fillRect(0, 0, out, out);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
+        ctx.drawImage(source, sx, sy, side, side, 0, 0, out, out);
+        drawnOut = out;
+        return true;
+      };
+      const steps = [];
+      PROFILE_PHOTO_QUALITY_STEPS.forEach(function (q) { steps.push([startOut, q]); });
+      PROFILE_PHOTO_FALLBACK_STEPS.forEach(function (q) { steps.push([smallOut, q]); });
+      let smallest = '';
+      for (let i = 0; i < steps.length; i++) {
+        const out = steps[i][0];
+        const q = steps[i][1];
+        if (!paint(out)) throw new Error('사진을 줄이지 못했습니다. 다른 사진으로 해 보세요.');
         let dataUrl = '';
-        try { dataUrl = canvas.toDataURL('image/jpeg', PROFILE_PHOTO_QUALITY); } catch (e) { dataUrl = ''; }
-        if (!/^data:image\/jpeg;base64,.+/.test(dataUrl)) {
-          reject(new Error('사진을 저장 모양으로 바꾸지 못했습니다. 다른 사진으로 해 보세요.'));
-          return;
-        }
-        resolve(dataUrl);
-      } catch (err) {
-        reject(new Error('사진을 줄이지 못했습니다. 다른 사진으로 해 보세요.'));
+        try { dataUrl = canvas.toDataURL('image/jpeg', q); } catch (e) { dataUrl = ''; }
+        if (!/^data:image\/jpeg;base64,.+/.test(dataUrl)) continue;
+        if (!smallest || dataUrl.length < smallest.length) smallest = dataUrl;
+        if (dataUrl.length <= PROFILE_PHOTO_MAX_CHARS) return dataUrl;
       }
+      if (smallest) return smallest;
+      throw new Error('사진을 저장 모양으로 바꾸지 못했습니다. 다른 사진으로 해 보세요.');
     };
-    img.onerror = fail;
-    try { img.src = url; } catch (e) { fail(); }
+
+    const finishWith = function (source, close) {
+      let dataUrl = '';
+      try { dataUrl = encodeSquare(source); }
+      catch (err) { if (close) { try { close(); } catch (e) { /* 무시 */ } } reject(err); return; }
+      if (close) { try { close(); } catch (e) { /* 무시 */ } }
+      resolve(dataUrl);
+    };
+
+    /* 2순위: 기존 방식 — Object URL + <img> (다 쓰면 URL 해제) */
+    const decodeWithImg = function () {
+      let url = '';
+      try { url = URL.createObjectURL(file); }
+      catch (e) { reject(new Error('사진 파일을 열지 못했습니다.')); return; }
+      const img = new Image();
+      const revoke = function () { try { URL.revokeObjectURL(url); url = ''; } catch (e) { /* 무시 */ } };
+      img.onload = function () { revoke(); finishWith(img, null); };
+      img.onerror = function () { revoke(); decodeFail(); };
+      try { img.src = url; } catch (e) { revoke(); decodeFail(); }
+    };
+
+    /* 1순위: createImageBitmap — 큰 원본은 긴 변 1600px 로 줄여 디코드하고, 쓴 비트맵은 close() 로 바로 메모리를 돌려준다 */
+    if (typeof createImageBitmap !== 'function') { decodeWithImg(); return; }
+    const big = Number(file && file.size || 0) > PROFILE_PHOTO_LOW_MEM_BYTES;
+    (big ? peekImageSize(file) : Promise.resolve(null)).then(function (dim) {
+      const opts = { imageOrientation: 'from-image' };
+      if (dim && dim.w && dim.h && Math.max(dim.w, dim.h) > PROFILE_PHOTO_DECODE_CAP) {
+        if (dim.w >= dim.h) opts.resizeWidth = PROFILE_PHOTO_DECODE_CAP;
+        else opts.resizeHeight = PROFILE_PHOTO_DECODE_CAP;
+      }
+      let bp;
+      try { bp = createImageBitmap(file, opts); } catch (e) { bp = null; }
+      if (!bp || typeof bp.then !== 'function') { decodeWithImg(); return; }
+      bp.then(function (bmp) {
+        finishWith(bmp, function () { bmp.close(); });
+      }).catch(function () {
+        decodeWithImg();   /* createImageBitmap 이 못 읽으면 <img> 로 한 번 더 시도 */
+      });
+    }).catch(function () { decodeWithImg(); });
   });
 }
 
@@ -31111,7 +31262,7 @@ function refreshStudentPhotoField() {
   if (hintEl) {
     hintEl.textContent = photo
       ? '사진을 누르면 크게 볼 수 있고, 거기서 바로 바꾸거나 지울 수도 있습니다. 다른 사진으로 바꾸려면 [📷 사진 넣기 / 변경]을 누르세요. [신상카드 저장]을 누르면 보관됩니다.'
-      : '사진을 넣으면 카드·명단·검색·학생 창에서 동그랗게 보입니다. 고른 사진은 작게 줄여서 저장합니다.';
+      : '사진을 넣으면 카드·명단·검색·학생 창에서 동그랗게 보입니다. 큰 원본 사진도 자동으로 작게 줄여서 저장합니다.';
   }
   return photo;
 }
@@ -31217,7 +31368,7 @@ function refreshTeacherPhotoField() {
   if (hintEl) {
     hintEl.textContent = photo
       ? '사진을 누르면 크게 볼 수 있고, 거기서 바로 바꾸거나 지울 수도 있습니다. 다른 사진으로 바꾸려면 [📷 사진 넣기 / 변경]을 누르세요. [교사 저장]을 누르면 보관됩니다.'
-      : '사진을 넣으면 교사 명단·검색·한눈에 보기에서 동그랗게 보입니다. 고른 사진은 작게 줄여서 저장합니다.';
+      : '사진을 넣으면 교사 명단·검색·한눈에 보기에서 동그랗게 보입니다. 큰 원본 사진도 자동으로 작게 줄여서 저장합니다.';
   }
   return photo;
 }
@@ -35798,7 +35949,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 23:24';
+const APP_BUILD = '2026-12-30 03:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
