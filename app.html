@@ -9730,13 +9730,14 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           </div>
         </div>
         <div class="att-bulk">
-          <!-- 🌐📥📋 331) 관리자 전용 주일 3종 세트 — 홈피 열기 · 홈피 엑셀 반영 · 보고 요약 복사 (관리자모드에서만 보임) -->
+          <!-- 🌐📥📋 333) 관리자 전용 주일 3종 세트 — 홈피 출석 열기 · 교회 출석 엑셀 반영 · 보고 요약 복사 (관리자모드에서만 보임) -->
           <div class="att-hompi-3set admin-only" id="att-hompi-3set" role="group" aria-label="관리자 주일 3종 세트">
-            <a class="btn att-hompi-btn" id="att-hompi-open-btn" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('att')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 창으로 엽니다 · 통계 → 엑셀 내려받기">🌐 홈피 열기</a>
-            <button type="button" class="btn att-hompi-btn" id="att-hompi-import-btn" onclick="triggerChurchAttImportFromTop()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다">📥 홈피 엑셀 반영</button>
+            <a class="btn att-hompi-btn" id="att-hompi-open-btn" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('att')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 창으로 엽니다 · 부서 → 통계 → 엑셀로 내려받기">🌐 홈피 출석 열기</a>
+            <button type="button" class="btn att-hompi-btn" id="att-hompi-import-btn" onclick="triggerChurchAttImportFromTop()" title="교회 홈피에서 부서 → 통계 → 엑셀로 내려받기 한 출석 엑셀(.xlsx · .csv)을 골라 출석부에 자동 반영합니다">📥 교회 출석 엑셀 반영</button>
             <!-- 📋 326) 보고 요약 복사 — 관리자모드 · 출석 체크 기록이 1명 이상일 때만 활성 -->
             <button type="button" class="btn btn-brief att-hompi-btn" id="att-brief-copy-btn" onclick="copyBriefReport('att')" title="이 주일 출석을 단톡방에 붙여넣을 3줄 요약으로 복사합니다">📋 보고 요약 복사</button>
             <span class="bbc-hint" id="att-brief-hint">출석 체크 후 복사 가능</span>
+            <div class="att-hompi-guide" id="att-hompi-guide"><span>🌐 부서 → 통계 → 엑셀로 내려받기</span><span>📥 내려받은 .xlsx / .csv 자동 반영</span></div>
           </div>
           <button type="button" class="btn btn-kakao" id="att-share-btn" onclick="shareAttendanceSummary()" title="이 주일 출석 문구를 복사합니다">📋 출석 요약 복사</button>
           <button type="button" class="btn btn-primary designated-only" onclick="openNewStudentModal()">+ 학생 등록</button>
@@ -11418,9 +11419,9 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
             <span>📤 교회 홈페이지용 명단 받기</span>
             <span class="cap">엑셀 .xlsx</span>
           </button>
-          <button type="button" class="export-btn eb-outline" id="church-att-import-btn" style="cursor:pointer" onclick="document.getElementById('church-att-file-input').click()">
-            <span>📥 교회 출석 엑셀 바로 반영</span>
-            <span class="cap">.xlsx / .csv</span>
+          <button type="button" class="export-btn eb-outline ch-hp-import-btn" id="church-att-import-btn" style="cursor:pointer" onclick="document.getElementById('church-att-file-input').click()">
+            <span class="ch-hp-main">📥 교회 출석 엑셀 반영</span>
+            <span class="ch-hp-sub">내려받은 .xlsx / .csv 자동 반영</span>
           </button>
           <input type="file" id="church-att-file-input" accept=".xlsx,.csv" onchange="onChurchAttendanceFileChosen(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
         </div>
@@ -11428,8 +11429,8 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           <span class="ch-copy-main">📋 주일 출석 옮겨 적기 표</span>
           <span class="ch-copy-sub">반별 출석·결석·미체크 이름만 한눈에 · bedel.or.kr</span>
         </button>
-        <p class="ch-att-note">교회 홈페이지 [통계 → 엑셀로 내려받기] 파일을 올리면 미리보기 후 출석부에 반영돼요.</p>
-        <a class="ch-att-link" id="church-att-open-link" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer">⛪ 교회 출석체크 열기 <span aria-hidden="true">↗</span></a>
+        <p class="ch-att-note">교회 홈페이지 [부서 → 통계 → 엑셀로 내려받기] 파일을 올리면 미리보기 후 출석부에 자동 반영돼요.</p>
+        <a class="ch-att-link" id="church-att-open-link" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('card')"><span class="ch-hp-main">⛪ 홈피 출석 열기 <span aria-hidden="true">↗</span></span><span class="ch-hp-sub">부서 → 통계 → 엑셀로 내려받기</span></a>
       </div>
 
       <!-- 초보자용: 다른 선생님 폰과 기록 맞추기 -->
@@ -13308,8 +13309,9 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <div class="ash-sec" id="ash-sec-week">
         <div class="ash-sec-head"><b>📌 주일·보고 바로가기</b><small>주일 업무를 한 화면에서 바로</small></div>
         <div class="ash-grid" role="group" aria-label="주일·보고 바로가기">
-          <a class="ash-btn" id="ash-homepi-open" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('hub')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 탭으로 엽니다 · 통계 → 엑셀 내려받기"><span class="ash-ic" aria-hidden="true">🌐</span><span class="ash-txt"><b>홈피 출석 열기</b><small>bedel.or.kr/my<br> → 통계 → 엑셀 내려받기</small></span></a>
-          <button type="button" class="ash-btn" id="ash-homepi-import" onclick="adminHubChurchImport()" title="교회 홈페이지에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 반영합니다"><span class="ash-ic" aria-hidden="true">📥</span><span class="ash-txt"><b>홈피 엑셀 반영</b><small>내려받은 .xlsx / .csv<br> 바로 반영</small></span></button>
+          <a class="ash-btn" id="ash-homepi-open" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('hub')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 탭으로 엽니다 · 부서 → 통계 → 엑셀로 내려받기"><span class="ash-ic" aria-hidden="true">🌐</span><span class="ash-txt"><b>홈피 출석 열기</b><small>부서 → 통계 →<br> 엑셀로 내려받기</small></span></a>
+          <button type="button" class="ash-btn" id="ash-homepi-import" onclick="adminHubChurchImport()" title="교회 홈피에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 자동 반영합니다"><span class="ash-ic" aria-hidden="true">📥</span><span class="ash-txt"><b>교회 출석 엑셀 반영</b><small>내려받은 .xlsx / .csv<br> 자동 반영</small></span></button>
+          <button type="button" class="ash-btn" id="ash-att-copy" onclick="adminHubChurchCopy()" title="주일 출석을 반별 출석·결석·미체크 이름으로 한눈에 모아 교회 홈페이지(bedel.or.kr)에 옮겨 적게 해 줍니다"><span class="ash-ic" aria-hidden="true">📋</span><span class="ash-txt"><b>주일 출석 옮겨 적기 표</b><small>우리 앱 체크 → 홈피 옮겨 적기</small></span></button>
           <button type="button" class="ash-btn" id="ash-school-group" onclick="adminSettingsHubGo('school-group')" title="학교별 출석 현황 · 보고 문구 복사 · 한 장 이미지 · 기도 짝 추천"><span class="ash-ic" aria-hidden="true">🏫</span><span class="ash-txt"><b>학교별·기도짝</b><small>학교별 현황 · 보고 문구 · 기도 짝</small></span></button>
           <button type="button" class="ash-btn" id="ash-freshman" onclick="adminSettingsHubGo('freshman')" title="1학년 신입생·새가족 환영 카드와 준비 현황"><span class="ash-ic" aria-hidden="true">🎒</span><span class="ash-txt"><b>신입생 환영 카드</b><small>1학년 준비 현황 · 환영 인사</small></span></button>
           <button type="button" class="ash-btn" id="ash-year-calendar" onclick="adminSettingsHubGo('year-calendar')" title="1~12월 고등부 행사를 한 장으로 보는 연중 달력"><span class="ash-ic" aria-hidden="true">📅</span><span class="ash-txt"><b>연중 달력</b><small>1~12월 행사 한 장 보기</small></span></button>
@@ -35744,7 +35746,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 09:05';
+const APP_BUILD = '2026-12-29 09:43';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -52608,12 +52610,36 @@ function applyChurchAttendanceImport() {
     n++;
     if (c.to === '출석') p++; else if (c.to === '결석') a++;
   });
+  /* 📥 333) 적용 완료 → 출석 탭(#att-hompi-3set)으로 바로 이동해 방금 반영한 결과와 [📋 보고 요약 복사]를 한곳에서 확인.
+     · 반영한 주일(plan.dates)이 지금 고른 주일과 다르면 가장 최근 반영 주일로 옮겨 그 주일 출석부·보고 요약이 바로 뜨게 한다.
+     · 기존 파싱·저장(saveState) 로직은 그대로 — 화면 이동·날짜 선택·완료 토스트만 보강. */
+  try {
+    const ds = (Array.isArray(plan.dates) ? plan.dates : []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }).sort();
+    if (ds.length) {
+      const curEl = document.getElementById('attendance-date');
+      const curVal = (curEl && curEl.value) || '';
+      const target = ds.indexOf(curVal) >= 0 ? curVal : ds[ds.length - 1];
+      if (target && target !== curVal && isSundayDate(target)) {
+        if (curEl) curEl.value = target;
+        try { selectedCalendarDate = target; updateSundayIndicatorUI(target); } catch (eS1) { /* 무시 */ }
+        try { updateTeacherDateUI(target); } catch (eS2) { /* 무시 */ }
+      }
+    }
+  } catch (eD) { /* 무시 */ }
   churchAttendancePlan = null;
   closeModal('church-att-preview-modal');
   saveState();
-  try { renderAttendanceView(); } catch (e1) { /* 무시 */ }
+  try {
+    if (currentTab !== 'attendance') switchTab('attendance');
+    else renderAttendanceView();
+  } catch (e1) { try { renderAttendanceView(); } catch (e1b) { /* 무시 */ } }
   try { updateGlobalBriefingBar(); } catch (e2) { /* 무시 */ }
-  showToast('✅ 교회 출석 엑셀을 출석부에 반영했습니다 (' + n + '건 · 출석 ' + p + ' · 결석 ' + a + ')');
+  try { updateBriefCopyButtons(); } catch (e3) { /* 무시 */ }
+  try {
+    const setEl = document.getElementById('att-hompi-3set');
+    if (setEl && setEl.scrollIntoView) setEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (e4) { /* 무시 */ }
+  showToast('✅ ' + n + '명 출석 반영 완료!');
 }
 
 /* ==========================================================================
@@ -58950,12 +58976,47 @@ function adminHubChurchImport() {
    · where='hub' — 관리 설정 한눈에 창을 기존처럼 닫고, 가벼운 토스트 표시 (새 탭 열기는 기존 <a target="_blank"> 그대로)
    · where='att' — 관리자 출석 탭 맨 위 [🌐 홈피 열기] 클릭 시 토스트만 표시 (새 탭 열기 방해 0) */
 function homepiExcelHint(where) {
+  /* 🌐 333) 열기 버튼 3곳(허브 · 출석 탭 · 교회 홈페이지 연계 카드) 공용 — 같은 토스트 하나로 통일.
+     · where='hub' — 관리 설정 한눈에 창을 기존처럼 닫고 토스트 (새 탭 열기는 기존 <a target="_blank"> 그대로) */
   if (where === 'hub') {
     try { closeAdminSettingsHub(); } catch (e) { /* 무시 */ }
-    showToast('홈피 [통계 → 엑셀 내려받기] 후 옆 버튼으로 반영하세요!');
-  } else {
-    showToast('홈피 [통계 → 엑셀 내려받기] 후 옆 [홈피 엑셀 반영] 누르세요!');
   }
+  showToast('홈피 [부서 → 통계 → 엑셀로 내려받기] 후 [교회 출석 엑셀 반영] 누르세요!');
+  return true;
+}
+</script>
+
+<style id="build-333">
+/* ==========================================================================
+   🌐📥📋 333) 2026-12-29 — 홈피 열기 · 교회 출석 엑셀 반영 문구 3곳 통일 + 허브 [옮겨 적기 표] + 적용 완료 → 출석 탭 이동
+   · 열기: 홈피 출석 열기 / 부서 → 통계 → 엑셀로 내려받기 / 토스트 통일
+   · 반영: 교회 출석 엑셀 반영 / 내려받은 .xlsx / .csv 자동 반영
+   · 3곳: ① 출석 탭 #att-hompi-3set ② #admin-settings-hub-modal ③ #church-homepage-card
+   ========================================================================== */
+/* ① 출석 탭 맨 위 3종 세트 — 라벨이 길어져 412 에서 2줄(열기+반영 / 보고 요약 복사)로 자연 줄바꿈, 넘침 0 */
+#att-hompi-3set .att-hompi-guide{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:2px 8px;min-width:0;padding:0 2px;font-size:11.5px;font-weight:700;line-height:1.35;color:#4B6475;letter-spacing:-.01em}
+#att-hompi-3set .att-hompi-guide span{white-space:nowrap}
+/* ② 관리 설정 한눈에 — 새 [📋 주일 출석 옮겨 적기 표] 라벨이 2열 카드 밖으로 잘리지 않게 살짝 조정 */
+#admin-settings-hub-modal #ash-att-copy b{font-size:15.5px}
+@media (max-width:380px){
+  #admin-settings-hub-modal #ash-att-copy b{font-size:14px}
+}
+/* ③ 교회 홈페이지 연계 카드 — 반영 버튼·열기 링크를 2줄(라벨 + 안내)로 통일 */
+#church-homepage-card #church-att-import-btn{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;min-height:54px;padding:8px 12px}
+#church-homepage-card .ch-hp-main{font-size:14px;font-weight:800;line-height:1.3}
+#church-homepage-card #church-att-import-btn .ch-hp-sub{font-size:11.5px;font-weight:700;line-height:1.3;color:var(--muted);opacity:1}
+#church-homepage-card #church-att-open-link{flex-direction:column;gap:2px;min-height:54px;padding:7px 12px}
+#church-homepage-card #church-att-open-link .ch-hp-sub{font-size:11.5px;font-weight:700;line-height:1.3;color:#3E6E9C;opacity:1}
+</style>
+<script>
+/* 📋 333) 관리 설정 한눈에 [📋 주일 출석 옮겨 적기 표] — 허브를 기존처럼 닫고, 교회 홈페이지 연계 카드 버튼과
+   같은 핸들러 openChurchAttendanceCopyModal() 을 연다(중복 구현 0). */
+function adminHubChurchCopy() {
+  if (typeof isDesignatedEditor === 'function' && !isDesignatedEditor()) { showToast('관리 설정은 지정된 관리자만 열 수 있어요.', 'warning'); return false; }
+  closeAdminSettingsHub();
+  setTimeout(function () {
+    try { openChurchAttendanceCopyModal(); } catch (e) { /* 무시 */ }
+  }, 100);
   return true;
 }
 </script>
