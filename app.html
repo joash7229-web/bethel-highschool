@@ -11419,11 +11419,11 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
             <span>📤 교회 홈페이지용 명단 받기</span>
             <span class="cap">엑셀 .xlsx</span>
           </button>
-          <button type="button" class="export-btn eb-outline ch-hp-import-btn" id="church-att-import-btn" style="cursor:pointer" onclick="document.getElementById('church-att-file-input').click()">
+          <button type="button" class="export-btn eb-outline ch-hp-import-btn" id="church-att-import-btn" style="cursor:pointer" onclick="triggerChurchAttImportFromTop()">
             <span class="ch-hp-main">📥 교회 출석 엑셀 반영</span>
             <span class="ch-hp-sub">내려받은 .xlsx / .csv 자동 반영</span>
           </button>
-          <input type="file" id="church-att-file-input" accept=".xlsx,.csv" onchange="onChurchAttendanceFileChosen(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
+          <input type="file" id="church-att-file-input" accept=".xlsx,.csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*" onchange="onChurchAttendanceFileChosen(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
         </div>
         <button type="button" id="church-att-copy-open-btn" onclick="openChurchAttendanceCopyModal()" title="주일 출석을 반별 출석·결석·미체크 이름으로 한눈에 모아 교회 홈페이지(bedel.or.kr)에 옮겨 적게 해 줍니다 (관리자 전용)">
           <span class="ch-copy-main">📋 주일 출석 옮겨 적기 표</span>
@@ -35746,7 +35746,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-29 09:43';
+const APP_BUILD = '2026-12-29 11:52';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -54744,11 +54744,11 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-church-link .ic{color:
         <div class="ciq-step"><span class="n">2</span><div><b>아래 버튼으로 파일 고르기</b><small>.xlsx · .csv</small></div></div>
         <div class="ciq-step"><span class="n">3</span><div><b>미리보기 확인 → [적용하기]</b><small>[적용하기]를 누르기 전에는 출석부가 바뀌지 않아요</small></div></div>
       </div>
-      <button type="button" class="ciq-file-btn" id="ciq-file-pick-btn" onclick="document.getElementById('church-att-quick-file-input').click()">
+      <button type="button" class="ciq-file-btn" id="ciq-file-pick-btn" onclick="churchAttQuickPick()">
         <span class="ciq-file-ic" aria-hidden="true">📂</span>
         <span><b>교회 출석 엑셀 파일 고르기</b><small>.xlsx · .csv</small></span>
       </button>
-      <input type="file" id="church-att-quick-file-input" accept=".xlsx,.csv" onchange="onChurchAttendanceFileChosenFromQuick(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
+      <input type="file" id="church-att-quick-file-input" accept=".xlsx,.csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*" onchange="onChurchAttendanceFileChosenFromQuick(event)" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" />
       <p class="ciq-note">파일을 고르면 매칭 학생·날짜·변동 건수를 먼저 보여 주고, 아래 <b>[적용하기]</b>를 눌러야 출석부에 반영돼요.</p>
     </div>
     <div class="modal-foot">
@@ -59019,6 +59019,35 @@ function adminHubChurchCopy() {
   }, 100);
   return true;
 }
+</script>
+
+<script id="build-334">
+/* 📂 334) 2026-12-29 — 안드로이드 CSV 파일 안 보임 수정 + '다운로드' 폴더 안내 토스트
+   · #church-att-file-input · #church-att-quick-file-input accept 를 넓힘(위 input 태그) — 기존 파싱·검증 그대로
+   · 파일 창을 여는 3곳(출석 탭 · 관리 설정 한눈에 · 홈피 연계 카드) → triggerChurchAttImportFromTop 하나로 · 빠른 반영 창 → churchAttQuickPick
+   · 파일 창이 안 보이면 왼쪽 위 ≡ → [다운로드] 폴더에서 고르라는 가벼운 토스트(동작·권한·DB 쓰기 0) */
+(function () {
+  var HINT = '파일 창이 안 보이면 왼쪽 위 ≡ → [다운로드] 폴더에서 고르세요!';
+  function hint() { try { showToast(HINT, 'info', { ms: 4500 }); } catch (e) { /* 무시 */ } }
+  var origTop = window.triggerChurchAttImportFromTop;
+  window.triggerChurchAttImportFromTop = function () {
+    var r = (typeof origTop === 'function') ? origTop.apply(this, arguments) : false;
+    if (r) hint();
+    return r;
+  };
+  window.churchAttQuickPick = function () {
+    var inp = document.getElementById('church-att-quick-file-input');
+    if (!inp) return false;
+    try { inp.click(); } catch (e) { return false; }
+    hint();
+    return true;
+  };
+  /* 파일 창을 그냥 닫고 돌아온 때(cancel)에도 같은 안내를 다시 보여 준다 — 폴더에서 못 찾았을 때 바로 보이게 */
+  ['church-att-file-input', 'church-att-quick-file-input'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('cancel', hint);
+  });
+})();
 </script>
 
 </body>
