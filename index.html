@@ -3171,5 +3171,111 @@
   })();
   </script>
 
+<script id="build-336">
+/* ==========================================================================
+   📈 336) 2026-12-29 — 선생님 접속 기록 '조용한 기록' (화면·버튼·모달 없음 · 보는 곳은 채팅의 솜이)
+   · 경로: https://bethel-highschool-default-rtdb.firebaseio.com/bethel_teacher_visits/{teacherId 또는 _anon}
+     값: { total, ym:'YYYY-MM'(KST), ymCount, lastAt, lastDay:'YYYY-MM-DD'(KST) }
+   · 이 기기의 localStorage.bethel_current_teacher_v1 의 {id} 만 사용한다 (이름·연락처 등 개인정보 저장 0)
+   · 같은 기기 · 같은 교사는 30분에 1번만 전송 — sessionStorage + localStorage.bethel_visit_last_sent_v1
+     (index.html → app.html 로 이어서 열어도 이중 집계 0)
+   · 실패해도 앱 동작을 절대 막지 않는다 (try/catch · 비동기). bethel_state 는 읽지도 쓰지도 않는다.
+   ========================================================================== */
+(function () {
+  try {
+    var DB_ROOT = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+    var VISITS_PATH = 'bethel_teacher_visits';
+    var LAST_KEY = 'bethel_visit_last_sent_v1';
+    var SESS_KEY = 'bethel_visit_sent_session_v1';
+    var WINDOW_MS = 30 * 60 * 1000;
+    var CUR_KEY = 'bethel_current_teacher_v1';
+    if (typeof fetch !== 'function' || typeof JSON === 'undefined') return;
+
+    var now = Date.now();
+
+    function visitKey() {
+      var id = '';
+      try {
+        var raw = localStorage.getItem(CUR_KEY) || '';
+        if (raw) {
+          var obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object' && obj.id != null) id = String(obj.id).trim();
+        }
+      } catch (e) { id = ''; }
+      /* Firebase 키에 못 쓰는 글자(. $ # [ ] /)나 빈 값이면 이름 없는 기기(_anon)로 합산 */
+      if (!id || /[.#$\[\]\/]/.test(id)) return '_anon';
+      return id;
+    }
+
+    /* 한국 시간(KST = UTC+9) 기준의 이번 달 · 오늘 */
+    function kstDate(ts) {
+      var d = new Date(ts + 9 * 3600 * 1000);
+      var y = d.getUTCFullYear();
+      var m = d.getUTCMonth() + 1;
+      var day = d.getUTCDate();
+      var mm = (m < 10 ? '0' : '') + m;
+      var dd = (day < 10 ? '0' : '') + day;
+      return { ym: y + '-' + mm, day: y + '-' + mm + '-' + dd };
+    }
+
+    function readMark(raw) {
+      try {
+        if (!raw) return null;
+        var o = JSON.parse(raw);
+        if (!o || typeof o !== 'object') return null;
+        var at = Number(o.at) || 0;
+        if (!o.id || !at) return null;
+        return { id: String(o.id), at: at };
+      } catch (e) { return null; }
+    }
+
+    var key = visitKey();
+    var lsMark = null, ssMark = null;
+    try { lsMark = readMark(localStorage.getItem(LAST_KEY)); } catch (e1) { lsMark = null; }
+    try { ssMark = readMark(sessionStorage.getItem(SESS_KEY)); } catch (e2) { ssMark = null; }
+    if (lsMark && lsMark.id === key && now - lsMark.at >= 0 && now - lsMark.at < WINDOW_MS) return;
+    if (ssMark && ssMark.id === key && now - ssMark.at >= 0 && now - ssMark.at < WINDOW_MS) return;
+
+    /* 보내기 전에 먼저 '보냄' 표시 — index.html → app.html 로 바로 넘어가도 이중 집계 0.
+       읽기·쓰기에 실패하면 표시를 지워 다음 방문 때 다시 시도한다. */
+    var stamp = JSON.stringify({ id: key, at: now });
+    function unmark() {
+      try { if (localStorage.getItem(LAST_KEY) === stamp) localStorage.removeItem(LAST_KEY); } catch (e3) { /* 무시 */ }
+      try { if (sessionStorage.getItem(SESS_KEY) === stamp) sessionStorage.removeItem(SESS_KEY); } catch (e4) { /* 무시 */ }
+    }
+    try { localStorage.setItem(LAST_KEY, stamp); } catch (e5) { /* 무시 */ }
+    try { sessionStorage.setItem(SESS_KEY, stamp); } catch (e6) { /* 무시 */ }
+
+    var base = DB_ROOT + '/' + VISITS_PATH + '/' + encodeURIComponent(key) + '.json';
+    var kd = kstDate(now);
+
+    fetch(base + '?t=' + now, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error('read ' + (res ? res.status : 0));
+        return res.json();
+      })
+      .then(function (prev) {
+        if (!prev || typeof prev !== 'object') prev = {};
+        var sameMonth = String(prev.ym || '') === kd.ym;
+        var next = {
+          total: (Number(prev.total) || 0) + 1,
+          ym: kd.ym,
+          ymCount: (sameMonth ? (Number(prev.ymCount) || 0) : 0) + 1,
+          lastAt: now,
+          lastDay: kd.day
+        };
+        return fetch(base, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(next)
+        }).then(function (r2) {
+          if (!r2 || !r2.ok) throw new Error('write ' + (r2 ? r2.status : 0));
+        });
+      })
+      .catch(function () { unmark(); });
+  } catch (e) { /* 접속 기록을 못 해도 앱은 그대로 동작한다 */ }
+})();
+</script>
+
 </body>
 </html>
