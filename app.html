@@ -35961,7 +35961,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 04:55';
+const APP_BUILD = '2026-12-30 06:18';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -60871,7 +60871,8 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     var info = findVisitClass(classKey);
     if (!info) return '';
     return '[벧엘교회 고등부] ' + info.className + ' 심방 기록 고정 링크입니다 😊\n' +
-      '이 링크를 카톡 공지나 나와의 채팅방에 고정해 두시면, 매주 똑같은 주소로 간편하게 입력하실 수 있어요!\n' +
+      '작성 후 저장하시면 고등부 앱에도 자동 저장됩니다!\n' +
+      '이 링크를 카톡 공지나 나와의 채팅방에 고정해 두시면, 매주 똑같은 주소로 간편하게 입력하실 수 있어요.\n' +
       info.url;
   }
   function execCopy344(text) {
@@ -61197,21 +61198,30 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     }
   }
 
-  /* ---------------- 학생 통합 창(#student-hub-modal) 기록 목록 ---------------- */
+  /* ---------------- 학생 통합 창(#student-hub-modal) 기록 목록 ----------------
+     ✅ 345) 심방 방법은 머리줄에 한 번만(💬 문자 · 💬 카톡 링크) · 내용/기도제목은 라벨 붙은 칸으로 나눠서
+        (내용·기도제목이 둘 다 없으면 '체크만 완료 (내용·기도제목 없음)' 한 줄) */
   function inboxHubCardHtml(it, ro) {
-    var methods = (!ro && it.methods && it.methods.length)
-      ? '<div class="vl-method-chips">' + it.methods.map(function (m) { return '<span class="vl-method">' + esc((METHOD_ICON[m] || '') + ' ' + m) + '</span>'; }).join('') + '</div>'
-      : '';
+    var mtext = '';
+    if (!ro) {
+      var ms = (it.methods && it.methods.length) ? it.methods : (it.method ? [it.method] : []);
+      mtext = ms.map(function (m) { return (METHOD_ICON[m] || '') + ' ' + m; }).join('·');
+    }
+    var note = ro ? '' : String(it.note || '').trim();
+    var prayer = String(it.prayer || '').trim();
+    var body = '';
+    if (note) body += '<div class="v345-rec-block note"><div class="v345-rec-label">📝 특이사항·내용</div><div class="v345-rec-text">' + esc(note) + '</div></div>';
+    if (prayer) body += '<div class="v345-rec-block prayer"><div class="v345-rec-label">🙏 기도제목</div><div class="v345-rec-text">' + esc(prayer) + '</div></div>';
+    if (!ro && !note && !prayer) body += '<div class="v345-rec-empty-line">체크만 완료 (내용·기도제목 없음)</div>';
     return '<div class="hub-rec vl-kakao-card" data-inbox-id="' + esc(it.id) + '">' +
       '<div class="hub-rec-top">' +
         '<span class="hub-rec-date">' + esc(dShort(it.date)) + '</span>' +
-        '<span class="hub-rec-type">' + esc(ro ? '🙏 기도제목' : (it.method || '심방')) + '</span>' +
+        (ro ? '<span class="hub-rec-type">🙏 기도제목</span>'
+            : '<span class="hub-rec-type v345-rec-method">' + esc(mtext || '심방') + '</span>') +
         '<span class="badge vl-kakao-badge">💬 카톡 링크</span>' +
         (it.teacherName ? '<span class="hub-rec-by">' + esc(it.teacherName) + '</span>' : '') +
       '</div>' +
-      methods +
-      (ro ? '' : (it.note ? '<div class="hub-rec-body vl-card-note">' + esc(it.note) + '</div>' : '')) +
-      (it.prayer ? '<div class="hub-rec-prayer">🙏 ' + esc(it.prayer) + '</div>' : '') +
+      body +
     '</div>';
   }
   function appendInboxToHubRecords(stu, ro) {
@@ -61428,5 +61438,405 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
 })();
 </script>
 
+
+<style id="build-345">
+/* ==========================================================================
+   ✅ 345) 2026-12-30 — 흥국 님 "심방이 들어오면 구분이 필요 색이 변하는 뭐 그런것"
+     · "아니면 완료로 변화게" · "심방도 뭐로 했는지 알수 있도록"
+     · 심방 기록(카톡 링크 bethel_visit_inbox · 앱 appState.visitations)이 있는 학생 카드를
+       한눈에 초록으로 구분 — 왼쪽 초록 막대 5px · 연민트 배경 #f0fdf4 · 초록 테두리 #86efac
+     · 우리 반 [📝 심방] → [✅ 완료](진한 초록) · ☰ 한눈에 아이콘 📝 → ✅
+     · 배지: 💬 카톡 · 📞 전화 / ✅ 📞 전화 (여러 개면 📞 전화·🙏 기도) · 기도제목 있으면 🙏 기도제목
+     · 우리 반 · 출석 탭 · 심방 탭 카드 모두 · 화면 장식만(저장·DB 쓰기 0)
+   ========================================================================== */
+/* ① 카드 색 구분 — 우리 반 ▢ 자세히 | ☰ 한눈에 */
+.myc-list .myc-card.v345-visited{background:#f0fdf4 !important;border-color:#86efac !important;border-left:5px solid #16a34a !important;box-shadow:0 2px 10px -6px rgba(22,163,74,.35)}
+.myc-list .myc-row.v345-visited{background:#f0fdf4 !important;border-color:#86efac !important;border-left:5px solid #16a34a !important}
+.myc-list .myc-row.v345-visited:active{background:#e3f8ea !important}
+/* ① 카드 색 구분 — 출석 탭 */
+#section-attendance .att-row.v345-visited{background:#f0fdf4 !important;border-color:#86efac !important;border-left-color:#16a34a !important}
+#section-attendance .att-row.v345-visited:nth-child(even){background:#e8f9ee !important}
+/* ① 카드 색 구분 — 심방 탭 */
+#care-list .care-card.care-stu.v345-visited{background:#f0fdf4 !important;border-color:#86efac !important;border-left-color:#16a34a !important;box-shadow:0 0 0 2px rgba(34,197,94,.18),0 2px 8px rgba(22,163,74,.12) !important}
+
+/* ② 완료 버튼 — 우리 반 [📝 심방] → [✅ 완료] */
+.myc-list .myc-card .myc-acts .myc-visit.v345-done{background:#dcfce7 !important;border:2px solid #22c55e !important;color:#15803d !important;font-weight:900 !important;box-shadow:0 4px 10px -6px rgba(22,163,74,.6)}
+.myc-list .myc-card .myc-acts .myc-visit.v345-done:active{background:#bbf7d0 !important}
+.myc-list .myc-row .myc-ic.myc-ic-visit.v345-done{background:#dcfce7 !important;border-color:#22c55e !important}
+/* ② 심방 탭 — [📝 심방 기록·보기] 초록 */
+#care-list .care-card.care-stu.v345-visited .care-acts .care-vis-open{background:#dcfce7 !important;border:2px solid #22c55e !important;color:#15803d !important}
+#care-list .care-card.care-stu.v345-visited .care-acts .care-vis-open:active{background:#bbf7d0 !important}
+
+/* ③ 배지 — 💬 카톡 · 📞 전화 | ✅ 📞 전화 | 🙏 기도제목 */
+.v345-badge{display:inline-flex;align-items:center;gap:3px;max-width:100%;box-sizing:border-box;font-size:13px;font-weight:900;letter-spacing:-.02em;line-height:1.25;border-radius:999px;padding:3px 9px;white-space:nowrap;border:1.5px solid #6ee7b7;background:#d1fae5;color:#065f46}
+.v345-badge.app{border-color:#22c55e;background:#dcfce7;color:#15803d}
+.v345-badge.pray{font-size:11.5px;font-weight:800;padding:2px 8px;border:1px solid #fde047;background:#fef9c3;color:#854d0e}
+.myc-list .myc-row .v345-badge{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;padding:2px 6px;border-width:1px;line-height:1.2}
+#section-attendance .att-name .v345-badge{font-size:13px}
+@media (max-width:380px){
+  .v345-badge{font-size:12.5px;padding:3px 8px}
+  .myc-list .myc-row .v345-badge{font-size:10px;padding:2px 5px}
+  #section-attendance .att-name .v345-badge{font-size:12px;padding:2px 7px}
+}
+/* ④ 학생 통합 창 심방 기록 카드 — 방법은 머리줄에 한 번 · 내용/기도제목 라벨 칸 · 날짜 사이 구분선 */
+#student-hub-modal #hub-rec-list.hub-rec-list{gap:10px}
+#student-hub-modal #hub-rec-list .hub-rec.vis{border:1.5px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:12px;background:#ffffff;padding:10px 12px;gap:7px}
+#student-hub-modal #hub-rec-list .hub-rec.vl-kakao-card{border:1.5px solid #F3E2A0;border-left:4px solid #EAB308;border-radius:12px;background:#FFFDF2;padding:10px 12px;gap:7px}
+#student-hub-modal #hub-rec-list .hub-rec-top{font-size:13.5px;gap:6px}
+#student-hub-modal #hub-rec-list .hub-rec.vl-kakao-card .hub-rec-type.v345-rec-method{background:#e0f2fe;color:#075985;font-weight:900;font-size:13px;padding:1px 8px}
+#student-hub-modal #hub-rec-list .vl-hub-sep{margin:6px 0 0;padding-top:12px;border-top:1.5px dashed #cbd5e1}
+.v345-rec-block{display:flex;flex-direction:column;gap:2px;min-width:0;border-radius:10px;padding:8px 10px 9px 11px;border-left:4px solid #64748b;background:#f8fafc}
+.v345-rec-block .v345-rec-label{font-size:12.5px;font-weight:900;color:#475569;letter-spacing:-.01em;line-height:1.3}
+.v345-rec-block .v345-rec-text{font-size:15.5px;font-weight:700;color:#0f172a;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.v345-rec-block.prayer{border-left-color:#10b981;background:#ecfdf5}
+.v345-rec-block.prayer .v345-rec-label{color:#047857}
+.v345-rec-empty-line{font-size:14px;font-weight:700;color:#64748b;padding:1px 2px;line-height:1.45}
+@media (max-width:380px){ .v345-rec-block .v345-rec-text{font-size:15px} }
+</style>
+
+<script id="build-345">
+/* ==========================================================================
+   ✅ 345) 2026-12-30 — 심방 완료 학생 카드 색 구분 (장식 전용 · 저장 0)
+     · 데이터: window._bethelVisitInboxItems(344 카톡 링크) + appState.visitations(앱 심방)
+     · 우리 반·출석 카드: 기준 주일(hubRefSunday · 출석 날짜) ~ 오늘 사이 심방 기록
+     · 심방 탭 카드: 지금까지 심방 기록(날짜 제한 없음)이 있는 학생
+     · render* 함수 감싸기 + MutationObserver + fetchVisitInbox 완료 후 다시 칠한다
+   ========================================================================== */
+(function () {
+  'use strict';
+  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var METHOD_ORDER = ['전화', '문자', '만남', '기도'];
+  var TYPE2METHOD = {
+    '전화심방': '전화', '전화': '전화', '보호자연락': '전화',
+    '카톡/문자': '문자', '문자': '문자',
+    '대면심방': '만남', '만남': '만남', '가정방문': '만남',
+    '기도': '기도'
+  };
+  var VISIT_LABEL = '📝 심방';
+  var ROW_ICON = '📝';
+  var DONE_ICON = '✅';
+  var DONE_LABEL = '✅ 완료';
+  var observer = null;
+  var painting = false;
+  var scheduled = false;
+
+  function todayStr() {
+    try { return String(getTodayString() || ''); } catch (e) { return ''; }
+  }
+  function isoDate(s) {
+    s = String(s == null ? '' : s);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  }
+  function sundayOfMyClass() {
+    try { return isoDate(hubRefSunday()) || todayStr(); } catch (e1) { return todayStr(); }
+  }
+  function sundayOfAttendance() {
+    try { return isoDate(currentAttendanceSunday()) || sundayOfMyClass(); } catch (e1) { return sundayOfMyClass(); }
+  }
+
+  /* sid 학생의 심방 요약 — refDate 가 있으면 그 주일~오늘 사이 기록만, 없으면 전체 기간.
+     없으면 null · { kakao, app, methods[], prayer, lastDate } */
+  function visitInfo(sid, refDate) {
+    var from = refDate ? isoDate(refDate) : '';
+    var today = todayStr();
+    var info = { kakao: false, app: false, methods: [], prayer: false, lastDate: '' };
+    function inRange(d) {
+      if (!d) return false;
+      if (from && d < from) return false;
+      if (from && today && d > today) return false;
+      return true;
+    }
+    function addMethod(m) {
+      m = String(m || '');
+      if (METHOD_ORDER.indexOf(m) >= 0 && info.methods.indexOf(m) < 0) info.methods.push(m);
+    }
+    var items = (Array.isArray(window._bethelVisitInboxItems)) ? window._bethelVisitInboxItems : [];
+    var i, d;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || String(it.studentId) !== String(sid)) continue;
+      d = isoDate(it.date);
+      if (!inRange(d)) continue;
+      info.kakao = true;
+      var ms = Array.isArray(it.methods) ? it.methods : (it.method ? [it.method] : []);
+      for (var a = 0; a < ms.length; a++) addMethod(ms[a]);
+      if (String(it.prayer || '').trim()) info.prayer = true;
+      if (d > info.lastDate) info.lastDate = d;
+    }
+    var vs = (appState && Array.isArray(appState.visitations)) ? appState.visitations : [];
+    for (i = 0; i < vs.length; i++) {
+      var v = vs[i];
+      if (!v || String(v.studentId) !== String(sid)) continue;
+      d = isoDate(v.date);
+      if (!inRange(d)) continue;
+      info.app = true;
+      addMethod(TYPE2METHOD[String(v.type || '')]);
+      if (String(v.prayer || '').trim()) info.prayer = true;
+      if (d > info.lastDate) info.lastDate = d;
+    }
+    if (!info.kakao && !info.app) return null;
+    info.methods.sort(function (x, y) { return METHOD_ORDER.indexOf(x) - METHOD_ORDER.indexOf(y); });
+    return info;
+  }
+
+  function methodsText(methods) {
+    if (!methods || !methods.length) return '';
+    return methods.map(function (m) { return (METHOD_ICON[m] || '') + ' ' + m; }).join('·');
+  }
+  function badgeList(info) {
+    var mt = methodsText(info.methods);
+    var out = [];
+    if (info.kakao) out.push({ text: '💬 카톡 · ' + (mt || '심방'), cls: 'v345-badge kakao' });
+    else out.push({ text: mt ? ('✅ ' + mt) : '✅ 심방 완료', cls: 'v345-badge app' });
+    if (info.prayer) out.push({ text: '🙏 기도제목', cls: 'v345-badge pray' });
+    return out;
+  }
+  /* ☰ 한눈에 짧은 한 줄용 — 방법만 짧게(한 가지면 아이콘+이름 · 여러 가지면 이름만 이어서) */
+  function compactBadgeText(info) {
+    var ms = info.methods || [];
+    if (!ms.length) return info.kakao ? '💬 카톡' : '✅ 심방';
+    if (ms.length === 1) return (METHOD_ICON[ms[0]] || '') + ' ' + ms[0];
+    return ms.join('·');
+  }
+  function sigOf(info, kind) {
+    if (!info) return '';
+    return kind + '|' + (info.kakao ? 'k' : 'a') + '|' + info.methods.join(',') + '|' + (info.prayer ? 'p' : '');
+  }
+  function makeBadge(part) {
+    var s = document.createElement('span');
+    s.className = part.cls;
+    s.textContent = part.text;
+    return s;
+  }
+
+  function clearMarks(card) {
+    if (!card.hasAttribute('data-v345-sig')) return;
+    card.removeAttribute('data-v345-sig');
+    card.classList.remove('v345-visited');
+    var bs = card.querySelectorAll('.v345-badge');
+    for (var i = 0; i < bs.length; i++) { if (bs[i].parentNode) bs[i].parentNode.removeChild(bs[i]); }
+    var mk = card.querySelector('.v345-mk');
+    if (mk && mk.parentNode) {
+      if (mk.classList.contains('myc-tags') && mk.children.length === 0) mk.parentNode.removeChild(mk);
+      else mk.classList.remove('v345-mk');
+    }
+    var vbtn = card.querySelector('.myc-acts .myc-visit.v345-done');
+    if (vbtn) { vbtn.classList.remove('v345-done'); vbtn.textContent = VISIT_LABEL; }
+    var ico = card.querySelector('.myc-ic-visit.v345-done');
+    if (ico) { ico.classList.remove('v345-done'); ico.textContent = ROW_ICON; }
+  }
+
+  function beginCard(card, info, kind) {
+    var sig = sigOf(info, kind);
+    if ((card.getAttribute('data-v345-sig') || '') === sig) return false;   /* 이미 같은 모양 — 손대지 않음 */
+    clearMarks(card);
+    if (!info) return false;
+    card.classList.add('v345-visited');
+    card.setAttribute('data-v345-sig', sig);
+    return true;
+  }
+
+  function paintMyClass() {
+    var listEl = document.getElementById('myclass-list');
+    if (!listEl) return;
+    var ref = sundayOfMyClass();
+    var cards = listEl.querySelectorAll('.myc-item[data-student-id]');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var sid = card.getAttribute('data-student-id');
+      var info = visitInfo(sid, ref);
+      var isRow = card.classList.contains('myc-row');
+      var changed = beginCard(card, info, isRow ? 'row' : 'card');
+      if (!info || !changed) continue;
+      var parts = badgeList(info);
+      var k;
+      if (isRow) {
+        var ico = card.querySelector('.myc-ic-visit');
+        if (ico) { ico.classList.add('v345-done'); ico.textContent = DONE_ICON; }
+        if (card.querySelector('.myc-row-vis')) continue;   /* 이미 연락 칩이 있는 줄은 그 칩만 */
+        var acts = card.querySelector('.myc-row-acts');
+        if (acts && acts.parentNode === card) card.insertBefore(makeBadge({ text: compactBadgeText(info), cls: 'v345-badge ' + (info.kakao ? 'kakao' : 'app') }), acts);   /* 한눈에 줄은 방법 배지 하나만 */
+      } else {
+        var vbtn = card.querySelector('.myc-acts .myc-visit');
+        if (vbtn) { vbtn.classList.add('v345-done'); vbtn.textContent = DONE_LABEL; }
+        var tags = card.querySelector('.myc-tags');
+        if (!tags) {
+          tags = document.createElement('div');
+          tags.className = 'myc-tags v345-mk';
+          var top = card.querySelector('.myc-card-top');
+          if (top && top.parentNode === card) card.insertBefore(tags, top.nextSibling);
+          else card.appendChild(tags);
+        }
+        for (k = 0; k < parts.length; k++) tags.appendChild(makeBadge(parts[k]));
+      }
+    }
+  }
+
+  function paintAttendance() {
+    var rows = document.querySelectorAll('#section-attendance .att-row[data-student-id]');
+    if (!rows.length) return;
+    var ref = sundayOfAttendance();
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var sid = row.getAttribute('data-student-id');
+      var info = visitInfo(sid, ref);
+      var changed = beginCard(row, info, 'att');
+      if (!info || !changed) continue;
+      var box = row.querySelector('.att-name');
+      if (!box) continue;
+      var parts = badgeList(info);
+      for (var k = 0; k < parts.length; k++) box.appendChild(makeBadge(parts[k]));
+    }
+  }
+
+  function paintVisitation() {
+    var cards = document.querySelectorAll('#care-list .care-card.care-stu[data-student-id]');
+    if (!cards.length) return;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var sid = card.getAttribute('data-student-id');
+      var info = visitInfo(sid, '');
+      var changed = beginCard(card, info, 'care');
+      if (!info || !changed) continue;
+      var flags = card.querySelector('.stu-flags');
+      if (!flags) {
+        flags = document.createElement('div');
+        flags.className = 'stu-flags v345-mk';
+        var nm = card.querySelector('.stu-name');
+        if (nm && nm.parentNode === card) card.insertBefore(flags, nm.nextSibling);
+        else card.appendChild(flags);
+      }
+      var parts = badgeList(info);
+      for (var k = parts.length - 1; k >= 0; k--) flags.insertBefore(makeBadge(parts[k]), flags.firstChild);
+    }
+  }
+
+  function paintAll() {
+    if (painting) return;
+    painting = true;
+    if (observer) { try { observer.takeRecords(); observer.disconnect(); } catch (e0) {} }
+    try { paintMyClass(); } catch (e1) {}
+    try { paintAttendance(); } catch (e2) {}
+    try { paintVisitation(); } catch (e3) {}
+    if (observer) startObserver();
+    painting = false;
+  }
+  function schedulePaint() {
+    if (scheduled) return;
+    scheduled = true;
+    var run = function () { scheduled = false; paintAll(); };
+    try { (window.requestAnimationFrame || window.setTimeout)(run, 16); } catch (e) { setTimeout(run, 16); }
+  }
+
+  function startObserver() {
+    if (!observer || typeof MutationObserver === 'undefined') return;
+    var ids = ['myclass-list', 'attendance-list', 'care-list'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) { try { observer.observe(el, { childList: true, subtree: true }); } catch (e) {} }
+    }
+  }
+
+  function wrapFn(name) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__v345) return;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { schedulePaint(); } catch (e) {}
+      return r;
+    };
+    wrapped.__v345 = true;
+    window[name] = wrapped;
+  }
+
+  ['renderMyClassView', 'renderAttendanceView', 'renderVisitationView', 'switchTab'].forEach(wrapFn);
+
+  /* 344 인박스(카톡 링크 심방) 읽기가 끝나면(처음 부팅 요청 포함) 바로 다시 칠한다 */
+  function hookInbox() {
+    var origFetch = window.fetchVisitInbox;
+    if (typeof origFetch !== 'function') return;
+    if (!origFetch.__v345) {
+      var wf = function () {
+        var p = origFetch.apply(this, arguments);
+        try { if (p && typeof p.then === 'function') p.then(function () { schedulePaint(); }, function () {}); } catch (e) {}
+        return p;
+      };
+      wf.__v345 = true;
+      window.fetchVisitInbox = wf;
+    }
+    try {
+      var p0 = origFetch.call(window, false);
+      if (p0 && typeof p0.then === 'function') p0.then(function () { schedulePaint(); }, function () {});
+    } catch (e0) {}
+  }
+
+  /* ④ 학생 통합 창 심방 기록 — 앱 심방 카드(.hub-rec.vis)도 내용/기도제목을 라벨 칸으로
+        (카톡 링크 카드는 344 inboxHubCardHtml 이 직접 그린다) */
+  var TYPE_LABEL_ICON = { '문자': '💬', '카톡/문자': '💬', '전화심방': '📞', '전화': '📞', '대면심방': '🤝', '만남': '🤝', '가정방문': '🏠', '보호자연락': '📞', '기도': '🙏', '기타': '✏️' };
+  function upgradeHubRecords() {
+    var box = document.getElementById('hub-rec-list');
+    if (!box) return;
+    var cards = box.querySelectorAll('.hub-rec.vis');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.getAttribute('data-v345-rec') === '1') continue;
+      var typeEl = card.querySelector('.hub-rec-type');
+      if (typeEl) {
+        var tt = String(typeEl.textContent || '').trim();
+        if (tt && TYPE_LABEL_ICON[tt]) typeEl.textContent = TYPE_LABEL_ICON[tt] + ' ' + tt;
+      }
+      var body = card.querySelector('.hub-rec-body');
+      var note = body ? String(body.textContent || '').trim() : '';
+      var prayerEl = card.querySelector('.hub-rec-prayer');
+      var prayer = prayerEl ? String(prayerEl.textContent || '').replace(/^\s*🙏\s*/, '').trim() : '';
+      if (body) {
+        if (note) {
+          body.className = 'v345-rec-block note';
+          body.innerHTML = '<div class="v345-rec-label">📝 특이사항·내용</div><div class="v345-rec-text"></div>';
+          body.querySelector('.v345-rec-text').textContent = note;
+        } else if (body.parentNode) {
+          body.parentNode.removeChild(body);
+        }
+      }
+      if (prayerEl) {
+        if (prayer) {
+          prayerEl.className = 'v345-rec-block prayer';
+          prayerEl.innerHTML = '<div class="v345-rec-label">🙏 기도제목</div><div class="v345-rec-text"></div>';
+          prayerEl.querySelector('.v345-rec-text').textContent = prayer;
+        } else if (prayerEl.parentNode) {
+          prayerEl.parentNode.removeChild(prayerEl);
+        }
+      }
+      if (!note && !prayer) {
+        var line = document.createElement('div');
+        line.className = 'v345-rec-empty-line';
+        line.textContent = '체크만 완료 (내용·기도제목 없음)';
+        card.appendChild(line);
+      }
+      card.setAttribute('data-v345-rec', '1');
+    }
+  }
+  function wrapHubRecords() {
+    var orig = window.renderHubRecords;
+    if (typeof orig !== 'function' || orig.__v345) return;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { upgradeHubRecords(); } catch (e) {}
+      return r;
+    };
+    wrapped.__v345 = true;
+    window.renderHubRecords = wrapped;
+  }
+  wrapHubRecords();
+
+  try { observer = new MutationObserver(function () { schedulePaint(); }); } catch (eO) { observer = null; }
+  hookInbox();
+  startObserver();
+  schedulePaint();
+  try { window.addEventListener('load', function () { schedulePaint(); }); } catch (eL) {}
+  window._v345Paint = paintAll;
+  window._v345VisitInfo = visitInfo;
+})();
+</script>
 </body>
 </html>

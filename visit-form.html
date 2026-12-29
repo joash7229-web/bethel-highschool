@@ -68,6 +68,19 @@
   .stu-card.written{border-color:#9bded3;background:#fbfffe}
   .stu-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .stu-name{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#0f172a;min-width:0;overflow-wrap:anywhere}
+  /* 📞 학생 본인 전화번호 + 바로 전화·문자 — 이름 아래 한 줄(줄바꿈 0) */
+  .stu-contact{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;margin-top:3px}
+  .stu-phone{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;min-height:36px;font-size:15px;font-weight:800;letter-spacing:.01em;color:#0f3d3a;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .stu-phone:active{color:#0f766e}
+  .stu-cta{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;font-size:18px;line-height:1;text-decoration:none;border:1.6px solid transparent;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .stu-cta-call{background:#DCFCE7;border-color:#86EFAC}
+  .stu-cta-sms{background:#EFF6FF;border-color:#93C5FD}
+  .stu-cta:active{filter:brightness(.95)}
+  @media (max-width:380px){
+    .stu-contact{gap:5px}
+    .stu-phone{font-size:14.5px}
+    .stu-cta{width:38px;height:38px;font-size:17px}
+  }
   .note-toggle{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:13.5px;font-weight:800;white-space:nowrap;cursor:pointer}
   .note-toggle:active{filter:brightness(.97)}
   .note-toggle.expanded{background:#e6f6f3;border-color:#5eead4;color:#0f766e}
@@ -94,10 +107,10 @@
   /* ---------- 아래 고정 저장 막대 ---------- */
   .vf-savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1.5px solid #d6ebe6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 22px -18px rgba(15,23,42,.5)}
   .vf-savebar-inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
-  .vf-save-hint{font-size:13px;font-weight:700;color:#5b7a75;text-align:center;line-height:1.4}
-  .vf-save-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#14b8a6 0%,#0f766e 100%);color:#ffffff;font-size:18px;font-weight:900;letter-spacing:-.02em;cursor:pointer;box-shadow:0 10px 20px -12px rgba(15,118,110,.9)}
+  .vf-save-hint{font-size:14px;font-weight:700;color:#0f766e;text-align:center;line-height:1.4}
+  .vf-save-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;height:58px;border:0;border-radius:16px;background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);color:#ffffff;font-size:19px;font-weight:900;letter-spacing:-.02em;cursor:pointer;box-shadow:0 12px 22px -10px rgba(15,118,110,.75),inset 0 1px 0 rgba(255,255,255,.25)}
   .vf-save-btn:active{filter:brightness(.97)}
-  .vf-save-btn:disabled{background:#e2e8f0;color:#94a3b8;box-shadow:none;cursor:default}
+  .vf-save-btn:disabled{background:#e2e8f0;color:#334155;border:2px solid #94a3b8;box-shadow:none;cursor:default}
 
   /* ---------- 저장 완료 화면 ---------- */
   .done-screen{max-width:560px;margin:0 auto;padding:22px 14px 40px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
@@ -181,12 +194,12 @@
 (function () {
   'use strict';
 
-  /* 🔒 개인정보 — 이 화면은 반 이름 · 담당 선생님 · 날짜 · 학생 이름만 보여 준다.
-     전화번호 · 보호자 연락처 · 생일 · 주소 · 학교 · 기존 신상 메모는 담지 않는다. */
+  /* 🔒 개인정보 — 이 화면은 반 이름 · 담당 선생님 · 날짜 · 학생 이름과
+     학생 본인 전화번호(전화·문자 바로 걸기)만 보여 준다.
+     보호자 연락처 · 생일 · 주소 · 학교 · 기존 신상 메모는 담지 않는다. */
   var FB_BASE = 'https://bethel-highschool-default-rtdb.firebaseio.com';
   var INBOX_ROOT = FB_BASE + '/bethel_visit_inbox';
-  var CLASSES = [{"key":"cls_fr_1","className":"1학년 1반","teacherName":"김준식 선생님","students":[{"id":"stu_052","name":"배성윤"},{"id":"stu_059","name":"손예성"},{"id":"stu_051","name":"손예은"},{"id":"stu_053","name":"오조휘"},{"id":"stu_071","name":"윤진혁"},{"id":"stu_080","name":"이서준"},{"id":"stu_070","name":"전예찬"}]},{"key":"cls_fr_2","className":"1학년 2반","teacherName":"김도연 선생님","students":[{"id":"stu_072","name":"성태준"},{"id":"stu_064","name":"우소윤"},{"id":"stu_055","name":"이세진"},{"id":"stu_058","name":"정구준"},{"id":"stu_057","name":"지예성"},{"id":"stu_065","name":"진혜민"},{"id":"stu_056","name":"하도연"}]},{"key":"cls_fr_3","className":"1학년 3반","teacherName":"민혜진 선생님","students":[{"id":"stu_081","name":"김하람"},{"id":"stu_078","name":"오승아"},{"id":"stu_083","name":"오은성"},{"id":"stu_077","name":"오혜진"},{"id":"stu_082","name":"유승민"},{"id":"stu_068","name":"이태근"},{"id":"stu_069","name":"정주환"}]},{"key":"cls_g2_1","className":"2학년 1반","teacherName":"한만준 선생님","students":[{"id":"stu_033","name":"고영인"},{"id":"stu_034","name":"김규연"},{"id":"stu_038","name":"김도협"},{"id":"stu_049","name":"김시온"},{"id":"stu_039","name":"박지형"},{"id":"stu_040","name":"오승우"},{"id":"stu_036","name":"유소연"},{"id":"stu_050","name":"윤지용"},{"id":"stu_035","name":"이호은"}]},{"key":"cls_g2_2","className":"2학년 2반","teacherName":"김태훈 선생님","students":[{"id":"stu_043","name":"김우주"},{"id":"stu_047","name":"박건우"},{"id":"stu_037","name":"박찬영"},{"id":"stu_042","name":"박하율"},{"id":"stu_044","name":"윤민재"},{"id":"stu_046","name":"이민형"},{"id":"stu_041","name":"이보라"},{"id":"stu_048","name":"이한열"}]},{"key":"cls_g3_1","className":"3학년 1반","teacherName":"고현정 선생님","students":[{"id":"stu_025","name":"김시연"},{"id":"stu_009","name":"박근표"},{"id":"stu_024","name":"박소율"},{"id":"stu_014","name":"윤서아"},{"id":"stu_010","name":"전지원"},{"id":"stu_002","name":"정은비"},{"id":"stu_015","name":"지예은"},{"id":"stu_008","name":"진건호"},{"id":"stu_017","name":"최다권"}]},{"key":"cls_g3_2","className":"3학년 2반","teacherName":"최정훈 선생님","students":[{"id":"stu_023","name":"김하율"},{"id":"stu_007","name":"김현준"},{"id":"stu_019","name":"박경도"},{"id":"stu_020","name":"박관형"},{"id":"stu_018","name":"윤지후"},{"id":"stu_016","name":"이송빈"},{"id":"stu_013","name":"이한나"},{"id":"stu_006","name":"진재민"}]},{"key":"cls_g3_3","className":"3학년 3반","teacherName":"손영준 선생님","students":[{"id":"stu_012","name":"김예슬"},{"id":"stu_003","name":"박희우"},{"id":"stu_029","name":"이상협"},{"id":"stu_001","name":"이승아"},{"id":"stu_028","name":"이재하"},{"id":"stu_027","name":"이정진"},{"id":"stu_004","name":"임은주"},{"id":"stu_030","name":"장하율"},{"id":"stu_021","name":"하태영"}]},{"key":"newfamily","className":"새가족반","teacherName":"","students":[{"id":"stu_091","name":"임세영"},{"id":"stu_092","name":"황유진"}]}];
-
+    var CLASSES = [{"key":"cls_fr_1","className":"1학년 1반","teacherName":"김준식 선생님","students":[{"id":"stu_052","name":"배성윤","phone":"010-7564-6508"},{"id":"stu_059","name":"손예성","phone":"010-6470-2140"},{"id":"stu_051","name":"손예은","phone":"010-3932-4395"},{"id":"stu_053","name":"오조휘","phone":"010-5095-5333"},{"id":"stu_071","name":"윤진혁","phone":"010-5427-3323"},{"id":"stu_080","name":"이서준","phone":"010-3766-4575"},{"id":"stu_070","name":"전예찬","phone":"010-9466-9827"}]},{"key":"cls_fr_2","className":"1학년 2반","teacherName":"김도연 선생님","students":[{"id":"stu_072","name":"성태준","phone":"010-8651-6774"},{"id":"stu_064","name":"우소윤","phone":"010-8297-4172"},{"id":"stu_055","name":"이세진","phone":"010-7533-3985"},{"id":"stu_058","name":"정구준","phone":"010-9922-0670"},{"id":"stu_057","name":"지예성","phone":"010-8487-2285"},{"id":"stu_065","name":"진혜민","phone":"010-5281-1505"},{"id":"stu_056","name":"하도연","phone":"010-3746-5294"}]},{"key":"cls_fr_3","className":"1학년 3반","teacherName":"민혜진 선생님","students":[{"id":"stu_081","name":"김하람","phone":"010-4242-9780"},{"id":"stu_078","name":"오승아","phone":"010-8895-6822"},{"id":"stu_083","name":"오은성","phone":"010-2365-1301"},{"id":"stu_077","name":"오혜진","phone":"010-7598-8581"},{"id":"stu_082","name":"유승민","phone":"010-7543-1650"},{"id":"stu_068","name":"이태근","phone":"010-8441-2296"},{"id":"stu_069","name":"정주환","phone":"010-4820-6209"}]},{"key":"cls_g2_1","className":"2학년 1반","teacherName":"한만준 선생님","students":[{"id":"stu_033","name":"고영인","phone":"010-4237-6536"},{"id":"stu_034","name":"김규연","phone":"010-8936-7578"},{"id":"stu_038","name":"김도협","phone":"010-9372-1551"},{"id":"stu_049","name":"김시온","phone":"010-5237-2607"},{"id":"stu_039","name":"박지형","phone":"010-8909-2925"},{"id":"stu_040","name":"오승우","phone":"010-8965-8531"},{"id":"stu_036","name":"유소연","phone":"010-8403-8554"},{"id":"stu_050","name":"윤지용","phone":"010-5886-3694"},{"id":"stu_035","name":"이호은","phone":"010-2309-5865"}]},{"key":"cls_g2_2","className":"2학년 2반","teacherName":"김태훈 선생님","students":[{"id":"stu_043","name":"김우주","phone":"010-3980-1582"},{"id":"stu_047","name":"박건우","phone":"010-2895-4978"},{"id":"stu_037","name":"박찬영","phone":"010-6241-1055"},{"id":"stu_042","name":"박하율","phone":"010-4742-7121"},{"id":"stu_044","name":"윤민재","phone":"010-8374-5570"},{"id":"stu_046","name":"이민형","phone":"010-5700-7613"},{"id":"stu_041","name":"이보라","phone":"010-8386-9420"},{"id":"stu_048","name":"이한열","phone":"010-4052-7156"}]},{"key":"cls_g3_1","className":"3학년 1반","teacherName":"고현정 선생님","students":[{"id":"stu_025","name":"김시연","phone":"010-6569-5097"},{"id":"stu_009","name":"박근표","phone":"010-2234-8582"},{"id":"stu_024","name":"박소율","phone":"010-5635-5591"},{"id":"stu_014","name":"윤서아","phone":"010-8098-8101"},{"id":"stu_010","name":"전지원","phone":"010-5050-7633"},{"id":"stu_002","name":"정은비","phone":"010-6781-4435"},{"id":"stu_015","name":"지예은","phone":"010-8865-2285"},{"id":"stu_008","name":"진건호","phone":"010-8143-6259"},{"id":"stu_017","name":"최다권","phone":"010-5345-3910"}]},{"key":"cls_g3_2","className":"3학년 2반","teacherName":"최정훈 선생님","students":[{"id":"stu_023","name":"김하율","phone":"010-5018-9780"},{"id":"stu_007","name":"김현준","phone":"010-4228-0869"},{"id":"stu_019","name":"박경도","phone":"010-8425-2566"},{"id":"stu_020","name":"박관형","phone":"010-2693-9837"},{"id":"stu_018","name":"윤지후","phone":"010-5143-3560"},{"id":"stu_016","name":"이송빈","phone":"010-9474-8545"},{"id":"stu_013","name":"이한나","phone":"010-6451-3985"},{"id":"stu_006","name":"진재민","phone":"010-4437-1015"}]},{"key":"cls_g3_3","className":"3학년 3반","teacherName":"손영준 선생님","students":[{"id":"stu_012","name":"김예슬","phone":"010-2872-3676"},{"id":"stu_003","name":"박희우","phone":"010-7181-5732"},{"id":"stu_029","name":"이상협","phone":"010-9690-7635"},{"id":"stu_001","name":"이승아","phone":"010-5286-4708"},{"id":"stu_028","name":"이재하","phone":"010-7710-3587"},{"id":"stu_027","name":"이정진","phone":"010-5811-6972"},{"id":"stu_004","name":"임은주","phone":"010-7648-5817"},{"id":"stu_030","name":"장하율","phone":"010-8830-8903"},{"id":"stu_021","name":"하태영","phone":"010-9281-9545"}]},{"key":"newfamily","className":"새가족반","teacherName":"","students":[{"id":"stu_091","name":"임세영","phone":"010-4907-5531"},{"id":"stu_092","name":"황유진","phone":"010-5712-2328"}]}];
   var METHODS = ['전화', '문자', '만남', '기도'];
   var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
   var ALIASES = {
@@ -411,11 +424,21 @@
       return '<button type="button" class="chip ' + cls + '" data-act="chip" data-m="' + m + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
         METHOD_ICON[m] + ' ' + m + '</button>';
     }).join('');
+    var phone = String(stu.phone || '').trim();
+    var digits = phone.replace(/[^0-9]/g, '');
+    var contact = (phone && digits)
+      ? '<div class="stu-contact">' +
+          '<a class="stu-phone" href="tel:' + digits + '" data-act="call-link" title="' + esc(stu.name) + '에게 전화">' + esc(phone) + '</a>' +
+          '<a class="stu-cta stu-cta-call" href="tel:' + digits + '" aria-label="' + esc(stu.name) + '에게 전화" title="전화 걸기">📞</a>' +
+          '<a class="stu-cta stu-cta-sms" href="sms:' + digits + '" aria-label="' + esc(stu.name) + '에게 문자" title="문자 보내기">💬</a>' +
+        '</div>'
+      : '';
     return '<div class="stu-card' + (written ? ' written' : '') + '" data-sid="' + sid + '">' +
       '<div class="stu-head">' +
         '<div class="stu-name">' + esc(stu.name) + '</div>' +
         '<button type="button" class="' + toggleCls + '" data-act="toggle-note" aria-expanded="' + (exp ? 'true' : 'false') + '">' + toggleInner + '</button>' +
       '</div>' +
+      contact +
       '<div class="chips" role="group" aria-label="' + esc(stu.name) + ' 심방 방법 (여러 개 고를 수 있어요)">' + chips + '</div>' +
       '<label class="sr-only" for="prayer_' + sid + '">' + esc(stu.name) + ' 기도제목</label>' +
       '<input type="text" class="in prayer-in" id="prayer_' + sid + '" data-field="prayer" maxlength="200" autocomplete="off" placeholder="기도제목 한 줄 (없으면 비워 두세요)" value="' + esc(e.prayer) + '" />' +
