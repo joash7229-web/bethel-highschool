@@ -35965,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 18:05';
+const APP_BUILD = '2026-12-30 18:16';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -63530,5 +63530,19 @@ body.large-font .bd-row-2l .bd-sub{font-size:12px}
   apply357();
 })();
 </script>
+<style id="build-358">
+/* ==========================================================================
+   🧹 358) 2026-12-30 — 교사 출석 화면 「통계 4칸 · 긴 안내 글 상자」 삭제 (흥국 님 357판 캡처 요청, 18:13)
+   · 교사 출석 모드(att): 통계 6칸 중 아래 4칸(결석 · 휴가 · 결석·미체크 · 본당예배) 숨김
+     → 맨 위 「전체 교사 | 출석 인정」 2칸만 유지(2열 고정)
+   · 긴 안내 글 상자(.tch-guide-box: 「같은 출결 버튼을 다시 누르면…」 + 날짜·인원 줄) 통째로 숨김
+   · ✅ 교사 출석 한번에 체크 · 교사 카드(목사님 연락처 카드 포함)는 그대로
+   · ⚙️ 교사·반 설정 모드(setup)는 356·357 그대로 — 이 규칙은 출석 모드에만 적용
+   · 화면 표시만 — 저장 구조·라이브 DB 쓰기 0
+   ========================================================================== */
+#section-teachers:not(.setup-mode) .stat-grid.tch-stats{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+#section-teachers:not(.setup-mode) .stat-grid.tch-stats > .stat:nth-child(n+3){display:none !important}
+#section-teachers:not(.setup-mode) .panel-note.tch-guide-box{display:none !important}
+</style>
 </body>
 </html>
