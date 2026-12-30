@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 04:59';
+const APP_BUILD = '2026-12-31 05:13';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -64473,6 +64473,177 @@ body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip{
   border:1.5px solid #D1DBE6 !important;
   color:#1E293B !important;
   box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+</style>
+<style id="build-368">
+/* ==========================================================================
+   🤍 368) 2026-12-31 — 흥국 님 참고 사진 「노르딕 매트 오프화이트 · 스톤」
+   ① 큰 배경(페이지 · 모달 캔버스) : 은은한 그레이지 베이지 #F2EDE8
+      · 모달 머리·발(카드 영역) #F5F1EC · 경계선 #DCD6CE · 덮개 rgba(31,31,34,.45)
+   ② 일반 버튼/카드 : 매트 화이트 #FFFFFF · 1px solid #DCD6CE
+      · 글씨 딥 차콜 #1F1F22 · 보조 #6B6560 · 그림자 0 2px 6px rgba(31,31,34,.06)
+      · 누르면(:active) #EBE6E0 (테두리 #CFC7BC)
+      · 아이콘 : 차분한 스톤 차콜 #524E4A (기존 이모지·모양 그대로)
+   ③ 포인트 버튼(홈피 출석 · 교사·반 설정) : 뮤트 세이지 #E8F1EC · 1.5px solid #5B8A72
+      · 글씨 #2F5643 · 아이콘 #3C6B55 · 그림자 0 2px 8px rgba(47,86,67,.14) · 누르면 #D9E7DF
+   ④ 대상: 관리 설정 한눈에 21 타일 · [생일·운영·재정·자료] 8개 + 홈피 출석 ·
+           연중 달력·알림·행사 카드(hub-btn) · 유튜브·홈페이지·네이버 카페·인스타(shortcuts) ·
+           상단 메뉴 비활성 탭 (활성 파랑은 365 그대로)
+   ⑤ 366 의 슬림 1화면 배치(46px/44px · 2열 · 11줄 미디어)는 손대지 않음 — 색·테두리·그림자만 교체
+   · CSS 표시 규칙만 — DOM·버튼·함수·권한·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+/* ⓪ 페이지 · 모달 큰 캔버스 — 그레이지 베이지 #F2EDE8 */
+html, body{background-color:#F2EDE8 !important;}
+body{background:#F2EDE8 !important; color:#1F1F22 !important;}
+.modal{background:rgba(31,31,34,.45) !important;}
+.modal-box{background:#F2EDE8 !important; box-shadow:0 18px 44px -20px rgba(31,31,34,.35) !important;}
+.modal-head{background:#F5F1EC !important; border-bottom-color:#DCD6CE !important; color:#1F1F22 !important;}
+.modal-head h3{color:#1F1F22 !important;}
+.modal-head p{color:#6B6560 !important;}
+.modal-foot{background:#F5F1EC !important; border-top-color:#DCD6CE !important;}
+.modal-close{background:#FFFFFF !important; color:#524E4A !important; border:1px solid #DCD6CE !important;}
+
+/* ① ⚙️ 관리 설정 한눈에 — 일반 타일: 매트 화이트 · 1px #DCD6CE · #1F1F22 · 은은한 그림자 */
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers){
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+  -webkit-tap-highlight-color:rgba(31,31,34,.06);
+}
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers) b{color:#1F1F22 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers):active{
+  background:#EBE6E0 !important; border-color:#CFC7BC !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+/* ①-2 교사·반 설정 — 뮤트 세이지 포인트 */
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers{
+  background:#E8F1EC !important;
+  border:1.5px solid #5B8A72 !important;
+  color:#2F5643 !important;
+  box-shadow:0 2px 8px rgba(47,86,67,.14) !important;
+  -webkit-tap-highlight-color:rgba(91,138,114,.14);
+}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers b{color:#2F5643 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers:active{
+  background:#D9E7DF !important; border-color:#4A7862 !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+/* ①-3 허브 섹션 머리 · 발바닥 버튼 */
+#admin-settings-hub-modal .ash-sec-head b{color:#1F1F22 !important}
+#admin-settings-hub-modal .ash-sec-head small{color:#6B6560 !important}
+#admin-settings-hub-modal .modal-foot .btn{
+  background:#FFFFFF !important; border:1px solid #DCD6CE !important; color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+#admin-settings-hub-modal .modal-foot .btn:active{background:#EBE6E0 !important; border-color:#CFC7BC !important}
+
+/* ② [생일·운영·재정·자료] 8개 — 매트 화이트 · 1px #DCD6CE · #1F1F22 · 아이콘 #524E4A */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi){
+  --tile-bg:#FFFFFF; --tile-bd:#DCD6CE; --tile-ic:#524E4A; --tile-fg:#1F1F22;
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+  -webkit-tap-highlight-color:rgba(31,31,34,.06);
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi) b,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi) b{color:#1F1F22 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi) .ic,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi) .ic{color:#524E4A !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi):active,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi):active{
+  background:#EBE6E0 !important; border-color:#CFC7BC !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+
+/* ②-2 홈피 출석 — 뮤트 세이지 포인트 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){
+  --tile-bg:#E8F1EC; --tile-bd:#5B8A72; --tile-ic:#3C6B55; --tile-fg:#2F5643;
+  background:#E8F1EC !important;
+  border:1.5px solid #5B8A72 !important;
+  color:#2F5643 !important;
+  box-shadow:0 2px 8px rgba(47,86,67,.14) !important;
+  -webkit-tap-highlight-color:rgba(91,138,114,.14);
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) b{color:#2F5643 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) .ic{color:#3C6B55 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):active{
+  background:#D9E7DF !important; border-color:#4A7862 !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+
+/* ③ 연중 달력 · 알림·행사 카드 (교사·관리자 한번에 보기 hub-btn) — 매트 화이트 */
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
+  border:1px solid #DCD6CE !important;
+  background:#FFFFFF !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn b,
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn b{color:inherit !important}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn .pqm-ext{color:#6B6560 !important}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn:active,
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn:active{
+  background:#EBE6E0 !important; border-color:#CFC7BC !important;
+  transform:scale(.99); box-shadow:none !important;
+}
+
+/* ④ 바로가기 (유튜브 · 홈페이지 · 네이버 카페 · 인스타) — 매트 화이트 · 아이콘 #524E4A */
+body .pqm-shortcuts .pqm-short{
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body .pqm-shortcuts .pqm-short b{color:#1F1F22 !important}
+body .pqm-shortcuts .pqm-short .ic{color:#524E4A !important}
+body .pqm-shortcuts .pqm-short:active{
+  background:#EBE6E0 !important; border-color:#CFC7BC !important;
+  transform:scale(.985); box-shadow:none !important;
+}
+
+/* ⑤ 상단 메뉴 비활성 탭 — 매트 화이트 · 1px #DCD6CE · #1F1F22 (활성 파랑은 365 그대로) */
+body.admin-mode #admin-groups .agrp-btn:is(#agrp-overview,#agrp-attend,#agrp-finance,#agrp-ministry,#agrp-manage):not(.on){
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > .tab:not(.tab-active):not(.tab-custom),
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab{
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active),
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
+}
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip{
+  background:#FFFFFF !important;
+  border:1px solid #DCD6CE !important;
+  color:#1F1F22 !important;
+  box-shadow:0 2px 6px rgba(31,31,34,.06) !important;
 }
 </style>
 </body>
