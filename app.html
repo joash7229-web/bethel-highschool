@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 20:10';
+const APP_BUILD = '2026-12-30 20:16';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -63918,5 +63918,78 @@ body.large-font .bd-row-2l .bd-sub{font-size:12px}
   #section-myclass .myc-list .myc-card .myc-vpill{padding:0 8px;font-size:12px !important}
 }
 </style>
+
+<style id="build-364">
+/* 🪪 364) 학생 통합 창(#student-hub-modal · 심방·연락처 창) 하단 정리 (2026-12-30 추가 지시)
+   · [✏️ 신상 수정] 버튼(#hub-edit-profile-btn) 숨김 — 이제 신상 탭 [🪪 개인신상카드]가 개인신상 카드로 직행하므로
+     심방·연락처 창에는 신상 수정 버튼 없이 깔끔하게 분리 (버튼·함수·DOM 은 그대로 두고 display:none 만)
+   · 남는 [닫기] 버튼 하나만 아래 가득 100% · 54px 로 시원하게 */
+#student-hub-modal .hub-foot #hub-edit-profile-btn{display:none !important}
+#student-hub-modal .hub-foot > .btn-outline{flex:1 1 100% !important;width:100% !important;max-width:none !important;min-height:54px !important;font-size:16px !important;font-weight:800 !important}
+body.large-font #student-hub-modal .hub-foot > .btn-outline{min-height:58px !important;font-size:17px !important}
+@media (max-width:380px){
+  #student-hub-modal .hub-foot > .btn-outline{min-height:52px !important;font-size:15px !important}
+}
+
+/* ☰ 한눈에 슬림 행 (2026-12-30 추가 지시) — [📞] · [💬] · [📝] 아이콘 3개 숨김 · 자세히 카드와 같은 [💬 심방] 알약 1개만 (기록 있으면 [💬 심방 N])
+   · 알약은 build-364 스크립트가 myclassCompactRowHtml 을 감싸 .myc-row-acts 안에 넣는다 · 누르면 myclassOpenVisitRecords(id) → 심방·기도제목 창 */
+#section-myclass .myc-list .myc-row .myc-row-acts .myc-ic{display:none !important}
+#section-myclass .myc-list .myc-row .myc-vpill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 9px;border-radius:999px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#4338CA;font-family:inherit;font-size:12px !important;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box}
+#section-myclass .myc-list .myc-row .myc-vpill.on{background:#0F766E;border-color:#115E59;color:#FFFFFF;font-weight:900;box-shadow:0 1px 5px -1px rgba(15,118,110,.45)}
+#section-myclass .myc-list .myc-row .myc-vpill:active{transform:scale(.96);filter:brightness(.96)}
+@media (max-width:380px){
+  #section-myclass .myc-list .myc-row .myc-vpill{padding:0 7px;font-size:11.5px !important}
+}
+</style>
+<script id="build-364">
+/* 🪪 364) 흥국 님 "신상카드 누르면 바로 이창으로" (2026-12-30)
+   · 신상 탭 학생 카드 [🪪 개인신상카드] 버튼(openStudentDetailModal(id, 'profile'))을 누르면
+     중간 학생 통합 창(#student-hub-modal)을 거치지 않고
+     바로 개인신상 카드(#student-detail-modal · profile 탭)로 연다.
+   · 313판 허브 래퍼가 openStudentDetailModal(id, 'profile')을 학생 통합 창으로 보내던 흐름에서,
+     profile 진입만 예전 개인신상 카드 창(__hubLegacy.openStudentDetailModal)으로 직행시킨다.
+   · 통합 창 안의 [✏️ 신상 수정](openHubProfileEdit)은 원래대로 같은 개인신상 카드 탭으로 연다.
+   · 그 밖의 openStudentDetailModal(id) (이름·카드 → 통합 창) · visitation · attendance 흐름은 100% 그대로. */
+(function () {
+  var prev = window.openStudentDetailModal;
+  if (typeof prev !== 'function') return;
+  window.openStudentDetailModal = function (studentId, initialSubtab) {
+    if (initialSubtab === 'profile' && window.__hubLegacy && typeof window.__hubLegacy.openStudentDetailModal === 'function') {
+      try {
+        var hm = document.getElementById('student-hub-modal');
+        if (hm && hm.classList.contains('open')) closeModal('student-hub-modal');
+      } catch (e0) { /* 무시 */ }
+      return window.__hubLegacy.openStudentDetailModal(studentId, 'profile');
+    }
+    return prev.apply(this, arguments);
+  };
+  window.__bethel364DirectProfile = true;
+})();
+
+/* 💬 364) (추가 지시) ☰ 한눈에 슬림 행 — [📞] · [💬] · [📝] 아이콘 대신 자세히 카드와 같은 [💬 심방] 알약 1개
+   · 기록 0건 「💬 심방」 / 기록 N건 「💬 심방 N」 (myclassVisitCountOf — 자세히 카드와 같은 기준)
+   · 누르면 event.stopPropagation() → myclassOpenVisitRecords(id) → 해당 학생 심방·기도제목 창(#student-hub-modal · 기록 섹션)
+   · 기존 줄 마크업·아이콘 DOM 은 그대로 두고 알약만 .myc-row-acts 안에 덧붙인다 (아이콘은 build-364 CSS 로 숨김) */
+(function () {
+  var origRow = window.myclassCompactRowHtml;
+  if (typeof origRow !== 'function') return;
+  window.myclassCompactRowHtml = function (stu, d) {
+    var html = origRow.apply(this, arguments);
+    try {
+      if (!stu) return html;
+      var n = (typeof myclassVisitCountOf === 'function') ? myclassVisitCountOf(stu) : 0;
+      var pill = '<button type="button" class="myc-vpill myc-vpill-row' + (n > 0 ? ' on' : '') + '" data-vis-count="' + n + '"' +
+        ' onclick="event.stopPropagation(); myclassOpenVisitRecords(\'' + escapeHtml(stu.id) + '\')"' +
+        ' aria-label="' + escapeHtml(stu.name + ' 심방·기도 기록 ' + n + '건 보기') + '"' +
+        ' title="' + escapeHtml(stu.name + ' 심방·기도제목 보기') + '">' +
+        '💬 심방' + (n > 0 ? ' ' + n : '') + '</button>';
+      var marker = '<span class="myc-row-acts">';
+      if (html.indexOf(marker) >= 0) return html.replace(marker, marker + pill);
+    } catch (e0) { /* 무시 */ }
+    return html;
+  };
+  window.__bethel364RowVisitPill = true;
+})();
+</script>
 </body>
 </html>
