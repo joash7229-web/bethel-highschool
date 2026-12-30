@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 06:43';
+const APP_BUILD = '2026-12-31 07:12';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -64695,6 +64695,94 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated
   background:#EBE6E0 !important; border-color:#CFC7BC !important;
   filter:none !important; transform:scale(.985); box-shadow:none !important;
 }
+</style>
+<style id="build-372">
+/* ==========================================================================
+   📐 372) 2026-12-31 — 흥국 님 「여기도 한 화면에」 (관리자모드 빠른 실행)
+   ① 관리자모드 [빠른 실행](#pastor-admin-quick-actions) 전체를 슬림 압축 —
+      핵심 · 생일·운영·재정·자료 · 연중 달력·알림·행사 카드 · 바로가기가
+      412×860 에서 한 화면(핵심 첫 줄 → 바로가기 맨 아래 ≤ 760px)에 쏙
+      · 머리 「빠른 실행」 제목·부제 여백 축소 (아주 낮은 화면 ≤780px 에선 부제 숨김)
+      · 핵심: 카드 패딩 10px · 전체 신상 50px · 학생 출석체크·교사 출석 44px · 학생 기도제목 보기 44px · 간격 6px
+      · 생일·운영·재정·자료: 패딩 10px · 8개 타일 38px (글씨 15px · 좁은 화면 14px) · 홈피 출석 38px · 간격 6px
+      · 연중 달력 · 알림·행사 카드: 40px · 간격 6px
+      · 바로가기(유튜브·홈페이지·네이버 카페·인스타): 2×2 · 36px · 간격 6px
+      · 낮은 화면(≤780px: 360×740 · 360×695): 카드 패딩 8px · 타일 34~42px · 간격 5~6px · 부제 숨김
+   ② 색·테두리·그림자·글자 색은 368/371 그대로 — 크기·여백만 줄임
+   ③ CSS 표시 규칙만 — DOM·버튼·함수·권한·366 슬림 1화면·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+
+/* ① 머리(빠른 실행 제목 · 부제) 여백 */
+#pastor-admin-quick-sec{gap:4px !important}
+#pastor-admin-quick-sec .pqm-head{row-gap:2px !important; padding:0 2px}
+#pastor-admin-quick-sec .pqm-head .pastor-sec-title{font-size:19px !important; line-height:1.2 !important}
+#pastor-admin-quick-sec .pqm-head .pastor-sec-sub{font-size:13px !important; line-height:1.3 !important}
+
+/* ② 카드 사이 간격 · 카드 패딩 · 카드 안 제목 */
+#pastor-admin-quick-actions.pqm{gap:8px !important}
+#pastor-admin-quick-actions .pqm-card{padding:10px !important; border-radius:18px !important}
+#pastor-admin-quick-actions .pqm-title{margin:0 2px 6px !important; font-size:15px !important; line-height:1.2 !important}
+
+/* ③ 핵심 — 전체 신상 50px · 학생 출석체크/교사 출석 44px · 학생 기도제목 보기 44px · 간격 6px */
+#pastor-admin-quick-actions .pqm-core-grid{gap:6px !important}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation){min-height:44px !important; padding:4px 8px !important; gap:7px !important; font-size:18px !important}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation) b{font-size:18px !important}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles{min-height:50px !important; padding:5px 8px !important}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{min-height:44px !important; padding:4px 8px !important; gap:6px !important; font-size:16px !important}
+
+/* ④ 생일·운영·재정·자료 — 8개 타일 38px · 홈피 출석 38px · 간격 6px · 글씨 15px */
+body #pastor-admin-quick-actions.pqm .pqm-list{gap:6px !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){min-height:38px !important; padding:4px 6px !important; gap:6px !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) b{font-size:15px !important; line-height:1.25 !important}
+
+/* ⑤ 연중 달력 · 알림·행사 카드 — 40px · 간격 6px */
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links{gap:6px !important}
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{min-height:40px !important; padding:4px 4px !important; font-size:16px !important; border-radius:14px !important}
+
+/* ⑥ 바로가기(유튜브·홈페이지·네이버 카페·인스타) — 2×2 · 36px · 간격 6px */
+body #pastor-admin-quick-actions.pqm .pqm-shortcuts{gap:6px !important}
+body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short{min-height:36px !important; padding:3px 6px !important; gap:5px !important; font-size:15px !important}
+body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short b{font-size:15px !important; line-height:1.2 !important}
+body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short .ic svg{width:17px !important; height:17px !important}
+
+/* ⑦ 좁은 화면(≤380px: 360 폭) — 글씨 한 단계 작게 (넘침 0) */
+@media (max-width:380px){
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation){min-height:42px !important; gap:6px !important; font-size:17px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation) b{font-size:17px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) b{font-size:14px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{font-size:15px !important; letter-spacing:-.045em !important}
+  body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short, body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short b{font-size:14px !important}
+}
+
+/* ⑧ 아주 낮은 화면(높이 ≤780px: 360×740 · 360×695 · 412×800) — 부제 숨김 + 더 슬림 */
+@media (max-height:780px){
+  #pastor-admin-quick-sec{gap:3px !important}
+  #pastor-admin-quick-sec .pqm-head{row-gap:0 !important}
+  #pastor-admin-quick-sec .pqm-head .pastor-sec-sub{display:none !important}
+  #pastor-admin-quick-actions.pqm{gap:6px !important}
+  #pastor-admin-quick-actions .pqm-card{padding:8px !important; border-radius:16px !important}
+  #pastor-admin-quick-actions .pqm-title{margin:0 2px 4px !important; font-size:14px !important}
+  #pastor-admin-quick-actions .pqm-core-grid{gap:5px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation){min-height:38px !important; padding:3px 8px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles{min-height:42px !important; padding:3px 8px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{min-height:38px !important; padding:3px 8px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-list{gap:5px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){min-height:34px !important; padding:3px 6px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{min-height:34px !important; padding:3px 4px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-shortcuts{gap:5px !important}
+  body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short{min-height:30px !important; padding:2px 6px !important}
+}
+
+/* ⑨ 큰 글씨 모드 — 글씨가 커진 만큼 타일 높이를 조금 되돌려 겹침 0 */
+body.large-font #pastor-admin-quick-actions .pqm-title{font-size:17px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn:not(#aq-all-visitation){min-height:50px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles{min-height:56px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{min-height:50px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){min-height:44px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) b{font-size:18px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{min-height:44px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short{min-height:38px !important}
+body.large-font #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short, body.large-font #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short b{font-size:16px !important}
 </style>
 </body>
 </html>
