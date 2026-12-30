@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 20:16';
+const APP_BUILD = '2026-12-31 04:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -63991,5 +63991,149 @@ body.large-font #student-hub-modal .hub-foot > .btn-outline{min-height:58px !imp
   window.__bethel364RowVisitPill = true;
 })();
 </script>
+
+<style id="build-365">
+/* ==========================================================================
+   ✨ 365) 2026-12-31 — 흥국 님 「1번(모던 깔끔형)」 확정
+   관리자 [생일 · 운영 · 재정 · 자료] 9칸 색감을 깔끔·세련된 모던 미니멀 톤으로 정리
+   ① 생일 · 교사회의록 · 헌금 · 회계 장부 · 임원 · 행사 · 투표 · 단체문자 (8개 버튼)
+      · 바탕 : 깨끗한 순흰색 #FFFFFF (무지개 파스텔 바탕 제거)
+      · 테두리 : 1.5px solid #CBD5E1 (차분한 슬레이트 — 선명하되 과하지 않게)
+      · 글씨 : 진한 네이비/차콜 #1E293B · 누르면 #F1F5F9 (살짝 눌림)
+      · 아이콘 : 차분한 딥 슬레이트 #334155 하나로 통일 (과한 색 제거)
+   ② 홈피 출석 (맨 아래 가로 전체 버튼 — 유일한 포인트)
+      · 바탕 : 산뜻한 에메랄드/민트 #ECFDF5 → #D1FAE5
+      · 테두리 : 2px solid #059669 · 글씨 : 진초록 #065F46 · 아이콘 #059669
+   ③ 아래 흰 버튼(연중 달력 · 알림·행사 카드)과 톤이 자연스럽게 이어짐
+   · CSS 표시 규칙만 — DOM·버튼·함수·저장 구조·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+/* ① 8개 버튼 — 순흰색 바탕 · 1.5px 슬레이트 테두리 · 진한 네이비 글씨 · 차분한 아이콘 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi){
+  --tile-bg:#FFFFFF; --tile-bd:#CBD5E1; --tile-ic:#334155; --tile-fg:#1E293B;
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+  -webkit-tap-highlight-color:rgba(51,65,85,.10);
+  transition:background .12s ease, border-color .12s ease, transform .07s ease;
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi) b,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi) b{color:#1E293B !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi) .ic,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi) .ic{color:#334155 !important}
+/* 살짝 눌림 — 누르면 연한 슬레이트(#F1F5F9) */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi):active,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi):active{
+  background:#F1F5F9 !important;
+  border-color:#94A3B8 !important;
+  filter:none !important;
+  transform:scale(.985);
+  box-shadow:none !important;
+}
+
+/* ② 홈피 출석 — 맨 아래 전체 폭 · 유일한 에메랄드/민트 포인트 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){
+  --tile-bg:linear-gradient(180deg,#ECFDF5 0%,#D1FAE5 100%); --tile-bd:#059669; --tile-ic:#059669; --tile-fg:#065F46;
+  background:linear-gradient(180deg,#ECFDF5 0%,#D1FAE5 100%) !important;
+  border:2px solid #059669 !important;
+  color:#065F46 !important;
+  box-shadow:0 3px 10px -6px rgba(5,150,105,.45) !important;
+  -webkit-tap-highlight-color:rgba(5,150,105,.14);
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) b{color:#065F46 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) .ic{color:#059669 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):active{
+  background:linear-gradient(180deg,#D1FAE5 0%,#A7F3D0 100%) !important;
+  border-color:#047857 !important;
+  filter:none !important;
+  transform:scale(.985);
+  box-shadow:none !important;
+}
+
+/* ==========================================================================
+   (추가 지시 「보기 편하게」) 상단 메뉴도 같은 모던 깔끔형으로 톤 통일
+   ③ 5개 대분류(한눈에 · 출석·명단 · 재정·보고 · 사역 · 관리·설정)
+      · 비활성 : 흰 바탕 #FFFFFF + 1.5px solid #CBD5E1 · 글씨 #1E293B
+      · 활성 1개만 : 진한 블루/네이비 채움 (#2563EB → #1E40AF) · 흰 글씨 · 테두리 #1E3A8A
+   ④ 하위 탭(출석 · 심방 · 신상 · 임원 · 단체문자 · 관리 …)
+      · 비활성 : 흰 바탕 #FFFFFF + 1.5px solid #CBD5E1 · 글씨 #1E293B
+      · 활성 1개만 : 파랑 채움 (#3B82F6 → #2563EB) · 흰 글씨 · 테두리 #1D4ED8
+      · (관리·설정의 🧩 탭 등록·복원 강조는 그대로)
+   ⑤ 하단 [📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)] — 흰 바탕 #FFFFFF + 1.5px solid #CBD5E1 · 글씨 #1E293B · 아이콘(이모지) 유지
+      · [한눈에] 묶음의 [한번에 보기] · [생명의 삶]도 같은 톤
+   · CSS 표시 규칙만 — DOM·버튼·함수·크기 그대로 · 저장 0
+   ========================================================================== */
+/* ③ 5개 대분류 */
+body.admin-mode #admin-groups .agrp-btn:is(#agrp-overview,#agrp-attend,#agrp-finance,#agrp-ministry,#agrp-manage):not(.on){
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+body.admin-mode #admin-groups .agrp-btn:is(#agrp-overview,#agrp-attend,#agrp-finance,#agrp-ministry,#agrp-manage).on{
+  background:linear-gradient(180deg,#2563EB 0%,#1E40AF 100%) !important;
+  border:1.5px solid #1E3A8A !important;
+  color:#FFFFFF !important;
+  box-shadow:0 3px 10px -4px rgba(30,64,175,.55) !important;
+}
+
+/* ④ 하위 탭 (관리자모드 묶음 안) */
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > .tab:not(.tab-active):not(.tab-custom),
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > .tab.tab-active:not(.tab-custom):not(#nav-tab-tabmanage),
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin.tab-active{
+  background:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%) !important;
+  border:1.5px solid #1D4ED8 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 2px 8px -3px rgba(37,99,235,.55) !important;
+}
+/* [한눈에] 묶음의 [한번에 보기] · [생명의 삶] */
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor.tab-active{
+  background:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%) !important;
+  border:1.5px solid #1D4ED8 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 2px 8px -3px rgba(37,99,235,.55) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab{
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+
+/* ⑤ 하단 짝 줄 — [📺 벧엘교회 유튜브] · [📖 생명의 삶(새나)] */
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active),
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom.tab-active,
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom.tab-active{
+  background:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%) !important;
+  border:1.5px solid #1D4ED8 !important;
+  color:#FFFFFF !important;
+}
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip{
+  background:#FFFFFF !important;
+  border:1.5px solid #CBD5E1 !important;
+  color:#1E293B !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+}
+</style>
 </body>
 </html>
