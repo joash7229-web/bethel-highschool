@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 07:12';
+const APP_BUILD = '2026-12-31 07:18';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -64783,6 +64783,67 @@ body.large-font #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designate
 body.large-font #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{min-height:44px !important}
 body.large-font #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short{min-height:38px !important}
 body.large-font #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short, body.large-font #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short b{font-size:16px !important}
+</style>
+<style id="build-373">
+/* ==========================================================================
+   ✨ 373) 2026-12-31 — 흥국 님 「중요한 것 바탕화면에서 살짝 앞으로 튀어 나와있는 느낌」
+   ① 관리자모드 [빠른 실행] 핵심 버튼 — 2단 부드러운 그림자 + 윗면 광택(inset 0 1px 0) + translateY(-1px)
+      · 전체 신상 (#aq-all-profiles)         rgba(44,74,94)   0 7px 16px .16 · 0 2px 4px .10
+      · 학생 기도제목 보기 (#aq-prayer-list)  rgba(154,114,50) 0 6px 14px .15 · 0 2px 4px .09
+      · 학생 출석체크 (#aq-attendance) · 교사 출석 (#aq-teacher-att)
+                                              rgba(31,31,34)   0 5px 12px .09 · 0 1px 3px .06
+   ② 눌림(:active) — translateY(1px) scale(.988) + 얕은 그림자 0 2px 4px rgba(31,31,34,.08) → 꾹 누르는 손맛
+   ③ 차분하게 낮춘 보조 버튼 — 홈피 출석 (#aq-homepi) · 생일~단체문자 8개 · 바로가기 4개
+      그림자 0 1px 2px rgba(31,31,34,.04) — 납작하고 단정하게
+   ④ 색·테두리·글씨·크기·여백·DOM·버튼·함수·권한·340판 BethelSync 그대로 — CSS 표시 규칙만
+   ========================================================================== */
+
+/* ① 핵심 — 전체 신상 (뮤트 블루그레이) */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles{
+  box-shadow:0 7px 16px rgba(44,74,94,.16), 0 2px 4px rgba(44,74,94,.10), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  transform:translateY(-1px);
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles:active{
+  transform:translateY(1px) scale(.988) !important;
+  filter:none !important;
+  box-shadow:0 2px 4px rgba(31,31,34,.08) !important;
+}
+
+/* ① 핵심 — 학생 기도제목 보기 (뮤트 캐러멜 앰버) */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{
+  box-shadow:0 6px 14px rgba(154,114,50,.15), 0 2px 4px rgba(154,114,50,.09), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  transform:translateY(-1px);
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list:active{
+  transform:translateY(1px) scale(.988) !important;
+  filter:none !important;
+  box-shadow:0 2px 4px rgba(31,31,34,.08) !important;
+}
+
+/* ① 핵심 — 학생 출석체크 · 교사 출석 */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-attendance,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-teacher-att{
+  box-shadow:0 5px 12px rgba(31,31,34,.09), 0 1px 3px rgba(31,31,34,.06), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  transform:translateY(-1px);
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-attendance:active,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-teacher-att:active{
+  transform:translateY(1px) scale(.988) !important;
+  filter:none !important;
+  box-shadow:0 2px 4px rgba(31,31,34,.08) !important;
+}
+
+/* ③ 차분하게 낮춘 보조 버튼 — 홈피 출석 · 생일~단체문자 8개 · 바로가기 4개 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi){
+  box-shadow:0 1px 2px rgba(31,31,34,.04) !important;
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){
+  box-shadow:0 1px 2px rgba(31,31,34,.04) !important;
+}
+body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short{
+  box-shadow:0 1px 2px rgba(31,31,34,.04) !important;
+}
 </style>
 </body>
 </html>
