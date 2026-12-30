@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 07:18';
+const APP_BUILD = '2026-12-31 08:09';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -64843,6 +64843,134 @@ body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated
 }
 body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short{
   box-shadow:0 1px 2px rgba(31,31,34,.04) !important;
+}
+</style>
+<style id="build-374">
+/* ==========================================================================
+   ✨ 374) 2026-12-31 — 흥국 님 「조금 더 올려」 (373판 떠오른 입체감을 한 단계 더 선명하게)
+   3px 입체 턱(0 3px 0) + 2단 깊은 그림자 + 윗면 광택(inset 0 1px 0) + translateY(-2px) / 출석·코멘트는 translateY(-1.5px)
+   ① 관리자모드 [빠른 실행] 핵심 4개
+      · 전체 신상 (#aq-all-profiles)          턱 rgba(110,145,168,.36) · rgba(44,74,94,.22) · rgba(44,74,94,.12)
+      · 학생 기도제목 보기 (#aq-prayer-list)  턱 rgba(200,155,84,.36) · rgba(154,114,50,.21) · rgba(154,114,50,.11)
+      · 학생 출석체크 (#aq-attendance) · 교사 출석 (#aq-teacher-att)
+                                              턱 rgba(140,152,168,.30) · rgba(31,31,34,.13) · rgba(31,31,34,.08)
+   ② 교사모드 [한번에 보기 → 빠른 실행] (#pastor-quick-actions · 첫 화면 「바로가기」로 열리는 화면) 핵심 5개
+      · 전체 신상 (#pq-all-profiles, 틸)           턱 rgba(8,87,90,.36) · rgba(10,106,110,.24) · rgba(10,106,110,.13)
+      · 학생 기도제목 보기 (#pq-prayer-list, 골드)  턱 rgba(200,138,14,.40) · rgba(154,114,50,.22) · rgba(154,114,50,.12)
+      · 출석 체크 (#pq-attendance) · 교사 출석 (#pq-teacher-att)
+                                                   턱 rgba(120,150,190,.34) · rgba(30,58,95,.13) · rgba(30,58,95,.08)
+      · 교사 코멘트 (#pq-t2p-comments, 바이올렛)    턱 rgba(124,108,176,.28) · rgba(59,42,102,.13) · rgba(59,42,102,.08)
+   ③ 눌림(:active) — translateY(2px) scale(.99) + 0 1px 3px rgba(31,31,34,.10) (꾹 누르는 손맛)
+   ④ 보조 버튼 — 관리자: 홈피 출석 · 생일~단체문자 8개 · 바로가기 4개 / 교사: 생일·임원·회의록·공지 목록 타일 · 단체문자·연중 달력·알림·행사 카드·교회 출석체크 · 바로가기 4개
+      0 1px 2px rgba(31,31,34,.03) — 차분하게 평면 유지 (관리자 연중 달력·알림·행사 카드는 368 그대로)
+   ⑤ 색·테두리·글씨·크기·여백·레이아웃·DOM·버튼·함수·권한·340판 BethelSync 그대로 — CSS 표시 규칙만
+   ========================================================================== */
+
+/* ① 관리자 핵심 — 전체 신상 (뮤트 블루그레이) */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles{
+  box-shadow:0 3px 0 rgba(110,145,168,.36), 0 11px 22px rgba(44,74,94,.22), 0 3px 6px rgba(44,74,94,.12), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transform:translateY(-2px);
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-all-profiles:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ① 관리자 핵심 — 학생 기도제목 보기 (뮤트 캐러멜 앰버) */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list{
+  box-shadow:0 3px 0 rgba(200,155,84,.36), 0 10px 20px rgba(154,114,50,.21), 0 3px 6px rgba(154,114,50,.11), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transform:translateY(-2px);
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#aq-prayer-list:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ① 관리자 핵심 — 학생 출석체크 · 교사 출석 */
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-attendance,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-teacher-att{
+  box-shadow:0 2.5px 0 rgba(140,152,168,.30), 0 8px 16px rgba(31,31,34,.13), 0 2px 4px rgba(31,31,34,.08), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transform:translateY(-1.5px);
+}
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-attendance:active,
+body #pastor-admin-quick-actions.pqm .pqm-core-grid .pq-btn#aq-teacher-att:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ② 교사모드 핵심 — 전체 신상 (틸 채움 · #08575A) */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#pq-all-profiles{
+  box-shadow:0 3px 0 rgba(8,87,90,.36), 0 11px 22px rgba(10,106,110,.24), 0 3px 6px rgba(10,106,110,.13), inset 0 1px 0 rgba(255,255,255,.55) !important;
+  transform:translateY(-2px);
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#pq-all-profiles:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ② 교사모드 핵심 — 학생 기도제목 보기 (골드 채움 · #C88A0E) */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#pq-prayer-list{
+  box-shadow:0 3px 0 rgba(200,138,14,.40), 0 10px 20px rgba(154,114,50,.22), 0 3px 6px rgba(154,114,50,.12), inset 0 1px 0 rgba(255,255,255,.65) !important;
+  transform:translateY(-2px);
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn.pq-btn#pq-prayer-list:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ② 교사모드 핵심 — 출석 체크 · 교사 출석 (연블루 틴트 · #B8CFE6) */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-attendance,
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-teacher-att{
+  box-shadow:0 2.5px 0 rgba(120,150,190,.34), 0 8px 16px rgba(30,58,95,.13), 0 2px 4px rgba(30,58,95,.08), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transform:translateY(-1.5px);
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-attendance:active,
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-teacher-att:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ② 교사모드 핵심 — 교사 코멘트 (화이트 · 바이올렛 테두리 #CFC0F2 · 목사·부장·총무·관리자 전용) */
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments{
+  box-shadow:0 2.5px 0 rgba(124,108,176,.28), 0 8px 16px rgba(59,42,102,.13), 0 2px 4px rgba(59,42,102,.08), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transform:translateY(-1.5px);
+}
+body #pastor-quick-actions.pqm .pqm-core-grid .pq-btn#pq-t2p-comments:active{
+  transform:translateY(2px) scale(.99) !important;
+  filter:none !important;
+  box-shadow:0 1px 3px rgba(31,31,34,.10) !important;
+}
+
+/* ④ 관리자 보조 — 홈피 출석 · 생일~단체문자 8개 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi){
+  box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){
+  box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
+}
+
+/* ④ 교사모드 보조 — 생일 · 임원 · 회의록 · 공지 목록 타일 */
+body #pastor-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox),
+body #pastor-quick-actions.pqm .pqm-list .pq-btn.designated-only{
+  box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
+}
+
+/* ④ 보조 — 단체문자 · 연중 달력 · 알림·행사 카드 · 교회 출석체크(교사모드) */
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
+  box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
+}
+
+/* ④ 보조 — 바로가기 4개 (유튜브 · 홈페이지 · 네이버 카페 · 인스타 · 교사·관리자 공통) */
+body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short,
+body #pastor-quick-actions.pqm .pqm-shortcuts .pqm-short{
+  box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
 }
 </style>
 </body>
