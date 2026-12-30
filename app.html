@@ -35965,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 17:50';
+const APP_BUILD = '2026-12-30 18:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -63464,6 +63464,70 @@ body.large-font .bd-row-2l .bd-sub{font-size:12px}
   }
 
   applyTeacherMode();
+})();
+</script>
+<style id="build-357">
+/* ==========================================================================
+   ✨ 357) 2026-12-30 — 교사 출석 화면은 「교사 출석부」만
+   · 교사 출석 모드(att): 제목 「교사 출석부」 · 긴 설명 숨김 · 관리 버튼 4종 숨김
+   · ⚙️ 교사·반 설정 모드(setup): 관리 버튼 4종·설명 그대로 노출
+   · 화면 문구·표시만 — 저장 구조·라이브 DB 쓰기 0
+   ========================================================================== */
+#section-teachers:not(.setup-mode) #tch-main-panel357 .panel-sub{display:none !important}
+#section-teachers:not(.setup-mode) #tch-main-panel357 .panel-head > div:nth-child(2){display:none !important}
+#section-teachers:not(.setup-mode) #tch-main-panel357 .panel-head{margin-bottom:2px}
+</style>
+<script id="build-357">
+/* ==========================================================================
+   ✨ 357) 2026-12-30 — 「교사 출석부만」 (흥국 님 356판 캡처 요청, 18:01)
+   ① 교사 출석 모드: 제목 「교사 출석부」 · 긴 안내 문구(panel-sub) 제거 · 관리 버튼 4종
+      (교사 신상카드 링크 · 교사 신상 카드 보기 · 반·교사 설정 · + 교사 등록) 숨김
+   ② ⚙️ 교사·반 설정 모드: 356 그대로 — 제목 「⚙️ 교사 · 반 설정」 · 안내 · 관리 버튼 4종 노출
+   ③ 화면 표시만 — 저장 구조·라이브 DB 쓰기 0
+   ========================================================================== */
+(function () {
+  'use strict';
+  var sec = document.getElementById('section-teachers');
+  if (!sec) return;
+  var panel = sec.querySelector('.panel');
+  if (panel) panel.id = 'tch-main-panel357';
+  var titleEl = sec.querySelector('.panel-title');
+  var subEl = sec.querySelector('.panel-sub');
+  var TITLE_ATT357 = '교사 출석부';
+  var SUB_ATT357 = '';
+  var TITLE_SETUP357 = '⚙️ 교사 · 반 설정';
+  var SUB_SETUP357 = '선생님 추가·수정·삭제 · 담당 반 배정을 한 화면에서 정리합니다.';
+
+  function isSetup357() { return window.__teacherViewMode356 === 'setup'; }
+  function apply357() {
+    var on = isSetup357();
+    if (titleEl) titleEl.textContent = on ? TITLE_SETUP357 : TITLE_ATT357;
+    if (subEl) subEl.textContent = on ? SUB_SETUP357 : SUB_ATT357;
+    sec.classList.toggle('att-only-mode357', !on);
+  }
+  window.applyTeacherAttOnly357 = apply357;
+
+  var origSetMode = window.setTeacherViewMode356;
+  if (typeof origSetMode === 'function') {
+    window.setTeacherViewMode356 = function (mode) { var r = origSetMode.apply(this, arguments); apply357(); return r; };
+  }
+  var origRender = window.renderTeachersView;
+  if (typeof origRender === 'function') {
+    window.renderTeachersView = function () { var r = origRender.apply(this, arguments); apply357(); return r; };
+  }
+  var origOpenAtt = window.openTeacherAttendanceManage;
+  if (typeof origOpenAtt === 'function') {
+    window.openTeacherAttendanceManage = function () { var r = origOpenAtt.apply(this, arguments); apply357(); return r; };
+  }
+  var origHubGo = window.adminSettingsHubGo;
+  if (typeof origHubGo === 'function') {
+    window.adminSettingsHubGo = function (which) {
+      var r = origHubGo.apply(this, arguments);
+      if (which === 'teachers') setTimeout(apply357, 120);
+      return r;
+    };
+  }
+  apply357();
 })();
 </script>
 </body>
