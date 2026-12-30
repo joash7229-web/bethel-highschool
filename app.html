@@ -18889,11 +18889,12 @@ function schoolGroupRefDate() {
   return (el && el.value) || getCurrentOrRecentSundayString();
 }
 function schoolGroupStuBadge(status) {
+  /* 353) 흥국 님 "미확인 삭제" — 출석 기록 없는 학생에는 배지를 그리지 않는다(출석·결석 기록이 있는 행만 배지) */
   const st = normStatus(status || '');
   if (st === '본당예배') return { key: 'ok', label: '✅ 본당' };
   if (st === '출석') return { key: 'ok', label: '✅ 출석' };
   if (st === '결석') return { key: 'absent', label: '❌ 결석' };
-  return { key: 'none', label: '⚪ 미확인' };
+  return null;
 }
 function schoolGroupData(dateStr) {
   const all = (appState && Array.isArray(appState.students)) ? appState.students : [];
@@ -18975,7 +18976,7 @@ function renderSchoolGroupModal(resetOpen) {
   const namedN = data.keys.filter(function (k) { return k !== '미등록'; }).length;
   const unregN = data.map['미등록'] ? data.map['미등록'].length : 0;
   const sub = document.getElementById('school-group-sub');
-  if (sub) sub.textContent = '학교명으로 묶어 ' + dateStr + '(' + getKoreanDayLabel(dateStr) + ') 기준 주일 출석을 함께 봅니다. · 읽기 전용';
+  if (sub) sub.textContent = '학교명으로 묶어 학생을 함께 봅니다. · 읽기 전용';
   let html = '<div class="sg-sum">' +
     '<div class="sg-sum-line"><b>총 ' + namedN + '개 학교 · 전체 ' + data.list.length + '명</b>' +
     (unregN ? '<span class="sg-sum-unreg">미등록 ' + unregN + '명</span>' : '') +
@@ -19020,7 +19021,7 @@ function renderSchoolGroupModal(resetOpen) {
         return '<button type="button" class="sg-stu" data-sid="' + escapeHtml(s.id) + '" data-att="' + escapeHtml(normStatus(st)) + '" onclick="openStudentDetailModal(this.dataset.sid)" title="' + escapeHtml(s.name) + ' 학생 통합 창 열기">' +
           '<span class="sg-stu-name">' + escapeHtml(s.name) + '</span>' +
           '<span class="sg-stu-cls">' + escapeHtml(clsLabel) + '</span>' +
-          '<span class="sg-badge ' + bi.key + '">' + bi.label + '</span>' +
+          (bi ? '<span class="sg-badge ' + bi.key + '">' + bi.label + '</span>' : '') +
           '</button>';
       }).join('') +
       '</div></section>';
@@ -35965,7 +35966,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 08:36';
+const APP_BUILD = '2026-12-30 14:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
