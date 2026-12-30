@@ -14452,7 +14452,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
         <div id="hub-contacts" class="hub-contacts"></div>
       </section>
 
-      <section class="hub-sec" aria-label="기도제목과 심방 기록">
+      <section class="hub-sec" id="hub-rec-sec" aria-label="기도제목과 심방 기록">
         <div class="hub-sec-head">
           <span class="hub-sec-title">🙏 기도제목 · 💬 심방 기록</span>
           <span id="hub-rec-count" class="badge b-count">0건</span>
@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 19:47';
+const APP_BUILD = '2026-12-30 20:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -57122,6 +57122,24 @@ function hubCanWriteFor(stu) {
   try { return canEditStudentProfile(stu); } catch (e4) { return false; }
 }
 
+/* 💬 363) 이름 옆 [💬 심방] 버튼으로 연 경우 — 심방·기도제목 기록 섹션(#hub-rec-sec)으로 부드럽게 스크롤.
+   · 361 규칙대로 「한 줄 빠른 기록」 입력 폼은 접힌 채로 둔다(focusForm 옵션 없음)
+   · 모달 본문(.modal-body) 안에서만 움직인다 — 페이지 스크롤·데이터 변경 0 */
+function hubScrollToRecords() {
+  setTimeout(function () {
+    try {
+      var body = document.querySelector('#student-hub-modal .modal-body');
+      var sec = document.getElementById('hub-rec-sec');
+      if (!body || !sec) return;
+      var top = sec.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8;
+      var max = Math.max(0, body.scrollHeight - body.clientHeight);
+      var target = Math.max(0, Math.min(top, max));
+      if (body.scrollTo) body.scrollTo({ top: target, behavior: 'smooth' });
+      else body.scrollTop = target;
+    } catch (e0) { /* 무시 */ }
+  }, 220);
+}
+
 function openStudentHub(studentId, opts) {
   var stu = (appState.students || []).find(function (s) { return String(s.id) === String(studentId); });
   if (!stu) return;
@@ -57150,6 +57168,8 @@ function openStudentHub(studentId, opts) {
       } catch (e2) { /* 무시 */ }
     }, 160);
   }
+  /* 💬 363) [💬 심방 N] 버튼 → 기록 섹션으로 이동 (폼은 접힘) */
+  if (o.scrollRecords === true) hubScrollToRecords();
 }
 
 function closeStudentHub() {
@@ -57723,7 +57743,11 @@ function myclassApplyDefaultFilter(sc) {
     __mycDefaultScopeKey = key;
     __mycFilterUserPicked = false;
   }
-  if (!__mycFilterUserPicked) myclassFilter = (sc && sc.kind === 'class') ? 'all' : 'absent';
+  /* 💡 363) 흥국 님 "이곳에서 한눈에 출석확인 누르면 출석, 표시되게" —
+     기본 필터를 관리자·전체 학생 보기·담임 모두 '전체'로 통일.
+     ('결석·연락 필요'로 시작하면 ○ 미체크를 눌러 출석이 되는 순간 카드가 목록에서 사라진다)
+     사용자가 직접 '결석·연락 필요'·'📝 특이사항만' 칩을 누른 뒤에는 그 선택을 그대로 지킨다. */
+  if (!__mycFilterUserPicked) myclassFilter = 'all';
 }
 var absentModalClass = 'ALL';
 var __mycLiveSig = '';
@@ -57812,16 +57836,22 @@ function myclassCardHtml(stu, d) {
   } else {
     acts = '<span class="myc-nophone">📞 번호 없음 — 신상에 먼저 적어 주세요</span>' + visitBtn;
   }
-  /* 👆 361) 3단계 순환 — ⚪ 미확인 → ✅ 출석 → ❌ 결석 → ⚪ 미확인 */
-  var attNextLabel = (st.key === 'none') ? '✅ 출석' : (st.key === 'ok' ? '❌ 결석' : '⚪ 출석 확인 안 됨');
+  /* 💡 363) LED 불빛 출석 배지 — ○ 미체크(꺼짐) → 🟢 출석(초록 불빛) → 🔴 결석(빨간 불빛) → ○ 미체크
+     (LED 동그라미는 build-363 CSS ::before · 문구는 짧게 「미체크 / 출석 / 결석」 · 1탭 3단계 순환 그대로) */
+  var attNextLabel = (st.key === 'none') ? '출석' : (st.key === 'ok' ? '결석' : '미체크');
   var attTitle = '한 번 누르면 ' + attNextLabel;
+  var ledLabel = (st.key === 'ok') ? (st.short === '본당' ? '본당' : '출석') : (st.key === 'absent' ? '결석' : '미체크');
+  /* 💬 363) 이름 바로 오른쪽 [💬 심방] 알약 버튼 — 기록 0건은 연보라 · 1건 이상은 진한 청록 + 건수 */
+  var visCount = myclassVisitCountOf(stu);
+  var visitPill = '<button type="button" class="myc-vpill' + (visCount > 0 ? ' on' : '') + '" data-vis-count="' + visCount + '" onclick="event.stopPropagation(); myclassOpenVisitRecords(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' 심방·기도 기록 ' + visCount + '건 — 눌러서 학생 창으로 보기') + '" title="' + escapeHtml(stu.name + ' 심방·기도 기록 ' + visCount + '건 보기') + '">💬 심방' + (visCount > 0 ? ' ' + visCount : '') + '</button>';
   return '<div class="myc-card myc-item ' + cardCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
     '<div class="myc-card-top">' +
       studentAvatarHtml(stu, 'sm', 'myc-av') +
       '<button type="button" class="myc-who" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\')" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' +
         '<span class="myc-name">' + escapeHtml(stu.name) + '</span>' +
       '</button>' +
-      '<button type="button" role="button" class="myc-att ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 ' + attNextLabel + '으로 바꾸기') + '" title="' + escapeHtml(attTitle) + '">' + escapeHtml(st.label) + '</button>' +
+      visitPill +
+      '<button type="button" role="button" class="myc-att ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + ledLabel + ' — 눌러서 ' + attNextLabel + '으로 바꾸기') + '" title="' + escapeHtml(attTitle) + '">' + escapeHtml(ledLabel) + '</button>' +
     '</div>' +
     (tags ? '<div class="myc-tags">' + tags + '</div>' : '') +
     (memo ? '<div class="myc-memo"><span class="memo-k">📝</span><span class="memo-v">' + escapeHtml(memo) + '</span></div>' : '') +
@@ -57836,6 +57866,26 @@ function myclassCardClick(ev, id) {
   if (id) openStudentHub(String(id));
 }
 
+/* 💬 363) 학생 카드 [💬 심방 N] 건수 — 학생 신상 창의 「🙏 기도제목 · 💬 심방 기록」과 같은 기준
+   (다른 반 제한 학생은 기도제목만 · 심방 기록은 최근 30일 안 보이는 것을 그대로 센다) */
+function myclassVisitCountOf(stu) {
+  if (!stu) return 0;
+  var n = 0;
+  try {
+    var roVis = false;
+    try { roVis = isOtherClassRestricted(classIdOf(stu)); } catch (eR) { roVis = false; }
+    if (!roVis) n += quickVisHistoryVisible(stu).length;
+    n += studentPrayerRequestsOf(stu.id).length;
+  } catch (e0) { /* 무시 */ }
+  return n;
+}
+
+/* 💬 363) 이름 옆 [💬 심방] 버튼 — 그 학생의 학생 신상 창(#student-hub-modal)을 열어
+   심방·기도제목 기록 섹션으로 스크롤한다 (361 규칙: 한 줄 빠른 기록 폼은 기본 접힘) */
+function myclassOpenVisitRecords(stuId) {
+  openStudentHub(String(stuId || ''), { scrollRecords: true });
+}
+
 /* 👥 316b) ☰ 한눈에 — 슬림 1줄 행(~48px) · 이름 1탭 → 통합 창 · 작은 📞 💬 📝 아이콘 · 1탭 출석 배지 */
 function myclassCompactRowHtml(stu, d) {
   var stRaw = hubStatusOf(stu.id, d.date);
@@ -57847,7 +57897,8 @@ function myclassCompactRowHtml(stu, d) {
   var memo = String(stu.memo || '').trim();
   var ph = myclassPhoneOf(stu);
   var rowCls = st.key === 'ok' ? 'is-ok' : (st.key === 'absent' ? 'is-absent' : 'is-none');
-  var smLabel = st.key === 'ok' ? (st.short === '본당' ? '✅ 본당' : '✅ 출석') : (st.key === 'absent' ? '❌ 결석' : '⚪ 미확인');
+  /* 💡 363) LED 불빛 출석 배지 — 카드와 같은 짧은 문구 (LED 동그라미는 build-363 CSS ::before) */
+  var smLabel = st.key === 'ok' ? (st.short === '본당' ? '본당' : '출석') : (st.key === 'absent' ? '결석' : '미체크');
   var visChip = '';
   if (v) visChip = '<span class="myc-row-vis done" title="연락 완료">✅ ' + escapeHtml(myclassShortDate(v.date)) + '</span>';
   else if (need) visChip = '<span class="myc-row-vis need" title="연락 필요">💛</span>';
@@ -57861,7 +57912,7 @@ function myclassCompactRowHtml(stu, d) {
       '<a class="myc-ic myc-ic-sms" href="' + buildSmsHref(ph.digits, body) + '"' + smsOpts + ' aria-label="' + escapeHtml(stu.name) + '에게 문자" title="' + escapeHtml(stu.name) + '에게 문자">💬</a>';
   }
   icons += '<button type="button" class="myc-ic myc-ic-visit" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\', { focusForm: true })" aria-label="' + escapeHtml(stu.name) + ' 심방" title="' + escapeHtml(stu.name) + ' 심방 — 한 줄 빠른 기록">📝</button>';
-  var attNextLabel = (st.key === 'none') ? '✅ 출석' : (st.key === 'ok' ? '❌ 결석' : '⚪ 미확인');
+  var attNextLabel = (st.key === 'none') ? '출석' : (st.key === 'ok' ? '결석' : '미체크');
   var attTitle = '한 번 누르면 ' + attNextLabel;
   return '<div class="myc-row myc-item ' + rowCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
     '<button type="button" class="myc-row-name" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\')" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' +
@@ -57870,7 +57921,7 @@ function myclassCompactRowHtml(stu, d) {
     (memo ? '<span class="myc-row-memo" title="' + escapeHtml(memo) + '">📝</span>' : '') +
     visChip +
     '<span class="myc-row-acts">' + icons + '</span>' +
-    '<button type="button" role="button" class="myc-att myc-att-sm ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 ' + attNextLabel + '으로 바꾸기') + '" title="' + escapeHtml(attTitle) + '">' + smLabel + '</button>' +
+    '<button type="button" role="button" class="myc-att myc-att-sm ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + smLabel + ' — 눌러서 ' + attNextLabel + '으로 바꾸기') + '" title="' + escapeHtml(attTitle) + '">' + smLabel + '</button>' +
   '</div>';
 }
 
@@ -57956,7 +58007,7 @@ function myclassToggleAttendance(stuId) {
   var dLabel = dateStr + '(' + getKoreanDayLabel(dateStr) + ')';
   if (next === '출석') showToast(stu.name + ' 학생 · ' + dLabel + ' ✅ 출석으로 체크했습니다.');
   else if (next === '결석') showToast(stu.name + ' 학생 · ' + dLabel + ' ❌ 결석으로 체크했습니다.');
-  else showToast(stu.name + ' 학생 · ⚪ 출석 확인 안 됨으로 되돌렸습니다.');
+  else showToast(stu.name + ' 학생 · ○ 미체크로 되돌렸습니다.');
 }
 
 function myclassIsCounted(stu) {
@@ -58056,7 +58107,7 @@ function renderMyClassView() {
   if (!sec) return;
   var d = myclassData();
   var sc = d.scope;
-  /* 👥 317) 첫 진입·범위 변경 때 기본 필터 자동 설정 (담임 자기 반 = 전체 · 전체 학생 = 결석·연락 필요) */
+  /* 👥 317 → 💡 363) 첫 진입·범위 변경 때 기본 필터 자동 설정 (담임 자기 반·전체 학생 모두 = 전체) */
   try { myclassApplyDefaultFilter(sc); } catch (eF0) { /* 무시 */ }
   var elCls = document.getElementById('myc-class-name');
   if (elCls) elCls.textContent = sc.kind === 'class' ? sc.label : '전체 학생';
@@ -63822,6 +63873,50 @@ body.large-font .bd-row-2l .bd-sub{font-size:12px}
    · 화면 표시 규칙만 — 저장 구조·라이브 DB 쓰기 0 · 340판 BethelSync 그대로
    ========================================================================== */
 #section-myclass .myc-list .myc-card .myc-hr{display:none !important}
+</style>
+<style id="build-363">
+/* ==========================================================================
+   💡 + 💬 363) 2026-12-30 흥국 님 — LED 불빛 출석 배지 · 이름 옆 [💬 심방] 버튼 · 기본 필터 「전체」
+   ① 출석 배지 (▢ 자세히 카드 · ☰ 한눈에 행) — 짧고 선명한 LED 불빛:
+      · ○ 미체크 : 연회색(#F8FAFC) + 회색 점선(#CBD5E1) + 속 빈 회색 LED(꺼짐)
+      · 🟢 출석   : 연초록(#ECFDF5) + 진초록 테두리 1.8px #16A34A + 빛나는 초록 LED(#22C55E)
+      · 🔴 결석   : 연분홍(#FEF2F2) + 진빨강 테두리 1.8px #DC2626 + 빛나는 빨간 LED(#EF4444)
+      · 1탭 3단계 순환(미체크 → 출석 → 결석 → 미체크) · 권한 · 저장(saveState→BethelSync) · min-height 36px 그대로
+   ② ▢ 자세히 카드 1줄 — 학생 이름 바로 오른쪽 [💬 심방] 알약 버튼 (LED 배지 왼쪽):
+      · 기록 0건 : 산뜻한 연하늘/연보라 알약 · 기록 N건 : 진한 청록 알약 「💬 심방 N」
+      · 이름 · 버튼 · LED 배지 1줄 고정 (412px · 360px 줄바꿈 0)
+      · 누르면 event.stopPropagation() → #student-hub-modal 열고 심방·기도제목 기록 섹션으로 스크롤
+        (361 규칙대로 한 줄 빠른 기록 폼은 기본 접힘)
+   ③ 기본 상태 필터 — 관리자 · 전체 학생 보기 · 담임 모두 「전체」로 시작 (myclassApplyDefaultFilter)
+   화면 표시 규칙만 — 저장 구조·라이브 DB 쓰기 0 · 340판 BethelSync 그대로
+   ========================================================================== */
+/* ① LED 불빛 출석 배지 — 공통 동그라미(::before) + 짧은 문구 「미체크 / 출석 / 결석」
+   (전체 글씨 확대 규칙 button{font-size:16px !important}보다 배지 글씨가 우선하도록 !important — 카드 13px · 한눈에 행 12px) */
+#section-myclass .myc-list .myc-att{display:inline-flex;align-items:center;gap:5px;font-size:13px !important;font-weight:900;letter-spacing:-.02em}
+#section-myclass .myc-list .myc-att-sm{font-size:12px !important;padding:3px 7px}
+#section-myclass .myc-list .myc-att::before{content:'';flex:0 0 auto;display:block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;background:transparent;border:1.8px solid #B6C2D2}
+/* ○ 미체크 — LED 꺼짐 */
+#section-myclass .myc-list .myc-att.none{background:#F8FAFC;border:1.5px dashed #CBD5E1;color:#475569}
+/* 🟢 출석 — 초록 불빛 켜짐 */
+#section-myclass .myc-list .myc-att.ok{background:#ECFDF5;border:1.8px solid #16A34A;color:#166534}
+#section-myclass .myc-list .myc-att.ok::before{background:#22C55E;border-color:#22C55E;box-shadow:0 0 8px rgba(34,197,94,.8)}
+/* 🔴 결석 — 빨간 불빛 켜짐 */
+#section-myclass .myc-list .myc-att.absent{background:#FEF2F2;border:1.8px solid #DC2626;color:#B91C1C}
+#section-myclass .myc-list .myc-att.absent::before{background:#EF4444;border-color:#EF4444;box-shadow:0 0 8px rgba(239,68,68,.8)}
+
+/* ② ▢ 자세히 카드 머리 줄 — 이름 옆 [💬 심방] 알약 · 이름·버튼·LED 배지 1줄 고정 */
+#section-myclass .myc-list .myc-card .myc-card-top{flex-wrap:nowrap;gap:7px}
+#section-myclass .myc-list .myc-card .myc-who{flex:0 1 auto;min-width:0;overflow:hidden}
+#section-myclass .myc-list .myc-card .myc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#section-myclass .myc-list .myc-card .myc-att{flex:0 0 auto;margin-left:auto}
+#section-myclass .myc-list .myc-card .myc-vpill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#4338CA;font-family:inherit;font-size:12.5px !important;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box}
+#section-myclass .myc-list .myc-card .myc-vpill.on{background:#0F766E;border-color:#115E59;color:#FFFFFF;font-weight:900;box-shadow:0 1px 5px -1px rgba(15,118,110,.45)}
+#section-myclass .myc-list .myc-card .myc-vpill:active{transform:scale(.96);filter:brightness(.96)}
+@media (max-width:380px){
+  #section-myclass .myc-list .myc-card .myc-card-top{gap:6px}
+  #section-myclass .myc-list .myc-att-sm{font-size:11.5px !important;padding:3px 6px}
+  #section-myclass .myc-list .myc-card .myc-vpill{padding:0 8px;font-size:12px !important}
+}
 </style>
 </body>
 </html>
