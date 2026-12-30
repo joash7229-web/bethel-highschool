@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 04:50';
+const APP_BUILD = '2026-12-31 04:59';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -64324,6 +64324,155 @@ body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip{
 /* ⑩ 아주 낮은 화면(≤715px) — 머리 부제 숨김 (360×695 한 화면) */
 @media (max-width:440px) and (max-height:715px){
   #admin-settings-hub-modal .modal-head p{display:none}
+}
+</style>
+<style id="build-367">
+/* ==========================================================================
+   🌿 367) 2026-12-31 — 흥국 님 「촌 스럽게 눈이 편하게」 → 맑고 눈 편한 소프트 쿨 화이트
+   ① 366 의 웜 크림(#FFFBF2)·웜 브라운(#9A7B56)을 전부 걷어내고
+      · 일반 버튼 : 순흰색 #FFFFFF · 1.5px solid #D1DBE6 · 글씨 #1E293B · 보조 #64748B
+                   · 은은한 그림자 0 2px 6px rgba(15,23,42,.055) · 누르면 #F1F5F9
+      · 아이콘   : 차분한 슬레이트 #475569 (기존 이모지·모양 그대로)
+      · 포인트 버튼(홈피 출석 · 교사·반 설정) : 맑은 민트 #ECFDF5 · 1.5px solid #10B981
+                   · 글씨 #047857 · 그림자 0 2px 8px rgba(16,185,129,.14) · 누르면 #D1FAE5
+   ② 대상: 관리 설정 한눈에 21 타일 · [생일·운영·재정·자료] 8개 + 홈피 출석 ·
+           연중 달력·알림·행사 카드(hub-btn) · 유튜브·홈페이지·네이버 카페·인스타(shortcuts) ·
+           상단 메뉴 비활성 탭 (활성 파랑은 365 그대로)
+   ③ 366 의 슬림 1화면 배치(높이 46px/44px · 2열 · 11줄 미디어)는 손대지 않음 — 색·테두리·그림자만 교체
+   · CSS 표시 규칙만 — DOM·버튼·함수·권한·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+/* ① ⚙️ 관리 설정 한눈에 — 일반 타일: 순흰색 · 1.5px #D1DBE6 · #1E293B · 은은한 그림자 */
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers){
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+  -webkit-tap-highlight-color:rgba(15,23,42,.06);
+}
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers) b{color:#1E293B !important}
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers):active{
+  background:#F1F5F9 !important; border-color:#C3CEDC !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+/* ①-2 교사·반 설정 — 맑은 민트 포인트 */
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers{
+  background:#ECFDF5 !important;
+  border:1.5px solid #10B981 !important;
+  box-shadow:0 2px 8px rgba(16,185,129,.14) !important;
+  -webkit-tap-highlight-color:rgba(16,185,129,.12);
+}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers b{color:#047857 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers:active{
+  background:#D1FAE5 !important; border-color:#059669 !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+
+/* ② [생일·운영·재정·자료] 8개 — 순흰색 · 1.5px #D1DBE6 · #1E293B · 아이콘 #475569 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi),
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi){
+  --tile-bg:#FFFFFF; --tile-bd:#D1DBE6; --tile-ic:#475569; --tile-fg:#1E293B;
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+  -webkit-tap-highlight-color:rgba(15,23,42,.06);
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi) b,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi) b{color:#1E293B !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi) .ic,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi) .ic{color:#475569 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):not(#aq-homepi):active,
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn.designated-only:not(#aq-homepi):active{
+  background:#F1F5F9 !important; border-color:#C3CEDC !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+
+/* ②-2 홈피 출석 — 맑은 민트 포인트 */
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox){
+  --tile-bg:#ECFDF5; --tile-bd:#10B981; --tile-ic:#059669; --tile-fg:#047857;
+  background:#ECFDF5 !important;
+  border:1.5px solid #10B981 !important;
+  color:#047857 !important;
+  box-shadow:0 2px 8px rgba(16,185,129,.14) !important;
+  -webkit-tap-highlight-color:rgba(16,185,129,.12);
+}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) b{color:#047857 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox) .ic{color:#059669 !important}
+body #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-homepi:not(.designated-only):not(#pq-pastor-inbox):not(#aq-pastor-inbox):active{
+  background:#D1FAE5 !important; border-color:#059669 !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+
+/* ③ 연중 달력 · 알림·행사 카드 (교사·관리자 한번에 보기 hub-btn) — 순흰색 */
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
+  border:1.5px solid #D1DBE6 !important;
+  background:#FFFFFF !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn b,
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn b{color:inherit !important}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn .pqm-ext{color:#64748B !important}
+body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn:active,
+body #pastor-admin-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn:active{
+  background:#F1F5F9 !important; border-color:#C3CEDC !important;
+  transform:scale(.99); box-shadow:none !important;
+}
+
+/* ④ 바로가기 (유튜브 · 홈페이지 · 네이버 카페 · 인스타) — 순흰색 · 아이콘 #475569 */
+body .pqm-shortcuts .pqm-short{
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body .pqm-shortcuts .pqm-short b{color:#1E293B !important}
+body .pqm-shortcuts .pqm-short .ic{color:#475569 !important}
+body .pqm-shortcuts .pqm-short:active{
+  background:#F1F5F9 !important; border-color:#C3CEDC !important;
+  transform:scale(.985); box-shadow:none !important;
+}
+
+/* ⑤ 상단 메뉴 비활성 탭 — 순흰색 · 1.5px #D1DBE6 · #1E293B (활성 파랑은 365 그대로) */
+body.admin-mode #admin-groups .agrp-btn:is(#agrp-overview,#agrp-attend,#agrp-finance,#agrp-ministry,#agrp-manage):not(.on){
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > .tab:not(.tab-active):not(.tab-custom),
+body.admin-mode nav.tabs[data-agrp]:not([data-agrp="overview"]) .tabs-inner > #nav-tab-visitation.tab.tab-admin:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #nav-tab-pastor:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body.admin-mode nav.tabs[data-agrp="overview"] .tabs-inner > #admin-life-tab{
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body.admin-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active),
+body.simple-mode .tabs-inner .ct-tabs-row > .tab.tab-custom:not(.tab-active){
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
+}
+body.admin-mode .tabs-inner .ct-tabs-row > #ct-life-chip,
+body.simple-mode .tabs-inner .ct-tabs-row > #ct-life-chip{
+  background:#FFFFFF !important;
+  border:1.5px solid #D1DBE6 !important;
+  color:#1E293B !important;
+  box-shadow:0 2px 6px rgba(15,23,42,.055) !important;
 }
 </style>
 </body>
