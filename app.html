@@ -14458,7 +14458,9 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           <span id="hub-rec-count" class="badge b-count">0건</span>
         </div>
         <div id="hub-rec-list" class="hub-rec-list"></div>
-        <div id="hub-quick-form-wrap" class="hub-quick">
+        <!-- 📝 361) 「한 줄 빠른 기록」 입력 폼은 기본값 접힘 — 누를 때만 펼침 -->
+        <button type="button" class="hub-q-toggle hidden" id="hub-q-toggle" onclick="hubToggleQuickForm()" aria-expanded="false" aria-controls="hub-quick-form-wrap" title="심방 기록·기도제목을 직접 적는 칸을 펼칩니다">+ 심방 · 기도제목 직접 적기</button>
+        <div id="hub-quick-form-wrap" class="hub-quick hidden">
           <div class="hub-quick-title">📝 한 줄 빠른 기록</div>
           <div class="hub-qtypes" role="group" aria-label="기록 유형">
             <button type="button" class="chip hub-qtype on" data-type="전화" aria-pressed="true" onclick="hubSetQuickType('전화')">📞 전화</button>
@@ -35965,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 18:58';
+const APP_BUILD = '2026-12-30 19:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -57094,6 +57096,9 @@ function renderAbsentCareCards() {
 var hubStudentId = '';
 var hubQuickType = '전화';
 var hubFocusFormOnOpen = false;
+/* 📝 361) 「한 줄 빠른 기록」 입력 폼 펼침 상태 — 기본값 false(접힘)
+   · 카드의 📝 심방 버튼(openStudentHub focusForm:true)으로 열면 그때만 true(펼침) */
+var hubQuickFormOpen = false;
 /* 🔒 322b) 오늘의 1명 기도 링크(app.html?hub=)로 연 학생 창 — 관리자여도 무조건 읽기 전용.
    openStudentHub 가 열 때마다 opts.readOnly 로 정하고, closeModal('student-hub-modal') 에서 풀린다. */
 var hubReadOnlyMode = false;
@@ -57126,6 +57131,8 @@ function openStudentHub(studentId, opts) {
   hubReturnToHome = (o.returnToHome === true);
   hubQuickType = '전화';
   hubFocusFormOnOpen = !!(o.focusForm || o.focus === true || String(o.initial || '') === 'visitation');
+  /* 📝 361) 기본값 접힘 — 📝 심방 버튼으로 연 경우 focusForm만 자동으로 펼침 */
+  hubQuickFormOpen = hubFocusFormOnOpen;
   var c = document.getElementById('hub-q-content');
   if (c) c.value = '';
   var p = document.getElementById('hub-q-prayer');
@@ -57265,7 +57272,9 @@ function renderHubRecords(stu, ro, canWrite) {
   recs.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (b.createdAt - a.createdAt); });
   if (cnt) cnt.textContent = recs.length + '건';
   if (!recs.length) {
-    box.innerHTML = '<p class="hub-rec-empty">아직 기도제목·심방 기록이 없어요. 아래 [📝 한 줄 빠른 기록]으로 바로 남겨 보세요.</p>';
+    box.innerHTML = '<p class="hub-rec-empty">' + (canWrite
+      ? '아직 기도제목·심방 기록이 없어요. 아래 [+ 심방 · 기도제목 직접 적기]를 눌러 바로 남겨 보세요.'
+      : '아직 기도제목·심방 기록이 없어요.') + '</p>';
     return;
   }
   var shown = recs.slice(0, 8);
@@ -57299,6 +57308,34 @@ function renderHubRecords(stu, ro, canWrite) {
       '<div class="hub-rec-body">🙏 ' + escapeHtml(r.prayer) + '</div>' +
     '</div>';
   }).join('') + (recs.length > shown.length ? '<p class="hub-rec-empty">최근 8건만 보입니다 · 전체는 [🙏 학생 기도제목 보기]에서 볼 수 있어요.</p>' : '');
+}
+
+/* 📝 361) 「한 줄 빠른 기록」 입력 폼 — 기본값 접힘 · [+ 심방 · 기도제목 직접 적기] 토글
+   · 쓸 수 있는 권한자(canWrite)에게만 토글 버튼을 보여 준다 · 없으면(읽기 전용) 둘 다 숨김
+   · 펼치면 그대로 펼침 상태 유지(저장 후에도 펼침) · 다시 누르면 접힘 */
+function applyHubQuickFormUI(canWrite) {
+  var wrap = document.getElementById('hub-quick-form-wrap');
+  var btn = document.getElementById('hub-q-toggle');
+  var editable = (canWrite !== false);
+  var open = editable && hubQuickFormOpen;
+  if (wrap) wrap.classList.toggle('hidden', !open);
+  if (btn) {
+    btn.classList.toggle('hidden', !editable);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? '− 심방 · 기도제목 직접 적기 접기' : '+ 심방 · 기도제목 직접 적기';
+  }
+}
+
+function hubToggleQuickForm(force) {
+  var open = (typeof force === 'boolean') ? force : !hubQuickFormOpen;
+  hubQuickFormOpen = open;
+  applyHubQuickFormUI(true);
+  if (open) {
+    try {
+      var ta = document.getElementById('hub-q-content');
+      if (ta && ta.focus) ta.focus({ preventScroll: true });
+    } catch (e0) { /* 무시 */ }
+  }
 }
 
 function applyHubQuickTypeUI() {
@@ -57477,9 +57514,8 @@ function renderStudentHub() {
   /* 기도제목 & 심방 기록 최신순 */
   renderHubRecords(stu, ro, canWrite);
 
-  /* 한 줄 빠른 기록 폼 */
-  var qwrap = document.getElementById('hub-quick-form-wrap');
-  if (qwrap) qwrap.classList.toggle('hidden', !canWrite);
+  /* 한 줄 빠른 기록 폼 — 📝 361) 기본값 접힘 (토글 버튼을 눌렀을 때만 펼침) */
+  applyHubQuickFormUI(canWrite);
   applyHubQuickTypeUI();
 
   /* ✏️ 신상 수정 — 기존 권한 규칙 그대로 (지정 관리자 · 담임 자기 반만) */
@@ -57776,14 +57812,16 @@ function myclassCardHtml(stu, d) {
   } else {
     acts = '<span class="myc-nophone">📞 번호 없음 — 신상에 먼저 적어 주세요</span>' + visitBtn;
   }
-  var attTitle = st.key === 'ok' ? '다시 누르면 출석 해제' : '한 번 누르면 출석 체크';
+  /* 👆 361) 3단계 순환 — ⚪ 미확인 → ✅ 출석 → ❌ 결석 → ⚪ 미확인 */
+  var attNextLabel = (st.key === 'none') ? '✅ 출석' : (st.key === 'ok' ? '❌ 결석' : '⚪ 출석 확인 안 됨');
+  var attTitle = '한 번 누르면 ' + attNextLabel;
   return '<div class="myc-card myc-item ' + cardCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
     '<div class="myc-card-top">' +
       studentAvatarHtml(stu, 'sm', 'myc-av') +
       '<button type="button" class="myc-who" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\')" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' +
         '<span class="myc-name">' + escapeHtml(stu.name) + '</span>' +
       '</button>' +
-      '<button type="button" class="myc-att ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 출석 체크·해제') + '" title="' + attTitle + '">' + escapeHtml(st.label) + '</button>' +
+      '<button type="button" role="button" class="myc-att ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 ' + attNextLabel + '으로 바꾸기') + '" title="' + escapeHtml(attTitle) + '">' + escapeHtml(st.label) + '</button>' +
     '</div>' +
     (tags ? '<div class="myc-tags">' + tags + '</div>' : '') +
     (memo ? '<div class="myc-memo"><span class="memo-k">📝</span><span class="memo-v">' + escapeHtml(memo) + '</span></div>' : '') +
@@ -57823,7 +57861,8 @@ function myclassCompactRowHtml(stu, d) {
       '<a class="myc-ic myc-ic-sms" href="' + buildSmsHref(ph.digits, body) + '"' + smsOpts + ' aria-label="' + escapeHtml(stu.name) + '에게 문자" title="' + escapeHtml(stu.name) + '에게 문자">💬</a>';
   }
   icons += '<button type="button" class="myc-ic myc-ic-visit" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\', { focusForm: true })" aria-label="' + escapeHtml(stu.name) + ' 심방" title="' + escapeHtml(stu.name) + ' 심방 — 한 줄 빠른 기록">📝</button>';
-  var attTitle = st.key === 'ok' ? '다시 누르면 출석 해제' : '한 번 누르면 출석 체크';
+  var attNextLabel = (st.key === 'none') ? '✅ 출석' : (st.key === 'ok' ? '❌ 결석' : '⚪ 미확인');
+  var attTitle = '한 번 누르면 ' + attNextLabel;
   return '<div class="myc-row myc-item ' + rowCls + '" data-student-id="' + escapeHtml(stu.id) + '" data-att-status="' + escapeHtml(stRaw) + '" data-need="' + (need ? '1' : '0') + '" data-contacted="' + (v ? '1' : '0') + '" data-memo="' + (memo ? '1' : '0') + '" onclick="myclassCardClick(event, \'' + escapeHtml(stu.id) + '\')">' +
     '<button type="button" class="myc-row-name" onclick="event.stopPropagation(); openStudentHub(\'' + escapeHtml(stu.id) + '\')" title="' + escapeHtml(stu.name) + ' 학생 통합 창 열기">' +
       '<span class="myc-row-nm">' + escapeHtml(stu.name) + '</span>' +
@@ -57831,7 +57870,7 @@ function myclassCompactRowHtml(stu, d) {
     (memo ? '<span class="myc-row-memo" title="' + escapeHtml(memo) + '">📝</span>' : '') +
     visChip +
     '<span class="myc-row-acts">' + icons + '</span>' +
-    '<button type="button" class="myc-att myc-att-sm ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 출석 체크·해제') + '" title="' + attTitle + '">' + smLabel + '</button>' +
+    '<button type="button" role="button" class="myc-att myc-att-sm ' + st.key + '" data-status="' + escapeHtml(stRaw) + '" onclick="event.stopPropagation(); myclassToggleAttendance(\'' + escapeHtml(stu.id) + '\')" aria-label="' + escapeHtml(stu.name + ' ' + st.label + ' — 눌러서 ' + attNextLabel + '으로 바꾸기') + '" title="' + escapeHtml(attTitle) + '">' + smLabel + '</button>' +
   '</div>';
 }
 
@@ -57839,8 +57878,10 @@ function myclassItemHtml(stu, d) {
   return myclassView === 'detail' ? myclassCardHtml(stu, d) : myclassCompactRowHtml(stu, d);
 }
 
-/* 👆 316) 카드 오른쪽 출석 배지 1탭 — ⚪/❌ → ✅ 출석 · ✅ 다시 탭 → 해제(⚪ 출석 확인 안 됨)
-   · 권한자(담임 자기 반 · 지정 관리자)만 · 비권한은 기존처럼 안내만
+/* 👆 316 → 361) 카드 오른쪽 출석 배지 1탭 — 그 자리에서 바로 3단계 순환
+   · ⚪ 출석 확인 안 됨(미확인) → ✅ 출석 → ❌ 결석 → ⚪ 출석 확인 안 됨(기록 해제)
+   · 권한자(담임 자기 반 · 지정 관리자)만 · 비권한은 기존처럼 안내만(임의 저장 금지)
+   · 기존 공식 저장 흐름(saveState → BethelSync) 그대로 · 직접 fetch PUT 0
    · 바뀐 카드 한 장 + 카운터만 가볍게 갱신 (전체 화면을 다시 그리지 않는다) */
 function myclassToggleAttendance(stuId) {
   var stu = (appState.students || []).find(function (s) { return String(s.id) === String(stuId); });
@@ -57857,12 +57898,28 @@ function myclassToggleAttendance(stuId) {
   if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
   var prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
   var curKey = hubStatusInfo(prev.status || '').key;
-  var next = (curKey === 'ok') ? '' : '출석';
-  var nextRec = {};
-  for (var k in prev) { if (Object.prototype.hasOwnProperty.call(prev, k)) nextRec[k] = prev[k]; }
-  nextRec.status = next;
-  if (nextRec.note === undefined) nextRec.note = '';
-  appState.attendance[dateStr][stu.id] = nextRec;
+  var next = (curKey === 'none') ? '출석' : ((curKey === 'ok') ? '결석' : '');
+  if (!next) {
+    /* ⚪ 미확인으로 되돌리기 — 상태만 지우고 사유 메모·부가 필드(offering 등)는 그대로 둔다.
+       남는 내용이 없으면 기록 자체를 삭제한다(찌꺼기 0). */
+    var keep = {};
+    var keepAny = false;
+    for (var k0 in prev) {
+      if (!Object.prototype.hasOwnProperty.call(prev, k0)) continue;
+      if (k0 === 'status') continue;
+      keep[k0] = prev[k0];
+      if (k0 === 'note') { if (String(prev[k0] || '').trim()) keepAny = true; }
+      else if (prev[k0] !== '' && prev[k0] != null) keepAny = true;
+    }
+    if (keepAny) { keep.status = ''; appState.attendance[dateStr][stu.id] = keep; }
+    else delete appState.attendance[dateStr][stu.id];
+  } else {
+    var nextRec = {};
+    for (var k in prev) { if (Object.prototype.hasOwnProperty.call(prev, k)) nextRec[k] = prev[k]; }
+    nextRec.status = next;
+    if (nextRec.note === undefined) nextRec.note = '';
+    appState.attendance[dateStr][stu.id] = nextRec;
+  }
   /* saveState → updateGlobalBadges → refreshMyClassLive 가 목록 전체를 다시 그리지 않도록
      먼저 지금 화면의 서명을 맞춰 두고, 바뀐 카드만 아래에서 바로 바꾼다 */
   try { __mycLiveSig = myclassLiveDataSig(); } catch (eS) { /* 무시 */ }
@@ -57896,8 +57953,10 @@ function myclassToggleAttendance(stuId) {
     }
   } catch (eF) { /* 무시 */ }
   try { if (document.getElementById('student-hub-modal').classList.contains('open')) renderStudentHub(); } catch (eH) { /* 무시 */ }
-  if (next) showToast(stu.name + ' 학생 · ' + dateStr + '(' + getKoreanDayLabel(dateStr) + ') 출석으로 체크했습니다.');
-  else showToast(stu.name + ' 학생 출석 해제됨 (다시 누르면 출석)');
+  var dLabel = dateStr + '(' + getKoreanDayLabel(dateStr) + ')';
+  if (next === '출석') showToast(stu.name + ' 학생 · ' + dLabel + ' ✅ 출석으로 체크했습니다.');
+  else if (next === '결석') showToast(stu.name + ' 학생 · ' + dLabel + ' ❌ 결석으로 체크했습니다.');
+  else showToast(stu.name + ' 학생 · ⚪ 출석 확인 안 됨으로 되돌렸습니다.');
 }
 
 function myclassIsCounted(stu) {
@@ -63734,6 +63793,25 @@ body.large-font .bd-row-2l .bd-sub{font-size:12px}
    · 화면 표시만 — 저장 구조·라이브 DB 쓰기 0 · 340 BethelSync 그대로
    ========================================================================== */
 #section-myclass .myc-list .myc-card .myc-acts{display:none !important}
+</style>
+<style id="build-361">
+/* ==========================================================================
+   👆 361) 2026-12-30 흥국 님 "출석 확인 누르면 확인 표시만 바꾸면" —
+   · #section-myclass 학생 카드(▢ 자세히 · ☰ 한눈에) 출석 배지 1탭 3단계 순환:
+     ⚪ 출석 확인 안 됨(미확인) → ✅ 출석 → ❌ 결석 → ⚪ 출석 확인 안 됨(기록 해제)
+   · 그 자리에서 바로 토글(event.stopPropagation) · 모달 안 열림 · 기존 공식 저장·동기화(saveState → BethelSync) 그대로
+   · 권한(지정 관리자 · 담임 자기 반)만 · 비권한은 기존 안내 토스트로 차단(임의 저장 0)
+   · 접근성: role="button" · cursor:pointer · active 눌림 · 터치 영역 min-height:36px
+   · 추가(흥국 님 19:02): 학생 신상 창(#student-hub-modal) 「📝 한 줄 빠른 기록」 입력 폼은 기본값 접힘 —
+     그 자리에 [+ 심방 · 기도제목 직접 적기] 토글 버튼(누를 때만 펼침 · 읽기 전용은 버튼도 숨김)
+   · 화면 표시 규칙만 — 저장 구조·라이브 DB 쓰기 0 · 340 BethelSync 그대로
+   ========================================================================== */
+#section-myclass .myc-att{min-height:36px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#student-hub-modal .hub-q-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:2px;padding:8px 10px;border:1.5px solid #A5B4FC;border-radius:12px;background:linear-gradient(180deg,#F7F8FF 0%,#EEF1FF 100%);color:#3730A3;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box}
+#student-hub-modal .hub-q-toggle:active{transform:scale(.985);filter:brightness(.97)}
+#student-hub-modal .hub-q-toggle[aria-expanded="true"]{background:#E0E7FF;border-color:#818CF8}
+#student-hub-modal .hub-q-toggle.hidden{display:none !important}
+@media (max-width:380px){#student-hub-modal .hub-q-toggle{font-size:13px;padding:8px 6px}}
 </style>
 </body>
 </html>
