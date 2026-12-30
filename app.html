@@ -35965,7 +35965,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-30 18:16';
+const APP_BUILD = '2026-12-30 18:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -63544,5 +63544,184 @@ body.large-font .bd-row-2l .bd-sub{font-size:12px}
 #section-teachers:not(.setup-mode) .stat-grid.tch-stats > .stat:nth-child(n+3){display:none !important}
 #section-teachers:not(.setup-mode) .panel-note.tch-guide-box{display:none !important}
 </style>
+<style id="build-359">
+/* ==========================================================================
+   🏷️ 359) 2026-12-30 — 「전체 학생」 보기일 때만 반별 필터 칩 1줄 추가
+   (흥국 님 358판 「전체 학생」 캡처 요청, 18:44 — 「반별로 확인만 할수 있도록」)
+   · 우리 반 탭(교사모드)이 「전체 학생」 보기(scope.kind !== 'class')일 때만
+     기존 상태 필터 줄(myc-chips) 바로 위에 반별 필터 칩 1줄 표시:
+     전체 · 1-1 · 1-2 · 1-3 · 2-1 · 2-2 · 3-1 · 3-2 · 3-3 · 새가족 (appState.classes 기준 · 광야 제외)
+   · 선택된 칩 = 진한 청록(#0F8C86) · 흰 글씨 / 안 누른 칩 = 흰 바탕
+   · 담임 자기 반(scope.kind === 'class') 화면에는 이 줄을 표시하지 않음
+   · 가로 넘침 0 — 이 줄 안에서만 가로 스크롤(스크롤바 숨김)
+   · 추가(같은 날 흥국 님 추가 요청 「신상은 신상만 출석은 체크만」): 학생 통합 창(#student-hub-modal) 맨 위
+     「✅ 출석 체크 / ❌ 결석 / 최근 4주」 블록(#hub-att-sec) 숨김 — 연락처·기도제목·심방 기록·✏️ 신상 수정만
+   · 화면 표시·필터만 — 저장 구조·라이브 DB 쓰기 0
+   ========================================================================== */
+#myc-cchips359{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0;max-width:100%;width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 1px 2px;box-sizing:border-box}
+#myc-cchips359::-webkit-scrollbar{display:none}
+#myc-cchips359.myc-cchips-hidden{display:none !important}
+.myc-cchip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border:1.5px solid #C5D2E0;border-radius:999px;background:#fff;color:#334155;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.myc-cchip:active{background:#EEF6F5}
+.myc-cchip.on{color:#fff !important;background:#0F8C86 !important;border-color:#0B6E69 !important;box-shadow:0 2px 6px -2px rgba(15,140,134,.5)}
+@media (max-width:380px){.myc-cchip{min-height:36px;padding:0 11px;font-size:13px}}
+/* 👤 359 추가(흥국 님 추가 요청) — 학생 통합 창(#student-hub-modal) 「신상은 신상만」:
+   맨 위 「✅ 출석 체크 / ❌ 결석 / 최근 4주」 블록(.hub-att-sec)을 숨긴다.
+   · 숨김만(CSS 1줄) — 버튼·기록·함수는 그대로 두어 출석 체크는 출석 화면에서만
+   · 연락처(본인·보호자) · 기도제목 · 심방 기록 · ✏️ 신상 수정 · 닫기는 그대로 */
+#student-hub-modal #hub-att-sec{display:none !important}
+</style>
+<script id="build-359">
+/* ==========================================================================
+   🏷️ 359) 2026-12-30 — 「전체 학생」 보기 반별 필터 칩 (흥국 님 「반별로 확인만 할수 있도록」)
+   · #myc-cchips359 (myc-chips 바로 위) — 전체 + appState.classes 정규 반·새가족 (광야 제외)
+   · 칩 선택 → __mycClassFilter359 — 학생 목록·상태 카운터가 그 반 학생만 (기존 상태 필터와 AND)
+   · 담임 자기 반(scope.kind === 'class')이면 줄 숨김 · 필터 미적용
+   · 저장·DB 쓰기 0 — 화면 필터 전용
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__bethel359ClassChips) return;
+  window.__bethel359ClassChips = true;
+
+  var sec = document.getElementById('section-myclass');
+  var stateChips = document.getElementById('myc-chips');
+  if (!sec || !stateChips || !stateChips.parentNode) return;
+
+  var bar = document.getElementById('myc-cchips359');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'myc-cchips359';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', '반별 필터');
+    stateChips.parentNode.insertBefore(bar, stateChips);
+  }
+
+  window.__mycClassFilter359 = 'all';
+  var builtSig = '';
+
+  function validClassFilter(v) {
+    var s = String(v == null ? '' : v);
+    if (!s || s === 'all') return 'all';
+    try {
+      var c = getClassById(s);
+      if (c && !isCanaanClass(c)) return String(c.id);
+    } catch (e) {}
+    return 'all';
+  }
+
+  function classChipDefs() {
+    var list = [{ id: 'all', label: '전체', title: '반 구분 없이 전체 학생 보기' }];
+    try {
+      var classes = quickOrderedClasses();
+      for (var i = 0; i < classes.length; i++) {
+        var c = classes[i];
+        if (!c || !c.id) continue;
+        if (isCanaanClass(c)) continue;
+        var label = quickClassLabelOf(c) || classDisplayName(c) || c.name || '';
+        if (!label) continue;
+        list.push({ id: String(c.id), label: label, title: label + ' 학생만 보기' });
+      }
+    } catch (e2) {}
+    return list;
+  }
+
+  function buildChips(force) {
+    var defs = classChipDefs();
+    var sig = defs.map(function (d) { return d.id + ':' + d.label; }).join('|');
+    if (!force && sig === builtSig) return;
+    builtSig = sig;
+    while (bar.firstChild) bar.removeChild(bar.firstChild);
+    defs.forEach(function (def) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'myc-cchip';
+      b.setAttribute('data-myc-class', def.id);
+      b.setAttribute('aria-pressed', 'false');
+      b.title = def.title;
+      b.textContent = def.label;
+      b.addEventListener('click', function () { try { window.setMyClassClassFilter359(def.id); } catch (e) {} });
+      bar.appendChild(b);
+    });
+  }
+
+  function paintChips() {
+    var f = validClassFilter(window.__mycClassFilter359);
+    window.__mycClassFilter359 = f;
+    var btns = bar.querySelectorAll('.myc-cchip');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-myc-class') === f;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncChips() {
+    var kind = 'all';
+    try { kind = myclassScope().kind; } catch (e) { kind = 'all'; }
+    if (kind === 'class') {
+      bar.classList.add('myc-cchips-hidden');
+      /* 담임 자기 반 화면에서는 반별 필터를 쓰지 않으므로 전체로 돌려 둔다 */
+      window.__mycClassFilter359 = 'all';
+      return;
+    }
+    bar.classList.remove('myc-cchips-hidden');
+    buildChips(false);
+    paintChips();
+  }
+
+  window.setMyClassClassFilter359 = function (id) {
+    var v = validClassFilter(id);
+    var cur = validClassFilter(window.__mycClassFilter359);
+    /* 같은 반 칩을 한 번 더 누르면 전체로 되돌리기 (기존 상태 칩과 같은 방식) */
+    if (v !== 'all' && v === cur) v = 'all';
+    window.__mycClassFilter359 = v;
+    try { renderMyClassView(); } catch (e) { try { syncChips(); } catch (e2) {} }
+  };
+
+  var origData = window.myclassData;
+  if (typeof origData === 'function' && !origData.__b359) {
+    var wrappedData = function () {
+      var d = origData.apply(this, arguments);
+      try {
+        if (d && d.scope && d.scope.kind !== 'class') {
+          var f = validClassFilter(window.__mycClassFilter359);
+          if (f !== 'all') {
+            var sub = (d.scope.roster || []).filter(function (s) { return classIdOf(s) === f; });
+            var info = hubAbsentInfo(sub);
+            var memoStudents = sub.filter(myclassHasMemo);
+            var recorded = info.dateRecorded > 0;
+            var sc2 = {};
+            for (var k in d.scope) { if (Object.prototype.hasOwnProperty.call(d.scope, k)) sc2[k] = d.scope[k]; }
+            sc2.roster = sub;
+            return { scope: sc2, date: d.date, info: info, recorded: recorded, memoStudents: memoStudents,
+              presentN: info.attended, notPresentN: info.absent.length,
+              needN: recorded ? info.pending.length : 0, memoN: memoStudents.length };
+          }
+        }
+      } catch (e) { /* 오류 나면 원본 데이터 그대로 */ }
+      return d;
+    };
+    wrappedData.__b359 = true;
+    window.myclassData = wrappedData;
+  }
+
+  var origRender = window.renderMyClassView;
+  if (typeof origRender === 'function' && !origRender.__b359) {
+    var wrappedRender = function () {
+      var r = origRender.apply(this, arguments);
+      try { syncChips(); } catch (e) {}
+      return r;
+    };
+    wrappedRender.__b359 = true;
+    window.renderMyClassView = wrappedRender;
+  }
+
+  try { buildChips(true); syncChips(); } catch (e0) {}
+  try {
+    if (typeof currentTab !== 'undefined' && currentTab === 'myclass') renderMyClassView();
+  } catch (e1) {}
+})();
+</script>
 </body>
 </html>
