@@ -257,11 +257,11 @@
   .qt-updating .qt-date,.qt-updating .qt-title,.qt-updating .qt-passage{opacity:.3;}
   .qt-btns{
     display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-columns:repeat(2,minmax(0,1fr));
     gap:6px;
     margin-top:clamp(4px,0.65dvh,6px);
   }
-  .qt-btns.no-yt{grid-template-columns:1fr 1fr;}
+  .qt-btns.no-yt{grid-template-columns:1fr;}
   .qt-btns.no-yt .qt-btn--yt{display:none;}
   /* 🎨 319) 2026-12-28 흥국 님 "홈화면 전체적으로 바란스" — QT 3버튼은 아래 핵심 버튼들과 경쟁하지 않도록
      슬림(38px)·은은한 틴트 칩으로 정리. 말씀 읽기=민트 틴트 · 영상 보기=소프트 코랄 · QT 가이드=소프트 블루 (대비 ≥4.5:1) */
@@ -312,14 +312,14 @@
     padding:8px 10px 8px 11px;
     border-radius:14px;
     border:2.5px solid #2563EB;
-    background:linear-gradient(180deg,#F8FBFF 0%,#EEF5FF 100%);
+    background:linear-gradient(180deg,#FFFDF0 0%,#FEF3C7 100%);
     box-shadow:inset 0 0 0 .5px #2563EB, 0 2px 6px -4px rgba(37,99,235,.30);
   }
   .qt-prayer[hidden]{display:none !important;}
   .qpr-info{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:0;}
   .qpr-who{display:flex; align-items:center; flex-wrap:wrap; gap:1px 5px; min-width:0; font-size:clamp(15.5px,4vw,16px); font-weight:800; color:#17324D; letter-spacing:-.03em; line-height:1.2; white-space:normal;}
   .qpr-dice{flex:0 0 auto; font-size:.95em; line-height:1;}
-  .qpr-tag{flex:0 0 auto; color:#4E6577; font-weight:800;}
+  .qpr-tag{flex:0 0 auto; color:#4E6577; font-weight:800; font-size:.94em; letter-spacing:-.04em;}
   .qpr-link{display:inline-flex; align-items:center; gap:3px; min-width:0; max-width:100%; color:inherit; text-decoration:none; border-radius:6px; -webkit-tap-highlight-color:transparent;}
   .qpr-link:active{opacity:.65;}
   /* 🔍 330) 흥국 님 "그곳을 짠하게" · "지금 탭안에 있는 이름" — QT 카드 「오늘의 1명」 줄 학생 이름을 더 진하고 선명하게(딜 네이비 #0F3D5E · 900 · 17px대 · 굵은 밑줄) */
@@ -336,7 +336,7 @@
   .qt-prayer.preview .qpr-preview{margin:2px 0 0 4px; vertical-align:middle;}
   .qpr-btn{
     flex:0 0 auto; min-height:40px; padding:6px 11px; border-radius:12px;
-    border:1.5px solid #F2C96B; background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%);
+    border:1.5px solid #E0A93A; background:linear-gradient(180deg,#FFFFFF 0%,#FFFBEB 100%);
     color:#92400E; font-family:inherit; font-size:clamp(13.5px,3.6vw,14px); font-weight:900; letter-spacing:-.035em; line-height:1.12; white-space:nowrap; cursor:pointer;
     box-shadow:inset 0 0 0 .5px #F2C96B, 0 3px 8px -5px rgba(217,164,65,.42);
     -webkit-tap-highlight-color:transparent;
@@ -512,18 +512,21 @@
   .app-tile:active{transform:scale(.988);}
   /* 🎨 319) 「신상」 칸에도 「출석·심방」 부제와 같은 높이의 빈 자리를 둬
      아이콘 줄·이름 줄이 두 칸 가로로 가지런히 맞는다 (시각적 무게 균형) */
-  .app-tile--student::after{content:""; display:block; height:calc(var(--sub-fs) * var(--sub-lh));}
+  /* ✨ 356) 「우리 반 신상」 부제(신상카드 · 수정)가 실제로 들어가 빈 자리 스페이서는 쓰지 않는다 */
+  .app-tile--student .app-tile-sub{color:#0F766E;}
   /* 🎨 320) 2026-12-28 흥국 님 '② 초심플 — 홈피 출석 1개만 진한 에메랄드, 나머지 5개는 전부 밝은 파스텔'
      + "홈피출도 너무 진하게 말고" → 홈피 출석은 산뜻하고 부드러운 미디엄 에메랄드(#0E9F78→#0D8C66 · 밝기 28/20% → 34/30%)
      · 흰 글씨(20~23px fontWeight 900 = 큰 굵은 글씨) WCAG AA 큰 글씨 기준 3:1 이상(3.36/4.23:1) + 미세 text-shadow로 가독성 보강
      나머지 5개(우리 반·신상·전체 학생신상·학생 기도제목·바로가기)는 1.5px 또렷한 파스텔 테두리 + 고대비 진한 글씨(≥4.5:1) */
   .app-tile--myclass{--ttop:#EFF6FF;--tbot:#E0EEFF;--tfill:#CDE3FF;--tcd:#1E40AF;--tink:#1E40AF;--tline:#93C5FD;--thov:rgba(59,130,246,.34);--tsh:rgba(59,130,246,.32);}
-  .app-tile--student{--ttop:#F0FDFA;--tbot:#CCFBF1;--tfill:#A7F3E4;--tcd:#0F766E;--tink:#0F766E;--tline:#5EEAD4;--thov:rgba(20,184,166,.32);--tsh:rgba(20,184,166,.30);}
+  .app-tile--student{--ttop:#F0FDFA;--tbot:#CCFBF1;--tfill:#A7F3E4;--tcd:#0F766E;--tink:#0F766E;--tline:#14B8A6;--thov:rgba(20,184,166,.32);--tsh:rgba(20,184,166,.30);}
+  /* ✨ 356) 우리 반 신상 — 2px 진한 민트/청록 테두리로 조금 더 또렷하게 */
+  .app-tile--student{border:2px solid #14B8A6; box-shadow:inset 0 0 0 .5px #14B8A6, 0 3px 8px -5px rgba(20,184,166,.36), inset 0 1px 0 rgba(255,255,255,.85);}
   /* 🎨 354) 3줄 — 바로가기(왼쪽 넓게) + 홈피 출석(오른쪽 작은 보조 버튼)
      진초록 통채우기 제거 → 연민트/흰 바탕 + 초록 테두리 + 작은 흰 아이콘 배지 (링크 bedel.or.kr/my 그대로) */
   .app-bottombar{
     display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-columns:minmax(0,1fr);
     gap:clamp(5px,0.85dvh,8px);
     align-items:stretch;
   }
@@ -651,6 +654,10 @@
   .app-stack .app-wide{min-height:64px; padding:8px 6px; font-size:clamp(20px,5.2vw,23px);}
   .app-stack .app-wide .app-wide-ic{width:clamp(26px,4.4dvh,30px); height:clamp(26px,4.4dvh,30px);}
   .app-wide-name{display:inline-block; min-width:0; white-space:nowrap;}
+  /* ✨ 356) 전체 신상 — 이름 아래 작은 부제(학생 · 교사 보기) */
+  .app-wide-txt{display:inline-flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; min-width:0; line-height:1.1;}
+  .app-wide-txt .app-wide-name{line-height:1.1;}
+  .app-wide-sub{display:block; font-size:clamp(10.5px,2.8vw,12px); font-weight:800; color:#0B5D61; letter-spacing:-.02em; line-height:1.15; white-space:nowrap;}
 
   /* ───────── 공지사항 ───────── */
   .notices{display:flex;flex-direction:column;}
@@ -1256,21 +1263,17 @@
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg></span>
           <span>영상 보기</span>
         </a>
-        <a class="qt-btn qt-btn--guide" id="qt-guide-btn" href="./app.html?solo=1&amp;open=guide" target="_blank" rel="noopener noreferrer" title="새나 QT 가이드 — 앱 안에서 두란노에서 받은 PDF를 골라 이미지로 바로 봅니다 (두란노 로그인 후 PDF 받기 · 이 기기에서만 열람)">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6"/><path d="M9 11h4"/></svg></span>
-          <span>QT 가이드</span>
-        </a>
       </div>
       <!-- 🙏 320) 오늘의 1명 + 익명 기도 불빛 — QT 카드 맨 아래 슬림 기도 바 (학생 이름·학년만 · 누가 눌렀는지는 표시하지 않음) -->
-      <div class="qt-prayer" id="qt-prayer" hidden aria-label="오늘의 1명 기도">
+      <div class="qt-prayer" id="qt-prayer" hidden aria-label="오늘의 기도 주인공">
         <div class="qpr-info">
-          <div class="qpr-who"><span class="qpr-dice" aria-hidden="true">🎲</span><span class="qpr-tag">오늘의 1명:</span><a class="qpr-link" id="qpr-link" href="./app.html" title="오늘의 1명 기도 보기 — 바로 열려요"><b id="qpr-name"></b><span class="qpr-grade" id="qpr-grade"></span><span class="qpr-go" aria-hidden="true">›</span></a></div>
+          <div class="qpr-who"><span class="qpr-dice" aria-hidden="true">🎲</span><span class="qpr-tag">오늘의 기도 주인공:</span><a class="qpr-link" id="qpr-link" href="./app.html" title="오늘의 기도 주인공 보기 — 바로 열려요"><b id="qpr-name"></b><span class="qpr-grade" id="qpr-grade"></span><span class="qpr-go" aria-hidden="true">›</span></a></div>
           <div class="qpr-sub">
             <span class="qpr-count" id="qpr-count">🤍 오늘 함께 기도를 시작해요</span>
             <span class="qpr-preview" id="qpr-preview" hidden>미리보기 · 1/4 시작</span>
           </div>
         </div>
-        <button type="button" class="qpr-btn" id="qpr-btn" aria-pressed="false" title="오늘의 1명을 위해 기도했어요">🙏 기도했어요</button>
+        <button type="button" class="qpr-btn" id="qpr-btn" aria-pressed="false" title="오늘의 기도 주인공을 위해 기도했어요">🙏 기도했어요</button>
       </div>
     </section>
 
@@ -1288,16 +1291,17 @@
             <span class="app-tile-name">우리 반</span>
             <span class="app-tile-sub">출석·심방</span>
           </a>
-          <a class="app-tile app-tile--student" href="./app.html?tab=students&solo=1" target="_blank" rel="noopener noreferrer" title="고등부 학생 신상 — 벧엘교회 고등부 앱을 새 창으로 엽니다">
+          <a class="app-tile app-tile--student" href="./app.html?tab=students&solo=1" target="_blank" rel="noopener noreferrer" title="우리 반 신상 — 신상카드 수정·우리 반 학생 신상 (벧엘교회 고등부 앱을 새 창으로 엽니다)">
             <span class="app-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7.5" r="4"/></svg></span>
-            <span class="app-tile-name">신상</span>
+            <span class="app-tile-name">우리 반 신상</span>
+            <span class="app-tile-sub">신상카드 · 수정</span>
           </a>
         </div>
         <!-- 2줄 (2칸): 전체 학생신상 | 학생 기도제목 -->
         <div class="app-mid-grid">
-          <a class="app-wide app-wide--profiles" id="home-all-profiles" href="./app.html?solo=1&amp;open=all-profiles" target="_blank" rel="noopener noreferrer" title="전체 학생신상 — 전체 학생(광야 포함) 신상을 앱에서 바로 엽니다">
+          <a class="app-wide app-wide--profiles" id="home-all-profiles" href="./app.html?solo=1&amp;open=all-profiles" target="_blank" rel="noopener noreferrer" title="전체 신상 — 전체 학생(광야 포함)과 선생님 신상을 앱에서 바로 봅니다">
             <span class="app-wide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-            <span class="app-wide-name">전체 학생신상</span>
+            <span class="app-wide-txt"><span class="app-wide-name">전체 신상</span><span class="app-wide-sub">학생 · 교사 보기</span></span>
           </a>
           <a class="app-wide app-wide--prayer" id="home-prayer" href="./app.html?solo=1&amp;open=prayer" target="_blank" rel="noopener noreferrer" title="학생 기도제목 — 🙏 학생 기도제목 보기 창을 앱에서 바로 엽니다">
             <span class="app-wide-ic" aria-hidden="true"><!-- 🙏 320b) 흥국 님 "학생기도 제목은 탭 기도손으로" — 책 아이콘 → 다른 버튼과 같은 1.9 굵기 단색 라인 기도손 --><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6C10 4.8 8.3 7.3 7.9 9.9c-.3 1.7.4 3.3 1.6 4.6l.5.5v2.8"/><path d="M12 2.6c2 2.2 3.7 4.7 4.1 7.3.3 1.7-.4 3.3-1.6 4.6l-.5.5v2.8"/><path d="M12 4.4v14.8"/><path d="M10 17.8 7.2 20.5l2.9 1.2 1.4-2.3"/><path d="M14 17.8l2.8 2.7-2.9 1.2-1.4-2.3"/></svg></span>
@@ -1309,10 +1313,6 @@
           <a class="app-wide app-wide--baro" id="home-baro" href="./app.html?tab=pastor&solo=1" target="_blank" rel="noopener noreferrer" title="바로가기 — 고등부 한번에 보기를 앱에서 새 창으로 엽니다">
             <span class="app-wide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg></span>
             <span class="app-wide-name">바로가기</span>
-          </a>
-          <a class="app-home-mini" id="home-site-attendance" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" title="벧엘교회 홈페이지 출석체크 — bedel.or.kr/my 를 새 창으로 엽니다">
-            <span class="app-home-mini-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h4"/><path d="M12 7v5"/><path d="M14 22v-4a2 2 0 0 0-4 0v4"/><path d="M18 22V8l-6-4-6 4v14"/><path d="M3 22h18"/></svg></span>
-            <span class="app-home-mini-name">홈피 출석</span>
           </a>
         </div>
       </div>
@@ -1412,7 +1412,7 @@
   <div class="hp-modal" id="home-prayer-student-modal" role="dialog" aria-modal="true" aria-labelledby="hp-name" aria-hidden="true">
     <div class="hp-box">
       <div class="hp-head">
-        <div class="hp-badge" id="hp-badge">🙏 오늘의 1명 기도 보기 · 읽기 전용</div>
+        <div class="hp-badge" id="hp-badge">🙏 오늘의 기도 주인공 · 읽기 전용</div>
         <button type="button" class="hp-close" id="hp-close" aria-label="닫기"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
       </div>
       <div class="hp-body" id="hp-body">
@@ -1443,11 +1443,11 @@
 
   <!-- 🙏 330) 오늘의 1명 자동 플로팅 카드 — 평일 하루 1회 · 확인/닫기를 안 눌러도 뒤 화면 바로 사용(배경 차단 0 · 12초 뒤 자동 사라짐) -->
   <div class="hpf-layer" id="home-prayer-float" aria-hidden="true">
-    <div class="hpf-card" id="hpf-card" role="region" aria-label="오늘의 1명 기도">
+    <div class="hpf-card" id="hpf-card" role="region" aria-label="오늘의 기도 주인공">
       <div class="hpf-head">
         <span class="hpf-avatar" id="hpf-avatar" aria-hidden="true"></span>
         <div class="hpf-who">
-          <span class="hpf-label">🙏 오늘의 1명 <span class="hpf-preview" id="hpf-preview" hidden>미리보기 · 1/4 시작</span></span>
+          <span class="hpf-label">🙏 오늘의 기도 주인공 <span class="hpf-preview" id="hpf-preview" hidden>미리보기 · 1/4 시작</span></span>
           <span class="hpf-name-line"><b class="hpf-name" id="hpf-name"></b><span class="hpf-grade" id="hpf-grade"></span></span>
         </div>
         <button type="button" class="hpf-close" id="hpf-close" aria-label="닫기">✕</button>
@@ -1658,7 +1658,7 @@
         btnEl.classList.remove('done');
         btnEl.setAttribute('aria-pressed', 'false');
         btnEl.disabled = false;
-        btnEl.title = state.preview ? '미리보기 — 눌러도 저장·전송되지 않아요' : '오늘의 1명을 위해 기도했어요';
+        btnEl.title = state.preview ? '미리보기 — 눌러도 저장·전송되지 않아요' : '오늘의 기도 주인공을 위해 기도했어요';
       }
       renderCount();
       if (hp.open) renderHpModal();   /* 🙏 327) 모달이 열려 있으면 이름·학년 즉시 반영 */
