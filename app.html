@@ -10877,7 +10877,8 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
             <option value="새가족반">새가족반</option>
           </select>
         </div>
-        <div class="field">
+        <!-- 🔍 381) 공지 검색창 — 좁은 화면에서도 placeholder 「제목·내용·작성자 검색」 이 잘리지 않게 두 칸 전체 폭(span2)으로 -->
+        <div class="field span2">
           <input type="text" id="notice-search" class="input" oninput="renderAnnouncementsView()" placeholder="제목·내용·작성자 검색" />
         </div>
       </div>
@@ -36110,7 +36111,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 05:35';
+const APP_BUILD = '2027-01-01 06:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -66442,6 +66443,231 @@ body.edit-locked .v380-toggle{opacity:.55}
   };
   window._v380PaintToggles = paintAllToggles;
   window._v380DecorateInline = decorateInlineRows380;
+})();
+</script>
+<style id="build-381">
+/* ==========================================================================
+   💜 381) 2027-01-01 — 흥국 님 「관리를 최대한 빠르고 편하게」
+   ① ⚙️ 관리 설정 한눈에(#admin-settings-hub-modal) — 버튼 제목을 한 단계 크고 선명하게
+      · 제목 13px/800 → 16px/900 · 색 #1E293B (교사·반 설정만 초록 #047857 그대로)
+      · 타일 46px → 48px · 아이콘 17px → 18px · 좌우 여백 10px → 8px
+      · 412×860 에서 2열 배치 그대로 한 화면(스크롤 0) · 글자 잘림(…) 0
+      · 좁은 화면(≤380px)·낮은 화면: 46px · 13.5px
+   ② 부서·반별 공지사항 검색창 — placeholder 「제목·내용·작성자 검색」 잘림 0 (두 칸 전체 폭)
+   · CSS 표시 규칙만 — DOM·버튼·함수·권한·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+#admin-settings-hub-modal .ash-grid .ash-btn,
+#admin-settings-hub-modal .ash-grid .ash-btn.wide{
+  min-height:48px !important; height:48px !important; padding:0 8px !important; gap:6px !important;
+}
+#admin-settings-hub-modal .ash-grid .ash-btn .ash-ic{font-size:18px !important; width:20px !important;}
+#admin-settings-hub-modal .ash-grid .ash-btn b,
+#admin-settings-hub-modal .ash-grid .ash-btn.wide b{
+  font-size:16px !important; font-weight:900 !important; letter-spacing:-.045em !important; line-height:1.12 !important;
+}
+#admin-settings-hub-modal .ash-grid .ash-btn.wide b{font-size:17px !important;}
+#admin-settings-hub-modal .ash-grid .ash-btn:not(#ash-teachers) b{color:#1E293B !important;}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-teachers b{color:#047857 !important;}
+body.large-font #admin-settings-hub-modal .ash-grid .ash-btn b,
+body.large-font #admin-settings-hub-modal .ash-grid .ash-btn.wide b{font-size:16px !important;}
+@media (max-width:380px), (max-width:440px) and (max-height:820px){
+  #admin-settings-hub-modal .ash-grid .ash-btn,
+  #admin-settings-hub-modal .ash-grid .ash-btn.wide{min-height:46px !important; height:46px !important; padding:0 6px !important; gap:5px !important;}
+  #admin-settings-hub-modal .ash-grid .ash-btn .ash-ic{font-size:16px !important; width:18px !important;}
+  #admin-settings-hub-modal .ash-grid .ash-btn b,
+  #admin-settings-hub-modal .ash-grid .ash-btn.wide b{font-size:13.5px !important;}
+  body.large-font #admin-settings-hub-modal .ash-grid .ash-btn b,
+  body.large-font #admin-settings-hub-modal .ash-grid .ash-btn.wide b{font-size:13.5px !important;}
+}
+/* ② 부서·반별 공지사항 — 공지 검색창이 좁은 화면 2열에서도 두 칸 전체 폭 */
+#section-announcements .filters .field.span2{grid-column:1 / -1; min-width:0;}
+#section-announcements #notice-search{width:100%; min-width:0;}
+@media (min-width:620px){
+  #section-announcements .filters .field.span2{grid-column:span 1;}
+}
+</style>
+
+<script id="build-381">
+/* ==========================================================================
+   💜 381) 2027-01-01 — 「관리를 최대한 빠르고 편하게」
+   ① 홈 [⚙️ 관리] → app.html?solo=1&open=adminhub → ⚙️ 관리 설정 한눈에 창을 바로 연다
+      · BethelSync 첫 자료가 들어오는 즉시(30ms 확인) isDesignatedEditor() 이면 열고, 주소의 open 은 한 번만 쓰고 정리
+   ② ⚙️ 관리 설정 한눈에 → 하위 메뉴(공지 관리·공지 올리기·교사·반 설정·행사 관리·단체문자·교사회의록·헌금·회계장부 등)를
+      열면 반복 플래그(sessionStorage bethel_adminhub_loop_v1)를 남기고
+      · 하위 모달을 닫으면(닫기·X·Esc·뒤로가기) → 지연 0 으로 곧바로 ⚙️ 관리 설정 한눈에 다시 열림
+      · 하위 탭 화면에서 휴대폰 뒤로가기(popstate) → 곧바로 ⚙️ 관리 설정 한눈에 다시 열림
+      · 상단 [⚙️ 관리 설정] 버튼은 기존 그대로 창을 바로 연다
+      · 단, [🏠 홈으로] 를 누르면 반복을 끝내고 기존처럼 홈(index.html)으로 간다
+   · 기존 함수·권한·canonJson()·340판 BethelSync·374/376/378/379/380 블록 무변경 · DB 쓰기 0 · history 만 사용
+   ========================================================================== */
+(function () {
+  var HUB = 'admin-settings-hub-modal';
+  var LOOP_KEY = 'bethel_adminhub_loop_v1';
+  var loopOn = false;
+  try { loopOn = sessionStorage.getItem(LOOP_KEY) === '1'; } catch (e0) { loopOn = false; }
+  var hubSubOpening = false;      /* 허브에서 하위 메뉴로 넘어가는 중 (허브 닫힘을 '반복 유지'로 구분) */
+  var hubSubModalId = '';         /* 허브에서 연 하위 모달 id — 닫으면 허브로 복귀 */
+  var hubAutoBack = false;        /* 허브가 하위 메뉴로 넘어가며 스스로 history.back 한 것 */
+  var openingTimer = 0;
+
+  function setLoop(on) {
+    loopOn = !!on;
+    try { if (loopOn) sessionStorage.setItem(LOOP_KEY, '1'); else sessionStorage.removeItem(LOOP_KEY); } catch (e) { /* 무시 */ }
+  }
+  function markSubOpening() {
+    hubSubOpening = true;
+    hubSubModalId = '';
+    try { clearTimeout(openingTimer); openingTimer = setTimeout(function () { hubSubOpening = false; }, 900); } catch (e) { /* 무시 */ }
+  }
+  function armGuard() {
+    try {
+      if (history.state && history.state.bethelAdminHubGuard) return;
+      history.pushState({ bethelAdminHubGuard: true }, '', location.href);
+    } catch (e) { /* 무시 */ }
+  }
+  function canHub() {
+    try { return (typeof isDesignatedEditor === 'function') ? !!isDesignatedEditor() : false; } catch (e) { return false; }
+  }
+  function openHubNow() {
+    if (!canHub()) return false;
+    try {
+      if (history.state && history.state.bethelAdminHubGuard) {
+        history.replaceState({ bethelModal: HUB }, '', location.href);
+      }
+    } catch (e) { /* 무시 */ }
+    try { openAdminSettingsHub(); } catch (e2) { return false; }
+    return true;
+  }
+
+  var oOpenModal = window.openModal;
+  var oCloseModal = window.closeModal;
+  var oHubGo = window.adminSettingsHubGo;
+  var oHubClose = window.closeAdminSettingsHub;
+  var oHubOpen = window.openAdminSettingsHub;
+
+  /* ── 모달 열기: 허브에서 누른 하위 메뉴가 여는 첫 모달을 기억 ── */
+  window.openModal = function (id) {
+    try {
+      var sid = String(id == null ? '' : id);
+      if (hubSubOpening && sid && sid !== HUB && sid !== 'confirm-modal' && sid !== 'alert-modal') {
+        hubSubModalId = sid;
+        hubSubOpening = false;
+        try { clearTimeout(openingTimer); } catch (e0) { /* 무시 */ }
+      }
+    } catch (e) { /* 무시 */ }
+    return oOpenModal.apply(this, arguments);
+  };
+
+  /* ── 모달 닫기: 하위 모달 → 즉시 허브 / 허브 자체를 닫으면 반복 종료 ── */
+  window.closeModal = function (id) {
+    var sid = String(id == null ? '' : id);
+    if (sid === HUB) {
+      if (hubSubOpening) {
+        /* 하위 메뉴로 넘어가며 허브만 닫는 중 — 뒤로가기 자리 표시를 예약 */
+        try { if (history.state && history.state.bethelModal === HUB) hubAutoBack = true; } catch (e0) { /* 무시 */ }
+        return oCloseModal.apply(this, arguments);
+      }
+      /* 사용자가 허브를 직접 닫음(닫기 · X · Esc · 뒤로가기) → 반복 종료 */
+      setLoop(false); hubSubModalId = ''; hubSubOpening = false; hubAutoBack = false;
+      try { clearTimeout(openingTimer); } catch (e1) { /* 무시 */ }
+      var wasPop = !!window.__modalHistFromPop;
+      var rr = oCloseModal.apply(this, arguments);
+      try {
+        if (wasPop && history.state && history.state.bethelModal === HUB) {
+          window.__modalHistBackPending = true;
+          history.back();
+        }
+      } catch (e2) { /* 무시 */ }
+      return rr;
+    }
+    if (loopOn && hubSubModalId && sid === hubSubModalId) {
+      /* 하위 모달이 닫힘 → 같은 history 자리를 허브 자리로 바꿔 쓰고 곧바로 ⚙️ 관리 설정 한눈에 (지연 0) */
+      hubSubModalId = '';
+      var prevPop = window.__modalHistFromPop;
+      window.__modalHistFromPop = true;              /* 원래 closeModal 의 history.back() 잠시 막음 */
+      try { oCloseModal.apply(this, arguments); } catch (e3) { /* 무시 */ }
+      window.__modalHistFromPop = prevPop;
+      try {
+        if (history.state && history.state.bethelModal === sid) history.replaceState({ bethelModal: HUB }, '', location.href);
+      } catch (e4) { /* 무시 */ }
+      if (canHub()) { try { oHubOpen(); } catch (e5) { /* 무시 */ } }
+      return;
+    }
+    return oCloseModal.apply(this, arguments);
+  };
+
+  /* ── 허브 → 하위 메뉴: 반복 시작 표시 ── */
+  window.adminSettingsHubGo = function (which) {
+    try {
+      if (String(which) !== 'admin-full' && canHub()) {
+        markSubOpening();
+        setLoop(true);
+      }
+    } catch (e) { /* 무시 */ }
+    return oHubGo.apply(this, arguments);
+  };
+  window.closeAdminSettingsHub = function () {
+    /* 하위 메뉴로 넘어가며 닫는 게 아니면 반복 종료 */
+    if (!hubSubOpening) { setLoop(false); hubSubModalId = ''; }
+    return oHubClose.apply(this, arguments);
+  };
+  (function () {
+    var oVisit = window.openVisitLinkFromAdminHub;
+    if (typeof oVisit === 'function' && !oVisit.__v381) {
+      var w = function () { try { if (canHub()) { markSubOpening(); setLoop(true); } } catch (e) { /* 무시 */ } return oVisit.apply(this, arguments); };
+      w.__v381 = true;
+      window.openVisitLinkFromAdminHub = w;
+    }
+  })();
+  (function () {
+    var oHome = window.appHomeNavClick;
+    if (typeof oHome === 'function' && !oHome.__v381) {
+      var w = function () { setLoop(false); hubSubModalId = ''; hubSubOpening = false; hubAutoBack = false; return oHome.apply(this, arguments); };
+      w.__v381 = true;
+      window.appHomeNavClick = w;
+    }
+  })();
+
+  /* ── 뒤로가기(popstate): 하위 메뉴 화면이면 홈으로 튀지 않고 허브를 곧바로 다시 연다 ── */
+  window.addEventListener('popstate', function () {
+    try {
+      if (!loopOn) {
+        if (history.state && history.state.bethelAdminHubGuard) history.back();
+        return;
+      }
+      if (document.querySelectorAll('.modal.open').length) return;   /* 열린 모달은 기존 핸들러가 닫음 */
+      if (hubAutoBack) { hubAutoBack = false; armGuard(); return; }  /* 방금 허브가 스스로 닫힌 것 → 가드만 */
+      openHubNow();
+    } catch (e) { /* 무시 */ }
+  });
+
+  /* ── ① 홈 [⚙️ 관리] → ?open=adminhub : 첫 자료가 오면 곧바로 ⚙️ 관리 설정 한눈에 ── */
+  (function bootAdminHub() {
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (String(q.get('open') || '') !== 'adminhub') return;
+    var n = 0;
+    function cleanUrl() {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.delete('open');
+        history.replaceState(history.state, '', u.pathname + (u.search || '') + (u.hash || ''));
+      } catch (e) { /* 무시 */ }
+    }
+    function tick() {
+      n++;
+      var pulled = false;
+      try { pulled = !!(typeof BethelSync !== 'undefined' && BethelSync.debug && BethelSync.debug().initialPullDone); } catch (e) { pulled = false; }
+      if (!pulled && n < 250) { setTimeout(tick, n < 120 ? 30 : 200); return; }
+      try { if (canHub()) oHubOpen(); } catch (e2) { /* 무시 */ }
+      cleanUrl();
+    }
+    tick();
+  })();
+
+  window.__adminHub381 = {
+    isLoop: function () { return loopOn; },
+    subModal: function () { return hubSubModalId; }
+  };
 })();
 </script>
 </body>

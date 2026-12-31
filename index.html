@@ -1220,13 +1220,14 @@
 </head>
 <body>
 
+  <!-- 💜 381) 2027 주제 — 흥국 님 「여기에 27 주제」 → 기존 파란 헤더(로고·벧엘교회 고등부)는 그대로, 부제 줄만 2027 주제로 -->
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-brand">
         <span class="hero-logo" aria-hidden="true"><img src="bedel-mark.png" alt="" width="48" height="48" /></span>
         <div class="hero-brand-txt">
           <h1 class="hero-title"><span class="hero-church">벧엘교회</span> 고등부</h1>
-          <p class="hero-welcome">말씀과 기도로 자라고 사랑으로 섬기는 공동체</p>
+          <p class="hero-welcome" id="hero-theme-2027">2027 주제 · 우리는 그리스도의 향기 (고후 2:14)</p>
         </div>
         <button type="button" class="hero-name-chip" id="home-name-chip" aria-haspopup="dialog" aria-controls="home-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름</button>
       </div>
@@ -1281,9 +1282,11 @@
 
     <!-- 고등부 바로 들어가기 — 🎨 354) 1줄 우리 반(출석·심방)·신상(2칸 50:50) · 2줄 전체 학생신상·학생 기도제목(2칸) · 3줄 바로가기(넓게) + 홈피 출석(작은 보조 버튼) -->
     <section class="apps" aria-labelledby="apps-title">
-      <div class="sec-head">
+      <div class="sec-head" id="apps-sec-head">
         <h2 class="sec-title" id="apps-title">고등부 바로 들어가기</h2>
-        <span class="sec-sub">누르면 바로 열려요</span>
+        <span class="sec-sub" id="apps-sec-sub">누르면 바로 열려요</span>
+        <!-- 💜 381) 관리자 기기에만 보이는 [⚙️ 관리] — 누르면 app.html?solo=1&open=adminhub 로 ⚙️ 관리 설정 한눈에 창이 바로 열린다 -->
+        <a class="home-admin-btn" id="home-admin-btn" href="./app.html?solo=1&amp;open=adminhub" hidden title="관리 설정 한눈에 — 주일 보고 · 공지 · 교사 · 헌금 · 회계를 한곳에서" aria-label="관리 설정 한눈에 열기">⚙️ 관리</a>
       </div>
       <div class="app-stack">
         <!-- 1줄 (2칸 50:50): 👥 우리 반(출석·심방 통합) | 신상 -->
@@ -1625,7 +1628,9 @@
     function renderCount() {
       if (!cntEl) return;
       /* 🕐 321 미리보기 — 정식 시작일 안내 문구 고정 (라이브 카운트 없음) */
-      if (state.preview) { cntEl.textContent = PREVIEW_TEXT; return; }
+      /* 💜 381) 미리보기 — 「1월 4일(월)부터 함께 시작해요!」 안내와 「미리보기 · 1/4 시작」 배지가 같은 말을 두 번 해 → 배지 하나만 남기고 이 줄은 숨긴다 */
+      if (state.preview) { cntEl.hidden = true; cntEl.textContent = ''; return; }
+      cntEl.hidden = false;
       if (state.total == null) { cntEl.textContent = '🤍 오늘 함께 기도'; return; }
       if (state.total > 0) cntEl.textContent = '🤍 오늘 ' + state.total + '명 함께 기도';
       else cntEl.textContent = '🤍 오늘 함께 기도를 시작해요';
@@ -3766,5 +3771,170 @@ body{background:#F2EDE8 !important;}
   box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
 }
 </style>
+<style id="build-381">
+/* ==========================================================================
+   💜 381) 2027-01-01 — 홈: 2027 주제(부제) · 관리자 기기 전용 [⚙️ 관리] · 미리보기 안내 정리
+   ① 기존 파란 헤더(로고 · 벧엘교회 고등부)는 그대로 — 부제 줄만 「2027 주제 · 우리는 그리스도의 향기 (고후 2:14)」
+      · 한 줄 유지 · 좁은 화면(≤380px)에서도 잘림 0 (font-size 만 살짝 조율)
+   ② ⚙️ 관리 버튼(관리자 기기에서만 JS 가 hidden 해제 · 42px 탭 영역) — 누르면 app.html?solo=1&open=adminhub
+   ③ 오늘의 기도 주인공 미리보기 — 「1월 4일(월)부터 함께 시작해요!」 줄을 숨기고 「미리보기 · 1/4 시작」 배지 하나만
+   ④ 412×860 한 화면(스크롤 0) 유지 — ⚙️ 관리 버튼이 들어온 만큼 그 줄 높이만 조율 (다른 글씨·간격 그대로)
+   ========================================================================== */
+/* ① 2027 주제 부제 — 한 줄이 기본. [👤 내 이름] 칩이 함께 보이는 첫 방문 기기에서만 자연스럽게 두 줄로 (잘림 0) */
+#hero-theme-2027{letter-spacing:-.02em; white-space:normal; line-height:1.2; word-break:keep-all;}
+@media (max-width:360px){
+  #hero-theme-2027{font-size:12px !important; letter-spacing:-.03em;}
+}
+
+/* ② ⚙️ 관리 버튼 — 관리자 기기에만 보인다 */
+#apps-sec-head{align-items:center; gap:6px;}
+#apps-sec-head .sec-title{margin-right:auto;}
+#apps-sec-head.has-admin #apps-sec-sub{display:none;}
+.home-admin-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; flex:none;
+  min-height:42px; padding:0 14px; border-radius:999px;
+  background:linear-gradient(180deg,#6C5CE0 0%, #5B4BC4 100%);
+  color:#FFFFFF !important; font-size:15.5px; font-weight:900; letter-spacing:-.02em; line-height:1; white-space:nowrap;
+  text-decoration:none; border:1.5px solid #4B3CAF;
+  box-shadow:0 3px 0 rgba(60,44,150,.38), 0 8px 16px -8px rgba(76,60,180,.6), inset 0 1px 0 rgba(255,255,255,.28);
+  -webkit-tap-highlight-color:transparent;
+}
+.home-admin-btn[hidden]{display:none !important;}
+.home-admin-btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(60,44,150,.38), 0 3px 8px -6px rgba(76,60,180,.6);}
+
+/* ③ 미리보기 — 배지 하나만 */
+.qpr-count[hidden]{display:none !important;}
+.qt-prayer.preview .qpr-preview{margin:0 !important;}
+
+/* ④ 412×860 한 화면(스크롤 0) — ⚙️ 관리 버튼(42px)·2027 주제 줄이 들어와도 한 화면에 (여백만 살짝, 글씨 크기는 그대로) */
+@media (min-height:761px){
+  .wrap{padding-top:11px; gap:12px;}
+  .qt{--qt-pad:11px;}
+  .qt-btns{margin-top:4px;}
+  #apps-sec-head{margin-bottom:2px;}
+  .qt-prayer{margin-top:4px; padding-top:7px; padding-bottom:7px;}
+  .app-stack{gap:6px;}
+  .quick{min-height:40px;}
+  .footer{margin-top:10px;}
+}
+</style>
+<script id="build-381">
+/* ==========================================================================
+   💜 381) 2027-01-01 — 홈 [⚙️ 관리] 관리자 기기 전용 표시 (읽기 전용 GET 만 · DB 쓰기 0)
+   · app.html 과 같은 규칙 재사용:
+       이 기기의 교사 id(localStorage.bethel_current_teacher_v1 · bethel_my_teacher_id)
+       → 명부(teachers)에서 찾고, 김흥국 본인은 항상 · 그 밖에는 관리자(teacherIsAdmin)이면서
+         settings.editDeleteAllowed 에 든 분만 (= app.html isDesignatedEditor 와 같은 기준)
+   · 관리자 기기면 #home-admin-btn(42px 탭 영역) 표시 → ./app.html?solo=1&open=adminhub
+     (앱에서 ⚙️ 관리 설정 한눈에 모달이 바로 열림)
+   · 일반 교사 기기 · 비로그인 첫 방문은 숨김 유지 (누르면 열려요 문구 그대로)
+   · teachers.json · settings.json 은 읽기 전용 GET 1회 (캐시 bethel_home_events_cache_v1 먼저)
+   ========================================================================== */
+(function () {
+  var DB = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_state';
+  var CACHE_KEY = 'bethel_home_events_cache_v1';
+  var CUR_KEY = 'bethel_current_teacher_v1';
+  var MY_KEY = 'bethel_my_teacher_id';
+  var btn = document.getElementById('home-admin-btn');
+  var head = document.getElementById('apps-sec-head');
+  if (!btn) return;
+  function str(v) { return v == null ? '' : String(v); }
+  function plainName(name) {
+    var n = str(name).replace(/\s+/g, ' ').trim();
+    var out = n.replace(/\s*(?:선생님|부장님|목사님|전도사님|집사님|권사님|장로님|선생|목사|전도사|집사|권사|장로|님)$/g, '').trim();
+    return out || n;
+  }
+  function honorName(name) {
+    var n = str(name).trim(); if (!n) return '';
+    if (/(님|장로|목사|전도사|집사|권사|선생)$/.test(n)) return n;
+    return n + ' 선생님';
+  }
+  function rolesOf(t) {
+    var list = [];
+    if (t && Object.prototype.toString.call(t.roles) === '[object Array]') list = list.concat(t.roles);
+    var r = str(t && t.role).trim();
+    if (r) list = list.concat(r.split(/[·⋅,/|;]+/).map(function (x) { return x.trim(); }));
+    return list.filter(function (x) { return !!x; });
+  }
+  function isAdminTeacher(t) {
+    if (!t || typeof t !== 'object') return false;
+    if (typeof t.isAdmin === 'boolean') return t.isAdmin;
+    if (!str(t.classId).trim()) return true;
+    return rolesOf(t).some(function (r) { return /부장|목사/.test(str(r)); });
+  }
+  function deviceTeacherId() {
+    try {
+      var raw = localStorage.getItem(CUR_KEY) || '';
+      if (raw) {
+        try { var o = JSON.parse(raw); if (o && o.id) return str(o.id); }
+        catch (eP) { if (raw.indexOf('tch_') === 0) return raw.trim(); }
+      }
+    } catch (e1) { /* 무시 */ }
+    try { var mid = localStorage.getItem(MY_KEY) || ''; if (mid) return str(mid); } catch (e2) { /* 무시 */ }
+    return '';
+  }
+  function listOf(raw) {
+    var arr = Object.prototype.toString.call(raw) === '[object Array]' ? raw
+      : (raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : []);
+    return arr.filter(function (t) { return t && typeof t === 'object'; });
+  }
+  function normAllowed(raw) {
+    if (raw == null) return null;                        /* 미설정 = 관리자 전원 (app.html 과 동일) */
+    var arr = Object.prototype.toString.call(raw) === '[object Array]' ? raw : [];
+    var out = [];
+    arr.forEach(function (x) { var s = str(x).replace(/\s+/g, ' ').trim(); if (s && out.indexOf(s) === -1) out.push(s); });
+    return out;
+  }
+  function isDesignated(teachers, allowed) {
+    var id = deviceTeacherId(); if (!id) return false;
+    var t = null;
+    for (var i = 0; i < teachers.length; i++) { if (str(teachers[i].id) === id) { t = teachers[i]; break; } }
+    if (!t) return false;
+    var name = str(t.name).trim();
+    if (/김흥국/.test(name)) return true;               /* 흥국 님 본인 — 항상 */
+    if (!isAdminTeacher(t)) return false;
+    if (!allowed) return true;
+    var plain = plainName(name), honor = honorName(name);
+    return allowed.some(function (e) {
+      var s = str(e).trim(); if (!s) return false;
+      if (s === id || s === name || s === honor || s === plain) return true;
+      return plainName(s) === plain;
+    });
+  }
+  var teachers = [];
+  var allowed;    /* undefined = 아직 설정을 못 읽음 */
+  function apply() {
+    var ok = false;
+    if (teachers.length && allowed !== undefined) ok = isDesignated(teachers, allowed);
+    try { btn.hidden = !ok; } catch (e1) { /* 무시 */ }
+    try { if (head) head.classList.toggle('has-admin', !!ok); } catch (e2) { /* 무시 */ }
+  }
+  try {
+    var raw = localStorage.getItem(CACHE_KEY);
+    var o = raw ? JSON.parse(raw) : null;
+    if (o && o.v === 1 && Object.prototype.toString.call(o.teachers) === '[object Array]') teachers = listOf(o.teachers);
+  } catch (eC) { /* 무시 */ }
+  apply();
+  if (typeof fetch !== 'function') return;
+  fetch(DB + '/teachers.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (list) { var arr = listOf(list); if (arr.length) { teachers = arr; apply(); } })
+    .catch(function () { /* 명부를 못 읽으면 숨김 유지 */ });
+  fetch(DB + '/settings.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (s) { allowed = normAllowed(s ? s.editDeleteAllowed : null); apply(); })
+    .catch(function () { allowed = null; apply(); });
+  /* 이름을 새로 고르거나 해제하면 그 자리에서 다시 판별 */
+  ['homePickTeacher', 'homeClearTeacher'].forEach(function (k) {
+    var orig = window[k];
+    if (typeof orig === 'function' && !orig.__v381) {
+      var w = function () { var r = orig.apply(this, arguments); try { setTimeout(apply, 0); } catch (e0) { /* 무시 */ } return r; };
+      w.__v381 = true;
+      window[k] = w;
+    }
+  });
+  window.__homeAdmin381 = { apply: apply, isDesignated: isDesignated };
+})();
+</script>
 </body>
 </html>
