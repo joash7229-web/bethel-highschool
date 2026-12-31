@@ -36110,7 +36110,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 05:10';
+const APP_BUILD = '2027-01-01 05:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -65652,6 +65652,796 @@ body.large-font #student-detail-modal #stu-vcf-bar .stu-vcf-hint{font-size:13px}
   try { window.addEventListener('load', function () { schedule379(); }); } catch (eL) {}
   window._v379Paint = paintAll379;
   window._v379VisitDone = visitDone379;
+})();
+</script>
+<style id="build-380">
+/* ==========================================================================
+   🎂 380) 2027-01-01 「음력 생일」 — 작은 「음 2/10」 배지 · [양력] [음력] 토글
+   · 기존 생일 달력·선생님 생일 박스 색·테두리·크기는 그대로, 새 요소만 노르딕 톤으로
+   ========================================================================== */
+.v380-lunar-badge{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  padding:1px 6px;border-radius:7px;
+  background:#EEF2FF;border:1px solid #C7D9F7;color:#3730A3;
+  font-size:10.5px;font-weight:800;line-height:1.55;white-space:nowrap;letter-spacing:-.01em;
+}
+.v380-toggle{
+  display:inline-flex;align-items:stretch;flex:0 0 auto;vertical-align:middle;
+  border:1.5px solid #DCD6CE;border-radius:10px;overflow:hidden;background:#FFFFFF;
+}
+.v380-toggle .v380-tg{
+  appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#6B6560;
+  font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;
+  padding:5px 11px;min-height:32px;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.v380-toggle .v380-tg + .v380-tg{border-left:1.5px solid #DCD6CE}
+.v380-toggle .v380-tg.on{background:#164194;color:#FFFFFF}
+.v380-toggle .v380-tg:active{transform:scale(.97)}
+.v380-toggle-sm .v380-tg{font-size:11px;padding:4px 8px;min-height:28px}
+#teacher-modal .v380-toggle,#student-profile-form .v380-toggle{margin-top:6px;align-self:flex-start}
+.v380-hint{font-size:10.5px;font-weight:700;color:#8A847E;line-height:1.5;margin-top:4px}
+.bd-fix-row .v380-toggle{align-self:center}
+.bd-edit-row .v380-toggle{margin-left:2px}
+body.large-font .v380-lunar-badge{font-size:12.5px;padding:2px 7px}
+body.large-font .v380-toggle .v380-tg{font-size:14px;min-height:36px}
+body.edit-locked .v380-toggle{opacity:.55}
+</style>
+
+<script id="build-380">
+/* ==========================================================================
+   🎂 380) 2027-01-01 흥국 님 「음력 기능 추가 + 사라진 선생님 13분 생일 복원」
+   · 기존 birth(YYYY-MM-DD · MM-DD)는 그대로 두고, 선택 칸 birthLunar: true 만 더한다.
+     (기본값은 양력 — birthLunar 가 없거나 false 면 지금과 100% 똑같이 읽는다)
+   · 오프라인 순수 JS 음력→양력 변환 — 한국천문연구원(KASI) 역서 기준 1900~2050 표
+     (윤달 없는 일반 음력. 음력 30일이 없는 달은 그 달 마지막 날로 맞춘다)
+   · 🎂 생일 달력 · 선생님 생일 박스 · 이달의 생일자 · 이번 주 생일:
+     음력 생일은 올해(현재 연도) 양력 월/일 자리에 정렬하고 옆에 「음 2/10」 작은 배지
+   · 생일 수정·입력(교사 정보 편집 · 학생 신상 수정 · 생일 직접 입력):
+     날짜 칸 옆에 [양력] [음력] 토글 — 저장하면 birthLunar 도 함께 저장
+   · canonJson() · 340판 BethelSync 코드 그대로 · 라이브 DB 쓰기 없음
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* 한국천문연구원(KASI) 역서 기준 음력 데이터 1900~2050 (classic lunarInfo 배치)
+     bit 0x10000 = 윤달 큰달(30일), bit 0x8000~0x10 = 1~12월 큰달(30일) 표시, low nibble = 윤달 월 */
+  var LUNAR_INFO = [
+    0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
+    0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x0da95, 0x0b550, 0x056a0, 0x0ada2, 0x095d0, 0x04bb7,
+    0x049b0, 0x0a4b0, 0x0b4b5, 0x06a90, 0x0ad40, 0x0bb54, 0x02b60, 0x095b0, 0x05372, 0x04970,
+    0x06566, 0x0e4a0, 0x0ea50, 0x16a95, 0x05b50, 0x02b60, 0x18ae3, 0x092e0, 0x1c8d7, 0x0c950,
+    0x0d4a0, 0x1d8a6, 0x0b690, 0x056d0, 0x125b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0d557,
+    0x0b4a0, 0x0b550, 0x15555, 0x04db0, 0x025b0, 0x18573, 0x052b0, 0x0a9b8, 0x06950, 0x06aa0,
+    0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05270, 0x07263, 0x0d950, 0x06b57, 0x056a0,
+    0x09ad0, 0x04dd5, 0x04ae0, 0x0a4e0, 0x0d4d4, 0x0d250, 0x0d598, 0x0b540, 0x0d6a0, 0x195a6,
+    0x095b0, 0x049b0, 0x0a9b4, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0b756, 0x02b60, 0x095b0,
+    0x04b75, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06d98, 0x05ad0, 0x02b60, 0x096e5, 0x092e0,
+    0x0c960, 0x0e954, 0x0d4a0, 0x0da50, 0x07552, 0x056c0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
+    0x0a950, 0x0b4a0, 0x1b4a3, 0x0b550, 0x055d9, 0x04ba0, 0x0a5b0, 0x05575, 0x052b0, 0x0a950,
+    0x0b954, 0x06aa0, 0x0ad50, 0x06b52, 0x04b60, 0x0a6e6, 0x0a570, 0x05270, 0x06a65, 0x0d930,
+    0x05aa0, 0x0b6a3, 0x096d0, 0x04afb, 0x04ae0, 0x0a4d0, 0x1d0d6, 0x0d250, 0x0d520, 0x0dd45,
+    0x0b6a0, 0x096d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0b250, 0x1b255, 0x06d40, 0x0ada0,
+    0x18b63
+  ];
+  var LUNAR_MIN = 1900, LUNAR_MAX = 2050;
+
+  function lunarInfoOf(y) { return (y >= LUNAR_MIN && y <= LUNAR_MAX) ? LUNAR_INFO[y - LUNAR_MIN] : 0; }
+  function lunarLeapMonth(y) { return lunarInfoOf(y) & 0xf; }
+  function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((lunarInfoOf(y) & 0x10000) ? 30 : 29) : 0; }
+  function lunarMonthDays(y, m) { return (lunarInfoOf(y) & (0x10000 >> m)) ? 30 : 29; }
+  function lunarYearDays(y) {
+    var s = 348;
+    for (var i = 0x8000; i > 0x8; i >>= 1) s += (lunarInfoOf(y) & i) ? 1 : 0;
+    return s + lunarLeapDays(y);
+  }
+  /* 음력 y년 m월 d일 → 양력 {year, month, day, clamped} (실패 null) */
+  function lunar2solar(y, m, d) {
+    if (!(y >= LUNAR_MIN && y <= LUNAR_MAX)) return null;
+    if (!(m >= 1 && m <= 12)) return null;
+    d = parseInt(d, 10);
+    if (!(d >= 1 && d <= 30)) return null;
+    var md = lunarMonthDays(y, m);
+    var dd = d, clamped = false;
+    if (dd > md) { dd = md; clamped = true; }   /* 음력 30일이 없는 달 → 그 달 마지막 날 */
+    var offset = 0;
+    for (var yy = LUNAR_MIN; yy < y; yy++) offset += lunarYearDays(yy);
+    var leap = lunarLeapMonth(y), added = false;
+    for (var mm = 1; mm < m; mm++) {
+      offset += lunarMonthDays(y, mm);
+      if (!added && leap && leap <= mm) { offset += lunarLeapDays(y); added = true; }
+    }
+    var dt = new Date(Date.UTC(1900, 0, 31) + (offset + dd - 1) * 86400000);
+    return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate(), clamped: clamped };
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(r) { return r.year + '-' + pad2(r.month) + '-' + pad2(r.day); }
+
+  /* 양력 달력 연도(year) 안에 들어오는 그 음력 생일의 양력 날짜
+     — 음력 11·12월 생일은 이듬해 1·2월에 오므로 전 해 음력으로 찾는다 */
+  function lunarInSolarYear(m, d, year) {
+    var r = lunar2solar(year, m, d);
+    if (r && r.year === year) return r;
+    var p = lunar2solar(year - 1, m, d);
+    if (p && p.year === year) return p;
+    return null;
+  }
+  /* birth 값(음력)을 year 양력 날짜로 환산. 실패하면 null (→ 원래 birth 값 그대로 표시) */
+  function resolveLunarBirth(birthValue, year) {
+    var b = null;
+    try { b = parseBirthday(birthValue); } catch (e0) { b = null; }
+    if (!b) return null;
+    var y = parseInt(year, 10) || (new Date().getFullYear());
+    var s = lunarInSolarYear(b.month, b.day, y);
+    if (!s) return null;
+    return {
+      year: s.year, month: s.month, day: s.day,
+      lunarMonth: b.month, lunarDay: b.day,
+      lunarLabel: '음 ' + b.month + '/' + b.day,
+      clamped: !!s.clamped, birthYear: b.year
+    };
+  }
+
+  function teacherById(id) {
+    try { return getTeacherById(String(id == null ? '' : id)); } catch (e0) { return null; }
+  }
+  function studentById(id) {
+    try {
+      var arr = (typeof appState !== 'undefined' && appState && Array.isArray(appState.students)) ? appState.students : [];
+      for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].id) === String(id)) return arr[i];
+    } catch (e1) {}
+    return null;
+  }
+  function hasOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+
+  /* ---------------------------------------------------------------- 표시 */
+  function lunarBadgeHtml(e) {
+    if (!e || !e.lunar || !e.lunarLabel) return '';
+    return '<span class="v380-lunar-badge" data-v380-lunar="1" title="음력 생일 — 올해 양력 날짜 자리에 표시">' +
+      escapeHtml(e.lunarLabel) + '</span>';
+  }
+
+  /* studentBirthdayItems · teacherBirthdayItems → birthLunar 깃발을 함께 넘긴다 */
+  function wrapItems380(name) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function () {
+      var list = orig.apply(this, arguments) || [];
+      try {
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          if (!it || it.birthLunar === true) continue;
+          var src = it.kind === 'teacher' ? teacherById(it.id) : (it.kind === 'student' ? studentById(it.id) : null);
+          if (src && src.birthLunar === true) it.birthLunar = true;
+        }
+      } catch (e0) {}
+      return list;
+    };
+    w.__v380 = true;
+    window[name] = w;
+  }
+
+  /* birthdayEntriesOf(items) — 음력 생일은 올해 양력 날짜로 바꿔 birthdayInfo 에 넘기고
+     결과 항목에 lunar · lunarLabel · 음력 월/일 을 붙인다 */
+  function wrapEntries380() {
+    var orig = window.birthdayEntriesOf;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (items) {
+      var arr = Array.isArray(items) ? items : [];
+      var mapped = [], lunarRes = [];
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (it && it.birthLunar === true) {
+          var r = resolveLunarBirth(it.birth);
+          if (r) {
+            var c = {};
+            for (var k in it) if (Object.prototype.hasOwnProperty.call(it, k)) c[k] = it[k];
+            c.birth = ymd(r);
+            mapped.push(c);
+            lunarRes.push(r);
+            continue;
+          }
+        }
+        mapped.push(it);
+        lunarRes.push(null);
+      }
+      var out = orig(mapped) || [];
+      try {
+        var idx = 0;
+        for (var j = 0; j < arr.length; j++) {
+          if (!arr[j]) continue;
+          var ob = parseBirthday(arr[j].birth);
+          if (!ob) continue;
+          var e = out[idx++];
+          if (!e) continue;
+          var lr = lunarRes[j];
+          if (!lr) continue;
+          e.lunar = true;
+          e.lunarLabel = lr.lunarLabel;
+          e.lunarMonth = lr.lunarMonth;
+          e.lunarDay = lr.lunarDay;
+          e.birthLunar = true;
+          if (ob.year) {
+            var now = new Date();
+            var nm = now.getMonth() + 1, nd = now.getDate(), ty = now.getFullYear();
+            var nextY = (e.info.month > nm || (e.info.month === nm && e.info.day >= nd)) ? ty : ty + 1;
+            e.info.ageTurning = nextY - ob.year;
+            e.info.year = ob.year;
+          }
+        }
+      } catch (e1) {}
+      return out;
+    };
+    w.__v380 = true;
+    window.birthdayEntriesOf = w;
+  }
+
+  /* 생일 달력·선생님 생일 박스 줄 — 날짜 옆에 「음 2/10」 작은 배지 */
+  function wrapRowHtml380() {
+    var orig = window.birthdayRowHtml;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (e, opts) {
+      var html = orig.apply(this, arguments);
+      try {
+        var tag = lunarBadgeHtml(e);
+        if (tag && typeof html === 'string') {
+          /* 학생 줄(.bd-who) · 교사 2줄(356 build, .bd-l1 .bd-name) 모두 — 날짜(.bd-day) 바로 뒤에 배지 */
+          var re = /(<span class="bd-day">[^<]*<\/span>)/;
+          if (re.test(html)) html = html.replace(re, function (m) { return m + tag; });
+        }
+      } catch (e0) {}
+      return html;
+    };
+    w.__v380 = true;
+    window.birthdayRowHtml = w;
+  }
+
+  /* 이달의 생일자 카드 줄 (pbd-row) */
+  function wrapPastorRow380() {
+    var orig = window.pastorBirthdayRowHtml;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (e, shownMonth) {
+      var html = orig.apply(this, arguments);
+      try {
+        var tag = lunarBadgeHtml(e);
+        if (tag && typeof html === 'string') html = html.replace('<span class="pbd-badge', tag + '<span class="pbd-badge');
+      } catch (e0) {}
+      return html;
+    };
+    w.__v380 = true;
+    window.pastorBirthdayRowHtml = w;
+  }
+
+  /* 🎂 선생님 생일 · 안부 챙기기 카드 줄 (tbd-row) */
+  function wrapTeacherCareRow380() {
+    var orig = window.teacherBdayCareRowHtml;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (e) {
+      var html = orig.apply(this, arguments);
+      try {
+        var tag = lunarBadgeHtml(e);
+        if (tag && typeof html === 'string') {
+          var marker = '</span><span class="tbd-who">';
+          if (html.indexOf(marker) >= 0) html = html.replace(marker, '</span>' + tag + '<span class="tbd-who">');
+        }
+      } catch (e0) {}
+      return html;
+    };
+    w.__v380 = true;
+    window.teacherBdayCareRowHtml = w;
+  }
+
+  /* 이번 주 생일 배너(birthdayPeopleInWeek) — 음력 생일도 그 주 양력 날짜로 들어가게 */
+  function wrapWeek380() {
+    var orig = window.birthdayPeopleInWeek;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (dateStr) {
+      var list = orig.apply(this, arguments) || [];
+      try {
+        var range = birthdayWeekRange(dateStr);
+        var year = parseInt(String(range.from || '').slice(0, 4), 10) || new Date().getFullYear();
+        var out = list.filter(function (p) {
+          var src = p.kind === 'teacher' ? teacherById(p.id) : studentById(p.id);
+          return !(src && src.birthLunar === true);
+        });
+        var scan = function (kind, id, name, sub, birth, phone, isLunar) {
+          if (!isLunar || !name) return;
+          var r = resolveLunarBirth(birth, year);
+          if (!r) return;
+          var d = ymd(r);
+          if (d < range.from || d > range.to) return;
+          out.push({ kind: kind, id: id, name: name, sub: sub || '', phone: phone || '', month: r.month, day: r.day,
+            date: d, dow: getKoreanDayLabel(d), lunar: true, lunarLabel: r.lunarLabel });
+        };
+        try {
+          normalStudents().forEach(function (s) {
+            scan('student', s.id, s.name, classDisplayName(getClassInfo(s.grade, s.team)), s.birth, s.phone || s.parentPhone || '', s.birthLunar === true);
+          });
+        } catch (eS) {}
+        try {
+          (appState.teachers || []).forEach(function (t) {
+            scan('teacher', t.id, t.name, teacherRolesLabel(t), t.birth, t.phone || '', t.birthLunar === true);
+          });
+        } catch (eT) {}
+        return out.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+      } catch (e0) { return list; }
+    };
+    w.__v380 = true;
+    window.birthdayPeopleInWeek = w;
+    var om = window.mdLabel;
+    if (typeof om === 'function' && !om.__v380) {
+      var wm = function (e) {
+        var s = om.apply(this, arguments);
+        if (e && e.lunar) return s + '(음)';
+        return s;
+      };
+      wm.__v380 = true;
+      window.mdLabel = wm;
+    }
+  }
+
+  /* 다른 반 학생 신상의 생일 글 — 음력이면 표시해 둔다 */
+  function wrapOtherClassBirth380() {
+    var orig = window.otherClassBirthText;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (stu) {
+      var out = orig.apply(this, arguments);
+      try {
+        if (stu && stu.birthLunar === true && parseBirthday(stu.birth)) {
+          var r = resolveLunarBirth(stu.birth);
+          if (r) return out + ' (음력 → 양력 ' + r.month + '월 ' + r.day + '일)';
+        }
+      } catch (e0) {}
+      return out;
+    };
+    w.__v380 = true;
+    window.otherClassBirthText = w;
+  }
+
+  /* 표시 새로고침 */
+  function refresh380(kind) {
+    try { if (typeof renderBirthdayPanels === 'function') renderBirthdayPanels(); } catch (e0) {}
+    try {
+      var m = document.getElementById('birthday-modal');
+      if (m && m.classList.contains('open') && typeof renderBirthdayModal === 'function') renderBirthdayModal();
+    } catch (e1) {}
+    try { if (kind === 'teacher' && typeof renderTeacherBdayCare === 'function') renderTeacherBdayCare(); } catch (e2) {}
+    try { if (typeof renderPastorBirthdayCard === 'function') renderPastorBirthdayCard(); } catch (e3) {}
+  }
+
+  /* ---------------------------------------------------------------- 토글 */
+  var state = { teacher: false, student: false, fix: false, inline: {} };
+  var TG_HTML = '<button type="button" class="v380-tg on" data-v380-v="solar" aria-pressed="true">양력</button>' +
+                '<button type="button" class="v380-tg" data-v380-v="lunar" aria-pressed="false">음력</button>';
+
+  function makeToggle(id, key, small) {
+    var el = document.createElement('div');
+    el.className = 'v380-toggle' + (small ? ' v380-toggle-sm' : '');
+    el.id = id;
+    if (key) el.setAttribute('data-v380-key', key);
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '생일 양력·음력 선택');
+    el.innerHTML = TG_HTML;
+    return el;
+  }
+  function paintToggle(box, lunar) {
+    if (!box) return;
+    var btns = box.querySelectorAll('.v380-tg');
+    for (var i = 0; i < btns.length; i++) {
+      var on = (btns[i].getAttribute('data-v380-v') === 'lunar') === !!lunar;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    box.setAttribute('data-v380-on', lunar ? 'lunar' : 'solar');
+  }
+  function paintAllToggles() {
+    paintToggle(document.getElementById('v380-tg-teacher'), state.teacher);
+    paintToggle(document.getElementById('v380-tg-student'), state.student);
+    paintToggle(document.getElementById('v380-tg-fix'), state.fix);
+    var rows = document.querySelectorAll('#bd-edit-list .bd-edit-row .v380-toggle[data-v380-key]');
+    for (var i = 0; i < rows.length; i++) {
+      var k = rows[i].getAttribute('data-v380-key');
+      paintToggle(rows[i], !!state.inline[k]);
+    }
+  }
+
+  function setupToggleUI() {
+    /* 교사 정보 편집 — #edit-teacher-birth 아래 */
+    try {
+      var tb = document.getElementById('edit-teacher-birth');
+      if (tb && tb.parentNode && !document.getElementById('v380-tg-teacher')) {
+        var tgT = makeToggle('v380-tg-teacher');
+        var hintT = document.createElement('div');
+        hintT.className = 'v380-hint';
+        hintT.textContent = '음력을 고르면 해마다 양력 날짜로 환산해 생일 달력에 보여 줍니다.';
+        tb.parentNode.appendChild(tgT);
+        tb.parentNode.appendChild(hintT);
+      }
+    } catch (e0) {}
+    /* 학생 신상 수정 — #edit-stu-birth 아래 */
+    try {
+      var sb = document.getElementById('edit-stu-birth');
+      if (sb && sb.parentNode && !document.getElementById('v380-tg-student')) {
+        var tgS = makeToggle('v380-tg-student');
+        var hintS = document.createElement('div');
+        hintS.className = 'v380-hint';
+        hintS.textContent = '음력을 고르면 해마다 양력 날짜로 환산해 생일 달력에 보여 줍니다.';
+        sb.parentNode.appendChild(tgS);
+        sb.parentNode.appendChild(hintS);
+      }
+    } catch (e1) {}
+    /* 생일 직접 입력 — #bd-fix-date 옆 */
+    try {
+      var fx = document.getElementById('bd-fix-date');
+      if (fx && fx.parentNode && !document.getElementById('v380-tg-fix')) {
+        var tgF = makeToggle('v380-tg-fix', '', true);
+        fx.parentNode.insertBefore(tgF, fx.nextSibling);
+      }
+    } catch (e2) {}
+    paintAllToggles();
+  }
+
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var b = (t && t.closest) ? t.closest('.v380-tg') : null;
+      if (!b) return;
+      var box = b.closest ? b.closest('.v380-toggle') : null;
+      if (!box) return;
+      var lunar = b.getAttribute('data-v380-v') === 'lunar';
+      var key = box.getAttribute('data-v380-key');
+      if (key) state.inline[key] = lunar;
+      else if (box.id === 'v380-tg-teacher') state.teacher = lunar;
+      else if (box.id === 'v380-tg-student') state.student = lunar;
+      else if (box.id === 'v380-tg-fix') state.fix = lunar;
+      paintToggle(box, lunar);
+      try { ev.preventDefault(); } catch (e0) {}
+    }, false);
+  } catch (eD) {}
+
+  function inlineToggle380(key) {
+    var ex = document.getElementById('v380-inline-' + key);
+    if (ex) return ex;
+    return makeToggle('v380-inline-' + key, key, true);
+  }
+  function decorateInlineRows380() {
+    var box = document.getElementById('bd-edit-list');
+    if (!box) return;
+    var rows = box.querySelectorAll('.bd-edit-row');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var inp = row.querySelector('input[id^="bd-in-"]');
+      if (!inp) continue;
+      var m = /^bd-in-(student|teacher)-(.+)$/.exec(inp.id);
+      if (!m) continue;
+      var key = m[1] + ':' + m[2];
+      if (row.querySelector('.v380-toggle')) continue;
+      var tg = inlineToggle380(key);
+      var saveBtn = row.querySelector('button');
+      if (saveBtn && saveBtn.parentNode === row) row.insertBefore(tg, saveBtn);
+      else row.appendChild(tg);
+      paintToggle(tg, !!state.inline[key]);
+    }
+  }
+
+  /* ---------------------------------------------------- 열기·저장 래퍼 */
+  function wrapOpen380() {
+    /* 교사 정보 수정 */
+    var oT = window.openTeacherEditModal;
+    if (typeof oT === 'function' && !oT.__v380) {
+      var wT = function (teacherId) {
+        var r = oT.apply(this, arguments);
+        try {
+          var t = teacherById(teacherId);
+          state.teacher = !!(t && t.birthLunar === true);
+          paintToggle(document.getElementById('v380-tg-teacher'), state.teacher);
+          syncTeacherBirthInput380(t);
+        } catch (e0) {}
+        return r;
+      };
+      wT.__v380 = true;
+      window.openTeacherEditModal = wT;
+    }
+    var oNT = window.openNewTeacherModal;
+    if (typeof oNT === 'function' && !oNT.__v380) {
+      var wNT = function () {
+        var r = oNT.apply(this, arguments);
+        try {
+          state.teacher = false;
+          paintToggle(document.getElementById('v380-tg-teacher'), false);
+          var el = document.getElementById('edit-teacher-birth');
+          if (el) { el.type = 'date'; el.removeAttribute('placeholder'); el.value = ''; }
+        } catch (e0) {}
+        return r;
+      };
+      wNT.__v380 = true;
+      window.openNewTeacherModal = wNT;
+    }
+    /* 학생 신상 수정·새 학생 */
+    var oS = window.openStudentDetailModal;
+    if (typeof oS === 'function' && !oS.__v380) {
+      var wS = function (studentId, initialSubtab) {
+        var r = oS.apply(this, arguments);
+        try {
+          var s = studentById(studentId);
+          state.student = !!(s && s.birthLunar === true);
+          paintToggle(document.getElementById('v380-tg-student'), state.student);
+        } catch (e0) {}
+        return r;
+      };
+      wS.__v380 = true;
+      window.openStudentDetailModal = wS;
+    }
+    var oNS = window.openNewStudentModal;
+    if (typeof oNS === 'function' && !oNS.__v380) {
+      var wNS = function () {
+        var r = oNS.apply(this, arguments);
+        try {
+          state.student = false;
+          paintToggle(document.getElementById('v380-tg-student'), false);
+        } catch (e0) {}
+        return r;
+      };
+      wNS.__v380 = true;
+      window.openNewStudentModal = wNS;
+    }
+    /* 생일 직접 입력 — 사람을 고르면 그 사람의 양력/음력으로 토글 맞춤 */
+    var oP = window.birthdayPersonList;
+    if (typeof oP === 'function' && !oP.__v380) {
+      var wP = function () {
+        var list = oP.apply(this, arguments) || [];
+        try {
+          for (var i = 0; i < list.length; i++) {
+            var p = list[i];
+            var src = p.kind === 'teacher' ? teacherById(p.id) : studentById(p.id);
+            p.birthLunar = !!(src && src.birthLunar === true);
+          }
+        } catch (e0) {}
+        return list;
+      };
+      wP.__v380 = true;
+      window.birthdayPersonList = wP;
+    }
+    var oFC = window.onBirthdayFixPersonChange;
+    if (typeof oFC === 'function' && !oFC.__v380) {
+      var wFC = function () {
+        var r = oFC.apply(this, arguments);
+        try {
+          var sel = document.getElementById('bd-fix-person');
+          var parts = String(sel ? sel.value : '').split(':');
+          var p = (parts[0] && parts[1] && typeof findBirthdayPerson === 'function') ? findBirthdayPerson(parts[0], parts[1]) : null;
+          state.fix = !!(p && p.birthLunar === true);
+          paintToggle(document.getElementById('v380-tg-fix'), state.fix);
+        } catch (e0) {}
+        return r;
+      };
+      wFC.__v380 = true;
+      window.onBirthdayFixPersonChange = wFC;
+    }
+    var oE = window.openBirthdayEditorFor;
+    if (typeof oE === 'function' && !oE.__v380) {
+      var wE = function (kind, id) {
+        var r = oE.apply(this, arguments);
+        try {
+          var p = (typeof findBirthdayPerson === 'function') ? findBirthdayPerson(kind, id) : null;
+          state.fix = !!(p && p.birthLunar === true);
+          paintToggle(document.getElementById('v380-tg-fix'), state.fix);
+        } catch (e0) {}
+        return r;
+      };
+      wE.__v380 = true;
+      window.openBirthdayEditorFor = wE;
+    }
+    var oRE = window.renderBirthdayEditor;
+    if (typeof oRE === 'function' && !oRE.__v380) {
+      var wRE = function () {
+        var r = oRE.apply(this, arguments);
+        try { decorateInlineRows380(); } catch (e0) {}
+        return r;
+      };
+      wRE.__v380 = true;
+      window.renderBirthdayEditor = wRE;
+    }
+  }
+
+  function syncTeacherBirthInput380(t) {
+    var el = document.getElementById('edit-teacher-birth');
+    if (!el) return;
+    var b = String((t && t.birth) || '').trim();
+    var iso = /^\d{4}-\d{2}-\d{2}$/.test(b);
+    if (b && !iso) {            /* '0224' · '02-04' 같은 월·일만 적은 생일도 편집 중에 지워지지 않게 */
+      el.type = 'text';
+      el.setAttribute('placeholder', '예: 0224 또는 02-04');
+      el.value = b;
+    } else {
+      el.type = 'date';
+      el.removeAttribute('placeholder');
+      el.value = iso ? b : '';
+    }
+  }
+
+  function wrapSaves380() {
+    /* 교사 정보 저장 */
+    var oST = window.saveTeacherForm;
+    if (typeof oST === 'function' && !oST.__v380) {
+      var wST = function (e) {
+        var idEl = document.getElementById('edit-teacher-id');
+        var id = idEl ? String(idEl.value || '') : '';
+        var want = !!state.teacher;
+        var befCount = ((typeof appState !== 'undefined' && appState && appState.teachers) || []).length;
+        var r = oST.apply(this, arguments);
+        try {
+          /* 저장이 끝나면 원래 함수가 창을 닫는다 — 닫혔을 때만 성공으로 본다 */
+          var tm = document.getElementById('teacher-modal');
+          var okSaved = !(tm && tm.classList.contains('open'));
+          if (okSaved && id) {
+            var t = teacherById(id);
+            if (t) {
+              var canLunar = want && !!parseBirthday(t.birth);
+              if (canLunar) {
+                if (t.birthLunar !== true) { t.birthLunar = true; saveState(); refresh380('teacher'); }
+              } else if (hasOwn(t, 'birthLunar')) {
+                delete t.birthLunar; saveState(); refresh380('teacher');
+              }
+            }
+          } else if (okSaved && !id) {
+            var arr = (appState && appState.teachers) || [];
+            if (arr.length === befCount + 1) {
+              var nt = arr[arr.length - 1];
+              if (want && nt && parseBirthday(nt.birth)) { nt.birthLunar = true; saveState(); refresh380('teacher'); }
+            }
+          }
+        } catch (e1) {}
+        return r;
+      };
+      wST.__v380 = true;
+      window.saveTeacherForm = wST;
+    }
+    /* 학생 신상 저장 */
+    var oSS = window.saveStudentProfile;
+    if (typeof oSS === 'function' && !oSS.__v380) {
+      var wSS = function (e) {
+        var idEl = document.getElementById('edit-stu-id');
+        var id = idEl ? String(idEl.value || '') : '';
+        var want = !!state.student;
+        var befCount = ((typeof appState !== 'undefined' && appState && appState.students) || []).length;
+        var r = oSS.apply(this, arguments);
+        try {
+          var sm = document.getElementById('student-detail-modal');
+          var okSaved = !(sm && sm.classList.contains('open'));
+          if (okSaved && id) {
+            var s = studentById(id);
+            if (s) {
+              var canLunar = want && !!parseBirthday(s.birth);
+              if (canLunar) {
+                if (s.birthLunar !== true) { s.birthLunar = true; saveState(); refresh380('student'); }
+              } else if (hasOwn(s, 'birthLunar')) {
+                delete s.birthLunar; saveState(); refresh380('student');
+              }
+            }
+          } else if (okSaved && !id) {
+            var arr = (appState && appState.students) || [];
+            if (arr.length === befCount + 1) {
+              var ns = arr[0];
+              if (want && ns && parseBirthday(ns.birth)) { ns.birthLunar = true; saveState(); refresh380('student'); }
+            }
+          }
+        } catch (e1) {}
+        return r;
+      };
+      wSS.__v380 = true;
+      window.saveStudentProfile = wSS;
+    }
+    /* 생일 직접 입력 저장(applyBirthdayValue) — birthLunar 를 birth 와 같은 저장에 함께 싣는다 */
+    var oAB = window.applyBirthdayValue;
+    if (typeof oAB === 'function' && !oAB.__v380) {
+      var wAB = function (kind, id, value) {
+        var k = kind + ':' + String(id);
+        var want = (pendingLunar && pendingLunar.key === k) ? !!pendingLunar.lunar : false;
+        pendingLunar = null;
+        var rec = kind === 'teacher' ? teacherById(id) : studentById(id);
+        var had = rec ? hasOwn(rec, 'birthLunar') : false;
+        if (rec) {
+          if (want) rec.birthLunar = true;
+          else if (had) delete rec.birthLunar;
+        }
+        var r = oAB.apply(this, arguments);
+        try {
+          if (rec && want) {
+            /* 원래 저장 토스트의 「생일을 …」 을 「생일을 음력 …」 으로 바꿔 하나만 띄운다 */
+            var tc = document.getElementById('toast-container');
+            var last = tc ? tc.lastElementChild : null;
+            var nm0 = rec.name || '';
+            if (last && String(last.textContent || '').indexOf('생일을 ') >= 0 && String(last.textContent || '').indexOf(nm0) === 0) {
+              last.textContent = String(last.textContent).replace('생일을 ', '생일을 음력 ');
+            } else {
+              showToast((nm0 ? nm0 + ' ' : '') + '생일을 음력 ' + String(value == null ? '' : value).trim() + '로 저장했습니다.');
+            }
+          }
+          refresh380(kind);
+        } catch (e1) {}
+        return r;
+      };
+      wAB.__v380 = true;
+      window.applyBirthdayValue = wAB;
+    }
+    var oSF = window.saveBirthdayFix;
+    if (typeof oSF === 'function' && !oSF.__v380) {
+      var wSF = function () {
+        var sel = document.getElementById('bd-fix-person');
+        var parts = String(sel ? sel.value : '').split(':');
+        pendingLunar = (parts[0] && parts[1]) ? { key: parts[0] + ':' + parts[1], lunar: !!state.fix } : null;
+        var r = oSF.apply(this, arguments);
+        pendingLunar = null;
+        return r;
+      };
+      wSF.__v380 = true;
+      window.saveBirthdayFix = wSF;
+    }
+    var oSI = window.saveBirthdayInline;
+    if (typeof oSI === 'function' && !oSI.__v380) {
+      var wSI = function (kind, id) {
+        var k = kind + ':' + String(id);
+        pendingLunar = { key: k, lunar: !!state.inline[k] };
+        var r = oSI.apply(this, arguments);
+        pendingLunar = null;
+        return r;
+      };
+      wSI.__v380 = true;
+      window.saveBirthdayInline = wSI;
+    }
+  }
+  var pendingLunar = null;
+
+  /* normalizeTeachers 는 교사 칸을 새로 만든다 — birthLunar: true 를 서버에서 읽을 때 잃지 않게 */
+  function wrapNormalizeTeachers380() {
+    var orig = window.normalizeTeachers;
+    if (typeof orig !== 'function' || orig.__v380) return;
+    var w = function (list) {
+      var out = orig.apply(this, arguments);
+      try {
+        if (Array.isArray(list) && Array.isArray(out)) {
+          for (var i = 0; i < out.length && i < list.length; i++) {
+            var src = list[i];
+            if (src && src.birthLunar === true) out[i].birthLunar = true;
+          }
+        }
+      } catch (e0) {}
+      return out;
+    };
+    w.__v380 = true;
+    window.normalizeTeachers = w;
+  }
+
+  /* 설치 — 순서대로 */
+  wrapNormalizeTeachers380();
+  wrapItems380('studentBirthdayItems');
+  wrapItems380('teacherBirthdayItems');
+  wrapEntries380();
+  wrapRowHtml380();
+  wrapPastorRow380();
+  wrapTeacherCareRow380();
+  wrapWeek380();
+  wrapOtherClassBirth380();
+  wrapOpen380();
+  wrapSaves380();
+  try { setupToggleUI(); } catch (e0) {}
+  try { window.addEventListener('load', function () { setTimeout(function () { try { paintAllToggles(); } catch (e1) {} }, 50); }); } catch (eL) {}
+  try {
+    var obs = new MutationObserver(function () { try { decorateInlineRows380(); } catch (e2) {} });
+    var mb = document.getElementById('birthday-modal');
+    if (mb) obs.observe(mb, { childList: true, subtree: true });
+  } catch (eO) {}
+
+  window._v380 = {
+    lunar2solar: lunar2solar,
+    lunarInSolarYear: lunarInSolarYear,
+    resolveLunarBirth: resolveLunarBirth,
+    state: state,
+    refresh: refresh380
+  };
+  window._v380PaintToggles = paintAllToggles;
+  window._v380DecorateInline = decorateInlineRows380;
 })();
 </script>
 </body>
