@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 08:10';
+const APP_BUILD = '2027-01-01 08:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -67653,6 +67653,490 @@ body #admin-settings-hub-modal .ash-grid .ash-btn#ash-att-check:active{backgroun
     offeringTypesOf: offeringTypesOf, paintMyBadges: paintMyBadges, paintAttBadges: paintAttBadges,
     attVisOn: attVisOn, paintAttVisits: paintAttVisits
   };
+})();
+</script>
+<style id="build-385">
+/* ==========================================================================
+   ✨ 385) 2027-01-01 — 흥국 님 「교사들 반 출석에 이 화면이 더 나을듯」(383판 관리자 반별 출석 캡처) ·
+                  「보고 문구에 학교별 학생 이름」
+   ① 교사모드(body.simple-mode) · 우리 반(#section-myclass / #myclass-list) ☰ 한눈에 줄을
+      383·384판 관리자 반별 출석의 초슬림 1줄 3버튼과 똑같은 모양으로 통일:
+      · 왼쪽 [얼굴 28px] [이름 16.5px/900] + 💰 헌금 종류 배지(384판 그대로 · 금액 0)
+      · 오른쪽 [✅ 출석] [❌ 결석] [🙏 심방] — 각 36px 한 줄 · 초록/빨강/보라 대비
+        (○ 미체크 → 출석 → 결석 순환 대신, 한 번 탭으로 바로 체크 · 같은 버튼 다시 탭 = 해제 '')
+      · [결석]을 누르면 그 학생 줄 바로 아래에 「결석 사유를 적으세요」 입력칸이 쏙 펼침
+        (이미 사유가 적힌 학생도 펼침 · 저장은 기존 setStudentAttendanceNote 와 같은 자리)
+      · [🙏 심방]은 appState.visitations + 카톡 링크(bethel_visit_inbox) 기록을 모두 합쳐
+        이 주일(기준 주일 ~ 오늘) 기록이 있으면 진한 보라 「🙏 심방 ✓」 · 누르면 기존 심방 창(openQuickVis)
+      · 이름·얼굴을 누르면 기존 학생 통합 창(#student-hub-modal) 그대로
+   ② 🏫 학교별 보기 [📋 보고 문구 복사] — 학교명·인원 아래에 그 학교 학생 이름을 모두 나열
+      (지금 고른 탭 정규·새가족 / 광야 포함 그대로 · 기도 짝 추천·한 장 이미지·모달 UI 무변경)
+   ③ 기존 함수는 바깥 래퍼만 · canonJson()·340판 BethelSync·345~384 블록 무변경 · 저장 0(표시만)
+   ========================================================================== */
+
+/* ── ① 교사모드 우리 반 — ☰ 한눈에 초슬림 1줄 3버튼 ── */
+body.simple-mode #section-myclass #myclass-list.myc-compact{gap:4px !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.myc-row{
+  display:flex !important; flex-wrap:wrap !important; align-items:center !important;
+  gap:0 5px !important;
+  padding:1px 4px 1px 3px !important;
+  margin:0 !important;
+  min-height:0 !important;
+  width:100% !important; max-width:100% !important; min-width:0 !important;
+  border:1.5px solid #C9DDE2 !important;
+  border-left:4px solid #C9DDE2 !important;
+  border-radius:10px !important;
+  background:#FFFFFF !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+body.simple-mode #section-myclass #myclass-list .v385-row.myc-row:active{background:#F8FAFC !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.myc-row.v385-st-ok{background:#F3FBF6 !important; border-left-color:#16A34A !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.myc-row.v385-st-ok:active{background:#EAFAF0 !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.myc-row.v385-st-absent{background:#FFF1F1 !important; border-left-color:#DC2626 !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.myc-row.v385-st-absent:active{background:#FFE8E8 !important;}
+
+/* 얼굴 28px */
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-av{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; min-width:28px; margin:0; padding:0;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-av .stu-avatar{width:28px !important; height:28px !important; min-width:28px !important; flex:0 0 28px !important; font-size:11.5px !important; border-radius:50% !important; box-sizing:border-box !important;}
+
+/* 이름 16.5px 굵게 — 누르면 기존 학생 통합 창 */
+body.simple-mode #section-myclass #myclass-list .v385-row .myc-row-name{flex:0 1 auto !important; min-width:0 !important; display:inline-flex !important; align-items:center !important; height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; text-align:left !important; font-family:inherit !important; cursor:pointer !important; -webkit-tap-highlight-color:transparent;}
+body.simple-mode #section-myclass #myclass-list .v385-row .myc-row-nm{display:block !important; font-size:16.5px !important; font-weight:900 !important; line-height:1.15 !important; letter-spacing:-.03em !important; color:#0F172A !important; text-decoration:underline !important; text-decoration-color:#C7D2E0 !important; text-underline-offset:3px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:100% !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v384-offbadge{flex:0 0 auto !important;}
+
+/* [✅ 출석] [❌ 결석] [🙏 심방] — 한 줄 · 36px · 초록/빨강/보라 대비 (383판 관리자 출석과 같은 색) */
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-acts{margin-left:auto !important; display:inline-flex !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; flex:0 0 auto !important; width:auto !important; max-width:none !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b{flex:0 0 auto !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:2px !important; width:auto !important; min-width:0 !important; height:36px !important; min-height:36px !important; margin:0 !important; padding:0 7px !important; font-family:inherit !important; font-size:14.5px !important; font-weight:900 !important; line-height:1 !important; letter-spacing:-.04em !important; border-width:1.5px !important; border-style:solid !important; border-radius:9px !important; white-space:nowrap !important; box-shadow:none !important; cursor:pointer !important; overflow:visible !important; -webkit-tap-highlight-color:transparent; touch-action:manipulation; box-sizing:border-box !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b .v385-ic{font-size:14px !important; line-height:1 !important; margin:0 !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b-present{background:#ECFDF3 !important; border-color:#16A34A !important; color:#14532D !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b-absent{background:#FEF2F2 !important; border-color:#DC2626 !important; color:#7F1D1D !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b-vis{background:#F3F0FF !important; border-color:#7C6BD0 !important; color:#4C1D95 !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b-present.on{background:#16A34A !important; border-color:#15803D !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(22,163,74,.7) !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b-absent.on{background:#DC2626 !important; border-color:#B91C1C !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(220,38,38,.7) !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b-vis.on{background:#6D28D9 !important; border-color:#5B21B6 !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(109,40,217,.7) !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-b:active{transform:scale(.96) !important;}
+
+/* 결석 사유 — 평소 숨김 · 결석이거나 사유가 적혀 있을 때만 줄 아래 펼침 */
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-memo{flex:0 0 100% !important; width:100% !important; min-width:0 !important; display:none !important; box-sizing:border-box !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.v385-note-on .v385-memo{display:block !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row .v385-memo .v385-note{display:block !important; width:100% !important; height:36px !important; min-height:36px !important; margin:3px 0 2px !important; padding:4px 9px !important; font-family:inherit !important; font-size:15px !important; font-weight:700 !important; color:#0F172A !important; border:1.5px solid #CBD5E1 !important; border-radius:9px !important; background:#FFFFFF !important; box-sizing:border-box !important;}
+body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-memo .v385-note{border-color:#FCA5A5 !important; background:#FFFDFD !important;}
+
+@media (max-width:380px){
+  body.simple-mode #section-myclass #myclass-list .v385-row.myc-row{gap:0 4px !important; padding:1px 3px 1px 2px !important;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .v385-av{width:26px; height:26px; min-width:26px;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .v385-av .stu-avatar{width:26px !important; height:26px !important; min-width:26px !important; flex:0 0 26px !important; font-size:11px !important;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .myc-row-nm{font-size:16px !important;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .v385-acts{gap:3px !important;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .v385-b{height:36px !important; min-height:36px !important; padding:0 5px !important; font-size:13.5px !important; border-radius:8px !important;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .v385-b .v385-ic{font-size:13px !important;}
+  body.simple-mode #section-myclass #myclass-list .v385-row .v385-memo .v385-note{font-size:15px !important;}
+}
+
+/* ── ② 🏫 학교별 보고 문구는 build-385 스크립트가 만든다 (기존 buildSchoolGroupReportText 래퍼) ── */
+</style>
+<script id="build-385">
+/* ==========================================================================
+   ✨ 385) 2027-01-01 — ① 교사모드 우리 반 3버튼 [출석][결석][심방] 통일
+                   ② 🏫 학교별 보기 [📋 보고 문구 복사]에 학교별 학생 이름
+   · 기존 함수(myclassCompactRowHtml · buildSchoolGroupReportText)는 바깥 래퍼만
+   · canonJson() · 340판 BethelSync · 345~384 블록 무변경 · 라이브 DB 쓰기 0
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v385) return;
+
+  function simpleOn() { try { return !!(document.body && document.body.classList.contains('simple-mode')); } catch (e) { return false; } }
+  function todayStr() { try { return String(getTodayString() || ''); } catch (e) { return ''; } }
+  function refDate() {
+    try { var r = hubRefSunday(); if (r) return r; } catch (e0) { /* 무시 */ }
+    try { var t = todayStr(); if (t) return t; } catch (e1) { /* 무시 */ }
+    return '';
+  }
+  function stuById(id) {
+    var list = (appState && appState.students) || [];
+    for (var i = 0; i < list.length; i++) { if (list[i] && String(list[i].id) === String(id)) return list[i]; }
+    return null;
+  }
+  function recOf(sid, dateStr) {
+    try { var m = hubDayRecords(dateStr); return (m && m[String(sid)]) || null; } catch (e) { return null; }
+  }
+  function attRawOf(sid, dateStr) {
+    try { return normStatus(hubStatusOf(sid, dateStr) || ''); } catch (e) { return ''; }
+  }
+
+  /* ── 🙏 심방 완료 판정 — 384판 관리자 출석과 같은 기준:
+        appState.visitations(이 주일 · 목사님 기록 제외) + 카톡 링크(bethel_visit_inbox · 같은 주일) ── */
+  function visDone(sid, date) {
+    if (!sid || !date) return false;
+    try { if (typeof window._v384AttVisOn === 'function') return !!window._v384AttVisOn(String(sid), date); } catch (e0) { /* 아래 대체 계산 */ }
+    try {
+      var same = function (d) {
+        d = String(d || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+        try { return (typeof visitationFallsOnSunday === 'function') ? visitationFallsOnSunday(d, date) : (d === date); } catch (eS) { return d === date; }
+      };
+      var vs = (appState && Array.isArray(appState.visitations)) ? appState.visitations : [];
+      for (var i = 0; i < vs.length; i++) {
+        var v = vs[i];
+        if (!v || String(v.studentId) !== String(sid)) continue;
+        var cnt = true;
+        try { if (typeof visitationCountsForAttendance === 'function') cnt = visitationCountsForAttendance(v); } catch (eC) { cnt = true; }
+        if (cnt && same(v.date)) return true;
+      }
+      var items = Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems : [];
+      for (var j = 0; j < items.length; j++) {
+        if (items[j] && String(items[j].studentId) === String(sid) && same(items[j].date)) return true;
+      }
+    } catch (e1) { /* 무시 */ }
+    return false;
+  }
+
+  /* ── ① 한 학생 줄 — [얼굴] [이름] [💰] …… [✅ 출석] [❌ 결석] [🙏 심방] ── */
+  function rowHtml(stu, d) {
+    var date = (d && d.date) ? d.date : refDate();
+    var sid = String(stu.id);
+    var esid = escapeHtml(sid);
+    var nm = escapeHtml(stu.name);
+    var raw = attRawOf(sid, date);
+    var info = { key: 'none' };
+    try { info = hubStatusInfo(raw); } catch (eI) { /* 무시 */ }
+    var key = info.key || 'none';
+    var isOk = (key === 'ok');
+    var isAbs = (key === 'absent');
+    var rec = recOf(sid, date) || {};
+    var note = String(rec.note || '').trim();
+    var hasMemo = !!String(stu.memo || '').trim();
+    var visited = visDone(sid, date);
+    var cls = 'myc-row myc-item v385-row ' + (isOk ? 'is-ok v385-st-ok' : (isAbs ? 'is-absent v385-st-absent' : 'is-none v385-st-none')) +
+      (visited ? ' v385-vis-on' : '') + ((isAbs || note) ? ' v385-note-on' : '');
+    var av = '';
+    try { av = '<span class="v385-av">' + studentAvatarHtml(stu, 'sm') + '</span>'; } catch (eA) { av = ''; }
+    var attTitle = function (label, on) {
+      return nm + ' ' + label + (on ? ' ✓ — 다시 누르면 해제' : ' 체크');
+    };
+    return '<div class="' + cls + '" data-student-id="' + esid + '" data-att-status="' + escapeHtml(raw) + '" data-memo="' + (hasMemo ? '1' : '0') + '"' +
+      ' data-v385-sig="" onclick="myclassCardClick(event, \'' + esid + '\')">' +
+      av +
+      '<button type="button" class="myc-row-name" onclick="event.stopPropagation(); openStudentHub(\'' + esid + '\')" title="' + nm + ' 학생 통합 창 열기" aria-label="' + nm + ' 학생 통합 창 열기">' +
+        '<span class="myc-row-nm">' + nm + '</span>' +
+      '</button>' +
+      '<span class="v385-acts">' +
+        '<button type="button" class="v385-b v385-b-present' + (isOk ? ' on' : '') + '" data-v385-att="출석" aria-pressed="' + (isOk ? 'true' : 'false') + '" onclick="event.stopPropagation(); v385SetAtt(\'' + esid + '\', \'출석\')" title="' + escapeHtml(attTitle('출석', isOk)) + '" aria-label="' + escapeHtml(attTitle('출석', isOk)) + '"><span class="v385-ic" aria-hidden="true">✅</span> 출석</button>' +
+        '<button type="button" class="v385-b v385-b-absent' + (isAbs ? ' on' : '') + '" data-v385-att="결석" aria-pressed="' + (isAbs ? 'true' : 'false') + '" onclick="event.stopPropagation(); v385SetAtt(\'' + esid + '\', \'결석\')" title="' + escapeHtml(attTitle('결석', isAbs)) + '" aria-label="' + escapeHtml(attTitle('결석', isAbs)) + '"><span class="v385-ic" aria-hidden="true">❌</span> 결석</button>' +
+        '<button type="button" class="v385-b v385-b-vis' + (visited ? ' on' : '') + '" data-v385-vis="' + (visited ? '1' : '0') + '" onclick="event.stopPropagation(); v385OpenVis(\'' + esid + '\')" title="' + escapeHtml(nm + (visited ? ' 이 주일 심방 완료 — 눌러서 심방 창 보기' : ' 심방 창 열기')) + '" aria-label="' + escapeHtml(nm + (visited ? ' 이 주일 심방 완료 — 심방 창 보기' : ' 심방 창 열기')) + '"><span class="v385-ic" aria-hidden="true">🙏</span> 심방' + (visited ? ' ✓' : '') + '</button>' +
+      '</span>' +
+      '<div class="v385-memo"><input type="text" class="input input-sm v385-note" value="' + escapeHtml(note) + '" placeholder="결석 사유를 적으세요" onchange="v385SetNote(\'' + esid + '\', this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" onclick="event.stopPropagation()" aria-label="' + nm + ' 결석 사유" /></div>' +
+    '</div>';
+  }
+
+  /* 기존 myclassCompactRowHtml 은 바깥에서만 감싼다 — 교사모드(simple-mode)에서만 새 줄, 그 밖은 100% 그대로 */
+  var origRowHtml = window.myclassCompactRowHtml;
+  if (typeof origRowHtml === 'function' && !origRowHtml.__v385wrap) {
+    var wRowHtml = function (stu, d) {
+      try {
+        if (stu && simpleOn()) return rowHtml(stu, d);
+      } catch (e0) { /* 문제가 있으면 예전 줄 그대로 */ }
+      return origRowHtml.apply(this, arguments);
+    };
+    wRowHtml.__v385wrap = true;
+    window.myclassCompactRowHtml = wRowHtml;
+  }
+
+  /* ── 줄 하나의 상태(출석·결석·심방·사유 칸)를 지금 데이터에 맞춰 칠한다 ── */
+  function paintRow(row) {
+    if (!row || !row.classList || !row.classList.contains('v385-row')) return;
+    var sid = row.getAttribute('data-student-id') || '';
+    if (!sid) return;
+    var date = refDate();
+    var raw = attRawOf(sid, date);
+    var info = { key: 'none' };
+    try { info = hubStatusInfo(raw); } catch (eI) { /* 무시 */ }
+    var key = info.key || 'none';
+    var isOk = (key === 'ok');
+    var isAbs = (key === 'absent');
+    var rec = recOf(sid, date) || {};
+    var note = String(rec.note || '').trim();
+    var visited = visDone(sid, date);
+    var sig = [raw, note ? 'n1' : 'n0', visited ? 'v1' : 'v0'].join('|');
+    if (row.getAttribute('data-v385-sig') === sig) return;
+    row.setAttribute('data-v385-sig', sig);
+    if (row.getAttribute('data-att-status') !== raw) row.setAttribute('data-att-status', raw);
+    row.classList.toggle('is-ok', isOk);
+    row.classList.toggle('is-absent', isAbs);
+    row.classList.toggle('is-none', !isOk && !isAbs);
+    row.classList.toggle('v385-st-ok', isOk);
+    row.classList.toggle('v385-st-absent', isAbs);
+    row.classList.toggle('v385-st-none', !isOk && !isAbs);
+    row.classList.toggle('v385-note-on', isAbs || !!note);
+    row.classList.toggle('v385-vis-on', visited);
+    var stu = stuById(sid);
+    var nm = stu ? String(stu.name || '') : '';
+    function btn(cls) { return row.querySelector('.v385-acts .' + cls); }
+    function setBtn(b, on, label) {
+      if (!b) return;
+      if (b.classList.contains('on') !== !!on) b.classList.toggle('on', !!on);
+      var pr = on ? 'true' : 'false';
+      if (b.getAttribute('aria-pressed') !== pr) b.setAttribute('aria-pressed', pr);
+      var ti = nm ? (nm + ' ' + label + (on ? ' ✓ — 다시 누르면 해제' : ' 체크')) : label;
+      if (b.getAttribute('title') !== ti) b.setAttribute('title', ti);
+      if (b.getAttribute('aria-label') !== ti) b.setAttribute('aria-label', ti);
+    }
+    setBtn(btn('v385-b-present'), isOk, '출석');
+    setBtn(btn('v385-b-absent'), isAbs, '결석');
+    var vb = btn('v385-b-vis');
+    if (vb) {
+      if (vb.classList.contains('on') !== !!visited) vb.classList.toggle('on', !!visited);
+      var wantVis = '<span class="v385-ic" aria-hidden="true">🙏</span> 심방' + (visited ? ' ✓' : '');
+      if (vb.getAttribute('data-v385-vis') !== (visited ? '1' : '0') || (vb.textContent.indexOf('✓') >= 0) !== !!visited) {
+        vb.innerHTML = wantVis;
+      }
+      if (vb.getAttribute('data-v385-vis') !== (visited ? '1' : '0')) vb.setAttribute('data-v385-vis', visited ? '1' : '0');
+      var vt = nm ? (nm + (visited ? ' 이 주일 심방 완료 — 눌러서 심방 창 보기' : ' 심방 창 열기')) : (visited ? '이 주일 심방 완료' : '심방 창 열기');
+      if (vb.getAttribute('title') !== vt) vb.setAttribute('title', vt);
+      if (vb.getAttribute('aria-label') !== vt) vb.setAttribute('aria-label', vt);
+    }
+    var inp = row.querySelector('.v385-memo .v385-note');
+    if (inp && document.activeElement !== inp && inp.value !== note) inp.value = note;
+  }
+
+  function paintAll() {
+    if (!simpleOn()) return;
+    var list = document.getElementById('myclass-list');
+    if (!list) return;
+    /* 모드를 바꿔 들어온 순간 예전 모양 줄이 남아 있으면 한 번 다시 그린다 */
+    if (list.querySelector('.myc-row:not(.v385-row)')) {
+      try { renderMyClassView(); return; } catch (e0) { /* 무시 */ }
+    }
+    var rows = list.querySelectorAll('.v385-row');
+    for (var i = 0; i < rows.length; i++) {
+      try { paintRow(rows[i]); } catch (e1) { /* 무시 */ }
+    }
+  }
+  var rafId = 0;
+  function schedule() {
+    if (rafId) return;
+    try { rafId = (window.requestAnimationFrame || window.setTimeout)(function () { rafId = 0; paintAll(); }, 0); }
+    catch (e) { rafId = 0; paintAll(); }
+  }
+
+  /* ── 출석·결석: 한 번 탭 = 바로 저장, 같은 버튼 다시 탭 = 해제('') ── */
+  function denyToast(stu) {
+    try {
+      if (stu && isOtherClassRestricted(classIdOf(stu))) blockOtherClassEditToast();
+      else showToast('출석 체크는 담당 선생님과 지정된 관리자만 할 수 있어요.', 'warning');
+    } catch (e) { /* 무시 */ }
+  }
+  function setAtt(stuId, status) {
+    var stu = stuById(stuId);
+    if (!stu) return;
+    if (!hubCanWriteFor(stu)) { denyToast(stu); return; }
+    var dateStr = refDate();
+    if (!dateStr) return;
+    if (!appState.attendance) appState.attendance = {};
+    if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
+    var prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
+    var curKey = hubStatusInfo(prev.status || '').key;
+    var on = (status === '결석') ? (curKey === 'absent') : (curKey === 'ok');
+    var next = on ? '' : status;
+    if (!next) {
+      /* 해제 — 상태만 지우고 사유 메모·부가 필드(offering 등)는 그대로 둔다. 남는 내용이 없으면 기록 삭제(찌꺼기 0) */
+      var keep = {}, keepAny = false;
+      for (var k0 in prev) {
+        if (!Object.prototype.hasOwnProperty.call(prev, k0)) continue;
+        if (k0 === 'status') continue;
+        keep[k0] = prev[k0];
+        if (k0 === 'note') { if (String(prev[k0] || '').trim()) keepAny = true; }
+        else if (prev[k0] !== '' && prev[k0] != null) keepAny = true;
+      }
+      if (keepAny) { keep.status = ''; appState.attendance[dateStr][stu.id] = keep; }
+      else delete appState.attendance[dateStr][stu.id];
+    } else {
+      var nextRec = {};
+      for (var k in prev) { if (Object.prototype.hasOwnProperty.call(prev, k)) nextRec[k] = prev[k]; }
+      nextRec.status = next;
+      if (nextRec.note === undefined) nextRec.note = '';
+      appState.attendance[dateStr][stu.id] = nextRec;
+    }
+    try { __mycLiveSig = myclassLiveDataSig(); } catch (eS) { /* 무시 */ }
+    try { saveState(); } catch (eSv) { /* 무시 */ }
+    refreshAfterLocalWrite(stu, true);
+    try {
+      var el = document.querySelector('#myclass-list .myc-item[data-student-id="' + String(stu.id).replace(/"/g, '\\"') + '"]');
+      var btn = el ? el.querySelector('.v385-b[data-v385-att="' + (next || status) + '"]') : null;
+      if (btn && typeof window.__tapFlashEl === 'function') window.__tapFlashEl(btn);
+    } catch (eF) { /* 무시 */ }
+  }
+
+  /* ── 결석 사유 입력칸 — 기존 setStudentAttendanceNote 와 같은 자리(appState.attendance[주일][학생].note)에 저장 ── */
+  function setNote(stuId, value) {
+    var stu = stuById(stuId);
+    if (!stu) return;
+    if (!hubCanWriteFor(stu)) { denyToast(stu); return; }
+    var dateStr = refDate();
+    if (!dateStr) return;
+    if (!appState.attendance) appState.attendance = {};
+    if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
+    var prev = appState.attendance[dateStr][stu.id] || { status: '', note: '' };
+    var val = String(value == null ? '' : value).replace(/\s+$/, '').replace(/^\s+/, '');
+    if (String(prev.note || '') === val) { schedule(); return; }
+    var nextRec = {};
+    for (var k in prev) { if (Object.prototype.hasOwnProperty.call(prev, k)) nextRec[k] = prev[k]; }
+    nextRec.status = prev.status || '';
+    if (nextRec.note === undefined) nextRec.note = '';
+    nextRec.note = val;
+    var onlyEmpty = (!String(nextRec.status || '').trim() && !val && Object.keys(nextRec).length <= 2);
+    if (onlyEmpty) delete appState.attendance[dateStr][stu.id];
+    else appState.attendance[dateStr][stu.id] = nextRec;
+    try { __mycLiveSig = myclassLiveDataSig(); } catch (eS) { /* 무시 */ }
+    try { saveState(); } catch (eSv) { /* 무시 */ }
+    try { __mycLiveSig = myclassLiveDataSig(); } catch (eS2) { /* 무시 */ }
+    var cnt = document.getElementById('myc-counts');
+    if (cnt) { try { cnt.innerHTML = myclassCountsHtml(myclassData()); } catch (eC) { /* 무시 */ } }
+    if (myclassFilter === 'memo') { try { renderMyClassView(); return; } catch (eR) { /* 무시 */ } }
+    refreshAfterLocalWrite(stu, false);
+  }
+
+  /* 저장 뒤 이 화면(요약·연락 배너·줄)을 바로 맞춘다 — 저장 호출은 setAtt/setNote 한 곳뿐
+     replaceRow=false 이면(사유 입력칸) 줄을 통째로 갈지 않고 그 자리에서 상태만 칠한다 — 입력칸 포커스·탭이 끊기지 않게 */
+  function refreshAfterLocalWrite(stu, replaceRow) {
+    try {
+      var d = myclassData();
+      var cnt = document.getElementById('myc-counts');
+      if (cnt) cnt.innerHTML = myclassCountsHtml(d);
+      if (myclassFilter === 'present' || myclassFilter === 'absent') {
+        try { renderMyClassView(); return; } catch (e0) { /* 무시 */ }
+      }
+      var el = document.querySelector('#myclass-list .myc-item[data-student-id="' + String(stu.id).replace(/"/g, '\\"') + '"]');
+      if (replaceRow && el && el.classList.contains('v385-row') && el.parentNode) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = myclassItemHtml(stu, d);
+        var newRow = tmp.firstElementChild;
+        if (newRow) {
+          el.parentNode.replaceChild(newRow, el);
+          try { __mycLiveSig = myclassLiveDataSig(); } catch (e1) { /* 무시 */ }
+          try { renderAbsentCareCard('myclass'); } catch (e2) { /* 무시 */ }
+          return;
+        }
+      }
+      if (el && el.classList.contains('v385-row')) {
+        paintRow(el);
+        try { renderAbsentCareCard('myclass'); } catch (e2b) { /* 무시 */ }
+        return;
+      }
+      try { renderMyClassView(); } catch (e3) { /* 무시 */ }
+    } catch (e4) { /* 무시 */ }
+  }
+
+  /* ── 🙏 심방 — 기존 심방 창(openQuickVis: 지난 심방 | 새 기록 쓰기) 그대로 ── */
+  function openVis(stuId) {
+    try {
+      if (typeof openQuickVis === 'function') { openQuickVis(String(stuId)); return; }
+      if (typeof myclassOpenVisitRecords === 'function') { myclassOpenVisitRecords(String(stuId)); return; }
+      if (typeof openStudentHub === 'function') openStudentHub(String(stuId), { scrollRecords: true });
+    } catch (e) { /* 무시 */ }
+  }
+
+  window.v385SetAtt = setAtt;
+  window.v385SetNote = setNote;
+  window.v385OpenVis = openVis;
+
+  /* ── 다시 그릴 때마다(탭 이동·실시간 저장·심방 인박스 도착) 줄 상태를 맞춤 ── */
+  function wrapFn(name, after) {
+    var o = window[name];
+    if (typeof o !== 'function' || o.__v385w) return false;
+    var w = function () {
+      var r = o.apply(this, arguments);
+      try { after(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    w.__v385w = true;
+    window[name] = w;
+    return true;
+  }
+  wrapFn('renderMyClassView', schedule);
+  wrapFn('switchTab', schedule);
+  wrapFn('saveState', schedule);
+  wrapFn('applyAdminMode', schedule);
+  (function hookInbox() {
+    var o = window.fetchVisitInbox;
+    if (typeof o !== 'function' || o.__v385w) return;
+    var w = function () {
+      var r = o.apply(this, arguments);
+      try { if (r && typeof r.then === 'function') r.then(function () { schedule(); }, function () { /* 무시 */ }); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    w.__v385w = true;
+    window.fetchVisitInbox = w;
+  })();
+
+  function hookList() {
+    var list = document.getElementById('myclass-list');
+    if (!list || list.__v385mo) return;
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () { schedule(); });
+      mo.observe(list, { childList: true, subtree: true });
+      list.__v385mo = mo;
+    } else {
+      list.__v385mo = true;
+    }
+  }
+  function boot() { try { hookList(); paintAll(); } catch (e) { /* 무시 */ } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  boot();
+  window.addEventListener('resize', schedule);
+  try { setInterval(function () { try { if (typeof currentTab !== 'undefined' && currentTab !== 'myclass') return; } catch (eT) { return; } schedule(); }, 1500); } catch (eI) { /* 무시 */ }
+
+  /* ================= ② 🏫 학교별 보기 — [📋 보고 문구 복사]에 학교별 학생 이름 ================= */
+  function schoolReportTextWithNames() {
+    var dateStr = '';
+    try { dateStr = schoolGroupRefDate(); } catch (e0) { dateStr = ''; }
+    var data = schoolGroupData(dateStr);
+    var st = schoolGroupReportStats(data);
+    var dept = deptNameText();
+    var scopeLabel = schoolGroupIncludeCanaan ? '광야 포함' : '정규·새가족';
+    var head = '🏫 ' + dept + ' 학교별 현황 (' + scopeLabel + ' ' + st.total + '명 · ' + dateStr + ' 기준)';
+    if (!data.keys.length) return head + '\n등록된 학생이 없습니다.';
+    var sum = '총 ' + st.named.length + '개 학교 · 출석 ' + st.attended + ' / ' + st.total + '명 (' + st.pct + '%';
+    if (st.unreg) sum += ' · 미등록 ' + st.unreg.count + '명';
+    sum += ')';
+    var lines = [head, sum, ''];
+    var namesOf = function (key) {
+      var arr = (data.map[key] || []).map(function (s) { return String((s && s.name) || '').trim(); }).filter(function (x) { return !!x; });
+      return arr.join(', ');
+    };
+    st.named.forEach(function (r) {
+      lines.push('• ' + r.key + ' (' + r.count + '명) — 출석 ' + r.attended + '/' + r.count);
+      var nm = namesOf(r.key);
+      if (nm) lines.push('  ' + nm);
+      lines.push('');
+    });
+    if (st.unreg) {
+      lines.push('• 미등록 (' + st.unreg.count + '명) — 출석 ' + st.unreg.attended + '/' + st.unreg.count);
+      var un = namesOf('미등록');
+      if (un) lines.push('  ' + un);
+      lines.push('');
+    }
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines.join('\n');
+  }
+  var origReportText = window.buildSchoolGroupReportText;
+  if (typeof origReportText === 'function' && !origReportText.__v385report) {
+    var wReport = function () {
+      try { return schoolReportTextWithNames(); } catch (e0) { /* 문제가 있으면 예전 문구 그대로 */ }
+      return origReportText.apply(this, arguments);
+    };
+    wReport.__v385report = true;
+    window.buildSchoolGroupReportText = wReport;
+  }
+
+  window.__v385 = {
+    paintAll: paintAll, paintRow: paintRow, visDone: visDone, setAtt: setAtt, setNote: setNote,
+    openVis: openVis, rowHtml: rowHtml, schoolReportTextWithNames: schoolReportTextWithNames } ;
 })();
 </script>
 </body>
