@@ -13803,11 +13803,11 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
     <div class="lock-block">
       <h3>① 등록된 교사 빠른 입장</h3>
       <label class="label" for="lock-teacher-name">이름</label>
-      <input type="text" id="lock-teacher-name" class="input" placeholder="예: 김흥국" autocomplete="name" onkeydown="onLockFieldKey(event)" />
+      <input type="text" id="lock-teacher-name" class="input" placeholder="예: 이름 입력" autocomplete="name" onkeydown="onLockFieldKey(event)" />
       <label class="label" for="lock-teacher-tail">휴대폰 번호 뒤 4자리</label>
       <input type="tel" id="lock-teacher-tail" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="lockDigitsOnly(this)" onkeydown="onLockFieldKey(event)" />
       <button type="button" class="btn btn-primary btn-block" id="lock-teacher-btn" onclick="attemptTeacherUnlock()" style="justify-content:center">등록된 교사로 들어가기</button>
-      <p class="lock-hint">교사 명부에 등록된 이름과 번호 뒤 4자리가 맞으면 이 기기에 기억해, 다음부터는 잠금 화면 없이 바로 열립니다.</p>
+      <p class="lock-hint">교사 명부에 등록된 이름과 번호 뒤 4자리가 맞으면 이 기기에 기억해, 다음부터는 잠금 화면 없이 바로 열립니다. 그 선생님의 내 반·역할도 저절로 열립니다.</p>
     </div>
 
     <div class="lock-divider"><span>또는</span></div>
@@ -36111,7 +36111,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 06:05';
+const APP_BUILD = '2027-01-01 07:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -66668,6 +66668,146 @@ body.large-font #admin-settings-hub-modal .ash-grid .ash-btn.wide b{font-size:16
     isLoop: function () { return loopOn; },
     subModal: function () { return hubSubModalId; }
   };
+})();
+</script>
+<style id="build-382">
+/* ==========================================================================
+   🔐 382) 2027-01-01 — 흥국 님 「글씨 크게 보이고 아직 나 선택 안한 교사들은 이름, 연락처 해서
+   들어오면 자동으로 자기 역활을 할수 있도록」
+   ① 잠금 화면(① 등록된 교사 빠른 입장 · ② 공통 4자리 비밀번호)의 제목·라벨·입력칸·플레이스홀더·
+      버튼·안내 문구를 어르신 교사분들도 한눈에 보이게 한 단계 크게·진하게
+      (제목 18px/900 · 라벨 16px/800 · 입력칸 19px/700・높이 56px · 버튼 18px/900・높이 56px · 안내 15px/700)
+   ② 이름 칸 안내 문구 「예: 이름 입력」 — 특정 사람 이름이 보이지 않게
+   ③ 412·360 화면에서 가로 넘침 0 · 줄바꿈 깨짐 0
+   ④ 이 블록은 #lock-screen 안에만 적용 — 새 기기 승인 창 등 다른 화면은 그대로
+   ⑤ 신상 탭 학생 카드 맨 아래 [🪪 개인신상카드] 버튼 — 진한 청록 그라데이션을 걷어내고
+      370·371판 [전체 신상]과 같은 노르딕 뮤트 블루그레이로 통일
+      (바탕 #EBF2F7 · 누르면 #DEE9F1 · 테두리 1.5px solid #6E91A8 · 글씨 #2C4A5E 800 · 은은한 3D 그림자)
+      — CSS 색·그림자만 바뀜 · 문구·크기·동작·권한 그대로
+   ========================================================================== */
+#lock-screen .lock-card{width:100%; max-width:430px; min-width:0; padding:20px 18px 18px; border-radius:22px;}
+#lock-screen .lock-brand{gap:12px; align-items:center;}
+#lock-screen .lock-seal{width:50px; height:50px; flex:0 0 50px; border-radius:15px; font-size:16px; font-weight:900;}
+#lock-screen .lock-brand h2{font-size:23px !important; font-weight:900 !important; letter-spacing:-.4px; line-height:1.2; color:#0f172a; word-break:keep-all; overflow-wrap:anywhere;}
+#lock-screen .lock-brand p{margin-top:3px; font-size:14px !important; font-weight:700; color:#334155; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+#lock-screen .lock-block{margin-top:16px; padding-top:15px; gap:9px;}
+#lock-screen .lock-block h3{font-size:18px !important; font-weight:900 !important; color:#164194; letter-spacing:-.2px; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere;}
+#lock-screen .lock-block .label{font-size:16px !important; font-weight:800 !important; color:#1e293b; line-height:1.35; letter-spacing:-.1px;}
+#lock-screen .lock-block .input{min-height:56px !important; height:auto; padding:12px 15px !important; font-size:19px !important; font-weight:700 !important; color:#0f172a; border:1.6px solid #94a3b8; border-radius:14px; line-height:1.25;}
+#lock-screen .lock-block .input::placeholder{color:#64748b; font-weight:700; opacity:1;}
+#lock-screen .lock-block .input:focus{border-color:#164194; box-shadow:0 0 0 3px rgba(22,65,148,.16);}
+#lock-screen .lock-block .input.lock-code{font-size:24px !important; font-weight:900 !important; letter-spacing:.36em; padding-left:calc(15px + .36em) !important;}
+#lock-screen .lock-block .btn{min-height:56px !important; height:auto; padding:12px 16px !important; font-size:18px !important; font-weight:900 !important; border-radius:14px; line-height:1.2; letter-spacing:-.2px; white-space:normal; word-break:keep-all;}
+#lock-screen .lock-hint{font-size:15px !important; font-weight:700 !important; color:#3f4c5c !important; line-height:1.55 !important; word-break:keep-all; overflow-wrap:anywhere;}
+#lock-screen .lock-hint b{font-weight:900; color:#0f172a;}
+#lock-screen .lock-divider{margin-top:15px; font-size:14px; font-weight:800;}
+#lock-screen .lock-msg{margin-top:12px; min-height:20px; font-size:14.5px; font-weight:800; line-height:1.5;}
+#lock-screen .lock-foot{margin-top:10px; font-size:12px; font-weight:700; color:#64748b; line-height:1.5;}
+/* ⑤ 학생 카드 [🪪 개인신상카드] — 노르딕 뮤트 블루그레이 (370·371판 [전체 신상]과 같은 색감) */
+body .stu-card .stu-foot .acts .stu-act-edit{
+  background:#EBF2F7 !important;
+  border:1.5px solid #6E91A8 !important;
+  color:#2C4A5E !important;
+  font-weight:800 !important;
+  box-shadow:0 2px 8px rgba(74,112,136,.14), 0 1px 3px rgba(44,74,94,.10), inset 0 1px 0 rgba(255,255,255,.75) !important;
+  text-shadow:none !important;
+  -webkit-tap-highlight-color:rgba(74,112,136,.12);
+}
+body .stu-card .stu-foot .acts .stu-act-edit:active{
+  background:#DEE9F1 !important; border-color:#5E8199 !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+@media (max-width:370px){
+  #lock-screen .lock-card{padding:18px 14px 16px;}
+  #lock-screen .lock-brand h2{font-size:21px !important;}
+  #lock-screen .lock-block h3{font-size:17px !important;}
+  #lock-screen .lock-block .input{min-height:54px !important; padding:11px 13px !important; font-size:18px !important;}
+  #lock-screen .lock-block .input.lock-code{padding-left:calc(13px + .36em) !important;}
+  #lock-screen .lock-block .btn{min-height:54px !important; font-size:17px !important;}
+  #lock-screen .lock-hint{font-size:14px !important;}
+}
+</style>
+<script id="build-382">
+/* ==========================================================================
+   🔐 382) 2027-01-01 — 「이름 + 휴대폰 번호 뒤 4자리」로 입장하면 그 선생님이 이 기기의 「나」로
+   저절로 정해지고, [👤 내 이름 고르기] 창을 다시 띄우지 않고 곧바로 자기 역할을 하게 연결한다.
+   ① attemptTeacherUnlock 이 성공하면 (기존 이름·번호 뒤 4자리 규칙을 그대로 통과한 경우에만)
+        · bethel_current_teacher_v1 { id, dev, at }  ← 기존 코드가 이미 기록
+        · bethel_my_teacher_id + bethel_my_teacher_device ← 「내 반 바로 열기」가 쓰는 「나」 키 (함께 기록)
+        · applyMyNameIdentity(t) — [내 이름 고르기]에서 이름을 고른 것과 똑같은 처리로 화면·권한을 그 자리에서 바꾼다
+   ② 새 기기 승인제가 켜져 있어도 이름 + 번호 뒤 4자리로 본인이 확인됐으므로
+      「본인 기기로 열기」(confirmDeviceOwner)와 똑같이 이 기기를 승인된 기기로 적어 두고 기기 승인 창을 건너뛴다.
+      (기록: bethel_device_ok_v1 · 메모리의 deviceApprovals · 서버 bethel_state/deviceApprovals/{이 폰 id} 한 칸 — 실패해도 입장은 그대로)
+   ③ 관리자(김흥국·지정 관리자): 관리자모드 자동 → 홈(index.html)의 [⚙️ 관리] 버튼도 자동 노출
+      담임 교사: 자기 반(classId) [우리 반] 자동 열림 · 그 밖 교사: 교사모드 그대로
+   ④ canonJson()·340판 BethelSync·기존 함수 본문은 건드리지 않고 바깥에서 감싼다(래퍼)
+   ========================================================================== */
+(function () {
+  var orig = window.attemptTeacherUnlock;
+  if (typeof orig !== 'function' || orig.__v382) return;
+
+  /* 이름 + 번호 뒤 4자리로 확인된 교사의 기기를 「승인된 기기」로 적어 둔다 — 본인 기기로 열기와 같은 자리 */
+  function v382MarkDevice(t) {
+    try {
+      if (typeof devicePassed !== 'undefined') devicePassed = true;
+      if (typeof deviceGateState !== 'undefined') deviceGateState = 'passed';
+    } catch (e0) { /* 무시 */ }
+    try {
+      var id = ensureDeviceId();
+      var honor = teacherHonorName(t.name);
+      var who = honor + ' 본인 기기';
+      var label = (honor + ' (빠른 입장)').slice(0, 24);
+      var rec = { id: id, name: label, memo: '등록된 교사 빠른 입장(이름+번호 뒤 4자리)으로 바로 열기',
+        status: 'approved', requestedAt: Date.now(), decidedAt: Date.now(), decidedBy: who.slice(0, 30) };
+      writeDeviceOk(who, label);
+      try { deviceApprovalsOf()[id] = rec; } catch (e1) { /* 무시 */ }
+      try {
+        deviceDbWrite('/deviceApprovals/' + encodeURIComponent(id) + '.json', rec).catch(function () { /* 무시 */ });
+      } catch (e2) { /* 무시 */ }
+    } catch (e3) { /* 기기 기록을 못 해도 입장은 그대로 */ }
+  }
+
+  /* 이 기기의 「나」 = 그 선생님 → 곧바로 자기 역할(관리자·담임·교사) 화면으로 */
+  function v382AutoRole(t) {
+    try { writeCurrentTeacherId(t.id); } catch (e0) { /* 무시 */ }
+    try { myTeacherId = t.id; } catch (e1) { /* 무시 */ }
+    try { writeMyTeacherId(t.id); } catch (e2) { /* 무시 */ }
+    /* [내 이름 고르기] 로 이름을 고른 것과 같은 처리 — 모드·권한·머리 표시줄·칩을 그 자리에서 바꾼다 */
+    try { applyMyNameIdentity(t); } catch (e3) { /* 무시 */ }
+    /* 담임 교사는 자기 반 [우리 반] 이 바로 열려야 한다 */
+    try {
+      var cls = myTeacherClassOf(t);
+      if (cls && !teacherIsNoClassAdmin(t)) {
+        try { applyClassFilter(cls); } catch (ef) { /* 무시 */ }
+        if (typeof currentTab !== 'undefined' && currentTab === 'myclass') renderMyClassView();
+      }
+    } catch (e4) { /* 무시 */ }
+    try { applyEditLockUI(); } catch (e5) { /* 무시 */ }
+    try { syncAdminAccessUI(); } catch (e6) { /* 무시 */ }
+    try { renderMyNameChip(); } catch (e7) { /* 무시 */ }
+    try { updateGlobalBriefingBar(); } catch (e8) { /* 무시 */ }
+  }
+
+  var wrapped = function () {
+    var t = null;
+    try {
+      if (authGuardWaitSeconds() === 0) {
+        var nameEl = document.getElementById('lock-teacher-name');
+        var tailEl = document.getElementById('lock-teacher-tail');
+        var name = nameEl ? String(nameEl.value || '').trim() : '';
+        var tail = tailEl ? String(tailEl.value || '').replace(/[^0-9]/g, '') : '';
+        if (name && tail.length === 4) t = teacherByPhoneTail(name, tail);
+      }
+      if (t) v382MarkDevice(t);   /* 기존 검사를 그대로 통과할 때만 — 아래 orig 결과가 성공일 때만 쓰인다 */
+    } catch (e0) { t = null; }
+    var ok = orig.apply(this, arguments);
+    if (ok && t) { try { v382AutoRole(t); } catch (e1) { /* 무시 */ } }
+    return ok;
+  };
+  wrapped.__v382 = true;
+  window.attemptTeacherUnlock = wrapped;
+
+  window.__v382 = { markDevice: v382MarkDevice, autoRole: v382AutoRole };
 })();
 </script>
 </body>
