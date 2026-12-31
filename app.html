@@ -36110,7 +36110,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 22:20';
+const APP_BUILD = '2027-01-01 05:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -65459,6 +65459,199 @@ body.large-font #student-detail-modal #stu-vcf-bar .stu-vcf-hint{font-size:13px}
       }
     } catch (e1) {}
   })();
+})();
+</script>
+<style id="build-379">
+/* ==========================================================================
+   ✅ 379) 2027-01-01 흥국 님 「문자,카톡으로 했을때 심방 완료로 체크」
+   · 출석(우리 반) 탭 학생 줄 — ▢ 자세히 카드 · ☰ 한눈에 행 모두 —
+     이름 옆 [💬 심방] 알약 버튼을, 이번 주(기준 주일 ~ 오늘) 심방 기록이 있으면
+     초록색 [✓ 심방완료] 배지로 바꿔 표시한다.
+   · 대상 기록: 카톡/문자 · 옛 '문자' · '카톡' · 전화 · 만남 · 기도
+     (앱 심방 기록 + 카톡 링크 bethel_visit_inbox — build-345 visitInfo 기준)
+   · 기록이 없는 학생은 기존 연한 회파랑 [💬 심방] 그대로
+   · 누르는 동작(myclassOpenVisitRecords) · 저장 구조 · 라이브 DB 쓰기 0
+     canonJson() · 340판 BethelSync · build-345 · 374/376/378 그대로
+   ========================================================================== */
+#section-myclass .myc-list .myc-card .myc-vpill.v379-done,
+#section-myclass .myc-list .myc-row .myc-vpill.v379-done{
+  background:#15803D !important;
+  border:1.5px solid #166534 !important;
+  color:#FFFFFF !important;
+  font-weight:900 !important;
+  box-shadow:0 1px 5px -1px rgba(21,128,61,.55) !important;
+}
+#section-myclass .myc-list .myc-card .myc-vpill.v379-done:active,
+#section-myclass .myc-list .myc-row .myc-vpill.v379-done:active{
+  transform:scale(.96); filter:brightness(.96);
+}
+</style>
+
+<script id="build-379">
+/* ==========================================================================
+   ✅ 379) 2027-01-01 흥국 님 「문자,카톡으로 했을때 심방 완료로 체크」
+   · 출석(우리 반) 탭 학생 줄(.myc-card ▢ 자세히 · .myc-row ☰ 한눈에)의
+     [💬 심방] 알약(.myc-vpill)을 이번 주(기준 주일 ~ 오늘) 심방 기록이 있으면
+     초록색 [✓ 심방완료] 배지로 바꿔 표시한다 (기록 없으면 기존 [💬 심방] 그대로).
+   · 기록 판정은 build-345 visitInfo 그대로 — 카톡/문자·옛 문자·카톡·전화·만남·기도
+     (앱 심방 + bethel_visit_inbox 카톡 링크 포함).
+   · 누르는 동작(onclick → myclassOpenVisitRecords) · DOM 구조 그대로 · 저장 0
+   ========================================================================== */
+(function () {
+  'use strict';
+  var DONE_TEXT = '✓ 심방완료';
+  var observer = null;
+  var scheduled = false;
+  var painting = false;
+
+  function isoDate(s) {
+    s = String(s == null ? '' : s);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  }
+  function refSunday379() {
+    try { var r = isoDate(hubRefSunday()); if (r) return r; } catch (e0) {}
+    try { var t = isoDate(currentAttendanceSunday()); if (t) return t; } catch (e1) {}
+    try { return isoDate(getTodayString()); } catch (e2) { return ''; }
+  }
+  function visitDone379(sid, from) {
+    if (!sid) return false;
+    if (from == null) from = refSunday379();
+    try {
+      if (typeof window._v345VisitInfo === 'function') return !!window._v345VisitInfo(String(sid), from);
+    } catch (e0) {}
+    try {
+      var today = '';
+      try { today = isoDate(getTodayString()); } catch (eT) {}
+      var ok = function (d) {
+        d = isoDate(d);
+        if (!d) return false;
+        if (from && d < from) return false;
+        if (from && today && d > today) return false;
+        return true;
+      };
+      var items = Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems : [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i] && String(items[i].studentId) === String(sid) && ok(items[i].date)) return true;
+      }
+      var vs = (appState && Array.isArray(appState.visitations)) ? appState.visitations : [];
+      for (var j = 0; j < vs.length; j++) {
+        if (vs[j] && String(vs[j].studentId) === String(sid) && ok(vs[j].date)) return true;
+      }
+    } catch (e1) {}
+    return false;
+  }
+  function nameOfPill379(pill) {
+    try {
+      var it = pill.closest ? pill.closest('.myc-item') : null;
+      var nm = it ? it.querySelector('.myc-name, .myc-row-nm') : null;
+      return nm ? String(nm.textContent || '').trim() : '';
+    } catch (e0) { return ''; }
+  }
+  function paintPill379(pill, done) {
+    if (!pill.getAttribute('data-v379-t')) {
+      pill.setAttribute('data-v379-t', pill.textContent || '');
+      pill.setAttribute('data-v379-a', pill.getAttribute('aria-label') || '');
+      pill.setAttribute('data-v379-ti', pill.getAttribute('title') || '');
+    }
+    if (done) {
+      if (pill.textContent !== DONE_TEXT) pill.textContent = DONE_TEXT;
+      if (!pill.classList.contains('v379-done')) pill.classList.add('v379-done');
+      var nm = nameOfPill379(pill);
+      var pre = nm ? (nm + ' ') : '';
+      var aria = pre + '심방 완료 · 다시 열기 — 심방 기록 보기';
+      if (pill.getAttribute('aria-label') !== aria) pill.setAttribute('aria-label', aria);
+      var ti = pre + '심방 완료 — 다시 눌러 심방 기록 보기';
+      if (pill.getAttribute('title') !== ti) pill.setAttribute('title', ti);
+      if (pill.getAttribute('data-v379-done') !== '1') pill.setAttribute('data-v379-done', '1');
+    } else {
+      if (pill.classList.contains('v379-done')) pill.classList.remove('v379-done');
+      var bt = pill.getAttribute('data-v379-t') || '';
+      if (pill.textContent !== bt) pill.textContent = bt;
+      var ba = pill.getAttribute('data-v379-a') || '';
+      if (pill.getAttribute('aria-label') !== ba) pill.setAttribute('aria-label', ba);
+      var bti = pill.getAttribute('data-v379-ti') || '';
+      if (pill.getAttribute('title') !== bti) pill.setAttribute('title', bti);
+      if (pill.hasAttribute('data-v379-done')) pill.removeAttribute('data-v379-done');
+    }
+  }
+  function paintAll379() {
+    if (painting) return;
+    painting = true;
+    if (observer) { try { observer.takeRecords(); observer.disconnect(); } catch (e0) {} }
+    try {
+      var list = document.getElementById('myclass-list');
+      if (list) {
+        var items = list.querySelectorAll('.myc-item[data-student-id]');
+        var ref = refSunday379();
+        var cache = {};
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var sid = it.getAttribute('data-student-id') || '';
+          var pill = it.querySelector('.myc-vpill');
+          if (!pill || !sid) continue;
+          if (!(sid in cache)) cache[sid] = visitDone379(sid, ref);
+          paintPill379(pill, cache[sid]);
+        }
+      }
+    } catch (e1) {}
+    if (observer) startObserver379();
+    painting = false;
+  }
+  function schedule379() {
+    if (scheduled) return;
+    scheduled = true;
+    var run = function () { scheduled = false; paintAll379(); };
+    try { (window.requestAnimationFrame || window.setTimeout)(run, 16); } catch (e) { setTimeout(run, 16); }
+  }
+  function startObserver379() {
+    if (!observer || typeof MutationObserver === 'undefined') return;
+    var el = document.getElementById('myclass-list');
+    if (el) { try { observer.observe(el, { childList: true, subtree: true }); } catch (e0) {} }
+  }
+  function wrapFn(name) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__v379) return;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { schedule379(); } catch (e0) {}
+      return r;
+    };
+    wrapped.__v379 = true;
+    window[name] = wrapped;
+  }
+  ['renderMyClassView', 'switchTab', 'closeModal', 'saveState'].forEach(wrapFn);
+  try {
+    if (typeof window._v345Paint === 'function' && !window._v345Paint.__v379) {
+      var p345 = window._v345Paint;
+      var wp = function () {
+        var r = p345.apply(this, arguments);
+        try { schedule379(); } catch (e0) {}
+        return r;
+      };
+      wp.__v379 = true;
+      window._v345Paint = wp;
+    }
+  } catch (eP) {}
+  function hookInbox379() {
+    var orig = window.fetchVisitInbox;
+    if (typeof orig !== 'function' || orig.__v379) return;
+    var wf = function () {
+      var p = orig.apply(this, arguments);
+      try {
+        if (p && typeof p.then === 'function') p.then(function () { schedule379(); }, function () {});
+      } catch (e0) {}
+      return p;
+    };
+    wf.__v379 = true;
+    window.fetchVisitInbox = wf;
+  }
+  try { observer = new MutationObserver(function () { schedule379(); }); } catch (eO) { observer = null; }
+  hookInbox379();
+  startObserver379();
+  schedule379();
+  try { window.addEventListener('load', function () { schedule379(); }); } catch (eL) {}
+  window._v379Paint = paintAll379;
+  window._v379VisitDone = visitDone379;
 })();
 </script>
 </body>
