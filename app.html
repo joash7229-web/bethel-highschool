@@ -35967,7 +35967,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 08:09';
+const APP_BUILD = '2026-12-31 13:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -52360,6 +52360,38 @@ function startApp() {
       }, 250);
     }
   } catch (eHub) { /* 무시 */ }
+  /* 🪪 375) 홈 [오늘의 기도 주인공] 맨 아래 [🪪 학생 신상·얼굴 보기 ›] → app.html?solo=1&open=student&sid={studentId}&tab=profile
+     · 자료를 받으면 그 학생의 신상 창(#student-detail-modal · 개인신상 카드 탭)을 바로 연다 (권한 규칙은 기존 그대로)
+     · open·sid·tab 파라미터는 한 번만 쓰고 history.replaceState 로 정리 · DB 쓰기 0 */
+  try {
+    const _suQ = new URLSearchParams(location.search);
+    const _suSid = String(_suQ.get('sid') || '').trim();
+    if (String(_suQ.get('open') || '') === 'student' && _suSid) {
+      try {
+        const _su = new URL(location.href);
+        _su.searchParams.delete('open');
+        _su.searchParams.delete('sid');
+        _su.searchParams.delete('tab');
+        history.replaceState(history.state, '', _su.pathname + (_su.search || '') + (_su.hash || ''));
+      } catch (eSu0) { /* 무시 */ }
+      let _suTry = 0;
+      const _suTimer = setInterval(function () {
+        try {
+          _suTry += 1;
+          const _suReady = (typeof BethelSync !== 'undefined' && BethelSync.debug && BethelSync.debug().initialPullDone);
+          if (!_suReady && _suTry < 60) return;
+          clearInterval(_suTimer);
+          const _suStu = (appState.students || []).find(function (s) { return String(s.id) === _suSid; });
+          if (!_suStu) return;
+          try {
+            const _npSu = document.getElementById('notice-popup-modal');
+            if (_npSu && _npSu.classList.contains('open')) closeModal('notice-popup-modal');
+          } catch (eSu1) { /* 무시 */ }
+          openStudentDetailModal(_suStu.id, 'profile');
+        } catch (eSu2) { clearInterval(_suTimer); }
+      }, 250);
+    }
+  } catch (eSu) { /* 무시 */ }
   /* ⚡ 280) 부팅 마무리 — 탭이 바뀌지 않아 아직 안 그린 지금 화면(기본 출석 등)만 여기서 그린다 */
   try {
     if (currentTab === 'myclass' && !__tabRenderStamp['myclass']) renderMyClassView();
