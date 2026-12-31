@@ -10692,7 +10692,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
               <label class="label" for="vis-type">심방 유형</label>
               <select id="vis-type" class="select">
                 <option value="전화심방">전화심방</option>
-                <option value="카톡/문자">문자</option>
+                <option value="카톡/문자">카톡/문자</option>
                 <option value="대면심방">대면심방</option>
                 <option value="가정방문">가정방문</option>
                 <option value="보호자연락">보호자연락</option>
@@ -11907,7 +11907,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
         <div id="qv-contact" class="vis-qc"></div>
         <div class="qv-types" role="group" aria-label="심방 방법">
           <button type="button" class="chip qv-type on" data-type="전화심방" onclick="setQuickVisType('전화심방')">📞 전화</button>
-          <button type="button" class="chip qv-type" data-type="카톡/문자" onclick="setQuickVisType('카톡/문자')">💬 문자</button>
+          <button type="button" class="chip qv-type" data-type="카톡/문자" onclick="setQuickVisType('카톡/문자')">💬 카톡/문자</button>
           <button type="button" class="chip qv-type" data-type="대면심방" onclick="setQuickVisType('대면심방')">🤝 만남</button>
           <button type="button" class="chip qv-type" data-type="기타" onclick="setQuickVisType('기타')">✏️ 기타</button>
         </div>
@@ -12278,7 +12278,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
               <input type="date" id="modal-vis-date" class="input input-sm" required />
               <select id="modal-vis-type" class="select input-sm">
                 <option value="전화심방">전화심방</option>
-                <option value="카톡/문자">문자</option>
+                <option value="카톡/문자">카톡/문자</option>
                 <option value="대면심방">대면심방</option>
                 <option value="가정방문">가정방문</option>
                 <option value="보호자연락">보호자연락</option>
@@ -14470,7 +14470,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
           <div class="hub-quick-title">📝 한 줄 빠른 기록</div>
           <div class="hub-qtypes" role="group" aria-label="기록 유형">
             <button type="button" class="chip hub-qtype on" data-type="전화" aria-pressed="true" onclick="hubSetQuickType('전화')">📞 전화</button>
-            <button type="button" class="chip hub-qtype" data-type="문자" aria-pressed="false" onclick="hubSetQuickType('문자')">💬 문자</button>
+            <button type="button" class="chip hub-qtype" data-type="문자" aria-pressed="false" onclick="hubSetQuickType('문자')">💬 카톡/문자</button>
             <button type="button" class="chip hub-qtype" data-type="만남" aria-pressed="false" onclick="hubSetQuickType('만남')">🤝 만남</button>
             <button type="button" class="chip hub-qtype" data-type="기도" aria-pressed="false" onclick="hubSetQuickType('기도')">🙏 기도</button>
           </div>
@@ -19643,7 +19643,7 @@ function paintAttBulkTopButtons() {
   paint(document.getElementById('att-bulk-top-visit'),
     (typeof visitationBulkTopAllChecked === 'function') && visitationBulkTopAllChecked(),
     'border:3px solid #7c3aed;background:#ede9fe;color:#5b21b6;', '🙏 심방 한번에 체크',
-    '지금 표시된 학생을 모두 문자심방으로 체크합니다',
+    '지금 표시된 학생을 모두 카톡/문자 심방으로 체크합니다',
     '↩️ 심방 한번에 해제', '지금 표시된 학생의 심방 체크를 모두 해제합니다 — 한 번 더 누르면 다시 체크됩니다 (직접 작성한 심방 기록은 그대로)');
 }
 window.__updateAttBulkTop = paintAttBulkTopButtons;
@@ -28825,7 +28825,7 @@ function globalSearchPanelHtml(res, big) {
     return '<div class="qres" role="button" tabindex="0" data-kind="visitation" data-id="' + v.id +
       '" onclick="pickSearchVisitation(\'' + v.id + '\')">' +
       '<div class="qres-main">' +
-        '<span class="badge b-teacher">' + escapeHtml(v.type || '심방') + '</span>' +
+        '<span class="badge b-teacher">' + escapeHtml(visTypeOptionLabel(v.type || '심방')) + '</span>' +
         '<b class="qres-name">' + escapeHtml(stu ? stu.name : '학생') + '</b>' +
         '<span class="qres-meta">' + escapeHtml(v.date) + (v.teacher ? ' · ' + escapeHtml(v.teacher) : '') + '</span>' +
         '<span class="qres-snip">' + escapeHtml(String(v.content || '').slice(0, 70)) + '</span>' +
@@ -33213,7 +33213,7 @@ function renderTeacherVisitSection(t) {
   const box = document.getElementById('tch-visit-list');
   if (!box) return;
   if (!list.length) {
-    box.innerHTML = '<p class="att-hist-empty"><b>아직 교사 심방 기록이 없습니다.</b><br>[➕ 심방]을 누르면 전화·문자·만남으로 나눈 내용을 한 줄로 남길 수 있습니다.</p>';
+    box.innerHTML = '<p class="att-hist-empty"><b>아직 교사 심방 기록이 없습니다.</b><br>[➕ 심방]을 누르면 전화·카톡/문자·만남으로 나눈 내용을 한 줄로 남길 수 있습니다.</p>';
     return;
   }
   box.innerHTML = list.map(function (v) {
@@ -33221,7 +33221,7 @@ function renderTeacherVisitSection(t) {
       '<div class="vis-top">' +
         '<div class="vis-who">' +
           '<span class="date">' + escapeHtml(v.date) + '</span>' +
-          '<span class="badge b-teacher">' + escapeHtml(v.type) + '</span>' +
+          '<span class="badge b-teacher">' + escapeHtml(visTypeOptionLabel(v.type || '심방')) + '</span>' +
           (v.followup ? '<span class="badge b-warn">후속조치 필요</span>' : '') +
           (v.author ? '<span>· 기록 ' + escapeHtml(v.author) + '</span>' : '') +
         '</div>' +
@@ -36110,7 +36110,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 19:20';
+const APP_BUILD = '2026-12-31 20:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -39727,7 +39727,7 @@ function quickVisTypesToday(studentId) {
   const today = getTodayString();
   const out = {};
   (appState.visitations || []).forEach(function (v) {
-    if (String(v.studentId) === String(studentId) && String(v.date) === today) out[String(v.type || '')] = true;
+    if (String(v.studentId) === String(studentId) && String(v.date) === today) out[visTypeNorm(v.type || '')] = true;
   });
   return out;
 }
@@ -39739,7 +39739,7 @@ function quickVisitCheck(studentId, type) {
   const day = getTodayString();
   const t = String(type || '전화심방');
   const already = (appState.visitations || []).find(function (v) {
-    return String(v.studentId) === String(studentId) && String(v.date) === day && String(v.type) === t;
+    return String(v.studentId) === String(studentId) && String(v.date) === day && visTypeNorm(v.type) === visTypeNorm(t);
   });
   if (already) {
     showToast(stu.name + ' 학생은 오늘 ' + t + ' 기록이 이미 있습니다.');
@@ -39850,7 +39850,7 @@ function bulkQuickSmsVisitationCheck() {
     try { if (currentTab === 'visitation') renderVisitationView(); } catch (e) { /* 무시 */ }
     try { if (currentTab === 'students') renderStudentsView(); } catch (e) { /* 무시 */ }
     try { if (currentTab === 'pastor') renderPastorView(); } catch (e) { /* 무시 */ }
-    showToast('문자심방 ' + added + '명 자동 체크했어요.');
+    showToast('카톡/문자 심방 ' + added + '명 자동 체크했어요.');
     return;
   }
   /* ② 표시된 학생 전원이 이미 그 주일 심방 기록 있음 → 자동 체크 기록 일괄 해제 */
@@ -39867,14 +39867,14 @@ function bulkQuickSmsVisitationCheck() {
   markExplicitVisitationDelete(removedCount);
   saveState();
   repaintVisibleRows();
-  showToast('문자심방 ' + removedCount + '명 체크 해제했어요.');
+  showToast('카톡/문자 심방 ' + removedCount + '명 체크 해제했어요.');
 }
 /* 카드 아래에 붙는 [📞 전화심방 체크] · [💬 문자심방 체크] · [🏠 대면심방 체크] — 2026-12-20 흥국 님 "심방보고 체크 필요해?" → 카드에서 [📋 심방 보고]는 뺀다 */
 function quickVisCheckButtonsHtml(studentId) {
   const on = quickVisTypesToday(studentId);
   const defs = [
     ['전화심방', '📞 전화심방 체크'],
-    ['카톡/문자', '💬 문자심방 체크'],
+    ['카톡/문자', '💬 카톡/문자 체크'],
     ['대면심방', '🏠 대면심방 체크']
   ];
   return '<div class="care-quick" role="group" aria-label="오늘 심방 체크">' + defs.map(function (d) {
@@ -39898,13 +39898,13 @@ function buildStudentVisitationReport(studentId) {
   lines.push('');
   lines.push('학생: ' + stu.name + ' (' + classDisplayLabel(stu.grade, classShortLabel(cls)) + (cls.teacher ? ' · 담당 ' + cls.teacher : '') + ')');
   const todayRecs = recs.filter(function (v) { return String(v.date) === today; });
-  if (todayRecs.length) lines.push('오늘(' + today + ') 심방: ' + todayRecs.map(function (v) { return v.type || '심방'; }).join(', '));
+  if (todayRecs.length) lines.push('오늘(' + today + ') 심방: ' + todayRecs.map(function (v) { return visTypeOptionLabel(v.type || '심방'); }).join(', '));
   lines.push('심방 기록: 모두 ' + recs.length + '건');
   if (!recs.length) {
     lines.push('아직 적어 둔 심방 기록이 없습니다.');
   } else {
     recs.slice(0, 3).forEach(function (v) {
-      lines.push('· ' + v.date + ' ' + (v.type || '심방') + (v.teacher ? ' (' + v.teacher + ')' : '') + ' — ' + String(v.content || '').trim());
+      lines.push('· ' + v.date + ' ' + visTypeOptionLabel(v.type || '심방') + (v.teacher ? ' (' + v.teacher + ')' : '') + ' — ' + String(v.content || '').trim());
       if (String(v.prayer || '').trim()) lines.push('   🙏 ' + String(v.prayer).trim());
     });
     if (recs.length > 3) lines.push('… 외 ' + (recs.length - 3) + '건');
@@ -40062,9 +40062,9 @@ function teacherCareCardHtml(r) {
 /* 📜 심방 기록 모아보기 — 심방 방법을 한눈에 보이게 (전화 · 문자 · 만남)
    2026-12-19 흥국 님 : "심방기록을 한번에 볼수 있을까요" */
 function visTypeBadgeText(type) {
-  const t = String(type || '').trim();
+  const t = visTypeNorm(type);
   if (t === '전화심방') return '📞 전화심방';
-  if (t === '카톡/문자') return '💬 문자';
+  if (t === '카톡/문자') return '💬 카톡/문자';
   if (t === '대면심방') return '🤝 대면심방';
   if (t === '가정방문') return '🏠 가정방문';
   if (t === '보호자연락') return '👨‍👩‍👧 보호자연락';
@@ -40974,7 +40974,7 @@ function buildCanaanVisitationReport() {
     if (todayRecs.length) doneToday += 1;
     const cls = getClassInfo(stu.grade, stu.team);
     let s = '· ' + stu.name + ' (' + classDisplayLabel(stu.grade, classShortLabel(cls)) + ')';
-    if (todayRecs.length) s += ' — 오늘 ' + todayRecs.map(function (v) { return v.type || '심방'; }).join(', ') + ' ✓';
+    if (todayRecs.length) s += ' — 오늘 ' + todayRecs.map(function (v) { return visTypeOptionLabel(v.type || '심방'); }).join(', ') + ' ✓';
     if (last) {
       s += (todayRecs.length ? ' / ' : ' — ') + '최근 ' + last.date + ' (' + daysAgoLabel(dateDiffDays(last.date, today)) + ') · 심방 ' + recs.length + '회';
     } else if (!todayRecs.length) {
@@ -44424,7 +44424,7 @@ function reportStatusCounts(list, day) {
 /* ------------------------------ ④ 심방 기록 — 총무 보고서 (290) ------------------------------
    그 주일이 든 한 주(월~일, 주일 포함 7일)에 적어 둔 심방 기록을 모은다.
    · 교사가 직접 적은 기록만(manualVisitations) · 🏜️ 광야 학생은 월간 보고서처럼 뺀다
-   · 저장값 '카톡/문자'는 화면·이미지에 '문자'로만 적는다 (DB 값 무변경) */
+   · 저장값 '카톡/문자'는 화면·이미지에도 그대로 '카톡/문자'로 적는다 (DB 값 무변경 · 옛 '문자'도 같은 항목) */
 function reportVisitationRange(date) {
   const base = parseDateStr(date);
   const start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 6);
@@ -46845,10 +46845,20 @@ function refreshAfterVisitationEdit(studentId) {
     if (vr && vr.classList.contains('open')) renderVisitationRecordModal();
   } catch (e) { /* 무시 */ }
 }
-function visTypeOptionLabel(t) { return t === '카톡/문자' ? '문자' : String(t || ''); }   /* 289b) 저장값은 그대로, 표시만 '문자' */
+/* ♻️ 377) 심방 방법 라벨 「문자」 → 「카톡/문자」 — 옛 저장값('문자')도 같은 항목으로 정규화 */
+function visTypeNorm(t) {
+  const s = String(t == null ? '' : t).trim();
+  if (s === '문자' || s === '카톡' || s === '카톡문자' || s === '문자심방') return '카톡/문자';
+  return s;
+}
+function visTypeOptionLabel(t) {
+  const n = visTypeNorm(t);
+  if (n === '카톡/문자') return '카톡/문자';
+  return n ? String(t || '') : '';
+}
 function quickVisHistEditRowHtml(v) {
   const types = ['전화심방', '카톡/문자', '대면심방', '가정방문', '보호자연락', '기타'];
-  const cur = String(v.type || '');
+  const cur = visTypeNorm(v.type) || '';
   if (cur && types.indexOf(cur) === -1) types.push(cur);
   return '<div class="qv-he" data-vis-id="' + escapeHtml(v.id) + '">' +
     '<div class="qv-he-head"><span class="d">' + escapeHtml(String(v.date || '').slice(5).replace('-', '/')) + '</span> 지난 심방 고치기</div>' +
@@ -47013,7 +47023,7 @@ function deleteQuickVisHistRecord(visId, opts) {
   const stu = visitationStudentOf(v);
   const firstLine = String(v.content || '').split('\n')[0].slice(0, 60);
   openConfirmModal('이 심방 기록을 삭제할까요?',
-    (stu ? stu.name + ' 학생 · ' : '') + String(v.date || '') + ' · ' + String(v.type || '') + (firstLine ? '\n' + firstLine : '') + '\n삭제하면 되돌릴 수 없습니다.', function () {
+    (stu ? stu.name + ' 학생 · ' : '') + String(v.date || '') + ' · ' + visTypeOptionLabel(v.type || '심방') + (firstLine ? '\n' + firstLine : '') + '\n삭제하면 되돌릴 수 없습니다.', function () {
       appState.visitations = (appState.visitations || []).filter(function (x) { return String(x.id) !== String(visId); });
       if (String(quickVisHistEditId) === String(visId)) quickVisHistEditId = '';
       saveState();
@@ -57550,7 +57560,7 @@ function applyHubQuickTypeUI() {
     if (label) label.innerHTML = '심방 내용 · 메모 <span class="req">*</span>';
     if (content) content.placeholder = (hubQuickType === '전화')
       ? '예: 전화로 안부 인사드림 · 이번 주 예배 함께하기로 함'
-      : (hubQuickType === '문자' ? '예: 문자로 안부 인사드림 · 주일 예배 초대' : '예: 교회에서 만나 이야기 나눔');
+      : (hubQuickType === '문자' ? '예: 카톡/문자로 안부 인사드림 · 주일 예배 초대' : '예: 교회에서 만나 이야기 나눔');
     if (prayerRow) prayerRow.classList.remove('hidden');
   }
   var hint = document.getElementById('hub-q-hint');
@@ -57849,7 +57859,7 @@ function hubDeleteVisitation(visId) {
   var stu = hubStudentOf();
   var firstLine = String(v.content || '').split('\n')[0].slice(0, 60);
   openConfirmModal('이 심방 기록을 삭제할까요?',
-    (stu ? stu.name + ' 학생 · ' : '') + String(v.date || '') + ' · ' + String(v.type || '') + (firstLine ? '\n' + firstLine : '') + '\n삭제하면 되돌릴 수 없습니다.', function () {
+    (stu ? stu.name + ' 학생 · ' : '') + String(v.date || '') + ' · ' + visTypeOptionLabel(v.type || '심방') + (firstLine ? '\n' + firstLine : '') + '\n삭제하면 되돌릴 수 없습니다.', function () {
       appState.visitations = (appState.visitations || []).filter(function (x) { return String(x.id) !== String(visId); });
       saveState();
       try { refreshAfterVisitationEdit(v.studentId); } catch (e1) { /* 무시 */ }
@@ -61079,7 +61089,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     <div class="modal-head">
       <div>
         <h3 id="visit-link-title">📤 반별 심방 링크</h3>
-        <p id="visit-link-sub" class="mh-sub">반 선생님께 카톡 문구를 복사해 보내면, 전화·문자·만남·기도 체크와 기도제목만 간단히 적어 저장할 수 있어요.</p>
+        <p id="visit-link-sub" class="mh-sub">반 선생님께 카톡 문구를 복사해 보내면, 전화·카톡/문자·만남·기도 체크와 기도제목만 간단히 적어 저장할 수 있어요.</p>
       </div>
       <button type="button" class="modal-close" onclick="closeModal('visit-link-modal')" aria-label="닫기">✕</button>
     </div>
@@ -61103,8 +61113,14 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
   var FB_BASE = 'https://bethel-highschool-default-rtdb.firebaseio.com';
   var INBOX_URL = FB_BASE + '/bethel_visit_inbox.json';
   var VISIT_FORM_PAGE = 'https://joash7229-web.github.io/bethel-highschool/visit-form.html';
-  var METHODS = ['전화', '문자', '만남', '기도'];
-  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var METHODS = ['전화', '카톡/문자', '만남', '기도'];
+  var METHOD_ICON = { '전화': '📞', '카톡/문자': '💬', '만남': '🤝', '기도': '🙏' };
+  /* ♻️ 377) 옛 기록의 '문자'도 '카톡/문자'로 정규화해 같은 항목으로 읽는다 */
+  function normMethod344(m) {
+    var s = String(m == null ? '' : m).trim();
+    if (s === '문자' || s === '카톡' || s === '카톡문자' || s === '문자심방') return '카톡/문자';
+    return s;
+  }
   var GRADE_ORDER = { '1학년': 1, '2학년': 2, '3학년': 3, '새가족반': 4 };
 
   function esc(s) {
@@ -61279,11 +61295,15 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
           var date = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? String(p.date) : String(dateKey);
           if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
           var methods = [];
+          var pickedMs = {};
           if (Array.isArray(p.methods)) {
-            METHODS.forEach(function (m) { if (p.methods.indexOf(m) >= 0) methods.push(m); });
-          } else if (p.method) {
-            METHODS.forEach(function (m) { if (String(p.method) === m) methods.push(m); });
+            p.methods.forEach(function (raw) { var m = normMethod344(raw); if (METHODS.indexOf(m) >= 0) pickedMs[m] = true; });
           }
+          if (!Object.keys(pickedMs).length && p.method) {
+            var m1 = normMethod344(p.method);
+            if (METHODS.indexOf(m1) >= 0) pickedMs[m1] = true;
+          }
+          METHODS.forEach(function (m) { if (pickedMs[m]) methods.push(m); });
           out.push({
             id: String(p.id || ('inbox_' + classKey + '_' + date + '_' + studentId)),
             classKey: String(p.classKey || classKey),
@@ -61830,11 +61850,11 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
    ========================================================================== */
 (function () {
   'use strict';
-  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
-  var METHOD_ORDER = ['전화', '문자', '만남', '기도'];
+  var METHOD_ICON = { '전화': '📞', '카톡/문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var METHOD_ORDER = ['전화', '카톡/문자', '만남', '기도'];
   var TYPE2METHOD = {
     '전화심방': '전화', '전화': '전화', '보호자연락': '전화',
-    '카톡/문자': '문자', '문자': '문자',
+    '카톡/문자': '카톡/문자', '문자': '카톡/문자', '카톡': '카톡/문자',
     '대면심방': '만남', '만남': '만남', '가정방문': '만남',
     '기도': '기도'
   };
@@ -61874,6 +61894,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     }
     function addMethod(m) {
       m = String(m || '');
+      if (m === '문자' || m === '카톡') m = '카톡/문자';
       if (METHOD_ORDER.indexOf(m) >= 0 && info.methods.indexOf(m) < 0) info.methods.push(m);
     }
     var items = (Array.isArray(window._bethelVisitInboxItems)) ? window._bethelVisitInboxItems : [];
@@ -62109,6 +62130,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
       var typeEl = card.querySelector('.hub-rec-type');
       if (typeEl) {
         var tt = String(typeEl.textContent || '').trim();
+        if (tt === '문자') tt = '카톡/문자';
         if (tt && TYPE_LABEL_ICON[tt]) typeEl.textContent = TYPE_LABEL_ICON[tt] + ' ' + tt;
       }
       var body = card.querySelector('.hub-rec-body');
@@ -62275,8 +62297,8 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
 (function () {
   'use strict';
 
-  var METHODS = ['전화', '문자', '만남', '기도'];
-  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var METHODS = ['전화', '카톡/문자', '만남', '기도'];
+  var METHOD_ICON = { '전화': '📞', '카톡/문자': '💬', '만남': '🤝', '기도': '🙏' };
   var GRADE_ORDER = { '1학년': 1, '2학년': 2, '3학년': 3, '새가족반': 4 };
   var DOW = ['주일', '월', '화', '수', '목', '금', '토'];
   var reportDate = '';
@@ -62397,10 +62419,14 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     return d;
   }
   function methodsOfItem(it) {
-    var ms = [];
+    var picked = {};
     var raw = Array.isArray(it.methods) ? it.methods : (it.method ? [it.method] : []);
-    METHODS.forEach(function (m) { if (raw.indexOf(m) >= 0) ms.push(m); });
-    return ms;
+    raw.forEach(function (x) {
+      var m = String(x == null ? '' : x).trim();
+      if (m === '문자' || m === '카톡') m = '카톡/문자';
+      if (METHODS.indexOf(m) >= 0) picked[m] = true;
+    });
+    return METHODS.filter(function (m) { return !!picked[m]; });
   }
   function methodsLabel(ms) {
     if (!ms || !ms.length) return '심방';
@@ -62438,7 +62464,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
       return String(byClass[a].className || '').localeCompare(String(byClass[b].className || ''), 'ko');
     });
     var totalStudents = items.length;
-    var counts = { '전화': 0, '문자': 0, '만남': 0, '기도': 0 };
+    var counts = { '전화': 0, '카톡/문자': 0, '만남': 0, '기도': 0 };
     items.forEach(function (it) { methodsOfItem(it).forEach(function (m) { counts[m]++; }); });
     var lines = [];
     lines.push('[벧엘교회 고등부 주간 심방 보고] ' + date + '(' + dayName(date) + ')');
@@ -62876,8 +62902,8 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
 (function () {
   'use strict';
 
-  var METHODS = ['전화', '문자', '만남', '기도'];
-  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var METHODS = ['전화', '카톡/문자', '만남', '기도'];
+  var METHOD_ICON = { '전화': '📞', '카톡/문자': '💬', '만남': '🤝', '기도': '🙏' };
   var DOW = ['주일', '월', '화', '수', '목', '금', '토'];
 
   function toast(msg, type) {
@@ -62896,10 +62922,14 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
     return DOW[dt.getDay()] || '';
   }
   function methodsOfItem(it) {
-    var ms = [];
+    var picked = {};
     var raw = Array.isArray(it.methods) ? it.methods : (it.method ? [it.method] : []);
-    METHODS.forEach(function (m) { if (raw.indexOf(m) >= 0) ms.push(m); });
-    return ms;
+    raw.forEach(function (x) {
+      var m = String(x == null ? '' : x).trim();
+      if (m === '문자' || m === '카톡') m = '카톡/문자';
+      if (METHODS.indexOf(m) >= 0) picked[m] = true;
+    });
+    return METHODS.filter(function (m) { return !!picked[m]; });
   }
   function methodsLabel(ms) {
     if (!ms || !ms.length) return '심방';
@@ -63127,7 +63157,7 @@ body.large-font #student-hub-modal #hub-q-save.hub-q-save{font-size:19px !import
       r.count += 1;
     });
     notes.forEach(function (n) { slot(n.classKey, n.className, n.teacherName); });
-    var counts = { '전화': 0, '문자': 0, '만남': 0, '기도': 0 };
+    var counts = { '전화': 0, '카톡/문자': 0, '만남': 0, '기도': 0 };
     items.forEach(function (it) { methodsOfItem(it).forEach(function (m) { counts[m] += 1; }); });
     var order = {};
     rows.forEach(function (r, i) { order[r.classKey] = i; });

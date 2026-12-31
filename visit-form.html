@@ -87,15 +87,18 @@
   .note-toggle.expanded{background:#e6f6f3;border-color:#5eead4;color:#0f766e}
   .note-toggle .nt-dot{font-size:11px;line-height:1;color:#f59e0b}
   .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
-  .chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:46px;padding:0 4px;border-radius:12px;border:1.6px solid #d7e3e1;background:#ffffff;color:#334155;font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+  .chip{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:0 3px;border-radius:12px;border:1.6px solid #d7e3e1;background:#ffffff;color:#334155;font-size:14.5px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;cursor:pointer;min-width:0}
+  /* ♻️ 377) 「💬 카톡/문자」 칩이 360/412 에서 4개 한 줄 안에 들어오게 글자만 살짝 줄인다 */
+  .chip[data-m="카톡/문자"]{font-size:12.5px;letter-spacing:-.045em;padding:0 1px}
   .chip:active{filter:brightness(.97)}
   .chip[aria-pressed="true"].chip-call{background:#e0f2fe;border-color:#38bdf8;color:#075985;box-shadow:0 0 0 2px rgba(56,189,248,.18)}
   .chip[aria-pressed="true"].chip-sms{background:#dcfce7;border-color:#34d399;color:#065f46;box-shadow:0 0 0 2px rgba(52,211,153,.18)}
   .chip[aria-pressed="true"].chip-meet{background:#fef3c7;border-color:#f59e0b;color:#78350f;box-shadow:0 0 0 2px rgba(245,158,11,.18)}
   .chip[aria-pressed="true"].chip-pray{background:#ede9fe;border-color:#a78bfa;color:#4c1d95;box-shadow:0 0 0 2px rgba(167,139,250,.18)}
   @media (max-width:380px){
-    .chips{gap:6px}
-    .chip{font-size:14px;min-height:46px}
+    .chips{gap:5px}
+    .chip{font-size:13.5px;min-height:46px}
+    .chip[data-m="카톡/문자"]{font-size:11px;letter-spacing:-.05em;padding:0}
   }
   .in{display:block;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.6px solid #d9e7e4;background:#fbfefd;color:#0f172a;font-size:16px;font-weight:600;line-height:1.4}
   .in::placeholder{color:#94a3b8;font-weight:600}
@@ -161,7 +164,7 @@
   <div class="pick-head">
     <span class="vf-brand">벧엘교회 고등부</span>
     <h1>심방 기록할 반을 골라 주세요</h1>
-    <p>반을 누르면 바로 <b>전화 · 문자 · 만남 · 기도</b>와 기도제목을 적을 수 있습니다.</p>
+    <p>반을 누르면 바로 <b>전화 · 카톡/문자 · 만남 · 기도</b>와 기도제목을 적을 수 있습니다.</p>
   </div>
   <div id="vf-picker-grid" class="pick-grid"></div>
 </div>
@@ -202,7 +205,7 @@
 
   <div class="vf-savebar" id="vf-savebar">
     <div class="vf-savebar-inner">
-      <div id="vf-save-hint" class="vf-save-hint">전화·문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.</div>
+      <div id="vf-save-hint" class="vf-save-hint">전화·카톡/문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.</div>
       <button type="button" id="vf-save-btn" class="vf-save-btn" disabled>💾 저장하기 (0명)</button>
     </div>
   </div>
@@ -233,8 +236,14 @@
   var FB_BASE = 'https://bethel-highschool-default-rtdb.firebaseio.com';
   var INBOX_ROOT = FB_BASE + '/bethel_visit_inbox';
     var CLASSES = [{"key":"cls_fr_1","className":"1학년 1반","teacherName":"김준식 선생님","students":[{"id":"stu_052","name":"배성윤","phone":"010-7564-6508"},{"id":"stu_059","name":"손예성","phone":"010-6470-2140"},{"id":"stu_051","name":"손예은","phone":"010-3932-4395"},{"id":"stu_053","name":"오조휘","phone":"010-5095-5333"},{"id":"stu_071","name":"윤진혁","phone":"010-5427-3323"},{"id":"stu_080","name":"이서준","phone":"010-3766-4575"},{"id":"stu_070","name":"전예찬","phone":"010-9466-9827"}]},{"key":"cls_fr_2","className":"1학년 2반","teacherName":"김도연 선생님","students":[{"id":"stu_072","name":"성태준","phone":"010-8651-6774"},{"id":"stu_064","name":"우소윤","phone":"010-8297-4172"},{"id":"stu_055","name":"이세진","phone":"010-7533-3985"},{"id":"stu_058","name":"정구준","phone":"010-9922-0670"},{"id":"stu_057","name":"지예성","phone":"010-8487-2285"},{"id":"stu_065","name":"진혜민","phone":"010-5281-1505"},{"id":"stu_056","name":"하도연","phone":"010-3746-5294"}]},{"key":"cls_fr_3","className":"1학년 3반","teacherName":"민혜진 선생님","students":[{"id":"stu_081","name":"김하람","phone":"010-4242-9780"},{"id":"stu_078","name":"오승아","phone":"010-8895-6822"},{"id":"stu_083","name":"오은성","phone":"010-2365-1301"},{"id":"stu_077","name":"오혜진","phone":"010-7598-8581"},{"id":"stu_082","name":"유승민","phone":"010-7543-1650"},{"id":"stu_068","name":"이태근","phone":"010-8441-2296"},{"id":"stu_069","name":"정주환","phone":"010-4820-6209"}]},{"key":"cls_g2_1","className":"2학년 1반","teacherName":"한만준 선생님","students":[{"id":"stu_033","name":"고영인","phone":"010-4237-6536"},{"id":"stu_034","name":"김규연","phone":"010-8936-7578"},{"id":"stu_038","name":"김도협","phone":"010-9372-1551"},{"id":"stu_049","name":"김시온","phone":"010-5237-2607"},{"id":"stu_039","name":"박지형","phone":"010-8909-2925"},{"id":"stu_040","name":"오승우","phone":"010-8965-8531"},{"id":"stu_036","name":"유소연","phone":"010-8403-8554"},{"id":"stu_050","name":"윤지용","phone":"010-5886-3694"},{"id":"stu_035","name":"이호은","phone":"010-2309-5865"}]},{"key":"cls_g2_2","className":"2학년 2반","teacherName":"김태훈 선생님","students":[{"id":"stu_043","name":"김우주","phone":"010-3980-1582"},{"id":"stu_047","name":"박건우","phone":"010-2895-4978"},{"id":"stu_037","name":"박찬영","phone":"010-6241-1055"},{"id":"stu_042","name":"박하율","phone":"010-4742-7121"},{"id":"stu_044","name":"윤민재","phone":"010-8374-5570"},{"id":"stu_046","name":"이민형","phone":"010-5700-7613"},{"id":"stu_041","name":"이보라","phone":"010-8386-9420"},{"id":"stu_048","name":"이한열","phone":"010-4052-7156"}]},{"key":"cls_g3_1","className":"3학년 1반","teacherName":"고현정 선생님","students":[{"id":"stu_025","name":"김시연","phone":"010-6569-5097"},{"id":"stu_009","name":"박근표","phone":"010-2234-8582"},{"id":"stu_024","name":"박소율","phone":"010-5635-5591"},{"id":"stu_014","name":"윤서아","phone":"010-8098-8101"},{"id":"stu_010","name":"전지원","phone":"010-5050-7633"},{"id":"stu_002","name":"정은비","phone":"010-6781-4435"},{"id":"stu_015","name":"지예은","phone":"010-8865-2285"},{"id":"stu_008","name":"진건호","phone":"010-8143-6259"},{"id":"stu_017","name":"최다권","phone":"010-5345-3910"}]},{"key":"cls_g3_2","className":"3학년 2반","teacherName":"최정훈 선생님","students":[{"id":"stu_023","name":"김하율","phone":"010-5018-9780"},{"id":"stu_007","name":"김현준","phone":"010-4228-0869"},{"id":"stu_019","name":"박경도","phone":"010-8425-2566"},{"id":"stu_020","name":"박관형","phone":"010-2693-9837"},{"id":"stu_018","name":"윤지후","phone":"010-5143-3560"},{"id":"stu_016","name":"이송빈","phone":"010-9474-8545"},{"id":"stu_013","name":"이한나","phone":"010-6451-3985"},{"id":"stu_006","name":"진재민","phone":"010-4437-1015"}]},{"key":"cls_g3_3","className":"3학년 3반","teacherName":"손영준 선생님","students":[{"id":"stu_012","name":"김예슬","phone":"010-2872-3676"},{"id":"stu_003","name":"박희우","phone":"010-7181-5732"},{"id":"stu_029","name":"이상협","phone":"010-9690-7635"},{"id":"stu_001","name":"이승아","phone":"010-5286-4708"},{"id":"stu_028","name":"이재하","phone":"010-7710-3587"},{"id":"stu_027","name":"이정진","phone":"010-8835-6972"},{"id":"stu_004","name":"임은주","phone":"010-7648-5817"},{"id":"stu_030","name":"장하율","phone":"010-8830-8903"},{"id":"stu_021","name":"하태영","phone":"010-9281-9545"}]},{"key":"newfamily","className":"새가족반","teacherName":"","students":[{"id":"stu_091","name":"임세영","phone":"010-4907-5531"},{"id":"stu_092","name":"황유진","phone":"010-5712-2328"}]}];
-  var METHODS = ['전화', '문자', '만남', '기도'];
-  var METHOD_ICON = { '전화': '📞', '문자': '💬', '만남': '🤝', '기도': '🙏' };
+  var METHODS = ['전화', '카톡/문자', '만남', '기도'];
+  var METHOD_ICON = { '전화': '📞', '카톡/문자': '💬', '만남': '🤝', '기도': '🙏' };
+  /* ♻️ 377) 옛 기록 호환 — 이미 저장된 '문자'는 '카톡/문자'로 정규화해 같은 칩으로 본다 */
+  function normMethod(m) {
+    var s = String(m == null ? '' : m).trim();
+    if (s === '문자' || s === '카톡' || s === '카톡문자' || s === '문자심방') return '카톡/문자';
+    return s;
+  }
   var ALIASES = {
     'fr1': 'cls_fr_1', 'fr2': 'cls_fr_2', 'fr3': 'cls_fr_3',
     'g1_1': 'cls_fr_1', 'g1_2': 'cls_fr_2', 'g1_3': 'cls_fr_3',
@@ -347,12 +356,19 @@
     return out;
   }
   function entryFromPayload(p) {
-    var ms = [];
+    var picked = {};
     if (p && Array.isArray(p.methods)) {
-      METHODS.forEach(function (m) { if (p.methods.indexOf(m) >= 0) ms.push(m); });
-    } else if (p && p.method) {
-      METHODS.forEach(function (m) { if (String(p.method) === m) ms.push(m); });
+      p.methods.forEach(function (raw) {
+        var m = normMethod(raw);
+        if (METHODS.indexOf(m) >= 0) picked[m] = true;
+      });
     }
+    /* methods 가 비어 있거나 없을 때만 method 한 개로 보완한다 */
+    if (!Object.keys(picked).length && p && p.method) {
+      var m1 = normMethod(p.method);
+      if (METHODS.indexOf(m1) >= 0) picked[m1] = true;
+    }
+    var ms = METHODS.filter(function (m) { return !!picked[m]; });
     return { methods: ms, prayer: String((p && p.prayer) || ''), note: String((p && p.note) || '') };
   }
   function buildPayload(stu, e) {
@@ -482,7 +498,7 @@
     var toggleInner = exp ? '특이사항 접기' : (hasNote ? '<span class="nt-dot" aria-hidden="true">●</span> 특이사항' : '+ 특이사항');
     var chips = METHODS.map(function (m) {
       var on = e.methods.indexOf(m) >= 0;
-      var cls = { '전화': 'chip-call', '문자': 'chip-sms', '만남': 'chip-meet', '기도': 'chip-pray' }[m];
+      var cls = { '전화': 'chip-call', '카톡/문자': 'chip-sms', '만남': 'chip-meet', '기도': 'chip-pray' }[m];
       return '<button type="button" class="chip ' + cls + '" data-act="chip" data-m="' + m + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
         METHOD_ICON[m] + ' ' + m + '</button>';
     }).join('');
@@ -541,7 +557,7 @@
       hint.classList.remove('hidden');
     } else if (n === 0) {
       if (pn) { hint.textContent = '🙏 담당 목사님께 한마디만 저장할 수 있어요.'; hint.classList.remove('hidden'); }
-      else { hint.textContent = '전화·문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.'; hint.classList.remove('hidden'); }
+      else { hint.textContent = '전화·카톡/문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.'; hint.classList.remove('hidden'); }
     } else {
       hint.classList.add('hidden');
     }
@@ -732,7 +748,7 @@
   function showDone() {
     var saved = enteredStudents();
     var pnText = pastorNoteText();
-    var counts = { '전화': 0, '문자': 0, '만남': 0, '기도': 0 };
+    var counts = { '전화': 0, '카톡/문자': 0, '만남': 0, '기도': 0 };
     saved.forEach(function (x) { x.e.methods.forEach(function (m) { if (counts[m] != null) counts[m]++; }); });
     $('vf-done-title').textContent = saved.length
       ? ('✅ ' + state.cls.className + ' 심방 기록 ' + saved.length + '명 저장 완료!')
