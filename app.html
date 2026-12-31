@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 08:55';
+const APP_BUILD = '2027-01-01 09:00';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -68148,8 +68148,75 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
       · 금액(원) inputmode="numeric" · enterkeyhint="done" → 엔터 = 저장(빈 칸이면 그 칸으로 안내)
    ② 날짜 칸 — 달력 아이콘이 날짜 끝 숫자(01)에 겹치지 않게 폭·글씨 크기 조정
    ③ 옵션 3버튼 — 휴대폰에서는 짧은 라벨(＋ 자주 쓰는 · ＋ 옵션·분류 · ＋ 담당자·메모)로 잘림 0
-   ④ 기존 함수는 바깥 래퍼만 · canonJson()·340판 BethelSync·345~385 블록 무변경 · 라이브 DB 쓰기 0
+   ④ 관리자 기기(admin-mode)에서도 우리 반 = 385판 초슬림 3버튼 줄 (simple-mode 무관 · 가나다순)
+   ⑤ ✅ 출석 목록 기본 순서 = 가나다순 (우리 반 목록과 같은 순서 · 사용자가 고른 순서는 그대로)
+   ⑥ 기존 함수는 바깥 래퍼만 · canonJson()·340판 BethelSync·345~385 블록 무변경 · 라이브 DB 쓰기 0
    ========================================================================== */
+/* ── ④ 관리자 기기(admin-mode)에서도 같은 385판 우리 반 초슬림 1줄 3버튼 —
+      build-385 의 body.simple-mode 한정 규칙을 모드 무관하게 한 벌 더 (같은 규칙 · 한 글자도 다르지 않음) ── */
+#section-myclass #myclass-list.myc-compact{gap:4px !important;}
+#section-myclass #myclass-list .v385-row.myc-row{
+  display:flex !important; flex-wrap:wrap !important; align-items:center !important;
+  gap:0 5px !important;
+  padding:1px 4px 1px 3px !important;
+  margin:0 !important;
+  min-height:0 !important;
+  width:100% !important; max-width:100% !important; min-width:0 !important;
+  border:1.5px solid #C9DDE2 !important;
+  border-left:4px solid #C9DDE2 !important;
+  border-radius:10px !important;
+  background:#FFFFFF !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#section-myclass #myclass-list .v385-row.myc-row:active{background:#F8FAFC !important;}
+#section-myclass #myclass-list .v385-row.myc-row.v385-st-ok{background:#F3FBF6 !important; border-left-color:#16A34A !important;}
+#section-myclass #myclass-list .v385-row.myc-row.v385-st-ok:active{background:#EAFAF0 !important;}
+#section-myclass #myclass-list .v385-row.myc-row.v385-st-absent{background:#FFF1F1 !important; border-left-color:#DC2626 !important;}
+#section-myclass #myclass-list .v385-row.myc-row.v385-st-absent:active{background:#FFE8E8 !important;}
+
+/* 얼굴 28px */
+#section-myclass #myclass-list .v385-row .v385-av{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; min-width:28px; margin:0; padding:0;}
+#section-myclass #myclass-list .v385-row .v385-av .stu-avatar{width:28px !important; height:28px !important; min-width:28px !important; flex:0 0 28px !important; font-size:11.5px !important; border-radius:50% !important; box-sizing:border-box !important;}
+
+/* 이름 16.5px 굵게 — 누르면 기존 학생 통합 창 */
+#section-myclass #myclass-list .v385-row .myc-row-name{flex:0 1 auto !important; min-width:0 !important; display:inline-flex !important; align-items:center !important; height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; text-align:left !important; font-family:inherit !important; cursor:pointer !important; -webkit-tap-highlight-color:transparent;}
+#section-myclass #myclass-list .v385-row .myc-row-nm{display:block !important; font-size:16.5px !important; font-weight:900 !important; line-height:1.15 !important; letter-spacing:-.03em !important; color:#0F172A !important; text-decoration:underline !important; text-decoration-color:#C7D2E0 !important; text-underline-offset:3px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:100% !important;}
+#section-myclass #myclass-list .v385-row .v384-offbadge{flex:0 0 auto !important;}
+
+/* [✅ 출석] [❌ 결석] [🙏 심방] — 한 줄 · 36px · 초록/빨강/보라 대비 (383판 관리자 출석과 같은 색) */
+#section-myclass #myclass-list .v385-row .v385-acts{margin-left:auto !important; display:inline-flex !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; flex:0 0 auto !important; width:auto !important; max-width:none !important;}
+#section-myclass #myclass-list .v385-row .v385-b{flex:0 0 auto !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:2px !important; width:auto !important; min-width:0 !important; height:36px !important; min-height:36px !important; margin:0 !important; padding:0 7px !important; font-family:inherit !important; font-size:14.5px !important; font-weight:900 !important; line-height:1 !important; letter-spacing:-.04em !important; border-width:1.5px !important; border-style:solid !important; border-radius:9px !important; white-space:nowrap !important; box-shadow:none !important; cursor:pointer !important; overflow:visible !important; -webkit-tap-highlight-color:transparent; touch-action:manipulation; box-sizing:border-box !important;}
+#section-myclass #myclass-list .v385-row .v385-b .v385-ic{font-size:14px !important; line-height:1 !important; margin:0 !important;}
+#section-myclass #myclass-list .v385-row .v385-b-present{background:#ECFDF3 !important; border-color:#16A34A !important; color:#14532D !important;}
+#section-myclass #myclass-list .v385-row .v385-b-absent{background:#FEF2F2 !important; border-color:#DC2626 !important; color:#7F1D1D !important;}
+#section-myclass #myclass-list .v385-row .v385-b-vis{background:#F3F0FF !important; border-color:#7C6BD0 !important; color:#4C1D95 !important;}
+#section-myclass #myclass-list .v385-row .v385-b-present.on{background:#16A34A !important; border-color:#15803D !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(22,163,74,.7) !important;}
+#section-myclass #myclass-list .v385-row .v385-b-absent.on{background:#DC2626 !important; border-color:#B91C1C !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(220,38,38,.7) !important;}
+#section-myclass #myclass-list .v385-row .v385-b-vis.on{background:#6D28D9 !important; border-color:#5B21B6 !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(109,40,217,.7) !important;}
+#section-myclass #myclass-list .v385-row .v385-b:active{transform:scale(.96) !important;}
+
+/* 결석 사유 — 평소 숨김 · 결석이거나 사유가 적혀 있을 때만 줄 아래 펼침 */
+#section-myclass #myclass-list .v385-row .v385-memo{flex:0 0 100% !important; width:100% !important; min-width:0 !important; display:none !important; box-sizing:border-box !important;}
+#section-myclass #myclass-list .v385-row.v385-note-on .v385-memo{display:block !important;}
+#section-myclass #myclass-list .v385-row .v385-memo .v385-note{display:block !important; width:100% !important; height:36px !important; min-height:36px !important; margin:3px 0 2px !important; padding:4px 9px !important; font-family:inherit !important; font-size:15px !important; font-weight:700 !important; color:#0F172A !important; border:1.5px solid #CBD5E1 !important; border-radius:9px !important; background:#FFFFFF !important; box-sizing:border-box !important;}
+#section-myclass #myclass-list .v385-row.v385-st-absent .v385-memo .v385-note{border-color:#FCA5A5 !important; background:#FFFDFD !important;}
+
+@media (max-width:400px){
+  #section-myclass #myclass-list .v385-row.myc-row{gap:0 4px !important; padding:1px 3px 1px 2px !important;}
+  #section-myclass #myclass-list .v385-row .v384-offbadge{font-size:10px !important; padding:1px 4px !important;}
+  #section-myclass #myclass-list .v385-row .v385-av{width:26px; height:26px; min-width:26px;}
+  #section-myclass #myclass-list .v385-row .v385-av .stu-avatar{width:26px !important; height:26px !important; min-width:26px !important; flex:0 0 26px !important; font-size:11px !important;}
+  #section-myclass #myclass-list .v385-row .myc-row-nm{font-size:16px !important;}
+  #section-myclass #myclass-list .v385-row .v385-acts{gap:3px !important;}
+  #section-myclass #myclass-list .v385-row .v385-b{height:36px !important; min-height:36px !important; padding:0 4px !important; font-size:13.5px !important; border-radius:8px !important;}
+  #section-myclass #myclass-list .v385-row .v385-b .v385-ic{font-size:13px !important;}
+  #section-myclass #myclass-list .v385-row .v385-memo .v385-note{font-size:15px !important;}
+}
+
 @media (max-width:600px){
   /* ② 날짜 칸: 달력 아이콘 자리까지 넉넉히 */
   #ledger-form .lb-row1 .lb-c-date{flex:0 0 144px !important;}
@@ -68179,7 +68246,9 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
    ① [+ 눌러서 바로 적기] 탭 → 내용(적요) 칸 즉시 포커스 + 부드러운 가운데 스크롤 + 짧은 지연 재포커스
       · 내용 enterkeyhint=next → 엔터 = 금액(원) 이동 · 금액 inputmode=numeric · enterkeyhint=done → 엔터 = 저장
    ② 날짜 칸 겹침 0 · ③ 옵션 3버튼 짧은 라벨(휴대폰)로 잘림 0
-   ④ 기존 함수는 바깥 래퍼만 · 저장은 기존 saveLedgerForm 그대로 · 라이브 DB 쓰기 0
+   ④ 관리자 기기(admin-mode)에서도 우리 반 = 385판 초슬림 3버튼 줄 (body.simple-mode 무관)
+   ⑤ ✅ 출석 목록 기본 순서 = 가나다순 (우리 반 목록과 같은 순서)
+   ⑥ 기존 함수는 바깥 래퍼만 · 저장은 기존 saveLedgerForm 그대로 · 라이브 DB 쓰기 0
    ========================================================================== */
 (function () {
   if (window.__v386) return;
@@ -68284,9 +68353,104 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
       else if (typeof window.saveLedgerForm === 'function') { window.saveLedgerForm({ preventDefault: function () {} }); }
     }
   }
+  /* ======================================================================
+     ④ 관리자 기기(admin-mode)에서도 우리 반 — 385판 초슬림 3버튼 줄
+        · 385 스타일은 body.simple-mode 한정 → 같은 규칙을 모드 무관하게 위 <style> 에 한 벌 더
+        · 줄 그리기: myclassCompactRowHtml 바깥 래퍼 — 교사모드가 아니면 __v385.rowHtml 그대로 사용
+        · 상태 칠하기: 385의 paintAll 은 simple-mode 전용이라 __v385.paintRow 를 따로 불러 칠한다
+     ====================================================================== */
+  function isSimpleBody() { try { return !!(document.body && document.body.classList.contains('simple-mode')); } catch (e) { return false; } }
+  if (typeof window.myclassCompactRowHtml === 'function' && !window.myclassCompactRowHtml.__v386row) {
+    var prevRow386 = window.myclassCompactRowHtml;
+    var w386Row = function (stu, d) {
+      try {
+        if (stu && !isSimpleBody() && window.__v385 && typeof window.__v385.rowHtml === 'function') {
+          return window.__v385.rowHtml(stu, d);
+        }
+      } catch (e) { /* 문제가 있으면 385·기존 줄 그대로 */ }
+      return prevRow386.apply(this, arguments);
+    };
+    w386Row.__v386row = true;
+    window.myclassCompactRowHtml = w386Row;
+  }
+  var lastRe386 = 0;
+  function paintRows386() {
+    if (!window.__v385 || typeof window.__v385.paintRow !== 'function') return;
+    var list = byId('myclass-list');
+    if (!list) return;
+    if (list.querySelector('.myc-row:not(.v385-row)')) {
+      /* 모드를 바꿔 들어온 순간 예전 모양 줄이 남아 있으면 한 번만 다시 그린다 */
+      var now = Date.now();
+      if (now - lastRe386 > 800 && typeof window.__v385.rowHtml === 'function') {
+        lastRe386 = now;
+        try { renderMyClassView(); } catch (e) { /* 무시 */ }
+      }
+      return;
+    }
+    var rows = list.querySelectorAll('.v385-row');
+    for (var i = 0; i < rows.length; i++) { try { window.__v385.paintRow(rows[i]); } catch (e2) { /* 무시 */ } }
+  }
+  var raf386 = 0;
+  function sched386() {
+    if (raf386) return;
+    try { raf386 = (window.requestAnimationFrame || window.setTimeout)(function () { raf386 = 0; paintRows386(); }, 0); }
+    catch (e) { raf386 = 0; paintRows386(); }
+  }
+  (function hookMyClass386() {
+    var names = ['renderMyClassView', 'switchTab', 'saveState', 'applyAdminMode'];
+    for (var i = 0; i < names.length; i++) {
+      (function (name) {
+        var o = window[name];
+        if (typeof o !== 'function' || o.__v386w) return;
+        var w = function () { var r = o.apply(this, arguments); try { sched386(); } catch (e) { /* 무시 */ } return r; };
+        w.__v386w = true;
+        window[name] = w;
+      })(names[i]);
+    }
+    var ofi = window.fetchVisitInbox;
+    if (typeof ofi === 'function' && !ofi.__v386w) {
+      var wfi = function () {
+        var r = ofi.apply(this, arguments);
+        try { if (r && typeof r.then === 'function') r.then(function () { sched386(); }, function () { /* 무시 */ }); } catch (e0) { /* 무시 */ }
+        return r;
+      };
+      wfi.__v386w = true;
+      window.fetchVisitInbox = wfi;
+    }
+    var list = byId('myclass-list');
+    if (list && !list.__v386mo && window.MutationObserver) {
+      var mo = new MutationObserver(function () { sched386(); });
+      mo.observe(list, { childList: true, subtree: true });
+      list.__v386mo = mo;
+    }
+  })();
+
+  /* ======================================================================
+     ⑤ ✅ 출석 목록 기본 순서 = 가나다순 — 우리 반 목록과 같은 순서
+        · 이 기기에 순서를 고른 적이 없으면 출석 탭 기본 '등록순' 대신 '가나다순'
+        · 사용자가 직접 고른 순서(출석순·심방순·등록순 등)는 그대로 존중
+     ====================================================================== */
+  if (typeof window.sortModeForTab === 'function' && !window.sortModeForTab.__v386) {
+    var oSortMode386 = window.sortModeForTab;
+    var wSortMode386 = function (tab) {
+      var m = oSortMode386.apply(this, arguments);
+      try {
+        if (String(tab || '') === 'attendance' && m === 'reg') {
+          var chosen = '';
+          try { chosen = (typeof loadSortMode === 'function') ? String(loadSortMode() || '') : ''; } catch (eL) { chosen = ''; }
+          if (!chosen) return 'name';
+        }
+      } catch (eS) { /* 무시 */ }
+      return m;
+    };
+    wSortMode386.__v386 = true;
+    window.sortModeForTab = wSortMode386;
+  }
+
   function boot() {
     try { applyOptLabels(); } catch (e) { /* 무시 */ }
     try { tuneInputs(); } catch (e2) { /* 무시 */ }
+    try { sched386(); } catch (e3) { /* 무시 */ }
     var form = byId('ledger-form');
     if (form && !form.__v386key) {
       form.addEventListener('keydown', onKeydown, true);
@@ -68296,8 +68460,10 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   boot();
   var rt = null;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { try { applyOptLabels(); } catch (e) { /* 무시 */ } }, 150); });
-  window.__v386 = { focusTitleNow: focusTitleNow, kickKeyboardFocus: kickKeyboardFocus, applyOptLabels: applyOptLabels, mqMobile: mqMobile };
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { try { applyOptLabels(); } catch (e) { /* 무시 */ } try { sched386(); } catch (e2) { /* 무시 */ } }, 150); });
+  try { setInterval(function () { try { if (typeof currentTab !== 'undefined' && currentTab !== 'myclass') return; } catch (eT) { return; } sched386(); }, 1500); } catch (eI) { /* 무시 */ }
+  window.__v386 = { focusTitleNow: focusTitleNow, kickKeyboardFocus: kickKeyboardFocus, applyOptLabels: applyOptLabels, mqMobile: mqMobile,
+    isSimpleBody: isSimpleBody, paintRows386: paintRows386, sched386: sched386 };
 })();
 </script>
 </body>
