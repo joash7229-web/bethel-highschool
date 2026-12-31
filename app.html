@@ -12087,7 +12087,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <div class="modal-body">
         <div class="field">
           <label class="label" for="admin-auth-name">이름</label>
-          <input type="text" id="admin-auth-name" class="input" autocomplete="off" placeholder="예: 김흥국" onkeydown="onAdminAuthKey(event)" />
+          <input type="text" id="admin-auth-name" class="input" autocomplete="off" placeholder="예: 이름 입력" onkeydown="onAdminAuthKey(event)" />
         </div>
         <div class="field" style="margin-top:9px">
           <label class="label" for="admin-auth-tail">휴대폰 번호 뒤 4자리</label>
@@ -13339,6 +13339,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <div class="ash-sec" id="ash-sec-week">
         <div class="ash-sec-head"><b>📌 주일·보고 바로가기</b><small>주일 업무를 한 화면에서 바로</small></div>
         <div class="ash-grid" role="group" aria-label="주일·보고 바로가기">
+          <button type="button" class="ash-btn" id="ash-att-check" onclick="adminSettingsHubGo('att-check')" title="반별 출석 체크 — 반을 고르면 그 반 학생이 한 화면에, [이 반 전원 출석]으로 바로 체크"><span class="ash-ic" aria-hidden="true">✅</span><span class="ash-txt"><b>반별 출석 체크</b><small>반 고르고 한 화면에서 출석 체크 · 이 반 전원 출석</small></span></button>
           <a class="ash-btn" id="ash-homepi-open" href="https://www.bedel.or.kr/my" target="_blank" rel="noopener noreferrer" onclick="homepiExcelHint('hub')" title="벧엘교회 홈페이지 출석체크(bedel.or.kr/my)를 새 탭으로 엽니다 · 부서 → 통계 → 엑셀로 내려받기"><span class="ash-ic" aria-hidden="true">🌐</span><span class="ash-txt"><b>홈피 출석 열기</b><small>부서 → 통계 →<br> 엑셀로 내려받기</small></span></a>
           <button type="button" class="ash-btn" id="ash-homepi-import" onclick="adminHubChurchImport()" title="교회 홈피에서 내려받은 출석 엑셀(.xlsx · .csv)을 골라 출석부에 자동 반영합니다"><span class="ash-ic" aria-hidden="true">📥</span><span class="ash-txt"><b>교회 출석 엑셀 반영</b><small>내려받은 .xlsx / .csv<br> 자동 반영</small></span></button>
           <button type="button" class="ash-btn" id="ash-att-copy" onclick="adminHubChurchCopy()" title="주일 출석을 반별 출석·결석·미체크 이름으로 한눈에 모아 교회 홈페이지(bedel.or.kr)에 옮겨 적게 해 줍니다"><span class="ash-ic" aria-hidden="true">📋</span><span class="ash-txt"><b>주일 출석 옮겨 적기 표</b><small>우리 앱 체크 → 홈피 옮겨 적기</small></span></button>
@@ -13873,7 +13874,7 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
       <h3>🔑 부장·목사님 본인 기기 확인</h3>
       <p class="lock-hint">명부에 있는 <b>부장님·목사님(또는 이미 등록된 선생님) 본인</b>의 이름과 <b>휴대폰 번호 뒤 4자리</b>를 넣으면 바로 열립니다. 비밀번호를 아시면 공통 비밀번호로도 열 수 있습니다.<br /><b>새로 오신 선생님은 이 칸을 쓰지 말고 [📩 승인 요청 보내기]를 눌러 주세요.</b></p>
       <label class="label" for="dg-owner-name">이름</label>
-      <input type="text" id="dg-owner-name" class="input" list="dg-owner-names" placeholder="예: 김흥국" autocomplete="off" />
+      <input type="text" id="dg-owner-name" class="input" list="dg-owner-names" placeholder="예: 이름 입력" autocomplete="off" />
       <datalist id="dg-owner-names"></datalist>
       <label class="label" for="dg-owner-tail">휴대폰 번호 뒤 4자리</label>
       <input type="tel" id="dg-owner-tail" class="input lock-code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" oninput="lockDigitsOnly(this)" />
@@ -36111,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 07:00';
+const APP_BUILD = '2027-01-01 07:15';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -66808,6 +66809,462 @@ body .stu-card .stu-foot .acts .stu-act-edit:active{
   window.attemptTeacherUnlock = wrapped;
 
   window.__v382 = { markDevice: v382MarkDevice, autoRole: v382AutoRole };
+})();
+</script>
+<style id="build-383">
+/* ==========================================================================
+   ⚡ 383) 2027-01-01 — 흥국 님 「출석 체크 최대한 빠르고 쉽게」 · 「반별로」
+   ① 관리자모드 · 휴대폰(≤600px) 출석 화면 순서: 반 선택 칩(맨 위 · 큰 버튼 48px) → 학생 목록 → 그 밖의 도구.
+      DOM 은 지우지 않고 CSS order 만 바꾼다 — 날짜·필터·반별 현황·통계·온도계·내 반 배너는 목록 아래 '자세히'로.
+   ② 학생 카드 초슬림 1줄: [반 배지 3-1] [얼굴 28px] [이름 16.5px/900] …… [출석] [결석] [심방] (각 36px 한 줄)
+      · '출석 인정 · 결석 · 심방' 서브 줄·성별·작은 배지들은 이 화면에서만 숨김 (이름을 누르면 상세 창은 그대로)
+      · '결석 사유' 입력칸은 평소 숨김 — 그 학생이 결석일 때만(또는 사유가 이미 적혀 있을 때만) 카드 아래 펼침
+   ③ 반 하나를 누르면 그 반 학생만([이 반 전원 출석] · [🙏 심방 한번에 체크] + 학생 전원) 한 화면에
+   ④ 기존 구조·버튼·onclick 핸들러·색 상태(출석 초록 · 결석 빨강 · 심방 보라) 그대로
+   ========================================================================== */
+@media (max-width:600px){
+  /* ── ① 순서: 반별 칩 → 학생 목록 → 나머지 도구 ── */
+  body.admin-mode #section-attendance > *{order:50 !important;}
+  body.admin-mode #section-attendance > #att-class-chips{order:10 !important;}
+  body.admin-mode #section-attendance > .panel.panel-flush{order:20 !important;}
+  body.admin-mode #section-attendance > #att-absence-alert{order:30 !important;}
+
+  /* ── 반 선택 칩 — 맨 위에서 크고 또렷하게 ── */
+  body.admin-mode #section-attendance > #att-class-chips{padding:7px 8px 6px !important; border:1.5px solid #BFD9E2 !important; border-radius:14px !important; background:#FFFFFF !important;}
+  body.admin-mode #att-class-chips .classchips-head{margin-bottom:5px !important; gap:6px !important;}
+  body.admin-mode #att-class-chips .classchips-head b{font-size:13.5px !important; font-weight:900 !important; color:#12304A !important;}
+  body.admin-mode #att-class-chips .classchips-head .sub{font-size:12px !important;}
+  body.admin-mode #att-class-chips .classchips{gap:5px !important; overflow:visible !important; padding-bottom:0 !important;}
+  body.admin-mode #att-class-chips .classchips-row{gap:5px !important;}
+  body.admin-mode #att-class-chips .classchip{min-height:48px !important; height:48px !important; padding:0 3px !important; gap:3px !important; justify-content:center !important; font-size:16.5px !important; font-weight:900 !important; letter-spacing:-.04em !important; border-width:2px !important; border-radius:12px !important; white-space:nowrap !important;}
+  body.admin-mode #att-class-chips .classchip .cnt{min-width:24px !important; height:24px !important; padding:0 5px !important; gap:1px !important; font-size:14.5px !important; font-weight:900 !important;}
+  body.admin-mode #att-class-chips .classchip .cnt svg.cnt-ic{width:11px !important; height:11px !important;}
+  body.admin-mode #att-class-chips .classchip.on{border-color:#1F549B !important;}
+  body.admin-mode #att-class-chips .classchips-acts{margin-top:5px !important; gap:5px !important;}
+  body.admin-mode #att-class-chips .classchips-acts .btn{min-height:38px !important; height:38px !important; padding:0 10px !important; font-size:14px !important; font-weight:800 !important; border-radius:10px !important;}
+
+  /* ── 목록 패널 머리(요약 한 줄 + [출석 한번에] [심방 한번에]) ── */
+  body.admin-mode #section-attendance > .panel.panel-flush{padding:0 !important; border-radius:14px !important; overflow:visible !important;}
+  body.admin-mode #section-attendance .panel-flush > .panel-note{padding:7px 8px 1px !important; gap:2px !important; border-bottom:0 !important;}
+  body.admin-mode #section-attendance .panel-flush > .panel-note .note-long{display:none !important;}
+  body.admin-mode #section-attendance #att-list-summary-text{font-size:13px !important; line-height:1.3 !important; font-weight:900 !important; color:#164194 !important; letter-spacing:-.02em !important;}
+  body.admin-mode #section-attendance > .panel-flush .bulk-top{margin:4px 0 3px !important; gap:5px !important;}
+  body.admin-mode #section-attendance > .panel-flush .bulk-top button{height:44px !important; min-height:44px !important; padding:0 4px !important; font-size:15.5px !important; font-weight:900 !important; letter-spacing:-.04em !important; border-radius:11px !important; white-space:nowrap !important;}
+  body.admin-mode #section-attendance > .panel-flush .bulk-top-guide{padding:6px 8px !important; font-size:12.5px !important;}
+
+  /* 명단 순서 단추 — 전체 볼 때는 남기고, 반 하나를 고른 뒤에는 접어 둔다 */
+  body.admin-mode #section-attendance #att-sort-bar{padding:4px 8px !important; gap:5px !important;}
+  body.admin-mode #section-attendance #att-sort-bar .sorter-lbl{font-size:12px !important;}
+  body.admin-mode #section-attendance #att-sort-bar .sorter-chip{min-height:36px !important; padding:4px 10px !important; font-size:13.5px !important;}
+  body.admin-mode #section-attendance.v383-oneclass #att-sort-bar{display:none !important;}
+
+  /* ── ② 학생 목록: 초슬림 1줄 카드 ── */
+  body.admin-mode #section-attendance #attendance-list{gap:4px !important; padding:4px 5px 6px !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row:not(.other-readonly){
+    display:grid !important;
+    grid-template-columns:auto minmax(0,1fr) auto !important;
+    grid-template-areas:"cls name status" "memo memo memo" !important;
+    align-items:center !important;
+    column-gap:5px !important; row-gap:0 !important;
+    padding:1px 4px 1px 3px !important;
+    margin:0 !important;
+    min-height:0 !important;
+    width:100% !important; max-width:100% !important;
+    border:1.5px solid #C9DDE2 !important;
+    border-left-width:4px !important;
+    border-radius:10px !important;
+    background:#FFFFFF !important;
+    box-shadow:none !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+  }
+  body.admin-mode #section-attendance #attendance-list .att-row:nth-child(even):not(.other-readonly){background:#FFFFFF !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row.st-present:not(.other-readonly){background:#F3FBF6 !important; border-left-color:#16A34A !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row.st-absent:not(.other-readonly){background:#FFF1F1 !important; border-left-color:#DC2626 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row.st-worship:not(.other-readonly){background:#F5F3FF !important; border-left-color:#7C6BD0 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row.st-excused:not(.other-readonly){background:#F2F9FF !important; border-left-color:#2E74B8 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-no{display:none !important;}
+
+  /* 반 짧은 배지 (3-1 · 새가족 · 광야) — 학년·반·담당 글자는 숨김 */
+  body.admin-mode #section-attendance #attendance-list .att-row .att-cls{grid-area:cls !important; display:inline-flex !important; align-items:center !important; flex-wrap:nowrap !important; gap:0 !important; padding:0 !important; min-width:0 !important; line-height:1 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-cls b,
+  body.admin-mode #section-attendance #attendance-list .att-row .att-cls .att-teacher{display:none !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-cls .badge{display:inline-flex !important; align-items:center !important; justify-content:center !important; min-height:22px !important; height:22px !important; padding:0 5px !important; font-size:12.5px !important; font-weight:900 !important; line-height:1 !important; letter-spacing:-.03em !important; border-radius:7px !important; white-space:nowrap !important;}
+
+  /* 얼굴 28px + 이름 16.5px/900 (성별·서브 줄·작은 배지 숨김) */
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name{grid-area:name !important; display:flex !important; flex-wrap:nowrap !important; align-items:center !important; align-content:center !important; gap:4px !important; min-width:0 !important; overflow:hidden !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name > span:not(.stu-avatar){display:none !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .stu-avatar{width:28px !important; height:28px !important; min-width:28px !important; flex:0 0 28px !important; font-size:11.5px !important; border-radius:50% !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .name-btn,
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .name-btn:hover{display:inline-flex !important; align-items:center !important; gap:2px !important; min-width:0 !important; min-height:0 !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; font-size:16.5px !important; font-weight:900 !important; line-height:1.15 !important; letter-spacing:-.03em !important; color:#0F172A !important; text-decoration:none !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .name-btn .sex,
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .name-btn .dot-follow{display:none !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .name-btn .streak-badge{font-size:11px !important; padding:1px 4px !important; border-radius:6px !important; white-space:nowrap !important; line-height:1.2 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-sub{display:none !important;}
+
+  /* [출석] [결석] [심방] — 한 줄 · 36px · 뚜렷한 색 대비 */
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status{grid-area:status !important; display:block !important; min-width:0 !important; width:auto !important; margin:0 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-row{display:flex !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:flex-end !important; gap:4px !important; width:auto !important; max-width:none !important; margin:0 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn{flex:0 0 auto !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:2px !important; width:auto !important; min-width:0 !important; height:36px !important; min-height:36px !important; margin:0 !important; padding:0 7px !important; font-size:14.5px !important; font-weight:900 !important; line-height:1 !important; letter-spacing:-.04em !important; border-width:1.5px !important; border-radius:9px !important; white-space:nowrap !important; box-shadow:none !important; overflow:visible !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn .ic{font-size:14px !important; line-height:1 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn.present{background:#ECFDF3 !important; border-color:#16A34A !important; color:#14532D !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn.absent{background:#FEF2F2 !important; border-color:#DC2626 !important; color:#7F1D1D !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn.vis{background:#F3F0FF !important; border-color:#7C6BD0 !important; color:#4C1D95 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn.present.on{background:#16A34A !important; border-color:#15803D !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(22,163,74,.7) !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn.absent.on{background:#DC2626 !important; border-color:#B91C1C !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(220,38,38,.7) !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn.vis.on{background:#6D28D9 !important; border-color:#5B21B6 !important; color:#FFFFFF !important; box-shadow:0 2px 6px -3px rgba(109,40,217,.7) !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn:active{transform:scale(.96) !important;}
+
+  /* 결석 사유 — 평소 숨김 · 결석(v383-absent)이거나 사유가 적혀 있을 때(v383-note)만 펼침 */
+  body.admin-mode #section-attendance #attendance-list .att-row .att-memo{grid-area:memo !important; display:none !important; width:100% !important; min-width:0 !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row.v383-absent .att-memo,
+  body.admin-mode #section-attendance #attendance-list .att-row.v383-note .att-memo{display:block !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-memo .input{display:block !important; width:100% !important; height:36px !important; min-height:36px !important; margin:3px 0 2px !important; padding:4px 9px !important; font-size:15px !important; font-weight:700 !important; border:1.5px solid #CBD5E1 !important; border-radius:9px !important; background:#FFFFFF !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row.v383-absent .att-memo .input{border-color:#FCA5A5 !important; background:#FFFDFD !important;}
+
+  /* 반별 머리글 — 전체 볼 때만(반 하나 고르면 숨김), 한 줄 슬림 */
+  body.admin-mode #section-attendance #attendance-list .att-group-head{margin:3px 0 0 !important; padding:3px 8px !important; min-height:0 !important; height:auto !important; font-size:13px !important; font-weight:900 !important; line-height:1.3 !important; border-radius:8px !important;}
+  body.admin-mode #section-attendance.v383-oneclass #attendance-list .att-group-head{display:none !important;}
+}
+@media (max-width:380px){
+  body.admin-mode #att-class-chips .classchip{font-size:15px !important; min-height:46px !important; height:46px !important; padding:0 2px !important;}
+  body.admin-mode #att-class-chips .classchip .cnt{min-width:22px !important; height:22px !important; padding:0 4px !important; font-size:13px !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .stu-avatar{width:26px !important; height:26px !important; min-width:26px !important; flex:0 0 26px !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-name .name-btn{font-size:16px !important;}
+  body.admin-mode #section-attendance #attendance-list .att-row .att-status .st-btn{height:36px !important; padding:0 5px !important; font-size:13.5px !important;}
+}
+
+/* ── ④ ⚙️ 관리 설정 한눈에 › 📌 주일·보고 바로가기 맨 앞 [✅ 반별 출석 체크] ──
+   (타일 한 칸 — 2칸 배치 그대로라 모달 높이는 382판과 같고 스크롤 0 · 초록 포인트로 눈에 띄게) */
+body #admin-settings-hub-modal .ash-grid .ash-btn#ash-att-check{background:linear-gradient(180deg,#EAF7EE 0%,#D2EEDB 100%) !important; border:2px solid #1E7E5A !important; box-shadow:0 3px 10px -6px rgba(30,126,90,.55) !important;}
+body #admin-settings-hub-modal .ash-grid .ash-btn#ash-att-check b{color:#0B5A2A !important; font-size:16.5px !important; font-weight:900 !important;}
+body #admin-settings-hub-modal .ash-grid .ash-btn#ash-att-check .ash-ic{color:#0B5A2A !important;}
+body #admin-settings-hub-modal .ash-grid .ash-btn#ash-att-check:active{background:linear-gradient(180deg,#D9F1E1 0%,#C3E8D2 100%) !important; border-color:#17654A !important; filter:none !important; transform:scale(.985); box-shadow:none !important;}
+@media (max-width:380px), (max-width:440px) and (max-height:820px){
+  body #admin-settings-hub-modal .ash-grid .ash-btn#ash-att-check b{font-size:13.5px !important;}
+}
+</style>
+<script id="build-383">
+/* ==========================================================================
+   ⚡ 383) 2027-01-01 — 흥국 님 「출석 체크 최대한 빠르고 쉽게」 · 「반별로」 · 「관리설정 한눈에로」
+   ① 출석 화면(관리자모드 · 휴대폰): 반별 칩 → 학생 목록 순서로 보이게 하고(CSS order),
+      · 반 칩을 누르면 그 반 목록 머리([이 반 전원 출석] · [🙏 심방 한번에 체크])가 머리말 바로 아래로 오게 스크롤
+      · 출석 탭에 들어오면 반별 칩이 머리말 바로 아래로 오게 스크롤
+      · 반 하나를 고른 동안: 요약 줄에 반 이름 표시 · [✅ 출석 한번에 체크] 문구를 [✅ 이 반 전원 출석]으로
+        (같은 버튼 · 같은 onAttendanceBulkTopClick 핸들러 그대로 — 전원 출석이면 '↩️ 출석 한번에 해제' 그대로)
+   ② 학생 1줄 카드: [반 배지 3-1] — 기존 '3학년 · 1반 · 담당' 글자를 짧은 배지 하나로(글자만 바꿈)
+      · 결석(v383-absent)·사유 있음(v383-note)일 때만 '결석 사유' 입력칸 표시
+      · 버튼 [출석][결석] 클릭 직후·다시 그린 뒤 행 색(st-present/st-absent)과 사유 칸을 바로 맞춤
+   ③ ⚙️ 관리 설정 한눈에 › [✅ 반별 출석 체크] → 381판 복귀 루프(adminSettingsHubGo) 그대로 출석 탭으로
+   ④ 기존 함수·권한·canonJson()·340판 BethelSync·345~382 블록 무변경 · 저장(saveState) 호출 0 · 라이브 DB 쓰기 0
+   ========================================================================== */
+(function () {
+  if (window.__v383) return;
+
+  function mqMobile() { try { return window.matchMedia('(max-width:600px)').matches; } catch (e) { return false; } }
+  function isAdminBody() { try { return document.body.classList.contains('admin-mode'); } catch (e) { return false; } }
+  function teamVal() { var t = document.getElementById('att-filter-team'); return (t && t.value) ? String(t.value) : 'ALL'; }
+  function currentClass() {
+    try {
+      var v = teamVal();
+      if (!v || v === 'ALL') return null;
+      if (v === CANAAN_CLASS_ID) return createCanaanClass();
+      return getClassById(v) || null;
+    } catch (e) { return null; }
+  }
+  function classTitle(cls) {
+    try {
+      if (!cls) return '';
+      if (isCanaanClass(cls)) return '🏜️ 광야';
+      if (String(cls.grade || '') === NEW_FAMILY_GRADE || cls.id === NEW_FAMILY_CLASS_ID) return '새가족반';
+      return classDisplayName(cls) || '';
+    } catch (e) { return ''; }
+  }
+  function shortBadgeOf(stu) {
+    try {
+      if (!stu) return '';
+      if (isCanaanStudent(stu)) return '광야';
+      if (String(stu.grade || '') === NEW_FAMILY_GRADE) return '새가족';
+      var cls = getClassById(classIdOf(stu));
+      return cls ? (quickClassLabelOf(cls) || '') : '';
+    } catch (e) { return ''; }
+  }
+
+  /* 관리자모드 · 휴대폰(≤600px)에서만 이 화면을 바꾼다 — 교사모드·넓은 화면은 그대로 */
+  function slimOn() { return isAdminBody() && mqMobile(); }
+
+  /* ── ② 한 학생 줄: 짧은 반 배지 · 상태 색 · 결석 사유 칸 표시 ── */
+  function paintRow(row) {
+    if (!row || row.classList.contains('other-readonly')) return;
+    var am = slimOn();
+    var sid = row.getAttribute('data-student-id') || '';
+    var stu = null;
+    try { stu = (appState.students || []).filter(function (s) { return s.id === sid; })[0] || null; } catch (e) { stu = null; }
+    var badge = row.querySelector('.att-cls .badge');
+    if (badge) {
+      if (am) {
+        if (stu) {
+          if (!badge.hasAttribute('data-v383-orig')) badge.setAttribute('data-v383-orig', badge.textContent || '');
+          var sb = shortBadgeOf(stu);
+          if (sb && badge.textContent !== sb) badge.textContent = sb;
+          try { badge.title = String(stu.grade || '') + ' ' + String(stu.team || ''); } catch (e0) { /* 무시 */ }
+        }
+      } else if (badge.hasAttribute('data-v383-orig')) {
+        /* 넓은 화면으로 돌아오면 원래 배지 글자 그대로 되돌림 */
+        var orig = badge.getAttribute('data-v383-orig');
+        if (badge.textContent !== orig) badge.textContent = orig;
+        badge.removeAttribute('data-v383-orig');
+        badge.removeAttribute('title');
+      }
+    }
+    if (!am) {
+      row.classList.remove('v383-absent', 'v383-note');
+      return;
+    }
+    var absBtn = row.querySelector('.st-btn.absent');
+    var presBtn = row.querySelector('.st-btn.present');
+    var absOn = !!(absBtn && absBtn.classList.contains('on'));
+    var presOn = !!(presBtn && presBtn.classList.contains('on'));
+    var base = row.getAttribute('data-v383-base');
+    if (base === null) {
+      base = row.classList.contains('st-present') ? 'st-present'
+        : row.classList.contains('st-absent') ? 'st-absent'
+          : row.classList.contains('st-worship') ? 'st-worship'
+            : row.classList.contains('st-excused') ? 'st-excused' : '';
+      row.setAttribute('data-v383-base', base);
+    }
+    var nextState = '';
+    var absent = false;
+    if (absOn) { nextState = 'st-absent'; absent = true; }
+    else if (presOn) { nextState = 'st-present'; }
+    else if (base !== 'st-present' && base !== 'st-absent') { nextState = base; }   /* 본당예배 등은 그대로 */
+    row.classList.remove('st-present', 'st-absent', 'st-worship', 'st-excused');
+    if (nextState) row.classList.add(nextState);
+    var inp = row.querySelector('.att-memo .input');
+    var hasNote = !!(inp && String(inp.value || '').trim());
+    row.classList.toggle('v383-absent', absent);
+    row.classList.toggle('v383-note', hasNote);
+  }
+
+  /* ── [✅ 이 반 전원 출석] 문구 · 요약 줄에 반 이름 (같은 버튼 · 같은 핸들러) ── */
+  function relabelBulk() {
+    try {
+      if (!slimOn()) return;
+      var btn = document.getElementById('att-bulk-top-present');
+      if (!btn) return;
+      var cls = currentClass();
+      if (!cls) return;                     /* 전체 보기 — 기존 문구 '✅ 출석 한번에 체크' 그대로 */
+      var allOn = false;
+      try { allOn = (typeof attendanceBulkTopAllPresent === 'function') && attendanceBulkTopAllPresent(); } catch (e0) { allOn = false; }
+      if (allOn) return;                    /* 전원 출석 뒤 '↩️ 출석 한번에 해제' 그대로 */
+      var want = '✅ 이 반 전원 출석';
+      if (btn.textContent !== want) btn.textContent = want;
+      btn.setAttribute('aria-label', want);
+      btn.title = '이 반 학생 전원을 출석으로 표시합니다 — 결석생만 톡 누르면 끝';
+    } catch (e) { /* 무시 */ }
+  }
+  function relabelSummary() {
+    try {
+      if (!slimOn()) return;
+      var el = document.getElementById('att-list-summary-text');
+      if (!el) return;
+      var cls = currentClass();
+      if (!cls) return;
+      var title = classTitle(cls);
+      if (!title) return;
+      var txt = el.textContent || '';
+      if (txt.indexOf('표시 ') >= 0) {
+        var next = txt.replace('표시 ', title + ' ');
+        if (txt !== next) el.textContent = next;
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  function paintAll() {
+    var sec = document.getElementById('section-attendance');
+    if (!sec) return;
+    var am = slimOn();
+    sec.classList.toggle('v383-oneclass', am && !!currentClass());
+    var rows = sec.querySelectorAll('#attendance-list .att-row[data-student-id]');
+    for (var i = 0; i < rows.length; i++) paintRow(rows[i]);
+    if (am) { relabelBulk(); relabelSummary(); }
+  }
+  var rafId = 0;
+  function schedule() {
+    if (rafId) return;
+    try { rafId = (window.requestAnimationFrame || window.setTimeout)(function () { rafId = 0; paintAll(); }, 0); }
+    catch (e) { rafId = 0; paintAll(); }
+  }
+
+  /* ── 머리말 높이 — 고정 머리말(.masthead · solo 파랑 바) 바로 아래로 맞춘다 ── */
+  function topBarH() {
+    var h = 0;
+    try {
+      ['.masthead', '#solo-home-bar'].forEach(function (sel) {
+        var e = document.querySelector(sel);
+        if (!e) return;
+        var c = getComputedStyle(e);
+        if (c.display === 'none' || c.visibility === 'hidden') return;
+        var r = e.getBoundingClientRect();
+        if (r.height > 0 && r.top <= 1) h = Math.max(h, r.height);
+      });
+    } catch (e) { /* 무시 */ }
+    return h;
+  }
+  function scrollToEl(el) {
+    if (!el || !slimOn()) return;
+    var y = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - topBarH() - 2;
+    if (!(y > 0)) y = 0;
+    try { window.scrollTo(0, y); } catch (e) { /* 무시 */ }
+  }
+  function scrollToList() { scrollToEl(document.querySelector('#section-attendance > .panel.panel-flush')); }
+  function scrollToChips() { scrollToEl(document.getElementById('att-class-chips')); }
+
+  /* ── ① 반 칩을 누르면: 칩 → 목록 순서로 다시 칠하고 목록 머리로 스크롤 ── */
+  var oSetChip = window.setClassChip;
+  if (typeof oSetChip === 'function' && !oSetChip.__v383) {
+    var wSetChip = function (scope, classId) {
+      var r = oSetChip.apply(this, arguments);
+      try {
+        if (String(scope) === 'att') { paintAll(); scrollToList(); }
+      } catch (e) { /* 무시 */ }
+      return r;
+    };
+    wSetChip.__v383 = true;
+    window.setClassChip = wSetChip;
+  }
+  var oSelectClass = window.selectAttendanceClass;
+  if (typeof oSelectClass === 'function' && !oSelectClass.__v383) {
+    var wSelectClass = function () {
+      var r = oSelectClass.apply(this, arguments);
+      try { paintAll(); scrollToList(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    wSelectClass.__v383 = true;
+    window.selectAttendanceClass = wSelectClass;
+  }
+
+  /* ── 출석 탭에 들어오면 반별 칩이 머리말 바로 아래로 ── */
+  var enterTimer = 0;
+  var enterUntil = 0;
+  function enterTick() {
+    enterTimer = 0;
+    try {
+      if (typeof currentTab !== 'undefined' && currentTab !== 'attendance') return;
+      var list = document.getElementById('attendance-list');
+      if (!list || !list.children.length) {
+        if (Date.now() < enterUntil) enterTimer = setTimeout(enterTick, 40);
+        return;
+      }
+      if (!slimOn()) return;
+      paintAll();
+      if (currentClass()) scrollToList(); else scrollToChips();
+    } catch (e) { /* 무시 */ }
+  }
+  var oSwitch = window.switchTab;
+  if (typeof oSwitch === 'function' && !oSwitch.__v383) {
+    var wSwitch = function (tabName) {
+      var prev = '';
+      try { prev = (typeof currentTab !== 'undefined') ? currentTab : ''; } catch (e0) {}
+      var r = oSwitch.apply(this, arguments);
+      try {
+        if (String(tabName) === 'attendance' && prev !== 'attendance') {
+          enterUntil = Date.now() + 1600;
+          clearTimeout(enterTimer);
+          enterTimer = setTimeout(enterTick, 30);
+        }
+      } catch (e1) { /* 무시 */ }
+      return r;
+    };
+    wSwitch.__v383 = true;
+    window.switchTab = wSwitch;
+  }
+
+  /* ── [출석]·[결석] 클릭 직후: 그 줄의 색·사유 칸을 바로 맞춤 (기존 onclick 뒤에 같은 일만) ── */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('#attendance-list .att-row .st-btn');
+    if (!b) return;
+    setTimeout(function () {
+      try {
+        var row = b.closest ? b.closest('.att-row') : null;
+        if (row) paintRow(row);
+        relabelBulk();
+      } catch (e0) { /* 무시 */ }
+    }, 0);
+  }, true);
+  function onMemoChanged(e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#attendance-list .att-memo .input')) return;
+    try { var row = t.closest('.att-row'); if (row) paintRow(row); } catch (e0) { /* 무시 */ }
+  }
+  document.addEventListener('input', onMemoChanged, true);
+  document.addEventListener('change', onMemoChanged, true);
+
+  /* ── 목록을 다시 그릴 때마다(반 필터·정렬·전원 출석 등) 1줄 카드 상태를 다시 칠함 ── */
+  function hookList() {
+    var list = document.getElementById('attendance-list');
+    if (!list || list.__v383mo) return;
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () { schedule(); });
+      mo.observe(list, { childList: true });
+      list.__v383mo = mo;
+    } else {
+      list.__v383mo = true;
+    }
+  }
+
+  /* ── 전원 출석 버튼 문구를 칠할 때마다 함께 맞춤 ── */
+  if (typeof window.paintAttBulkTopButtons === 'function' && !window.paintAttBulkTopButtons.__v383) {
+    var oPaintBulk = window.paintAttBulkTopButtons;
+    var wPaintBulk = function () {
+      var r = oPaintBulk.apply(this, arguments);
+      try { relabelBulk(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    wPaintBulk.__v383 = true;
+    window.paintAttBulkTopButtons = wPaintBulk;
+    window.__updateAttBulkTop = wPaintBulk;
+  }
+
+  /* ── ③ ⚙️ 관리 설정 한눈에 › [✅ 반별 출석 체크] → 381판 복귀 루프 그대로 출석 탭으로 ── */
+  function openAttCheck() {
+    try {
+      var tmp = document.getElementById('att-filter-team');
+      if (tmp && tmp.value && tmp.value !== 'ALL') { /* 반은 그대로 두고 */ }
+      switchTab('attendance', { sync: true });
+      enterUntil = Date.now() + 1600;
+      clearTimeout(enterTimer);
+      enterTimer = setTimeout(enterTick, 40);
+    } catch (e) { /* 무시 */ }
+  }
+  if (typeof window.adminSettingsHubGo === 'function' && !window.adminSettingsHubGo.__v383) {
+    var oHubGo = window.adminSettingsHubGo;
+    var wHubGo = function (which) {
+      if (String(which) === 'att-check') {
+        var r = oHubGo.call(this, 'att-check');      /* 381판 래퍼: 하위 메뉴로 표시 + 복귀 루프 켬 + 허브 닫힘 */
+        setTimeout(openAttCheck, 140);
+        return r;
+      }
+      return oHubGo.apply(this, arguments);
+    };
+    wHubGo.__v383 = true;
+    window.adminSettingsHubGo = wHubGo;
+  }
+
+  hookList();
+  schedule();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { hookList(); schedule(); });
+  }
+  window.addEventListener('resize', function () { schedule(); });
+
+  window.__v383 = {
+    paintAll: paintAll, paintRow: paintRow, shortBadgeOf: shortBadgeOf, relabelBulk: relabelBulk,
+    relabelSummary: relabelSummary, scrollToList: scrollToList, scrollToChips: scrollToChips,
+    openAttCheck: openAttCheck, currentClassTitle: function () { return classTitle(currentClass()); }
+  };
 })();
 </script>
 </body>
