@@ -12215,6 +12215,12 @@ html.hub-boot-failed .hub-boot-actions{display:flex}
 
     <div id="stu-contact-strip" class="contact-strip hidden" aria-label="학생·보호자 빠른 연락"></div>
 
+    <!-- 📇 376) 학생·보호자 번호를 휴대폰 연락처(.vcf)로 저장 — 담임 · 관리자 · 다른 반 읽기 전용 모두 -->
+    <div id="stu-vcf-bar" class="stu-vcf-bar hidden">
+      <button type="button" id="btn-stu-vcf-save" class="stu-vcf-btn" aria-disabled="true" onclick="saveStudentContactVcf()">📇 내 연락처에 저장</button>
+      <span id="stu-vcf-hint" class="stu-vcf-hint">학생·보호자 번호를 연락처로 저장 (.vcf)</span>
+    </div>
+
     <div class="modal-tabs">
       <button id="modal-subtab-overview" class="mtab active" onclick="switchModalSubtab('overview')">출석 · 심방 기록</button>
       <button id="modal-subtab-profile" class="mtab" onclick="switchModalSubtab('profile')">개인신상 카드</button>
@@ -31655,6 +31661,7 @@ function openNewStudentModal() {
   const evHeadNew = document.getElementById('modal-stu-evang');
   if (evHeadNew) { evHeadNew.textContent = ''; evHeadNew.classList.add('hidden'); }
   renderProfileContactActions(null);
+  renderStudentVcfBar(null);   /* 📇 376) 새 학생은 저장 전이라 연락처 저장 버튼 숨김 */
   loadEditNewcomerForm(null);
 
   document.getElementById('modal-stu-badge').textContent = '신규 등록';
@@ -31749,6 +31756,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
     const _clsRO = getClassInfo(stu.grade, stu.team);
     document.getElementById('modal-stu-badge').textContent = classDisplayLabel(stu.grade, _clsRO.name) + (_clsRO.teacher ? ' (' + _clsRO.teacher + ')' : '');
     document.getElementById('modal-stu-title').textContent = stu.name + ' 학생';
+    renderStudentVcfBar(stu);   /* 📇 376) 다른 반 읽기 전용도 연락처 저장 버튼 — 학생 본인 번호가 있을 때만 켜진다 */
     openModal('student-detail-modal');
     const _bodyRO = document.querySelector('#student-detail-modal .modal-body');
     if (_bodyRO) _bodyRO.scrollTop = 0;
@@ -31795,6 +31803,7 @@ function openStudentDetailModal(studentId, initialSubtab) {
   }
   renderStudentContactStrip(stu);
   renderProfileContactActions(stu);
+  renderStudentVcfBar(stu);   /* 📇 376) 연락처 띠 아래 「📇 내 연락처에 저장」 버튼 */
   loadEditNewcomerForm(stu);
   try { syncPrayerNeedChecks(); } catch (e) { /* 무시 */ }
 
@@ -32916,6 +32925,139 @@ function renderStudentContactStrip(stu) {
   box.classList.remove('hidden');
 }
 
+/* 📇 376) 학생 신상 카드 — 「내 연락처에 저장」(.vcf · vCard 3.0 · UTF-8 · CRLF)
+   흥국 님 "학생 신상에서 내 연락처에 저장 할수 있어" (2026-12-31)
+   · 학생·보호자 번호로 휴대폰 연락처 파일만 만든다 — saveState·통신 없음(라이브 DB 쓰기 0)
+   · 담임 · 관리자 · 다른 반 읽기 전용(#modal-other-readonly) 모두 같은 버튼(#stu-vcf-bar)을 본다
+   · 학생 본인 번호(stu.phone)가 없으면 버튼이 .is-off 가 되고, 누르면 "등록된 학생 연락처가 없어요" 안내만 한다 */
+function studentVcfPhone(stu) {
+  if (!stu) return { raw: '', digits: '', display: '' };
+  let raw = String(stu.phone || '');
+  const dlg = document.getElementById('student-detail-modal');
+  if (dlg && !dlg.classList.contains('other-readonly') && currentEditingStudentId === stu.id) {
+    const el = document.getElementById('edit-stu-phone');
+    if (el && typeof el.value === 'string') raw = el.value;
+  }
+  const info = splitPhoneText(raw);
+  return { raw: raw, digits: info.digits, display: info.display };
+}
+
+/* 학년·반 한 마디 — '3학년 3반' · '새가족반' · '광야' */
+function studentVcfClassLabel(stu) {
+  if (!stu) return '';
+  const cls = getClassInfo(stu.grade, stu.team);
+  return classDisplayLabel(stu.grade, cls.name);
+}
+
+/* 보호자 한 줄 — '어머니 김윤선 집사 010-2704-9712' (관계·성함이 있는 것만) */
+function studentVcfParentLine(stu) {
+  if (!stu) return '';
+  const phone = studentParentPhone(stu);
+  if (!phone) return '';
+  const who = [studentParentRelation(stu), studentParentName(stu)].filter(function (x) { return !!x; }).join(' ');
+  return (who ? who + ' ' : '') + phone;
+}
+
+/* vCard 글자값 이스케이프 (RFC 2426) */
+function vcardEscapeText(raw) {
+  return String(raw == null ? '' : raw)
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+/* 한 글자의 UTF-8 바이트 수 — 줄 접기(75바이트)에 쓴다 */
+function vcardUtf8Bytes(ch) {
+  const c = String(ch).codePointAt(0) || 0;
+  if (c < 0x80) return 1;
+  if (c < 0x800) return 2;
+  if (c < 0x10000) return 3;
+  return 4;
+}
+
+/* vCard 줄 접기 — 75바이트를 넘으면 CRLF + 공백으로 이어 붙인다(한글 글자 중간은 자르지 않는다) */
+function vcardFoldLine(line) {
+  const chars = Array.from(String(line == null ? '' : line));
+  const out = [];
+  let cur = '', bytes = 0, limit = 75;
+  for (let i = 0; i < chars.length; i++) {
+    const b = vcardUtf8Bytes(chars[i]);
+    if (cur && bytes + b > limit) { out.push(cur); cur = ''; bytes = 0; limit = 74; }
+    cur += chars[i]; bytes += b;
+  }
+  if (cur || !out.length) out.push(cur);
+  return out.join('\r\n ');
+}
+
+/* 학생 한 명 → vCard 3.0 문자열 (UTF-8 · 줄마다 CRLF) */
+function buildStudentVcard(stu) {
+  if (!stu) return '';
+  const ph = studentVcfPhone(stu);
+  if (!ph.digits) return '';
+  const name = String(stu.name || '').trim();
+  const clsLabel = studentVcfClassLabel(stu);
+  const org = '벧엘교회 고등부';
+  const fn = '[벧엘고등부] ' + name + (clsLabel ? ' (' + clsLabel + ')' : '');
+  const nameChars = Array.from(name);
+  const family = nameChars.length > 1 ? nameChars[0] : name;
+  const given = nameChars.length > 1 ? nameChars.slice(1).join('') : '';
+  const school = String(stu.school || '').trim();
+  const parentPhone = studentParentPhone(stu);
+  const parentLine = studentVcfParentLine(stu);
+  let note = org + (clsLabel ? ' ' + clsLabel : '');
+  if (school) note += ' / ' + school;
+  if (parentLine) note += ' · 보호자: ' + parentLine;
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N;CHARSET=UTF-8:' + vcardEscapeText(family) + ';' + vcardEscapeText(given) + ';;;',
+    'FN;CHARSET=UTF-8:' + vcardEscapeText(fn),
+    'ORG;CHARSET=UTF-8:' + vcardEscapeText(org),
+    'TEL;TYPE=CELL:' + ph.display
+  ];
+  if (parentPhone) lines.push('TEL;TYPE=HOME:' + parentPhone);
+  lines.push('NOTE;CHARSET=UTF-8:' + vcardEscapeText(note));
+  lines.push('END:VCARD');
+  return lines.map(vcardFoldLine).join('\r\n') + '\r\n';
+}
+
+/* 버튼 한 줄(#stu-vcf-bar) — 학생을 바꿀 때마다(읽기 전용 포함) 새로 그린다 */
+function renderStudentVcfBar(stu) {
+  const bar = document.getElementById('stu-vcf-bar');
+  const btn = document.getElementById('btn-stu-vcf-save');
+  const hint = document.getElementById('stu-vcf-hint');
+  if (!bar || !btn) return;
+  if (!stu) {
+    bar.classList.add('hidden');
+    btn.classList.remove('is-off');
+    btn.setAttribute('aria-disabled', 'true');
+    return;
+  }
+  const ph = studentVcfPhone(stu);
+  const has = !!ph.digits;
+  btn.classList.toggle('is-off', !has);
+  btn.setAttribute('aria-disabled', has ? 'false' : 'true');
+  btn.title = has
+    ? stu.name + ' 학생·보호자 번호를 연락처로 저장 (.vcf)'
+    : '등록된 학생 연락처가 없어요';
+  if (hint) hint.textContent = has ? '학생·보호자 번호를 연락처로 저장 (.vcf)' : '등록된 학생 연락처가 없어요';
+  bar.classList.remove('hidden');
+}
+
+/* [📇 내 연락처에 저장] — .vcf 파일만 내려받는다 (DB 쓰기 0 · 권한과 무관) */
+function saveStudentContactVcf() {
+  const stu = (appState.students || []).find(function (s) { return String(s.id) === String(currentEditingStudentId); }) || null;
+  if (!stu) { showToast('학생 정보를 찾지 못했습니다. 창을 다시 열어 주세요.', 'error'); return; }
+  const ph = studentVcfPhone(stu);
+  if (!ph.digits) { showToast('등록된 학생 연락처가 없어요', 'warning'); return; }
+  const vcard = buildStudentVcard(stu);
+  if (!vcard) { showToast('등록된 학생 연락처가 없어요', 'warning'); return; }
+  const safeName = String(stu.name || '').replace(/[\\/:*?"<>|]/g, '').trim() || '학생';
+  downloadFile(vcard, safeName + '_연락처.vcf', 'text/vcard;charset=utf-8');
+  showToast('📇 ' + safeName + ' 학생 연락처 파일(.vcf)을 만들었어요. 내려받은 파일을 누르면 휴대폰 연락처에 저장됩니다.', undefined, { ms: 4200 });
+}
+
 /* 개인신상 카드 탭 — 연락처 입력칸 바로 아래 버튼 */
 function contactInlineHtml(rawPhone, ownerKind, ownerId, target, body) {
   const info = splitPhoneText(rawPhone);
@@ -32945,6 +33087,7 @@ function onStudentPhoneInput() {
   if (!stu) return;
   renderStudentContactStrip(stu);
   renderProfileContactActions(stu);
+  renderStudentVcfBar(stu);   /* 📇 376) 번호를 고치는 대로 버튼 켜짐/꺼짐 */
 }
 
 /* 보호자 성함을 치는 동안에도 위 보호자(어머니 · 성함) 라벨이 바로 따라 바뀐다 */
@@ -35967,7 +36110,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 13:20';
+const APP_BUILD = '2026-12-31 19:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -65003,6 +65146,36 @@ body #pastor-quick-actions.pqm .pqm-teacher-links .pqm-hub-btn{
 body #pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short,
 body #pastor-quick-actions.pqm .pqm-shortcuts .pqm-short{
   box-shadow:0 1px 2px rgba(31,31,34,.03) !important;
+}
+</style>
+<style id="build-376">
+/* ==========================================================================
+   📇 376) 2026-12-31 — 흥국 님 「학생 신상에서 내 연락처에 저장 할수 있어」
+   학생 신상 카드(#student-detail-modal) 연락처 띠(#stu-contact-strip) 바로 아래 #stu-vcf-bar 한 줄
+   ① 연락처 띠와 이어지는 바탕 #f5f9ff · 경계 #e6eefc (이 창의 연락처 영역 그대로)
+   ② [📇 내 연락처에 저장] — 노르딕 팔레트(368)의 차분한 매트 화이트 버튼
+      · #FFFFFF · 1px solid #DCD6CE · 딥 차콜 #1F1F22 · 그림자 0 2px 6px rgba(31,31,34,.06)
+      · 누르면(:active) #EBE6E0 · 테두리 #CFC7BC · 살짝 눌림(scale .985) · 그림자 없음
+   ③ 번호가 없을 때(.is-off) — #F1EDE8 바탕 · #E2DCD4 테두리 · #9A938B 글씨 (누르면 안내 토스트)
+   ④ 옆 안내 글씨 #6B6560 · 12px — 학생·보호자 번호를 연락처로 저장 (.vcf)
+   ⑤ 🙏 심방 전용 모드(.vis-only)에서는 숨김 — 제목 한 줄 + ✕ 만 남긴다 (2026-12-20 그대로)
+   ⑥ 글씨 — 앱 전체 button 규칙(16px) 그대로 · 안내 12px (큰 글씨 13px) · 큰 글씨 모드 버튼 높이 44px · 좁은 화면(≤380px) 여백 보정
+   · CSS 표시 규칙만 — 그 밖의 DOM·함수·권한·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+#student-detail-modal #stu-vcf-bar{flex:0 0 auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 16px 10px;background:#f5f9ff;border-bottom:1px solid #e6eefc}
+#student-detail-modal #stu-vcf-bar.hidden{display:none}
+#student-detail-modal #stu-vcf-bar .stu-vcf-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid #DCD6CE;border-radius:11px;background:#FFFFFF;color:#1F1F22;font-family:inherit;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(31,31,34,.06);-webkit-tap-highlight-color:rgba(31,31,34,.06)}
+#student-detail-modal #stu-vcf-bar .stu-vcf-btn:active{background:#EBE6E0;border-color:#CFC7BC;transform:scale(.985);box-shadow:none}
+#student-detail-modal #stu-vcf-bar .stu-vcf-btn.is-off{background:#F1EDE8;border-color:#E2DCD4;color:#9A938B;box-shadow:none}
+#student-detail-modal #stu-vcf-bar .stu-vcf-btn.is-off:active{background:#EBE6E0;border-color:#DCD6CE}
+#student-detail-modal #stu-vcf-bar .stu-vcf-hint{flex:1 1 120px;min-width:0;font-size:12px;font-weight:700;color:#6B6560;line-height:1.35;letter-spacing:-.01em}
+#student-detail-modal.vis-only #stu-vcf-bar{display:none!important}
+body.large-font #student-detail-modal #stu-vcf-bar .stu-vcf-btn{min-height:44px;padding:0 15px}
+body.large-font #student-detail-modal #stu-vcf-bar .stu-vcf-hint{font-size:13px}
+@media (max-width:380px){
+  #student-detail-modal #stu-vcf-bar{padding-left:12px;padding-right:12px;gap:7px}
+  #student-detail-modal #stu-vcf-bar .stu-vcf-btn{padding:0 11px}
+  #student-detail-modal #stu-vcf-bar .stu-vcf-hint{font-size:11px}
 }
 </style>
 </body>
