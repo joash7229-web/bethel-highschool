@@ -36110,7 +36110,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2026-12-31 20:30';
+const APP_BUILD = '2026-12-31 22:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -55312,6 +55312,7 @@ document.addEventListener('click',function(e){
  var me=(typeof myTeacher==='function')?myTeacher():null;
  var teacher=(cls&&cls.teacher)||(me&&me.name?(typeof teacherHonorName==='function'?teacherHonorName(me.name):me.name):'')||appState.lastTeacherName||'';
  appState.visitations.push({id:'vis_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),studentId:sid,date:date,type:'카톡/문자',teacher:teacher,content:'문자로 안부를 나눴습니다.',prayer:'',followup:false,createdAt:Date.now()});
+ try{if(typeof window.autoAttForKakaoVisit378==='function')window.autoAttForKakaoVisit378(date,sid,'카톡/문자');}catch(_e378){}
  if(typeof saveState==='function')saveState();
  paintAttVisBtn(b,sid,true);
 },true);
@@ -65208,5 +65209,257 @@ body.large-font #student-detail-modal #stu-vcf-bar .stu-vcf-hint{font-size:13px}
   #student-detail-modal #stu-vcf-bar .stu-vcf-hint{font-size:11px}
 }
 </style>
+<script id="build-378">
+/* ==========================================================================
+   🟢 378) 2026-12-31 — 흥국 님 「카톡/문자 심방 → 출석 자동 체크」 · 「앞으로 계속」
+   규칙: 카톡/문자(옛 저장값 '문자' · '카톡' 포함) 심방이 저장·반영되면
+         → 그 심방 날짜(date)의 출석 기록이 '미체크'(칸 없음 · status 빈 값)일 때만 '출석'으로 채운다.
+         → 이미 '출석'·'결석'·'본당예배' 등 명시적 값이 있으면 절대 덮어쓰지 않는다. (note 등 다른 칸은 그대로 보존)
+   경로 A) visit-form.html → bethel_visit_inbox → app.html (fetchVisitInbox 결과 반영 시)
+   경로 B) app.html 안에서 직접 심방 기록 추가·수정·빠른 체크(카톡/문자)
+   · 경로 A 는 서버 첫 동기화(initialPullDone · hasAcceptedRemoteState) 뒤에만 적용한다
+     — 폰에 남은 옛 출석 값이 서버의 '결석'을 덮지 않게.
+   · 한 번 처리한 카톡 링크 기록(날짜·학생·updatedAt)은 이 기기에서 다시 건드리지 않는다
+     (선생님이 출석을 직접 '미체크'로 되돌리면 되살리지 않는다).
+   · 저장은 기존 saveState() → 340판 BethelSync 그대로 (바뀐 칸만 PATCH · _meta 잠금 그대로)
+   · canonJson() · 340판 BethelSync 코드 무변경 · 색·DOM 무변경 · 라이브 DB 직접 쓰기 0
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var KAKAO_TYPES = { '카톡/문자': 1, '문자': 1, '카톡': 1, '카톡문자': 1, '문자심방': 1 };
+  var DONE_KEY = 'bethel_auto_att378_done_v1';
+
+  window._autoAtt378LastMarked = [];
+  window._autoAtt378Log = [];
+
+  function norm378(s) { return String(s == null ? '' : s).trim(); }
+  function isKakaoVisType378(t) { return !!KAKAO_TYPES[norm378(t)]; }
+  function isDate378(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')); }
+  function studentOf378(sid) {
+    try { return (appState.students || []).filter(function (s) { return String(s.id) === String(sid); })[0] || null; }
+    catch (e) { return null; }
+  }
+  function attStatus378(date, sid) {
+    try {
+      var day = (appState.attendance && appState.attendance[date]) || {};
+      var rec = day[sid];
+      return (rec && typeof rec === 'object') ? norm378(rec.status) : '';
+    } catch (e) { return ''; }
+  }
+  function log378(kind, extra) {
+    try {
+      var row = { kind: kind, at: Date.now() };
+      if (extra) Object.keys(extra).forEach(function (k) { row[k] = extra[k]; });
+      window._autoAtt378Log.push(row);
+      if (window._autoAtt378Log.length > 200) window._autoAtt378Log.shift();
+    } catch (e) {}
+  }
+  /* 미체크(칸 없음 · status 빈 값)일 때만 '출석'으로 채운다 — 이미 값이 있으면 false */
+  function markAttendanceIfUnchecked378(date, sid) {
+    date = String(date || ''); sid = String(sid || '');
+    if (!isDate378(date) || !sid) return false;
+    if (!studentOf378(sid)) return false;
+    var cur = attStatus378(date, sid);
+    if (cur !== '') { log378('kept', { date: date, studentId: sid, status: cur }); return false; }
+    if (!appState.attendance || typeof appState.attendance !== 'object') appState.attendance = {};
+    if (!appState.attendance[date] || typeof appState.attendance[date] !== 'object') appState.attendance[date] = {};
+    var prev = appState.attendance[date][sid];
+    var next = {};
+    if (prev && typeof prev === 'object') Object.keys(prev).forEach(function (k) { next[k] = prev[k]; });
+    next.status = '출석';
+    if (next.note == null) next.note = '';
+    appState.attendance[date][sid] = next;
+    var stu = studentOf378(sid);
+    var row = { date: date, studentId: sid, name: stu ? stu.name : '', status: '출석' };
+    window._autoAtt378LastMarked.push(row);
+    log378('marked', { date: date, studentId: sid, name: row.name });
+    return true;
+  }
+
+  function repaint378() {
+    try { if (typeof currentTab !== 'undefined' && currentTab === 'myclass') renderMyClassView(); } catch (e0) {}
+    try { if (typeof currentTab !== 'undefined' && currentTab === 'attendance') renderAttendanceView(); } catch (e1) {}
+    try { if (typeof currentTab !== 'undefined' && currentTab === 'visitation') renderVisitationView(); } catch (e2) {}
+    try { if (typeof currentTab !== 'undefined' && currentTab === 'pastor') renderPastorView(); } catch (e3) {}
+    try { if (typeof currentEditingStudentId !== 'undefined' && currentEditingStudentId) renderModalVisitations(currentEditingStudentId); } catch (e4) {}
+    try { var hub = document.getElementById('student-hub-modal'); if (hub && hub.classList.contains('open') && typeof renderStudentHub === 'function') renderStudentHub(); } catch (e5) {}
+  }
+  function toast378(msg) { try { if (typeof showToast === 'function') showToast(msg, 'info'); } catch (e) {} }
+
+  /* ===================== 경로 B) 앱 안에서 저장된 심방 기록 ===================== */
+  /* 카톡/문자 심방 1건이 저장됐을 때 — 그 심방 날짜의 출석이 미체크면 '출석'으로 */
+  window.autoAttForKakaoVisit378 = function (date, studentId, types) {
+    var list = Array.isArray(types) ? types : [types];
+    var hit = false;
+    for (var i = 0; i < list.length; i++) if (isKakaoVisType378(list[i])) { hit = true; break; }
+    if (!hit) return false;
+    window._autoAtt378LastMarked = [];
+    if (!markAttendanceIfUnchecked378(date, studentId)) return false;
+    try { saveState(); } catch (e) {}
+    try { repaint378(); } catch (e2) {}
+    try {
+      var stu = studentOf378(String(studentId || ''));
+      toast378('💬 ' + ((stu && stu.name) || '학생') + ' 카톡/문자 심방 → ' + String(date) + ' 출석 자동 체크 ✓');
+    } catch (e3) {}
+    return true;
+  };
+
+  /* 앱 안의 심방 기록 저장 함수 7곳 — 저장 전후를 비교해 새로 생기거나 방법이 바뀐 심방 기록만 살핀다 */
+  function visSig378(v) {
+    return [norm378(v.date), norm378(v.studentId), norm378(v.type), norm378(v.method)].join('|');
+  }
+  function snapVis378() {
+    var m = {};
+    try {
+      (appState.visitations || []).forEach(function (v) {
+        if (v && v.id != null) m[String(v.id)] = visSig378(v);
+      });
+    } catch (e) {}
+    return m;
+  }
+  function applyVisDiff378(before) {
+    var list = (appState && Array.isArray(appState.visitations)) ? appState.visitations : [];
+    var marked = [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (!v || v.id == null) continue;
+      if (before[String(v.id)] === visSig378(v)) continue;   /* 새 기록도, 고친 기록도 아님 */
+      if (!isKakaoVisType378(v.type)) continue;
+      if (markAttendanceIfUnchecked378(norm378(v.date), norm378(v.studentId))) marked.push(v);
+    }
+    if (!marked.length) return marked;
+    try { saveState(); } catch (e0) {}
+    try { repaint378(); } catch (e1) {}
+    try {
+      var first = studentOf378(String(marked[0].studentId));
+      toast378('💬 카톡/문자 심방 → ' + ((first && first.name) || '학생') +
+        (marked.length > 1 ? ' 외 ' + (marked.length - 1) + '명' : '') + ' ' + norm378(marked[0].date) + ' 출석 자동 체크 ✓');
+    } catch (e2) {}
+    return marked;
+  }
+  function wrapVisSave378(name) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__v378) return;
+    var wrapped = function () {
+      var before = snapVis378();
+      var out = orig.apply(this, arguments);
+      try { applyVisDiff378(before); } catch (e) {}
+      return out;
+    };
+    wrapped.__v378 = true;
+    window[name] = wrapped;
+  }
+  ['handleQuickVisitationSubmit', 'handleModalVisitationSubmit', 'quickVisitCheck', 'bulkQuickSmsVisitationCheck',
+   'saveQuickVis', 'saveQuickVisHistEdit', 'hubSaveQuick'].forEach(wrapVisSave378);
+
+  /* ===================== 경로 A) visit-form.html → bethel_visit_inbox ===================== */
+  var inboxTimer = null, inboxTimerTries = 0;
+
+  function syncReady378() {
+    try {
+      if (typeof BethelSync === 'undefined' || !BethelSync.debug) return false;
+      var d = BethelSync.debug();
+      return !!(d && d.initialPullDone && d.hasAcceptedRemoteState);
+    } catch (e) { return false; }
+  }
+  /* 집에서 [오늘의 1명] → app.html?hub= 로 연 '읽기 전용' 바로 열기에서는 자동 출석 체크를 하지 않는다 */
+  function hubReadOnlyBoot378() {
+    try { return document.documentElement.classList.contains('hub-direct-boot'); } catch (e) { return false; }
+  }
+  function loadDone378() {
+    try { var raw = localStorage.getItem(DONE_KEY); var o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object') ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function saveDone378(o) {
+    try {
+      var keys = Object.keys(o);
+      if (keys.length > 600) { keys.sort(); keys.slice(0, keys.length - 500).forEach(function (k) { delete o[k]; }); }
+      localStorage.setItem(DONE_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function inboxItemSig378(it) {
+    var ms = [];
+    if (Array.isArray(it.methods)) it.methods.forEach(function (m) { ms.push(norm378(m)); });
+    if (it.method) ms.push(norm378(it.method));
+    return [norm378(it.date), norm378(it.studentId), norm378(it.updatedAt), ms.join(',')].join('|');
+  }
+  function ensureInboxTimer378() {
+    if (inboxTimer) return;
+    inboxTimerTries = 0;
+    inboxTimer = setInterval(function () {
+      inboxTimerTries += 1;
+      if (syncReady378()) {
+        clearInterval(inboxTimer); inboxTimer = null;
+        try { window.applyVisitInboxAutoAtt378(); } catch (e) {}
+      } else if (inboxTimerTries > 600) {   /* 500ms × 600 = 5분 — 그 안에 첫 동기화가 안 되면 멈춘다 */
+        clearInterval(inboxTimer); inboxTimer = null;
+      }
+    }, 500);
+  }
+  window.applyVisitInboxAutoAtt378 = function () {
+    var out = { ok: false, waiting: false, skipped: false, checked: 0, marked: [] };
+    try {
+      if (!window._bethelVisitInboxLoaded) return out;
+      var items = Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems : [];
+      out.checked = items.length;
+      if (hubReadOnlyBoot378()) { out.skipped = true; return out; }
+      if (!syncReady378()) { out.waiting = true; ensureInboxTimer378(); return out; }
+      var done = loadDone378();
+      var changedDone = false;
+      var marked = [];
+      items.forEach(function (it) {
+        if (!it || !isDate378(it.date) || !it.studentId) return;
+        var ms = Array.isArray(it.methods) ? it.methods.slice() : [];
+        if (it.method) ms.push(it.method);
+        if (!ms.some(isKakaoVisType378)) return;          /* 카톡/문자(옛 문자) 심방만 */
+        var sig = inboxItemSig378(it);
+        if (done[sig]) return;                             /* 이 기기에서 이미 처리한 기록은 다시 건드리지 않는다 */
+        done[sig] = 1; changedDone = true;
+        if (markAttendanceIfUnchecked378(it.date, it.studentId)) {
+          marked.push({ date: it.date, studentId: String(it.studentId), name: it.studentName || '' });
+        }
+      });
+      if (changedDone) saveDone378(done);
+      out.ok = true;
+      out.marked = marked;
+      if (marked.length) {
+        try { saveState(); } catch (e1) {}
+        try { repaint378(); } catch (e2) {}
+        try {
+          var names = marked.slice(0, 3).map(function (m) { return m.name || m.studentId; }).join('·');
+          toast378('💬 카톡/문자 심방 ' + marked.length + '명 → 출석 자동 체크 ✓ (' + names + (marked.length > 3 ? ' 외' : '') + ')');
+        } catch (e3) {}
+      }
+    } catch (e) { out.error = String(e); }
+    return out;
+  };
+
+  (function hookInbox378() {
+    var orig = window.fetchVisitInbox;
+    if (typeof orig === 'function' && !orig.__v378) {
+      var wf = function () {
+        var p = orig.apply(this, arguments);
+        try {
+          if (p && typeof p.then === 'function') {
+            p.then(function () { try { window.applyVisitInboxAutoAtt378(); } catch (e) {} }, function () {});
+          }
+        } catch (e0) {}
+        return p;
+      };
+      wf.__v378 = true;
+      window.fetchVisitInbox = wf;
+    }
+    try {
+      if (typeof window.fetchVisitInbox === 'function') {
+        var p0 = window.fetchVisitInbox(false);
+        if (p0 && typeof p0.then === 'function') {
+          p0.then(function () { try { window.applyVisitInboxAutoAtt378(); } catch (e) {} }, function () {});
+        }
+      }
+    } catch (e1) {}
+  })();
+})();
+</script>
 </body>
 </html>
