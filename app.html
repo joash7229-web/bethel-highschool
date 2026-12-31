@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 08:50';
+const APP_BUILD = '2027-01-01 08:55';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -68138,6 +68138,166 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
   window.__v385 = {
     paintAll: paintAll, paintRow: paintRow, visDone: visDone, setAtt: setAtt, setNote: setNote,
     openVis: openVis, rowHtml: rowHtml, schoolReportTextWithNames: schoolReportTextWithNames } ;
+})();
+</script>
+<style id="build-386">
+/* ==========================================================================
+   ⌨️ 386) 2027-01-01 — 흥국 님 「키보드 一 티우기 쉽게」(회계장부 캡처)
+   ① [+ 눌러서 바로 적기] → 내용(적요) 칸으로 즉시 스크롤 + 포커스(폰 키보드 바로 올림)
+      · 내용(적요) enterkeyhint="next" → 엔터 = 금액(원)으로 이동
+      · 금액(원) inputmode="numeric" · enterkeyhint="done" → 엔터 = 저장(빈 칸이면 그 칸으로 안내)
+   ② 날짜 칸 — 달력 아이콘이 날짜 끝 숫자(01)에 겹치지 않게 폭·글씨 크기 조정
+   ③ 옵션 3버튼 — 휴대폰에서는 짧은 라벨(＋ 자주 쓰는 · ＋ 옵션·분류 · ＋ 담당자·메모)로 잘림 0
+   ④ 기존 함수는 바깥 래퍼만 · canonJson()·340판 BethelSync·345~385 블록 무변경 · 라이브 DB 쓰기 0
+   ========================================================================== */
+@media (max-width:600px){
+  /* ② 날짜 칸: 달력 아이콘 자리까지 넉넉히 */
+  #ledger-form .lb-row1 .lb-c-date{flex:0 0 144px !important;}
+  #ledger-form .lb-input-date{font-size:15px !important; padding:4px 2px 4px 5px !important; letter-spacing:-.02em !important;}
+  #ledger-form .lb-input-date::-webkit-datetime-edit{padding:0; min-width:0; letter-spacing:-.02em;}
+  #ledger-form .lb-input-date::-webkit-calendar-picker-indicator{margin:0 0 0 2px; padding:0; width:19px; height:19px;}
+
+  /* ③ 옵션 3버튼: 짧은 라벨 한 줄 · 글씨 잘림 0 */
+  #ledger-form .lb-optrow{gap:4px !important;}
+  #ledger-form .lb-optrow > .lb-extra{padding:2px 2px !important;}
+  #ledger-form .lb-optrow > .lb-extra > summary{min-height:42px !important; padding:0 3px !important; justify-content:center; font-size:12.5px !important; gap:0 !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap !important;}
+  #ledger-form .lb-optrow > .lb-extra > summary small{display:none !important;}
+
+  /* ① 키보드 올릴 때 입력칸이 머리글 아래 가운데로 */
+  #ledger-form .lb-row1{scroll-margin-top:112px;}
+  #ledger-form{scroll-margin-top:96px;}
+}
+@media (max-width:380px){
+  #ledger-form .lb-row1 .lb-c-date{flex:0 0 138px !important;}
+  #ledger-form .lb-input-date{font-size:14.5px !important;}
+  #ledger-form .lb-optrow > .lb-extra > summary{font-size:12px !important;}
+}
+</style>
+<script id="build-386">
+/* ==========================================================================
+   ⌨️ 386) 2027-01-01 — 흥국 님 「키보드 一 티우기 쉽게」
+   ① [+ 눌러서 바로 적기] 탭 → 내용(적요) 칸 즉시 포커스 + 부드러운 가운데 스크롤 + 짧은 지연 재포커스
+      · 내용 enterkeyhint=next → 엔터 = 금액(원) 이동 · 금액 inputmode=numeric · enterkeyhint=done → 엔터 = 저장
+   ② 날짜 칸 겹침 0 · ③ 옵션 3버튼 짧은 라벨(휴대폰)로 잘림 0
+   ④ 기존 함수는 바깥 래퍼만 · 저장은 기존 saveLedgerForm 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+(function () {
+  if (window.__v386) return;
+  var MOBILE_Q = '(max-width:600px)';
+  function mqMobile() { try { return window.matchMedia(MOBILE_Q).matches; } catch (e) { return false; } }
+  function byId(id) { return document.getElementById(id); }
+  function toast(msg, kind) { try { if (typeof showToast === 'function') showToast(msg, kind || 'info'); } catch (e) { /* 무시 */ } }
+
+  /* ── ③ 옵션 3버튼 짧은 라벨 (휴대폰 ≤600px) ── */
+  var OPT_LABELS = [['ledger-title-more', '＋ 자주 쓰는'], ['ledger-more', '＋ 옵션·분류'], ['ledger-extra', '＋ 담당자·메모']];
+  function applyOptLabels() {
+    var mobile = mqMobile();
+    for (var i = 0; i < OPT_LABELS.length; i++) {
+      var d = byId(OPT_LABELS[i][0]);
+      if (!d) continue;
+      var sm = d.querySelector('summary');
+      if (!sm) continue;
+      if (!sm.getAttribute('data-v386-full')) sm.setAttribute('data-v386-full', sm.innerHTML);
+      var mode = mobile ? 'short' : 'full';
+      if (sm.getAttribute('data-v386-mode') === mode) continue;
+      sm.innerHTML = mobile ? OPT_LABELS[i][1] : sm.getAttribute('data-v386-full');
+      sm.setAttribute('data-v386-mode', mode);
+    }
+  }
+
+  /* ── ① 내용·금액 칸 inputmode · enterkeyhint ── */
+  function tuneInputs() {
+    var t = byId('ledger-title'), a = byId('ledger-amount');
+    if (t) t.setAttribute('enterkeyhint', 'next');
+    if (a) { a.setAttribute('inputmode', 'numeric'); a.setAttribute('enterkeyhint', 'done'); }
+  }
+
+  /* ── ① 빈 줄 탭 → 내용(적요) 칸 즉시 포커스 + 가운데 스크롤 + 짧은 지연 재포커스 ── */
+  function stillOnTitle(title) {
+    var a = document.activeElement;
+    return !a || a === title || a === document.body || a === document.documentElement;
+  }
+  function focusTitleNow() {
+    var title = byId('ledger-title');
+    if (!title) return;
+    try { title.focus({ preventScroll: true }); } catch (e) { try { title.focus(); } catch (e2) { /* 무시 */ } }
+  }
+  function kickKeyboardFocus() {
+    var title = byId('ledger-title');
+    if (!title) return;
+    focusTitleNow();
+    var target = title.closest ? (title.closest('.lb-c-desc') || title.closest('.lb-row1') || title) : title;
+    try { if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { target.scrollIntoView(); } catch (e2) { /* 무시 */ } }
+    setTimeout(function () { if (stillOnTitle(title)) focusTitleNow(); }, 120);
+    setTimeout(function () { if (stillOnTitle(title)) focusTitleNow(); }, 380);
+  }
+  if (typeof window.startLedgerEntry === 'function' && !window.startLedgerEntry.__v386) {
+    var oStart = window.startLedgerEntry;
+    var wStart = function () {
+      var r = oStart.apply(this, arguments);
+      try { kickKeyboardFocus(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    wStart.__v386 = true;
+    window.startLedgerEntry = wStart;
+  }
+
+  /* ── ① 엔터: 내용 → 금액 → 저장 ── */
+  function focusAmount() {
+    var a = byId('ledger-amount');
+    if (!a) return;
+    try { a.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { a.scrollIntoView(); } catch (e2) { /* 무시 */ } }
+    try { a.focus({ preventScroll: true }); } catch (e3) { try { a.focus(); } catch (e4) { /* 무시 */ } }
+    setTimeout(function () { try { if (document.activeElement !== a) a.focus({ preventScroll: true }); } catch (e5) { /* 무시 */ } }, 120);
+  }
+  function onKeydown(e) {
+    if (!e || e.isComposing || e.keyCode === 229) return;
+    var isEnter = (e.key === 'Enter' || e.keyCode === 13);
+    if (!isEnter || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'ledger-title') {
+      e.preventDefault();
+      focusAmount();
+      return;
+    }
+    if (t.id === 'ledger-amount') {
+      e.preventDefault();
+      var title = byId('ledger-title'), amount = t, date = byId('ledger-date');
+      if (!title || !String(title.value || '').trim()) {
+        toast('내용을 먼저 적어 주세요. (예: 성탄절 간식 구매)', 'error');
+        focusTitleNow();
+        return;
+      }
+      if (!(Number(String(amount.value || '').replace(/[^0-9]/g, '')) > 0)) {
+        toast('금액을 숫자로 적어 주세요.', 'error');
+        try { amount.focus({ preventScroll: true }); } catch (e6) { /* 무시 */ }
+        return;
+      }
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(String(date.value || ''))) {
+        toast('날짜를 골라 주세요.', 'error');
+        try { date.focus(); } catch (e7) { /* 무시 */ }
+        return;
+      }
+      var btn = byId('ledger-submit-btn');
+      if (btn) { btn.click(); }
+      else if (typeof window.saveLedgerForm === 'function') { window.saveLedgerForm({ preventDefault: function () {} }); }
+    }
+  }
+  function boot() {
+    try { applyOptLabels(); } catch (e) { /* 무시 */ }
+    try { tuneInputs(); } catch (e2) { /* 무시 */ }
+    var form = byId('ledger-form');
+    if (form && !form.__v386key) {
+      form.addEventListener('keydown', onKeydown, true);
+      form.__v386key = true;
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  boot();
+  var rt = null;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { try { applyOptLabels(); } catch (e) { /* 무시 */ } }, 150); });
+  window.__v386 = { focusTitleNow: focusTitleNow, kickKeyboardFocus: kickKeyboardFocus, applyOptLabels: applyOptLabels, mqMobile: mqMobile };
 })();
 </script>
 </body>
