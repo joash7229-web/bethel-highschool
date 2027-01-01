@@ -1220,16 +1220,19 @@
 </head>
 <body>
 
-  <!-- 💜 381) 2027 주제 — 흥국 님 「여기에 27 주제」 → 기존 파란 헤더(로고·벧엘교회 고등부)는 그대로, 부제 줄만 2027 주제로 -->
+  <!-- 💜 381) 2027 주제 — 흥국 님 「여기에 27 주제」 → 부제 줄만 2027 주제로 -->
+  <!-- 🏛️ 390) 공식 벧엘교회 CI — 흥국 님이 보내 주신 공식 CI(벧엘교회CI.ai → 투명 PNG)를 홈 상단 로고로 -->
   <header class="hero">
     <div class="hero-inner">
-      <div class="hero-brand">
-        <span class="hero-logo" aria-hidden="true"><img src="bedel-mark.png" alt="" width="48" height="48" /></span>
-        <div class="hero-brand-txt">
-          <h1 class="hero-title"><span class="hero-church">벧엘교회</span> 고등부</h1>
-          <p class="hero-welcome" id="hero-theme-2027">2027 주제 · 우리는 그리스도의 향기 (고후 2:14)</p>
-        </div>
+      <div class="hero-ci-row">
+        <span class="hero-ci-badge">
+          <img class="hero-ci-img" id="hero-ci-img" src="assets/bethel-ci-wordmark.png?v=390" alt="벧엘교회 공식 CI — 기독교대한감리회 벧엘교회 (Bethel Methodist Church)" width="424" height="120" />
+        </span>
         <button type="button" class="hero-name-chip" id="home-name-chip" aria-haspopup="dialog" aria-controls="home-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름</button>
+      </div>
+      <div class="hero-brand">
+        <h1 class="hero-title" aria-label="벧엘교회 고등부">고등부</h1>
+        <p class="hero-welcome" id="hero-theme-2027">2027 주제 · 우리는 그리스도의 향기 (고후 2:14)</p>
       </div>
     </div>
   </header>
@@ -3936,5 +3939,70 @@ body{background:#F2EDE8 !important;}
   window.__homeAdmin381 = { apply: apply, isDesignated: isDesignated };
 })();
 </script>
+<style id="build-390">
+/* ==========================================================================
+   🏛️ 390) 2027-01-01 — 홈 상단 로고: 흥국 님이 보내 주신 공식 「벧엘교회 CI」 적용
+   ① 헤더를 흰색→아쿠아 오프화이트 바탕으로 — 공식 CI의 빨강·초록·파랑 3×3 심볼과 짙은 청록 「벧엘교회」가 묻히지 않는다
+      (아래 파랑→아쿠아 3px 띠로 기존 새나 색감은 그대로)
+   ② 1줄: 공식 CI 워드마크(흰 라운드 배지) + [👤 내 이름] 칩  ·  2줄: 「고등부」 정체성(짙은 청록 900) + 2027 주제 부제
+   ③ 412×860 한 화면(스크롤 0) 유지 — 헤더가 조금 높아진 만큼 카드 사이 여백만 살짝 조율 (글씨·버튼 크기는 그대로)
+   ========================================================================== */
+.hero{
+  background:linear-gradient(180deg,#FFFFFF 0%,#F4FAFA 100%) !important;
+  color:#17324D !important;
+  border-bottom:1px solid #D4E7E9;
+  box-shadow:0 8px 20px -14px rgba(59,130,196,.38) !important;
+  overflow:visible;
+}
+.hero::before{display:none;}
+.hero::after{content:""; display:block; height:3px; background:linear-gradient(90deg,#3B82C4 0%,#27AEB3 100%);}
+.hero-inner{padding:7px 16px 6px;}
+.hero-ci-row{display:flex; align-items:center; gap:10px; min-width:0;}
+.hero-ci-badge{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  padding:3px 9px; border-radius:13px; background:#FFFFFF;
+  border:1px solid #CBE3E7; box-shadow:0 3px 9px -5px rgba(32,74,102,.35), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.hero-ci-img{display:block; height:44px; width:auto; max-width:100%;}
+.hero-brand{display:flex; align-items:baseline; gap:8px; min-width:0; margin-top:3px;}
+.hero-title{margin:0; font-size:23px; font-weight:900; letter-spacing:-.03em; line-height:1.12; color:#1E5565; white-space:nowrap;}
+.hero-welcome{margin:0; font-size:13.5px; font-weight:700; line-height:1.25; color:#3D6070; letter-spacing:-.015em; white-space:nowrap;}
+.hero-name-chip{margin-left:auto; border:1.5px solid #B9DCE3; background:#FFFFFF; color:#1B578F; box-shadow:0 5px 12px -8px rgba(23,80,130,.5);}
+
+/* 좁은 폰(≤380px): CI 살짝 줄이고 부제 12px 유지 — 360px에서도 한 줄 */
+@media (max-width:380px){
+  .hero-inner{padding:6px 14px 4px;}
+  .hero-ci-badge{padding:3px 8px; border-radius:12px;}
+  .hero-ci-img{height:38px;}
+  .hero-brand{gap:6px; margin-top:2px;}
+  .hero-title{font-size:20px;}
+  .hero-welcome{font-size:12px; letter-spacing:-.02em;}
+}
+/* 낮은 화면(높이 ≤760px): 더 슬림하게 */
+@media (max-height:760px){
+  .hero-inner{padding:5px 14px 4px;}
+  .hero-ci-badge{padding:2px 8px;}
+  .hero-ci-img{height:34px;}
+  .hero-brand{margin-top:1px; gap:6px;}
+  .hero-title{font-size:20px;}
+  .hero-welcome{font-size:12.5px;}
+}
+@media (max-height:680px){
+  .hero-inner{padding:4px 14px 3px;}
+  .hero-ci-img{height:30px;}
+  .hero-title{font-size:18px;}
+  .hero-welcome{font-size:11.5px;}
+  .wrap{gap:10px;}
+}
+/* 412×860 한 화면(스크롤 0) — 헤더가 높아진 만큼 여백만 조율 (글씨·버튼 크기 그대로) */
+@media (min-height:761px){
+  .wrap{padding-top:8px; gap:10px;}
+  .qt{--qt-pad:10px;}
+  .qt-btns{margin-top:3px;}
+  .qt-prayer{margin-top:3px; padding-top:6px; padding-bottom:6px;}
+  .app-stack{gap:5px;}
+  .footer{margin-top:6px;}
+}
+</style>
 </body>
 </html>

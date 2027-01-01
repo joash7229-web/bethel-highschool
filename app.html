@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 12:20';
+const APP_BUILD = '2027-01-01 15:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -69596,6 +69596,72 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
     homeroomOf: homeroomOf, mycInfo: mycInfo, attInfo: attInfo,
     paintMyc: paintMyc, paintAtt: paintAtt, bannerInner: bannerInner
   };
+})();
+</script>
+<style id="build-390">
+/* ==========================================================================
+   🏛️ 390) 2027-01-01 — 앱 상단 머리말 · 잠금 화면 로고를 공식 「벧엘교회 CI」 3×3 심볼로
+   ① 흥국 님이 보내 주신 공식 CI(벧엘교회CI.ai → 투명 PNG)의 왼쪽 3×3 빨강·초록·파랑 십자가 심볼만 정사각형으로 잘라
+      assets/bethel-ci-symbol.png 로 저장한 것을 쓴다
+   ② 임시 「주일」 글자 씰(.masthead .seal · #lock-screen .lock-seal) 자리에 — 크기·자리·여백은 기존 그대로 두고
+      속만 「깔끔한 흰색 둥근 정사각형 배지 + 공식 심볼」로 바꾼다 (글자는 JS 가 지운다 → app.html 정적 마크업 무변경)
+   ③ 그래서 「🏠 홈으로」·[관리자모드]·[⚙️ 관리 설정] 등 머리말 버튼의 크기·위치·줄바꿈은 389판과 100% 동일
+   ④ 「승인」 기기 승인 관문 씰(#device-gate .lock-seal)은 로고가 아니라 상태 표시라 그대로 둔다
+   ========================================================================== */
+.masthead .brand .seal.seal-ci,
+.lock-brand .lock-seal.seal-ci{
+  background:#FFFFFF !important;
+  color:transparent !important;
+  border:1px solid #C9E0E5 !important;
+  box-shadow:0 3px 8px -4px rgba(32,74,102,.32), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  padding:2px !important;
+  overflow:hidden;
+  letter-spacing:0 !important;
+  font-size:0 !important;
+}
+.masthead .brand .seal.seal-ci .seal-ci-img,
+.lock-brand .lock-seal.seal-ci .seal-ci-img{
+  display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; -webkit-user-drag:none;
+}
+@media (max-width:350px){
+  .masthead .brand .seal.seal-ci{padding:2px !important;}
+}
+#lock-screen .lock-seal.seal-ci{padding:4px !important;}
+</style>
+<script id="build-390">
+/* ==========================================================================
+   🏛️ 390) 앱 상단·잠금 화면 로고 — 임시 「주일」 글자 씰 → 공식 벧엘교회 3×3 심볼(흰 둥근 정사각형 배지)
+   · 정적 HTML 무변경: 지금 화면에 있는 「주일」 씰(머리말 1곳 · 잠금 화면 1곳)만 그 자리에서 바꾼다
+   · 「승인」 씰(#device-gate)은 로고가 아니라 상태 표시라 그대로 둔다
+   · 네트워크 호출·저장·saveState 0 · 기존 함수 무변경
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v390) return;
+  var SYMBOL_SRC = 'assets/bethel-ci-symbol.png?v=390';
+  function swap(el) {
+    if (!el || el.getAttribute('data-v390') === '1') return false;
+    if (!/^\s*주일\s*$/.test(el.textContent || '')) return false;
+    el.textContent = '';
+    var img = document.createElement('img');
+    img.src = SYMBOL_SRC;
+    img.alt = '';
+    img.className = 'seal-ci-img';
+    img.setAttribute('aria-hidden', 'true');
+    img.decoding = 'async';
+    img.width = 256; img.height = 256;
+    el.appendChild(img);
+    el.classList.add('seal-ci');
+    el.setAttribute('data-v390', '1');
+    return true;
+  }
+  function apply() {
+    var list = document.querySelectorAll('.masthead .brand .seal, #lock-screen .lock-brand .lock-seal');
+    for (var i = 0; i < list.length; i++) swap(list[i]);
+  }
+  apply();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
+  window.__v390 = { apply: apply, SYMBOL_SRC: SYMBOL_SRC };
 })();
 </script>
 </body>
