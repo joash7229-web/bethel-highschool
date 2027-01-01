@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 09:00';
+const APP_BUILD = '2027-01-01 09:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -68464,6 +68464,204 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
   try { setInterval(function () { try { if (typeof currentTab !== 'undefined' && currentTab !== 'myclass') return; } catch (eT) { return; } sched386(); }, 1500); } catch (eI) { /* 무시 */ }
   window.__v386 = { focusTitleNow: focusTitleNow, kickKeyboardFocus: kickKeyboardFocus, applyOptLabels: applyOptLabels, mqMobile: mqMobile,
     isSimpleBody: isSimpleBody, paintRows386: paintRows386, sched386: sched386 };
+})();
+</script>
+<style id="build-387">
+/* ==========================================================================
+   💰 387) 2027-01-01 — 흥국 님 「24000000(2,400만 원)을 잘못 입력」 → 금액 실시간 미리보기
+   ① #ledger-amount 바로 아래 슬림 1줄:
+      · 25000 → = 2만 5천 원 (25,000원) · 2400000 → = 240만 원 (2,400,000원)
+      · 24000000 → = 2,400만 원 (24,000,000원) · 남은 예산 초과 시 따뜻한 주황색 + 「예산 초과 주의」
+      · 비었거나 0이면 숨김 · 13.5~14px · font-weight 800 · 412/360 가로 넘침 0
+   ② 기존 #ledger-amount value/save/inputmode 무변경 (input 이벤트 감시·바깥 래퍼만)
+   ③ canonJson()·340판 BethelSync·345~386 블록 무변경 · 저장 호출 0 · 라이브 DB 쓰기 0
+   ========================================================================== */
+#ledger-amount-preview{
+  display:flex; align-items:center; flex-wrap:nowrap; gap:6px;
+  width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+  margin:0; padding:4px 9px; min-height:28px;
+  background:#FFFBF0; border:1.5px solid #D9C48F; border-radius:9px;
+  font-family:inherit; font-size:14px; font-weight:800; line-height:1.25;
+  letter-spacing:-.02em; color:#3D3222; white-space:nowrap; overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+#ledger-amount-preview[hidden]{display:none !important;}
+#ledger-amount-preview .v387-kr{flex:0 0 auto; font-weight:900; color:#1F5C3A;}
+#ledger-amount-preview .v387-num{flex:0 0 auto; font-weight:800; color:#6B5A36;}
+#ledger-amount-preview .v387-warn{
+  flex:0 0 auto; display:inline-flex; align-items:center;
+  padding:1px 7px; border-radius:999px; background:#FFDDA8; border:1px solid #E8A33D;
+  color:#9A3F00; font-size:12.5px; font-weight:900; line-height:1.3; letter-spacing:-.03em;
+}
+#ledger-amount-preview.is-over{background:#FFF3E2; border-color:#E8A33D; color:#9A3F06;}
+#ledger-amount-preview.is-over .v387-kr{color:#B45309;}
+#ledger-amount-preview.is-over .v387-num{color:#8A5A1B;}
+@media (max-width:380px){
+  #ledger-amount-preview{gap:4px; padding:4px 7px; font-size:13.5px;}
+  #ledger-amount-preview .v387-warn{font-size:12px; padding:1px 5px;}
+}
+</style>
+<script id="build-387">
+/* ==========================================================================
+   💰 387) 2027-01-01 — 흥국 님 「24000000(2,400만 원)을 잘못 입력」 → 금액 실시간 미리보기
+   ① #ledger-amount 바로 아래 슬림 1줄: 숫자를 치는 즉시 쉼표+한글 단위
+      · 25000 → = 2만 5천 원 (25,000원) · 2400000 → = 240만 원 (2,400,000원)
+      · 24000000 → = 2,400만 원 (24,000,000원) · 남은 예산 초과 시 따뜻한 주황색 + 「예산 초과 주의」
+      · 비었거나 0이면 숨김
+   ② 기존 #ledger-amount value/save/inputmode 무변경 — input 이벤트 감시와 바깥 래퍼만
+   ③ canonJson()·340판 BethelSync·345~386 블록 무변경 · 저장 호출 0 · 라이브 DB 쓰기 0
+   ========================================================================== */
+(function () {
+  if (window.__v387) return;
+  var BOX_ID = 'ledger-amount-preview';
+
+  function byId(id) { return document.getElementById(id); }
+
+  /* 25000 → 2만 5천 · 2400000 → 240만 · 24000000 → 2,400만
+     만·억·조 묶음은 쉼표 숫자(2,400만), 만 아래 네 자리는 한글(5천·2백…) */
+  function koreanWon(n) {
+    n = Math.floor(Number(n) || 0);
+    if (n <= 0 || n >= 1e16) return '';
+    function read4(v) {
+      var units = ['천', '백', '십', ''];
+      var d = [Math.floor(v / 1000) % 10, Math.floor(v / 100) % 10, Math.floor(v / 10) % 10, v % 10];
+      var out = [];
+      for (var i = 0; i < 4; i++) if (d[i]) out.push(String(d[i]) + units[i]);
+      return out.join(' ');
+    }
+    var parts = [];
+    var jo = Math.floor(n / 1e12); n = n % 1e12;
+    var eok = Math.floor(n / 1e8); n = n % 1e8;
+    var man = Math.floor(n / 1e4); var low = n % 1e4;
+    if (jo) parts.push(jo.toLocaleString('ko-KR') + '조');
+    if (eok) parts.push(eok.toLocaleString('ko-KR') + '억');
+    if (man) parts.push(man.toLocaleString('ko-KR') + '만');
+    if (low) parts.push(read4(low));
+    return parts.join(' ');
+  }
+
+  /* #ledger-amount 바로 아래(lb-row2 다음 줄)에 미리보기 칸을 한 번만 만든다 */
+  function ensureBox() {
+    var box = byId(BOX_ID);
+    if (box) return box;
+    var amt = byId('ledger-amount');
+    if (!amt) return null;
+    var row = amt.closest ? (amt.closest('.lb-row2') || amt.closest('.lb-entry-row')) : null;
+    if (!row || !row.parentNode) return null;
+    box = document.createElement('div');
+    box.id = BOX_ID;
+    box.className = 'v387-amt-prev';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    box.hidden = true;
+    row.parentNode.insertBefore(box, row.nextSibling);
+    return box;
+  }
+
+  /* 지금 남은 예산 = 총예산 − 청구 누계 (그 해 전체 기준 · budgetStats) */
+  function remainInfo() {
+    try {
+      if (typeof budgetStats !== 'function') return null;
+      var dateEl = byId('ledger-date');
+      var y = String((dateEl && dateEl.value) || '').slice(0, 4);
+      if (!/^\d{4}$/.test(y)) y = (typeof ledgerSelectedYear === 'function') ? String(ledgerSelectedYear()) : '';
+      if (!y) return null;
+      var st = budgetStats(y, 'ALL');
+      if (!st) return null;
+      return { year: y, budget: Number(st.budget) || 0, remain: Number(st.remain) || 0 };
+    } catch (e) { return null; }
+  }
+
+  /* 폰 키보드가 올라와 화면이 줄었을 때 미리보기 줄이 키보드에 가리면 살짝만 올린다 */
+  function revealBox(box) {
+    try {
+      if (!box || box.hidden) return;
+      var r = box.getBoundingClientRect();
+      var vh = window.innerHeight || 0;
+      try { if (window.visualViewport && window.visualViewport.height) vh = Math.min(vh, window.visualViewport.height); } catch (e0) { /* 무시 */ }
+      if (!vh) return;
+      var over = Math.ceil(r.bottom - (vh - 6));
+      if (over > 0 && over < 140) window.scrollBy(0, over);
+    } catch (e) { /* 무시 */ }
+  }
+
+  function update() {
+    var amt = byId('ledger-amount');
+    var box = ensureBox();
+    if (!amt || !box) return;
+    var digits = String(amt.value == null ? '' : amt.value).replace(/[^0-9]/g, '');
+    digits = digits.replace(/^0+(?=\d)/, '');
+    var n = Number(digits);
+    if (!digits || !isFinite(n) || n <= 0) {
+      if (!box.hidden) { box.hidden = true; }
+      if (box.textContent) box.textContent = '';
+      box.className = 'v387-amt-prev';
+      box.setAttribute('data-over', '0');
+      return;
+    }
+    var kr = koreanWon(n);
+    var num = n.toLocaleString('ko-KR');
+    var kind = String((byId('ledger-kind') || {}).value || '');
+    var rem = remainInfo();
+    /* 기타수입(찬조·이월)은 예산을 쓰는 돈이 아니므로 초과 표시를 하지 않는다 */
+    var over = !!(rem && rem.budget > 0 && kind !== '기타수입' && n > rem.remain);
+    var html = kr
+      ? '<span class="v387-kr">= ' + kr + ' 원</span> <span class="v387-num">(' + num + '원)</span>'
+      : '<span class="v387-num">= ' + num + '원</span>';
+    if (over) html += ' <span class="v387-warn">예산 초과 주의</span>';
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.className = 'v387-amt-prev' + (over ? ' is-over' : '');
+    box.setAttribute('data-over', over ? '1' : '0');
+    box.hidden = false;
+    revealBox(box);
+  }
+
+  /* 기존 함수는 바깥 래퍼만 — 원래 하던 일은 그대로 하고 미리보기만 갱신 */
+  function wrap(name) {
+    var o = window[name];
+    if (typeof o !== 'function' || o.__v387w) return;
+    var w = function () {
+      var r = o.apply(this, arguments);
+      try { update(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    w.__v387w = true;
+    window[name] = w;
+  }
+  ['resetLedgerForm', 'editLedgerRecord', 'addLedgerAmount', 'pickLedgerKind', 'setLedgerSheet',
+   'renderLedgerView', 'saveBudget', 'cancelLedgerEdit', 'saveLedgerForm', 'switchTab', 'startLedgerEntry'
+  ].forEach(wrap);
+
+  function boot() {
+    try { ensureBox(); } catch (e) { /* 무시 */ }
+    var form = byId('ledger-form');
+    if (form && !form.__v387ev) {
+      /* 금액·날짜·구분 입력이 바뀌는 즉시 — 캡처 단계라 기존 핸들러와 충돌 없음 */
+      form.addEventListener('input', function (e) {
+        try { if (e && e.target && e.target.id === 'ledger-amount') update(); } catch (e1) { /* 무시 */ }
+      }, true);
+      form.addEventListener('change', function (e) {
+        try {
+          var id = e && e.target ? e.target.id : '';
+          if (id === 'ledger-amount' || id === 'ledger-date' || id === 'ledger-kind') update();
+        } catch (e2) { /* 무시 */ }
+      }, true);
+      form.__v387ev = true;
+    }
+    var amt = byId('ledger-amount');
+    if (amt && !amt.__v387focus) {
+      /* 금액 칸에 커서를 두면(키보드 올라온 뒤) 미리보기가 키보드에 가리지 않게 한 번 더 */
+      amt.addEventListener('focus', function () {
+        setTimeout(function () { try { update(); } catch (e3) { /* 무시 */ } }, 280);
+      });
+      amt.__v387focus = true;
+    }
+    try { update(); } catch (e4) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  boot();
+
+  window.__v387 = { koreanWon: koreanWon, update: update, ensureBox: ensureBox, remainInfo: remainInfo, BOX_ID: BOX_ID };
 })();
 </script>
 </body>
