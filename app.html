@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 15:10';
+const APP_BUILD = '2027-01-01 18:54';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -69662,6 +69662,805 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   window.__v390 = { apply: apply, SYMBOL_SRC: SYMBOL_SRC };
+})();
+</script>
+
+<style id="build-393">
+/* ==========================================================================
+   📊 393) 2027-01-01 — 흥국 님 「좋은기능만 추가 해」 (v393 개선판에서 좋은 기능만)
+   ① 관리자 전용 「📊 사역 대시보드」 — ⚙️ 관리 설정 한눈에(#admin-settings-hub-modal) 안에
+      [📊 사역 대시보드] 타일 하나만 추가 (지정 관리자에게만 스크립트가 넣는다 · 플로팅 버튼 없음)
+   ② 대시보드 창 — 실제 app.html 데이터로 KPI 4칸 · 2주 이상 연속 결석 · 주간 보고서 초안 ·
+      안전 스냅샷(IndexedDB bethel_v393_safety_db) · 전체 JSON 백업 · 공식 벧엘교회 CI 로고
+   ③ 노르딕 오프화이트·스톤 색감(#F2EDE8 · #FFFFFF · #DCD6CE · #1F1F22 · 세이지 #5B8A72)
+   ④ 기존 build-340~390 블록·함수·권한·저장 구조 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+
+/* ① ⚙️ 관리 설정 한눈에 — 📊 사역 대시보드 타일 (세이지 포인트) */
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-dashboard{
+  background:#E8F1EC !important;
+  border:1.5px solid #5B8A72 !important;
+  color:#2F5643 !important;
+  box-shadow:0 2px 8px rgba(47,86,67,.14) !important;
+  -webkit-tap-highlight-color:rgba(91,138,114,.14);
+}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-dashboard b{color:#2F5643 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-dashboard .ash-ic{color:#3C6B55 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-dashboard:active{
+  background:#D9E7DF !important; border-color:#4A7862 !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+/* 새 타일 한 줄이 늘어도 412×860 · 360×800 에서 한 화면(본문 스크롤 0) — 간격만 살짝 조임 */
+#admin-settings-hub-modal .modal-head{padding:7px 14px 6px !important}
+#admin-settings-hub-modal .modal-body{padding:5px 12px 6px !important; gap:4px !important}
+#admin-settings-hub-modal .ash-sec{gap:3px !important}
+#admin-settings-hub-modal .ash-grid{gap:4px 7px !important}
+#admin-settings-hub-modal .modal-foot{padding:4px 12px calc(4px + env(safe-area-inset-bottom)) !important}
+#admin-settings-hub-modal .modal-foot .btn{min-height:38px !important; padding:6px 16px !important}
+
+/* ② 📊 사역 대시보드 창 */
+#bh393-dashboard-modal .modal-box{max-width:560px}
+#bh393-dashboard-modal .modal-head{padding:10px 14px 9px; gap:8px; align-items:flex-start}
+#bh393-dashboard-modal .bh393-head-main{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:3px}
+#bh393-dashboard-modal .bh393-ci-row{display:flex; align-items:center; gap:8px; min-width:0}
+#bh393-dashboard-modal .bh393-ci-row img{display:block; height:30px; width:auto; max-width:100%; object-fit:contain}
+#bh393-dashboard-modal .modal-head h3{font-size:18px; font-weight:900; letter-spacing:-.03em; line-height:1.2; color:#1F1F22}
+#bh393-dashboard-modal .modal-head p{margin:0; font-size:11.5px; line-height:1.35; color:#6B6560; word-break:keep-all; overflow-wrap:anywhere}
+#bh393-dashboard-modal .bh393-body{padding:10px 12px 9px; gap:8px}
+#bh393-dashboard-modal .modal-foot{align-items:center; gap:8px; flex-wrap:nowrap; padding:7px 12px calc(7px + env(safe-area-inset-bottom))}
+#bh393-dashboard-modal .modal-foot .btn{flex:0 0 auto; min-height:40px; padding:7px 16px; font-size:13px; font-weight:800; background:#FFFFFF !important; border:1px solid #DCD6CE !important; color:#1F1F22 !important}
+#bh393-dashboard-modal .modal-foot .btn:active{background:#EBE6E0 !important; border-color:#CFC7BC !important}
+
+/* KPI 4칸 — 노르딕 매트 화이트 · 스톤 테두리 · 중요한 숫자만 크고 진하게 */
+.bh393-kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+.bh393-kpi{background:#FFFFFF; border:1px solid #DCD6CE; border-radius:13px; padding:9px 10px 8px; box-shadow:0 2px 6px rgba(31,31,34,.06); min-width:0; display:flex; flex-direction:column; gap:1px}
+.bh393-kpi-num{font-size:26px; font-weight:900; line-height:1.05; letter-spacing:-.04em; color:#1F3B36; font-variant-numeric:tabular-nums}
+.bh393-kpi-num small{font-size:13px; font-weight:800; margin-left:1px; letter-spacing:-.02em}
+.bh393-kpi-label{font-size:12.5px; font-weight:900; color:#1F1F22; letter-spacing:-.02em; line-height:1.25}
+.bh393-kpi-sub{font-size:10.5px; font-weight:700; color:#6B6560; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere}
+
+/* 섹션 카드 */
+.bh393-sec{background:#FFFFFF; border:1px solid #DCD6CE; border-left:4px solid #5B8A72; border-radius:13px; padding:10px 11px; box-shadow:0 2px 6px rgba(31,31,34,.06); display:flex; flex-direction:column; gap:7px; min-width:0}
+.bh393-sec.bh393-warn{border-left-color:#C77B30}
+.bh393-sec.bh393-ok{border-left-color:#5B8A72}
+.bh393-sec-head{display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0}
+.bh393-sec-head h4{margin:0; font-size:14.5px; font-weight:900; color:#1F1F22; letter-spacing:-.03em; line-height:1.25; min-width:0}
+.bh393-pill{flex:0 0 auto; font-size:11px; font-weight:900; padding:2px 8px; border-radius:999px; background:#F2EDE8; color:#5A524B; border:1px solid #DCD6CE; white-space:nowrap}
+.bh393-pill.warn{background:#FBF0E3; color:#8A4E12; border-color:#E7C9A2}
+.bh393-pill.ok{background:#E8F1EC; color:#2F5643; border-color:#B9D3C4}
+.bh393-note{margin:0; font-size:11.5px; color:#6B6560; line-height:1.45; font-weight:600; word-break:keep-all; overflow-wrap:anywhere}
+.bh393-note b{color:#3F3A36; font-weight:900}
+
+/* 🙏 학생 돌봄 · 연속 결석 */
+.bh393-care-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px}
+.bh393-care-item{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 8px; border:1px solid #EADCC8; background:#FDF7EE; border-radius:10px; min-width:0}
+.bh393-care-item.w3{border-color:#EFC7C7; background:#FDF1F1}
+.bh393-care-name{font-size:13.5px; font-weight:900; color:#1F1F22; line-height:1.25}
+.bh393-care-cls{font-size:11px; font-weight:700; color:#6B6560; line-height:1.25}
+.bh393-care-weeks{margin-left:auto; font-size:11px; font-weight:900; color:#8A4E12; background:#F7E3CB; border-radius:999px; padding:2px 8px; white-space:nowrap}
+.bh393-care-item.w3 .bh393-care-weeks{color:#9B1C1C; background:#FADBDB}
+.bh393-care-none{font-size:12.5px; font-weight:800; color:#2F5643; background:#E8F1EC; border:1px solid #B9D3C4; border-radius:10px; padding:8px 10px; line-height:1.4}
+.bh393-care-more{margin:0; font-size:11px; font-weight:800; color:#6B6560}
+
+/* 📋 주간 보고서 초안 */
+.bh393-report-pre{margin:0; padding:9px 10px; background:#F7F4F0; border:1px solid #E4DDD4; border-radius:10px; font-family:inherit; font-size:12px; line-height:1.55; color:#2B2825; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; max-height:190px; overflow-y:auto; -webkit-overflow-scrolling:touch}
+.bh393-privacy{margin:0; font-size:10.5px; font-weight:700; color:#8A5A1E; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere}
+
+/* 💾 데이터 안전 · 백업 */
+.bh393-snap{margin:0; font-size:11.5px; color:#6B6560; font-weight:700; line-height:1.4; overflow-wrap:anywhere}
+.bh393-snap b{color:#1F1F22}
+
+/* 버튼 */
+.bh393-actions{display:flex; flex-wrap:wrap; gap:6px}
+.bh393-btn{font-family:inherit; border:1px solid #DCD6CE; background:#FFFFFF; color:#1F1F22; border-radius:11px; min-height:40px; padding:8px 12px; font-size:12.5px; font-weight:900; letter-spacing:-.02em; cursor:pointer; box-shadow:0 2px 6px rgba(31,31,34,.06); -webkit-tap-highlight-color:rgba(31,31,34,.06); display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; box-sizing:border-box}
+.bh393-btn:active{background:#EBE6E0; border-color:#CFC7BC; transform:scale(.985); box-shadow:none}
+.bh393-btn.bh393-sage{background:#E8F1EC; border:1.5px solid #5B8A72; color:#2F5643; box-shadow:0 2px 8px rgba(47,86,67,.14)}
+.bh393-btn.bh393-sage:active{background:#D9E7DF; border-color:#4A7862}
+.bh393-btn.bh393-mini{min-height:34px; padding:5px 11px; font-size:11.5px; color:#5A524B; background:#F7F4F0; border-color:#E0D8CE; box-shadow:none; border-radius:999px}
+.bh393-feedback{flex:1 1 auto; min-width:0; font-size:11px; font-weight:800; color:#2F5643; line-height:1.3; text-align:left; overflow-wrap:anywhere}
+.bh393-feedback.err{color:#9B1C1C}
+
+@media (max-width:380px){
+  .bh393-kpi{padding:8px 8px 7px}
+  .bh393-kpi-num{font-size:23px}
+  .bh393-kpi-sub{font-size:10px}
+  .bh393-btn{font-size:12px; padding:8px 10px; min-height:38px}
+  .bh393-sec{padding:9px 9px}
+  .bh393-sec-head h4{font-size:13.5px}
+}
+</style>
+<script id="build-393">
+/* ==========================================================================
+   📊 393) 2027-01-01 — 흥국 님 「좋은기능만 추가 해」 (v393 개선판에서 좋은 기능만)
+   ① 📊 사역 대시보드 — 지정 관리자(isDesignatedEditor)에게만 ⚙️ 관리 설정 한눈에 모달 안에
+      [📊 사역 대시보드] 타일을 넣는다. 플로팅 버튼 없음 · 일반 교사 화면에는 DOM 0개.
+      타일을 누르면 adminSettingsHubGo('dashboard') → 381 복귀 동선 그대로 대시보드 창을 열고,
+      대시보드를 닫으면 다시 ⚙️ 관리 설정 한눈에로 돌아온다.
+   ② 실제 app.html 데이터(appState.students·teachers·attendance·visitations·announcements·events
+      + 카톡 심방 링크 bethel_visit_inbox)로 KPI 4칸 · 2주 이상 연속 결석 · 주간 보고서 초안
+      · 안전 스냅샷(IndexedDB bethel_v393_safety_db — 기존 저장 구조 무변경) · 전체 JSON 백업
+      · 공식 벧엘교회 CI 로고 · 기기 알림(선택)
+   ③ 기존 함수·권한·canonJson()·340판 BethelSync·build-340~390 블록 무변경 · 라이브 DB 쓰기 0
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__bh393) return;
+
+  var MODAL_ID = 'bh393-dashboard-modal';
+  var HUB_ID = 'admin-settings-hub-modal';
+  var TILE_ID = 'ash-dashboard';
+  var DB_NAME = 'bethel_v393_safety_db';
+  var STORE = 'snapshots';
+  var CI_SRC = 'assets/bethel-ci-wordmark.png?v=393';
+  var MAX_CARE_SHOWN = 15;
+  var dashOpenTimer = 0;
+
+  /* ===================== ⓪ 공용 도우미 ===================== */
+  function esc(v) {
+    if (typeof escapeHtml === 'function') { try { return escapeHtml(v); } catch (e) { /* 무시 */ } }
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function todayStr() {
+    try { if (typeof getTodayString === 'function') return getTodayString(); } catch (e) { /* 무시 */ }
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function dayLabel(d) { try { return typeof getKoreanDayLabel === 'function' ? getKoreanDayLabel(d) : ''; } catch (e) { return ''; } }
+  function shortDate(d) {
+    var s = String(d || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5).replace('-', '/') : s;
+  }
+  function isSundayKey(k) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(k || ''))) return false;
+    var p = String(k).split('-');
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return dt.getDay() === 0;
+  }
+  function shiftDays(k, delta) {
+    var p = String(k).split('-');
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    dt.setDate(dt.getDate() + delta);
+    return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+  }
+  function fmtStamp(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso || '');
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    } catch (e) { return String(iso || ''); }
+  }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function feedback(text, isErr) {
+    var el = document.getElementById('bh393-feedback');
+    if (!el) return;
+    el.textContent = String(text || '');
+    el.className = 'bh393-feedback' + (isErr ? ' err' : '');
+  }
+  function isAdminNow() {
+    try { return !!(typeof isDesignatedEditor === 'function' && isDesignatedEditor()); } catch (e) { return false; }
+  }
+
+  /* ===================== ① 실제 appState 데이터 계산 ===================== */
+  function isCanaan(s) {
+    try { if (typeof isCanaanStudent === 'function') return !!isCanaanStudent(s); } catch (e) { /* 무시 */ }
+    return !!(s && (String(s.grade || '') === '광야' || String(s.team || '') === 'canaan' || s.canaan === true));
+  }
+  function isOccasional(s) {
+    try { if (typeof isOccasionalStudent === 'function') return !!isOccasionalStudent(s); } catch (e) { /* 무시 */ }
+    return !!(s && (s.occasional === true || s.excludeFromStats === true));
+  }
+  function isNewFamily(s) {
+    try { if (typeof isNewFamilyStudent === 'function') return !!isNewFamilyStudent(s); } catch (e) { /* 무시 */ }
+    return !!(s && String(s.grade || '') === '새가족반');
+  }
+  function normSt(v) {
+    if (typeof normStatus === 'function') { try { return normStatus(v); } catch (e) { /* 무시 */ } }
+    var s = String(v == null ? '' : v).trim();
+    return s === '지각' ? '출석' : s;
+  }
+  function classLabel(s) {
+    if (!s) return '';
+    try {
+      if (typeof getClassInfo === 'function' && typeof classShortLabel === 'function' && typeof classDisplayLabel === 'function') {
+        var cls = getClassInfo(s.grade, s.team);
+        var label = classDisplayLabel(s.grade, classShortLabel(cls));
+        if (label) return label;
+      }
+    } catch (e) { /* 무시 */ }
+    return (String(s.grade || '') + ' ' + String(s.team || '')).trim();
+  }
+
+  function compute() {
+    var st = null;
+    try { if (typeof appState !== 'undefined' && appState) st = appState; } catch (e) { st = null; }
+    var out = {
+      hasState: !!st, students: 0, regular: 0, newFamily: 0, canaan: 0, occasional: 0, teachers: 0,
+      latest: '', latestLabel: '', present: 0, worship: 0, attended: 0, absent: 0, checked: 0, unchecked: 0,
+      rate: 0, hasRecord: false, care: [], careTotal: 0,
+      visitApp: 0, visitInbox: 0, visitTotal: 0, notices: 0, noticeBanner: 0, events: 0, upcoming: 0, nextEvents: []
+    };
+    if (!st) return out;
+    var students = Array.isArray(st.students) ? st.students.filter(function (s) { return !!s; }) : [];
+    /* 활동 학생 = 정규 8반 + 새가족반 (🏜️ 광야 · 🏡 가끔 출석은 통계에서 빼는 기존 기준 그대로) */
+    var pool = students.filter(function (s) { return !isCanaan(s) && !isOccasional(s); });
+    out.students = pool.length;
+    out.newFamily = pool.filter(isNewFamily).length;
+    out.regular = out.students - out.newFamily;
+    out.canaan = students.filter(isCanaan).length;
+    out.occasional = students.filter(function (s) { return !isCanaan(s) && isOccasional(s); }).length;
+    out.teachers = Array.isArray(st.teachers) ? st.teachers.length : 0;
+
+    var att = (st.attendance && typeof st.attendance === 'object') ? st.attendance : {};
+    var keys = Object.keys(att).filter(isSundayKey).sort().reverse();
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], day = att[k] || {}, p = 0, w = 0, a = 0, u = 0;
+      for (var j = 0; j < pool.length; j++) {
+        var rec = day[pool[j].id];
+        var v = normSt(rec && rec.status);
+        if (v === '출석') p++;
+        else if (v === '본당예배') w++;
+        else if (v === '결석') a++;
+        else u++;
+      }
+      if (p + w + a > 0) {
+        out.latest = k; out.present = p; out.worship = w; out.attended = p + w; out.absent = a;
+        out.checked = p + w + a; out.unchecked = u; out.hasRecord = true;
+        break;
+      }
+    }
+    if (out.hasRecord) {
+      out.latestLabel = shortDate(out.latest) + ' (' + dayLabel(out.latest) + ')';
+      /* 미체크는 결석으로 세지 않는다 — 체크된 기록(출석·본당예배·결석)만 분모 */
+      out.rate = out.checked > 0 ? Math.round(out.attended / out.checked * 100) : 0;
+      pool.forEach(function (s) {
+        var weeks = 0, cur = out.latest;
+        while (weeks < 60) {
+          var r2 = (att[cur] || {})[s.id];
+          var v2 = normSt(r2 && r2.status);
+          if (v2 !== '결석') break;
+          weeks++;
+          cur = shiftDays(cur, -7);
+        }
+        if (weeks >= 2) out.care.push({ id: String(s.id || ''), name: String(s.name || '이름 없음'), cls: classLabel(s), weeks: weeks });
+      });
+      out.care.sort(function (a, b) { return (b.weeks - a.weeks) || String(a.name).localeCompare(String(b.name), 'ko'); });
+      out.careTotal = out.care.length;
+    }
+
+    /* 심방 기록 = 앱 심방 기록(appState.visitations) + 카톡 반별 심방 링크(bethel_visit_inbox) */
+    var vis = Array.isArray(st.visitations) ? st.visitations.filter(function (v) { return v && typeof v === 'object'; }) : [];
+    out.visitApp = vis.length;
+    out.visitInbox = Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems.length : 0;
+    out.visitTotal = out.visitApp + out.visitInbox;
+
+    var anns = Array.isArray(st.announcements) ? st.announcements.filter(function (a2) { return a2 && (a2.title || a2.content || a2.body); }) : [];
+    out.notices = anns.length;
+    out.noticeBanner = (st.notice && st.notice.active === true && st.notice.title) ? 1 : 0;
+
+    var evs = Array.isArray(st.events) ? st.events.filter(function (e) { return e && e.title; }) : [];
+    out.events = evs.length;
+    var today = todayStr();
+    var up = evs.filter(function (e) {
+      var d = String(e.date || '');
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && e.done !== true;
+    }).sort(function (a2, b2) {
+      return String(a2.date).localeCompare(String(b2.date)) || String(a2.time || '').localeCompare(String(b2.time || ''));
+    });
+    out.upcoming = up.length;
+    out.nextEvents = up.slice(0, 3).map(function (e) { return { date: String(e.date), title: String(e.title) }; });
+    return out;
+  }
+
+  /* ===================== ② 주간 보고서 초안 ===================== */
+  function buildReport(c) {
+    var s = c || compute();
+    var L = [];
+    L.push('벧엘교회 고등부 주간 사역 보고 (초안)');
+    L.push('작성일: ' + todayStr() + ' (' + dayLabel(todayStr()) + ')');
+    L.push('최근 기록 주일: ' + (s.hasRecord ? (s.latest + ' (' + dayLabel(s.latest) + ')') : '출석 기록 없음'));
+    L.push('');
+    L.push('[학생 · 교사]');
+    L.push('- 활동 학생: ' + s.students + '명 (정규 ' + s.regular + '명 · 새가족 ' + s.newFamily + '명)');
+    L.push('- 제외: 광야 ' + s.canaan + '명' + (s.occasional ? ' · 가끔 출석 ' + s.occasional + '명' : '') + ' (활동 학생·출석률에서 제외)');
+    L.push('- 등록 교사: ' + s.teachers + '명');
+    L.push('');
+    L.push('[주일 출석]');
+    if (s.hasRecord) {
+      L.push('- 최근 기록 출석률: ' + s.rate + '% (체크 ' + s.checked + '명 중 출석 인정 ' + s.attended + '명 · 결석 ' + s.absent + '명 · 미체크 ' + s.unchecked + '명 제외)');
+      L.push('- 출석 ' + s.present + '명 · 본당예배 ' + s.worship + '명 · 결석 ' + s.absent + '명');
+    } else {
+      L.push('- 저장된 주일 출석 기록이 없습니다.');
+    }
+    L.push('');
+    L.push('[돌봄 확인 — 2주 이상 연속 결석]');
+    if (!s.hasRecord) L.push('- 출석 기록이 없어 셀 수 없습니다.');
+    else if (!s.care.length) L.push('- 해당 학생 없음');
+    else s.care.forEach(function (x) { L.push('- ' + x.name + ' (' + x.cls + '): ' + x.weeks + '주 연속 결석'); });
+    L.push('');
+    L.push('[심방 · 공지 · 행사]');
+    L.push('- 심방 기록: ' + s.visitTotal + '건 (앱 기록 ' + s.visitApp + '건 + 카톡 심방 링크 ' + s.visitInbox + '건)');
+    L.push('- 공지: ' + s.notices + '건' + (s.noticeBanner ? ' · 배너 공지 1건' : ''));
+    L.push('- 행사: ' + s.events + '건' + (s.upcoming ? ' (다가오는 행사 ' + s.upcoming + '건)' : ''));
+    if (s.nextEvents.length) s.nextEvents.forEach(function (e) { L.push('  · ' + e.date + ' ' + e.title); });
+    L.push('');
+    L.push('※ 앱 기록을 자동으로 모은 초안입니다. 학생 이름·출석 정보가 들어 있으니 공유 전에 꼭 확인해 주세요.');
+    return L.join('\n');
+  }
+
+  /* ===================== ③ 다운로드 · 복사 ===================== */
+  function downloadText(name, text, mime) {
+    try {
+      if (typeof downloadFile === 'function') { downloadFile(text, name, mime); return true; }
+    } catch (e) { /* 아래 직접 방식 */ }
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      return true;
+    } catch (e2) { return false; }
+  }
+  function copyText(text) {
+    window.__bh393LastCopied = text;
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin(ok) { if (done) return; done = true; resolve(!!ok); }
+      function fallback() {
+        var ok = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '-1000px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e0) { /* 무시 */ }
+          ok = document.execCommand('copy');
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (e1) { ok = false; }
+        fin(ok);
+      }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { fin(true); }, function () { fallback(); });
+          setTimeout(function () { if (!done) fallback(); }, 800);
+          return;
+        }
+      } catch (e2) { /* 아래 방식 */ }
+      fallback();
+    });
+  }
+  function buildBackup() {
+    var st = null;
+    try { st = (typeof appState !== 'undefined') ? appState : null; } catch (e) { st = null; }
+    var s = compute();
+    return {
+      format: 'bethel-v393-full-backup',
+      app: '벧엘교회 고등부',
+      build: (typeof APP_BUILD !== 'undefined' ? APP_BUILD : ''),
+      createdAt: new Date().toISOString(),
+      summary: { students: s.students, teachers: s.teachers, canaan: s.canaan, latestSunday: s.latest, visitTotal: s.visitTotal },
+      data: st
+    };
+  }
+
+  function doCopyReport() {
+    var text = buildReport(compute());
+    copyText(text).then(function (ok) {
+      if (ok) {
+        feedback('보고서 초안을 복사했습니다. 붙여넣어 확인한 뒤 보내 주세요.');
+        toast('📋 주간 보고서 초안을 복사했습니다.');
+      } else {
+        feedback('자동 복사가 안 됐습니다. 초안을 길게 눌러 직접 복사해 주세요.', true);
+      }
+    });
+  }
+  function doDownloadReport() {
+    var text = buildReport(compute());
+    var name = '벧엘고등부_주간보고_' + todayStr() + '.txt';
+    downloadText(name, text + '\n', 'text/plain;charset=utf-8');
+    window.__bh393LastDownload = { name: name, text: text };
+    feedback('주간 보고서 초안을 .txt 파일로 내려받았습니다.');
+    toast('⬇️ 주간 보고서 초안(.txt)을 내려받습니다.');
+  }
+  function doBackupJson() {
+    var obj = buildBackup();
+    if (!obj.data) { feedback('앱 자료를 아직 불러오지 못했습니다.', true); return; }
+    var text = JSON.stringify(obj, null, 2);
+    var name = '벧엘고등부_전체백업_' + todayStr() + '.json';
+    downloadText(name, text, 'application/json;charset=utf-8');
+    window.__bh393LastDownload = { name: name, text: text };
+    feedback('전체 데이터 백업(.json)을 내려받았습니다.');
+    toast('⬇️ 전체 데이터 백업(.json)을 내려받습니다.');
+  }
+
+  /* ===================== ④ IndexedDB 안전 스냅샷 (별도 저장소 · 기존 저장 구조 무변경) ===================== */
+  function openDb() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('no-indexeddb')); return; }
+      var req;
+      try { req = window.indexedDB.open(DB_NAME, 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        try { if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' }); } catch (e) { /* 무시 */ }
+      };
+      req.onerror = function () { reject(req.error || new Error('open-failed')); };
+      req.onsuccess = function () { resolve(req.result); };
+    });
+  }
+  function saveSnapshot() {
+    var st = null;
+    try { st = (typeof appState !== 'undefined') ? appState : null; } catch (e) { st = null; }
+    if (!st || !Array.isArray(st.students) || !st.students.length) return Promise.resolve({ ok: false, reason: 'empty' });
+    return openDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var savedAt = new Date().toISOString();
+        var rec = {
+          id: 'latest', savedAt: savedAt, savedAtMs: Date.now(),
+          build: (typeof APP_BUILD !== 'undefined' ? APP_BUILD : ''),
+          studentCount: st.students.length,
+          teacherCount: Array.isArray(st.teachers) ? st.teachers.length : 0,
+          data: JSON.parse(JSON.stringify(st))
+        };
+        try {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(rec);
+          tx.oncomplete = function () { try { db.close(); } catch (e1) { /* 무시 */ } resolve({ ok: true, savedAt: savedAt, studentCount: rec.studentCount, teacherCount: rec.teacherCount }); };
+          tx.onerror = function () { try { db.close(); } catch (e2) { /* 무시 */ } resolve({ ok: false, reason: 'tx-error' }); };
+          tx.onabort = function () { try { db.close(); } catch (e3) { /* 무시 */ } resolve({ ok: false, reason: 'tx-abort' }); };
+        } catch (e4) { try { db.close(); } catch (e5) { /* 무시 */ } resolve({ ok: false, reason: 'tx-throw' }); }
+      });
+    }).catch(function () { return { ok: false, reason: 'idb-unavailable' }; });
+  }
+  function getSnapshotInfo() {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(STORE, 'readonly');
+          var req = tx.objectStore(STORE).get('latest');
+          req.onsuccess = function () {
+            var v = req.result;
+            try { db.close(); } catch (e) { /* 무시 */ }
+            resolve(v ? { savedAt: v.savedAt || '', savedAtMs: v.savedAtMs || 0, studentCount: v.studentCount || 0, teacherCount: v.teacherCount || 0, build: v.build || '' } : null);
+          };
+          req.onerror = function () { try { db.close(); } catch (e) { /* 무시 */ } resolve(null); };
+        } catch (e2) { try { db.close(); } catch (e3) { /* 무시 */ } resolve(null); }
+      });
+    }).catch(function () { return null; });
+  }
+  function refreshSnapshotStatus() {
+    var el = document.getElementById('bh393-snap-status');
+    if (!el) return;
+    getSnapshotInfo().then(function (info) {
+      var el2 = document.getElementById('bh393-snap-status');
+      if (!el2) return;
+      if (!info) { el2.innerHTML = '안전 스냅샷: <b>아직 없음</b>'; return; }
+      el2.innerHTML = '안전 스냅샷: <b>' + esc(fmtStamp(info.savedAt)) + '</b> · 학생 ' + esc(String(info.studentCount)) + '명 · 교사 ' + esc(String(info.teacherCount)) + '명';
+    });
+  }
+  function doSaveSnapshot() {
+    feedback('안전 스냅샷을 저장하는 중…');
+    saveSnapshot().then(function (res) {
+      if (res && res.ok) {
+        feedback('안전 스냅샷을 저장했습니다. (이 기기에만 · ' + fmtStamp(res.savedAt) + ')');
+        toast('💾 안전 스냅샷을 저장했습니다.');
+      } else if (res && res.reason === 'empty') {
+        feedback('앱 자료를 다 불러온 뒤 다시 저장해 주세요.', true);
+      } else {
+        feedback('이 브라우저에서는 안전 스냅샷을 저장하지 못했습니다.', true);
+      }
+      refreshSnapshotStatus();
+    });
+  }
+
+  /* ===================== ⑤ 기기 알림 (선택) ===================== */
+  function notifyLabel() {
+    if (typeof window.Notification === 'undefined') return '';
+    try {
+      if (Notification.permission === 'granted') return '🔔 기기 알림 켜짐';
+      if (Notification.permission === 'denied') return '🔕 알림 권한 꺼짐';
+    } catch (e) { /* 무시 */ }
+    return '🔔 이 기기 알림 켜기';
+  }
+  function requestNotify() {
+    if (typeof window.Notification === 'undefined') { feedback('이 브라우저는 기기 알림을 지원하지 않습니다.', true); return; }
+    function done(res) {
+      if (res === 'granted') {
+        feedback('이 기기 알림을 허용했습니다.');
+        try { new Notification('벧엘교회 고등부', { body: '사역 대시보드 기기 알림이 켜졌습니다.' }); } catch (e) { /* 무시 */ }
+      } else if (res === 'denied') {
+        feedback('알림 권한이 꺼져 있습니다. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.', true);
+      } else {
+        feedback('알림 권한이 허용되지 않았습니다.', true);
+      }
+      var b = document.getElementById('bh393-notify');
+      if (b) b.textContent = notifyLabel();
+    }
+    try {
+      if (Notification.permission === 'granted') { done('granted'); return; }
+      if (Notification.permission === 'denied') { done('denied'); return; }
+      var p = Notification.requestPermission(function (res) { done(res); });
+      if (p && typeof p.then === 'function') p.then(done).catch(function () { feedback('알림 권한을 요청하지 못했습니다.', true); });
+    } catch (e) { feedback('이 브라우저에서는 알림을 켤 수 없습니다.', true); }
+  }
+
+  /* ===================== ⑥ 대시보드 그리기 ===================== */
+  function isOpen() {
+    var m = document.getElementById(MODAL_ID);
+    return !!(m && m.classList.contains('open'));
+  }
+  function renderDashboard() {
+    var bodyEl = document.getElementById('bh393-body');
+    if (!bodyEl) return;
+    var c = compute();
+    var reportText = buildReport(c);
+
+    var subStudents = '정규 ' + c.regular + ' · 새가족 ' + c.newFamily + '<br>광야 ' + c.canaan + '명' + (c.occasional ? ' · 가끔 출석 ' + c.occasional + '명' : '') + '은 별도';
+    var subTeachers = '교사 명부 기준';
+    var subRate = c.hasRecord ? (c.latestLabel + '<br>체크 ' + c.checked + '명 중 출석 ' + c.attended + '명 · 미체크 ' + c.unchecked + '명 제외') : '출석 기록 없음';
+    var subAbsent = c.hasRecord ? (c.latestLabel + ' 주일 결석 기록<br>체크 ' + c.checked + '명 중') : '출석 기록 없음';
+
+    var kpis =
+      '<div class="bh393-kpis" role="group" aria-label="사역 현황 숫자">' +
+        '<div class="bh393-kpi" id="bh393-kpi-students"><div class="bh393-kpi-num">' + esc(String(c.students)) + '<small>명</small></div><div class="bh393-kpi-label">활동 학생</div><div class="bh393-kpi-sub">' + subStudents + '</div></div>' +
+        '<div class="bh393-kpi" id="bh393-kpi-teachers"><div class="bh393-kpi-num">' + esc(String(c.teachers)) + '<small>명</small></div><div class="bh393-kpi-label">등록 교사</div><div class="bh393-kpi-sub">' + subTeachers + '</div></div>' +
+        '<div class="bh393-kpi" id="bh393-kpi-rate"><div class="bh393-kpi-num">' + (c.hasRecord ? esc(String(c.rate)) + '<small>%</small>' : '—') + '</div><div class="bh393-kpi-label">최근 기록 출석률</div><div class="bh393-kpi-sub">' + subRate + '</div></div>' +
+        '<div class="bh393-kpi" id="bh393-kpi-absent"><div class="bh393-kpi-num">' + esc(String(c.absent)) + '<small>명</small></div><div class="bh393-kpi-label">최근 결석 체크</div><div class="bh393-kpi-sub">' + subAbsent + '</div></div>' +
+      '</div>';
+
+    var careHtml;
+    if (!c.hasRecord) {
+      careHtml = '<div class="bh393-care-none" id="bh393-care-none">저장된 주일 출석 기록이 없어 연속 결석을 셀 수 없습니다.</div>';
+    } else if (!c.care.length) {
+      careHtml = '<div class="bh393-care-none" id="bh393-care-none">✓ 2주 이상 연속 결석으로 집계된 학생이 없습니다.</div>';
+    } else {
+      careHtml = '<ul class="bh393-care-list" id="bh393-care-list">' + c.care.slice(0, MAX_CARE_SHOWN).map(function (x) {
+        return '<li class="bh393-care-item' + (x.weeks >= 3 ? ' w3' : '') + '" data-student-id="' + esc(x.id) + '">' +
+          '<span class="bh393-care-name">' + esc(x.name) + '</span>' +
+          '<span class="bh393-care-cls">' + esc(x.cls) + '</span>' +
+          '<span class="bh393-care-weeks">' + esc(String(x.weeks)) + '주 연속 결석</span>' +
+        '</li>';
+      }).join('') + '</ul>' +
+      (c.care.length > MAX_CARE_SHOWN ? '<p class="bh393-care-more">외 ' + esc(String(c.care.length - MAX_CARE_SHOWN)) + '명 더 있습니다. (보고서 초안에는 모두 들어 있습니다)</p>' : '');
+    }
+    var careCls = c.care.length ? ' bh393-warn' : ' bh393-ok';
+    var carePill = c.care.length ? '<span class="bh393-pill warn" id="bh393-care-count">' + esc(String(c.care.length)) + '명</span>' : '<span class="bh393-pill ok" id="bh393-care-count">0명</span>';
+    var careNote = c.hasRecord
+      ? '가장 최근 저장된 주일 <b>' + esc(c.latestLabel) + '</b> 기준 · <b>2주 이상 연속 결석</b>한 활동 학생입니다. 미체크·광야·가끔 출석은 결석으로 세지 않습니다.'
+      : '주일 출석을 체크하면 2주 이상 연속 결석한 학생을 여기에 모아 보여 줍니다.';
+
+    var careSec =
+      '<section class="bh393-sec' + careCls + '" id="bh393-care">' +
+        '<div class="bh393-sec-head"><h4>🙏 학생 돌봄 · 연속 결석 확인</h4>' + carePill + '</div>' +
+        '<p class="bh393-note">' + careNote + '</p>' +
+        careHtml +
+        '<div class="bh393-actions"><button type="button" class="bh393-btn bh393-sage" id="bh393-visit-open" data-bh393-act="visit">🙏 심방 관리 열기</button></div>' +
+      '</section>';
+
+    var notifyBtn = (typeof window.Notification !== 'undefined')
+      ? '<button type="button" class="bh393-btn bh393-mini" id="bh393-notify" data-bh393-act="notify">' + esc(notifyLabel()) + '</button>'
+      : '<span class="bh393-snap" id="bh393-notify-none">이 브라우저는 기기 알림을 지원하지 않습니다.</span>';
+
+    var reportSec =
+      '<section class="bh393-sec" id="bh393-report">' +
+        '<div class="bh393-sec-head"><h4>📋 주간 보고서 초안</h4></div>' +
+        '<p class="bh393-note">활동 학생·교사·출석률·돌봄 대상·공지·행사·심방 기록(<b>앱 기록 + 카톡 심방 링크</b>)을 자동으로 모았습니다.</p>' +
+        '<pre class="bh393-report-pre" id="bh393-report-preview" aria-label="주간 보고서 초안"></pre>' +
+        '<div class="bh393-actions">' +
+          '<button type="button" class="bh393-btn bh393-sage" id="bh393-report-copy" data-bh393-act="copy">📋 보고서 복사</button>' +
+          '<button type="button" class="bh393-btn" id="bh393-report-download" data-bh393-act="report-download">⬇️ 보고서 다운로드 (.txt)</button>' +
+        '</div>' +
+        '<p class="bh393-privacy">⚠️ 학생 이름·출석 정보가 들어 있으니 공유 전에 꼭 확인해 주세요.</p>' +
+      '</section>';
+
+    var dataSec =
+      '<section class="bh393-sec" id="bh393-data">' +
+        '<div class="bh393-sec-head"><h4>💾 데이터 안전 · 백업</h4></div>' +
+        '<p class="bh393-note">기존 앱 저장 구조는 그대로 두고, 이 기기에만 <b>안전 스냅샷</b>을 따로 저장합니다.</p>' +
+        '<p class="bh393-snap" id="bh393-snap-status">안전 스냅샷: 확인 중…</p>' +
+        '<div class="bh393-actions">' +
+          '<button type="button" class="bh393-btn bh393-sage" id="bh393-snap-save" data-bh393-act="snap">💾 안전 스냅샷 저장</button>' +
+          '<button type="button" class="bh393-btn" id="bh393-backup-json" data-bh393-act="backup">⬇️ 전체 데이터 백업 (.json)</button>' +
+          '<button type="button" class="bh393-btn" id="bh393-open-export" data-bh393-act="export">🗂️ 기존 백업·엑셀 열기</button>' +
+        '</div>' +
+        '<div class="bh393-actions">' + notifyBtn + '</div>' +
+      '</section>';
+
+    bodyEl.innerHTML = kpis + careSec + reportSec + dataSec;
+    var pre = document.getElementById('bh393-report-preview');
+    if (pre) pre.textContent = reportText;
+    refreshSnapshotStatus();
+    window.__bh393Last = { at: Date.now(), summary: c, report: reportText };
+  }
+
+  /* ===================== ⑦ 창 열기 · 닫기 · 다른 화면으로 ===================== */
+  function handleAct(act) {
+    if (act === 'visit') { goTab('visitation'); return; }
+    if (act === 'export') { goTab('export'); return; }
+    if (act === 'copy') { doCopyReport(); return; }
+    if (act === 'report-download') { doDownloadReport(); return; }
+    if (act === 'snap') { doSaveSnapshot(); return; }
+    if (act === 'backup') { doBackupJson(); return; }
+    if (act === 'notify') { requestNotify(); return; }
+  }
+  function ensureModal() {
+    if (document.getElementById(MODAL_ID)) return;
+    var d = document.createElement('div');
+    d.id = MODAL_ID;
+    d.className = 'modal';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-labelledby', 'bh393-title');
+    d.innerHTML =
+      '<div class="modal-box narrow bh393-box">' +
+        '<div class="modal-head bh393-head">' +
+          '<div class="bh393-head-main">' +
+            '<div class="bh393-ci-row"><img id="bh393-ci" src="' + CI_SRC + '" alt="벧엘교회" decoding="async"></div>' +
+            '<h3 id="bh393-title">📊 사역 대시보드</h3>' +
+            '<p>고등부 출석·돌봄·보고 현황을 한 화면에서 — 지정 관리자 전용</p>' +
+          '</div>' +
+          '<button type="button" class="modal-close" id="bh393-x" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="modal-body bh393-body" id="bh393-body"></div>' +
+        '<div class="modal-foot bh393-foot">' +
+          '<span class="bh393-feedback" id="bh393-feedback" role="status" aria-live="polite"></span>' +
+          '<button type="button" class="btn btn-outline" id="bh393-close">닫기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (ev) { if (ev.target === d) closeDashboard(); });
+    var bodyEl = d.querySelector('#bh393-body');
+    if (bodyEl) {
+      bodyEl.addEventListener('click', function (ev) {
+        var t = ev.target;
+        var b = (t && t.closest) ? t.closest('[data-bh393-act]') : null;
+        if (!b) return;
+        handleAct(b.getAttribute('data-bh393-act'));
+      });
+    }
+    var x = d.querySelector('#bh393-x');
+    if (x) x.addEventListener('click', function () { closeDashboard(); });
+    var cb = d.querySelector('#bh393-close');
+    if (cb) cb.addEventListener('click', function () { closeDashboard(); });
+    document.addEventListener('keydown', function (ev) {
+      if (!ev) return;
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && isOpen()) {
+        try { ev.preventDefault(); } catch (e) { /* 무시 */ }
+        closeDashboard();
+      }
+    });
+  }
+
+  function openDashboard() {
+    if (!isAdminNow()) {
+      toast('사역 대시보드는 지정된 관리자만 열 수 있어요.', 'warning');
+      return false;
+    }
+    ensureModal();
+    renderDashboard();
+    try { openModal(MODAL_ID); } catch (e) { var m = document.getElementById(MODAL_ID); if (m) m.classList.add('open'); }
+    /* 카톡 반별 심방 링크(bethel_visit_inbox)를 읽기만 해서 최신으로 맞춘다 — 쓰기 0 */
+    try {
+      if (typeof window.fetchVisitInbox === 'function') {
+        var p = window.fetchVisitInbox(true);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { try { if (isOpen()) renderDashboard(); } catch (e1) { /* 무시 */ } }).catch(function () { /* 무시 */ });
+        }
+      }
+    } catch (e2) { /* 무시 */ }
+    return true;
+  }
+  function closeDashboard() {
+    if (!isOpen()) return;
+    try { closeModal(MODAL_ID); } catch (e) { var m = document.getElementById(MODAL_ID); if (m) m.classList.remove('open'); }
+    /* 381 복귀 동선이 곧바로 ⚙️ 관리 설정 한눈에를 다시 연다. 그 밖의 경로로 열었을 때만 아래에서 되돌린다. */
+    setTimeout(function () {
+      try {
+        if (!isAdminNow()) return;
+        var hub = document.getElementById(HUB_ID);
+        if (hub && hub.classList.contains('open')) return;
+        if (document.querySelector('.modal.open')) return;
+        if (typeof window.openAdminSettingsHub === 'function') window.openAdminSettingsHub();
+      } catch (e2) { /* 무시 */ }
+    }, 260);
+  }
+  function goTab(tab) {
+    if (!isAdminNow()) return;
+    try { closeModal(MODAL_ID); } catch (e) { /* 무시 */ }
+    try { if (typeof closeAdminSettingsHub === 'function') closeAdminSettingsHub(); } catch (e2) { /* 무시 */ }
+    setTimeout(function () {
+      try {
+        if (tab === 'visitation') {
+          if (typeof adminModeOn === 'function' && !adminModeOn()) {
+            try { if (typeof setAdminMode === 'function') setAdminMode(true); } catch (e3) { /* 무시 */ }
+          }
+          switchTab('visitation');
+          try { window.scrollTo(0, 0); } catch (e4) { /* 무시 */ }
+        } else if (tab === 'export') {
+          switchTab('export');
+          try { window.scrollTo(0, 0); } catch (e5) { /* 무시 */ }
+        }
+      } catch (e6) { /* 무시 */ }
+    }, 160);
+  }
+
+  /* ===================== ⑧ ⚙️ 관리 설정 한눈에 안에 📊 사역 대시보드 타일 ===================== */
+  function ensureTile() {
+    try {
+      var ex = document.getElementById(TILE_ID);
+      if (!isAdminNow()) {
+        if (ex && ex.parentNode) ex.parentNode.removeChild(ex);
+        return false;
+      }
+      if (ex) return true;
+      var host = document.querySelector('#ash-sec-week .ash-grid') || document.querySelector('#ash-sec-admin .ash-grid');
+      if (!host) return false;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ash-btn wide bh393-tile';
+      btn.id = TILE_ID;
+      btn.setAttribute('onclick', "adminSettingsHubGo('dashboard')");
+      btn.title = '사역 대시보드 — 활동 학생·등록 교사·최근 기록 출석률·2주 이상 연속 결석·주간 보고서 초안·안전 백업 (지정 관리자 전용)';
+      btn.innerHTML = '<span class="ash-ic" aria-hidden="true">📊</span><span class="ash-txt"><b>사역 대시보드</b><small>활동·출석·돌봄·주간 보고서 초안 · 안전 백업</small></span>';
+      host.insertBefore(btn, host.firstChild);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ===================== ⑨ 기존 함수에 얹기 (무변경 유지) ===================== */
+  var oHubGo = window.adminSettingsHubGo;
+  if (typeof oHubGo === 'function') {
+    window.adminSettingsHubGo = function (which) {
+      if (String(which) === 'dashboard') {
+        if (!isAdminNow()) {
+          toast('사역 대시보드는 지정된 관리자만 열 수 있어요.', 'warning');
+          return;
+        }
+        var r;
+        try { r = oHubGo.apply(this, arguments); } catch (e) { /* 무시 */ }
+        try {
+          clearTimeout(dashOpenTimer);
+          dashOpenTimer = setTimeout(function () { try { openDashboard(); } catch (e2) { /* 무시 */ } }, 110);
+        } catch (e3) { /* 무시 */ }
+        return r;
+      }
+      return oHubGo.apply(this, arguments);
+    };
+  }
+  var oOpenModal = window.openModal;
+  if (typeof oOpenModal === 'function') {
+    window.openModal = function (id) {
+      try { if (String(id) === HUB_ID) ensureTile(); } catch (e) { /* 무시 */ }
+      return oOpenModal.apply(this, arguments);
+    };
+  }
+  var oOpenHub = window.openAdminSettingsHub;
+  if (typeof oOpenHub === 'function') {
+    window.openAdminSettingsHub = function () {
+      try { ensureTile(); } catch (e) { /* 무시 */ }
+      return oOpenHub.apply(this, arguments);
+    };
+  }
+  var oSyncAccess = window.syncAdminAccessUI;
+  if (typeof oSyncAccess === 'function') {
+    window.syncAdminAccessUI = function () {
+      var r = oSyncAccess.apply(this, arguments);
+      try { if (!isAdminNow()) ensureTile(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+  }
+
+  /* ===================== ⑩ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__bh393 = {
+    modalId: MODAL_ID, hubId: HUB_ID, tileId: TILE_ID, dbName: DB_NAME,
+    open: openDashboard, close: closeDashboard, goTab: goTab,
+    compute: compute, report: function () { return buildReport(compute()); },
+    saveSnapshot: saveSnapshot, getSnapshotInfo: getSnapshotInfo,
+    ensureTile: ensureTile, isOpen: isOpen, isAdminNow: isAdminNow, notifyLabel: notifyLabel
+  };
 })();
 </script>
 </body>
