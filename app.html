@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 07:52';
+const APP_BUILD = '2027-01-02 08:16';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -72266,7 +72266,7 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
    ④ 이번 주 결단찬양 한 곡 (bethel_mz_hub/praise · ▶ 유튜브로 듣기)
    ⑤ 예배 후 음료 주문 1초 투표 (bethel_mz_hub/drinks/{주일}/{교사키})
    ⑥ 시험·수능 응원 D-Day (기본 2028학년도 수능 2027-11-18 · bethel_mz_hub/exam_dday)
-   ⑦ 새 교사·청년 교사 꿀팁 12가지 (다른 팁 보기 ›)
+   ⑦ 교사 꿀팁 12가지 + 교사가 올리는 「우리 팁」(bethel_mz_hub/tips · 다른 팁 보기 › · + 꿀팁 추가)
    ⑧ 학교별 시험기간 캘린더 (실제 학생 학교 목록 · bethel_mz_hub/school_exams)
    · 새 소식은 전부 격리된 bethel_mz_hub 에만 읽고 쓴다 — bethel_state 쓰기 0
    · 수정·등록·초기화 버튼은 지정 관리자(isDesignatedEditor)만 · 일반 교사는 눌러서 반응만
@@ -72308,11 +72308,12 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
 
   var ui = {
     collapsed: false,
-    photoEditing: false, photoDraft: '', photoCaption: '',
+    photoEditing: false, photoDraft: '', photoCaption: '', photoBusy: false,
     praiseEditing: false, praiseTitle: '', praiseNote: '', praiseUrl: '',
     examEditing: false, examName: '', examDate: '',
     drinkName: null, drinkNote: null, drinkPick: null,
     tipIndex: null,
+    tipAdding: false, tipTitle: '', tipBody: '', tipTag: '',
     modalSchool: ''
   };
   var hub = emptyHub();
@@ -72321,7 +72322,7 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
   var flashTimer = 0;
 
   /* ===================== ⓪ 도우미 ===================== */
-  function emptyHub() { return { photo: null, photo_likes: {}, praise: null, drinks: {}, exam_dday: null, school_exams: {} }; }
+  function emptyHub() { return { photo: null, photo_likes: {}, praise: null, drinks: {}, exam_dday: null, school_exams: {}, tips: {} }; }
   function state() {
     try { return (typeof appState !== 'undefined' && appState && typeof appState === 'object') ? appState : null; } catch (e) { return null; }
   }
@@ -72474,6 +72475,23 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
         var school = String(v.school || '').trim(); if (!school) return;
         if (!parseYmd(v.date)) return;
         h.school_exams[school] = { school: school, exam: String(v.exam || '시험'), date: String(v.date), at: Number(v.at) || 0, by: String(v.by || '') };
+      });
+    }
+    /* ✨ 397) 교사가 올린 「우리 팁」 — bethel_mz_hub/tips/{키} = { t(제목·선택), b(내용), tag(분류·선택), by(올린 선생님·익명이면 ''), at } */
+    if (r.tips && typeof r.tips === 'object') {
+      Object.keys(r.tips).forEach(function (k) {
+        if (k.charAt(0) === '_') return;
+        var v = r.tips[k]; if (!v || typeof v !== 'object') return;
+        var b = String(v.b == null ? '' : v.b).replace(/\s+/g, ' ').trim();
+        if (!b) return;
+        h.tips[k] = {
+          t: String(v.t == null ? '' : v.t).replace(/\s+/g, ' ').trim().slice(0, 30),
+          b: b.slice(0, 200),
+          tag: String(v.tag == null ? '' : v.tag).replace(/\s+/g, ' ').trim().slice(0, 10),
+          by: String(v.by == null ? '' : v.by).replace(/\s+/g, ' ').trim().slice(0, 24),
+          byKey: String(v.byKey == null ? '' : v.byKey).slice(0, 40),
+          at: Number(v.at) || 0
+        };
       });
     }
     return h;
@@ -72658,7 +72676,20 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
     else putJson(url, { count: count, who: who });
     toast(on ? '🤍 하트를 취소했어요' : '❤️ 하트를 눌렀어요!');
   }
-  function compressImage(file) {
+  /* ==========================================================================
+     ✨ 397) 갤러리 큰 사진도 OK — 흥국 님 "사진고르기는 갤러리에서 용량이 커서 안 올러감"
+     ① 25~30MB 원본도 거절하지 않는다 (PHOTO_RAW_MAX_MB = 30)
+     ② createImageBitmap(imageOrientation:'from-image') 로 디코드(사진 회전 정보 반영) → 안 되면 FileReader+Image
+     ③ <canvas> 에서 최대변 [1000, 820, 680, 560, 480] × 품질 [0.78, 0.66, 0.54, 0.44, 0.36] 차례로 줄여
+        dataURL 이 160,000자(≈120KB) 이하가 되는 순간 멈춘다
+     ④ 줄이는 동안 「사진 줄이는 중…」 표시 (ui.photoBusy)
+     ⑤ HEIC 처럼 브라우저가 못 여는 형식은 "이 사진 형식은 변환이 어려워요. 스크린샷이나 JPG로 골라 주세요"
+     ========================================================================== */
+  var PHOTO_MAXD = [1000, 820, 680, 560, 480];
+  var PHOTO_QS = [0.78, 0.66, 0.54, 0.44, 0.36];
+  var PHOTO_MAX_CHARS = 160000;   /* dataURL 길이 ≈ 120KB 이하 */
+  var PHOTO_RAW_MAX_MB = 30;      /* 갤러리 원본은 30MB 까지 그대로 받아 줄인다 */
+  function photoDecodeViaImage(file) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('read')); };
@@ -72666,59 +72697,95 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
         var img = new Image();
         img.onerror = function () { reject(new Error('decode')); };
         img.onload = function () {
-          try {
-            var MAX = 1000;
-            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            if (!w || !h) { reject(new Error('size')); return; }
-            var sc = Math.min(1, MAX / Math.max(w, h));
-            var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
-            var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-            var ctx = cv.getContext('2d');
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
-            ctx.drawImage(img, 0, 0, cw, ch);
-            var MAX_CHARS = 160000;   /* dataURL 길이 ≈ 120KB 이하 */
-            var out = '', q = 0.72;
-            for (var i = 0; i < 7; i++) {
-              out = cv.toDataURL('image/jpeg', q);
-              if (out.length <= MAX_CHARS) break;
-              q -= 0.09;
-              if (q < 0.3) break;
-            }
-            if (out.length > MAX_CHARS) {
-              var cv2 = document.createElement('canvas');
-              cv2.width = Math.max(1, Math.round(cw * 0.65)); cv2.height = Math.max(1, Math.round(ch * 0.65));
-              var c2 = cv2.getContext('2d');
-              c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, cv2.width, cv2.height);
-              c2.drawImage(img, 0, 0, cv2.width, cv2.height);
-              for (var j = 0; j < 4; j++) {
-                out = cv2.toDataURL('image/jpeg', Math.max(0.3, 0.52 - j * 0.07));
-                if (out.length <= MAX_CHARS) break;
-              }
-            }
-            if (!/^data:image\/jpeg;base64,/.test(out)) { reject(new Error('encode')); return; }
-            resolve(out);
-          } catch (e) { reject(e); }
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) { reject(new Error('size')); return; }
+          resolve({ src: img, w: w, h: h, close: function () {} });
         };
         img.src = String(reader.result || '');
       };
-      reader.readAsDataURL(file);
+      try { reader.readAsDataURL(file); } catch (e) { reject(new Error('read')); }
+    });
+  }
+  function photoDecode(file) {
+    if (typeof createImageBitmap === 'function') {
+      var p = null;
+      try { p = createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch (e1) { try { p = createImageBitmap(file); } catch (e2) { p = null; } }
+      if (p && typeof p.then === 'function') {
+        return p.then(function (bmp) {
+          var w = bmp.width, h = bmp.height;
+          if (!w || !h) { try { bmp.close(); } catch (e3) { /* 무시 */ } throw new Error('size'); }
+          return { src: bmp, w: w, h: h, close: function () { try { bmp.close(); } catch (e4) { /* 무시 */ } } };
+        }).catch(function (err) {
+          if (err && err.message === 'size') throw err;
+          return photoDecodeViaImage(file);   /* createImageBitmap 이 못 하면 FileReader+Image 로 한 번 더 */
+        });
+      }
+    }
+    return photoDecodeViaImage(file);
+  }
+  function compressImage(file) {
+    var isHeic = /heic|heif/i.test(String((file && file.type) || '') + ' ' + String((file && file.name) || ''));
+    return photoDecode(file).then(function (im) {
+      try {
+        var w0 = im.w, h0 = im.h;
+        if (!w0 || !h0) throw new Error('size');
+        var out = '';
+        for (var i = 0; i < PHOTO_MAXD.length; i++) {
+          var sc = Math.min(1, PHOTO_MAXD[i] / Math.max(w0, h0));
+          var cw = Math.max(1, Math.round(w0 * sc)), ch = Math.max(1, Math.round(h0 * sc));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(im.src, 0, 0, cw, ch);
+          for (var j = 0; j < PHOTO_QS.length; j++) {
+            out = cv.toDataURL('image/jpeg', PHOTO_QS[j]);
+            if (out.length <= PHOTO_MAX_CHARS) {
+              if (!/^data:image\/jpeg;base64,/.test(out)) throw new Error('encode');
+              cv.width = 1; cv.height = 1;
+              return out;
+            }
+          }
+          cv.width = 1; cv.height = 1;   /* 캔버스 메모리 바로 놓아 준다 */
+        }
+        if (out && /^data:image\/jpeg;base64,/.test(out)) return out;
+        throw new Error('size');
+      } finally {
+        try { im.close(); } catch (e5) { /* 무시 */ }
+      }
+    }, function (err) {
+      var code = (err && err.message) ? String(err.message) : '';
+      if (code === 'size') throw err;
+      throw new Error(isHeic || code === 'decode' ? 'heic' : (code || 'decode'));
     });
   }
   function handlePhotoFile(file) {
     if (!file) return;
-    if (!/^image\//i.test(String(file.type || ''))) { toast('사진 파일만 올릴 수 있어요.', 'warning'); return; }
-    if (Number(file.size) > 12 * 1024 * 1024) { toast('사진이 너무 커요. 12MB 이하로 골라 주세요.', 'warning'); return; }
+    var type = String(file.type || '').toLowerCase();
+    var name = String(file.name || '');
+    var looksImage = /^image\//i.test(type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(name);
+    if (!looksImage) { toast('사진 파일만 올릴 수 있어요.', 'warning'); return; }
+    if (Number(file.size) > PHOTO_RAW_MAX_MB * 1024 * 1024) { toast('사진이 너무 커요. ' + PHOTO_RAW_MAX_MB + 'MB 이하로 골라 주세요.', 'warning'); return; }
+    if (ui.photoBusy) return;
+    ui.photoBusy = true;
+    render(true);
     compressImage(file).then(function (dataUrl) {
+      ui.photoBusy = false;
       ui.photoDraft = dataUrl;
       render(true);
       toast('📷 사진을 준비했어요. 문구를 확인하고 [등록하기]를 눌러 주세요.');
-    }).catch(function () {
-      toast('사진을 준비하지 못했어요. 다른 사진으로 다시 골라 주세요.', 'warning');
+    }).catch(function (err) {
+      ui.photoBusy = false;
+      render(true);
+      var code = (err && err.message) ? String(err.message) : '';
+      if (code === 'heic') toast('이 사진 형식은 변환이 어려워요. 스크린샷이나 JPG로 골라 주세요', 'warning');
+      else if (code === 'size') toast('사진 크기를 줄이지 못했어요. 다른 사진으로 다시 골라 주세요.', 'warning');
+      else toast('사진을 준비하지 못했어요. 다른 사진으로 다시 골라 주세요.', 'warning');
     });
   }
   function startPhotoEdit() {
     if (requireEditor()) return;
-    ui.photoEditing = true; ui.photoDraft = '';
+    ui.photoEditing = true; ui.photoDraft = ''; ui.photoBusy = false;
     ui.photoCaption = hub.photo ? String(hub.photo.caption || '') : '';
     render(true);
   }
@@ -72735,7 +72802,7 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
     putJson(HUB_ROOT + '/photo.json', rec).then(function (ok) {
       if (!ok) return;
       hub.photo = rec;
-      ui.photoEditing = false; ui.photoDraft = ''; ui.photoCaption = '';
+      ui.photoEditing = false; ui.photoDraft = ''; ui.photoCaption = ''; ui.photoBusy = false;
       render(true);
       toast('📷 지난주 고등부 한 컷을 등록했어요.');
       fetchHub(true);
@@ -72929,16 +72996,84 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
   }
   function schoolExamKey(school) { return 's_' + hashKey(school); }
 
-  /* ===================== ㉗ 꿀팁 ===================== */
+  /* ===================== ㉗ 꿀팁 (기본 12개 + 교사가 올린 「우리 팁」) ===================== */
+  var TIP_TAGS = ['', '수업', '심방', '기도', '관계', '행사', '기타'];
+  var TIP_MAX_BODY = 200, TIP_MAX_TITLE = 30;
+  function customTips() {
+    var out = [];
+    var m = (hub.tips && typeof hub.tips === 'object') ? hub.tips : {};
+    Object.keys(m).forEach(function (k) {
+      if (k.charAt(0) === '_') return;
+      var v = m[k]; if (!v || typeof v !== 'object') return;
+      var b = String(v.b == null ? '' : v.b).trim(); if (!b) return;
+      out.push({
+        id: k, t: String(v.t == null ? '' : v.t).trim() || '우리 팁', b: b,
+        tag: String(v.tag == null ? '' : v.tag).trim(), by: String(v.by == null ? '' : v.by).trim(),
+        at: Number(v.at) || 0, custom: true
+      });
+    });
+    out.sort(function (a, b) { return (b.at - a.at) || String(a.id).localeCompare(String(b.id)); });
+    return out;
+  }
+  /* 꿀팁 차례 — 「우리 팁」(새로 올린 것부터) 먼저, 그다음 기본 12가지(수정·삭제 불가) */
+  function tipList() {
+    var out = customTips();
+    for (var i = 0; i < TIPS.length; i++) out.push({ id: 'builtin-' + i, t: TIPS[i].t, b: TIPS[i].b, tag: '', by: '', at: 0, custom: false });
+    return out;
+  }
   function defaultTipIndex() {
     var t = todayKstParts();
     var doy = Math.floor((Date.UTC(t.y, t.m - 1, t.d) - Date.UTC(t.y, 0, 1)) / 86400000);
-    return ((doy % TIPS.length) + TIPS.length) % TIPS.length;
+    var n = tipList().length;
+    return ((doy % n) + n) % n;
   }
   function currentTipIndex() {
+    var n = tipList().length;
     if (ui.tipIndex === null || ui.tipIndex === undefined) ui.tipIndex = defaultTipIndex();
-    var n = TIPS.length;
     return ((Number(ui.tipIndex) % n) + n) % n;
+  }
+  /* + 꿀팁 추가 — 로그인한(이름을 아는) 선생님이면 그 이름, 모르면 익명으로 올라간다 */
+  function startTipAdd() {
+    ui.tipAdding = true; ui.tipTitle = ''; ui.tipBody = ''; ui.tipTag = '';
+    render(true);
+    try { var el = document.getElementById('mz-tip-body-in'); if (el) el.focus(); } catch (e) { /* 무시 */ }
+  }
+  function saveTip() {
+    var body = String(ui.tipBody || '').replace(/\s+/g, ' ').trim();
+    var title = String(ui.tipTitle || '').replace(/\s+/g, ' ').trim();
+    var tag = String(ui.tipTag || '').replace(/\s+/g, ' ').trim();
+    if (!body) { toast('꿀팁 내용을 한 줄 적어 주세요.', 'warning'); return; }
+    if (body.length > TIP_MAX_BODY) body = body.slice(0, TIP_MAX_BODY);
+    if (title.length > TIP_MAX_TITLE) title = title.slice(0, TIP_MAX_TITLE);
+    var key = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var rec = { t: title, b: body, tag: tag, by: myName() || '', byKey: myKey(), at: Date.now() };
+    putJson(HUB_ROOT + '/tips/' + encodeURIComponent(key) + '.json', rec).then(function (ok) {
+      if (!ok) return;
+      if (!hub.tips || typeof hub.tips !== 'object') hub.tips = {};
+      hub.tips[key] = rec;
+      ui.tipAdding = false; ui.tipTitle = ''; ui.tipBody = ''; ui.tipTag = '';
+      ui.tipIndex = 0;   /* 방금 올린「우리 팁」이 맨 앞 */
+      render(true);
+      toast('💡 꿀팁을 올렸어요. 고마워요, ' + (rec.by || '선생님') + '!');
+      fetchHub(true);
+    });
+  }
+  function deleteTip(id) {
+    if (requireEditor()) return;
+    var k = String(id || ''); if (!k) return;
+    putJson(HUB_ROOT + '/tips/' + encodeURIComponent(k) + '.json', null).then(function (ok) {
+      if (!ok) return;
+      if (hub.tips) delete hub.tips[k];
+      render(true);
+      toast('🗑️ 우리 팁을 지웠어요.');
+      fetchHub(true);
+    });
+  }
+  function askDeleteTip(id) {
+    if (requireEditor()) return;
+    var v = (hub.tips || {})[id]; if (!v) return;
+    var nm = String(v.t || '').trim() || '우리 팁';
+    openConfirmModal('꿀팁 삭제', '「' + nm + '」 팁을 지웁니다.\n되돌릴 수 없어요. 계속할까요?', function () { deleteTip(id); });
   }
 
   /* ===================== ② 복사 도우미 ===================== */
@@ -73127,14 +73262,15 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
     var body;
     if (ui.photoEditing && admin) {
       body = '<div class="mz-form" id="mz-photo-form">' +
-        '<label class="mz-upload-label" for="mz-photo-file"><span aria-hidden="true">📷</span> ' + (p ? '다른 사진 고르기' : '사진 고르기') +
+        '<label class="mz-upload-label" for="mz-photo-file"><span aria-hidden="true">📷</span> 갤러리에서 사진 고르기' +
           '<input type="file" id="mz-photo-file" accept="image/*"></label>' +
+        (ui.photoBusy ? '<div class="mz-photo-busy" id="mz-photo-busy" role="status" aria-live="polite"><span class="mz-busy-dot" aria-hidden="true">⏳</span> 사진 줄이는 중…</div>' : '') +
         (ui.photoDraft ? '<div class="mz-photo-preview-wrap"><img id="mz-photo-preview" class="mz-photo-preview" src="' + esc(ui.photoDraft) + '" alt="올릴 사진 미리보기"></div>'
           : (p ? '<img class="mz-photo-preview" id="mz-photo-preview" src="' + esc(p.src) + '" alt="지금 등록된 사진">' : '')) +
         '<input type="text" class="mz-in" id="mz-photo-caption-in" value="' + esc(ui.photoCaption) + '" placeholder="한 줄 문구 — 예: 오늘도 웃음 가득한 우리 반 😄" maxlength="60" aria-label="사진 한 줄 문구">' +
         '<div class="mz-frow"><button type="button" class="mz-btn mz-primary" id="mz-photo-save" data-mz-act="photo-save">등록하기</button>' +
         '<button type="button" class="mz-btn" id="mz-photo-cancel" data-mz-act="photo-cancel">취소</button></div>' +
-        '<p class="mz-hint-sm">사진은 자동으로 작게(약 120KB 이하) 줄여서 저장돼요.</p>' +
+        '<p class="mz-hint-sm">큰 사진도 자동으로 줄여(약 120KB 이하) 저장해요 — 갤러리 사진 그대로 고르세요.</p>' +
       '</div>';
     } else if (p) {
       body = '<div class="mz-photo-frame"><img id="mz-photo-img" src="' + esc(p.src) + '" alt="지난주 고등부 한 컷"></div>' +
@@ -73220,15 +73356,43 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
   }
 
   function renderTipCardHtml() {
-    var idx = currentTipIndex(); var tip = TIPS[idx];
-    return '<section class="mz-card mz-span2 mz-tip" id="mz-card-tip" aria-label="새 교사·청년 교사 꿀팁">' +
-      '<div class="mz-c-hd">' +
+    var admin = isAdmin();
+    var list = tipList();
+    var idx = currentTipIndex(); var tip = list[idx];
+    var head = '<div class="mz-c-hd">' +
         '<span class="mz-c-ic" aria-hidden="true">💡</span>' +
-        '<div class="mz-c-t"><b>새 교사·청년 교사 꿀팁</b><small>청년·새 교사 10초 꿀팁 — 오늘은? 💡</small></div>' +
-        '<span class="mz-chip" id="mz-tip-count">' + (idx + 1) + ' / ' + TIPS.length + '</span>' +
-      '</div>' +
+        '<div class="mz-c-t"><b>교사 꿀팁</b><small>교사 10초 꿀팁 — 오늘은? 💡</small></div>' +
+        '<span class="mz-chip" id="mz-tip-count">' + (idx + 1) + ' / ' + list.length + '</span>' +
+      '</div>';
+    var meta = tip.custom
+      ? '<div class="mz-tip-meta" id="mz-tip-meta"><span class="mz-chip mz-tip-badge" id="mz-tip-badge">우리 팁</span>' +
+        (tip.tag ? '<span class="mz-chip" id="mz-tip-tag">' + esc(tip.tag) + '</span>' : '') +
+        '<span class="mz-tip-by" id="mz-tip-by">' + esc(tip.by || '익명') + '</span></div>'
+      : '';
+    var acts = '<div class="mz-frow mz-tip-acts">' +
+        '<button type="button" class="mz-btn mz-primary" id="mz-tip-next" data-mz-act="tip-next">다른 팁 보기 ›</button>' +
+        '<button type="button" class="mz-btn mz-tip-add-btn" id="mz-tip-add" data-mz-act="tip-add" aria-expanded="' + (ui.tipAdding ? 'true' : 'false') + '" aria-controls="mz-tip-form">+ 꿀팁 추가</button>' +
+        (admin && tip.custom ? '<button type="button" class="mz-btn mz-mini mz-danger" id="mz-tip-delete" data-mz-act="tip-delete" data-tip-id="' + esc(tip.id) + '">삭제</button>' : '') +
+      '</div>';
+    var form = '';
+    if (ui.tipAdding) {
+      var whoName = myName();
+      form = '<div class="mz-form" id="mz-tip-form">' +
+        '<input type="text" class="mz-in" id="mz-tip-title-in" value="' + esc(ui.tipTitle) + '" placeholder="제목 (선택) — 예: 눈을 맞춰 주세요" maxlength="30" aria-label="꿀팁 제목 (선택)">' +
+        '<select class="mz-in" id="mz-tip-tag-in" aria-label="꿀팁 분류 (선택)">' +
+          TIP_TAGS.map(function (g) { return '<option value="' + esc(g) + '"' + (String(ui.tipTag || '') === g ? ' selected' : '') + '>' + (g ? esc(g) : '분류 없음 (선택)') + '</option>'; }).join('') +
+        '</select>' +
+        '<textarea class="mz-in" id="mz-tip-body-in" maxlength="200" rows="2" placeholder="1~2줄로 적어 주세요 — 예: 이름을 부를 때 눈을 1초 바라봐 주세요" aria-label="꿀팁 내용 (필수)">' + esc(ui.tipBody) + '</textarea>' +
+        '<div class="mz-frow">' +
+          '<button type="button" class="mz-btn mz-primary" id="mz-tip-save" data-mz-act="tip-save">올리기</button>' +
+          '<button type="button" class="mz-btn" id="mz-tip-cancel" data-mz-act="tip-cancel">취소</button>' +
+        '</div>' +
+        '<p class="mz-hint-sm" id="mz-tip-who">' + esc(whoName ? whoName + ' 선생님 이름으로 올라가요' : '이름 없이 익명으로 올라가요') + ' · 200자까지</p>' +
+      '</div>';
+    }
+    return '<section class="mz-card mz-span2 mz-tip" id="mz-card-tip" aria-label="교사 꿀팁">' + head + meta +
       '<div class="mz-tip-box"><b class="mz-tip-title" id="mz-tip-title">' + esc(tip.t) + '</b><p class="mz-tip-body" id="mz-tip-body">' + esc(tip.b) + '</p></div>' +
-      '<div class="mz-frow"><button type="button" class="mz-btn mz-primary" id="mz-tip-next" data-mz-act="tip-next">다른 팁 보기 ›</button></div>' +
+      acts + form +
     '</section>';
   }
 
@@ -73339,6 +73503,8 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
       case 'mz-praise-url-in': ui.praiseUrl = t.value; break;
       case 'mz-exam-name-in': ui.examName = t.value; break;
       case 'mz-exam-date-in': ui.examDate = t.value; break;
+      case 'mz-tip-title-in': ui.tipTitle = t.value; break;
+      case 'mz-tip-body-in': ui.tipBody = t.value; break;
     }
   }
   function onRootChange(ev) {
@@ -73348,6 +73514,8 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
       if (f) handlePhotoFile(f);
     } else if (t.id === 'mz-drink-note') {
       saveDrinkNote();
+    } else if (t.id === 'mz-tip-tag-in') {
+      ui.tipTag = t.value;
     }
   }
 
@@ -73359,7 +73527,7 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
       case 'bday-copy': copyBday(Number(el.getAttribute('data-idx')) || 0); break;
       case 'photo-like': toggleLike(); break;
       case 'photo-edit': startPhotoEdit(); break;
-      case 'photo-cancel': ui.photoEditing = false; ui.photoDraft = ''; ui.photoCaption = ''; render(true); break;
+      case 'photo-cancel': ui.photoEditing = false; ui.photoDraft = ''; ui.photoCaption = ''; ui.photoBusy = false; render(true); break;
       case 'photo-save': savePhoto(); break;
       case 'praise-edit': startPraiseEdit(); break;
       case 'praise-cancel': ui.praiseEditing = false; render(true); break;
@@ -73370,7 +73538,11 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
       case 'exam-edit': startExamEdit(); break;
       case 'exam-cancel': ui.examEditing = false; render(true); break;
       case 'exam-save': saveExamDday(); break;
-      case 'tip-next': ui.tipIndex = (currentTipIndex() + 1) % TIPS.length; render(true); break;
+      case 'tip-next': ui.tipIndex = (currentTipIndex() + 1) % tipList().length; render(true); break;
+      case 'tip-add': if (ui.tipAdding) { ui.tipAdding = false; render(true); } else startTipAdd(); break;
+      case 'tip-cancel': ui.tipAdding = false; ui.tipTitle = ''; ui.tipBody = ''; ui.tipTag = ''; render(true); break;
+      case 'tip-save': saveTip(); break;
+      case 'tip-delete': askDeleteTip(el.getAttribute('data-tip-id') || ''); break;
       case 'school-open': if (!requireEditor()) openExamModal(String(el.getAttribute('data-school') || '')); break;
     }
   }
@@ -73609,7 +73781,7 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
     hubLoaded: function () { return hubLoaded; },
     hubFailed: function () { return hubFailed; },
     getHub: function () {
-      var h = JSON.parse(JSON.stringify({ photo_likes: hub.photo_likes, praise: hub.praise, drinks: hub.drinks, exam_dday: hub.exam_dday, school_exams: hub.school_exams }));
+      var h = JSON.parse(JSON.stringify({ photo_likes: hub.photo_likes, praise: hub.praise, drinks: hub.drinks, exam_dday: hub.exam_dday, school_exams: hub.school_exams, tips: hub.tips }));
       h.photo = hub.photo ? { id: hub.photo.id, caption: hub.photo.caption, at: hub.photo.at, by: hub.photo.by, srcLen: String(hub.photo.src || '').length, srcHead: String(hub.photo.src || '').slice(0, 24) } : null;
       return h;
     },
@@ -73628,8 +73800,12 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
     drinkTally: function (dk) { var x = drinkTally(dk || upcomingSunday()); return { dateKey: x.dateKey, total: x.total, ordering: x.ordering, tally: x.tally, votes: x.votes }; },
     drinkOrderText: function () { return drinkOrderText(); },
     examInfo: examInfo,
-    tips: function () { return TIPS.slice(); },
+    tips: function () { return tipList(); },
+    builtinTips: function () { return TIPS.slice(); },
     tipIndex: function () { return currentTipIndex(); },
+    tipAdd: function (title, body, tag) { ui.tipAdding = true; ui.tipTitle = title || ''; ui.tipBody = body || ''; ui.tipTag = tag || ''; saveTip(); },
+    tipDelete: function (id) { askDeleteTip(id); },
+    isTipAdding: function () { return !!ui.tipAdding; },
     myLiked: function (id) { return isLikedFor(id); },
     lastCopied: function () { return window.__mzLastCopied || ''; },
     openExamModal: openExamModal,
@@ -73663,6 +73839,215 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
       try { if (typeof currentTab !== 'undefined' && currentTab === 'pastor') { render(false); fetchHub(true); } } catch (e) { /* 무시 */ }
     });
   } catch (e5) { /* 무시 */ }
+})();
+</script>
+<style id="build-397">
+/* ==========================================================================
+   ✨ 397) 2027-01-02 — 라운지 첫 진입 반짝 · 교사 꿀팁 「우리 팁」 · 사진 줄이는 중 표시
+   · build-340~396 규칙은 그대로 두고, 새로 붙는 것만 #mz- / .mz- 이름으로 더한다
+   ========================================================================== */
+#mz-lounge .mz-tip-meta{display:flex; align-items:center; flex-wrap:wrap; gap:5px; min-width:0;}
+#mz-lounge .mz-chip.mz-tip-badge{background:#FFF3D6 !important; border-color:#E4C268 !important; color:#7A5205 !important; box-shadow:0 1px 0 rgba(180,140,40,.25);}
+#mz-lounge .mz-tip-by{font-size:11.5px; font-weight:800; color:#7a6e60; line-height:1.3; letter-spacing:-.01em; overflow-wrap:anywhere;}
+#mz-lounge .mz-tip-acts{align-items:center;}
+#mz-lounge #mz-tip-add.mz-btn{background:#FFF7E8 !important; border-color:#E0C79F !important; color:#6B4A1F !important; box-shadow:0 2px 0 rgba(120,90,50,.16), 0 6px 10px -8px rgba(120,90,50,.35) !important;}
+#mz-lounge #mz-tip-add.mz-btn[aria-expanded="true"]{background:#F6EBD6 !important;}
+#mz-lounge #mz-tip-delete.mz-btn{margin-left:auto;}
+#mz-lounge #mz-tip-form{margin-top:2px;}
+#mz-lounge #mz-tip-form textarea.mz-in{min-height:66px; resize:none; line-height:1.42 !important; padding-top:9px !important; padding-bottom:9px !important;}
+#mz-lounge #mz-tip-form select.mz-in{min-height:44px !important; padding-right:30px !important;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b5a44' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") !important;
+  background-repeat:no-repeat !important; background-position:right 10px center !important; background-size:14px 14px !important;
+}
+#mz-lounge .mz-photo-busy{
+  display:flex; align-items:center; gap:6px; padding:9px 10px; border-radius:11px;
+  background:#FFF8E6; border:1.5px solid #E7C88E; color:#7A4D12;
+  font-size:13px; font-weight:900; line-height:1.3; letter-spacing:-.01em;
+}
+#mz-lounge .mz-busy-dot{display:inline-block; line-height:1; animation:mzBusy397 1s linear infinite;}
+@keyframes mzBusy397{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ #mz-lounge .mz-busy-dot{animation:none;} }
+
+/* ?open=lounge 로 들어오면 라운지 머리말이 살짝 반짝 — "여기야!" */
+#mz-lounge.mz-land-flash .mz-hd{animation:mzLand397 1.5s ease-out 1;}
+@keyframes mzLand397{
+  0%{box-shadow:0 0 0 0 rgba(240,150,60,0), 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(120,95,60,.08), 0 12px 22px -18px rgba(90,65,35,.55);}
+  22%{box-shadow:0 0 0 5px rgba(240,150,60,.5), 0 0 22px rgba(245,180,80,.6), 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(120,95,60,.08), 0 12px 22px -18px rgba(90,65,35,.55);}
+  100%{box-shadow:0 0 0 0 rgba(240,150,60,0), 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(120,95,60,.08), 0 12px 22px -18px rgba(90,65,35,.55);}
+}
+@media (prefers-reduced-motion: reduce){ #mz-lounge.mz-land-flash .mz-hd{animation:none;} }
+</style>
+
+<script id="build-397">
+/* ==========================================================================
+   ✨ 397) 2027-01-02 — 흥국 님 「홈에서 ✨ 고등부 라운지로 바로」 · 「교사 꿀팁 추가/삭제」 · 「갤러리 큰 사진」
+   ① ?open=lounge — 한번에 보기 탭(#section-pastor)을 열고 · 「✨ 고등부 라운지」 펼침 ·
+      라운지 머리말을 고정 머리말(#solo-home-bar 또는 .masthead) 바로 아래로 부드럽게 스크롤 + 반짝
+   ② 라운지 스냅샷 — 이번 달 생일자 수를 localStorage(bethel_mz_lounge_snapshot_v1)에 남긴다
+      → 홈(index.html) 1줄 티저가 읽어 「🎂 8명」을 보여 준다 (DB 쓰기 0 · 이 기기 저장만)
+   ③ (396 꿀팁 카드) 이름 「교사 꿀팁」 · [+ 꿀팁 추가] → bethel_mz_hub/tips · 지정 관리자만 [삭제]
+   ④ (396 사진) [📷 갤러리에서 사진 고르기] accept="image/*"(capture 없음) · 큰 사진 여러 단계로 자동 축소
+   · 기존 build-340~396 의 다른 코드 · canonJson() · BethelSync 는 그대로 (읽기·감싸기만)
+   ========================================================================== */
+(function () {
+  'use strict';
+  var SNAP_KEY = 'bethel_mz_lounge_snapshot_v1';
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function kstParts() { var d = new Date(Date.now() + 9 * 3600 * 1000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function isVisible(el) {
+    if (!el) return false;
+    try {
+      var r = el.getBoundingClientRect(); var c = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden';
+    } catch (e) { return false; }
+  }
+  function stickyBottom() {
+    var off = 0;
+    ['#solo-home-bar', '.masthead'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!isVisible(el)) return;
+      var r = el.getBoundingClientRect();
+      if (r.height <= 0 || r.height > window.innerHeight * 0.6) return;
+      off = Math.max(off, r.bottom > 0 ? r.bottom : r.height);
+    });
+    return off;
+  }
+  function scrollToY(y, smooth) {
+    var se = document.scrollingElement || document.documentElement;
+    var maxY = Math.max(0, se.scrollHeight - window.innerHeight);
+    var ty = Math.max(0, Math.min(Math.round(y), maxY));
+    try { window.scrollTo({ top: ty, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { try { window.scrollTo(0, ty); } catch (e2) { /* 무시 */ } }
+    return ty;
+  }
+  function landLounge(smooth) {
+    var root = document.getElementById('mz-lounge');
+    if (!root) return null;
+    var off = stickyBottom();
+    var y = root.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off - 8;
+    return scrollToY(y, smooth);
+  }
+  function flashLounge() {
+    var root = document.getElementById('mz-lounge');
+    if (!root) return;
+    try {
+      root.classList.remove('mz-land-flash');
+      void root.offsetWidth;
+      root.classList.add('mz-land-flash');
+      setTimeout(function () { try { root.classList.remove('mz-land-flash'); } catch (e) { /* 무시 */ } }, 1700);
+    } catch (e0) { /* 무시 */ }
+  }
+
+  var st = { landed: null, openRequested: false };
+  window.__mz397 = st;
+
+  /* ---------- ① ?open=lounge ---------- */
+  /* 잠금 화면(#lock-screen)이 떠 있으면 풀릴 때까지 기다렸다가(같은 화면에서 바로 이어서)
+     한번에 보기 탭 → 라운지 펼침 → 라운지 머리말을 고정 머리말 바로 아래로 착지시킨다. */
+  function handleOpenLounge() {
+    var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return false; }
+    if (String(q.get('open') || '') !== 'lounge') return false;
+    st.openRequested = true;
+    st.tries = 0; st.hits = 0; st.landed = null; st.step = 'waiting';
+    function lockShowing() {
+      var el = document.getElementById('lock-screen');
+      return !!(el && !el.classList.contains('hidden'));
+    }
+    function tick() {
+      st.tries += 1;
+      if (st.tries > 320) { st.step = 'timeout'; return false; }     /* ~80초 */
+      if (lockShowing()) { st.step = 'locked'; return true; }         /* 풀리면 이어서 */
+      if (!window.__mz || typeof window.switchTab !== 'function') return true;
+      try {
+        var sec = document.getElementById('section-pastor');
+        if ((typeof currentTab !== 'undefined' && currentTab !== 'pastor') || (sec && sec.classList.contains('hidden'))) switchTab('pastor');
+      } catch (e1) { /* 무시 */ }
+      var root = document.getElementById('mz-lounge');
+      if (!root) return true;
+      if (root.classList.contains('mz-collapsed')) { var tg = document.getElementById('mz-toggle'); if (tg) tg.click(); }
+      var rh = root.getBoundingClientRect().height;
+      if (rh < 40) { st.step = 'waiting'; return true; }              /* 아직 화면에 안 올라옴 */
+      var cur = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (st.landed === null) {
+        st.landed = landLounge(true);       /* 첫 착지 — 부드럽게 */
+        flashLounge();
+        st.step = 'landed';
+        st.hits = 1;
+        return true;
+      }
+      if (Math.abs(cur - st.landed) <= 6) { /* 사용자가 직접 스크롤하지 않았으면 자리만 다시 맞춘다 */
+        var y = landLounge(false);
+        if (y !== null) st.landed = y;
+      }
+      st.hits += 1;
+      if (st.hits >= 7) { st.step = 'done'; return false; }             /* ~1.5초 더 지켜본 뒤 끝 */
+      return true;
+    }
+    var timer = setInterval(function () {
+      try { if (!tick()) clearInterval(timer); } catch (e) { clearInterval(timer); }
+    }, 250);
+    return true;
+  }
+
+  /* ---------- ② 이번 달 생일자 수 → 홈 티저 스냅샷 (기기 저장만 · DB 쓰기 0) ---------- */
+  function writeLoungeSnapshot() {
+    try {
+      if (typeof appState === 'undefined' || !appState || typeof appState !== 'object') return null;
+      var items = [];
+      (Array.isArray(appState.students) ? appState.students : []).forEach(function (s) {
+        if (!s || !String(s.name == null ? '' : s.name).trim() || !s.birth) return;
+        items.push({ kind: 'student', id: s.id, name: String(s.name).trim(), sub: '', birth: String(s.birth), birthLunar: s.birthLunar === true });
+      });
+      (Array.isArray(appState.teachers) ? appState.teachers : []).forEach(function (t) {
+        if (!t || !String(t.name == null ? '' : t.name).trim() || !t.birth) return;
+        items.push({ kind: 'teacher', id: t.id, name: String(t.name).trim(), sub: '선생님', birth: String(t.birth), birthLunar: t.birthLunar === true });
+      });
+      var entries = [];
+      if (typeof window.birthdayEntriesOf === 'function') entries = window.birthdayEntriesOf(items) || [];
+      else if (typeof birthdayEntriesOf === 'function') entries = birthdayEntriesOf(items) || [];
+      var t = kstParts();
+      var count = 0;
+      entries.forEach(function (e) { if (e && e.info && Number(e.info.month) === t.m) count += 1; });
+      var ym = t.y + '-' + pad2(t.m);
+      var snap = { v: 1, ym: ym, bdayCount: count, savedAt: Date.now() };
+      localStorage.setItem(SNAP_KEY, JSON.stringify(snap));
+      st.snapshot = snap;
+      return snap;
+    } catch (e) { return null; }
+  }
+  function snapshotWatcher() {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      var ready = false;
+      try { ready = !!(typeof BethelSync !== 'undefined' && BethelSync.debug && BethelSync.debug().initialPullDone); } catch (e0) { ready = false; }
+      if (!ready && tries < 40) return;
+      clearInterval(timer);
+      writeLoungeSnapshot();
+      setTimeout(writeLoungeSnapshot, 1200);
+    }, 250);
+  }
+
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init397);
+    else init397();
+  } catch (eI) { /* 무시 */ }
+  function init397() {
+    try { handleOpenLounge(); } catch (e0) { /* 무시 */ }
+    try { snapshotWatcher(); } catch (e1) { /* 무시 */ }
+    try {
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) writeLoungeSnapshot(); });
+      setInterval(function () { if (!document.hidden) writeLoungeSnapshot(); }, 300000);
+    } catch (e2) { /* 무시 */ }
+  }
+
+  window.__mz397 = {
+    openRequested: function () { return !!st.openRequested; },
+    step: function () { return st.step || ''; },
+    landed: function () { return st.landed; },
+    land: landLounge,
+    snapshot: function () { return writeLoungeSnapshot(); },
+    snapshotKey: SNAP_KEY
+  };
 })();
 </script>
 </body>
