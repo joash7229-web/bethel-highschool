@@ -4111,5 +4111,139 @@ html:not(.home-chip-off) .hero-ci-badge{padding:2px 8px; border-radius:12px;}
 html:not(.home-chip-off) .hero-ci-row{justify-content:flex-start; gap:14px;}
 html:not(.home-chip-off) .hero-ci-row .hero-name-chip{margin-left:auto;}
 </style>
+<style id="build-395">
+/* ==========================================================================
+   ✨ 395) 2027-01-02 — 홈 상단 「깔끔한 흰 상단 + 로고 테두리 없음 + 얇은 주제 줄」
+   (흥국 님 "앞에 로고랑 주제 약간은 어색" → 「✨ 로고 테두리 빼고 깔끔한 흰 상단 + 얇은 주제 줄 (추천)」)
+   ① 헤더: 순백(#FFFFFF) 바탕 + 맨 아래 1px 얇은 실선(#E2E8F0) — 두꺼운 청록 띠(3px 그라디언트)와 그림자 제거
+   ② 로고: 흰 라운드 배지·테두리·그림자·안쪽 여백 제거 → 공식 벧엘교회 CI 가 흰 바탕 위에 그대로
+   ③ 1줄: [공식 CI] │ 「최강 고등부」 — 1px 얇은 세로 구분선 · 세로 중심 칼 맞춤 · 짙은 남색 #1B365D 900
+   ④ 2줄: 2027 주제 — 얇고 단정한 슬레이트 틸(#2E6A7D) 13px · 줄 간 5px · 아래 여백 10px
+   ⑤ 가로 정렬: CI 왼쪽 = 2027 주제 왼쪽 = QT 카드 왼쪽 테두리 (12px 한 세로선)
+   ⑥ 세로 리듬: 헤더 위 10px · 1줄→2줄 5px · 2줄→실선 10px · 실선→QT 카드 10px (= 아래 카드 사이 간격 10px)
+   ========================================================================== */
+
+/* ① 헤더 — 순백 + 1px 얇은 실선 */
+.hero{
+  background:#FFFFFF !important;
+  border-bottom:1px solid #E2E8F0 !important;
+  box-shadow:none !important;
+  color:#17324D !important;
+}
+.hero::after{display:none !important;}
+
+/* ② 헤더 안쪽 여백 — 위 10px · 좌우 12px(= QT 카드 왼쪽 선) · 아래 10px */
+.hero .hero-inner{padding:10px 12px 10px;}
+@media (min-width:521px){
+  .hero .hero-inner{padding-left:0; padding-right:0;}
+}
+
+/* ③ 로고 배지 껍데기 제거 — CI 가 흰 바탕 위에 바로 놓인다 */
+.hero-ci-badge{
+  padding:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none;
+}
+.hero-ci-img{height:44px;}
+.hero-ci-lockup{gap:0;}
+
+/* ④ 「최강 고등부」 — CI 오른쪽 12px · 1px 세로 실선 · 12px · 짙은 남색 900 (줄 높이 1 = 27px, 세로 중심 = CI 중심) */
+.hero-ci-lockup .hero-title{
+  margin:0 0 0 12px; padding:0 0 0 12px;
+  border-left:1px solid #D9E2EA;
+  font-size:27px; font-weight:900; line-height:1;
+  letter-spacing:-.04em; color:#1B365D;
+}
+
+/* ④ 2027 주제 줄 — 로고 줄 아래 5px · 얇고 단정한 슬레이트 틸 13px/18px
+   (build-381 의 #hero-theme-2027 규칙보다 뒤에 같은 선택자로 덮어쓴다) */
+.hero-brand{margin-top:5px;}
+.hero-welcome{text-align:left;}
+#hero-theme-2027{
+  font-size:13px; font-weight:700; line-height:18px;
+  color:#2E6A7D; letter-spacing:-.005em;
+}
+
+/* ⑥ 헤더 실선 → QT 카드 10px = 아래 카드 사이 간격(10px)과 같은 리듬 */
+.wrap{padding-top:10px;}
+
+/* 첫 방문 [👤 내 이름] 칩이 보일 때 — 같은 규칙(테두리 없음·세로 실선) 유지, 크기만 살짝 줄여 겹침 0 */
+html:not(.home-chip-off) .hero-ci-badge{padding:0; border-radius:0;}
+html:not(.home-chip-off) .hero-ci-lockup{gap:0;}
+html:not(.home-chip-off) .hero-ci-img{height:38px;}
+html:not(.home-chip-off) .hero-ci-lockup .hero-title{
+  font-size:22px; letter-spacing:-.035em;
+  margin-left:9px; padding-left:9px;
+}
+
+/* 좁은 폰(≤380px): 360px에서도 한 줄 · 잘림 0 · 왼쪽 12px 유지 */
+@media (max-width:380px){
+  .hero .hero-inner{padding:9px 12px 9px;}
+  .hero-ci-img{height:40px;}
+  .hero-ci-lockup .hero-title{font-size:25px; letter-spacing:-.045em; margin-left:10px; padding-left:10px;}
+  .hero-brand{margin-top:4px;}
+  #hero-theme-2027{font-size:12.5px !important; line-height:17px; letter-spacing:-.015em;}
+  html:not(.home-chip-off) .hero-ci-row{gap:10px;}
+  html:not(.home-chip-off) .hero-ci-img{height:32px;}
+  html:not(.home-chip-off) .hero-ci-lockup .hero-title{font-size:20px; letter-spacing:-.04em; margin-left:8px; padding-left:8px;}
+  html:not(.home-chip-off) .hero-brand{margin-top:4px;}
+  html:not(.home-chip-off) #hero-theme-2027{font-size:12px !important; line-height:16px;}
+}
+/* 낮은 화면(높이 ≤760px): 더 슬림하게 */
+@media (max-height:760px){
+  .hero .hero-inner{padding:8px 12px 8px;}
+  .hero-ci-img{height:38px;}
+  .hero-ci-lockup .hero-title{font-size:24px; margin-left:10px; padding-left:10px;}
+  .hero-brand{margin-top:4px;}
+  #hero-theme-2027{font-size:12.5px; line-height:17px;}
+}
+@media (max-height:680px){
+  .hero .hero-inner{padding:6px 12px 6px;}
+  .hero-ci-img{height:34px;}
+  .hero-ci-lockup .hero-title{font-size:22px; margin-left:8px; padding-left:8px;}
+  .hero-brand{margin-top:2px;}
+  #hero-theme-2027{font-size:12px; line-height:16px;}
+}
+</style>
+<script id="build-395">
+/* ==========================================================================
+   ✨ 395) 2027-01-02 — 홈 「다가오는 일정」 카드 글자에서만 중복 꼬리말 「(예배/집회)」를 뺀다
+   (예: "고등부 예배 (예배/집회)" → "고등부 예배" · 라이브 DB·저장값은 한 글자도 바꾸지 않음 · 쓰기 0)
+   ========================================================================== */
+(function () {
+  var rows = document.getElementById('home-sched-rows');
+  var card = document.getElementById('home-schedule');
+  if (!rows) return;
+  var TAIL = /\s*\(\s*예배\s*\/\s*집회\s*\)\s*$/;
+  var ANY = /\s*\(\s*예배\s*\/\s*집회\s*\)/g;
+  function sweep() {
+    var els = rows.querySelectorAll('.sched-title');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], cur = el.textContent || '';
+      var next = cur.replace(TAIL, '');
+      if (next && next !== cur) el.textContent = next;
+    }
+    if (card) {
+      var attrs = ['title', 'aria-label'];
+      for (var j = 0; j < attrs.length; j++) {
+        var v = card.getAttribute(attrs[j]);
+        if (v) {
+          var nv = v.replace(ANY, '');
+          if (nv !== v) card.setAttribute(attrs[j], nv);
+        }
+      }
+    }
+  }
+  if (typeof MutationObserver === 'function') {
+    try {
+      var mo = new MutationObserver(sweep);
+      mo.observe(rows, { childList: true, subtree: true, characterData: true });
+      if (card) mo.observe(card, { attributes: true, attributeFilter: ['title', 'aria-label'] });
+    } catch (e) { /* 무시 */ }
+  }
+  sweep();
+  window.addEventListener('load', function () { setTimeout(sweep, 0); });
+  window.__v395 = { sweep: sweep };
+})();
+</script>
 </body>
 </html>
