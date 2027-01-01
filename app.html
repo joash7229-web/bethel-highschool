@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 09:05';
+const APP_BUILD = '2027-01-01 09:30';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -68662,6 +68662,555 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
   boot();
 
   window.__v387 = { koreanWon: koreanWon, update: update, ensureBox: ensureBox, remainInfo: remainInfo, BOX_ID: BOX_ID };
+})();
+</script>
+<style id="build-388">
+/* ==========================================================================
+   🔍🎯 388) 2027-01-01 — 흥국 님 제보 3가지
+   ① 한번에 보기 검색창(#pastor-search-input) — 1글자만 쳐도 바로 아래에 결과 카드
+      · 학생(정규·새가족·광야 모두) + 교사 · 이름·학교·전화 뒤 4자리·보호자 이름 · 공백 무시
+      · 바깥을 눌러도 사라지지 않음(✕ 지우기·Esc·결과 선택 때만 닫힘)
+   ② 전체 신상 → 학생 상세/수정 → 저장·X·닫기·뒤로가기 → 전체 신상 목록 그대로 복귀
+      (학생/교사 탭 · 검색어 · 반 필터 · 스크롤 위치 유지 · 고친 내용 바로 반영)
+   ③ 회계 장부 세부 품목 삭제·닫기 후 한번에 보기로 튕겨 나가지 않고 회계 장부 그 시트에 머무름
+   ========================================================================== */
+#pastor-search-panel{display:none !important;}
+#v388-sr{
+  position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:62;
+  background:#ffffff; border:2px solid #1E6E8C; border-radius:16px;
+  box-shadow:0 18px 40px -12px rgba(11,45,60,.48);
+  max-height:min(64vh,560px); overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:8px; box-sizing:border-box; text-align:left;
+}
+#v388-sr.hidden{display:none !important;}
+#v388-sr .v388-sr-head{
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px;
+  padding:6px 8px 8px; font-size:14.5px; font-weight:900; color:#0F4C5C; line-height:1.3;
+}
+#v388-sr .v388-sr-head b{color:#0B6A6E; font-weight:900;}
+#v388-sr .v388-sr-head span{
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+  background:#E6F4F5; border:1px solid #B7D8DE; color:#0F5663; font-size:12.5px; font-weight:900;
+}
+#v388-sr .v388-sr-sec{padding:6px 8px 4px; font-size:13px; font-weight:900; color:#5B7382;}
+#v388-sr .v388-sr-row{
+  display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box;
+  padding:9px 8px; border-radius:12px; background:#F5FAFB; border:1.5px solid #D9E8EB;
+  margin:0 0 6px; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent;
+}
+#v388-sr .v388-sr-row:last-child{margin-bottom:0;}
+#v388-sr .v388-sr-row:active{background:#E2F2F4; border-color:#8EC3CC;}
+#v388-sr .v388-sr-row .stu-avatar.xs{
+  width:46px !important; height:46px !important; min-width:46px; flex:0 0 46px;
+  font-size:17px !important; border-radius:50%; overflow:hidden;
+}
+#v388-sr .v388-sr-row .stu-avatar.xs img{width:100%; height:100%; object-fit:cover; display:block;}
+#v388-sr .v388-sr-main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px;}
+#v388-sr .v388-sr-l1{display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; min-width:0;}
+#v388-sr .v388-sr-name{
+  font-size:19px; font-weight:900; color:#12303F; letter-spacing:-.02em; line-height:1.2;
+  white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+}
+#v388-sr .v388-sr-name mark{background:#FFE98A; color:#12303F; border-radius:4px; padding:0 1px;}
+#v388-sr .v388-sr-cls{
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+  background:#E3F1F4; border:1px solid #B7D8DE; color:#0F5663;
+  font-size:14px; font-weight:900; line-height:1.3; white-space:nowrap;
+}
+#v388-sr .v388-sr-canaan{
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+  background:#FBEFD2; border:1px solid #D9B872; color:#7A5312;
+  font-size:13px; font-weight:900; line-height:1.3; white-space:nowrap;
+}
+#v388-sr .v388-sr-role{
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px;
+  background:#EEE9FA; border:1px solid #C9BBEE; color:#4A2E8C;
+  font-size:13px; font-weight:900; line-height:1.3; white-space:nowrap;
+}
+#v388-sr .v388-sr-meta{
+  font-size:13.5px; font-weight:700; color:#3F5868; line-height:1.35;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+}
+#v388-sr .v388-sr-chev{flex:0 0 auto; font-size:22px; font-weight:900; color:#7FA3AE; line-height:1;}
+#v388-sr .v388-sr-empty{
+  padding:16px 10px; text-align:center; font-size:14px; font-weight:800; color:#4A6273;
+  line-height:1.6; word-break:keep-all;
+}
+@media (max-width:380px){
+  #v388-sr{padding:6px;}
+  #v388-sr .v388-sr-row{gap:8px; padding:8px 6px;}
+  #v388-sr .v388-sr-row .stu-avatar.xs{width:44px !important; height:44px !important; flex:0 0 44px; font-size:16px !important;}
+  #v388-sr .v388-sr-name{font-size:18px;}
+  #v388-sr .v388-sr-cls{font-size:13.5px; padding:2px 7px;}
+  #v388-sr .v388-sr-meta{font-size:13px;}
+}
+</style>
+<script id="build-388">
+/* ==========================================================================
+   🔍🎯 388) 2027-01-01 — 검색 즉시결과 · 전체신상 복귀 · 회계 장부 머무름
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  function esc(s) {
+    if (typeof escapeHtml === 'function') return escapeHtml(String(s == null ? '' : s));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function dig(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+
+  /* ======================================================================
+     ① 한번에 보기 검색 — 1글자 이상 입력 즉시 바로 아래 결과 카드
+     ====================================================================== */
+  var srLastHtml = '';
+
+  function srHi(text, nq) {
+    var t = String(text == null ? '' : text);
+    if (!nq) return esc(t);
+    var low = t.toLowerCase();
+    var i = low.indexOf(nq);
+    if (i === -1) return esc(t);
+    return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + nq.length)) + '</mark>' + esc(t.slice(i + nq.length));
+  }
+
+  function srSearch(rawQ) {
+    var q = norm(rawQ);
+    var qd = dig(rawQ);
+    var out = { q: String(rawQ == null ? '' : rawQ).trim(), students: [], teachers: [] };
+    if (!q) return out;
+    var students = (typeof appState !== 'undefined' && appState && appState.students) ? appState.students : [];
+    students.forEach(function (s) {
+      if (!s) return;
+      var can = false;
+      try { can = isCanaanStudent(s); } catch (e) { can = false; }
+      var cls = '';
+      try { cls = studentClassLabel(s) || ''; } catch (e2) { cls = ''; }
+      var hay = norm([s.name, s.school, s.parentName, s.parentPhone, s.phone, s.grade, s.team, cls, s.officerRole, can ? '광야' : ''].join(' '));
+      var hit = hay.indexOf(q) !== -1;
+      if (!hit && qd.length >= 2) {
+        var pd = dig(String(s.phone || '') + ' ' + String(s.parentPhone || ''));
+        if (pd.indexOf(qd) !== -1) hit = true;
+      }
+      if (!hit) return;
+      var nm = norm(s.name);
+      var score = (nm === q) ? 0 : (nm.indexOf(q) === 0 ? 1 : (nm.indexOf(q) !== -1 ? 2 : 3));
+      out.students.push({ s: s, score: score });
+    });
+    out.students.sort(function (a, b) {
+      if (a.score !== b.score) return a.score - b.score;
+      return String(a.s.name || '').localeCompare(String(b.s.name || ''), 'ko');
+    });
+    out.students = out.students.map(function (x) { return x.s; });
+
+    var teachers = (typeof appState !== 'undefined' && appState && appState.teachers) ? appState.teachers : [];
+    teachers.forEach(function (t) {
+      if (!t) return;
+      var roles = '', cls = '';
+      try { roles = teacherRolesLabel(t) || ''; } catch (e) { roles = ''; }
+      try { cls = teacherClassLabel(t) || ''; } catch (e2) { cls = ''; }
+      var hay = norm([t.name, t.phone, roles, cls, t.memo].join(' '));
+      var hit = hay.indexOf(q) !== -1;
+      if (!hit && qd.length >= 2 && dig(t.phone || '').indexOf(qd) !== -1) hit = true;
+      if (hit) out.teachers.push(t);
+    });
+    out.teachers.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
+    return out;
+  }
+
+  function srAvatar(s) {
+    try { if (typeof studentAvatarHtml === 'function') return studentAvatarHtml(s, 'xs'); } catch (e) { /* 무시 */ }
+    return '<span class="stu-avatar xs" aria-hidden="true">' + esc(String(s.name || '').slice(0, 1)) + '</span>';
+  }
+  function srTeacherAvatar(t) {
+    try { if (typeof teacherAvatarHtml === 'function') return teacherAvatarHtml(t, 'xs'); } catch (e) { /* 무시 */ }
+    return '<span class="stu-avatar xs" aria-hidden="true">' + esc(String(t.name || '').slice(0, 1)) + '</span>';
+  }
+  function srPickKey(ev, fn, id) {
+    try { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); window[fn](id); } } catch (e) { /* 무시 */ }
+  }
+  function srStudentRow(s, nq) {
+    var can = false;
+    try { can = isCanaanStudent(s); } catch (e) { can = false; }
+    var cls = '';
+    if (!can) { try { cls = studentClassLabel(s) || ''; } catch (e2) { cls = ''; } }
+    var bits = [];
+    if (s.school) bits.push(s.school);
+    var ph = '';
+    try { ph = splitPhoneText(s.phone || '').display || ''; } catch (e3) { ph = String(s.phone || ''); }
+    if (ph) bits.push(ph);
+    if (s.parentName) bits.push('보호자 ' + s.parentName);
+    var sid = esc(s.id);
+    return '<div class="v388-sr-row" role="button" tabindex="0" data-kind="student" data-id="' + sid + '"' +
+      ' onclick="v388PickStudent(\'' + sid + '\')" onkeydown="v388SrKey(event,\'v388PickStudent\',\'' + sid + '\')">' +
+      srAvatar(s) +
+      '<span class="v388-sr-main">' +
+        '<span class="v388-sr-l1"><b class="v388-sr-name">' + srHi(s.name, nq) + '</b>' +
+          (cls ? '<span class="v388-sr-cls">' + esc(cls) + '</span>' : '') +
+          (can ? '<span class="v388-sr-canaan">🏜️ 광야</span>' : '') +
+        '</span>' +
+        (bits.length ? '<span class="v388-sr-meta">' + esc(bits.join(' · ')) + '</span>' : '') +
+      '</span>' +
+      '<span class="v388-sr-chev" aria-hidden="true">›</span>' +
+    '</div>';
+  }
+  function srTeacherRow(t, nq) {
+    var roles = '', cls = '';
+    try { roles = teacherRolesLabel(t) || ''; } catch (e) { roles = ''; }
+    try { cls = teacherClassLabel(t) || ''; } catch (e2) { cls = ''; }
+    var bits = [];
+    if (cls) bits.push(cls);
+    var ph = '';
+    try { ph = splitPhoneText(t.phone || '').display || ''; } catch (e3) { ph = String(t.phone || ''); }
+    if (ph) bits.push(ph);
+    var tid = esc(t.id);
+    return '<div class="v388-sr-row" role="button" tabindex="0" data-kind="teacher" data-id="' + tid + '"' +
+      ' onclick="v388PickTeacher(\'' + tid + '\')" onkeydown="v388SrKey(event,\'v388PickTeacher\',\'' + tid + '\')">' +
+      srTeacherAvatar(t) +
+      '<span class="v388-sr-main">' +
+        '<span class="v388-sr-l1"><b class="v388-sr-name">' + srHi(t.name, nq) + '</b>' +
+          (roles ? '<span class="v388-sr-role">' + esc(roles) + '</span>' : '') +
+        '</span>' +
+        (bits.length ? '<span class="v388-sr-meta">' + esc(bits.join(' · ')) + '</span>' : '') +
+      '</span>' +
+      '<span class="v388-sr-chev" aria-hidden="true">›</span>' +
+    '</div>';
+  }
+
+  function srEnsurePanel() {
+    var box = document.getElementById('pastor-search');
+    if (!box) return null;
+    var p = document.getElementById('v388-sr');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'v388-sr';
+      p.className = 'hidden';
+      p.setAttribute('role', 'listbox');
+      p.setAttribute('aria-label', '검색 결과');
+      box.appendChild(p);
+    }
+    return p;
+  }
+
+  function srHide() {
+    var p = document.getElementById('v388-sr');
+    if (p) { p.classList.add('hidden'); p.innerHTML = ''; }
+    srLastHtml = '';
+    var legacy = document.getElementById('pastor-search-panel');
+    if (legacy) { legacy.classList.add('hidden'); legacy.innerHTML = ''; }
+  }
+
+  function renderPastorSearch388() {
+    var input = document.getElementById('pastor-search-input');
+    if (!input) return;
+    var raw = String(input.value == null ? '' : input.value);
+    var trimmed = raw.trim();
+    var clearBtn = document.getElementById('pastor-search-clear');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !trimmed);
+    var panel = srEnsurePanel();
+    if (!panel) return;
+    if (!trimmed) { srHide(); return; }
+    var res = srSearch(raw);
+    var nq = norm(raw);
+    var html = '';
+    if (!res.students.length && !res.teachers.length) {
+      html = '<div class="v388-sr-empty">🔍 <b>' + esc(res.q) + '</b> 에 맞는 학생·교사가 없습니다.<br>이름 · 학교 · 전화 뒤 4자리 · 보호자 이름으로 찾아보세요.</div>';
+    } else {
+      var total = res.students.length + res.teachers.length;
+      html += '<div class="v388-sr-head">🔍 <b>' + esc(res.q) + '</b> 검색 결과 <b>' + total + '건</b>' +
+        (res.students.length ? '<span>학생 ' + res.students.length + '</span>' : '') +
+        (res.teachers.length ? '<span>교사 ' + res.teachers.length + '</span>' : '') + '</div>';
+      if (res.students.length) html += res.students.map(function (s) { return srStudentRow(s, nq); }).join('');
+      if (res.teachers.length) {
+        html += '<div class="v388-sr-sec">🧑‍🏫 교사</div>' +
+          res.teachers.map(function (t) { return srTeacherRow(t, nq); }).join('');
+      }
+    }
+    if (html !== srLastHtml) {
+      panel.innerHTML = html;
+      srLastHtml = html;
+    }
+    panel.classList.remove('hidden');
+  }
+
+  window.v388SrKey = function (ev, fn, id) { srPickKey(ev, fn, id); };
+  window.v388PickStudent = function (id) {
+    srHide();
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* 무시 */ }
+    try { openStudentDetailModal(String(id), 'profile'); } catch (e2) { /* 무시 */ }
+  };
+  window.v388PickTeacher = function (id) {
+    srHide();
+    try { openTeacherDetailModal(String(id)); } catch (e) { /* 무시 */ }
+  };
+
+  /* 기존 함수 덮어쓰기(인라인 oninput/onfocus/onkeydown/onclick 은 window 함수를 그때그때 찾는다) */
+  window.renderPastorSearchPanel = function () { renderPastorSearch388(); };
+  window.onPastorSearchInput = function () { renderPastorSearch388(); };
+  window.onPastorSearchFocus = function () {
+    var i = document.getElementById('pastor-search-input');
+    if (i && String(i.value || '').trim()) renderPastorSearch388();
+  };
+  window.onPastorSearchKey = function (e) {
+    if (!e) return;
+    if (e.key === 'Escape') {
+      var p = document.getElementById('v388-sr');
+      if (p && !p.classList.contains('hidden')) { e.preventDefault(); srHide(); return; }
+      window.clearPastorSearch();
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var first = document.querySelector('#v388-sr .v388-sr-row');
+      if (first) first.click();
+    }
+  };
+  window.clearPastorSearch = function () {
+    var input = document.getElementById('pastor-search-input');
+    if (input) input.value = '';
+    srHide();
+    var c = document.getElementById('pastor-search-clear');
+    if (c) c.classList.add('hidden');
+    if (input && input.focus) { try { input.focus(); } catch (e) { /* 무시 */ } }
+  };
+  /* 기존 검색 결과 클릭(통합 검색)도 새 패널을 함께 닫는다 */
+  var _oPickStudent = window.pickSearchStudent;
+  if (typeof _oPickStudent === 'function') window.pickSearchStudent = function (id) { srHide(); return _oPickStudent.apply(this, arguments); };
+  var _oPickTeacher = window.pickSearchTeacher;
+  if (typeof _oPickTeacher === 'function') window.pickSearchTeacher = function (id) { srHide(); return _oPickTeacher.apply(this, arguments); };
+
+  /* ======================================================================
+     ② 전체 신상 → 상세/수정 → 저장·X·닫기·뒤로가기 → 전체 신상 그대로 복귀
+     ====================================================================== */
+  var AP = 'all-profiles-modal', HUB = 'student-hub-modal', DET = 'student-detail-modal';
+  var ap = { pending: false, snap: null, chain: false };
+
+  function apEl() { return document.getElementById(AP); }
+  function apIsOpen() { var m = apEl(); return !!(m && m.classList.contains('open')); }
+  function apSnap() {
+    var body = document.querySelector('#all-profiles-modal .modal-body');
+    var tab = 'students';
+    try { if (typeof window.allProfilesTab !== 'undefined' && window.allProfilesTab === 'teachers') tab = 'teachers'; } catch (e) { /* 무시 */ }
+    ap.snap = {
+      tab: tab,
+      stuQ: (document.getElementById('apm-stu-search') || {}).value || '',
+      stuCls: (document.getElementById('apm-stu-class') || {}).value || 'ALL',
+      tchQ: (document.getElementById('apm-teacher-search') || {}).value || '',
+      tchCls: (document.getElementById('apm-teacher-class') || {}).value || 'ALL',
+      scroll: body ? (body.scrollTop || 0) : 0
+    };
+  }
+  function apSetVal(id, v) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'SELECT') {
+      var ok = false;
+      for (var i = 0; i < el.options.length; i++) if (el.options[i].value === v) ok = true;
+      el.value = ok ? v : (el.options.length ? el.options[0].value : v);
+    } else {
+      el.value = v == null ? '' : v;
+    }
+  }
+  function apRestore() {
+    var s = ap.snap;
+    ap.pending = false; ap.snap = null;
+    if (!s || apIsOpen()) return;
+    try { window.allProfilesTab = (s.tab === 'teachers') ? 'teachers' : 'students'; } catch (e) { /* 무시 */ }
+    try { if (typeof allProfilesBuildFilters === 'function') allProfilesBuildFilters(); } catch (e2) { /* 무시 */ }
+    apSetVal('apm-stu-search', s.stuQ); apSetVal('apm-stu-class', s.stuCls);
+    apSetVal('apm-teacher-search', s.tchQ); apSetVal('apm-teacher-class', s.tchCls);
+    try { renderAllProfiles(); } catch (e3) { /* 무시 */ }
+    try { openModal(AP); } catch (e4) { var m = apEl(); if (m) m.classList.add('open'); }
+    var put = function () {
+      try { var b = document.querySelector('#all-profiles-modal .modal-body'); if (b) b.scrollTop = s.scroll || 0; } catch (e5) { /* 무시 */ }
+    };
+    put(); setTimeout(put, 40); setTimeout(put, 160); setTimeout(put, 420);
+  }
+
+  /* 전체 신상(AP)을 닫을 때 원래 코드는 closeModal(AP) 로 history.back() 을 부른다 →
+     그 back 이 뒤이어 여는 상세 창의 history.push 와 겹쳐 '뒤로가기' 한 단계가 어긋난다.
+     그래서 전체 신상에서 상세/수정을 여는 동안만 closeModal(AP) 의 history.back() 을 잠시 막아
+     기록을 [전체 신상 → 상세] 순서로 가지런히 쌓는다. (뒤로가기 → 전체 신상 그대로 복귀) */
+  function apOpenDetail(orig, ctx, args) {
+    if (apIsOpen()) { apSnap(); ap.pending = true; }
+    var prevPop = window.__modalHistFromPop;
+    window.__modalHistFromPop = true;
+    try { return orig.apply(ctx, args); } finally { window.__modalHistFromPop = prevPop; }
+  }
+  var _oApDetail = window.openAllProfileStudentDetail;
+  if (typeof _oApDetail === 'function') {
+    window.openAllProfileStudentDetail = function (id) {
+      return apOpenDetail(_oApDetail, this, arguments);
+    };
+  }
+  var _oApEdit = window.openAllProfileStudentEdit;
+  if (typeof _oApEdit === 'function') {
+    window.openAllProfileStudentEdit = function (id) {
+      return apOpenDetail(_oApEdit, this, arguments);
+    };
+  }
+  var _oHubEdit = window.openHubProfileEdit;
+  if (typeof _oHubEdit === 'function') {
+    window.openHubProfileEdit = function () {
+      ap.chain = true;
+      try { return _oHubEdit.apply(this, arguments); } finally { ap.chain = false; }
+    };
+  }
+
+  /* ======================================================================
+     ③ 회계 장부 세부 품목 삭제·닫기 후 한번에 보기로 튕김 방지
+     ====================================================================== */
+  var lg = { watch: null };
+
+  function lgSnap() {
+    var sn = { tab: '', sheet: '', year: '', month: '', kind: '', ov: false, y: 0 };
+    try { sn.tab = (typeof currentTab !== 'undefined') ? currentTab : ''; } catch (e) { /* 무시 */ }
+    try { if (typeof ledgerSheet !== 'undefined') sn.sheet = ledgerSheet; } catch (e2) { /* 무시 */ }
+    try { if (typeof ledgerYear !== 'undefined') sn.year = ledgerYear; } catch (e3) { /* 무시 */ }
+    try { if (typeof ledgerMonth !== 'undefined') sn.month = ledgerMonth; } catch (e4) { /* 무시 */ }
+    try { if (typeof ledgerKindFilter !== 'undefined') sn.kind = ledgerKindFilter; } catch (e5) { /* 무시 */ }
+    try { sn.ov = (typeof overviewRoomActive !== 'undefined') ? !!overviewRoomActive : false; } catch (e6) { /* 무시 */ }
+    try { sn.y = window.scrollY || 0; } catch (e7) { /* 무시 */ }
+    return sn;
+  }
+  function lgInWatch() { return !!(lg.watch && Date.now() < lg.watch.until && lg.watch.sn && lg.watch.sn.tab === 'ledger'); }
+  function lgRestore() {
+    var w = lg.watch;
+    if (!w || !w.sn) return;
+    var sn = w.sn;
+    try {
+      if (sn.ov) {
+        overviewRoomActive = true; overviewRoomTab = sn.tab; overviewRoomSub = '';
+        try { writeOverviewRoomMemory(overviewRoomTab, ''); } catch (e) { /* 무시 */ }
+        try { setOverviewRoomMarker(true); } catch (e2) { /* 무시 */ }
+      }
+    } catch (e3) { /* 무시 */ }
+    try { if (typeof ledgerSheet !== 'undefined' && sn.sheet) ledgerSheet = sn.sheet; } catch (e4) { /* 무시 */ }
+    try { if (typeof ledgerYear !== 'undefined' && sn.year) ledgerYear = sn.year; } catch (e5) { /* 무시 */ }
+    try { if (typeof ledgerMonth !== 'undefined' && sn.month) ledgerMonth = sn.month; } catch (e6) { /* 무시 */ }
+    try { if (typeof ledgerKindFilter !== 'undefined' && sn.kind) ledgerKindFilter = sn.kind; } catch (e7) { /* 무시 */ }
+    try { switchTab(sn.tab, { sync: true }); } catch (e8) { /* 무시 */ }
+    try {
+      if (typeof setLedgerSheet === 'function' && sn.sheet) setLedgerSheet(sn.sheet);
+      else if (typeof renderLedgerView === 'function') renderLedgerView();
+    } catch (e9) { /* 무시 */ }
+    try { if (sn.ov) syncOverviewRoomUrl(sn.tab, '', false); } catch (e10) { /* 무시 */ }
+    try { window.scrollTo(0, sn.y || 0); } catch (e11) { /* 무시 */ }
+  }
+  function lgArm() {
+    try {
+      if (typeof currentTab === 'undefined' || currentTab !== 'ledger') return;
+      var sn = lgSnap();
+      lg.watch = { until: Date.now() + 6000, sn: sn };
+      [80, 300, 700, 1400, 2600, 4200].forEach(function (ms) {
+        setTimeout(function () {
+          try {
+            if (!lgInWatch()) { if (lg.watch && Date.now() > lg.watch.until) lg.watch = null; return; }
+            if (typeof currentTab === 'undefined' || currentTab !== lg.watch.sn.tab) lgRestore();
+          } catch (e) { /* 무시 */ }
+        }, ms);
+      });
+    } catch (e0) { /* 무시 */ }
+  }
+  /* 사용자가 직접 다른 탭/시트를 누르면 보호 해제(정상 이동은 그대로) */
+  document.addEventListener('click', function (ev) {
+    try {
+      var t = ev && ev.target;
+      if (t && t.closest && t.closest('.tab, .lsheet, #solo-home-link, #solo-back-overview, #room-close-btn')) lg.watch = null;
+    } catch (e) { /* 무시 */ }
+  }, true);
+
+  /* 팝스테이트로 인한 '한번에 보기로 복귀' 가로채기 — 회계 장부 삭제·닫기 직후에는 머무른다 */
+  var _oReturnToOverview = window.returnToOverview;
+  if (typeof _oReturnToOverview === 'function') {
+    window.returnToOverview = function (fromPop) {
+      try {
+        if (fromPop && lgInWatch()) { lgRestore(); return; }
+      } catch (e) { /* 무시 */ }
+      return _oReturnToOverview.apply(this, arguments);
+    };
+  }
+  window.addEventListener('popstate', function () {
+    try {
+      if (lgInWatch() && typeof currentTab !== 'undefined' && currentTab !== 'ledger') lgRestore();
+    } catch (e) { /* 무시 */ }
+  });
+
+  /* 삭제·닫기 함수 래퍼 — 누르기 전 상태를 기억하고, 튕기면 그 시트로 되돌린다 */
+  function lgWrap(name) {
+    var o = window[name];
+    if (typeof o !== 'function') return;
+    window[name] = function () {
+      var inLedger = false;
+      try { inLedger = (typeof currentTab !== 'undefined' && currentTab === 'ledger'); } catch (e) { /* 무시 */ }
+      if (inLedger) lgArm();
+      var r = o.apply(this, arguments);
+      if (inLedger) lgArm();
+      return r;
+    };
+  }
+  ['deleteLedgerRecord', 'removeLedgerReceipt', 'budgetPlanRemoveItem', 'closeBudgetPlanModal', 'undoLastLedgerEntry', 'confirmModalOk', 'closeConfirmModal'].forEach(lgWrap);
+
+  /* ======================================================================
+     closeModal 래퍼 — 전체 신상 복귀 + 회계 장부 보호를 함께 건다
+     ====================================================================== */
+  var _oCloseModal = window.closeModal;
+  if (typeof _oCloseModal === 'function') {
+    window.closeModal = function (id) {
+      var r = _oCloseModal.apply(this, arguments);
+      try {
+        var sid = String(id == null ? '' : id);
+        if (ap.pending && !ap.chain && (sid === HUB || sid === DET)) {
+          var h = document.getElementById(HUB), d = document.getElementById(DET);
+          var hOpen = !!(h && h.classList.contains('open'));
+          var dOpen = !!(d && d.classList.contains('open'));
+          if (!hOpen && !dOpen) apRestore();
+        }
+        if (sid !== AP && !apIsOpen()) {
+          if (typeof currentTab !== 'undefined' && currentTab === 'ledger') lgArm();
+        }
+      } catch (e) { /* 무시 */ }
+      return r;
+    };
+  }
+
+  /* ======================================================================
+     boot — 이벤트 연결
+     ====================================================================== */
+  function boot388() {
+    try {
+      var input = document.getElementById('pastor-search-input');
+      if (input && !input.__v388ev) {
+        input.addEventListener('input', function () { renderPastorSearch388(); });
+        input.addEventListener('compositionend', function () { renderPastorSearch388(); });
+        input.addEventListener('keyup', function () { renderPastorSearch388(); });
+        input.addEventListener('change', function () { renderPastorSearch388(); });
+        input.addEventListener('focus', function () { renderPastorSearch388(); });
+        input.__v388ev = true;
+      }
+      srEnsurePanel();
+    } catch (e) { /* 무시 */ }
+    /* 자료가 늦게 도착해도 결과를 다시 칠한다(스크롤 위치 유지 — 바뀔 때만 innerHTML 교체) */
+    if (!window.__v388Timer) {
+      window.__v388Timer = setInterval(function () {
+        try {
+          var p = document.getElementById('v388-sr');
+          var i = document.getElementById('pastor-search-input');
+          if (p && !p.classList.contains('hidden') && i && String(i.value || '').trim()) renderPastorSearch388();
+        } catch (e) { /* 무시 */ }
+      }, 2200);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot388);
+  boot388();
+
+  window.__v388 = {
+    search: srSearch, render: renderPastorSearch388, hide: srHide,
+    apSnap: apSnap, apRestore: apRestore,
+    lgSnap: lgSnap, lgRestore: lgRestore, lgArm: lgArm,
+    state: function () { return { apPending: ap.pending, apSnap: ap.snap, lgWatch: lg.watch }; }
+  };
 })();
 </script>
 </body>
