@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 09:30';
+const APP_BUILD = '2027-01-01 12:20';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -69210,6 +69210,391 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
     apSnap: apSnap, apRestore: apRestore,
     lgSnap: lgSnap, lgRestore: lgRestore, lgArm: lgArm,
     state: function () { return { apPending: ap.pending, apSnap: ap.snap, lgWatch: lg.watch }; }
+  };
+})();
+</script>
+<style id="build-389">
+/* ==========================================================================
+   👩‍🏫 389) 2027-01-01 — 흥국 님 「담임교사는 이름이 있으면 좋겠다」 (1-2 반 출석 화면 캡처)
+   ① 우리 반(#section-myclass) · 주일 출석(#section-attendance) — 반을 고르면 학생 목록 바로 위
+      초슬림 한 줄 배지: 「🏫 1학년 2반 · 📞 담임 ○○○ 선생님 (7명)」
+      · 라이브 bethel_state/classes(teacher·teacherPhone) + teachers(classId·name·phone) 를 그대로 읽어 동적 표시(하드코딩 0)
+      · 담임 없는 반(새가족반·광야) → 「· 담임 미배정 (2명)」 · 전체 → stone 톤 「👥 전체 · 66명」
+      · 선생님 이름(📞)을 누르면 openTeacherDetailModal — 연락처·상세 카드
+   ② 노르딕 블루그레이 1줄 배지 36px · 15px/900 · 412/360 가로 넘침 0 · 한 화면 학생 수 거의 그대로
+   ③ 기존 build-359~388 블록·마크업·함수 무변경(바깥 래퍼 + 배지 요소 JS 생성만) · 저장·DB 쓰기 0
+   ========================================================================== */
+.v389-hr{
+  display:flex; align-items:center; gap:6px;
+  width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+  height:36px; min-height:36px; max-height:36px; padding:0 11px;
+  margin:0; border-radius:11px;
+  background:linear-gradient(180deg,#F5F9FA 0%,#E6EEF1 100%);
+  border:1.5px solid #B9CED6;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px -4px rgba(21,58,73,.45);
+  font-family:inherit; font-size:15px; font-weight:900; letter-spacing:-.02em; line-height:1.15;
+  color:#16394A; white-space:nowrap; overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.v389-hr[hidden]{display:none !important;}
+#v389-hr-myc{margin:-8px 0 -8px;}
+#v389-hr-att{margin:6px 8px 4px;}
+.v389-hr .v389-hr-ic{flex:0 0 auto; font-size:15px; line-height:1;}
+.v389-hr .v389-hr-cls{flex:0 0 auto; color:#0F3448; font-weight:900;}
+.v389-hr .v389-hr-dot{flex:0 0 auto; color:#7C97A3; font-weight:900;}
+.v389-hr .v389-hr-tch{
+  flex:0 1 auto; min-width:0; display:inline-flex; align-items:center; gap:3px;
+  height:30px; min-height:30px; padding:0 6px; margin:0 -2px; border:0; border-radius:8px;
+  background:transparent; color:#0B5E78; font-family:inherit; font-size:15px; font-weight:900;
+  letter-spacing:-.02em; line-height:1.15; white-space:nowrap; text-decoration:none;
+  cursor:pointer; overflow:hidden;
+}
+.v389-hr .v389-hr-tch .v389-hr-tname{min-width:0; overflow:hidden; text-overflow:ellipsis;}
+.v389-hr .v389-hr-tch .v389-hr-ph{flex:0 0 auto; font-size:13px; line-height:1;}
+.v389-hr .v389-hr-tch:active{background:#D5E6EC;}
+.v389-hr .v389-hr-plain{cursor:default;}
+.v389-hr .v389-hr-none{flex:0 1 auto; min-width:0; color:#5E7480; font-weight:800; overflow:hidden; text-overflow:ellipsis;}
+.v389-hr .v389-hr-cnt{flex:0 0 auto; margin-left:auto; padding-left:6px; color:#1D4A5D; font-weight:900; font-variant-numeric:tabular-nums;}
+.v389-hr.v389-hr-all{background:linear-gradient(180deg,#F8F5F0 0%,#ECE6DC 100%); border-color:#D3C8B7; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px -4px rgba(74,58,36,.35);}
+.v389-hr.v389-hr-all .v389-hr-cls{color:#3E4B54;}
+.v389-hr.v389-hr-all .v389-hr-dot{color:#9A8F7E;}
+.v389-hr.v389-hr-all .v389-hr-cnt{color:#4E5A62;}
+.v389-hr.v389-hr-noteacher .v389-hr-none{color:#7A6A52;}
+@media (max-width:380px){
+  .v389-hr{gap:5px; padding:0 9px; font-size:14.5px;}
+  .v389-hr .v389-hr-tch{font-size:14.5px; padding:0 5px;}
+  .v389-hr .v389-hr-cnt{padding-left:4px;}
+}
+</style>
+<script id="build-389">
+/* ==========================================================================
+   👩‍🏫 389) 2027-01-01 — 「담임교사는 이름이 있으면 좋겠다」 반별 담임 한 줄 배지
+   · 우리 반(#section-myclass): [☰ 한눈에 | ▢ 자세히] 줄 바로 아래 · 학생 목록 바로 위
+     └ 담임 자기 반 화면(scope.kind==='class')은 위 요약에 이미 반·담당이 있어 배지를 숨긴다
+   · 주일 출석(#section-attendance): 목록 패널(.panel.panel-flush) 맨 위
+     └ 담임 자기 반 접힘 화면(285판 hr-compact)은 그대로 두고 배지를 숨긴다
+   · 이름은 라이브 appState.classes · appState.teachers 에서만 읽는다 — 하드코딩 이름 0
+   · 저장(saveState)·네트워크 호출 0 · 기존 함수는 바깥 래퍼만
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v389) return;
+
+  var MYC_ID = 'v389-hr-myc';
+  var ATT_ID = 'v389-hr-att';
+
+  function esc(s) {
+    if (typeof escapeHtml === 'function') return escapeHtml(String(s == null ? '' : s));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function txt(s) { return String(s == null ? '' : s).trim(); }
+  function byId(id) { return document.getElementById(id); }
+
+  /* '이름' → '이름 선생님' · 이미 '…선생님/목사님/부장님' 이면 그대로 */
+  function honorName(name) {
+    var n = txt(name);
+    if (!n) return '';
+    try { if (typeof teacherHonorName === 'function') return teacherHonorName(n); } catch (e) { /* 무시 */ }
+    if (/(님|장로|목사|전도사|집사|권사|선생)$/.test(n)) return n;
+    return n + ' 선생님';
+  }
+  function sameName(a, b) { return txt(a).replace(/\s+/g, '') === txt(b).replace(/\s+/g, ''); }
+  function phoneDigits(p) { return String(p == null ? '' : p).replace(/[^0-9]/g, ''); }
+  function phoneDisplay(p) {
+    var d = phoneDigits(p);
+    if (/^010\d{8}$/.test(d)) return '010-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (/^01\d{9}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return txt(p);
+  }
+
+  /* 담임 정보 — 라이브 classes(teacher·teacherPhone) + teachers(classId·name·phone) 에서만 읽는다 */
+  function homeroomOf(classId) {
+    var out = { id: txt(classId), name: '', teacher: '', phone: '', recId: '', hasTeacher: false };
+    if (!out.id) return out;
+    var cls = null;
+    try { cls = getClassById(out.id); } catch (e0) { cls = null; }
+    if (cls) {
+      out.name = txt(classDisplayName(cls));
+      out.teacher = txt(cls.teacher);
+      out.phone = txt(cls.teacherPhone);
+    }
+    var teachers = (typeof appState !== 'undefined' && appState && appState.teachers) ? appState.teachers : [];
+    var rec = null;
+    var i;
+    /* ① 같은 반(classId)을 맡은 담임 선생님 기록 (teachers.json) */
+    for (i = 0; i < teachers.length; i++) {
+      var t = teachers[i];
+      if (!t || txt(t.classId) !== out.id) continue;
+      var roles = '';
+      try { roles = teacherRolesLabel(t) || ''; } catch (e1) { roles = String(t.role || ''); }
+      if (roles.indexOf('담임') !== -1) { rec = t; break; }
+      if (!rec) rec = t;
+    }
+    /* ② 반에 적힌 담임 이름과 같은 선생님 기록 */
+    if (!rec && out.teacher) {
+      for (i = 0; i < teachers.length; i++) {
+        if (teachers[i] && sameName(teachers[i].name, out.teacher)) { rec = teachers[i]; break; }
+      }
+    }
+    if (rec) {
+      out.recId = txt(rec.id);
+      if (!out.teacher) out.teacher = txt(rec.name);
+      if (!out.phone) out.phone = txt(rec.phone);
+    }
+    if (out.teacher) out.hasTeacher = true;
+    out.teacher = honorName(out.teacher);
+    return out;
+  }
+
+  function bannerInner(info) {
+    var ic = info.kind === 'all' ? '👥' : (info.canaan ? '🏜️' : '🏫');
+    var h = '<span class="v389-hr-ic" aria-hidden="true">' + ic + '</span>' +
+      '<span class="v389-hr-cls">' + esc(info.label) + '</span>' +
+      '<span class="v389-hr-dot" aria-hidden="true">·</span>';
+    if (info.kind === 'all') {
+      h += '<span class="v389-hr-cnt">' + esc(String(info.count)) + '명</span>';
+      return h;
+    }
+    var hr = info.hr || {};
+    if (info.canaan) {
+      h += '<span class="v389-hr-none">담임 미배정</span>';
+    } else if (hr.hasTeacher) {
+      var who = '담임 ' + hr.teacher;
+      if (hr.recId) {
+        h += '<button type="button" class="v389-hr-tch" data-v389-class="' + esc(hr.id) + '"' +
+          ' onclick="v389OpenHomeroom(this.getAttribute(\'data-v389-class\'))"' +
+          ' title="' + esc(hr.teacher + ' 연락처·상세 보기') + '"' +
+          ' aria-label="' + esc(who + ' — 연락처·상세 보기') + '">' +
+          '<span class="v389-hr-ph" aria-hidden="true">📞</span><span class="v389-hr-tname">' + esc(who) + '</span></button>';
+      } else if (phoneDigits(hr.phone)) {
+        h += '<a class="v389-hr-tch" href="tel:' + esc(phoneDigits(hr.phone)) + '"' +
+          ' title="' + esc(hr.teacher + ' · ' + phoneDisplay(hr.phone)) + '">' +
+          '<span class="v389-hr-ph" aria-hidden="true">📞</span><span class="v389-hr-tname">' + esc(who) + '</span></a>';
+      } else {
+        h += '<span class="v389-hr-tch v389-hr-plain"><span class="v389-hr-ph" aria-hidden="true">📞</span>' +
+          '<span class="v389-hr-tname">' + esc(who) + '</span></span>';
+      }
+    } else {
+      h += '<span class="v389-hr-none">담임 미배정</span>';
+    }
+    h += '<span class="v389-hr-cnt">(' + esc(String(info.count)) + '명)</span>';
+    return h;
+  }
+
+  function setBanner(el, html) {
+    if (!el) return;
+    if (el.__v389html === html) return;
+    el.__v389html = html;
+    el.innerHTML = html;
+  }
+
+  /* ─────────────────────────── ① 우리 반 배지 ─────────────────────────── */
+  function validMycFilter() {
+    var v = '';
+    try { v = window.__mycClassFilter359; } catch (e) { v = ''; }
+    v = txt(v);
+    if (!v || v === 'all') return 'all';
+    try {
+      var c = getClassById(v);
+      if (c && !isCanaanClass(c)) return v;
+    } catch (e2) { /* 무시 */ }
+    return 'all';
+  }
+  function mycInfo() {
+    var sc = null;
+    try { sc = myclassScope(); } catch (e) { sc = null; }
+    if (!sc) return null;
+    /* 담임 자기 반 화면 — 위 요약(#myc-summary)에 이미 「1학년 2반 · 담당 ○○ 선생님」 이 있어 배지를 두지 않는다 */
+    if (sc.kind === 'class') return { show: false };
+    var f = validMycFilter();
+    if (f === 'all') {
+      var n = 0;
+      try { n = normalStudents().length; } catch (e0) {
+        n = (appState.students || []).filter(function (s) { return !isCanaanStudent(s); }).length;
+      }
+      return { show: true, kind: 'all', label: '전체', count: n };
+    }
+    var hr = homeroomOf(f);
+    var count = 0;
+    try { count = studentsInClass(f).length; } catch (e1) { count = 0; }
+    return { show: true, kind: 'class', label: hr.name || txt(f), count: count, hr: hr };
+  }
+
+  function ensureMyc() {
+    var el = byId(MYC_ID);
+    if (el) return el;
+    var sec = byId('section-myclass');
+    var vbar = byId('myc-viewbar');
+    var list = byId('myclass-list');
+    if (!sec || !list) return null;
+    el = document.createElement('div');
+    el.id = MYC_ID;
+    el.className = 'v389-hr';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    if (vbar && vbar.parentNode === sec) sec.insertBefore(el, vbar.nextSibling);
+    else if (list.parentNode === sec) sec.insertBefore(el, list);
+    else sec.appendChild(el);
+    return el;
+  }
+
+  function paintMyc() {
+    var el = ensureMyc();
+    if (!el) return;
+    var info = null;
+    try { info = mycInfo(); } catch (e) { info = null; }
+    if (!info || !info.show) {
+      if (!el.hidden) el.hidden = true;
+      if (el.innerHTML) { el.innerHTML = ''; el.__v389html = ''; }
+      return;
+    }
+    if (el.hidden) el.hidden = false;
+    setBanner(el, bannerInner(info));
+    el.setAttribute('data-v389-kind', info.kind);
+    el.setAttribute('data-v389-class', info.kind === 'class' ? String((info.hr && info.hr.id) || '') : 'ALL');
+    el.classList.toggle('v389-hr-all', info.kind === 'all');
+    el.classList.toggle('v389-hr-noteacher', info.kind === 'class' && !(info.hr && info.hr.hasTeacher));
+  }
+
+  /* ─────────────────────────── ② 주일 출석 배지 ─────────────────────────── */
+  function attInfo() {
+    var sc = null;
+    try { sc = (typeof attendanceTeacherScope === 'function') ? attendanceTeacherScope() : null; } catch (e) { sc = null; }
+    /* 담임 자기 반(285판 접힘 화면)은 반 칩도 없고 위가 접혀 있다 — 그 화면은 그대로 둔다 */
+    if (sc && sc.mode === 'class' && !sc.other) return { show: false };
+    var f = null;
+    try { f = readAttendanceFilters(); } catch (e1) { f = null; }
+    if (!f) return null;
+    var team = txt(f.team) || 'ALL';
+    var grade = txt(f.grade) || 'ALL';
+    if (team === 'ALL') {
+      var n = 0;
+      try { n = (grade !== 'ALL' && typeof gradeTotal === 'function') ? gradeTotal(grade) : normalStudents().length; } catch (e2) { n = 0; }
+      return { show: true, kind: 'all', label: grade !== 'ALL' ? (grade + ' 전체') : '전체', count: n };
+    }
+    if (typeof isCanaanClassId === 'function' && isCanaanClassId(team)) {
+      var cn = 0;
+      try { cn = canaanStudents().length; } catch (e3) { cn = 0; }
+      return { show: true, kind: 'class', canaan: true, label: '광야', count: cn };
+    }
+    var hr = homeroomOf(team);
+    var count = 0;
+    try { count = studentsInClass(team).length; } catch (e4) { count = 0; }
+    return { show: true, kind: 'class', label: hr.name || txt(team), count: count, hr: hr };
+  }
+
+  function ensureAtt() {
+    var el = byId(ATT_ID);
+    if (el) return el;
+    var panel = document.querySelector('#section-attendance > .panel.panel-flush');
+    if (!panel) return null;
+    el = document.createElement('div');
+    el.id = ATT_ID;
+    el.className = 'v389-hr v389-hr-att';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    panel.insertBefore(el, panel.firstChild);
+    return el;
+  }
+
+  function paintAtt() {
+    var el = ensureAtt();
+    if (!el) return;
+    var info = null;
+    try { info = attInfo(); } catch (e) { info = null; }
+    if (!info || !info.show) {
+      if (!el.hidden) el.hidden = true;
+      if (el.innerHTML) { el.innerHTML = ''; el.__v389html = ''; }
+      return;
+    }
+    if (el.hidden) el.hidden = false;
+    setBanner(el, bannerInner(info));
+    el.setAttribute('data-v389-kind', info.kind);
+    el.setAttribute('data-v389-class', info.kind === 'class' ? String((info.hr && info.hr.id) || (info.canaan ? (typeof CANAAN_CLASS_ID !== 'undefined' ? CANAAN_CLASS_ID : '') : '')) : 'ALL');
+    el.classList.toggle('v389-hr-all', info.kind === 'all');
+    el.classList.toggle('v389-hr-noteacher', info.kind === 'class' && !(info.hr && info.hr.hasTeacher));
+  }
+
+  /* 선생님 이름(📞) 탭 → 그 선생님 연락처·상세 카드 (기존 교사 상세 창) */
+  window.v389OpenHomeroom = function (classId) {
+    var hr = homeroomOf(classId);
+    if (hr.recId) {
+      try { openTeacherDetailModal(hr.recId); return; } catch (e) { /* 무시 */ }
+    }
+    if (hr.phone) {
+      try { showToast((hr.teacher || '담임 선생님') + ' · ' + phoneDisplay(hr.phone)); } catch (e2) { /* 무시 */ }
+    }
+  };
+
+  /* ─────────────────────────── 바깥 래퍼 — 기존 함수는 그대로 ─────────────────────────── */
+  var _oRenderMyc = window.renderMyClassView;
+  if (typeof _oRenderMyc === 'function' && !_oRenderMyc.__v389) {
+    var wMyc = function () {
+      var r = _oRenderMyc.apply(this, arguments);
+      try { paintMyc(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    wMyc.__v389 = true;
+    window.renderMyClassView = wMyc;
+  }
+  var _oRenderAtt = window.renderAttendanceView;
+  if (typeof _oRenderAtt === 'function' && !_oRenderAtt.__v389) {
+    var wAtt = function () {
+      var r = _oRenderAtt.apply(this, arguments);
+      try { paintAtt(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+    wAtt.__v389 = true;
+    window.renderAttendanceView = wAtt;
+  }
+
+  /* 반 칩·목록이 다시 그려지면 배지도 맞춘다 (목록 자체는 건드리지 않는다) */
+  var hooked = {};
+  function hookList(id, fn) {
+    var el = byId(id);
+    if (!el || hooked[id] || !window.MutationObserver) return;
+    hooked[id] = true;
+    try {
+      var mo = new MutationObserver(function () { fn(); });
+      mo.observe(el, { childList: true });
+      el.__v389mo = mo;
+    } catch (e) { /* 무시 */ }
+  }
+  function hookAll() {
+    hookList('myclass-list', paintMyc);
+    hookList('myc-cchips359', paintMyc);
+    hookList('attendance-list', paintAtt);
+    hookList('att-class-chips', paintAtt);
+  }
+
+  var ticking = false;
+  function tick() {
+    if (ticking) return;
+    ticking = true;
+    try {
+      var tab = '';
+      try { tab = (typeof currentTab !== 'undefined') ? currentTab : ''; } catch (e0) { tab = ''; }
+      if (tab === 'myclass') paintMyc();
+      else if (tab === 'attendance') paintAtt();
+      hookAll();
+    } catch (e) { /* 무시 */ }
+    ticking = false;
+  }
+
+  function boot389() {
+    try { hookAll(); } catch (e0) { /* 무시 */ }
+    try { paintMyc(); } catch (e1) { /* 무시 */ }
+    try { paintAtt(); } catch (e2) { /* 무시 */ }
+    if (!window.__v389Timer) window.__v389Timer = setInterval(tick, 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot389);
+  boot389();
+
+  window.__v389 = {
+    homeroomOf: homeroomOf, mycInfo: mycInfo, attInfo: attInfo,
+    paintMyc: paintMyc, paintAtt: paintAtt, bannerInner: bannerInner
   };
 })();
 </script>
