@@ -1222,16 +1222,19 @@
 
   <!-- 💜 381) 2027 주제 — 흥국 님 「여기에 27 주제」 → 부제 줄만 2027 주제로 -->
   <!-- 🏛️ 390) 공식 벧엘교회 CI — 흥국 님이 보내 주신 공식 CI(벧엘교회CI.ai → 투명 PNG)를 홈 상단 로고로 -->
+  <!-- ✨ 391) 「최강 고등부」를 공식 CI 오른쪽 옆으로 (1줄: CI + 최강 고등부 · 2줄: 2027 주제) -->
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-ci-row">
-        <span class="hero-ci-badge">
-          <img class="hero-ci-img" id="hero-ci-img" src="assets/bethel-ci-wordmark.png?v=390" alt="벧엘교회 공식 CI — 기독교대한감리회 벧엘교회 (Bethel Methodist Church)" width="424" height="120" />
-        </span>
+        <div class="hero-ci-lockup">
+          <span class="hero-ci-badge">
+            <img class="hero-ci-img" id="hero-ci-img" src="assets/bethel-ci-wordmark.png?v=391" alt="벧엘교회 공식 CI — 기독교대한감리회 벧엘교회 (Bethel Methodist Church)" width="424" height="120" />
+          </span>
+          <h1 class="hero-title" aria-label="벧엘교회 최강 고등부">최강 고등부</h1>
+        </div>
         <button type="button" class="hero-name-chip" id="home-name-chip" aria-haspopup="dialog" aria-controls="home-name-modal" aria-label="내 이름 고르기" title="내 이름 고르기">👤 내 이름</button>
       </div>
       <div class="hero-brand">
-        <h1 class="hero-title" aria-label="벧엘교회 고등부">고등부</h1>
         <p class="hero-welcome" id="hero-theme-2027">2027 주제 · 우리는 그리스도의 향기 (고후 2:14)</p>
       </div>
     </div>
@@ -4004,5 +4007,90 @@ body{background:#F2EDE8 !important;}
   .footer{margin-top:6px;}
 }
 </style>
+<style id="build-391">
+/* ==========================================================================
+   ✨ 391) 2027-01-01 — 홈 헤더: 「최강 고등부」를 공식 CI 오른쪽 옆으로 (1줄 · 가운데 정렬)
+   ① 1줄: [공식 벧엘교회 CI 흰 라운드 배지] + 「최강 고등부」 (27px/900 · 짙은 청록 #174E5E · CI와 세로 가운데)
+      — 배지와 글자를 한 묶음(.hero-ci-lockup)으로 가운데 정렬해 좌우 여백이 같다
+   ② 2줄: 「2027 주제 · 우리는 그리스도의 향기 (고후 2:14)」 도 가운데 정렬 (1줄과 같은 중심선)
+   ③ [👤 내 이름] 칩(첫 방문)이 보일 때는 CI·글자·칩을 한 묶음으로 가운데 정렬 (살짝 줄여 412·360 모두 겹침 0)
+   ④ 헤더가 한 줄 낮아진 만큼 412×860 한 화면(스크롤 0) · 맨 아래 푸터 완전 노출 유지
+   ========================================================================== */
+.hero-ci-row{position:relative; align-items:center; justify-content:center; gap:0;}
+.hero-ci-lockup{display:inline-flex; align-items:center; justify-content:center; gap:10px; min-width:0; max-width:100%;}
+.hero-ci-lockup .hero-title{
+  margin:0; flex:0 1 auto; min-width:0;
+  font-size:27px; font-weight:900; line-height:1; letter-spacing:-.04em;
+  color:#174E5E; white-space:nowrap;
+}
+.hero-ci-row .hero-name-chip{position:absolute; right:0; top:50%; transform:translateY(-50%); margin-left:0;}
+.hero-ci-row .hero-name-chip:active{transform:translateY(-50%) scale(.97);}
+.hero-brand{display:block; margin-top:3px; min-width:0; padding-left:0; text-align:center;}
+.hero-welcome{
+  margin:0; font-size:13.5px; font-weight:700; line-height:1.25;
+  color:#3D6070; letter-spacing:-.015em; white-space:nowrap;
+}
+
+/* ⚙️ 관리 버튼(관리자 기기에서만 표시)이 늦게 나타나도 일정 카드가 한 화면에 맞춰지도록
+   「고등부 바로 들어가기」 줄 높이를 관리 버튼 자리(42px)에 맞춰 둔다 (3줄 일정 → 2줄 자동 조절) */
+#apps-sec-head{min-height:42px;}
+
+/* 첫 방문 [👤 내 이름] 칩이 보일 때 — CI·글자·칩을 한 묶음처럼 가운데 정렬 (왼쪽 여백 = 오른쪽 여백) */
+html:not(.home-chip-off) .hero-ci-row{gap:14px;}
+html:not(.home-chip-off) .hero-ci-row .hero-name-chip{position:static; top:auto; transform:none;}
+html:not(.home-chip-off) .hero-ci-row .hero-name-chip:active{transform:scale(.97);}
+html:not(.home-chip-off) .hero-ci-lockup{gap:8px;}
+html:not(.home-chip-off) .hero-ci-lockup .hero-title{font-size:22px; letter-spacing:-.035em;}
+html:not(.home-chip-off) .hero-ci-img{height:38px;}
+html:not(.home-chip-off) .hero-ci-badge{padding:2px 8px; border-radius:12px;}
+
+/* 좁은 폰(≤380px): 「최강 고등부」·2줄 주제가 한 줄에 깔끔하게 (360px 잘림 0) */
+@media (max-width:380px){
+  .hero-ci-lockup{gap:8px;}
+  .hero-ci-lockup .hero-title{font-size:25px; letter-spacing:-.045em;}
+  .hero-brand{margin-top:2px;}
+  .hero-welcome{font-size:12px; letter-spacing:-.02em;}
+  html:not(.home-chip-off) .hero-ci-row{gap:10px;}
+  html:not(.home-chip-off) .hero-ci-lockup{gap:6px;}
+  html:not(.home-chip-off) .hero-ci-lockup .hero-title{font-size:20px; letter-spacing:-.04em;}
+  html:not(.home-chip-off) .hero-ci-img{height:32px;}
+}
+/* 낮은 화면(높이 ≤760px): 더 슬림하게 */
+@media (max-height:760px){
+  .hero-ci-lockup{gap:8px;}
+  .hero-ci-lockup .hero-title{font-size:24px;}
+  .hero-brand{margin-top:2px;}
+  .hero-welcome{font-size:12.5px;}
+}
+@media (max-height:680px){
+  .hero-ci-lockup .hero-title{font-size:22px;}
+  .hero-welcome{font-size:11.5px;}
+}
+/* 412×860 한 화면(스크롤 0) — 헤더가 낮아진 만큼 위아래 여백도 살짝 조율 */
+@media (min-height:761px){
+  .hero-inner{padding:6px 16px 5px;}
+  .hero-brand{margin-top:2px;}
+}
+</style>
+<script id="build-391">
+/* ==========================================================================
+   ✨ 391) 2027-01-01 — 「오늘의 기도 주인공」·[⚙️ 관리] 버튼이 일정 카드보다 늦게 나타나도
+   한 화면(스크롤 0 · 푸터 노출)에 맞춰지도록 기존 homeScheduleRelayout() 을 한 번 더 불러 준다
+   (기존 함수 그대로 호출 · 저장·네트워크·DB 쓰기 0)
+   ========================================================================== */
+(function () {
+  function relayout() {
+    try { if (typeof window.homeScheduleRelayout === 'function') window.homeScheduleRelayout(); } catch (e) { /* 무시 */ }
+  }
+  function watch(el) {
+    if (!el || typeof MutationObserver !== 'function') return;
+    try { new MutationObserver(relayout).observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); } catch (e) { /* 무시 */ }
+  }
+  watch(document.getElementById('qt-prayer'));
+  watch(document.getElementById('home-admin-btn'));
+  window.addEventListener('load', function () { setTimeout(relayout, 60); });
+  window.__v391 = { relayout: relayout };
+})();
+</script>
 </body>
 </html>
