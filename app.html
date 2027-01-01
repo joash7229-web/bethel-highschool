@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-01 18:54';
+const APP_BUILD = '2027-01-02 05:05';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -70460,6 +70460,1446 @@ body.simple-mode #section-myclass #myclass-list .v385-row.v385-st-absent .v385-m
     compute: compute, report: function () { return buildReport(compute()); },
     saveSnapshot: saveSnapshot, getSnapshotInfo: getSnapshotInfo,
     ensureTile: ensureTile, isOpen: isOpen, isAdminNow: isAdminNow, notifyLabel: notifyLabel
+  };
+})();
+</script>
+
+<style id="build-394">
+/* ==========================================================================
+   📄 394) 2027-01-02 — 흥국 님 「사무 ,행정처리 강화」
+   ① ⚙️ 관리 설정 한눈에(#admin-settings-hub-modal) — 📊 회계장부 바로 오른쪽에
+      [📄 행정 센터] 타일 (지정 관리자에게만 스크립트가 넣는다 · 플로팅 버튼 없음 · 일반 교사 DOM 0)
+   ② 📄 행정 센터 창 — 3탭: 📄 보고서(공식 CI 주간·월간 · A4 인쇄/PDF · 카톡 복사 · .txt) ·
+      ✅ 체크리스트(주일 행정 7단계 · localStorage 저장) · 📊 결산 엑셀(헌금·회계·출석·심방 CSV · UTF-8 BOM)
+   ③ 노르딕 오프화이트·스톤(#F2EDE8 · #FFFFFF · #DCD6CE · #1F1F22 · 세이지 #5B8A72)
+      + 행정 센터 타일은 차분한 스톤 블루(#EEF3F8 · #4E7A9B · #1E3D55)
+   ④ 기존 build-340~393 블록·함수·권한·저장 구조 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+
+/* ① ⚙️ 관리 설정 한눈에 — 📄 행정 센터 타일 (📊 회계장부 바로 오른쪽) */
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-admin-center{
+  background:#EEF3F8 !important;
+  border:1.5px solid #4E7A9B !important;
+  color:#1E3D55 !important;
+  box-shadow:0 2px 8px rgba(30,61,85,.14) !important;
+  -webkit-tap-highlight-color:rgba(78,122,155,.14);
+}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-admin-center b{color:#1E3D55 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-admin-center .ash-ic{color:#2F5F80 !important}
+#admin-settings-hub-modal .ash-grid .ash-btn#ash-admin-center:active{
+  background:#DFE9F2 !important; border-color:#3E6A8B !important;
+  filter:none !important; transform:scale(.985); box-shadow:none !important;
+}
+
+/* ①-b 넓고 긴 화면(412×860 등)에서 타일 한 줄이 늘어도 한 화면 유지 — 간격만 살짝 조임 */
+@media (min-width:381px) and (min-height:821px){
+  #admin-settings-hub-modal .modal-head{padding:5px 14px 4px !important}
+  #admin-settings-hub-modal .modal-head p{font-size:11.5px !important; line-height:1.25 !important; margin-top:1px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #admin-settings-hub-modal .modal-body{padding:4px 12px 4px !important; gap:3px !important}
+  #admin-settings-hub-modal .ash-sec{gap:2px !important}
+  #admin-settings-hub-modal .ash-grid{gap:3px 7px !important}
+  #admin-settings-hub-modal .ash-grid .ash-btn,
+  #admin-settings-hub-modal .ash-grid .ash-btn.wide{min-height:46px !important; height:46px !important}
+  #admin-settings-hub-modal .modal-foot{padding:3px 12px calc(3px + env(safe-area-inset-bottom)) !important}
+  #admin-settings-hub-modal .modal-foot .btn{min-height:36px !important; padding:4px 16px !important}
+}
+
+/* ② 📄 행정 센터 창 */
+#bh394-admin-modal .modal-box{max-width:580px}
+#bh394-admin-modal .modal-head{padding:10px 14px 9px; gap:8px; align-items:flex-start}
+#bh394-admin-modal .bh394-head-main{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:3px}
+#bh394-admin-modal .bh394-ci-row{display:flex; align-items:center; gap:8px; min-width:0}
+#bh394-admin-modal .bh394-ci-row img{display:block; height:30px; width:auto; max-width:100%; object-fit:contain}
+#bh394-admin-modal .modal-head h3{font-size:18px; font-weight:900; letter-spacing:-.03em; line-height:1.2; color:#1F1F22}
+#bh394-admin-modal .modal-head p{margin:0; font-size:11.5px; line-height:1.35; color:#6B6560; word-break:keep-all; overflow-wrap:anywhere}
+#bh394-admin-modal .bh394-body{padding:9px 12px 10px; gap:9px}
+#bh394-admin-modal .modal-foot{align-items:center; gap:8px; flex-wrap:nowrap; padding:7px 12px calc(7px + env(safe-area-inset-bottom))}
+#bh394-admin-modal .modal-foot .btn{flex:0 0 auto; min-height:40px; padding:7px 16px; font-size:13px; font-weight:800; background:#FFFFFF !important; border:1px solid #DCD6CE !important; color:#1F1F22 !important}
+#bh394-admin-modal .modal-foot .btn:active{background:#EBE6E0 !important; border-color:#CFC7BC !important}
+
+/* ②-a 3탭 */
+.bh394-tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; background:#F5F1EC; padding:5px; border:1px solid #DCD6CE; border-radius:14px}
+.bh394-tab{font-family:inherit; border:1px solid transparent; background:transparent; color:#5A524B; border-radius:10px; min-height:44px; padding:6px 4px; font-size:14px; font-weight:900; letter-spacing:-.03em; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; -webkit-tap-highlight-color:rgba(31,31,34,.06)}
+.bh394-tab.on{background:#FFFFFF; border-color:#C9C1B6; color:#1F1F22; box-shadow:0 2px 6px rgba(31,31,34,.10)}
+.bh394-tab:active{transform:scale(.985)}
+.bh394-tab:focus,.bh394-tab:focus-visible,.bh394-seg-btn:focus,.bh394-seg-btn:focus-visible,.bh394-btn:focus,.bh394-btn:focus-visible,.bh394-chk-row:focus,.bh394-chk-row:focus-visible,.bh394-date:focus,.bh394-select:focus{outline:none}
+/* 앱 공통 [aria-selected="true"] 강조(검정 4px 테두리 + 노랑 발광)는 바깥 탭용 — 안쪽 탭은 세이지 색으로만 표시 */
+#bh394-admin-modal .bh394-tab[aria-selected="true"]{outline:none !important; box-shadow:0 2px 6px rgba(31,31,34,.10) !important; transform:none !important}
+.bh394-pane{display:flex; flex-direction:column; gap:8px; min-width:0}
+
+/* ②-b 공통 조각 */
+.bh394-seg{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+.bh394-seg-btn{font-family:inherit; border:1px solid #DCD6CE; background:#FFFFFF; color:#5A524B; border-radius:12px; min-height:44px; padding:7px 8px; font-size:14.5px; font-weight:900; letter-spacing:-.03em; cursor:pointer; -webkit-tap-highlight-color:rgba(31,31,34,.06)}
+.bh394-seg-btn.on{background:#E8F1EC; border:1.5px solid #5B8A72; color:#2F5643; box-shadow:0 2px 8px rgba(47,86,67,.14)}
+.bh394-daterow{display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap}
+.bh394-lbl{font-size:13px; font-weight:900; color:#3F3A36; letter-spacing:-.02em; flex:0 0 auto}
+.bh394-date{font-family:inherit; font-size:16px; font-weight:800; color:#1F1F22; background:#FFFFFF; border:1px solid #CFC7BC; border-radius:11px; min-height:44px; padding:6px 10px; min-width:0; flex:0 1 190px}
+.bh394-select{font-family:inherit; font-size:16px; font-weight:800; color:#1F1F22; background:#FFFFFF; border:1px solid #CFC7BC; border-radius:11px; min-height:44px; padding:6px 10px; flex:0 1 150px}
+.bh394-dayhint{font-size:13px; font-weight:800; color:#2F5643; letter-spacing:-.02em; min-width:0; overflow-wrap:anywhere}
+.bh394-note{margin:0; font-size:11.5px; font-weight:700; color:#6B6560; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere}
+.bh394-note b{color:#3F3A36; font-weight:900}
+.bh394-privacy{margin:0; font-size:11px; font-weight:800; color:#8A5A1E; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere}
+.bh394-actions{display:flex; flex-wrap:wrap; gap:6px}
+.bh394-btn{font-family:inherit; border:1px solid #DCD6CE; background:#FFFFFF; color:#1F1F22; border-radius:12px; min-height:46px; padding:9px 13px; font-size:13.5px; font-weight:900; letter-spacing:-.02em; cursor:pointer; box-shadow:0 2px 6px rgba(31,31,34,.06); -webkit-tap-highlight-color:rgba(31,31,34,.06); display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; box-sizing:border-box; flex:1 1 auto}
+.bh394-btn:active{background:#EBE6E0; border-color:#CFC7BC; transform:scale(.985); box-shadow:none}
+.bh394-btn.bh394-sage{background:#E8F1EC; border:1.5px solid #5B8A72; color:#2F5643; box-shadow:0 2px 8px rgba(47,86,67,.14)}
+.bh394-btn.bh394-sage:active{background:#D9E7DF; border-color:#4A7862}
+.bh394-btn.bh394-blue{background:#EEF3F8; border:1.5px solid #4E7A9B; color:#1E3D55; box-shadow:0 2px 8px rgba(30,61,85,.14)}
+.bh394-btn.bh394-blue:active{background:#DFE9F2; border-color:#3E6A8B}
+.bh394-btn[disabled]{opacity:.5}
+.bh394-feedback{flex:1 1 auto; min-width:0; font-size:11px; font-weight:800; color:#2F5643; line-height:1.3; text-align:left; overflow-wrap:anywhere}
+.bh394-feedback.err{color:#9B1C1C}
+
+/* ②-c 📄 보고서 탭 */
+.bh394-report-head{background:#FFFFFF; border:1px solid #DCD6CE; border-radius:14px; padding:11px 12px 10px; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; box-shadow:0 2px 6px rgba(31,31,34,.06); min-width:0}
+.bh394-report-head img{display:block; height:34px; width:auto; max-width:100%; object-fit:contain; margin-bottom:2px}
+.bh394-rh-title{font-size:17.5px; font-weight:900; color:#1F1F22; letter-spacing:-.035em; line-height:1.25}
+.bh394-rh-period{font-size:14px; font-weight:900; color:#1F3B36; letter-spacing:-.02em; line-height:1.3}
+.bh394-rh-meta{font-size:12px; font-weight:800; color:#6B6560; line-height:1.35; overflow-wrap:anywhere}
+.bh394-kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+.bh394-kpi{background:#FFFFFF; border:1px solid #DCD6CE; border-radius:13px; padding:9px 10px 8px; box-shadow:0 2px 6px rgba(31,31,34,.06); min-width:0; display:flex; flex-direction:column; gap:1px}
+.bh394-kpi-num{font-size:25px; font-weight:900; line-height:1.05; letter-spacing:-.04em; color:#1F3B36; font-variant-numeric:tabular-nums}
+.bh394-kpi-num small{font-size:13px; font-weight:800; margin-left:1px; letter-spacing:-.02em}
+.bh394-kpi-label{font-size:12.5px; font-weight:900; color:#1F1F22; letter-spacing:-.02em; line-height:1.25}
+.bh394-kpi-sub{font-size:10.5px; font-weight:700; color:#6B6560; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere}
+.bh394-sec{background:#FFFFFF; border:1px solid #DCD6CE; border-left:4px solid #5B8A72; border-radius:13px; padding:9px 11px 10px; box-shadow:0 2px 6px rgba(31,31,34,.06); display:flex; flex-direction:column; gap:6px; min-width:0}
+.bh394-sec.warn{border-left-color:#C77B30}
+.bh394-sec-head{display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0}
+.bh394-sec-head h4{margin:0; font-size:14.5px; font-weight:900; color:#1F1F22; letter-spacing:-.03em; line-height:1.25; min-width:0}
+.bh394-pill{flex:0 0 auto; font-size:11px; font-weight:900; padding:2px 8px; border-radius:999px; background:#F2EDE8; color:#5A524B; border:1px solid #DCD6CE; white-space:nowrap}
+.bh394-pill.warn{background:#FBF0E3; color:#8A4E12; border-color:#E7C9A2}
+.bh394-pill.ok{background:#E8F1EC; color:#2F5643; border-color:#B9D3C4}
+.bh394-mini-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+.bh394-mini-item{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 8px; border:1px solid #EADCC8; background:#FDF7EE; border-radius:10px; min-width:0}
+.bh394-mini-item.w3{border-color:#EFC7C7; background:#FDF1F1}
+.bh394-mini-name{font-size:13.5px; font-weight:900; color:#1F1F22; line-height:1.25}
+.bh394-mini-sub{font-size:11px; font-weight:700; color:#6B6560; line-height:1.25}
+.bh394-mini-tag{margin-left:auto; font-size:11px; font-weight:900; color:#8A4E12; background:#F7E3CB; border-radius:999px; padding:2px 8px; white-space:nowrap}
+.bh394-mini-item.w3 .bh394-mini-tag{color:#9B1C1C; background:#FADBDB}
+.bh394-none{font-size:12.5px; font-weight:800; color:#2F5643; background:#E8F1EC; border:1px solid #B9D3C4; border-radius:10px; padding:8px 10px; line-height:1.4}
+.bh394-report-pre{margin:0; padding:9px 10px; background:#F7F4F0; border:1px solid #E4DDD4; border-radius:10px; font-family:inherit; font-size:12px; line-height:1.55; color:#2B2825; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; max-height:210px; overflow-y:auto; -webkit-overflow-scrolling:touch}
+.bh394-fin-line{margin:0; font-size:12px; font-weight:800; color:#3F3A36; line-height:1.5; overflow-wrap:anywhere}
+.bh394-fin-line b{color:#1F3B36; font-weight:900}
+
+/* ②-d ✅ 체크리스트 탭 */
+.bh394-prog{display:flex; align-items:center; gap:8px; min-width:0}
+.bh394-prog-track{flex:1 1 auto; min-width:0; height:10px; background:#E4DDD4; border-radius:999px; overflow:hidden}
+.bh394-prog-fill{display:block; height:100%; width:0%; background:#5B8A72; border-radius:999px; transition:width .18s ease}
+.bh394-prog-badge{flex:0 0 auto; font-size:12.5px; font-weight:900; color:#2F5643; background:#E8F1EC; border:1px solid #B9D3C4; border-radius:999px; padding:3px 10px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.bh394-prog.full .bh394-prog-badge{background:#2F5643; color:#FFFFFF; border-color:#2F5643}
+.bh394-chk-list{display:flex; flex-direction:column; gap:6px}
+.bh394-chk-row{display:flex; align-items:center; gap:9px; width:100%; min-height:56px; padding:8px 10px; background:#FFFFFF; border:1px solid #DCD6CE; border-radius:13px; box-shadow:0 2px 6px rgba(31,31,34,.06); cursor:pointer; text-align:left; font-family:inherit; -webkit-tap-highlight-color:rgba(31,31,34,.06)}
+.bh394-chk-row:active{transform:scale(.99)}
+.bh394-chk-row.on{background:#E8F1EC; border-color:#5B8A72; box-shadow:0 2px 8px rgba(47,86,67,.14)}
+.bh394-chk-box{flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:2px solid #B9B1A6; background:#FFFFFF; color:#FFFFFF; font-size:18px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; line-height:1}
+.bh394-chk-row.on .bh394-chk-box{background:#2F5643; border-color:#2F5643}
+.bh394-chk-txt{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px}
+.bh394-chk-txt b{font-size:14.5px; font-weight:900; color:#1F1F22; letter-spacing:-.03em; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
+.bh394-chk-row.on .bh394-chk-txt b{color:#1F3B36}
+.bh394-chk-txt small{font-size:11.5px; font-weight:800; color:#6B6560; line-height:1.3; overflow-wrap:anywhere}
+.bh394-chk-row.on .bh394-chk-txt small{color:#2F5643}
+
+/* ②-e 📊 결산 엑셀 탭 */
+.bh394-cards{display:flex; flex-direction:column; gap:7px}
+.bh394-card{background:#FFFFFF; border:1px solid #DCD6CE; border-radius:13px; padding:9px 11px 10px; box-shadow:0 2px 6px rgba(31,31,34,.06); display:flex; flex-direction:column; gap:5px; min-width:0}
+.bh394-card-head{display:flex; align-items:center; gap:6px; min-width:0}
+.bh394-card-ic{font-size:18px; line-height:1; flex:0 0 auto}
+.bh394-card-head b{font-size:14.5px; font-weight:900; color:#1F1F22; letter-spacing:-.03em; line-height:1.25; min-width:0}
+.bh394-card-cnt{margin-left:auto; flex:0 0 auto; font-size:12px; font-weight:900; color:#2F5643; background:#E8F1EC; border:1px solid #B9D3C4; border-radius:999px; padding:2px 9px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.bh394-card-cnt.zero{color:#6B6560; background:#F2EDE8; border-color:#DCD6CE}
+.bh394-card-desc{margin:0; font-size:11.5px; font-weight:700; color:#6B6560; line-height:1.4; overflow-wrap:anywhere}
+.bh394-card .bh394-btn{width:100%}
+.bh394-big{min-height:50px; font-size:15px; width:100%}
+
+@media (max-width:380px){
+  .bh394-tab{font-size:12.5px; min-height:42px}
+  .bh394-kpi-num{font-size:23px}
+  .bh394-rh-title{font-size:16px}
+  .bh394-chk-txt b{font-size:13.5px}
+  .bh394-btn{font-size:13px; padding:9px 10px}
+  .bh394-report-head img{height:30px}
+}
+</style>
+
+<script id="build-394">
+/* ==========================================================================
+   📄 394) 2027-01-02 — 흥국 님 「사무 ,행정처리 강화」
+   ① 📄 행정 센터 — 지정 관리자(isDesignatedEditor)에게만 ⚙️ 관리 설정 한눈에 모달의
+      📊 회계장부 바로 오른쪽에 [📄 행정 센터] 타일을 넣는다. 플로팅 버튼 없음 ·
+      일반 교사 화면에는 DOM 0개 · 직접 호출도 차단. 닫으면 381 복귀 동선으로 ⚙️ 관리 설정 한눈에.
+   ② 3탭 — 📄 보고서(공식 벧엘교회 CI · 주간/월간 · A4 인쇄/PDF · 카톡 복사 · .txt) ·
+      ✅ 체크리스트(주일 행정 7단계 · localStorage 만 사용) · 📊 결산 엑셀(헌금·회계·출석·심방 CSV · UTF-8 BOM)
+   ③ 실제 데이터 — appState(students·teachers·attendance·visitations·offerings·ledger·budgets·carryovers)
+      + 카톡 반별 심방 링크(bethel_visit_inbox, 읽기만) · 라이브 DB 쓰기 0
+   ④ 기존 함수·권한·canonJson()·340판 BethelSync·build-340~393 블록 무변경
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__bh394) return;
+
+  var MODAL_ID = 'bh394-admin-modal';
+  var HUB_ID = 'admin-settings-hub-modal';
+  var TILE_ID = 'ash-admin-center';
+  var CI_SRC = 'assets/bethel-ci-wordmark.png?v=394';
+  var LS_PREFIX = 'bethel_admin_checklist_v394_';
+  var OFFER_TYPES = ['주정헌금', '감사헌금', '십일조', '절기헌금'];
+  var CHECK_TITLES = [
+    '예배 전 준비 · 방송/찬양/간식/주보 확인',
+    '반별 출석 체크 완료',
+    '교회 홈페이지(bedel.or.kr) 출석 반영',
+    '헌금 집계 및 계수·기록 완료',
+    '심방 기록·카톡 심방 링크 확인',
+    '2주+ 결석자·새가족 안부 연락 확인',
+    '담당 목사님 보고·다음 주 공지 확인'
+  ];
+  var EXPORT_DEFS = [
+    { kind: 'offering', ic: '💰', name: '헌금 내역', desc: '날짜 · 구분(종류) · 반 · 이름 · 금액 · 메모' },
+    { kind: 'ledger', ic: '📒', name: '회계장부(금전출납부)', desc: '날짜 · 구분(수입/지출) · 항목 · 내용 · 금액 · 담당/메모' },
+    { kind: 'attendance', ic: '✅', name: '출석 현황', desc: '날짜 · 반 · 학생명 · 상태(출석/결석/미체크) · 비고' },
+    { kind: 'visit', ic: '🙏', name: '심방 기록', desc: '날짜 · 반 · 학생명 · 방법 · 담당교사 · 내용 · 출처(앱/카톡링크)' }
+  ];
+
+  var ui = { tab: 'report', period: 'week', sunday: '', month: '', checkDate: '', year: '' };
+  var openTimer = 0;
+  var lastPrintHtml = '';
+  var lastDownloads = [];
+
+  /* ===================== ⓪ 공용 도우미 ===================== */
+  function esc(v) {
+    if (typeof escapeHtml === 'function') { try { return escapeHtml(v); } catch (e) { /* 무시 */ } }
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function todayStr() {
+    try { if (typeof getTodayString === 'function') return getTodayString(); } catch (e) { /* 무시 */ }
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseYmd(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return null;
+    var y = Number(p[0]), m = Number(p[1]), dd = Number(p[2]);
+    if (!y || !m || !dd) return null;
+    var dt = new Date(y, m - 1, dd);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  function fmtYmd(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+  function isYmd(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function addDays(k, n) { var dt = parseYmd(k); if (!dt) return k; dt.setDate(dt.getDate() + n); return fmtYmd(dt); }
+  function dowOf(k) { var dt = parseYmd(k); return dt ? dt.getDay() : -1; }
+  function dayLabel(k) {
+    try { if (typeof getKoreanDayLabel === 'function') return getKoreanDayLabel(k); } catch (e) { /* 무시 */ }
+    return ['일', '월', '화', '수', '목', '금', '토'][dowOf(k)] || '';
+  }
+  function shortMd(k) { return isYmd(k) ? k.slice(5).replace('-', '/') : String(k || ''); }
+  function koreanDate(k) {
+    var dt = parseYmd(k);
+    if (!dt) return String(k || '');
+    return dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + dayLabel(k) + ')';
+  }
+  function koreanMonth(ym) {
+    var p = String(ym || '').split('-');
+    if (p.length !== 2) return String(ym || '');
+    return Number(p[0]) + '년 ' + Number(p[1]) + '월';
+  }
+  function numText(n) { var v = Math.round(Number(n) || 0); try { return v.toLocaleString('ko-KR'); } catch (e) { return String(v); } }
+  function won(n) { return numText(n) + '원'; }
+  function recentSunday(t) { var dt = parseYmd(t || todayStr()); if (!dt) return todayStr(); dt.setDate(dt.getDate() - dt.getDay()); return fmtYmd(dt); }
+  function upcomingSunday(t) { var dt = parseYmd(t || todayStr()); if (!dt) return todayStr(); dt.setDate(dt.getDate() + ((7 - dt.getDay()) % 7)); return fmtYmd(dt); }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function feedback(text, isErr) {
+    var el = document.getElementById('bh394-feedback');
+    if (!el) return;
+    el.textContent = String(text || '');
+    el.className = 'bh394-feedback' + (isErr ? ' err' : '');
+  }
+  function isAdm() {
+    try { return !!(typeof isDesignatedEditor === 'function' && isDesignatedEditor()); } catch (e) { return false; }
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k) { try { localStorage.removeItem(k); return true; } catch (e) { return false; } }
+
+  /* ===================== ① 실제 앱 데이터 (읽기만) ===================== */
+  function getState() { try { return (typeof appState !== 'undefined' && appState) ? appState : null; } catch (e) { return null; } }
+  function isCanaan(s) {
+    try { if (typeof isCanaanStudent === 'function') return !!isCanaanStudent(s); } catch (e) { /* 무시 */ }
+    return !!(s && (String(s.grade || '') === '광야' || String(s.team || '') === 'canaan' || s.canaan === true));
+  }
+  function isOcc(s) {
+    try { if (typeof isOccasionalStudent === 'function') return !!isOccasionalStudent(s); } catch (e) { /* 무시 */ }
+    return !!(s && (s.occasional === true || s.excludeFromStats === true));
+  }
+  function isNewFam(s) {
+    try { if (typeof isNewFamilyStudent === 'function') return !!isNewFamilyStudent(s); } catch (e) { /* 무시 */ }
+    return !!(s && String(s.grade || '') === '새가족반');
+  }
+  function normSt(v) {
+    if (typeof normStatus === 'function') { try { return normStatus(v); } catch (e) { /* 무시 */ } }
+    var s = String(v == null ? '' : v).trim();
+    return s === '지각' ? '출석' : s;
+  }
+  function clsLabel(s) {
+    if (!s) return '';
+    try {
+      if (typeof getClassInfo === 'function' && typeof classShortLabel === 'function' && typeof classDisplayLabel === 'function') {
+        var cls = getClassInfo(s.grade, s.team);
+        var label = classDisplayLabel(s.grade, classShortLabel(cls));
+        if (label) return label;
+      }
+    } catch (e) { /* 무시 */ }
+    return (String(s.grade || '') + ' ' + String(s.team || '')).trim();
+  }
+  function studentsAll() {
+    var st = getState();
+    return (st && Array.isArray(st.students)) ? st.students.filter(function (s) { return !!s; }) : [];
+  }
+  function studentMap() {
+    var m = {};
+    studentsAll().forEach(function (s) { if (s.id) m[String(s.id)] = s; });
+    return m;
+  }
+  function activePool() { return studentsAll().filter(function (s) { return !isCanaan(s) && !isOcc(s); }); }
+  function attMap() {
+    var st = getState();
+    return (st && st.attendance && typeof st.attendance === 'object' && !Array.isArray(st.attendance)) ? st.attendance : {};
+  }
+  function attDates() { return Object.keys(attMap()).filter(isYmd).sort(); }
+  function dayCounts(pool, dateKey) {
+    var day = attMap()[dateKey] || {};
+    var p = 0, w = 0, a = 0, u = 0;
+    pool.forEach(function (s) {
+      var rec = day[s.id];
+      var v = normSt(rec && rec.status);
+      if (v === '출석') p++;
+      else if (v === '본당예배') w++;
+      else if (v === '결석') a++;
+      else u++;
+    });
+    var checked = p + w + a;
+    return { present: p, worship: w, absent: a, unchecked: u, checked: checked, attended: p + w, rate: checked > 0 ? Math.round((p + w) / checked * 100) : 0 };
+  }
+  function latestSundayWithRecords(upto) {
+    var att = attMap();
+    var keys = Object.keys(att).filter(function (k) { return isYmd(k) && dowOf(k) === 0 && (!upto || k <= upto); }).sort().reverse();
+    for (var i = 0; i < keys.length; i++) {
+      var day = att[keys[i]] || {};
+      var n = 0;
+      Object.keys(day).forEach(function (sid) { var v = normSt(day[sid] && day[sid].status); if (v === '출석' || v === '본당예배' || v === '결석') n++; });
+      if (n > 0) return keys[i];
+    }
+    return '';
+  }
+  function careList(pool, anchor) {
+    var att = attMap();
+    var out = [];
+    if (!anchor || !att[anchor]) return out;
+    pool.forEach(function (s) {
+      var weeks = 0, cur = anchor;
+      while (weeks < 60) {
+        var rec = (att[cur] || {})[s.id];
+        var v = normSt(rec && rec.status);
+        if (v !== '결석') break;
+        weeks++;
+        cur = addDays(cur, -7);
+      }
+      if (weeks >= 2) out.push({ id: String(s.id || ''), name: String(s.name || '이름 없음'), cls: clsLabel(s), weeks: weeks });
+    });
+    out.sort(function (a, b) { return (b.weeks - a.weeks) || String(a.name).localeCompare(String(b.name), 'ko'); });
+    return out;
+  }
+  function appVisits() {
+    var st = getState();
+    return (st && Array.isArray(st.visitations)) ? st.visitations.filter(function (v) { return v && typeof v === 'object'; }) : [];
+  }
+  function inboxItems() {
+    try { return Array.isArray(window._bethelVisitInboxItems) ? window._bethelVisitInboxItems.filter(function (x) { return x && typeof x === 'object'; }) : []; } catch (e) { return []; }
+  }
+  function visitRecords() {
+    var out = [], smap = studentMap(), seenId = {}, seenDay = {};
+    appVisits().forEach(function (v) {
+      var id = String(v.id || '');
+      if (id) { if (seenId[id]) return; seenId[id] = 1; }
+      var d = String(v.date || '').slice(0, 10);
+      var sid = String(v.studentId || '');
+      var key = sid + '|' + d;
+      if (seenDay[key]) return;
+      seenDay[key] = 1;
+      var s = smap[sid] || {};
+      out.push({
+        source: 'app', id: id, date: d, studentId: sid, studentName: String(s.name || v.studentName || ''),
+        teacher: String(v.teacher || ''), method: String(v.type || ''),
+        content: String(v.content || '').trim(), prayer: String(v.prayer || '').trim()
+      });
+    });
+    inboxItems().forEach(function (x) {
+      var id = String(x.id || '');
+      if (id) { if (seenId[id]) return; seenId[id] = 1; }
+      var d = String(x.date || '').slice(0, 10);
+      var sid = String(x.studentId || '');
+      var key = sid + '|' + d;
+      if (seenDay[key]) return;
+      seenDay[key] = 1;
+      var s = smap[sid] || {};
+      var m = (Array.isArray(x.methods) && x.methods.length) ? x.methods.join('·') : String(x.method || '');
+      out.push({
+        source: 'kakao', id: id, date: d, studentId: sid, studentName: String(s.name || x.studentName || ''),
+        teacher: String(x.teacherName || ''), method: m,
+        content: String(x.note || '').trim(), prayer: String(x.prayer || '').trim()
+      });
+    });
+    return out;
+  }
+  function amountOf(o) {
+    var raw = (o && o.amount != null) ? String(o.amount).replace(/[^0-9.]/g, '') : '';
+    var n = Number(raw);
+    return (isFinite(n) && n > 0) ? Math.round(n) : 0;
+  }
+  function offeringRows() {
+    var st = getState();
+    var list = (st && Array.isArray(st.offerings)) ? st.offerings : [];
+    return list.filter(function (o) { return o && typeof o === 'object' && isYmd(o.date); });
+  }
+  function ledgerRows() {
+    var st = getState();
+    var list = (st && Array.isArray(st.ledger)) ? st.ledger : [];
+    return list.filter(function (r) { return r && typeof r === 'object' && isYmd(r.date) && (r.title || r.amount); });
+  }
+  function budgetOfYear(y) {
+    var st = getState(); var b = (st && st.budgets && typeof st.budgets === 'object') ? st.budgets : {};
+    return Number(b[String(y)]) || 0;
+  }
+  function carryOfYear(y) {
+    var st = getState(); var c = (st && st.carryovers && typeof st.carryovers === 'object') ? st.carryovers : {};
+    return Number(c[String(y)]) || 0;
+  }
+  function reporterName() {
+    try {
+      if (typeof currentDeviceTeacher === 'function') {
+        var t = currentDeviceTeacher();
+        if (t && t.name) { var n = String(t.name).trim(); if (n) return n; }
+      }
+    } catch (e) { /* 무시 */ }
+    return '김흥국 장로';
+  }
+
+  /* ===================== ② 보고서 계산 ===================== */
+  function computeReport() {
+    var st = getState();
+    var today = todayStr();
+    var out = {
+      hasState: !!st, period: ui.period, today: today, reporter: reporterName(),
+      students: 0, regular: 0, newFamily: 0, canaan: 0, occasional: 0, teachers: 0,
+      dayRows: [], attTotals: { present: 0, worship: 0, absent: 0, unchecked: 0, checked: 0, attended: 0, rate: 0 },
+      hasAtt: false, attDates: [], careAnchor: '', careHas: false, care: [], newcomers: [],
+      visits: [], visitCount: 0, visitApp: 0, visitKakao: 0, visitAll: 0,
+      offeringCount: 0, offeringByType: [], offeringAmount: 0,
+      fin: { year: today.slice(0, 4), pClaim: 0, pOther: 0, pExpense: 0, yClaim: 0, yOther: 0, yExpense: 0, budget: 0, carry: 0, remain: 0, bank: 0 }
+    };
+    var anchor = '';
+    if (ui.period === 'month') {
+      var ym = /^\d{4}-\d{2}$/.test(String(ui.month || '')) ? ui.month : today.slice(0, 7);
+      var py = Number(ym.slice(0, 4)), pm = Number(ym.slice(5, 7));
+      var lastDay = new Date(py, pm, 0);
+      out.kind = 'month'; out.ym = ym; out.from = ym + '-01'; out.to = fmtYmd(lastDay);
+      out.title = '벧엘교회 고등부 월간 사역 보고';
+      out.periodLabel = koreanMonth(ym);
+      anchor = latestSundayWithRecords(out.to);
+    } else {
+      var sun = isYmd(ui.sunday) ? ui.sunday : recentSunday(today);
+      out.kind = 'week'; out.sunday = sun; out.from = addDays(sun, -6); out.to = sun;
+      out.title = '벧엘교회 고등부 주간 사역 보고';
+      out.periodLabel = koreanDate(sun);
+      anchor = sun;
+    }
+    out.rangeLabel = shortMd(out.from) + '(' + dayLabel(out.from) + ')~' + shortMd(out.to) + '(' + dayLabel(out.to) + ')';
+    out.written = today + ' (' + dayLabel(today) + ')';
+    out.careAnchor = anchor || '';
+    if (!st) return out;
+
+    var students = studentsAll();
+    var pool = students.filter(function (s) { return !isCanaan(s) && !isOcc(s); });
+    out.students = pool.length;
+    out.newFamily = pool.filter(isNewFam).length;
+    out.regular = out.students - out.newFamily;
+    out.canaan = students.filter(isCanaan).length;
+    out.occasional = students.filter(function (s) { return !isCanaan(s) && isOcc(s); }).length;
+    out.teachers = (Array.isArray(st.teachers) ? st.teachers : []).length;
+
+    /* 출석 — 주간: 그 주일 하루 / 월간: 그 달 기록 있는 날 전부 */
+    var dayRows = [];
+    if (out.kind === 'week') {
+      var d1 = dayCounts(pool, out.sunday);
+      dayRows.push({ date: out.sunday, stats: d1, has: d1.checked > 0 });
+    } else {
+      attDates().forEach(function (d) {
+        if (d < out.from || d > out.to) return;
+        var s2 = dayCounts(pool, d);
+        if (s2.checked > 0) dayRows.push({ date: d, stats: s2, has: true });
+      });
+    }
+    out.dayRows = dayRows;
+    var tot = { present: 0, worship: 0, absent: 0, unchecked: 0, checked: 0, attended: 0, rate: 0 };
+    dayRows.forEach(function (r) {
+      if (!r.has) return;
+      tot.present += r.stats.present; tot.worship += r.stats.worship; tot.absent += r.stats.absent;
+      tot.unchecked += r.stats.unchecked; tot.checked += r.stats.checked; tot.attended += r.stats.attended;
+    });
+    tot.rate = tot.checked > 0 ? Math.round(tot.attended / tot.checked * 100) : 0;
+    out.attTotals = tot;
+    out.hasAtt = tot.checked > 0;
+    out.attDates = dayRows.filter(function (r) { return r.has; }).map(function (r) { return r.date; });
+
+    /* 2주 이상 연속 결석 — 기준 주일에서 7일씩 거슬러 */
+    if (anchor) {
+      var anc = dayCounts(pool, anchor);
+      out.careHas = anc.checked > 0;
+      if (out.careHas) out.care = careList(pool, anchor);
+    }
+
+    /* 새가족 */
+    out.newcomers = students.filter(function (s) { return s.isNewcomer === true || isNewFam(s); }).map(function (s) {
+      var steps = Array.isArray(s.newcomerSteps) ? s.newcomerSteps.filter(Boolean).length : 0;
+      return { name: String(s.name || ''), cls: clsLabel(s), steps: steps, total: 4 };
+    });
+
+    /* 심방 — 앱 기록 + 카톡 심방 링크 (같은 학생·같은 날은 한 번만) */
+    var vr = visitRecords();
+    out.visitAll = vr.length;
+    out.visits = vr.filter(function (r) { return r.date >= out.from && r.date <= out.to; });
+    out.visits.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.studentName).localeCompare(String(b.studentName), 'ko'); });
+    out.visitCount = out.visits.length;
+    out.visitApp = out.visits.filter(function (r) { return r.source === 'app'; }).length;
+    out.visitKakao = out.visits.filter(function (r) { return r.source === 'kakao'; }).length;
+
+    /* 헌금 — 종류별 건수·금액 */
+    var offs = offeringRows().filter(function (o) { return o.date >= out.from && o.date <= out.to; });
+    out.offeringCount = offs.length;
+    out.offeringByType = OFFER_TYPES.map(function (t) {
+      var list = offs.filter(function (o) { return String(o.type || '') === t; });
+      var amt = 0;
+      list.forEach(function (o) { amt += amountOf(o); });
+      return { type: t, count: list.length, amount: amt };
+    });
+    out.offeringAmount = out.offeringByType.reduce(function (a, b) { return a + b.amount; }, 0);
+    out.offeringOther = offs.length - out.offeringByType.reduce(function (a, b) { return a + b.count; }, 0);
+
+    /* 회계 — 이 기간 수입·지출 + 올해(앱 기준 연도) 예산·잔액 */
+    var ys = today.slice(0, 4);
+    function sumLed(list) {
+      var claim = 0, other = 0, expense = 0;
+      list.forEach(function (r) {
+        var a = Number(r.amount) || 0;
+        if (r.kind === '지출') expense += a;
+        else if (r.kind === '예산청구') claim += a;
+        else other += a;
+      });
+      return { claim: claim, other: other, expense: expense, income: claim + other };
+    }
+    var led = ledgerRows();
+    var p = sumLed(led.filter(function (r) { return r.date >= out.from && r.date <= out.to; }));
+    var y = sumLed(led.filter(function (r) { return String(r.date).slice(0, 4) === ys; }));
+    var budget = budgetOfYear(ys), carry = carryOfYear(ys);
+    out.fin = {
+      year: ys, pClaim: p.claim, pOther: p.other, pExpense: p.expense,
+      yClaim: y.claim, yOther: y.other, yExpense: y.expense,
+      budget: budget, carry: carry, remain: budget - y.claim, bank: carry + y.income - y.expense
+    };
+    return out;
+  }
+
+  /* ===================== ③ 보고서 글 (카톡 복사 · .txt · 미리보기) ===================== */
+  function reportText(d) {
+    var L = [];
+    L.push(d.title);
+    L.push('기간: ' + d.periodLabel + ' · ' + d.rangeLabel);
+    L.push('보고자: ' + d.reporter + ' · 작성일 ' + d.written);
+    L.push('');
+    L.push('[학생 · 교사]');
+    L.push('- 활동 학생: ' + d.students + '명 (정규 ' + d.regular + '명 · 새가족 ' + d.newFamily + '명)');
+    L.push('- 광야: ' + d.canaan + '명' + (d.occasional ? ' · 가끔 출석: ' + d.occasional + '명' : '') + ' (활동 학생·출석률에서 제외)');
+    L.push('- 교사: ' + d.teachers + '명');
+    L.push('');
+    if (d.kind === 'week') {
+      L.push('[주일 출석 · ' + shortMd(d.sunday) + ' (' + dayLabel(d.sunday) + ')]');
+      if (d.hasAtt) {
+        var a = d.attTotals;
+        L.push('- 출석 ' + a.present + '명' + (a.worship ? ' · 본당예배 ' + a.worship + '명' : '') + ' · 결석 ' + a.absent + '명 · 미체크 ' + a.unchecked + '명');
+        L.push('- 출석률 ' + a.rate + '% (체크 ' + a.checked + '명 중 출석 인정 ' + a.attended + '명)');
+      } else {
+        L.push('- 이 주일 출석 기록이 없습니다.');
+      }
+    } else {
+      L.push('[예배 출석 · ' + d.periodLabel + ']');
+      if (d.hasAtt) {
+        d.dayRows.forEach(function (r) {
+          if (!r.has) return;
+          L.push('- ' + shortMd(r.date) + '(' + dayLabel(r.date) + '): 출석 ' + r.stats.attended + '명' + (r.stats.worship ? '(본당예배 ' + r.stats.worship + '명 포함)' : '') + ' · 결석 ' + r.stats.absent + '명 · 미체크 ' + r.stats.unchecked + '명');
+        });
+        var a2 = d.attTotals;
+        L.push('- 합계(연인원): 출석 ' + a2.attended + '명 · 결석 ' + a2.absent + '명 · 출석률 ' + a2.rate + '%');
+      } else {
+        L.push('- 이 달 예배 출석 기록이 없습니다.');
+      }
+    }
+    L.push('');
+    L.push('[심방 · ' + shortMd(d.from) + '~' + shortMd(d.to) + ']');
+    L.push('- ' + d.visitCount + '건 (앱 기록 ' + d.visitApp + '건 + 카톡 심방 링크 ' + d.visitKakao + '건)');
+    L.push('');
+    L.push('[새가족]');
+    if (!d.newcomers.length) L.push('- 없음');
+    else d.newcomers.forEach(function (n) { L.push('- ' + n.name + ' (' + n.cls + ') · 4주 정착 ' + n.steps + '/' + n.total); });
+    L.push('');
+    L.push('[헌금 · 재정]');
+    L.push('- 헌금: ' + d.offeringCount + '건 (' + d.offeringByType.map(function (t) { return t.type + ' ' + t.count; }).join(' · ') + (d.offeringOther ? ' · 기타 ' + d.offeringOther : '') + ')');
+    if (d.offeringAmount > 0) L.push('- 헌금 금액 합계: ' + won(d.offeringAmount));
+    L.push('- 이 기간 회계: 수입 ' + won(d.fin.pClaim + d.fin.pOther) + ' · 지출 ' + won(d.fin.pExpense));
+    L.push('- ' + d.fin.year + '년(올해): 총예산 ' + won(d.fin.budget) + ' · 청구 ' + won(d.fin.yClaim) + ' · 남은 예산 ' + won(d.fin.remain) + ' · 보유 잔액 ' + won(d.fin.bank));
+    L.push('');
+    L.push('[돌봄 — 2주 이상 연속 결석]');
+    if (!d.careHas) L.push('- 출석 기록이 없어 연속 결석을 셀 수 없습니다.');
+    else if (!d.care.length) L.push('- 해당 학생 없음 (' + shortMd(d.careAnchor) + ' 주일 기준)');
+    else d.care.forEach(function (x) { L.push('- ' + x.name + ' (' + x.cls + '): ' + x.weeks + '주 연속 결석'); });
+    L.push('');
+    L.push('※ 앱 기록을 자동으로 모은 보고서입니다. 학생 이름·출석·헌금 정보가 들어 있으니 공유 전에 꼭 확인해 주세요.');
+    return L.join('\n');
+  }
+
+  /* ===================== ④ A4 인쇄 / PDF 저장 ===================== */
+  function ciAbs() { try { return new URL(CI_SRC, document.baseURI).href; } catch (e) { return CI_SRC; } }
+
+  function printHtml(d) {
+    var e = esc;
+    var css = [
+      '@page { size: A4; margin: 14mm; }',
+      '* { box-sizing: border-box; }',
+      'html, body { margin: 0; padding: 0; background: #ffffff; color: #111111; }',
+      'body { font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+      '.sheet { width: 182mm; max-width: 100%; margin: 0 auto; padding: 5mm 0 6mm; }',
+      '.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 4mm; flex-wrap: wrap; border-bottom: 2.5px solid #111111; padding-bottom: 2.5mm; }',
+      '.top img { height: 14mm; width: auto; display: block; }',
+      '.top .org { text-align: right; font-size: 9.5pt; font-weight: 700; line-height: 1.35; min-width: 0; word-break: keep-all; }',
+      'h1 { font-size: 19pt; font-weight: 800; margin: 5mm 0 1.5mm; text-align: center; letter-spacing: -0.02em; }',
+      '.sub { text-align: center; font-size: 10.5pt; margin: 0 0 4mm; }',
+      'table.meta { width: 100%; border-collapse: collapse; margin: 0 0 3mm; }',
+      'table.meta th, table.meta td { border: 1px solid #333333; padding: 1.6mm 2.4mm; font-size: 10pt; vertical-align: top; text-align: left; }',
+      'table.meta th { width: 26mm; background: #f1f1f1; white-space: nowrap; }',
+      'h2 { font-size: 12.5pt; font-weight: 800; margin: 5.5mm 0 2mm; padding: 0 0 1mm 2.4mm; border-left: 4px solid #111111; border-bottom: 1px solid #111111; }',
+      'table.grid { width: 100%; border-collapse: collapse; margin: 0 0 1.5mm; }',
+      'table.grid th, table.grid td { border: 1px solid #444444; padding: 1.3mm 2mm; font-size: 9.5pt; text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }',
+      'table.grid.fixed { table-layout: fixed; }',
+      'table.grid th { background: #f1f1f1; font-weight: 800; white-space: nowrap; }',
+      'table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }',
+      'p.line { margin: 0.8mm 0 0; font-size: 10pt; }',
+      '.note { margin-top: 5mm; padding-top: 2mm; border-top: 1px solid #999999; font-size: 8.5pt; color: #333333; }',
+      '.sign { margin-top: 7mm; text-align: center; font-size: 10.5pt; }',
+      '.sign b { font-size: 11.5pt; }',
+      '.screen { margin-top: 6mm; text-align: center; font-size: 9.5pt; color: #444444; }',
+      '@media print { .sheet { width: auto; padding: 0; } .screen { display: none !important; } }',
+      '@media (max-width: 520px) { table.grid th, table.grid td { padding: 0.9mm 1.3mm; font-size: 8.5pt; } .top .org { font-size: 8.5pt; } h1 { font-size: 16pt; } }'
+    ].join('\n');
+
+    var H = [];
+    H.push('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">');
+    H.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    H.push('<title>' + e(d.title + ' · ' + d.periodLabel) + '</title>');
+    H.push('<style>' + css + '</style></head><body><div class="sheet">');
+    H.push('<div class="top"><img id="pt-ci" src="' + e(ciAbs()) + '" alt="벧엘교회 공식 CI"><div class="org">벧엘교회 고등부<br>공식 사역 보고서</div></div>');
+    H.push('<h1 id="pt-title">' + e(d.title) + '</h1>');
+    H.push('<div class="sub" id="pt-sub">' + e(d.periodLabel + ' · ' + d.rangeLabel) + '</div>');
+    H.push('<table class="meta"><tbody>' +
+      '<tr><th>보고 기간</th><td>' + e(d.periodLabel + ' (' + d.rangeLabel + ')') + '</td></tr>' +
+      '<tr><th>보고자</th><td>' + e(d.reporter) + '</td></tr>' +
+      '<tr><th>작성일</th><td>' + e(d.written) + '</td></tr>' +
+      '</tbody></table>');
+
+    /* 1. 활동 현황 */
+    H.push('<h2>1. 활동 현황</h2>');
+    H.push('<table class="grid" id="pt-summary"><tbody>' +
+      '<tr><th>활동 학생</th><td>' + e(d.students + '명 (정규 ' + d.regular + '명 · 새가족 ' + d.newFamily + '명)') + '</td><th>광야</th><td>' + e(d.canaan + '명 (별도 · 통계 제외)') + '</td></tr>' +
+      '<tr><th>등록 교사</th><td>' + e(d.teachers + '명') + '</td><th>가끔 출석</th><td>' + e(d.occasional + '명 (통계 제외)') + '</td></tr>' +
+      '</tbody></table>');
+
+    /* 2. 예배 출석 */
+    if (d.kind === 'week') {
+      H.push('<h2>2. 주일 예배 출석 — ' + e(d.periodLabel) + '</h2>');
+      if (d.hasAtt) {
+        var a = d.attTotals;
+        H.push('<table class="grid" id="pt-att"><thead><tr><th class="num">출석</th><th class="num">본당예배</th><th class="num">결석</th><th class="num">미체크</th><th class="num">출석률</th></tr></thead><tbody>' +
+          '<tr><td class="num">' + e(a.present + '명') + '</td><td class="num">' + e(a.worship + '명') + '</td><td class="num">' + e(a.absent + '명') + '</td><td class="num">' + e(a.unchecked + '명') + '</td><td class="num">' + e(a.rate + '%') + '</td></tr>' +
+          '</tbody></table>');
+        H.push('<p class="line">※ 출석률 = 체크된 ' + e(a.checked + '명') + ' 중 출석 인정 ' + e(a.attended + '명') + ' (미체크 ' + e(a.unchecked + '명') + '은 결석으로 세지 않음)</p>');
+      } else {
+        H.push('<p class="line">이 주일 예배 출석 기록이 없습니다.</p>');
+      }
+    } else {
+      H.push('<h2>2. 예배 출석 — ' + e(d.periodLabel) + '</h2>');
+      if (d.hasAtt) {
+        H.push('<table class="grid" id="pt-att"><thead><tr><th>날짜</th><th class="num">출석</th><th class="num">본당예배</th><th class="num">결석</th><th class="num">미체크</th></tr></thead><tbody>');
+        d.dayRows.forEach(function (r) {
+          if (!r.has) return;
+          H.push('<tr><td>' + e(r.date + ' (' + dayLabel(r.date) + ')') + '</td><td class="num">' + e(r.stats.present + '명') + '</td><td class="num">' + e(r.stats.worship + '명') + '</td><td class="num">' + e(r.stats.absent + '명') + '</td><td class="num">' + e(r.stats.unchecked + '명') + '</td></tr>');
+        });
+        var t2 = d.attTotals;
+        H.push('<tr><th>합계(연인원)</th><th class="num">' + e(t2.present + '명') + '</th><th class="num">' + e(t2.worship + '명') + '</th><th class="num">' + e(t2.absent + '명') + '</th><th class="num">' + e(t2.unchecked + '명') + '</th></tr>');
+        H.push('</tbody></table>');
+        H.push('<p class="line">※ 출석률 ' + e(t2.rate + '%') + ' (체크 ' + e(t2.checked + '명') + ' 중 출석 인정 ' + e(t2.attended + '명') + ' · 미체크는 결석으로 세지 않음)</p>');
+      } else {
+        H.push('<p class="line">이 달 예배 출석 기록이 없습니다.</p>');
+      }
+    }
+
+    /* 3. 심방 */
+    H.push('<h2>3. 심방 — ' + e(shortMd(d.from) + '~' + shortMd(d.to)) + ' · ' + e(d.visitCount + '건') + '</h2>');
+    H.push('<p class="line">앱 기록 ' + e(d.visitApp + '건') + ' + 카톡 심방 링크 ' + e(d.visitKakao + '건') + ' (같은 학생·같은 날은 한 번만 셈)</p>');
+    H.push('<table class="grid fixed" id="pt-visit"><colgroup><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:14%"><col style="width:30%"><col style="width:11%"></colgroup><thead><tr><th>날짜</th><th>반</th><th>학생</th><th>방법</th><th>담당</th><th>내용</th><th>출처</th></tr></thead><tbody>');
+    if (!d.visits.length) {
+      H.push('<tr><td colspan="7">해당 기간 심방 기록이 없습니다.</td></tr>');
+    } else {
+      d.visits.forEach(function (r) {
+        var content = r.content || '';
+        if (r.prayer) content = content ? (content + ' / 기도: ' + r.prayer) : ('기도: ' + r.prayer);
+        H.push('<tr><td>' + e(shortMd(r.date)) + '</td><td>' + e(clsLabel(studentMap()[r.studentId] || null) || '') + '</td><td>' + e(r.studentName) + '</td><td>' + e(r.method) + '</td><td>' + e(r.teacher) + '</td><td>' + e(content) + '</td><td>' + e(r.source === 'kakao' ? '카톡링크' : '앱') + '</td></tr>');
+      });
+    }
+    H.push('</tbody></table>');
+
+    /* 4. 새가족 */
+    H.push('<h2>4. 새가족</h2>');
+    H.push('<table class="grid" id="pt-new"><thead><tr><th>이름</th><th>반</th><th>4주 정착</th></tr></thead><tbody>');
+    if (!d.newcomers.length) H.push('<tr><td colspan="3">등록된 새가족이 없습니다.</td></tr>');
+    else d.newcomers.forEach(function (n) { H.push('<tr><td>' + e(n.name) + '</td><td>' + e(n.cls) + '</td><td>' + e(n.steps + ' / ' + n.total) + '</td></tr>'); });
+    H.push('</tbody></table>');
+
+    /* 5. 헌금 · 재정 */
+    H.push('<h2>5. 헌금 · 재정 (지정 관리자 전용)</h2>');
+    H.push('<table class="grid" id="pt-offer"><thead><tr><th>헌금 구분</th><th class="num">건수</th><th class="num">금액</th></tr></thead><tbody>');
+    d.offeringByType.forEach(function (t) {
+      H.push('<tr><td>' + e(t.type) + '</td><td class="num">' + e(t.count + '건') + '</td><td class="num">' + e(t.amount > 0 ? won(t.amount) : '—') + '</td></tr>');
+    });
+    H.push('<tr><th>합계</th><th class="num">' + e(d.offeringCount + '건') + '</th><th class="num">' + e(d.offeringAmount > 0 ? won(d.offeringAmount) : '—') + '</th></tr>');
+    H.push('</tbody></table>');
+    H.push('<table class="grid" id="pt-fin"><tbody>' +
+      '<tr><th>이 기간 회계</th><td>수입 ' + e(won(d.fin.pClaim + d.fin.pOther)) + ' · 지출 ' + e(won(d.fin.pExpense)) + '</td></tr>' +
+      '<tr><th>' + e(d.fin.year + '년 예산') + '</th><td>올해 총예산 ' + e(won(d.fin.budget)) + ' · 청구 누계 ' + e(won(d.fin.yClaim)) + ' · 남은 예산 ' + e(won(d.fin.remain)) + '</td></tr>' +
+      '<tr><th>' + e(d.fin.year + '년 수입·지출') + '</th><td>수입 ' + e(won(d.fin.yClaim + d.fin.yOther)) + ' · 지출 ' + e(won(d.fin.yExpense)) + ' · 보유 잔액(이월 포함) ' + e(won(d.fin.bank)) + '</td></tr>' +
+      '</tbody></table>');
+
+    /* 6. 돌봄 */
+    H.push('<h2>6. 돌봄 — 2주 이상 연속 결석</h2>');
+    if (!d.careHas) {
+      H.push('<p class="line">출석 기록이 없어 연속 결석을 셀 수 없습니다.</p>');
+    } else if (!d.care.length) {
+      H.push('<p class="line">' + e(shortMd(d.careAnchor)) + ' 주일 기준 · 2주 이상 연속 결석한 활동 학생이 없습니다.</p>');
+    } else {
+      H.push('<table class="grid" id="pt-care"><thead><tr><th>이름</th><th>반</th><th>연속 결석</th></tr></thead><tbody>');
+      d.care.forEach(function (x) { H.push('<tr><td>' + e(x.name) + '</td><td>' + e(x.cls) + '</td><td>' + e(x.weeks + '주') + '</td></tr>'); });
+      H.push('</tbody></table>');
+      H.push('<p class="line">기준 주일 ' + e(d.careAnchor) + '</p>');
+    }
+
+    H.push('<p class="note">※ 앱 기록을 자동으로 모은 보고서입니다. 학생 이름·출석·헌금 정보가 들어 있으니 공유 전에 꼭 확인해 주세요. · 벧엘교회 고등부 앱 ' + e(String(typeof APP_BUILD !== 'undefined' ? APP_BUILD : '')) + '</p>');
+    H.push('<div class="sign">보고자 <b>' + e(d.reporter) + '</b></div>');
+    H.push('<div class="screen">인쇄 대화상자가 뜨지 않으면 <button type="button" onclick="window.print()">여기를 눌러 인쇄</button> 하세요. (PDF로 저장: 인쇄 대화상자에서 대상 → PDF로 저장)</div>');
+    H.push('</div></body></html>');
+    return H.join('');
+  }
+
+  function openPrint(d) {
+    var html = printHtml(d);
+    lastPrintHtml = html;
+    window.__bh394LastPrint = { at: Date.now(), html: html };
+    var blobUrl = '';
+    try { blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); } catch (e0) { blobUrl = ''; }
+    var w = null;
+    try { w = window.open(blobUrl || '', 'bh394_print_window'); } catch (e) { w = null; }
+    if (w) {
+      try {
+        if (!blobUrl) {
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        }
+        /* 인쇄는 이 앱의 스크립트가 직접 부른다 — 인쇄 창이 다 그려지면 곧바로 인쇄 대화상자 */
+        var fired = false;
+        var fire = function () {
+          if (fired) return;
+          fired = true;
+          try { w.__bh394PrintRequested = (w.__bh394PrintRequested || 0) + 1; } catch (e0) { /* 무시 */ }
+          try { w.focus(); } catch (e1) { /* 무시 */ }
+          try { w.print(); } catch (e2) { /* 무시 */ }
+        };
+        try {
+          var tries = 0;
+          var timer = setInterval(function () {
+            tries++;
+            var ready = false;
+            try { ready = !!(w.document && w.document.readyState === 'complete' && w.document.getElementById('pt-title')); } catch (eP) { ready = false; }
+            if (ready || tries > 30) {
+              clearInterval(timer);
+              setTimeout(fire, ready ? 320 : 0);
+            }
+          }, 200);
+        } catch (e3) { setTimeout(fire, 600); }
+        try { if (blobUrl) setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (eR) { /* 무시 */ } }, 60000); } catch (eR2) { /* 무시 */ }
+        feedback('A4 인쇄 창을 열었습니다. 인쇄 대화상자에서 [PDF로 저장]을 고르면 PDF 파일이 됩니다.');
+        return true;
+      } catch (e4) { /* 아래 대체 방식 */ }
+    }
+    if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (eR3) { /* 무시 */ } }
+    try {
+      var fr = document.getElementById('bh394-print-frame');
+      if (fr && fr.parentNode) fr.parentNode.removeChild(fr);
+      fr = document.createElement('iframe');
+      fr.id = 'bh394-print-frame';
+      fr.setAttribute('aria-hidden', 'true');
+      fr.style.position = 'fixed'; fr.style.right = '0'; fr.style.bottom = '0';
+      fr.style.width = '0'; fr.style.height = '0'; fr.style.border = '0'; fr.style.opacity = '0';
+      fr.onload = function () { setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e5) { /* 무시 */ } }, 300); };
+      fr.srcdoc = html;
+      document.body.appendChild(fr);
+      feedback('인쇄 화면을 준비했습니다. 인쇄 대화상자에서 [PDF로 저장]을 고를 수 있습니다.');
+      return true;
+    } catch (e6) {
+      feedback('인쇄 창을 열지 못했습니다. 브라우저에서 팝업을 허용해 주세요.', true);
+      return false;
+    }
+  }
+
+  /* ===================== ⑤ 복사 · 파일 내려받기 ===================== */
+  function downloadText(name, text, mime) {
+    try { if (typeof downloadFile === 'function') { downloadFile(text, name, mime || 'text/plain;charset=utf-8'); return true; } } catch (e) { /* 아래 직접 방식 */ }
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      return true;
+    } catch (e2) { return false; }
+  }
+  function copyText(text) {
+    window.__bh394LastCopied = text;
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin(ok) { if (done) return; done = true; resolve(!!ok); }
+      function fallback() {
+        var ok = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '-1000px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e0) { /* 무시 */ }
+          ok = document.execCommand('copy');
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (e1) { ok = false; }
+        fin(ok);
+      }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { fin(true); }, function () { fallback(); });
+          setTimeout(function () { if (!done) fallback(); }, 800);
+          return;
+        }
+      } catch (e2) { /* 아래 방식 */ }
+      fallback();
+    });
+  }
+
+  /* ===================== ⑥ 결산 엑셀 (CSV · UTF-8 BOM) ===================== */
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"'; }
+  function csvWithBom(headers, rows) {
+    var lines = [headers.map(csvCell).join(',')];
+    rows.forEach(function (r) { lines.push(r.map(csvCell).join(',')); });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+  function inYear(date, yearSel) { if (String(yearSel) === 'all') return true; return String(date || '').slice(0, 4) === String(yearSel); }
+
+  function rowsOffering(y) {
+    var smap = studentMap();
+    var list = offeringRows().filter(function (o) { return inYear(o.date, y); }).sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date)) || String(a.type || '').localeCompare(String(b.type || ''), 'ko');
+    });
+    return {
+      headers: ['날짜', '구분', '반', '이름', '금액', '메모'],
+      rows: list.map(function (o) {
+        var s = o.studentId ? smap[String(o.studentId)] : null;
+        var amt = amountOf(o);
+        return [o.date || '', o.type || '', s ? clsLabel(s) : '', o.name || '', amt > 0 ? amt : '', o.memo || ''];
+      })
+    };
+  }
+  function rowsLedger(y) {
+    var list = ledgerRows().filter(function (r) { return inYear(r.date, y); }).sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date)) || String(a.id || '').localeCompare(String(b.id || ''));
+    });
+    return {
+      headers: ['날짜', '구분', '항목', '내용', '금액', '담당/메모'],
+      rows: list.map(function (r) {
+        var kind = String(r.kind || '지출');
+        var gubun = kind === '지출' ? '지출' : (kind === '예산청구' ? '수입(예산청구)' : (kind === '기타수입' ? '수입(기타)' : '수입(' + kind + ')'));
+        var extra = [String(r.owner || '').trim(), String(r.memo || '').trim()].filter(Boolean).join(' / ');
+        return [r.date || '', gubun, r.category || '', r.title || '', Number(r.amount) || 0, extra];
+      })
+    };
+  }
+  function rowsAttendance(y) {
+    var smap = studentMap();
+    var pool = activePool();
+    var dates = attDates().filter(function (d) { return inYear(d, y); });
+    var rows = [];
+    dates.forEach(function (d) {
+      var day = attMap()[d] || {};
+      var ids = [], seen = {};
+      pool.forEach(function (s) { ids.push(String(s.id)); seen[String(s.id)] = 1; });
+      Object.keys(day).forEach(function (sid) { if (!seen[sid] && smap[sid]) { seen[sid] = 1; ids.push(sid); } });
+      ids.forEach(function (sid) {
+        var s = smap[sid] || {};
+        var rec = day[sid] || {};
+        var stt = normSt(rec.status);
+        var state = (stt === '출석' || stt === '본당예배' || stt === '결석') ? stt : '미체크';
+        var memo = String(rec.note || '').trim();
+        if (rec.offering === true) memo = memo ? (memo + ' / 헌금') : '헌금';
+        rows.push([d, clsLabel(s), s.name || '', state, memo]);
+      });
+    });
+    return { headers: ['날짜', '반', '학생명', '상태', '비고'], rows: rows };
+  }
+  function rowsVisits(y) {
+    var smap = studentMap();
+    var list = visitRecords().filter(function (r) { return inYear(r.date, y); }).sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date)) || String(a.studentId).localeCompare(String(b.studentId));
+    });
+    return {
+      headers: ['날짜', '반', '학생명', '방법', '담당교사', '내용', '출처'],
+      rows: list.map(function (r) {
+        var s = smap[r.studentId] || null;
+        var content = r.content || '';
+        if (r.prayer) content = content ? (content + ' / 기도: ' + r.prayer) : ('기도: ' + r.prayer);
+        return [r.date, s ? clsLabel(s) : '', r.studentName || (s ? s.name : ''), r.method || '', r.teacher || '', content, r.source === 'kakao' ? '카톡링크' : '앱'];
+      })
+    };
+  }
+  function buildExport(kind, year) {
+    var y = year || ui.year || todayStr().slice(0, 4);
+    if (kind === 'offering') return rowsOffering(y);
+    if (kind === 'ledger') return rowsLedger(y);
+    if (kind === 'attendance') return rowsAttendance(y);
+    if (kind === 'visit') return rowsVisits(y);
+    return null;
+  }
+  function exportLabel(kind) {
+    if (kind === 'offering') return '헌금내역';
+    if (kind === 'ledger') return '회계장부';
+    if (kind === 'attendance') return '출석현황';
+    if (kind === 'visit') return '심방기록';
+    return '내보내기';
+  }
+  function exportFileName(kind, y) { return '벧엘고등부_' + exportLabel(kind) + '_' + (String(y) === 'all' ? '전체' : y) + '.csv'; }
+  function doDownload(kind) {
+    if (!isAdm()) return false;
+    var y = ui.year || todayStr().slice(0, 4);
+    var spec = buildExport(kind, y);
+    if (!spec) return false;
+    var name = exportFileName(kind, y);
+    var text = csvWithBom(spec.headers, spec.rows);
+    downloadText(name, text, 'text/csv;charset=utf-8;');
+    lastDownloads.push({ kind: kind, name: name, rows: spec.rows.length, year: y, text: text });
+    window.__bh394LastDownload = { kind: kind, name: name, rows: spec.rows.length, text: text };
+    feedback(exportLabel(kind) + ' ' + spec.rows.length + '줄을 .csv로 내려받았습니다. (' + name + ')');
+    toast('⬇️ ' + exportLabel(kind) + '(.csv) ' + spec.rows.length + '줄');
+    return true;
+  }
+  function doDownloadAll() {
+    if (!isAdm()) return;
+    var kinds = ['offering', 'ledger', 'attendance', 'visit'];
+    var idx = 0;
+    feedback('4종을 차례로 내려받는 중…');
+    function step() {
+      if (idx >= kinds.length) {
+        feedback('4종(.csv)을 모두 내려받았습니다.');
+        toast('📦 결산 엑셀 4종을 모두 내려받았습니다.');
+        return;
+      }
+      var k = kinds[idx];
+      idx++;
+      doDownload(k);
+      if (idx < kinds.length) feedback(idx + ' / 4 · ' + exportLabel(k) + ' 내려받음…');
+      setTimeout(step, 500);
+    }
+    step();
+  }
+
+  /* ===================== ⑦ 체크리스트 (localStorage 만 사용) ===================== */
+  function checkKey(date) { return LS_PREFIX + String(date || ''); }
+  function readCheck(date) {
+    var out = [false, false, false, false, false, false, false];
+    try {
+      var raw = lsGet(checkKey(date));
+      if (!raw) return out;
+      var a = JSON.parse(raw);
+      if (Array.isArray(a)) { for (var i = 0; i < 7; i++) out[i] = a[i] === true; }
+    } catch (e) { /* 무시 */ }
+    return out;
+  }
+  function writeCheck(date, arr) {
+    return lsSet(checkKey(date), JSON.stringify(arr.map(function (v) { return v === true; })));
+  }
+  function checkHints(date) {
+    var pool = activePool();
+    var ds = dayCounts(pool, date);
+    var from = addDays(date, -6);
+    var vk = visitRecords().filter(function (r) { return r.date >= from && r.date <= date; });
+    var va = vk.filter(function (r) { return r.source === 'app'; }).length;
+    var vq = vk.length - va;
+    var careN = ds.checked > 0 ? careList(pool, date).length : 0;
+    var nf = studentsAll().filter(function (s) { return s.isNewcomer === true || isNewFam(s); }).length;
+    var offN = offeringRows().filter(function (o) { return o.date === date; }).length;
+    return [
+      '예배 전 점검 — 방송 · 찬양 · 간식 · 주보',
+      ds.checked > 0 ? ('체크 ' + ds.checked + '명 / 활동 ' + pool.length + '명') : ('아직 출석 체크 전 · 활동 ' + pool.length + '명'),
+      'bedel.or.kr/my → 부서 → 통계 → 출석 엑셀',
+      offN > 0 ? ('이 주일 헌금 ' + offN + '건 기록됨') : '이 주일 아직 헌금 기록 없음',
+      '이 주(월~주일) 심방 ' + vk.length + '건 (앱 ' + va + ' + 카톡 ' + vq + ')',
+      ds.checked > 0 ? ('2주+ 연속 결석 ' + careN + '명 · 새가족 ' + nf + '명') : ('새가족 ' + nf + '명 · 출석 체크 후 연속 결석 계산')
+    ].concat(['보고 후 다음 주 공지·행사 점검'])
+      .slice(0, 7);
+  }
+
+  /* ===================== ⑧ 화면 그리기 ===================== */
+  function resetUi() {
+    var t = todayStr();
+    ui.tab = 'report';
+    ui.period = 'week';
+    ui.sunday = latestSundayWithRecords() || recentSunday(t);
+    ui.month = t.slice(0, 7);
+    ui.checkDate = upcomingSunday(t);
+    ui.year = t.slice(0, 4);
+  }
+  function yearOptions() {
+    var cy = todayStr().slice(0, 4);
+    var list = [cy, String(Number(cy) - 1)];
+    return list.concat(['all']);
+  }
+
+  function tabsHtml() {
+    var t = ui.tab;
+    return '<div class="bh394-tabs" role="tablist" aria-label="행정 센터 탭">' +
+      '<button type="button" class="bh394-tab' + (t === 'report' ? ' on' : '') + '" role="tab" aria-selected="' + (t === 'report' ? 'true' : 'false') + '" data-bh394-act="tab" data-v="report" id="bh394-tab-report">📄 보고서</button>' +
+      '<button type="button" class="bh394-tab' + (t === 'check' ? ' on' : '') + '" role="tab" aria-selected="' + (t === 'check' ? 'true' : 'false') + '" data-bh394-act="tab" data-v="check" id="bh394-tab-check">✅ 체크리스트</button>' +
+      '<button type="button" class="bh394-tab' + (t === 'excel' ? ' on' : '') + '" role="tab" aria-selected="' + (t === 'excel' ? 'true' : 'false') + '" data-bh394-act="tab" data-v="excel" id="bh394-tab-excel">📊 결산 엑셀</button>' +
+      '</div>';
+  }
+
+  function reportPaneHtml(d) {
+    var isMonth = d.kind === 'month';
+    var h = [];
+    h.push('<div class="bh394-pane" id="bh394-pane-report">');
+    h.push('<div class="bh394-report-head" id="bh394-report-head">' +
+      '<img id="bh394-report-ci" src="' + CI_SRC + '" alt="벧엘교회 공식 CI" decoding="async">' +
+      '<div class="bh394-rh-title" id="bh394-report-title">' + esc(d.title) + '</div>' +
+      '<div class="bh394-rh-period" id="bh394-report-period">' + esc(d.periodLabel + ' · ' + d.rangeLabel) + '</div>' +
+      '<div class="bh394-rh-meta" id="bh394-report-meta">보고자 ' + esc(d.reporter) + ' · 작성일 ' + esc(d.written) + '</div>' +
+      '</div>');
+    h.push('<div class="bh394-seg" role="group" aria-label="보고 기간 선택">' +
+      '<button type="button" class="bh394-seg-btn' + (!isMonth ? ' on' : '') + '" data-bh394-act="period" data-v="week" id="bh394-period-week" aria-pressed="' + (!isMonth ? 'true' : 'false') + '">주간 보고</button>' +
+      '<button type="button" class="bh394-seg-btn' + (isMonth ? ' on' : '') + '" data-bh394-act="period" data-v="month" id="bh394-period-month" aria-pressed="' + (isMonth ? 'true' : 'false') + '">월간 보고</button>' +
+      '</div>');
+    if (isMonth) {
+      h.push('<div class="bh394-daterow"><label class="bh394-lbl" for="bh394-rep-month">월 선택</label><input type="month" id="bh394-rep-month" class="bh394-date" value="' + esc(d.ym) + '"><span class="bh394-dayhint" id="bh394-rep-hint">' + esc(d.periodLabel) + '</span></div>');
+    } else {
+      h.push('<div class="bh394-daterow"><label class="bh394-lbl" for="bh394-rep-date">주일 선택</label><input type="date" id="bh394-rep-date" class="bh394-date" value="' + esc(d.sunday) + '"><span class="bh394-dayhint" id="bh394-rep-hint">' + esc(koreanDate(d.sunday)) + '</span></div>');
+    }
+
+    var a = d.attTotals;
+    var kAtt, kAttLabel, kAttSub;
+    if (isMonth) {
+      kAtt = d.hasAtt ? (String(a.attended) + '<small>명</small>') : '—';
+      kAttLabel = '예배 출석 (연인원)';
+      kAttSub = d.hasAtt ? ('기록 ' + d.attDates.length + '일 · 결석 ' + a.absent + '명 · 출석률 ' + a.rate + '%') : '이 달 출석 기록 없음';
+    } else {
+      kAtt = d.hasAtt ? (String(a.attended) + '<small>명</small>') : '—';
+      kAttLabel = '주일 출석 · ' + shortMd(d.sunday);
+      kAttSub = d.hasAtt ? ('출석률 ' + a.rate + '% · 결석 ' + a.absent + '명 · 미체크 ' + a.unchecked + '명') : '이 주일 출석 기록 없음';
+    }
+    h.push('<div class="bh394-kpis" role="group" aria-label="보고서 핵심 숫자">' +
+      '<div class="bh394-kpi" id="bh394-kpi-students"><div class="bh394-kpi-num">' + esc(String(d.students)) + '<small>명</small></div><div class="bh394-kpi-label">활동 학생</div><div class="bh394-kpi-sub">정규 ' + esc(String(d.regular)) + ' · 새가족 ' + esc(String(d.newFamily)) + '<br>광야 ' + esc(String(d.canaan)) + '명 별도</div></div>' +
+      '<div class="bh394-kpi" id="bh394-kpi-teachers"><div class="bh394-kpi-num">' + esc(String(d.teachers)) + '<small>명</small></div><div class="bh394-kpi-label">등록 교사</div><div class="bh394-kpi-sub">교사 명부 기준</div></div>' +
+      '<div class="bh394-kpi" id="bh394-kpi-att"><div class="bh394-kpi-num">' + kAtt + '</div><div class="bh394-kpi-label">' + esc(kAttLabel) + '</div><div class="bh394-kpi-sub">' + esc(kAttSub) + '</div></div>' +
+      '<div class="bh394-kpi" id="bh394-kpi-visit"><div class="bh394-kpi-num">' + esc(String(d.visitCount)) + '<small>건</small></div><div class="bh394-kpi-label">심방 기록</div><div class="bh394-kpi-sub">앱 ' + esc(String(d.visitApp)) + '건 + 카톡 ' + esc(String(d.visitKakao)) + '건</div></div>' +
+      '</div>');
+
+    /* 헌금 · 재정 */
+    h.push('<section class="bh394-sec" id="bh394-fin-sec">' +
+      '<div class="bh394-sec-head"><h4>💰 헌금 · 재정</h4><span class="bh394-pill">지정 관리자 전용</span></div>' +
+      '<p class="bh394-fin-line" id="bh394-fin-offer">헌금 <b>' + esc(String(d.offeringCount)) + '건</b> · ' + esc(d.offeringByType.map(function (t) { return t.type + ' ' + t.count; }).join(' · ')) + (d.offeringOther ? ' · 기타 ' + esc(String(d.offeringOther)) : '') + '</p>' +
+      '<p class="bh394-fin-line" id="bh394-fin-period">이 기간 회계 — 수입 <b>' + esc(won(d.fin.pClaim + d.fin.pOther)) + '</b> · 지출 <b>' + esc(won(d.fin.pExpense)) + '</b></p>' +
+      '<p class="bh394-fin-line" id="bh394-fin-year">' + esc(d.fin.year + '년(올해)') + ' — 총예산 <b>' + esc(won(d.fin.budget)) + '</b> · 청구 ' + esc(won(d.fin.yClaim)) + ' · 남은 예산 <b>' + esc(won(d.fin.remain)) + '</b> · 보유 잔액 ' + esc(won(d.fin.bank)) + '</p>' +
+      '</section>');
+
+    /* 새가족 */
+    var newHtml;
+    if (!d.newcomers.length) newHtml = '<div class="bh394-none" id="bh394-new-none">등록된 새가족이 없습니다.</div>';
+    else newHtml = '<ul class="bh394-mini-list" id="bh394-new-list">' + d.newcomers.map(function (n) {
+      return '<li class="bh394-mini-item"><span class="bh394-mini-name">' + esc(n.name) + '</span><span class="bh394-mini-sub">' + esc(n.cls) + '</span><span class="bh394-mini-tag">4주 정착 ' + esc(n.steps + '/' + n.total) + '</span></li>';
+    }).join('') + '</ul>';
+    h.push('<section class="bh394-sec" id="bh394-new-sec">' +
+      '<div class="bh394-sec-head"><h4>🌱 새가족</h4><span class="bh394-pill" id="bh394-new-count">' + esc(String(d.newcomers.length)) + '명</span></div>' +
+      newHtml + '</section>');
+
+    /* 2주 이상 연속 결석 */
+    var careHtml;
+    if (!d.careHas) careHtml = '<div class="bh394-none" id="bh394-care-none">출석 기록이 없어 연속 결석을 셀 수 없습니다.</div>';
+    else if (!d.care.length) careHtml = '<div class="bh394-none" id="bh394-care-none">✓ 2주 이상 연속 결석으로 집계된 학생이 없습니다. (' + esc(shortMd(d.careAnchor)) + ' 주일 기준)</div>';
+    else careHtml = '<ul class="bh394-mini-list" id="bh394-care-list">' + d.care.map(function (x) {
+      return '<li class="bh394-mini-item' + (x.weeks >= 3 ? ' w3' : '') + '" data-student-id="' + esc(x.id) + '"><span class="bh394-mini-name">' + esc(x.name) + '</span><span class="bh394-mini-sub">' + esc(x.cls) + '</span><span class="bh394-mini-tag">' + esc(String(x.weeks)) + '주 연속 결석</span></li>';
+    }).join('') + '</ul>';
+    h.push('<section class="bh394-sec' + (d.care.length ? ' warn' : '') + '" id="bh394-care-sec">' +
+      '<div class="bh394-sec-head"><h4>🙏 돌봄 — 2주 이상 연속 결석</h4><span class="bh394-pill' + (d.care.length ? ' warn' : ' ok') + '" id="bh394-care-count">' + esc(String(d.care.length)) + '명</span></div>' +
+      careHtml + '</section>');
+
+    /* 보고서 본문 */
+    h.push('<section class="bh394-sec" id="bh394-report-text">' +
+      '<div class="bh394-sec-head"><h4>📄 보고서 본문</h4><span class="bh394-pill">복사 · 저장할 글</span></div>' +
+      '<pre class="bh394-report-pre" id="bh394-report-preview" aria-label="보고서 본문">' + esc(reportText(d)) + '</pre>' +
+      '</section>');
+
+    /* 버튼 */
+    h.push('<div class="bh394-actions">' +
+      '<button type="button" class="bh394-btn bh394-sage" id="bh394-print" data-bh394-act="print">🖨️ A4 인쇄 / PDF 저장</button>' +
+      '<button type="button" class="bh394-btn bh394-blue" id="bh394-copy" data-bh394-act="copy">📋 카톡 문구 복사</button>' +
+      '<button type="button" class="bh394-btn" id="bh394-txt" data-bh394-act="txt">💾 텍스트 저장 (.txt)</button>' +
+      '</div>');
+    h.push('<p class="bh394-privacy">⚠️ 학생 이름·출석·헌금 정보가 들어 있으니 공유 전에 꼭 확인해 주세요.</p>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function checkPaneHtml() {
+    var date = isYmd(ui.checkDate) ? ui.checkDate : upcomingSunday(todayStr());
+    var arr = readCheck(date);
+    var hints = checkHints(date);
+    var done = arr.filter(Boolean).length;
+    var pct = Math.round(done / 7 * 100);
+    var h = [];
+    h.push('<div class="bh394-pane" id="bh394-pane-check">');
+    h.push('<div class="bh394-daterow"><label class="bh394-lbl" for="bh394-chk-date">주일 선택</label><input type="date" id="bh394-chk-date" class="bh394-date" value="' + esc(date) + '"><span class="bh394-dayhint" id="bh394-chk-day">' + esc(koreanDate(date)) + '</span></div>');
+    h.push('<div class="bh394-prog' + (done === 7 ? ' full' : '') + '" id="bh394-prog"><div class="bh394-prog-track"><i class="bh394-prog-fill" id="bh394-prog-fill" style="width:' + pct + '%"></i></div><span class="bh394-prog-badge" id="bh394-prog-badge">' + done + ' / 7 완료 · ' + pct + '%</span></div>');
+    h.push('<div class="bh394-chk-list" id="bh394-chk-list">');
+    for (var i = 0; i < 7; i++) {
+      h.push('<button type="button" class="bh394-chk-row' + (arr[i] ? ' on' : '') + '" data-bh394-act="chk" data-idx="' + i + '" data-bh394-chk="' + i + '" id="bh394-chk-' + i + '" aria-pressed="' + (arr[i] ? 'true' : 'false') + '">' +
+        '<span class="bh394-chk-box" aria-hidden="true">' + (arr[i] ? '✓' : '') + '</span>' +
+        '<span class="bh394-chk-txt"><b>' + esc((i + 1) + '. ' + CHECK_TITLES[i]) + '</b><small id="bh394-chk-hint-' + i + '">' + esc(hints[i] || '') + '</small></span>' +
+        '</button>');
+    }
+    h.push('</div>');
+    h.push('<div class="bh394-actions"><button type="button" class="bh394-btn" id="bh394-chk-reset" data-bh394-act="chk-reset">↺ 이 주 초기화</button></div>');
+    h.push('<p class="bh394-note">체크 표시는 <b>이 기기에만(localStorage)</b> 저장됩니다. 앱 데이터·파이어베이스에는 쓰지 않습니다.</p>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function excelPaneHtml() {
+    var opts = yearOptions();
+    var y = ui.year || todayStr().slice(0, 4);
+    if (opts.indexOf(String(y)) === -1) y = opts[0];
+    var h = [];
+    h.push('<div class="bh394-pane" id="bh394-pane-excel">');
+    h.push('<div class="bh394-daterow"><label class="bh394-lbl" for="bh394-exp-year">연도 선택</label><select id="bh394-exp-year" class="bh394-select">' +
+      opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === String(y) ? ' selected' : '') + '>' + (o === 'all' ? '전체' : o + '년') + '</option>'; }).join('') +
+      '</select><span class="bh394-dayhint" id="bh394-exp-hint">' + (String(y) === 'all' ? '전체 기록' : esc(y + '년 기록')) + '</span></div>');
+    h.push('<div class="bh394-cards">');
+    EXPORT_DEFS.forEach(function (x) {
+      var spec = buildExport(x.kind, y);
+      var n = spec ? spec.rows.length : 0;
+      h.push('<div class="bh394-card" id="bh394-card-' + x.kind + '">' +
+        '<div class="bh394-card-head"><span class="bh394-card-ic" aria-hidden="true">' + x.ic + '</span><b>' + esc(x.name) + '</b><span class="bh394-card-cnt' + (n ? '' : ' zero') + '" id="bh394-cnt-' + x.kind + '">' + n + '줄</span></div>' +
+        '<p class="bh394-card-desc">' + esc(x.desc) + '</p>' +
+        '<button type="button" class="bh394-btn bh394-sage" data-bh394-act="dl" data-kind="' + x.kind + '" id="bh394-dl-' + x.kind + '">⬇️ ' + esc(x.name) + ' (.csv)</button>' +
+        '</div>');
+    });
+    h.push('</div>');
+    h.push('<button type="button" class="bh394-btn bh394-blue bh394-big" data-bh394-act="dl-all" id="bh394-dl-all">📦 4종 모두 한 번에 내려받기</button>');
+    h.push('<p class="bh394-note">엑셀(Windows)에서 한글이 깨지지 않도록 <b>UTF-8(BOM)</b> 으로 저장합니다. 헌금은 앱이 이름 명단만 저장하므로 <b>금액</b> 칸은 비어 있고, 출석은 기록이 없는 학생을 <b>미체크</b>로 적습니다.</p>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function applyCheckDom() {
+    var date = isYmd(ui.checkDate) ? ui.checkDate : upcomingSunday(todayStr());
+    var arr = readCheck(date);
+    for (var i = 0; i < 7; i++) {
+      var b = document.querySelector('[data-bh394-chk="' + i + '"]');
+      if (!b) continue;
+      b.classList.toggle('on', !!arr[i]);
+      b.setAttribute('aria-pressed', arr[i] ? 'true' : 'false');
+      var box = b.querySelector('.bh394-chk-box');
+      if (box) box.textContent = arr[i] ? '✓' : '';
+    }
+    var done = arr.filter(Boolean).length;
+    var pct = Math.round(done / 7 * 100);
+    var fill = document.getElementById('bh394-prog-fill');
+    if (fill) fill.style.width = pct + '%';
+    var badge = document.getElementById('bh394-prog-badge');
+    if (badge) badge.textContent = done + ' / 7 완료 · ' + pct + '%';
+    var wrap = document.getElementById('bh394-prog');
+    if (wrap) wrap.classList.toggle('full', done === 7);
+  }
+
+  function renderBody() {
+    var body = document.getElementById('bh394-body');
+    if (!body) return;
+    var pane;
+    if (ui.tab === 'check') pane = checkPaneHtml();
+    else if (ui.tab === 'excel') pane = excelPaneHtml();
+    else pane = reportPaneHtml(computeReport());
+    body.innerHTML = tabsHtml() + pane;
+    window.__bh394Rendered = { at: Date.now(), tab: ui.tab };
+  }
+
+  function setTab(t) {
+    if (t !== 'report' && t !== 'check' && t !== 'excel') return;
+    ui.tab = t;
+    renderBody();
+    try { var b = document.getElementById('bh394-body'); if (b) b.scrollTop = 0; } catch (e) { /* 무시 */ }
+  }
+  function setPeriod(p) {
+    ui.period = (p === 'month') ? 'month' : 'week';
+    renderBody();
+  }
+  function toggleCheck(idx) {
+    if (!(idx >= 0 && idx < 7)) return;
+    var date = isYmd(ui.checkDate) ? ui.checkDate : upcomingSunday(todayStr());
+    var arr = readCheck(date);
+    arr[idx] = !arr[idx];
+    var ok = writeCheck(date, arr);
+    if (!ok) feedback('이 브라우저에서는 체크를 저장하지 못했습니다.', true);
+    applyCheckDom();
+    var done = arr.filter(Boolean).length;
+    feedback(shortMd(date) + ' 체크리스트 ' + done + ' / 7 완료');
+  }
+  function resetCheck() {
+    var date = isYmd(ui.checkDate) ? ui.checkDate : upcomingSunday(todayStr());
+    function go() {
+      lsDel(checkKey(date));
+      applyCheckDom();
+      feedback(shortMd(date) + ' 체크리스트를 초기화했습니다.');
+      toast('↺ ' + shortMd(date) + ' 체크리스트를 초기화했습니다.');
+    }
+    try {
+      if (typeof openConfirmModal === 'function') { openConfirmModal('이 주 초기화', shortMd(date) + ' 주일 행정 체크 7개를 모두 지웁니다.', go); return; }
+    } catch (e) { /* 아래 방식 */ }
+    try { if (window.confirm(shortMd(date) + ' 주일 행정 체크 7개를 모두 지웁니다. 계속할까요?')) go(); } catch (e2) { go(); }
+  }
+
+  /* ===================== ⑨ 버튼 동작 ===================== */
+  function doPrint() { if (!isAdm()) return; openPrint(computeReport()); }
+  function doCopy() {
+    var text = reportText(computeReport());
+    copyText(text).then(function (ok) {
+      if (ok) { feedback('보고서 본문을 복사했습니다. 카톡에 붙여넣어 확인한 뒤 보내 주세요.'); toast('📋 보고서 본문을 복사했습니다.'); }
+      else feedback('자동 복사가 안 됐습니다. 보고서 본문을 길게 눌러 직접 복사해 주세요.', true);
+    });
+  }
+  function doTxt() {
+    var d = computeReport();
+    var text = reportText(d);
+    var name = '벧엘고등부_' + (d.kind === 'month' ? ('월간보고_' + d.ym) : ('주간보고_' + d.sunday)) + '.txt';
+    downloadText(name, text + '\n', 'text/plain;charset=utf-8');
+    window.__bh394LastDownload = { name: name, text: text };
+    feedback('보고서를 .txt 파일로 내려받았습니다.');
+    toast('💾 보고서(.txt)를 내려받습니다.');
+  }
+
+  /* ===================== ⑩ 창 열기 · 닫기 ===================== */
+  function isOpen() { var m = document.getElementById(MODAL_ID); return !!(m && m.classList.contains('open')); }
+
+  function ensureModal() {
+    if (document.getElementById(MODAL_ID)) return;
+    var d = document.createElement('div');
+    d.id = MODAL_ID;
+    d.className = 'modal';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-labelledby', 'bh394-title');
+    d.innerHTML =
+      '<div class="modal-box narrow bh394-box">' +
+        '<div class="modal-head bh394-head">' +
+          '<div class="bh394-head-main">' +
+            '<div class="bh394-ci-row"><img id="bh394-ci" src="' + CI_SRC + '" alt="벧엘교회" decoding="async"></div>' +
+            '<h3 id="bh394-title">📄 행정 센터</h3>' +
+            '<p>공식 주간·월간 보고서 · 주일 행정 체크리스트 · 결산 엑셀 — 지정 관리자 전용</p>' +
+          '</div>' +
+          '<button type="button" class="modal-close" id="bh394-x" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="modal-body bh394-body" id="bh394-body"></div>' +
+        '<div class="modal-foot bh394-foot">' +
+          '<span class="bh394-feedback" id="bh394-feedback" role="status" aria-live="polite"></span>' +
+          '<button type="button" class="btn btn-outline" id="bh394-close">닫기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (ev) { if (ev.target === d) closeCenter(); });
+    var bodyEl = d.querySelector('#bh394-body');
+    if (bodyEl) {
+      bodyEl.addEventListener('click', function (ev) {
+        var t = ev.target;
+        var b = (t && t.closest) ? t.closest('[data-bh394-act]') : null;
+        if (!b) return;
+        var act = b.getAttribute('data-bh394-act');
+        if (act === 'tab') { setTab(b.getAttribute('data-v')); return; }
+        if (act === 'period') { setPeriod(b.getAttribute('data-v')); return; }
+        if (act === 'chk') { toggleCheck(Number(b.getAttribute('data-idx'))); return; }
+        if (act === 'chk-reset') { resetCheck(); return; }
+        if (act === 'print') { doPrint(); return; }
+        if (act === 'copy') { doCopy(); return; }
+        if (act === 'txt') { doTxt(); return; }
+        if (act === 'dl') { doDownload(b.getAttribute('data-kind')); return; }
+        if (act === 'dl-all') { doDownloadAll(); return; }
+      });
+      bodyEl.addEventListener('change', function (ev) {
+        var t = ev.target;
+        if (!t || !t.id) return;
+        if (t.id === 'bh394-rep-date') { if (isYmd(t.value)) { ui.sunday = t.value; renderBody(); } return; }
+        if (t.id === 'bh394-rep-month') { if (/^\d{4}-\d{2}$/.test(t.value)) { ui.month = t.value; renderBody(); } return; }
+        if (t.id === 'bh394-chk-date') { if (isYmd(t.value)) { ui.checkDate = t.value; renderBody(); } return; }
+        if (t.id === 'bh394-exp-year') { ui.year = t.value; renderBody(); return; }
+      });
+    }
+    var x = d.querySelector('#bh394-x');
+    if (x) x.addEventListener('click', function () { closeCenter(); });
+    var cb = d.querySelector('#bh394-close');
+    if (cb) cb.addEventListener('click', function () { closeCenter(); });
+    document.addEventListener('keydown', function (ev) {
+      if (!ev) return;
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && isOpen()) {
+        try { ev.preventDefault(); } catch (e) { /* 무시 */ }
+        closeCenter();
+      }
+    });
+  }
+
+  function openCenter() {
+    if (!isAdm()) {
+      toast('행정 센터는 지정된 관리자만 열 수 있어요.', 'warning');
+      return false;
+    }
+    ensureModal();
+    resetUi();
+    renderBody();
+    try { openModal(MODAL_ID); } catch (e) { var m = document.getElementById(MODAL_ID); if (m) m.classList.add('open'); }
+    /* 카톡 반별 심방 링크(bethel_visit_inbox)를 읽기만 해서 최신으로 맞춘다 — 쓰기 0 */
+    try {
+      if (typeof window.fetchVisitInbox === 'function') {
+        var p = window.fetchVisitInbox(true);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { try { if (isOpen()) renderBody(); } catch (e1) { /* 무시 */ } }).catch(function () { /* 무시 */ });
+        }
+      }
+    } catch (e2) { /* 무시 */ }
+    return true;
+  }
+  function closeCenter() {
+    if (!isOpen()) return false;
+    try { closeModal(MODAL_ID); } catch (e) { var m = document.getElementById(MODAL_ID); if (m) m.classList.remove('open'); }
+    /* 381 복귀 동선이 곧바로 ⚙️ 관리 설정 한눈에를 다시 연다. 그 밖의 경로로 열었을 때만 아래에서 되돌린다. */
+    setTimeout(function () {
+      try {
+        if (!isAdm()) return;
+        var hub = document.getElementById(HUB_ID);
+        if (hub && hub.classList.contains('open')) return;
+        if (document.querySelector('.modal.open')) return;
+        if (typeof window.openAdminSettingsHub === 'function') window.openAdminSettingsHub();
+      } catch (e2) { /* 무시 */ }
+    }, 260);
+    return true;
+  }
+
+  /* ===================== ⑪ ⚙️ 관리 설정 한눈에 안에 📄 행정 센터 타일 ===================== */
+  function ensureTile() {
+    try {
+      var ex = document.getElementById(TILE_ID);
+      if (!isAdm()) {
+        if (ex && ex.parentNode) ex.parentNode.removeChild(ex);
+        return false;
+      }
+      if (ex) return true;
+      var host = document.querySelector('#ash-sec-week .ash-grid');
+      var ledger = document.getElementById('ash-ledger');
+      if (!host) return false;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ash-btn wide bh394-tile';
+      btn.id = TILE_ID;
+      btn.setAttribute('onclick', "adminSettingsHubGo('admin-center')");
+      btn.title = '행정 센터 — 공식 CI 주간·월간 보고서 인쇄 · 주일 행정 체크리스트 · 결산 엑셀 (지정 관리자 전용)';
+      btn.innerHTML = '<span class="ash-ic" aria-hidden="true">📄</span><span class="ash-txt"><b>행정 센터</b><small>보고서 인쇄 · 주일 체크리스트 · 결산 엑셀</small></span>';
+      if (ledger && ledger.parentNode === host) host.insertBefore(btn, ledger.nextSibling);
+      else host.appendChild(btn);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ===================== ⑫ 기존 함수에 얹기 (무변경 유지) ===================== */
+  var oHubGo = window.adminSettingsHubGo;
+  if (typeof oHubGo === 'function') {
+    window.adminSettingsHubGo = function (which) {
+      if (String(which) === 'admin-center') {
+        if (!isAdm()) {
+          toast('행정 센터는 지정된 관리자만 열 수 있어요.', 'warning');
+          return;
+        }
+        var r;
+        try { r = oHubGo.apply(this, arguments); } catch (e) { /* 무시 */ }
+        try {
+          clearTimeout(openTimer);
+          openTimer = setTimeout(function () { try { openCenter(); } catch (e2) { /* 무시 */ } }, 110);
+        } catch (e3) { /* 무시 */ }
+        return r;
+      }
+      return oHubGo.apply(this, arguments);
+    };
+  }
+  var oOpenModal = window.openModal;
+  if (typeof oOpenModal === 'function') {
+    window.openModal = function (id) {
+      try { if (String(id) === HUB_ID) ensureTile(); } catch (e) { /* 무시 */ }
+      return oOpenModal.apply(this, arguments);
+    };
+  }
+  var oOpenHub = window.openAdminSettingsHub;
+  if (typeof oOpenHub === 'function') {
+    window.openAdminSettingsHub = function () {
+      try { ensureTile(); } catch (e) { /* 무시 */ }
+      return oOpenHub.apply(this, arguments);
+    };
+  }
+  var oSyncAccess = window.syncAdminAccessUI;
+  if (typeof oSyncAccess === 'function') {
+    window.syncAdminAccessUI = function () {
+      var r = oSyncAccess.apply(this, arguments);
+      try { if (!isAdm()) ensureTile(); } catch (e) { /* 무시 */ }
+      return r;
+    };
+  }
+
+  /* ===================== ⑬ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__bh394 = {
+    modalId: MODAL_ID, hubId: HUB_ID, tileId: TILE_ID, lsPrefix: LS_PREFIX,
+    open: openCenter, close: closeCenter, isOpen: isOpen, isAdminNow: isAdm, ensureTile: ensureTile,
+    setTab: setTab, setPeriod: setPeriod, toggleCheck: toggleCheck,
+    compute: computeReport, reportText: function () { return reportText(computeReport()); },
+    printHtml: function () { return printHtml(computeReport()); },
+    lastPrintHtml: function () { return lastPrintHtml; },
+    readCheck: readCheck, writeCheck: writeCheck, checkKey: checkKey, checkHints: checkHints,
+    exportSpec: function (kind, year) { return buildExport(kind, year || ui.year); },
+    csvFor: function (kind, year) { var spec = buildExport(kind, year || ui.year); return spec ? csvWithBom(spec.headers, spec.rows) : ''; },
+    exportFileName: exportFileName, lastDownloads: function () { return lastDownloads; },
+    ui: function () { return ui; }
   };
 })();
 </script>
