@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 18:22';
+const APP_BUILD = '2027-01-02 19:29';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -79587,6 +79587,1149 @@ body.large-font .mz412-sb{font-size:13px !important;}
     last: function () { return { sig: lastSig, pot: lastPot }; },
     effectiveScope: sigEffectiveScope,
     isEditor: editorOn
+  };
+})();
+</script>
+<style id="build-414">
+/* ==========================================================================
+   📖 414) 2027-01-02 — 흥국 님 「통합 성경읽기표」 (선생님 각자 체크 + 고등부 함께 응원)
+   ① 라운지 전체폭 슬림 배너(#mz414-banner · 2×4 타일 바로 아래)
+      📖 2027 성경 1독 · 구약 N% · 신약 N% · 매일 X.X장 · 오늘 읽음 M명 · [이어읽기 창 N장]
+   ② #mz-tile-modal 재사용 — 제목 📖 통합 성경읽기표 · 탭 [한눈에] | [성경별 체크]
+      [한눈에] 2027년 · D-363 · 구약/신약 0독 / 목표 1독 · 표준진도율 기준선 · 앞으로 매일 3.3장
+               · [이어읽기 창 1장] · 최근 읽은 장 · 🙏 함께 읽는 선생님(오늘 N명 · 👏 응원)
+      [성경별 체크] 구약 39권(929장) | 신약 27권(260장) · 책 칩(창세기 0/50) → 1~N장 숫자 바둑판
+               · [다음 1장 체크] [오늘 분량(4장) 체크] [이 책 전체 완료]
+   ③ 저장 — 오직 bethel_mz_hub/bible2027/{선생님키}.json PUT 하나 (bethel_state 쓰기 0 · 다른 선생님 파일 쓰기 0)
+      { v, name, updatedAt, read:{"창":[1,2]}, recent:["창 4"], lastRead:"창 4",
+        today:"2027-01-02", todayCh:["창 1"], cheers:{상대키:"2027-01-02"} }
+      · 키 = window.__mz.myKey() (음료 주문·기도 부탁과 같은 안전 키) · 이름 미선택이면 화면에서만(저장 안 함)
+      · 👏 응원은 내 파일의 cheers 에만 적는다 → 다른 선생님 파일은 절대 쓰지 않는다
+   ④ 기존 build-340~412 · canonJson() · BethelSync · 408 pinnedTile · 412 띠/신호등/화분/촛불/알림점 무변경
+   ========================================================================== */
+
+/* ---------- ① 라운지 배너 ---------- */
+#mz414-banner{display:block; min-width:0; width:100%; max-width:100%; margin:0; padding:0;}
+.mz414-banner{
+  appearance:none; -webkit-appearance:none; font-family:inherit !important;
+  position:relative; display:flex; flex-direction:column; gap:5px;
+  min-width:0; width:100%; max-width:100%; min-height:66px; padding:9px 11px 10px;
+  border-radius:16px; border:1.5px solid #c3d6f0;
+  background:linear-gradient(180deg,#fafdff 0%,#e8f1fd 100%);
+  color:#17263a; cursor:pointer; text-align:left; letter-spacing:-.02em;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #c3d6f0, 0 9px 14px -10px rgba(60,80,120,.5);
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+.mz414-banner:active{transform:translateY(2px) scale(.995); box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 1px 0 rgba(60,90,130,.14);}
+.mz414-banner:focus-visible{outline:3px solid rgba(40,130,200,.45); outline-offset:2px;}
+.mz414-b-row1,.mz414-b-row2{display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; width:100%;}
+.mz414-b-l{flex:0 1 auto; min-width:0; display:inline-flex; align-items:center; gap:6px;}
+.mz414-b-ic{flex:0 0 auto; font-size:19px; line-height:1; filter:drop-shadow(0 1px 1px rgba(40,80,130,.25));}
+.mz414-b-t{flex:0 1 auto; min-width:0; font-size:17px; font-weight:900; letter-spacing:-.04em; color:#172b48; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz414-b-pcts{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:900; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mz414-b-ot{color:#1565a8;}
+.mz414-b-nt{color:#9a6b06;}
+.mz414-b-pcts i{font-style:normal; color:#8ea3bd;}
+.mz414-b-sub{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:800; color:#4a5f79; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mz414-b-sub b{font-weight:900; color:#1b3a5c;}
+.mz414-b-sub i{font-style:normal; color:#9fb0c5; margin:0 2px;}
+.mz414-b-chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:26px; padding:3px 10px; border-radius:999px;
+  font-size:12.5px; font-weight:900; color:#ffffff !important; white-space:nowrap;
+  background:linear-gradient(180deg,#3cbcf2 0%,#1793d6 100%); border:1.5px solid #0f7fbd;
+  box-shadow:0 2px 0 #0c6da4, 0 4px 7px -5px rgba(10,80,130,.55); letter-spacing:-.02em;}
+.mz414-b-chip b{font-weight:900; color:#ffffff !important;}
+
+/* ---------- ② 모달 안 공통 (탭 · 머리 · 알약) ---------- */
+.mz414-bible{display:flex; flex-direction:column; gap:9px; min-width:0; width:100%; max-width:100%;}
+.mz414-tabs{display:flex; gap:4px; padding:4px; border-radius:14px; background:#ece7dc; border:1.5px solid #ddd2bf; min-width:0;}
+.mz414-tab{appearance:none; -webkit-appearance:none; flex:1 1 0%; min-width:0; min-height:44px; padding:4px 6px; border-radius:11px;
+  border:1.5px solid transparent; background:transparent; color:#6b6355 !important; font-family:inherit !important;
+  font-size:15px !important; font-weight:900 !important; letter-spacing:-.03em; cursor:pointer; white-space:nowrap;
+  box-shadow:none; -webkit-tap-highlight-color:transparent;}
+/* 앱의 탭 선택 강조([aria-selected="true"] 검정 테두리·노랑 빛·1.03배)가 우리 탭에 붙지 않게 — .on 스타일만 쓴다 */
+.mz414-tab[aria-selected="true"], .mz414-tt[aria-selected="true"]{outline:none !important; outline-offset:0 !important; transform:none !important;}
+.mz414-tab.on{background:#ffffff; color:#16466e !important; border-color:#bfd5ec; box-shadow:0 2px 0 #b9cde4, 0 4px 8px -6px rgba(50,70,110,.35) !important;}
+.mz414-tt.on{box-shadow:0 2px 0 #a9d4ef !important;}
+.mz414-tab:focus, .mz414-tt:focus, .mz414-bk-hd:focus, .mz414-ch:focus, .mz414-q:focus, .mz414-go:focus, .mz414-pc:focus{outline:none !important;}
+.mz414-tab:focus-visible, .mz414-tt:focus-visible, .mz414-bk-hd:focus-visible, .mz414-ch:focus-visible, .mz414-q:focus-visible, .mz414-go:focus-visible, .mz414-pc:focus-visible{outline:3px solid rgba(40,130,200,.45) !important; outline-offset:1px;}
+.mz414-note{margin:0; padding:8px 10px; border-radius:12px; background:#fff7e6; border:1.5px solid #edd9a8; color:#7a5a10; font-size:12px; font-weight:800; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+
+.mz414-hero{display:flex; align-items:center; gap:8px; min-width:0; padding:2px 2px 0;}
+.mz414-year{flex:0 0 auto; font-size:25px; font-weight:900; letter-spacing:-.04em; color:#17263a; line-height:1.1;}
+.mz414-dday{flex:0 0 auto; display:inline-flex; align-items:center; min-height:28px; padding:2px 11px; border-radius:999px;
+  background:#e9eef5; border:1.5px solid #d3dcea; color:#27395a; font-size:14px; font-weight:900;
+  font-variant-numeric:tabular-nums; letter-spacing:-.01em; white-space:nowrap;}
+.mz414-hero-r{margin-left:auto; flex:0 1 auto; min-width:0; font-size:12px; font-weight:800; color:#6a7688; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+.mz414-pills{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0;}
+.mz414-pill{display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:48px; padding:6px 6px;
+  border-radius:999px; font-size:14.5px; font-weight:900; letter-spacing:-.03em; white-space:nowrap; overflow:hidden;
+  font-variant-numeric:tabular-nums;}
+.mz414-pill b{font-weight:900;}
+.mz414-p-ot{background:linear-gradient(180deg,#ffffff 0%,#e8f5ff 100%); border:2px solid #7cc4f0; color:#0f5e92; box-shadow:0 2px 0 #b8def5;}
+.mz414-p-nt{background:linear-gradient(180deg,#ffffff 0%,#fff7dc 100%); border:2px solid #f0d070; color:#7a5a06; box-shadow:0 2px 0 #ecdba0;}
+.mz414-p-sl{color:#9aa8bb; font-weight:800; margin:0 1px;}
+
+.mz414-diff{margin:0; padding:0 2px; text-align:right; font-size:13.5px; font-weight:900; color:#3f5876; line-height:1.3; letter-spacing:-.02em;}
+.mz414-diff.good{color:#1c7a4d;}
+.mz414-diff.late{color:#8a5a2a;}
+
+.mz414-bars{display:flex; flex-direction:column; gap:9px; min-width:0; padding:2px 2px 0;}
+.mz414-brow{display:grid; grid-template-columns:36px minmax(0,1fr) 44px; align-items:center; column-gap:8px; min-width:0;}
+.mz414-bl{font-size:13.5px; font-weight:900; color:#33475e; white-space:nowrap; letter-spacing:-.03em;}
+.mz414-bt{position:relative; display:block; height:13px; min-width:0; border-radius:999px; background:#e6ebf1; border:1px solid #dbe2ea;}
+.mz414-bf{position:absolute; left:-1px; top:-1px; bottom:-1px; display:block; border-radius:999px; min-width:0;}
+.mz414-brow-ot .mz414-bf{background:linear-gradient(180deg,#7fd0f5 0%,#1e9be0 100%); border:1px solid #178bcb;}
+.mz414-brow-nt .mz414-bf{background:linear-gradient(180deg,#ffdd7e 0%,#f0b228 100%); border:1px solid #d9a01c;}
+.mz414-bstd{position:absolute; top:-6px; bottom:-6px; width:2.5px; margin-left:-1.25px; border-radius:2px; background:#2a8fd8; box-shadow:0 0 0 1px rgba(255,255,255,.75);}
+.mz414-bstd::after{content:''; position:absolute; left:50%; bottom:-4px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#2a8fd8; box-shadow:0 0 0 1.5px #ffffff;}
+.mz414-bp{font-size:14px; font-weight:900; color:#1f2f44; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mz414-brow-std{margin-top:-3px; align-items:start;}
+.mz414-std-cell{position:relative; display:block; height:24px; min-width:0;}
+.mz414-std-pill{position:absolute; top:2px; display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px;
+  background:#eef1f5; border:1px solid #d9dfe8; color:#5b6a7e; font-size:11.5px; font-weight:800; white-space:nowrap;
+  font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+
+/* ---------- ② [한눈에]카드 2칸 ---------- */
+.mz414-cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0; align-items:stretch;}
+.mz414-card{display:flex; flex-direction:column; gap:4px; min-width:0; padding:11px 11px 12px; border-radius:16px;
+  background:linear-gradient(180deg,#ffffff 0%,#f8f4ec 100%); border:1.5px solid #e2d7c5;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #e7dccb;}
+.mz414-card-h{font-size:13px; font-weight:900; color:#4d5b6e; letter-spacing:-.02em; line-height:1.25; white-space:nowrap;}
+.mz414-big{display:flex; align-items:baseline; gap:3px; min-width:0;}
+.mz414-big b{font-size:36px; font-weight:900; line-height:1.02; letter-spacing:-.04em; color:#1592d3; font-variant-numeric:tabular-nums;}
+.mz414-big span{font-size:15px; font-weight:900; color:#27364a;}
+.mz414-sub{margin:0; font-size:13px; font-weight:900; color:#22364d; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mz414-sub2{margin:0; font-size:11.5px; font-weight:800; color:#5c6b7f; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere;}
+.mz414-go{appearance:none; -webkit-appearance:none; margin-top:auto; width:100%; min-width:0; min-height:58px; padding:7px 6px; border-radius:14px;
+  border:1.5px solid #0f7fbd; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer;
+  font-family:inherit !important; background:linear-gradient(180deg,#3ab9f0 0%,#1490d4 100%);
+  box-shadow:0 3px 0 #0b6aa0, 0 8px 12px -8px rgba(10,80,130,.6); -webkit-tap-highlight-color:transparent;}
+.mz414-go:active{transform:translateY(2px); box-shadow:0 1px 0 #0b6aa0;}
+.mz414-go[disabled]{opacity:.75;}
+.mz414-go-t{font-size:16.5px; font-weight:900; letter-spacing:-.02em; line-height:1.15; color:#ffffff !important;}
+.mz414-go-b{font-size:14px; font-weight:900; letter-spacing:-.02em; line-height:1.15; color:#eaf8ff !important;}
+.mz414-recent{margin:2px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; min-width:0;}
+.mz414-recent li{display:flex; align-items:center; gap:4px; min-width:0; font-size:13.5px; font-weight:900; color:#22364d;
+  line-height:1.25; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz414-recent li i{font-style:normal; color:#36a25e; flex:0 0 auto; font-size:12px; line-height:1;}
+.mz414-recent li:first-child{color:#1565a8;}
+.mz414-recent-empty{margin:0; padding:8px 0 0; font-size:12.5px; font-weight:800; color:#7b8796; line-height:1.45; word-break:keep-all;}
+
+/* ---------- ② 🙏 함께 읽는 선생님 ---------- */
+.mz414-tog{display:flex; flex-direction:column; gap:7px; min-width:0; padding:10px 11px 11px; border-radius:16px;
+  background:linear-gradient(180deg,#fbfdff 0%,#eff5fb 100%); border:1.5px solid #d3deee;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #dbe4f1;}
+.mz414-tog-h{display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0;}
+.mz414-tog-h > span:first-child{flex:0 1 auto; min-width:0; font-size:14.5px; font-weight:900; color:#22395a; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz414-tog-n{flex:0 0 auto; display:inline-flex; align-items:center; gap:2px; font-size:12.5px; font-weight:900; color:#0f5e92; white-space:nowrap;
+  padding:2px 9px; border-radius:999px; background:#e3f2fd; border:1px solid #b8d8ef; font-variant-numeric:tabular-nums;}
+.mz414-tog-n b{font-weight:900;}
+.mz414-ppl{display:flex; flex-wrap:wrap; gap:6px; min-width:0;}
+.mz414-pc{appearance:none; -webkit-appearance:none; font-family:inherit !important; flex:1 1 116px; min-width:0; max-width:100%;
+  display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:7px 9px 8px; border-radius:13px;
+  border:1.5px solid #c9ddf2; background:#ffffff; cursor:pointer; text-align:left;
+  box-shadow:0 2px 0 #d3e2f2; -webkit-tap-highlight-color:transparent;}
+.mz414-pc.me{cursor:default; border-color:#b7d7f0; background:linear-gradient(180deg,#ffffff 0%,#eaf5ff 100%);}
+.mz414-pc.mycheer{border-color:#4fa7dc; background:linear-gradient(180deg,#ffffff 0%,#d9efff 100%); box-shadow:0 2px 0 #7fbde6;}
+.mz414-pc:active{transform:translateY(1px);}
+.mz414-pc-top{display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%; min-width:0;}
+.mz414-pc-n{flex:1 1 auto; min-width:0; font-size:14px; font-weight:900; color:#1b2d45; letter-spacing:-.03em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz414-me{font-style:normal; font-size:10px; font-weight:900; color:#ffffff; background:#2b90d0; border-radius:999px; padding:1px 5px; margin-left:2px; vertical-align:1px;}
+.mz414-pc-c{flex:0 0 auto; display:inline-flex; align-items:center; gap:2px; font-size:12px; font-weight:900; color:#165d92; white-space:nowrap;
+  font-variant-numeric:tabular-nums; padding:1px 7px; border-radius:999px; background:#e8f4ff; border:1px solid #bcdcf5;}
+.mz414-pc-c i{font-style:normal; font-weight:900;}
+.mz414-pc.mycheer .mz414-pc-c{background:#1e9be0; border-color:#0f7fbd; color:#ffffff;}
+.mz414-pc-s{font-size:10.5px; font-weight:800; color:#6a7b90; line-height:1.3; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mz414-tog-empty{margin:0; padding:6px 0; font-size:12.5px; font-weight:800; color:#6d7c90; line-height:1.4; word-break:keep-all;}
+.mz414-tog-foot{margin:0; font-size:11.5px; font-weight:800; color:#5f6f84; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+.mz414-tog-foot b{color:#1e456e; font-weight:900;}
+
+/* ---------- ② [성경별 체크] ---------- */
+.mz414-ttabs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; min-width:0;}
+.mz414-tt{appearance:none; -webkit-appearance:none; font-family:inherit !important; min-width:0; min-height:44px; padding:5px 5px; border-radius:12px;
+  border:1.5px solid #d8dce6; background:#ffffff; color:#55607a !important; font-size:13px !important; font-weight:900 !important;
+  letter-spacing:-.03em; line-height:1.15; cursor:pointer; white-space:nowrap; overflow:hidden;
+  box-shadow:0 2px 0 rgba(80,90,110,.14); -webkit-tap-highlight-color:transparent;}
+.mz414-tt small{font-size:11.5px; font-weight:800; opacity:.85;}
+.mz414-tt.on{background:linear-gradient(180deg,#ffffff 0%,#e2f2ff 100%); border-color:#7cc4f0; color:#0f5e92 !important; box-shadow:0 2px 0 #a9d4ef;}
+.mz414-books{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.mz414-bk{min-width:0; border-radius:14px; border:1.5px solid #e2d7c5; background:#ffffff; box-shadow:0 2px 0 #e7dccb; overflow:hidden;}
+.mz414-bk.open{border-color:#a7cdeb; box-shadow:0 2px 0 #b1d3ee;}
+.mz414-bk.done{border-color:#a8d6b8; box-shadow:0 2px 0 #b5dcc2;}
+.mz414-bk-hd{appearance:none; -webkit-appearance:none; font-family:inherit !important; display:flex; align-items:center; gap:7px; width:100%; min-width:0;
+  min-height:52px; padding:8px 10px; border:0; background:transparent; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent;}
+.mz414-bk.open .mz414-bk-hd{background:linear-gradient(180deg,#f4faff 0%,#e6f2fd 100%);}
+.mz414-bk-i{flex:0 0 auto; width:20px; text-align:right; font-size:13px; font-weight:900; color:#8a95a6; font-variant-numeric:tabular-nums;}
+.mz414-bk-n{flex:1 1 auto; min-width:0; font-size:15.5px; font-weight:900; color:#1c2a3c; letter-spacing:-.03em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz414-bk-ok{flex:0 0 auto; font-size:13px; line-height:1;}
+.mz414-bk-c{flex:0 0 auto; display:inline-flex; align-items:center; gap:1px; font-size:12.5px; font-weight:900; color:#4a5a70; white-space:nowrap;
+  padding:2px 8px; border-radius:999px; background:#eef2f7; border:1px solid #d9e1ea; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mz414-bk-c b{font-weight:900; color:#17527d;}
+.mz414-bk.done .mz414-bk-c{background:#e2f5e8; border-color:#a9d8b8; color:#1e6a3e;}
+.mz414-bk.done .mz414-bk-c b{color:#1e6a3e;}
+.mz414-bk-x{flex:0 0 auto; font-size:12px; line-height:1; color:#8b96a8; transition:transform .15s ease;}
+.mz414-bk.open .mz414-bk-x{transform:rotate(180deg);}
+.mz414-bk-b{display:flex; flex-direction:column; gap:8px; padding:0 10px 10px; min-width:0;}
+.mz414-quick{display:flex; flex-wrap:wrap; gap:5px; min-width:0;}
+.mz414-q{appearance:none; -webkit-appearance:none; font-family:inherit !important; flex:1 1 auto; min-width:0; min-height:40px; padding:6px 8px;
+  border-radius:11px; border:1.5px solid #b7d3ea; background:#f3f9ff; color:#125a86 !important; font-size:12px !important; font-weight:900 !important;
+  letter-spacing:-.03em; white-space:nowrap; cursor:pointer; box-shadow:0 2px 0 #cfe0f0; -webkit-tap-highlight-color:transparent;}
+.mz414-q:active{transform:translateY(1px); box-shadow:none;}
+.mz414-q-all{border-color:#a9d6b9; background:#eef9f1; color:#1c6a3d !important; box-shadow:0 2px 0 #bfe0ca;}
+.mz414-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:5px; min-width:0;}
+.mz414-ch{appearance:none; -webkit-appearance:none; font-family:inherit !important; min-width:0; min-height:44px; padding:2px; border-radius:10px;
+  border:1.5px solid #d7dee8; background:#ffffff; color:#26364a !important; font-size:15px !important; font-weight:900 !important; line-height:1;
+  cursor:pointer; font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 0 #e3e8ef;}
+.mz414-ch:active{transform:translateY(1px); box-shadow:none;}
+.mz414-ch.on{background:linear-gradient(180deg,#6fd096 0%,#36a260 100%); border-color:#2c8c52; color:#ffffff !important; box-shadow:0 2px 0 #237c47, 0 0 0 1.5px rgba(60,170,100,.18);}
+
+/* ---------- ③ 좁은 화면(360px) ---------- */
+@media (max-width:380px){
+  .mz414-banner{padding:8px 9px 9px; gap:4px;}
+  .mz414-b-ic{font-size:18px;}
+  .mz414-b-t{font-size:16.5px;}
+  .mz414-b-pcts{font-size:12.5px; gap:3px;}
+  .mz414-b-sub{font-size:12px;}
+  .mz414-b-chip{font-size:12px; padding:3px 8px; min-height:24px; gap:3px;}
+  .mz414-tab{font-size:14px !important; min-height:42px;}
+  .mz414-year{font-size:23px;}
+  .mz414-dday{font-size:13px; min-height:26px; padding:2px 9px;}
+  .mz414-hero-r{font-size:11px;}
+  .mz414-pills{gap:6px;}
+  .mz414-pill{font-size:13.5px; min-height:46px; gap:3px; padding:6px 4px;}
+  .mz414-brow{grid-template-columns:32px minmax(0,1fr) 40px; column-gap:6px;}
+  .mz414-bl{font-size:13px;}
+  .mz414-bp{font-size:13px;}
+  .mz414-std-pill{font-size:11px; padding:0 8px;}
+  .mz414-card{padding:10px 9px 10px; gap:3px;}
+  .mz414-card-h{font-size:12.5px;}
+  .mz414-big b{font-size:33px;}
+  .mz414-sub{font-size:12.5px;}
+  .mz414-sub2{font-size:11px;}
+  .mz414-go-t{font-size:15.5px;}
+  .mz414-go-b{font-size:13px;}
+  .mz414-recent li{font-size:12.5px;}
+  .mz414-tog{padding:9px 9px 10px;}
+  .mz414-tt{font-size:12px !important;}
+  .mz414-tt small{font-size:10.5px;}
+  .mz414-bk-hd{min-height:50px; padding:8px 8px; gap:6px;}
+  .mz414-bk-n{font-size:15px;}
+  .mz414-q{font-size:11.5px !important; padding:5px 5px; min-height:38px;}
+  .mz414-grid{gap:4px;}
+  .mz414-ch{min-height:44px; font-size:14.5px !important;}
+  .mz414-pc{flex-basis:104px; padding:6px 7px 7px;}
+  .mz414-tog-foot{font-size:11px;}
+}
+/* 큰 글씨 모드 */
+body.large-font .mz414-b-t{font-size:18px;}
+body.large-font .mz414-b-pcts{font-size:14px;}
+body.large-font .mz414-b-sub{font-size:13.5px;}
+body.large-font .mz414-b-chip{font-size:13px;}
+body.large-font .mz414-hero-r{display:none;}
+body.large-font .mz414-tab{font-size:16px !important;}
+body.large-font .mz414-year{font-size:27px;}
+body.large-font .mz414-dday{font-size:15px;}
+body.large-font .mz414-pill{font-size:15px;}
+body.large-font .mz414-diff{font-size:14.5px;}
+body.large-font .mz414-bl{font-size:15px;}
+body.large-font .mz414-bp{font-size:15px;}
+body.large-font .mz414-card-h{font-size:14.5px;}
+body.large-font .mz414-big b{font-size:38px;}
+body.large-font .mz414-sub{font-size:14.5px;}
+body.large-font .mz414-sub2{font-size:13px;}
+body.large-font .mz414-go-t{font-size:18px;}
+body.large-font .mz414-go-b{font-size:15px;}
+body.large-font .mz414-recent li{font-size:15px;}
+body.large-font .mz414-tog-h > span:first-child{font-size:16px;}
+body.large-font .mz414-tog-n{font-size:13.5px;}
+body.large-font .mz414-pc-n{font-size:15.5px;}
+body.large-font .mz414-pc-s{font-size:11.5px;}
+body.large-font .mz414-tog-foot{font-size:12.5px;}
+body.large-font .mz414-tt{font-size:14px !important;}
+body.large-font .mz414-bk-n{font-size:17px;}
+body.large-font .mz414-bk-c{font-size:13.5px;}
+body.large-font .mz414-q{font-size:13px !important;}
+body.large-font .mz414-ch{font-size:17px !important;}
+@media (max-width:380px){
+  body.large-font .mz414-b-t{font-size:17px;}
+  body.large-font .mz414-b-pcts{font-size:13px;}
+  body.large-font .mz414-b-sub{font-size:12.5px;}
+  body.large-font .mz414-b-chip{font-size:12px;}
+  body.large-font .mz414-tab{font-size:14.5px !important;}
+  body.large-font .mz414-year{font-size:24px;}
+  body.large-font .mz414-pill{font-size:14px;}
+  body.large-font .mz414-bl{font-size:13.5px;}
+  body.large-font .mz414-bp{font-size:13.5px;}
+  body.large-font .mz414-sub{font-size:13px;}
+  body.large-font .mz414-tt{font-size:12.5px !important;}
+  body.large-font .mz414-bk-n{font-size:16px;}
+  body.large-font .mz414-q{font-size:12px !important;}
+  body.large-font .mz414-ch{font-size:15.5px !important;}
+  body.large-font .mz414-recent li{font-size:13px;}
+  body.large-font .mz414-pc-n{font-size:14.5px;}
+}
+</style>
+<script id="build-414">
+/* ==========================================================================
+   📖 414) 2027-01-02 — 흥국 님 「통합 성경읽기표」 (선생님 각자 체크 + 고등부 함께 응원)
+   ① 라운지 배너 #mz414-banner — #mz-tile-grid 바로 아래 전체폭 슬림 타일
+      왼쪽 📖 2027 성경 1독 · 오른쪽 구약 N% · 신약 N% / 매일 X.X장 · 오늘 읽음 M명 · [이어읽기 창 N장]
+      · [이어읽기] 칩을 누르면 그 책의 장 바둑판으로 바로 이동
+   ② #mz-tile-modal 재사용 — 📖 통합 성경읽기표 · [한눈에] | [성경별 체크]
+      [한눈에] 2027년 · D-363(KST 2027-12-31 까지) · 구약 0독 / 목표 1독 · 신약 0독 / 목표 1독
+               · 진도율 막대 2줄 + 표준진도율 기준선(오늘/365일) + 기간보다 X% 빨라요/늦어요
+               · 앞으로 매일 X.X장(남은 장수/남은 날) · 남은 N장 · [이어읽기 창 N장] · 최근 읽은 장
+               · 🙏 함께 읽는 선생님(오늘 N명 · 이름 칩 · 👏 응원) · 총 N명 참여
+      [성경별 체크] 구약 39권(929장) | 신약 27권(260장) · 책 칩(창세기 0/50) → 1~N장 숫자 바둑판
+               · 탭 한 번 = 읽음 초록 체크(해제도 한 번) · [다음 1장 체크] [오늘 분량(4장) 체크] [이 책 전체 완료]
+   ③ 저장 — 오직 PUT bethel_mz_hub/bible2027/{window.__mz.myKey()}.json 하나 (낙관적 즉시 반영 + 0.22초 모아 저장)
+      · bethel_state 쓰기 0 · 다른 선생님 파일 쓰기 0 · localStorage/sessionStorage 0 · canonJson/BethelSync 무변경
+      · 이름 미선택(myKey 'anon' 또는 이름 없음)이면 저장하지 않고 이 화면에서만 체크 + 안내
+      · 👏 응원 = 내 파일 cheers{상대키:오늘} 에만 기록 (상대 파일 안 건드림)
+   ④ 408 pinnedTile 호환 — 398 타일 모달이 열려 있으면 먼저 닫고 열며, 우리 모달에서는 📌 버튼이 숨겨져
+      대표 고정 상태를 건드리지 않는다 · 412 띠/신호등/화분/촛불/알림점 · 408~413 그대로
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz414) return;
+
+  var FB = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+  var HUB = FB + '/bethel_mz_hub';
+  var BIBLE = HUB + '/bible2027';
+  var LIST_URL = BIBLE + '.json';
+  var MODAL_ID = 'mz-tile-modal';
+  var ROOT_ID = 'mz-lounge';
+  var GRID_ID = 'mz-tile-grid';
+  var BANNER_ID = 'mz414-banner';
+  var YEAR = 2027;
+  var YEAR_START = '2027-01-01';
+  var YEAR_END = '2027-12-31';
+  var YEAR_DAYS = 365;
+  var OT_TOTAL = 929, NT_TOTAL = 260, TOTAL = 1189;
+  var MAX_RECENT = 5;
+
+  /* 66권 — [짧은코드, 이름, 장수, 구약=1 / 신약=0] : 구약 39권 929장 · 신약 27권 260장 · 합계 1,189장 */
+  var BOOKS = [
+    ['창', '창세기', 50, 1], ['출', '출애굽기', 40, 1], ['레', '레위기', 27, 1], ['민', '민수기', 36, 1], ['신', '신명기', 34, 1],
+    ['수', '여호수아', 24, 1], ['삿', '사사기', 21, 1], ['룻', '룻기', 4, 1], ['삼상', '사무엘상', 31, 1], ['삼하', '사무엘하', 24, 1],
+    ['왕상', '열왕기상', 22, 1], ['왕하', '열왕기하', 25, 1], ['대상', '역대상', 29, 1], ['대하', '역대하', 36, 1], ['스', '에스라', 10, 1],
+    ['느', '느헤미야', 13, 1], ['에', '에스더', 10, 1], ['욥', '욥기', 42, 1], ['시', '시편', 150, 1], ['잠', '잠언', 31, 1],
+    ['전', '전도서', 12, 1], ['아', '아가', 8, 1], ['사', '이사야', 66, 1], ['렘', '예레미야', 52, 1], ['애', '예레미야애가', 5, 1],
+    ['겔', '에스겔', 48, 1], ['단', '다니엘', 12, 1], ['호', '호세아', 14, 1], ['욜', '요엘', 3, 1], ['암', '아모스', 9, 1],
+    ['옵', '오바댜', 1, 1], ['욘', '요나', 4, 1], ['미', '미가', 7, 1], ['나', '나훔', 3, 1], ['합', '하박국', 3, 1],
+    ['습', '스바냐', 3, 1], ['학', '학개', 2, 1], ['슥', '스가랴', 14, 1], ['말', '말라기', 4, 1],
+    ['마', '마태복음', 28, 0], ['막', '마가복음', 16, 0], ['눅', '누가복음', 24, 0], ['요', '요한복음', 21, 0], ['행', '사도행전', 28, 0],
+    ['롬', '로마서', 16, 0], ['고전', '고린도전서', 16, 0], ['고후', '고린도후서', 13, 0], ['갈', '갈라디아서', 6, 0], ['엡', '에베소서', 6, 0],
+    ['빌', '빌립보서', 4, 0], ['골', '골로새서', 4, 0], ['살전', '데살로니가전서', 5, 0], ['살후', '데살로니가후서', 3, 0], ['딤전', '디모데전서', 6, 0],
+    ['딤후', '디모데후서', 4, 0], ['딛', '디도서', 3, 0], ['몬', '빌레몬서', 1, 0], ['히', '히브리서', 13, 0], ['약', '야고보서', 5, 0],
+    ['벧전', '베드로전서', 5, 0], ['벧후', '베드로후서', 3, 0], ['요1', '요한1서', 5, 0], ['요2', '요한2서', 1, 0], ['요3', '요한3서', 1, 0],
+    ['유', '유다서', 1, 0], ['계', '요한계시록', 22, 0]
+  ];
+  var BOOK_BY_CODE = {};
+  (function () { for (var i = 0; i < BOOKS.length; i++) BOOK_BY_CODE[BOOKS[i][0]] = BOOKS[i]; })();
+
+  /* ======================================================================
+     ⓪ 도우미
+     ====================================================================== */
+  function byId(id) { return document.getElementById(id); }
+  function api() { try { return window.__mz || null; } catch (e) { return null; } }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  var DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+  function todayYmd() {
+    var a = api();
+    try { if (a && typeof a.todayKst === 'function') { var t = a.todayKst(); if (DATE_RE.test(t)) return t; } } catch (e0) { /* 무시 */ }
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function ymdDays(ymd) {
+    var m = DATE_RE.exec(String(ymd == null ? '' : ymd));
+    if (!m) return null;
+    return Math.round(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+  function diffDays(fromYmd, toYmd) {
+    var a = ymdDays(fromYmd), b = ymdDays(toYmd);
+    if (a === null || b === null) return 0;
+    return b - a;
+  }
+  function clamp(n, lo, hi) { return n < lo ? lo : (n > hi ? hi : n); }
+  function fmtPct(x) {
+    var r = Math.round((Number(x) || 0) * 10) / 10;
+    if (Math.abs(r - Math.round(r)) < 0.0001) return String(Math.round(r)) + '%';
+    return r.toFixed(1) + '%';
+  }
+  function fmtNum(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function asc(a, b) { return a - b; }
+
+  /* ======================================================================
+     ① 내 기록 · 키 (bible2027/{선생님키}.json)
+     ====================================================================== */
+  function emptyMine() {
+    return { v: 1, name: '', updatedAt: 0, read: {}, recent: [], lastRead: '', today: '', todayCh: [], cheers: {} };
+  }
+  var mine = emptyMine();
+  var all = {};                 /* 서버의 bible2027 목록 : 키 → 기록 */
+  var listLoaded = false, listBusy = false, listAt = 0;
+  var ui = { tab: 'overview', test: 'o', openBook: null };
+  var saveTimer = 0;
+
+  function rawKey() { var a = api(); try { return String(a && typeof a.myKey === 'function' ? a.myKey() : 'anon'); } catch (e) { return 'anon'; } }
+  function myName() { var a = api(); try { return String(a && typeof a.myName === 'function' ? (a.myName() || '') : '').trim(); } catch (e) { return ''; } }
+  function localOnly() { return rawKey() === 'anon' || !myName(); }
+  function myKey() { return localOnly() ? '__me' : rawKey(); }
+  function myUrl() { return BIBLE + '/' + encodeURIComponent(rawKey()) + '.json'; }
+
+  function parseLabel(lb) {
+    var s = String(lb == null ? '' : lb).trim();
+    var i = s.lastIndexOf(' ');
+    if (i < 1) return null;
+    var code = s.slice(0, i), ch = Number(s.slice(i + 1));
+    var b = BOOK_BY_CODE[code];
+    if (!b || !(ch >= 1 && ch <= b[2]) || Math.floor(ch) !== ch) return null;
+    return { code: code, name: b[1], ch: ch };
+  }
+
+  function normRec(raw) {
+    var r = (raw && typeof raw === 'object') ? raw : {};
+    var out = emptyMine();
+    out.name = String(r.name == null ? '' : r.name).replace(/\s+/g, ' ').trim().slice(0, 24);
+    out.updatedAt = Number(r.updatedAt) || 0;
+    if (r.read && typeof r.read === 'object') {
+      for (var i = 0; i < BOOKS.length; i++) {
+        var b = BOOKS[i];
+        var arr = r.read[b[0]];
+        if (!Array.isArray(arr)) continue;
+        var seen = {}, list = [];
+        for (var j = 0; j < arr.length; j++) {
+          var n = Number(arr[j]);
+          if (!(n >= 1 && n <= b[2]) || Math.floor(n) !== n || seen[n]) continue;
+          seen[n] = 1; list.push(n);
+        }
+        if (list.length) { list.sort(asc); out.read[b[0]] = list; }
+      }
+    }
+    function keepLabel(s) { var p = parseLabel(s); if (!p) return false; var a = out.read[p.code]; return !!(a && a.indexOf(p.ch) >= 0); }
+    out.today = DATE_RE.test(String(r.today || '')) ? String(r.today) : '';
+    if (Array.isArray(r.recent)) out.recent = r.recent.filter(keepLabel).slice(0, MAX_RECENT);
+    if (Array.isArray(r.todayCh)) out.todayCh = r.todayCh.filter(keepLabel).slice(0, 80);
+    out.lastRead = parseLabel(r.lastRead) && keepLabel(r.lastRead) ? String(r.lastRead) : (out.recent[0] || '');
+    if (r.cheers && typeof r.cheers === 'object') {
+      Object.keys(r.cheers).forEach(function (k) {
+        if (!k || k.charAt(0) === '_' || k === '__me') return;
+        var d = String(r.cheers[k] || '');
+        if (DATE_RE.test(d)) out.cheers[k] = d;
+      });
+    }
+    return out;
+  }
+  function readCount(read, code) { var a = read[code]; return a ? a.length : 0; }
+  function isRead(read, code, ch) { var a = read[code]; return !!(a && a.indexOf(ch) >= 0); }
+
+  /* ======================================================================
+     ② 계산 — 진도 · 표준진도율 · 이어읽기 · 다음 장
+     ====================================================================== */
+  /* 이어읽기 — 마지막으로 읽은 곳(책·장) 다음부터 정경 순서로 첫 안 읽은 장 (없으면 처음부터 한 바퀴) */
+  function nextUnread(read, lastRead) {
+    var startIdx = 0, startCh = 1, k;
+    var p = lastRead ? parseLabel(lastRead) : null;
+    if (p) {
+      for (k = 0; k < BOOKS.length; k++) if (BOOKS[k][0] === p.code) { startIdx = k; startCh = p.ch + 1; break; }
+    }
+    var i, c, j;
+    for (i = startIdx; i < BOOKS.length; i++) {
+      var b = BOOKS[i];
+      var arr = read[b[0]];
+      if (arr && arr.length >= b[2]) continue;
+      var set = {};
+      if (arr) for (j = 0; j < arr.length; j++) set[arr[j]] = 1;
+      for (c = (i === startIdx ? startCh : 1); c <= b[2]; c++) if (!set[c]) return { code: b[0], name: b[1], ch: c, test: b[3] ? 'o' : 'n' };
+    }
+    for (i = 0; i < startIdx; i++) {
+      var b2 = BOOKS[i];
+      var arr2 = read[b2[0]];
+      if (arr2 && arr2.length >= b2[2]) continue;
+      var set2 = {};
+      if (arr2) for (j = 0; j < arr2.length; j++) set2[arr2[j]] = 1;
+      for (c = 1; c <= b2[2]; c++) if (!set2[c]) return { code: b2[0], name: b2[1], ch: c, test: b2[3] ? 'o' : 'n' };
+    }
+    return null;
+  }
+  function stats(read, today, lastRead) {
+    read = read || {};
+    today = today || todayYmd();
+    var ot = 0, nt = 0;
+    for (var i = 0; i < BOOKS.length; i++) {
+      var b = BOOKS[i]; var a = read[b[0]];
+      if (!a) continue;
+      var n = Math.min(a.length, b[2]);
+      if (b[3]) ot += n; else nt += n;
+    }
+    var totalDone = ot + nt;
+    var otPct = ot / OT_TOTAL * 100, ntPct = nt / NT_TOTAL * 100, totPct = totalDone / TOTAL * 100;
+    var doy = diffDays(YEAR_START, today) + 1;               /* 1/1 = 1일 … 12/31 = 365일 */
+    var stdPct = clamp(doy / YEAR_DAYS * 100, 0, 100);
+    var toEnd = diffDays(today, YEAR_END);                    /* 2027-01-02 → 363 */
+    var dday = toEnd > 0 ? ('D-' + toEnd) : (toEnd === 0 ? 'D-DAY' : ('D+' + (-toEnd)));
+    var daysLeft = Math.max(1, toEnd);
+    var remaining = TOTAL - totalDone;
+    var perDay = remaining <= 0 ? 0 : remaining / daysLeft;
+    var next = nextUnread(read, lastRead || '');
+    return {
+      ot: ot, nt: nt, totalDone: totalDone, otPct: otPct, ntPct: ntPct, totPct: totPct,
+      stdPct: stdPct, doy: doy, dday: dday, toEnd: toEnd, daysLeft: daysLeft,
+      remaining: remaining, perDay: perDay, next: next, today: today
+    };
+  }
+
+  /* ======================================================================
+     ③ 함께 — 오늘 읽은 선생님 · 응원
+     ====================================================================== */
+  function recs() {
+    var out = {};
+    Object.keys(all).forEach(function (k) { out[k] = all[k]; });
+    out[myKey()] = mine;              /* 내 기록(낙관적)이 서버 목록보다 우선 */
+    return out;
+  }
+  function todayCountOf(rec, today) {
+    if (!rec) return 0;
+    return (rec.today === today && Array.isArray(rec.todayCh)) ? rec.todayCh.length : 0;
+  }
+  function cheerCount(key, today) {
+    var n = 0, r = recs();
+    Object.keys(r).forEach(function (k) { var c = r[k] && r[k].cheers; if (c && c[key] === today) n += 1; });
+    return n;
+  }
+  function todayReaders() {
+    var today = todayYmd(), out = [], r = recs(), mk = myKey();
+    Object.keys(r).forEach(function (k) {
+      var rec = r[k]; if (!rec) return;
+      if (todayCountOf(rec, today) <= 0) return;
+      var st = stats(rec.read, today, rec.lastRead);
+      out.push({
+        key: k, name: rec.name || '선생님', mine: k === mk,
+        otPct: st.otPct, ntPct: st.ntPct, totalDone: st.totalDone, todayN: todayCountOf(rec, today),
+        cheers: cheerCount(k, today),
+        myCheer: k !== mk && !!(mine.cheers && mine.cheers[k] === today)
+      });
+    });
+    out.sort(function (a, b) {
+      if (a.mine !== b.mine) return a.mine ? -1 : 1;
+      return (b.totalDone - a.totalDone) || String(a.name).localeCompare(String(b.name), 'ko');
+    });
+    return out;
+  }
+  function participantsCount() {
+    var n = 0, r = recs();
+    Object.keys(r).forEach(function (k) { var rec = r[k]; if (rec && stats(rec.read).totalDone > 0) n += 1; });
+    return n;
+  }
+
+  /* ======================================================================
+     ④ 체크 · 해제 · 편의 버튼 · 응원 (낙관적 즉시 반영 → 저장 예약)
+     ====================================================================== */
+  function markRead(code, ch) {
+    var b = BOOK_BY_CODE[code]; if (!b || !(ch >= 1 && ch <= b[2])) return false;
+    var arr = mine.read[code] || (mine.read[code] = []);
+    if (arr.indexOf(ch) >= 0) return false;
+    arr.push(ch); arr.sort(asc);
+    var today = todayYmd();
+    var label = code + ' ' + ch;
+    var ri = mine.recent.indexOf(label); if (ri >= 0) mine.recent.splice(ri, 1);
+    mine.recent.unshift(label); if (mine.recent.length > MAX_RECENT) mine.recent.length = MAX_RECENT;
+    if (mine.today !== today) { mine.today = today; mine.todayCh = []; }
+    if (mine.todayCh.indexOf(label) < 0) mine.todayCh.push(label);
+    mine.lastRead = mine.recent[0] || '';
+    return true;
+  }
+  function unmarkRead(code, ch) {
+    var arr = mine.read[code]; if (!arr) return false;
+    var i = arr.indexOf(ch); if (i < 0) return false;
+    arr.splice(i, 1);
+    if (!arr.length) { try { delete mine.read[code]; } catch (e0) { mine.read[code] = []; } }
+    var label = code + ' ' + ch;
+    var ri = mine.recent.indexOf(label); if (ri >= 0) mine.recent.splice(ri, 1);
+    if (mine.today === todayYmd()) { var ti = mine.todayCh.indexOf(label); if (ti >= 0) mine.todayCh.splice(ti, 1); }
+    mine.lastRead = mine.recent[0] || '';
+    return true;
+  }
+  function toggleChapter(code, ch) {
+    var b = BOOK_BY_CODE[code]; if (!b || !(ch >= 1 && ch <= b[2])) return false;
+    var changed = isRead(mine.read, code, ch) ? unmarkRead(code, ch) : markRead(code, ch);
+    if (!changed) return false;
+    scheduleSave();
+    return true;
+  }
+  function quickBook(code, kind) {
+    var b = BOOK_BY_CODE[code]; if (!b) return 0;
+    var total = b[2], arr = mine.read[code] || [], add = [], n;
+    if (kind === 'next1') {
+      for (n = 1; n <= total; n++) if (arr.indexOf(n) < 0) { add.push(n); break; }
+    } else if (kind === 'today4') {
+      for (n = 1; n <= total && add.length < 4; n++) if (arr.indexOf(n) < 0) add.push(n);
+    } else if (kind === 'all') {
+      for (n = 1; n <= total; n++) if (arr.indexOf(n) < 0) add.push(n);
+    } else return 0;
+    if (!add.length) {
+      toast(kind === 'all' ? (b[1] + '은(는) 이미 다 읽었어요 🎉') : (b[1] + '의 모든 장을 다 읽었어요 🎉'), 'info');
+      return 0;
+    }
+    var done = 0;
+    for (var i = 0; i < add.length; i++) if (markRead(code, add[i])) done += 1;
+    if (done) scheduleSave();
+    return done;
+  }
+  function toggleCheer(targetKey) {
+    if (!targetKey) return false;
+    if (localOnly()) { toast('선생님 이름을 먼저 고르면 응원을 보낼 수 있어요.', 'info'); return false; }
+    if (targetKey === rawKey()) { toast('내 응원은 다른 선생님이 보내 줄 거예요 😊', 'info'); return false; }
+    var today = todayYmd();
+    if (mine.cheers[targetKey] === today) {
+      try { delete mine.cheers[targetKey]; } catch (e0) { mine.cheers[targetKey] = ''; }
+    } else {
+      mine.cheers[targetKey] = today;
+    }
+    mine.updatedAt = Date.now();
+    scheduleSave();
+    return true;
+  }
+
+  /* ======================================================================
+     ⑤ 저장 — bethel_mz_hub/bible2027/{내 키}.json PUT 하나
+     ====================================================================== */
+  function buildRecord() {
+    var today = todayYmd();
+    var read = {}, i;
+    for (i = 0; i < BOOKS.length; i++) {
+      var code = BOOKS[i][0], arr = mine.read[code];
+      if (arr && arr.length) read[code] = arr.slice().sort(asc);
+    }
+    var cheers = {};
+    Object.keys(mine.cheers || {}).forEach(function (k) { if (k && k.charAt(0) !== '_' && mine.cheers[k] === today) cheers[k] = today; });
+    var todayCh = (mine.today === today) ? mine.todayCh.slice(0, 80) : [];
+    return {
+      v: 1,
+      name: mine.name || myName() || '이름 없음',
+      updatedAt: Date.now(),
+      read: read,
+      recent: mine.recent.slice(0, MAX_RECENT),
+      lastRead: mine.lastRead || (mine.recent[0] || ''),
+      today: todayCh.length ? today : '',
+      todayCh: todayCh,
+      cheers: cheers
+    };
+  }
+  function scheduleSave() {
+    if (localOnly()) return;
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); }, 220);
+  }
+  function saveNow() {
+    if (localOnly()) return Promise.resolve(false);
+    var rec = buildRecord();
+    mine.updatedAt = rec.updatedAt;
+    return fetch(myUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec), cache: 'no-store' })
+      .then(function (res) { if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status)); return true; })
+      .catch(function () { toast('성경읽기표를 저장하지 못했어요. 연결을 확인해 주세요.', 'warning'); return false; });
+  }
+  function adoptMine() {
+    if (localOnly()) return;
+    var srv = all[rawKey()];
+    if (!srv) return;
+    if (srv.updatedAt > (mine.updatedAt || 0)) mine = srv;     /* 다른 기기에서 더 최근에 읽었으면 서버가 이긴다 */
+  }
+  function loadList(force) {
+    if (listBusy) return;
+    if (listLoaded && !force && Date.now() - listAt < 15000) return;
+    listBusy = true;
+    fetch(LIST_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+      return res.json();
+    }).then(function (json) {
+      listBusy = false; listLoaded = true; listAt = Date.now();
+      var out = {};
+      if (json && typeof json === 'object') {
+        Object.keys(json).forEach(function (k) {
+          if (!k || k.charAt(0) === '_') return;
+          var v = json[k]; if (!v || typeof v !== 'object') return;
+          if (typeof v.read !== 'object' && !v.name) return;
+          out[k] = normRec(v);
+        });
+      }
+      all = out;
+      adoptMine();
+      refreshUI();
+      if (isBibleOpen()) renderBible(true);
+    }).catch(function () { listBusy = false; });
+  }
+
+  /* ======================================================================
+     ⑥ 배너 그리기 (#mz-tile-grid 바로 아래 · 전체폭 슬림 타일)
+     ====================================================================== */
+  function bannerState() {
+    var st = stats(mine.read, todayYmd(), mine.lastRead);
+    var tr = todayReaders();
+    return {
+      otPct: fmtPct(st.otPct), ntPct: fmtPct(st.ntPct), perDay: st.perDay.toFixed(1),
+      todayN: tr.length, nextLabel: st.next ? (st.next.code + ' ' + st.next.ch + '장') : '완독 🎉',
+      nextName: st.next ? (st.next.name + ' ' + st.next.ch + '장') : '1독 완주'
+    };
+  }
+  function bannerHtml(b) {
+    return '<button type="button" class="mz414-banner" id="mz414-banner-btn" data-mz414-open="bible"' +
+      ' aria-haspopup="dialog" aria-controls="' + MODAL_ID + '"' +
+      ' aria-label="' + esc('2027 성경 1독 읽기표 — 구약 ' + b.otPct + ', 신약 ' + b.ntPct + ', 매일 ' + b.perDay + '장, 오늘 읽음 ' + b.todayN + '명, 이어읽기 ' + b.nextName) + '">' +
+      '<span class="mz414-b-row1">' +
+        '<span class="mz414-b-l"><span class="mz414-b-ic" aria-hidden="true">📖</span><b class="mz414-b-t">2027 성경 1독</b></span>' +
+        '<span class="mz414-b-pcts"><b class="mz414-b-ot">구약 ' + esc(b.otPct) + '</b><i aria-hidden="true">·</i><b class="mz414-b-nt">신약 ' + esc(b.ntPct) + '</b></span>' +
+      '</span>' +
+      '<span class="mz414-b-row2">' +
+        '<span class="mz414-b-sub">매일 <b>' + esc(b.perDay) + '장</b><i aria-hidden="true">·</i>오늘 읽음 <b>' + b.todayN + '명</b></span>' +
+        '<span class="mz414-b-chip" data-mz414-jump="1">이어읽기 <b>' + esc(b.nextLabel) + '</b></span>' +
+      '</span>' +
+    '</button>';
+  }
+  function patchBanner() {
+    var root = byId(ROOT_ID); if (!root) return;
+    var body = root.querySelector('#mz-body'); var tg = root.querySelector('#' + GRID_ID);
+    if (!body || !tg) return;
+    var el = byId(BANNER_ID);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = BANNER_ID; el.className = 'mz414-bwrap';
+      el.setAttribute('role', 'group'); el.setAttribute('aria-label', '2027 성경 1독 읽기표');
+      body.insertBefore(el, tg.nextSibling);
+    } else if (el.parentNode !== body || el.previousElementSibling !== tg) {
+      body.insertBefore(el, tg.nextSibling);
+    }
+    var b = bannerState();
+    var sig = [b.otPct, b.ntPct, b.perDay, b.todayN, b.nextLabel].join('|');
+    if (el.getAttribute('data-mz414-sig') !== sig) {
+      el.innerHTML = bannerHtml(b);
+      el.setAttribute('data-mz414-sig', sig);
+    }
+  }
+  function refreshUI() { try { patchBanner(); } catch (e0) { /* 무시 */ } }
+
+  /* ======================================================================
+     ⑦ 모달 그리기 — [한눈에] | [성경별 체크]
+     ====================================================================== */
+  function tabsHtml() {
+    var t = ui.tab === 'chapters' ? 'chapters' : 'overview';
+    return '<div class="mz414-tabs" role="tablist" aria-label="성경읽기표 보기">' +
+      '<button type="button" class="mz414-tab' + (t === 'overview' ? ' on' : '') + '" id="mz414-tab-overview" role="tab" aria-selected="' + (t === 'overview' ? 'true' : 'false') + '" data-mz414-tab="overview">한눈에</button>' +
+      '<button type="button" class="mz414-tab' + (t === 'chapters' ? ' on' : '') + '" id="mz414-tab-chapters" role="tab" aria-selected="' + (t === 'chapters' ? 'true' : 'false') + '" data-mz414-tab="chapters">성경별 체크</button>' +
+    '</div>';
+  }
+  function recentHtml() {
+    if (!mine.recent.length) return '<p class="mz414-recent-empty" id="mz414-recent-empty">아직 읽은 기록이 없어요</p>';
+    var h = '<ul class="mz414-recent" id="mz414-recent">';
+    mine.recent.forEach(function (lb) {
+      var p = parseLabel(lb); if (!p) return;
+      h += '<li><i aria-hidden="true">✓</i>' + esc(p.name + ' ' + p.ch + '장') + '</li>';
+    });
+    h += '</ul>';
+    return h;
+  }
+  function personChipHtml(p) {
+    var inner = '<span class="mz414-pc-top"><b class="mz414-pc-n">' + esc(p.name) + (p.mine ? ' <em class="mz414-me">나</em>' : '') + '</b>' +
+      '<span class="mz414-pc-c">👏 <i>' + p.cheers + '</i></span></span>' +
+      '<span class="mz414-pc-s">구약 ' + esc(fmtPct(p.otPct)) + ' · 신약 ' + esc(fmtPct(p.ntPct)) + '</span>';
+    if (p.mine) return '<div class="mz414-pc me" id="mz414-pc-me" data-mz414-person="' + esc(p.key) + '">' + inner + '</div>';
+    return '<button type="button" class="mz414-pc' + (p.myCheer ? ' mycheer' : '') + '" data-mz414-cheer="' + esc(p.key) + '" aria-pressed="' + (p.myCheer ? 'true' : 'false') + '"' +
+      ' aria-label="' + esc(p.name + '에게 👏 응원 — 지금 ' + p.cheers + '개. 눌러서 응원 보내기') + '">' + inner + '</button>';
+  }
+  function overviewHtml() {
+    var today = todayYmd();
+    var st = stats(mine.read, today, mine.lastRead);
+    var tr = todayReaders();
+    var partsN = participantsCount();
+    var cheersTotal = 0;
+    for (var i = 0; i < tr.length; i++) cheersTotal += tr[i].cheers;
+    var diffR = Math.round((st.totPct - st.stdPct) * 10) / 10;
+    var diffTxt, diffCls = '';
+    if (diffR > 0) { diffTxt = '기간보다 ' + diffR.toFixed(1) + '% 빨라요'; diffCls = ' good'; }
+    else if (diffR < 0) { diffTxt = '기간보다 ' + Math.abs(diffR).toFixed(1) + '% 늦어요'; diffCls = ' late'; }
+    else { diffTxt = '기간과 딱 맞아요'; }
+    var otDoneN = st.ot >= OT_TOTAL ? 1 : 0, ntDoneN = st.nt >= NT_TOTAL ? 1 : 0;
+    var stdLeft = clamp(st.stdPct, 0, 100);
+    var stdPillLeft = 'clamp(0%, ' + stdLeft.toFixed(2) + '%, calc(100% - 118px))';
+    var h = '<div class="mz414-bible" id="mz414-bible" data-tab="overview">';
+    h += tabsHtml();
+    if (localOnly()) h += '<p class="mz414-note" id="mz414-local-note">선생님 이름이 아직 선택되지 않아 이 화면에서만 체크돼요. 앱 첫 화면에서 선생님 이름을 고르면 함께 응원에 이어져요.</p>';
+    h += '<div class="mz414-hero"><b class="mz414-year">' + YEAR + '년</b><span class="mz414-dday" id="mz414-dday">' + esc(st.dday) + '</span>' +
+      '<span class="mz414-hero-r">성경 1독 · 66권 1,189장</span></div>';
+    h += '<div class="mz414-pills">' +
+      '<div class="mz414-pill mz414-p-ot" id="mz414-pill-ot">구약 <b>' + otDoneN + '독</b><span class="mz414-p-sl">/</span>목표 1독</div>' +
+      '<div class="mz414-pill mz414-p-nt" id="mz414-pill-nt">신약 <b>' + ntDoneN + '독</b><span class="mz414-p-sl">/</span>목표 1독</div>' +
+    '</div>';
+    h += '<p class="mz414-diff' + diffCls + '" id="mz414-diff">' + esc(diffTxt) + '</p>';
+    h += '<div class="mz414-bars">' +
+      '<div class="mz414-brow mz414-brow-ot"><span class="mz414-bl">구약</span>' +
+        '<span class="mz414-bt"><i class="mz414-bf" id="mz414-bar-ot" style="width:' + st.otPct.toFixed(2) + '%"></i><em class="mz414-bstd" style="left:' + stdLeft.toFixed(2) + '%"></em></span>' +
+        '<b class="mz414-bp" id="mz414-pct-ot">' + esc(fmtPct(st.otPct)) + '</b></div>' +
+      '<div class="mz414-brow mz414-brow-nt"><span class="mz414-bl">신약</span>' +
+        '<span class="mz414-bt"><i class="mz414-bf" id="mz414-bar-nt" style="width:' + st.ntPct.toFixed(2) + '%"></i><em class="mz414-bstd" style="left:' + stdLeft.toFixed(2) + '%"></em></span>' +
+        '<b class="mz414-bp" id="mz414-pct-nt">' + esc(fmtPct(st.ntPct)) + '</b></div>' +
+      '<div class="mz414-brow mz414-brow-std"><span aria-hidden="true"></span><span class="mz414-std-cell">' +
+        '<span class="mz414-std-pill" id="mz414-std-pill" style="left:' + stdPillLeft + '">표준진도율 ' + esc(fmtPct(st.stdPct)) + '</span>' +
+      '</span><span aria-hidden="true"></span></div>' +
+    '</div>';
+    var nextBtn;
+    if (st.next) {
+      nextBtn = '<span class="mz414-go-t">이어읽기</span><span class="mz414-go-b" id="mz414-go-b">' + esc(st.next.code + ' ' + st.next.ch + '장') + '</span>';
+    } else {
+      nextBtn = '<span class="mz414-go-t">🎉 1독 완주!</span><span class="mz414-go-b">1,189장 모두 읽었어요</span>';
+    }
+    var goalLine;
+    if (st.ot < OT_TOTAL) goalLine = '구약 ' + fmtNum(OT_TOTAL - st.ot) + '장 더 읽으면 1독';
+    else if (st.nt < NT_TOTAL) goalLine = '신약 ' + fmtNum(NT_TOTAL - st.nt) + '장 더 읽으면 1독';
+    else goalLine = '구약·신약 모두 1독 완주! 🎉';
+    h += '<div class="mz414-cards">' +
+      '<div class="mz414-card mz414-card-daily" id="mz414-card-daily">' +
+        '<div class="mz414-card-h">앞으로 매일</div>' +
+        '<div class="mz414-big"><b id="mz414-perday">' + st.perDay.toFixed(1) + '</b><span>장</span></div>' +
+        '<p class="mz414-sub" id="mz414-remain">남은 ' + fmtNum(st.remaining) + '장</p>' +
+        '<p class="mz414-sub2" id="mz414-goal">' + esc(goalLine) + '</p>' +
+        '<button type="button" class="mz414-go" id="mz414-go-next" data-mz414-go="next"' + (st.next ? '' : ' disabled') + '>' + nextBtn + '</button>' +
+      '</div>' +
+      '<div class="mz414-card mz414-card-recent" id="mz414-card-recent">' +
+        '<div class="mz414-card-h">최근 읽은 장</div>' +
+        recentHtml() +
+      '</div>' +
+    '</div>';
+    h += '<div class="mz414-tog" id="mz414-together">' +
+      '<div class="mz414-tog-h"><span>🙏 함께 읽는 선생님</span><span class="mz414-tog-n" id="mz414-tog-n">오늘 <b>' + tr.length + '</b>명</span></div>';
+    if (tr.length) {
+      h += '<div class="mz414-ppl" id="mz414-ppl">';
+      for (var j = 0; j < tr.length; j++) h += personChipHtml(tr[j]);
+      h += '</div>';
+    } else {
+      h += '<p class="mz414-tog-empty" id="mz414-tog-empty">오늘 읽은 선생님이 아직 없어요 — 내가 첫 번째! 🌱</p>';
+    }
+    h += '<p class="mz414-tog-foot" id="mz414-tog-foot">총 <b id="mz414-parts">' + partsN + '</b>명 참여 · 오늘 <b id="mz414-todayn">' + tr.length + '</b>명 읽음' +
+      (cheersTotal ? ' · 👏 응원 <b id="mz414-cheertotal">' + cheersTotal + '</b>개' : '') + ' · 이름 칩을 누르면 응원을 보내요!</p>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function bookHtml(b, ord) {
+    var code = b[0], name = b[1], total = b[2];
+    var arr = mine.read[code] || [];
+    var n = arr.length;
+    var open = ui.openBook === code;
+    var done = n >= total;
+    var h = '<div class="mz414-bk' + (open ? ' open' : '') + (done ? ' done' : '') + '" id="mz414-bk-' + esc(code) + '" data-mz414-bk="' + esc(code) + '" data-read="' + n + '" data-total="' + total + '">';
+    h += '<button type="button" class="mz414-bk-hd" data-mz414-book="' + esc(code) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="mz414-bkb-' + esc(code) + '"' +
+      ' aria-label="' + esc(name + ' — ' + total + '장 중 ' + n + '장 읽음. 눌러서 장 고르기') + '">' +
+      '<span class="mz414-bk-i" aria-hidden="true">' + ord + '</span>' +
+      '<span class="mz414-bk-n">' + esc(name) + '</span>' +
+      (done ? '<span class="mz414-bk-ok" aria-hidden="true">🎉</span>' : '') +
+      '<span class="mz414-bk-c"><b>' + n + '</b>/' + total + '</span>' +
+      '<span class="mz414-bk-x" aria-hidden="true">▾</span>' +
+    '</button>';
+    if (open) {
+      h += '<div class="mz414-bk-b" id="mz414-bkb-' + esc(code) + '">';
+      h += '<div class="mz414-quick">' +
+        '<button type="button" class="mz414-q" data-mz414-quick="next1">다음 1장 체크</button>' +
+        '<button type="button" class="mz414-q" data-mz414-quick="today4">오늘 분량(4장) 체크</button>' +
+        '<button type="button" class="mz414-q mz414-q-all" data-mz414-quick="all">이 책 전체 완료</button>' +
+      '</div>';
+      h += '<div class="mz414-grid" role="group" aria-label="' + esc(name + ' 장 고르기 — 읽은 장은 초록색') + '">';
+      for (var c = 1; c <= total; c++) {
+        var on = arr.indexOf(c) >= 0;
+        h += '<button type="button" class="mz414-ch' + (on ? ' on' : '') + '" data-mz414-ch="' + c + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          ' aria-label="' + esc(name + ' ' + c + '장 — ' + (on ? '읽음' : '안 읽음')) + '">' + c + '</button>';
+      }
+      h += '</div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function chaptersHtml() {
+    var t = ui.test === 'n' ? 'n' : 'o';
+    var h = '<div class="mz414-bible" id="mz414-bible" data-tab="chapters">';
+    h += tabsHtml();
+    h += '<div class="mz414-ttabs" role="tablist" aria-label="구약 신약 고르기">' +
+      '<button type="button" class="mz414-tt' + (t === 'o' ? ' on' : '') + '" role="tab" aria-selected="' + (t === 'o' ? 'true' : 'false') + '" data-mz414-test="o">구약 39권 <small>(929장)</small></button>' +
+      '<button type="button" class="mz414-tt' + (t === 'n' ? ' on' : '') + '" role="tab" aria-selected="' + (t === 'n' ? 'true' : 'false') + '" data-mz414-test="n">신약 27권 <small>(260장)</small></button>' +
+    '</div>';
+    h += '<div class="mz414-books" id="mz414-books">';
+    var ord = 0;
+    for (var i = 0; i < BOOKS.length; i++) {
+      var b = BOOKS[i];
+      if ((t === 'o') !== (b[3] === 1)) continue;
+      ord += 1;
+      h += bookHtml(b, ord);
+    }
+    h += '</div></div>';
+    return h;
+  }
+  function bibleHtml() { return ui.tab === 'chapters' ? chaptersHtml() : overviewHtml(); }
+
+  function isBibleOpen() {
+    var m = byId(MODAL_ID);
+    return !!(m && m.classList.contains('open') && m.getAttribute('data-open-tile') === 'bible');
+  }
+  function scrollToBook(wrap, code) {
+    try {
+      var el = wrap.querySelector('#mz414-bk-' + code); if (!el) return;
+      var d = el.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+      wrap.scrollTop = Math.max(0, wrap.scrollTop + d - 6);
+    } catch (e0) { /* 무시 */ }
+  }
+  function renderBible(keepScroll, focusSel, scrollBook) {
+    var modal = byId(MODAL_ID);
+    if (!modal || modal.getAttribute('data-open-tile') !== 'bible') return;
+    var wrap = modal.querySelector('.mz-tm-body'); if (!wrap) return;
+    var top = keepScroll ? wrap.scrollTop : 0;
+    wrap.innerHTML = bibleHtml();
+    if (focusSel) { try { var f = wrap.querySelector(focusSel); if (f && f.focus) f.focus({ preventScroll: true }); } catch (e1) { /* 무시 */ } }
+    wrap.scrollTop = top;
+    if (scrollBook) scrollToBook(wrap, scrollBook);
+  }
+
+  /* ======================================================================
+     ⑧ #mz-tile-modal 재사용 — 열기 · 닫기 · 정리
+     ====================================================================== */
+  var boundModal = null, modalObs = null;
+  function bindModal(modal) {
+    if (!modal || boundModal === modal) return;
+    boundModal = modal;
+    try {
+      modalObs = new MutationObserver(function () {
+        if (!modal.classList.contains('open')) { try { cleanupBible(); } catch (e0) { /* 무시 */ } }
+      });
+      modalObs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    } catch (e1) { modalObs = null; }
+  }
+  function cleanupBible() {
+    var modal = byId(MODAL_ID); if (!modal) return;
+    if (modal.getAttribute('data-open-tile') !== 'bible') return;
+    modal.removeAttribute('data-open-tile');
+    var wrap = modal.querySelector('.mz-tm-body');
+    if (wrap) { wrap.innerHTML = ''; if (wrap.id !== 'mz-tile-body') wrap.id = 'mz-tile-body'; }
+    ui.tab = 'overview'; ui.openBook = null;
+  }
+  function openBible(opts) {
+    opts = opts || {};
+    if (!byId(ROOT_ID)) return false;
+    if (mine.name === '') mine.name = myName();
+    try {
+      var a398 = window.__mz398;
+      if (a398 && typeof a398.openKey === 'function' && a398.openKey() && typeof a398.closeTile === 'function') a398.closeTile();
+    } catch (e0) { /* 무시 */ }
+    var modal = byId(MODAL_ID); if (!modal) return false;
+    var wrap = modal.querySelector('.mz-tm-body'); if (!wrap) return false;
+    ui.tab = opts.tab === 'chapters' ? 'chapters' : 'overview';
+    ui.openBook = opts.book || null;
+    if (opts.test === 'o' || opts.test === 'n') ui.test = opts.test;
+    else if (opts.book && BOOK_BY_CODE[opts.book]) ui.test = BOOK_BY_CODE[opts.book][3] ? 'o' : 'n';
+    var em = modal.querySelector('.mz-tm-emoj'); if (em) em.textContent = '📖';
+    var ti = modal.querySelector('.mz-tm-title'); if (ti) ti.textContent = '통합 성경읽기표';
+    modal.setAttribute('data-open-tile', 'bible');
+    wrap.id = 'mzc-bible';
+    wrap.innerHTML = bibleHtml();
+    wrap.scrollTop = 0;
+    bindModal(modal);
+    try { if (typeof window.openModal === 'function') window.openModal(MODAL_ID); else modal.classList.add('open'); }
+    catch (e1) { modal.classList.add('open'); }
+    if (opts.scrollBook) scrollToBook(wrap, ui.openBook);
+    try { var x = modal.querySelector('.mz-tm-x'); if (x && x.focus) x.focus({ preventScroll: true }); } catch (e2) { /* 무시 */ }
+    loadList(false);
+    return true;
+  }
+  function closeBible() {
+    var modal = byId(MODAL_ID); if (!modal) return;
+    var wasOpen = modal.classList.contains('open');
+    try { if (wasOpen && typeof window.closeModal === 'function') window.closeModal(MODAL_ID); else modal.classList.remove('open'); }
+    catch (e0) { modal.classList.remove('open'); }
+    cleanupBible();
+  }
+
+  /* ======================================================================
+     ⑨ 클릭 · Esc — 캡처 단계에서 우리 것만 정확히
+     ====================================================================== */
+  function stopEv(ev) {
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    try { ev.stopPropagation(); } catch (e1) { /* 무시 */ }
+    try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e2) { /* 무시 */ }
+  }
+  function afterChange() {
+    refreshUI();
+    if (isBibleOpen()) renderBible(true);
+  }
+  function onDocClick(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var op = t.closest('[data-mz414-open="bible"]');
+    if (op) {
+      stopEv(ev);
+      var chip = t.closest('.mz414-b-chip');
+      var st = stats(mine.read, todayYmd(), mine.lastRead);
+      if (chip && st.next) openBible({ tab: 'chapters', test: st.next.test, book: st.next.code, scrollBook: true });
+      else openBible({});
+      return;
+    }
+    var modal = byId(MODAL_ID);
+    if (!modal || !modal.classList.contains('open') || modal.getAttribute('data-open-tile') !== 'bible') return;
+    if (!modal.contains(t)) return;
+    if (t === modal || t.closest('[data-mz-act="tile-close"]')) { stopEv(ev); closeBible(); return; }
+    var tb = t.closest('[data-mz414-tab]');
+    if (tb) {
+      stopEv(ev);
+      ui.tab = tb.getAttribute('data-mz414-tab') === 'chapters' ? 'chapters' : 'overview';
+      renderBible(false);
+      return;
+    }
+    var tst = t.closest('[data-mz414-test]');
+    if (tst) {
+      stopEv(ev);
+      ui.test = tst.getAttribute('data-mz414-test') === 'n' ? 'n' : 'o';
+      ui.openBook = null;
+      renderBible(false);
+      return;
+    }
+    var bk = t.closest('[data-mz414-book]');
+    if (bk) {
+      stopEv(ev);
+      var code = bk.getAttribute('data-mz414-book');
+      ui.openBook = (ui.openBook === code) ? null : code;
+      renderBible(true);
+      return;
+    }
+    var chb = t.closest('[data-mz414-ch]');
+    if (chb) {
+      stopEv(ev);
+      var holder = chb.closest('[data-mz414-bk]');
+      var code2 = holder ? holder.getAttribute('data-mz414-bk') : '';
+      var n = Number(chb.getAttribute('data-mz414-ch')) || 0;
+      if (code2 && n && toggleChapter(code2, n)) {
+        refreshUI();
+        renderBible(true, '#mz414-bk-' + code2 + ' [data-mz414-ch="' + n + '"]');
+      }
+      return;
+    }
+    var qb = t.closest('[data-mz414-quick]');
+    if (qb) {
+      stopEv(ev);
+      var holder2 = qb.closest('[data-mz414-bk]');
+      var code3 = holder2 ? holder2.getAttribute('data-mz414-bk') : '';
+      if (code3) { quickBook(code3, qb.getAttribute('data-mz414-quick')); afterChange(); }
+      return;
+    }
+    var go = t.closest('[data-mz414-go="next"]');
+    if (go) {
+      stopEv(ev);
+      var st2 = stats(mine.read, todayYmd(), mine.lastRead);
+      if (!st2.next) return;
+      ui.tab = 'chapters'; ui.test = st2.next.test; ui.openBook = st2.next.code;
+      renderBible(false, '', st2.next.code);
+      return;
+    }
+    var cr = t.closest('[data-mz414-cheer]');
+    if (cr) {
+      stopEv(ev);
+      toggleCheer(cr.getAttribute('data-mz414-cheer'));
+      afterChange();
+      return;
+    }
+  }
+  function onEsc(ev) {
+    if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
+    var modal = byId(MODAL_ID);
+    if (!modal || !modal.classList.contains('open')) return;
+    if (modal.getAttribute('data-open-tile') !== 'bible') return;
+    var opens = document.querySelectorAll('.modal.open');
+    for (var i = 0; i < opens.length; i++) if (opens[i] !== modal) return;
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    closeBible();
+  }
+
+  /* ======================================================================
+     ⑩ 다시 입히기 · 관찰 · 시작
+     ====================================================================== */
+  var inPatch = false, rafP = false;
+  function patchAll() {
+    if (inPatch) return;
+    inPatch = true;
+    try { patchBanner(); } catch (e0) { /* 무시 */ }
+    try { bindModal(byId(MODAL_ID)); } catch (e1) { /* 무시 */ }
+    inPatch = false;
+  }
+  function schedulePatch() {
+    if (rafP) return;
+    rafP = true;
+    var run = function () { rafP = false; try { patchAll(); } catch (e) { /* 무시 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+  var rootObs = null, rootObsEl = null;
+  function ensureObserver() {
+    var root = byId(ROOT_ID);
+    if (root && root !== rootObsEl && typeof MutationObserver === 'function') {
+      try { if (rootObs) rootObs.disconnect(); } catch (e0) { /* 무시 */ }
+      rootObs = new MutationObserver(function () { schedulePatch(); });
+      rootObs.observe(root, { childList: true, subtree: true });
+      rootObsEl = root;
+    }
+  }
+
+  var booted = false;
+  function boot414() {
+    if (booted) return; booted = true;
+    try { mine.name = myName(); } catch (e0) { /* 무시 */ }
+    try { document.addEventListener('click', onDocClick, true); } catch (e1) { /* 무시 */ }
+    try { document.addEventListener('keydown', onEsc, false); } catch (e2) { /* 무시 */ }
+    try { patchAll(); } catch (e3) { /* 무시 */ }
+    var tries = 0;
+    try {
+      var fast = setInterval(function () {
+        tries += 1;
+        try { patchAll(); ensureObserver(); } catch (e4) { /* 무시 */ }
+        if (tries >= 60) clearInterval(fast);
+      }, 500);
+    } catch (e5) { /* 무시 */ }
+    try { setInterval(function () { try { patchAll(); } catch (e6) { /* 무시 */ } }, 1500); } catch (e7) { /* 무시 */ }
+    try { window.addEventListener('load', function () { try { patchAll(); } catch (e8) { /* 무시 */ } }); } catch (e9) { /* 무시 */ }
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        try { patchAll(); } catch (e10) { /* 무시 */ }
+        if (Date.now() - listAt > 60000) { try { loadList(true); } catch (e11) { /* 무시 */ } }
+      });
+    } catch (e12) { /* 무시 */ }
+    try { setTimeout(function () { try { loadList(false); } catch (e13) { /* 무시 */ } }, 1200); } catch (e14) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot414);
+  else boot414();
+
+  /* ======================================================================
+     ⑪ 바깥에서 확인할 수 있는 이름
+     ====================================================================== */
+  window.__mz414 = {
+    build: 414, bannerId: BANNER_ID, modalId: MODAL_ID,
+    year: YEAR, yearEnd: YEAR_END, totals: { ot: OT_TOTAL, nt: NT_TOTAL, all: TOTAL },
+    books: function () { return BOOKS.map(function (b) { return { code: b[0], name: b[1], chapters: b[2], test: b[3] ? 'o' : 'n' }; }); },
+    stats: function (read, lastRead) { return stats(read || mine.read, todayYmd(), read ? (lastRead || '') : mine.lastRead); },
+    mine: function () { return JSON.parse(JSON.stringify(mine)); },
+    all: function () { return JSON.parse(JSON.stringify(all)); },
+    listLoaded: function () { return listLoaded; },
+    open: openBible, close: closeBible, patch: patchAll,
+    refreshList: function () { loadList(true); },
+    saveNow: saveNow,
+    toggle: toggleChapter, quick: quickBook, cheer: toggleCheer,
+    ui: function () { return { tab: ui.tab, test: ui.test, openBook: ui.openBook }; },
+    today: todayYmd, localOnly: localOnly,
+    myKey: function () { return myKey(); }, myUrl: function () { return myUrl(); },
+    records: recs, readers: todayReaders, banner: bannerState,
+    normalize: normRec
   };
 })();
 </script>
