@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 11:14';
+const APP_BUILD = '2027-01-02 11:40';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -76318,5 +76318,295 @@ body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quic
   white-space:nowrap !important;
 }
 </style>
+<style id="build-404">
+/* ==========================================================================
+   🎨 404) 2027-01-02 — 흥국 님 「라운지 처럼 시원하게 비슷하게」 (#44922)
+   운영 · 재정 · 자료 8개(관리자) / 2개(교사) · 연중 달력 · 알림·행사 카드 · 바로가기 4개를
+   「고등부 라운지」 타일(#mz-tile-grid · .mz-tile)과 같은 결로 다듬는다.
+   ① 시원한 타일 — min-height 50px(≤380px 48px) · 간격 8px · 둥근 모서리 15px
+      · 부드러운 3D 아래 턱 + 은은한 그림자(0 2px 0 rgba …, 0 6px 12px -8px rgba …)
+      · 타일마다 노르딕 파스텔 그라데이션(크림·버터·세이지·라벤더·스카이·피치·로즈·슬레이트)
+   ② 칼정렬 유지(403 그대로) — 왼쪽 아이콘 칩 28×28 흰 둥근 네모(≤380px 24×24 · 라운지와 같은 축소)
+      + 왼쪽 글씨 15px 굵게(900) · ≤380px 14.5px · 한 줄 · 넘침 0
+   ③ 연중 달력 · 알림·행사 카드(교사는 단체문자 · 교회 출석체크 포함)도 같은 타일 결 —
+      앞 이모지를 흰 아이콘 칩(.ic)으로 옮겨 목록·바로가기와 같은 모양으로 왼쪽 정렬
+      (build-404 <script> 가 이모지 한 글자만 <span class="ic"> 로 감싼다 · 글씨·동작·링크 그대로)
+      · 교회 출석체크 열기 끝의 장식 화살표(↗ · aria-hidden)는 좁은 타일에서 글씨를 지키려 숨김
+   ④ 바로가기 4개 — 밝은 노르딕 오프화이트/연한 틴트 + 같은 28×28 흰 칩 + 같은 3D 턱
+   ⑤ build-274~403 규칙은 건드리지 않는다 · 새 선택자만 build-404 안에서
+   ⑥ DOM(id·onclick·href·순서·권한) 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+
+/* ---------- ①-0 간격 8px · 연중 달력 줄은 목록·바로가기와 같은 좌우 축으로 ---------- */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts{ gap:8px !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links{ margin:0 11px !important; width:auto !important; }
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links{ margin:0 13px !important; width:auto !important; }
+
+/* ---------- ① 타일 공통 결 (라운지 .mz-tile 결) ---------- */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{
+  --t-bg1:#fffbf2; --t-bg2:#f9f0e0; --t-bd:#e6d6b8; --t-lip:rgba(176,140,86,.34); --t-sh:rgba(110,80,40,.36); --t-ac:#7c5b2b;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  min-width:0 !important;
+  width:100% !important;
+  min-height:50px !important;
+  padding:8px 10px 8px 13px !important;
+  gap:9px !important;
+  border:1.5px solid var(--t-bd) !important;
+  border-radius:15px !important;
+  background:linear-gradient(180deg, var(--t-bg1) 0%, var(--t-bg2) 100%) !important;
+  color:#1b242b !important;
+  font-family:inherit !important;
+  letter-spacing:-.02em !important;
+  line-height:1.15 !important;
+  white-space:nowrap !important;
+  text-decoration:none !important;
+  box-sizing:border-box !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.90), 0 2px 0 var(--t-lip), 0 6px 12px -8px var(--t-sh) !important;
+  transition:transform .1s ease, box-shadow .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn:active,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn:active,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short:active,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn:active,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn:active,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short:active{
+  transform:translateY(1px) scale(.995) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72), 0 1px 0 var(--t-lip), 0 3px 6px -5px var(--t-sh) !important;
+}
+
+/* ---------- ② 흰 둥근 아이콘 칩 28×28 · 왼쪽 굵은 글씨 15px ---------- */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 28px !important;
+  width:28px !important; height:28px !important;
+  min-width:28px !important; max-width:28px !important;
+  box-sizing:border-box !important;
+  margin:0 !important; padding:0 !important;
+  line-height:1 !important;
+  border-radius:10px !important;
+  background:rgba(255,255,255,.94) !important;
+  border:1px solid rgba(90,70,40,.10) !important;
+  box-shadow:0 2px 0 rgba(90,70,40,.10), 0 4px 7px -5px rgba(90,70,40,.40) !important;
+  color:var(--t-ac) !important;
+  font-size:17px !important;
+  letter-spacing:0 !important;
+}
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic svg,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic svg,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic svg{ width:18px !important; height:18px !important; display:block !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{
+  flex:0 1 auto !important;
+  min-width:0 !important;
+  margin:0 !important;
+  font-size:15px !important;
+  font-weight:900 !important;
+  letter-spacing:-.03em !important;
+  line-height:1.15 !important;
+  color:#1b242b !important;
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+
+/* 연중 달력 · 알림·행사 카드 · 단체문자 · 교회 출석체크 — 이모지 칩 앞에 오는 b 도 같은 축 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b{ flex:0 1 auto !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn .pqm-ext,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn .pqm-ext{ display:none !important; }
+
+/* ---------- ③ 타일별 노르딕 파스텔 ---------- */
+/* 교사회의록 — 웜 크림·샌드 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-meeting-list,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list #pq-meeting-list{
+  --t-bg1:#fffbf3; --t-bg2:#f7edd9; --t-bd:#e2d0af; --t-lip:rgba(168,132,78,.34); --t-sh:rgba(112,80,38,.38); --t-ac:#7d5c2b;
+}
+/* 헌금 — 소프트 버터·앰버 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-offerings{
+  --t-bg1:#fffaf0; --t-bg2:#fdf1d8; --t-bd:#ecd5a8; --t-lip:rgba(196,150,68,.34); --t-sh:rgba(122,86,30,.38); --t-ac:#a56d1c;
+}
+/* 회계 장부 — 소프트 세이지·민트 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-ledger{
+  --t-bg1:#f3f9f4; --t-bg2:#e3efe6; --t-bd:#c3d9c9; --t-lip:rgba(94,142,112,.34); --t-sh:rgba(46,84,62,.36); --t-ac:#3c6f55;
+}
+/* 임원 — 소프트 라벤더 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-officers,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list #pq-officers{
+  --t-bg1:#f7f5fd; --t-bg2:#eae5f8; --t-bd:#cfc7e8; --t-lip:rgba(116,98,166,.34); --t-sh:rgba(70,54,110,.36); --t-ac:#5a498e;
+}
+/* 행사 — 소프트 스카이 블루 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-events{
+  --t-bg1:#f4f9fc; --t-bg2:#e7f1f8; --t-bd:#c4daea; --t-lip:rgba(84,134,166,.34); --t-sh:rgba(30,66,90,.36); --t-ac:#2c6679;
+}
+/* 투표 — 소프트 피치 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-polls{
+  --t-bg1:#fff8f2; --t-bg2:#fde9da; --t-bd:#f0cdb2; --t-lip:rgba(198,122,80,.34); --t-sh:rgba(110,60,30,.36); --t-ac:#aa5c35;
+}
+/* 단체문자 — 소프트 로즈 핑크 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-sms,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-bulk-sms{
+  --t-bg1:#fdf5f5; --t-bg2:#fae6ea; --t-bd:#eec8cf; --t-lip:rgba(194,106,124,.34); --t-sh:rgba(110,44,60,.36); --t-ac:#9e475a;
+}
+/* 홈피 출석 · 교회 출석체크 — 쿨 슬레이트 블루 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list #aq-homepi,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-church-attendance{
+  --t-bg1:#f4f7fb; --t-bg2:#e8eef6; --t-bd:#c9d3e2; --t-lip:rgba(94,116,150,.34); --t-sh:rgba(34,48,74,.36); --t-ac:#3d5478;
+}
+/* 연중 달력 — 소프트 크림 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links #aq-year-cal,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-year-cal{
+  --t-bg1:#fffbf2; --t-bg2:#f9f0e0; --t-bd:#e6d6b8; --t-lip:rgba(176,140,86,.34); --t-sh:rgba(110,80,40,.36); --t-ac:#7c5b2b;
+}
+/* 알림·행사 카드 — 소프트 로즈 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links #aq-freshman-card,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-freshman-card{
+  --t-bg1:#fdf6f5; --t-bg2:#fae7e9; --t-bd:#eec9cc; --t-lip:rgba(194,108,114,.34); --t-sh:rgba(110,46,52,.36); --t-ac:#a04a4e;
+}
+/* 유튜브 — 크리스프 웜 오프화이트 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts #aq-youtube,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts #pq-youtube{
+  --t-bg1:#fffdf9; --t-bg2:#faf3e9; --t-bd:#e7dcc8; --t-lip:rgba(150,126,92,.28); --t-sh:rgba(70,56,36,.32); --t-ac:#86663a;
+}
+/* 홈페이지 — 크리스프 스카이 오프화이트 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts #aq-homepage,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts #pq-homepage{
+  --t-bg1:#fbfdfe; --t-bg2:#eff5fa; --t-bd:#d5e1ec; --t-lip:rgba(100,130,158,.28); --t-sh:rgba(34,58,80,.32); --t-ac:#3b607f;
+}
+/* 네이버 카페 — 크리스프 세이지 오프화이트 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts #aq-cafe,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts #pq-cafe{
+  --t-bg1:#fbfdfb; --t-bg2:#eef5ef; --t-bd:#d1e1d4; --t-lip:rgba(96,134,106,.28); --t-sh:rgba(36,66,46,.32); --t-ac:#3d6a4e;
+}
+/* 인스타 — 크리스프 라일락 오프화이트 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts #aq-insta,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts #pq-insta{
+  --t-bg1:#fdfbfd; --t-bg2:#f5edf4; --t-bd:#e3d3e1; --t-lip:rgba(138,106,138,.28); --t-sh:rgba(66,44,66,.32); --t-ac:#785573;
+}
+
+/* ---------- ④ 좁은 화면(≤380px: 360폭) — 라운지와 같이 칩 24×24 · 높이 48px · 글씨 한 단계 작게 ---------- */
+@media (max-width:380px){
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{
+    min-height:48px !important;
+    padding:8px 7px 8px 10px !important;
+    gap:8px !important;
+  }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic{
+    flex:0 0 24px !important;
+    width:24px !important; height:24px !important;
+    min-width:24px !important; max-width:24px !important;
+    border-radius:8px !important;
+    font-size:15px !important;
+  }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic svg,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic svg,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic svg{ width:16px !important; height:16px !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{ font-size:14.5px !important; }
+  /* 교사모드 hub 의 「교회 출석체크 열기」 — 153px 타일 안에 한 줄로 들어가게 13.5px */
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b{ font-size:13.5px !important; letter-spacing:-.03em !important; }
+}
+
+/* ---------- ⑤ 큰 글씨 모드 — 타일도 함께 커지게 ---------- */
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{
+  min-height:56px !important;
+}
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{
+  font-size:17.5px !important;
+}
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b{
+  font-size:15.5px !important;
+  white-space:normal !important;
+}
+</style>
+<script id="build-404">
+/* 🎨 404) 빠른 실행의 [연중 달력 · 알림·행사 카드 · 단체문자 · 교회 출석체크] 버튼 맨 앞 이모지 하나만
+   <span class="ic"> 로 감싸 — 목록·바로가기 타일과 같은 흰 둥근 아이콘 칩 모양으로 맞춘다.
+   · 나머지 글씨·onclick·href·id·순서는 그대로 · 여러 번 불려도 중복 0 */
+(function () {
+  'use strict';
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF]/u;
+  function wrapHubIcons404() {
+    var roots = [document.getElementById('pastor-quick-actions'), document.getElementById('pastor-admin-quick-actions')];
+    for (var r = 0; r < roots.length; r++) {
+      var root = roots[r];
+      if (!root) continue;
+      var btns = root.querySelectorAll('.pqm-teacher-links .pqm-hub-btn');
+      for (var i = 0; i < btns.length; i++) {
+        var btn = btns[i];
+        if (btn.querySelector(':scope > .ic')) continue;
+        var b = btn.querySelector(':scope > b');
+        if (!b) continue;
+        var tn = b.firstChild;
+        if (!tn || tn.nodeType !== 3) continue;
+        var m = String(tn.nodeValue).match(/^\s*(\S+)\s+([\s\S]*)$/);
+        if (!m || !EMOJI.test(m[1])) continue;
+        var ic = document.createElement('span');
+        ic.className = 'ic';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.textContent = m[1];
+        tn.nodeValue = m[2];
+        btn.insertBefore(ic, b);
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrapHubIcons404);
+  else wrapHubIcons404();
+  window.addEventListener('load', function () { try { wrapHubIcons404(); } catch (e) {} });
+  try { window.__build404 = { wrap: wrapHubIcons404 }; } catch (e) {}
+})();
+</script>
 </body>
 </html>
