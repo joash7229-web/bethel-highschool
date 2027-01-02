@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 11:55';
+const APP_BUILD = '2027-01-02 15:10';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -76696,5 +76696,631 @@ body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#
 body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-church-attendance > b{ font-size:17px !important; letter-spacing:-.03em !important; white-space:normal !important; }
 }
 </style>
+
+<style id="build-408">
+/* ==========================================================================
+   ✨ 408) 2027-01-02 — 흥국 님 「라운지 잘보이게」 + 「내가 작성시 바로 보이기」
+                     + 「📌 내가 직접 고른 1개 창이 바로 열리게 (대표 고정)」
+   ① 「✨ 고등부 라운지」 머리말 — 딥 네이비(#1B3557→#2B4C7E) · 왼쪽 골드 띠 · 3D 턱
+      · 제목 19px 900 아이보리 · 부제 12.5px 800 밝은 스틸블루
+      · ↻ 골드 알약 · 접기 화이트 알약 (네이비 바탕에서 또렷)
+      · 360px·412px·큰 글씨 모드 한 줄 · 넘침 0
+   ② 📌 대표 고정 — 타일 모서리 금색 「📌 대표」 배지 · 금테
+      · 타일 팝업 하단 [📌 바로가기 대표로 고정] / [📌 대표 고정됨 · 해제]
+   ③ 기존 build-340~405 규칙은 건드리지 않는다 (새 선택자 #mz-lounge .mz-hd · .mz408-* 만)
+   ========================================================================== */
+
+/* ---------- ① 「✨ 고등부 라운지」 머리말 — 딥 네이비 + 골드 ---------- */
+#mz-lounge .mz-hd{
+  position:relative;
+  overflow:hidden;
+  gap:8px !important;
+  padding:11px 11px 11px 17px !important;
+  border-radius:18px !important;
+  background:linear-gradient(135deg,#1B3557 0%,#22446C 52%,#2B4C7E 100%) !important;
+  border:1.5px solid #0F2038 !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.30) inset, 0 -1px 0 rgba(0,0,0,.22) inset,
+             0 3px 0 #0F2038, 0 14px 22px -14px rgba(10,26,48,.72) !important;
+}
+#mz-lounge .mz-hd::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:5px;
+  background:linear-gradient(180deg,#FFE9AE 0%,#E8BD5C 55%,#C8922E 100%);
+  box-shadow:1px 0 0 rgba(0,0,0,.25);
+  pointer-events:none;
+}
+#mz-lounge .mz-hd-main{gap:3px !important; min-width:0;}
+#mz-lounge .mz-hd-title{
+  gap:6px !important;
+  font-size:19px !important; font-weight:900 !important; letter-spacing:-.035em !important;
+  color:#FFF9EA !important; line-height:1.15 !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.38), 0 0 12px rgba(255,214,130,.18);
+  white-space:nowrap;
+}
+#mz-lounge .mz-hd-title .mz-spark{
+  font-size:19px !important; line-height:1 !important;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
+}
+#mz-lounge .mz-hd-sub{
+  font-size:12.5px !important; font-weight:800 !important; color:#D6E4F6 !important;
+  line-height:1.3 !important; letter-spacing:-.01em;
+  text-shadow:0 1px 1px rgba(0,0,0,.28);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#mz-lounge .mz-hd-acts{gap:6px !important;}
+#mz-lounge .mz-hd-refresh{
+  min-width:38px !important; min-height:38px !important; padding:0 10px !important;
+  font-size:19px !important; line-height:1 !important; border-radius:999px !important;
+  color:#172E4C !important;
+  background:linear-gradient(180deg,#FFF4D6 0%,#F2CE7E 100%) !important;
+  border:1.5px solid #B98C33 !important;
+  box-shadow:0 2px 0 #9A7526, 0 6px 10px -7px rgba(0,0,0,.55) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+}
+#mz-lounge .mz-toggle{
+  min-height:38px !important; padding:6px 12px !important;
+  font-size:13px !important; font-weight:900 !important; border-radius:999px !important;
+  color:#172E4C !important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#E6EEF8 100%) !important;
+  border:1.5px solid #C7D6E8 !important;
+  box-shadow:0 2px 0 #A9BCCF, 0 6px 10px -7px rgba(0,0,0,.55) !important;
+}
+#mz-lounge .mz-hd-refresh:active,
+#mz-lounge .mz-toggle:active{
+  transform:translateY(2px) scale(.97) !important; box-shadow:none !important;
+}
+#mz-lounge .mz-hd-refresh:focus-visible,
+#mz-lounge .mz-toggle:focus-visible{ outline:3px solid #FFD97A; outline-offset:2px; }
+
+/* 좁은 화면(360px) — 한 줄 유지 · 넘침 0 */
+@media (max-width:380px){
+  #mz-lounge .mz-hd{ padding:10px 9px 10px 15px !important; gap:6px !important; }
+  #mz-lounge .mz-hd-title{ font-size:18px !important; gap:5px !important; }
+  #mz-lounge .mz-hd-title .mz-spark{ font-size:17px !important; }
+  #mz-lounge .mz-hd-sub{ font-size:11.5px !important; }
+  #mz-lounge .mz-hd-refresh{ min-width:36px !important; min-height:36px !important; padding:0 9px !important; font-size:18px !important; }
+  #mz-lounge .mz-toggle{ min-height:36px !important; padding:5px 10px !important; font-size:12px !important; }
+}
+/* 큰 글씨 모드 — 조금 더 크게, 한 줄 유지 */
+body.large-font #mz-lounge .mz-hd-title{ font-size:20px !important; }
+body.large-font #mz-lounge .mz-hd-title .mz-spark{ font-size:20px !important; }
+body.large-font #mz-lounge .mz-hd-sub{ font-size:13px !important; }
+@media (max-width:380px){
+  body.large-font #mz-lounge .mz-hd-title{ font-size:19px !important; }
+  body.large-font #mz-lounge .mz-hd-title .mz-spark{ font-size:18px !important; }
+  body.large-font #mz-lounge .mz-hd-sub{ font-size:12px !important; }
+}
+
+/* ?open=lounge 첫 착지 반짝 — 새 네이비 머리말에 맞춘 골드 글로우 */
+#mz-lounge.mz-land-flash .mz-hd{ animation:mzLand408 1.5s ease-out 1 !important; }
+@keyframes mzLand408{
+  0%{ box-shadow:0 0 0 0 rgba(255,214,120,0), 0 1px 0 rgba(255,255,255,.30) inset, 0 -1px 0 rgba(0,0,0,.22) inset, 0 3px 0 #0F2038, 0 14px 22px -14px rgba(10,26,48,.72); }
+  22%{ box-shadow:0 0 0 5px rgba(255,205,90,.55), 0 0 22px rgba(255,205,90,.7), 0 1px 0 rgba(255,255,255,.30) inset, 0 -1px 0 rgba(0,0,0,.22) inset, 0 3px 0 #0F2038, 0 14px 22px -14px rgba(10,26,48,.72); }
+  100%{ box-shadow:0 0 0 0 rgba(255,214,120,0), 0 1px 0 rgba(255,255,255,.30) inset, 0 -1px 0 rgba(0,0,0,.22) inset, 0 3px 0 #0F2038, 0 14px 22px -14px rgba(10,26,48,.72); }
+}
+@media (prefers-reduced-motion: reduce){
+  #mz-lounge.mz-land-flash .mz-hd{ animation:none !important; }
+  #mz-lounge .mz-hd-refresh, #mz-lounge .mz-toggle{ transition:none !important; }
+}
+
+/* ---------- ② 📌 대표 고정 — 타일 배지 · 금테 ---------- */
+#mz-tile-grid .mz-tile[data-mz408-pinned="1"]{
+  border-color:#D9A93E !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #C08A26,
+             0 0 0 2px rgba(232,197,122,.62), 0 10px 16px -10px rgba(110,80,20,.55) !important;
+}
+#mz-tile-grid .mz-tile[data-mz408-pinned="1"]:active{
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 1px 0 #C08A26,
+             0 0 0 2px rgba(232,197,122,.62), 0 3px 6px -4px rgba(110,80,20,.4) !important;
+}
+#mz-tile-grid .mz-tile .mz408-pin{
+  position:absolute; top:-9px; right:8px; z-index:2;
+  display:inline-flex; align-items:center; justify-content:center;
+  height:17px; padding:0 7px; border-radius:999px;
+  background:linear-gradient(180deg,#FFE392 0%,#E3AE3C 100%);
+  border:1.5px solid #A9781E; color:#3A2704;
+  font-size:9.5px; font-weight:900; letter-spacing:-.02em; line-height:1;
+  white-space:nowrap; pointer-events:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 2px 4px -2px rgba(80,50,10,.55);
+}
+
+/* 타일 팝업 하단 바 — [📌 바로가기 대표로 고정] / [📌 대표 고정됨 · 해제] */
+#mz-tile-modal .mz-tm-foot #mz408-pin-btn{
+  appearance:none; -webkit-appearance:none;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  width:100%; min-height:46px; margin:0 0 7px; padding:8px 12px;
+  border-radius:14px; cursor:pointer; font-family:inherit !important;
+  font-size:14.5px !important; font-weight:900 !important; letter-spacing:-.02em;
+  color:#3A2704 !important;
+  background:linear-gradient(180deg,#FFE9B0 0%,#F3CE78 100%) !important;
+  border:1.5px solid #B98C33 !important;
+  box-shadow:0 3px 0 #9A7526, 0 6px 10px -8px rgba(80,60,20,.45) !important;
+  -webkit-tap-highlight-color:transparent;
+}
+#mz-tile-modal .mz-tm-foot #mz408-pin-btn.on{
+  color:#FFF9EA !important;
+  background:linear-gradient(180deg,#2B4C7E 0%,#1B3557 100%) !important;
+  border-color:#0F2038 !important;
+  box-shadow:0 3px 0 #0F2038, 0 6px 10px -8px rgba(10,26,48,.5) !important;
+}
+#mz-tile-modal .mz-tm-foot #mz408-pin-btn:active{ transform:translateY(2px); box-shadow:none !important; }
+#mz-tile-modal .mz-tm-foot #mz408-pin-btn:focus-visible{ outline:3px solid #FFD97A; outline-offset:2px; }
+#mz-tile-modal .mz-tm-foot #mz408-pin-btn[hidden]{ display:none !important; }
+@media (max-width:380px){
+  #mz-tile-modal .mz-tm-foot #mz408-pin-btn{ font-size:14px !important; min-height:44px; }
+  #mz-tile-grid .mz-tile .mz408-pin{ top:-8px; right:6px; height:16px; padding:0 6px; font-size:9px; }
+}
+</style>
+
+<script id="build-408">
+/* ==========================================================================
+   ✨ 408) 2027-01-02 — 흥국 님 「라운지 잘보이게」 + 「내가 작성시 바로 보이기」
+                     + 「📌 내가 직접 고른 1개 창이 바로 열리게 (대표 고정)」
+   ① 「✨ 고등부 라운지」 머리말 — build-408 <style> (딥 네이비 + 골드)
+   ② 「작성시 바로 보이기」 — bethel_mz_hub 쓰기·읽기 한 겹 감싸기
+      · 쓰기(PUT/DELETE/PATCH): 누르는 즉시 성공으로 돌려줘 396/399/401 의 저장 코드가
+        곧바로 로컬 상태·타일·모달을 다시 그린다 · 실제 요청은 writeQ 로 순서대로 뒤에서 전송
+      · 실패하면 되돌림(__mz.reload · __mz401.fetchPrayers · refreshTiles) + 경고 토스트
+      · 읽기(GET): 진행 중 쓰기가 끝난 뒤 + 응답이 오는 사이 새 쓰기가 있었으면 한 번 더 조회
+        → 방금 쓴 글이 늦게 도착한 옛 데이터로 덮이지 않는다 · ?t=Date.now() 캐시 방지
+      · 쓰기가 남아 있고 마지막 정상 응답이 있으면 그 위에 낙관적 쓰기를 얹어 즉시 응답
+        (399 직접 입력 음료의 reload 도 기다리지 않고 타일에 반영)
+      · appState 가 바뀌면(saveState) 생일·행사 타일과 열린 카드도 바로 갱신
+      · 앱 복귀(visibilitychange) 10초 쿨다운 자동 재조회
+   ③ 📌 대표 고정 — bethel_mz_hub/pinnedTile.json { key, label, updatedAt } (해제 null)
+      · 지정 관리자(isDesignatedEditor)만 타일 팝업 하단에 [📌 바로가기 대표로 고정] / [📌 대표 고정됨 · 해제]
+      · 고정된 타일에 📌 대표 배지 + 금테 · localStorage 캐시(bethel_mz_pinned_tile_v1)
+      · ?open=lounge 로 들어오면 세션당 1회 대표 타일 팝업 자동 열림 (없으면 2×4 그대로)
+   · bethel_state 쓰기 0 · build-340~405 블록 · canonJson() · BethelSync 무변경
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz408) return;
+
+  var FB = 'https://bethel-highschool-default-rtdb.firebaseio.com';
+  var HUB = FB + '/bethel_mz_hub';
+  var PIN_URL = HUB + '/pinnedTile.json';
+  var PIN_LS = 'bethel_mz_pinned_tile_v1';
+  var AUTO_SEEN = 'bethel_mz_pin_auto_seen_v1';
+  var HUB_SEG = '/bethel_mz_hub';
+  var TILE_GRID_ID = 'mz-tile-grid';
+  var MODAL_ID = 'mz-tile-modal';
+  var PIN_BTN_ID = 'mz408-pin-btn';
+  var ALLOW_KEYS = ['bday', 'event', 'photo', 'praise', 'drink', 'exam', 'prayer', 'tip', 'school'];
+  var bootAt = Date.now();
+
+  function byId(id) { return document.getElementById(id); }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function isEditor() {
+    try { if (typeof isDesignatedEditor === 'function') return !!isDesignatedEditor(); } catch (e0) { /* 무시 */ }
+    try { if (window.__mz && typeof window.__mz.isAdminNow === 'function') return !!window.__mz.isAdminNow(); } catch (e1) { /* 무시 */ }
+    return false;
+  }
+  function tileOf(key) {
+    try {
+      var ts = window.__mz398 && window.__mz398.tiles;
+      if (ts) for (var i = 0; i < ts.length; i++) if (ts[i] && ts[i].key === key) return ts[i];
+    } catch (e) { /* 무시 */ }
+    return null;
+  }
+  function tileName(key) {
+    var t = tileOf(key);
+    if (t && t.name) return String(t.name);
+    if (pinned && pinned.key === key && pinned.label) return String(pinned.label);
+    return String(key || '');
+  }
+
+  /* ======================================================================
+     ① 「작성시 바로 보이기」 — bethel_mz_hub fetch 한 겹 감싸기
+     ====================================================================== */
+  var rawFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
+
+  /* url → { parts: [...], key: 'prayers' 등 }  (bethel_mz_hub 밖이면 null) */
+  function parseHub(url) {
+    var u = String(url == null ? '' : url);
+    var i = u.indexOf(HUB_SEG);
+    if (i < 0) return null;
+    var tail = u.slice(i + HUB_SEG.length);
+    var q = tail.search(/[?#]/);
+    if (q >= 0) tail = tail.slice(0, q);
+    if (tail === '.json') return { parts: [], key: '' };
+    if (tail.charAt(0) !== '/' || tail.slice(-5) !== '.json') return null;
+    var inner = tail.slice(1, -5);
+    if (!inner) return { parts: [], key: '' };
+    var parts = [];
+    inner.split('/').forEach(function (p) { if (p !== '') parts.push(decodeURIComponent(p)); });
+    return { parts: parts, key: parts.join('/') };
+  }
+  function bust(url) { return url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(); }
+  function jsonResponse(obj) {
+    try {
+      return new Response(JSON.stringify(obj === undefined ? null : obj), {
+        status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+      });
+    } catch (e) {
+      return { ok: true, status: 200, json: function () { return Promise.resolve(obj); }, text: function () { return Promise.resolve(JSON.stringify(obj)); } };
+    }
+  }
+
+  var writeSeq = 0, wid = 0, writeQ = Promise.resolve();
+  var pendingW = [];        /* 아직 실제 서버 응답을 못 받은 쓰기 — 보낸 순서대로 */
+  var rawCache = {};        /* key → 마지막 정상 GET 응답 JSON */
+  var lastVisAt = 0;
+
+  function removePending(entry) {
+    for (var i = pendingW.length - 1; i >= 0; i--) if (pendingW[i].id === entry.id) pendingW.splice(i, 1);
+  }
+  function waitPending() {
+    var snap = pendingW.slice();
+    if (!snap.length) return Promise.resolve();
+    return Promise.all(snap.map(function (e) { return e.done; })).then(function () {
+      if (pendingW.length) return waitPending();
+    });
+  }
+  function setPath(obj, parts, val) {
+    if (!parts.length) return val;
+    var root = (obj && typeof obj === 'object') ? obj : {};
+    var cur = root;
+    for (var i = 0; i < parts.length - 1; i++) {
+      var k = parts[i];
+      if (!cur[k] || typeof cur[k] !== 'object') cur[k] = {};
+      cur = cur[k];
+    }
+    var last = parts[parts.length - 1];
+    if (val === null || val === undefined) { try { delete cur[last]; } catch (e) { cur[last] = null; } }
+    else cur[last] = val;
+    return root;
+  }
+  /* 마지막 정상 응답 위에 아직 안 끝난 쓰기를 얹어 '지금 화면에 보여야 할 값'을 만든다 */
+  function synthFrom(base, gparts, list) {
+    if (base === undefined) return undefined;
+    var out = (base === null) ? null : JSON.parse(JSON.stringify(base));
+    var changed = false;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e.parts || e.parts.length < gparts.length) return undefined;
+      var under = true;
+      for (var j = 0; j < gparts.length; j++) if (e.parts[j] !== gparts[j]) { under = false; break; }
+      if (!under) continue;
+      if (e.val === undefined) return undefined;
+      var rel = e.parts.slice(gparts.length);
+      if (rel.length === 0) out = (e.val === null) ? null : JSON.parse(JSON.stringify(e.val));
+      else out = setPath(out, rel, e.val);
+      changed = true;
+    }
+    return changed ? out : undefined;
+  }
+
+  function storeRaw(key, j) { try { rawCache[key] = (j === undefined) ? null : j; } catch (e) { /* 무시 */ } }
+
+  function onWriteFail(url) {
+    try { if (window.__mz && typeof window.__mz.reload === 'function') window.__mz.reload(); } catch (e0) { /* 무시 */ }
+    try {
+      if (/prayers/i.test(String(url || '')) && window.__mz401 && typeof window.__mz401.fetchPrayers === 'function') window.__mz401.fetchPrayers();
+    } catch (e1) { /* 무시 */ }
+    try { if (window.__mz398 && typeof window.__mz398.refreshTiles === 'function') window.__mz398.refreshTiles(); } catch (e2) { /* 무시 */ }
+    toast('저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.', 'warning');
+  }
+
+  function hubWrite(url, init, method, info) {
+    var val = null;
+    try { if (init && init.body != null) val = (typeof init.body === 'string') ? JSON.parse(init.body) : undefined; } catch (e0) { val = undefined; }
+    var entry = { id: ++wid, parts: info.parts, val: val, method: method, done: null };
+    writeSeq += 1;
+    pendingW.push(entry);
+    var opts = {};
+    try { for (var k in init) opts[k] = init[k]; } catch (e1) { /* 무시 */ }
+    var real = writeQ.then(function () {
+      return rawFetch(url, opts).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+        return true;
+      });
+    });
+    entry.done = real.then(function () { removePending(entry); return true; },
+                           function () { removePending(entry); onWriteFail(url); return false; });
+    writeQ = entry.done;
+    /* 즉시 성공 — 396/399/401 저장 코드가 곧바로 로컬 상태와 화면을 바꾼다 */
+    return Promise.resolve(jsonResponse(true));
+  }
+
+  function freshGet(url, info, key, tries) {
+    var seq = writeSeq;
+    return rawFetch(bust(url), { cache: 'no-store' }).then(function (res) {
+      if (!res || !res.ok) return res;
+      if (writeSeq !== seq && tries < 3) {
+        return waitPending().then(function () { return freshGet(url, info, key, tries + 1); });
+      }
+      try {
+        res.clone().json().then(function (j) { storeRaw(key, j); peekPinned(j, info); }, function () { /* 무시 */ });
+      } catch (e) { /* 무시 */ }
+      return res;
+    });
+  }
+  function quietRefresh(url, info, key) {
+    var s = writeSeq;
+    return rawFetch(bust(url), { cache: 'no-store' }).then(function (res) {
+      if (!res || !res.ok || writeSeq !== s) return;
+      try {
+        res.clone().json().then(function (j) { storeRaw(key, j); peekPinned(j, info); }, function () { /* 무시 */ });
+      } catch (e) { /* 무시 */ }
+    }).catch(function () { /* 무시 */ });
+  }
+  function hubGet(url, info) {
+    var key = info.key;
+    var list = pendingW.slice();
+    if (list.length && Object.prototype.hasOwnProperty.call(rawCache, key)) {
+      var syn = synthFrom(rawCache[key], info.parts, list);
+      if (syn !== undefined) {
+        waitPending().then(function () { return quietRefresh(url, info, key); });
+        return Promise.resolve(jsonResponse(syn));
+      }
+    }
+    return waitPending().then(function () { return freshGet(url, info, key, 0); });
+  }
+
+  if (rawFetch) {
+    window.fetch = function (input, init) {
+      var url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+      var info = parseHub(url);
+      if (!info) return rawFetch(input, init);
+      var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (method === 'GET' || method === 'HEAD') return hubGet(url, info);
+      return hubWrite(url, init, method, info);
+    };
+  }
+
+  /* ======================================================================
+     ② appState 가 바뀌면(생일·행사 …) 라운지 타일·열린 카드도 바로
+     ====================================================================== */
+  var stateTimer = 0;
+  function scheduleStateSync() {
+    if (stateTimer) return;
+    stateTimer = setTimeout(function () {
+      stateTimer = 0;
+      try { if (window.__mz && typeof window.__mz.render === 'function') window.__mz.render(); } catch (e0) { /* 무시 */ }
+      try { if (window.__mz398 && typeof window.__mz398.refreshTiles === 'function') window.__mz398.refreshTiles(); } catch (e1) { /* 무시 */ }
+      try { if (window.__mz397 && typeof window.__mz397.snapshot === 'function') window.__mz397.snapshot(); } catch (e2) { /* 무시 */ }
+    }, 60);
+  }
+  function wrapSaveState() {
+    try {
+      if (typeof window.saveState !== 'function' || window.saveState.__mz408) return;
+      var o = window.saveState;
+      var w = function () {
+        var r = o.apply(this, arguments);
+        try { scheduleStateSync(); } catch (e) { /* 무시 */ }
+        return r;
+      };
+      w.__mz408 = true;
+      window.saveState = w;
+    } catch (eT) { /* 무시 */ }
+  }
+
+  /* 앱 복귀 — 최소 10초 쿨다운으로 자동 재조회 (다른 사람이 올린 글도 곧 보이게) */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var now = Date.now();
+    if (now - lastVisAt < 10000) return;
+    lastVisAt = now;
+    try { if (window.__mz && typeof window.__mz.reload === 'function') window.__mz.reload(); } catch (e0) { /* 무시 */ }
+    try { if (window.__mz401 && typeof window.__mz401.fetchPrayers === 'function') window.__mz401.fetchPrayers(); } catch (e1) { /* 무시 */ }
+    try { if (window.__mz398 && typeof window.__mz398.refreshTiles === 'function') window.__mz398.refreshTiles(); } catch (e2) { /* 무시 */ }
+    try { if (window.__mz && typeof window.__mz.render === 'function') window.__mz.render(); } catch (e3) { /* 무시 */ }
+  }, false);
+
+  /* ======================================================================
+     ③ 📌 대표 고정 — bethel_mz_hub/pinnedTile.json
+     ====================================================================== */
+  var pinned = null, pinLoaded = false, pinBusy = false, pinLastChange = 0, autoOpened = false;
+  var openLounge = false;
+  try { openLounge = new URLSearchParams(location.search).get('open') === 'lounge'; } catch (eQ) { openLounge = /[?&]open=lounge(&|$)/.test(location.search); }
+
+  function normPin(v) {
+    if (!v || typeof v !== 'object') return null;
+    var k = String(v.key == null ? '' : v.key).trim();
+    if (!k) return null;
+    var okKey = false;
+    for (var i = 0; i < ALLOW_KEYS.length; i++) if (ALLOW_KEYS[i] === k) { okKey = true; break; }
+    if (!okKey) return null;
+    var t = tileOf(k);
+    var label = String(v.label == null ? '' : v.label).trim() || (t && t.name ? String(t.name) : k);
+    return { key: k, label: label, updatedAt: Number(v.updatedAt) || 0 };
+  }
+  function readPinCache() { try { return JSON.parse(localStorage.getItem(PIN_LS) || 'null'); } catch (e) { return null; } }
+  function cachePin() { try { if (pinned) localStorage.setItem(PIN_LS, JSON.stringify(pinned)); else localStorage.removeItem(PIN_LS); } catch (e) { /* 무시 */ } }
+
+  function loadPinned() {
+    if (!rawFetch) { pinLoaded = true; return; }
+    rawFetch(bust(PIN_URL), { cache: 'no-store' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+      return res.json();
+    }).then(function (v) {
+      pinLoaded = true;
+      if (Date.now() - pinLastChange < 2000) return;
+      var p = normPin(v);
+      if ((p && p.key) === (pinned && pinned.key) && p && pinned && p.updatedAt === pinned.updatedAt) return;
+      pinned = p; cachePin(); applyPinUI(); updatePinBtn(); tryAutoOpen();
+    }).catch(function () { pinLoaded = true; tryAutoOpen(); });
+  }
+  function peekPinned(json, info) {
+    if (!info || info.parts.length !== 0) return;
+    if (!json || typeof json !== 'object') return;
+    if (Date.now() - pinLastChange < 2000) return;
+    var p = normPin(json.pinnedTile);
+    pinLoaded = true;
+    if ((p && p.key) === (pinned && pinned.key) && (!p || !pinned || p.updatedAt === pinned.updatedAt)) return;
+    pinned = p; cachePin(); applyPinUI(); updatePinBtn(); tryAutoOpen();
+  }
+
+  function applyPinUI() {
+    var grid = byId(TILE_GRID_ID); if (!grid) return;
+    var tiles = grid.querySelectorAll('.mz-tile');
+    for (var i = 0; i < tiles.length; i++) {
+      var el = tiles[i];
+      var k = el.getAttribute('data-mz-tile') || '';
+      var on = !!(pinned && pinned.key && pinned.key === k);
+      if (on) {
+        if (el.getAttribute('data-mz408-pinned') !== '1') el.setAttribute('data-mz408-pinned', '1');
+        if (!el.querySelector('.mz408-pin')) {
+          var b = document.createElement('span');
+          b.className = 'mz408-pin'; b.setAttribute('aria-hidden', 'true'); b.textContent = '📌 대표';
+          el.appendChild(b);
+        }
+        var aria = el.getAttribute('aria-label') || '';
+        if (aria.indexOf('📌 대표') < 0) el.setAttribute('aria-label', '📌 대표 · ' + aria.replace(/^📌 대표 · /, ''));
+      } else {
+        if (el.getAttribute('data-mz408-pinned')) el.removeAttribute('data-mz408-pinned');
+        var old = el.querySelector('.mz408-pin'); if (old && old.parentNode) old.parentNode.removeChild(old);
+      }
+    }
+  }
+
+  function updatePinBtn(btn) {
+    btn = btn || byId(PIN_BTN_ID);
+    if (!btn) return;
+    var openKey = '';
+    try { openKey = (window.__mz398 && window.__mz398.openKey) ? String(window.__mz398.openKey() || '') : ''; } catch (e0) { /* 무시 */ }
+    if (!openKey) { if (!btn.hidden) btn.hidden = true; return; }
+    var on = !!(pinned && pinned.key === openKey);
+    var txt = on ? '📌 대표 고정됨 · 해제' : '📌 바로가기 대표로 고정';
+    if (btn.hidden) btn.hidden = false;
+    if (btn.textContent !== txt) btn.textContent = txt;
+    if (btn.classList.contains('on') !== on) btn.classList.toggle('on', on);
+    var other = (pinned && pinned.key !== openKey) ? tileName(pinned.key) : '';
+    var title = on ? '누르면 바로가기 대표 고정을 해제해요' : (other ? ('지금 「' + other + '」 대신 이 타일을 대표로 고정해요') : '바로가기로 들어오면 이 창이 먼저 열려요');
+    if (btn.getAttribute('title') !== title) btn.setAttribute('title', title);
+    var ariaP = on ? 'true' : 'false';
+    if (btn.getAttribute('aria-pressed') !== ariaP) btn.setAttribute('aria-pressed', ariaP);
+  }
+  function ensurePinBtn() {
+    var modal = byId(MODAL_ID); if (!modal) return;
+    var foot = modal.querySelector('.mz-tm-foot'); if (!foot) return;
+    var btn = byId(PIN_BTN_ID);
+    if (!isEditor()) {
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = PIN_BTN_ID;
+      btn.hidden = true;
+      btn.addEventListener('click', onPinClick, false);
+      foot.insertBefore(btn, foot.firstChild);
+    }
+    updatePinBtn(btn);
+  }
+  function onPinClick(ev) {
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    try { ev.stopPropagation(); } catch (e1) { /* 무시 */ }
+    if (pinBusy) return;
+    var openKey = '';
+    try { openKey = String(window.__mz398.openKey() || ''); } catch (e2) { /* 무시 */ }
+    if (!openKey) return;
+    var t = tileOf(openKey);
+    var label = t && t.name ? String(t.name) : tileName(openKey);
+    var prev = pinned;
+    var next = (pinned && pinned.key === openKey) ? null : { key: openKey, label: label, updatedAt: Date.now() };
+    pinned = next; pinLastChange = Date.now(); pinBusy = true; cachePin(); applyPinUI(); updatePinBtn();
+    if (!rawFetch) { pinBusy = false; return; }
+    rawFetch(PIN_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+      pinBusy = false; pinLastChange = Date.now(); pinLoaded = true;
+      toast(next ? ('📌 「' + next.label + '」 — 바로가기 대표로 고정했어요.') : '📌 바로가기 대표 고정을 해제했어요.');
+    }).catch(function () {
+      pinBusy = false; pinned = prev; pinLastChange = Date.now(); cachePin(); applyPinUI(); updatePinBtn();
+      toast('📌 고정하지 못했어요. 연결을 확인하고 다시 눌러 주세요.', 'warning');
+    });
+  }
+
+  /* ?open=lounge 로 들어오면 세션당 1회 대표 타일 팝업 자동 열림 */
+  function tryAutoOpen() {
+    if (autoOpened || !openLounge) return;
+    if (!pinLoaded) return;
+    if (pinned && pinned.key) {
+      try { if (sessionStorage.getItem(AUTO_SEEN)) { autoOpened = true; return; } } catch (e0) { /* 무시 */ }
+    } else return;
+    if (!window.__mz398 || !window.__mz || typeof window.__mz.hubLoaded !== 'function' || !window.__mz.hubLoaded()) return;
+    try { if (window.__mz398.openKey && window.__mz398.openKey()) { autoOpened = true; return; } } catch (e1) { /* 무시 */ }
+    if (window.__mz397 && typeof window.__mz397.step === 'function') {
+      var st = window.__mz397.step();
+      if (st !== 'done' && st !== 'timeout' && (Date.now() - bootAt) < 7000) return;
+    }
+    var key = pinned.key;
+    if (key === 'prayer' && window.__mz401 && typeof window.__mz401.loaded === 'function' && !window.__mz401.loaded()) return;
+    if (!byId('mz-tile-' + key)) return;
+    autoOpened = true;
+    try { sessionStorage.setItem(AUTO_SEEN, String(pinned.updatedAt || Date.now())); } catch (e2) { /* 무시 */ }
+    var ok = false;
+    try { ok = !!window.__mz398.openTile(key); } catch (e3) { ok = false; }
+    if (!ok) autoOpened = false;
+  }
+
+  /* ======================================================================
+     ④ 다시 입히기 · 시작
+     ====================================================================== */
+  function patchAll() {
+    try { ensurePinBtn(); } catch (e0) { /* 무시 */ }
+    try { applyPinUI(); } catch (e1) { /* 무시 */ }
+    try { tryAutoOpen(); } catch (e2) { /* 무시 */ }
+  }
+  var rafPending = false;
+  function schedulePatch() {
+    if (rafPending) return;
+    rafPending = true;
+    var run = function () { rafPending = false; try { patchAll(); } catch (e) { /* 무시 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+  var rootObs = null, rootObsEl = null;
+  function bind408() {
+    try {
+      var root = byId('mz-lounge');
+      if (root && root !== rootObsEl && typeof MutationObserver === 'function') {
+        if (rootObs) { try { rootObs.disconnect(); } catch (e0) { /* 무시 */ } }
+        rootObs = new MutationObserver(function () { schedulePatch(); });
+        rootObs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-open-tile', 'data-mz408-pinned'] });
+        rootObsEl = root;
+      }
+    } catch (e1) { /* 무시 */ }
+  }
+
+  function init408() {
+    try { wrapSaveState(); } catch (e0) { /* 무시 */ }
+    try {
+      pinned = normPin(readPinCache());
+      if (pinned) { pinLoaded = false; applyPinUI(); }
+    } catch (e1) { /* 무시 */ }
+    try { loadPinned(); } catch (e2) { pinLoaded = true; }
+    try { bind408(); patchAll(); } catch (e3) { /* 무시 */ }
+    var tries = 0;
+    var fast = setInterval(function () {
+      tries += 1;
+      try { bind408(); patchAll(); } catch (e4) { /* 무시 */ }
+      if (tries >= 60) clearInterval(fast);
+    }, 400);
+    try { setInterval(function () { try { bind408(); patchAll(); } catch (e5) { /* 무시 */ } }, 2000); } catch (e6) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init408);
+  else init408();
+  try { window.addEventListener('load', function () { try { bind408(); patchAll(); } catch (e) { /* 무시 */ } }); } catch (eL) { /* 무시 */ }
+
+  /* ======================================================================
+     ⑤ 바깥에서 확인할 수 있는 이름
+     ====================================================================== */
+  window.__mz408 = {
+    build: 408,
+    pinUrl: PIN_URL, pinLsKey: PIN_LS, autoSeenKey: AUTO_SEEN, pinBtnId: PIN_BTN_ID,
+    pinned: function () { return pinned ? JSON.parse(JSON.stringify(pinned)) : null; },
+    pinLoaded: function () { return pinLoaded; },
+    autoOpened: function () { return autoOpened; },
+    openLounge: function () { return openLounge; },
+    pendingWrites: function () { return pendingW.length; },
+    writeSeq: function () { return writeSeq; },
+    isEditor: isEditor,
+    patch: patchAll,
+    reloadPin: loadPinned
+  };
+})();
+</script>
 </body>
 </html>
