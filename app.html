@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 10:48';
+const APP_BUILD = '2027-01-02 11:14';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -76209,5 +76209,114 @@ body #pastor-admin-quick-sec #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#a
   };
 })();
 </script>
+<style id="build-403">
+/* ==========================================================================
+   ✨ 403) 2027-01-02 — 흥국 님 「글씨정열」 → 「라운지 처럼」 (#44889)
+   운영 · 재정 · 자료 8개 버튼(교사회의록 · 헌금 · 회계 장부 · 임원 · 행사 · 투표 · 단체문자 · 홈피 출석)과
+   바로가기 2×2(유튜브 · 홈페이지 · 네이버 카페 · 인스타)를 「고등부 라운지」 타일(#mz-tile-grid · .mz-tile-ic)과
+   같은 결로 다듬는다.
+   ① 왼쪽 칼정렬 — 가운데 정렬 → justify-content:flex-start · text-align:left
+      · 아이콘 칸 26px 고정 · gap 10px · padding-left 16px / padding-right 10px
+      · 왼쪽 열 아이콘·글씨 시작 x, 오른쪽 열 아이콘·글씨 시작 x 가 각각 한 줄로 딱 맞는다
+   ② 아이콘 칩 — 라운지 .mz-tile-ic 와 같은 작은 흰 둥근 네모(26×26 · radius 9px · 1px 은은한 테두리 ·
+      아래 턱 그림자) 안에 아이콘을 가운데로 넣는다 (색은 기존 타일 색 그대로)
+   ③ 바꾸는 것은 정렬·여백·아이콘 칩뿐 — 버튼 높이·글씨 크기·색·순서·이름표·동작·권한 그대로
+      (높이·여백이 그대로라 스크롤 늘어남 0 · 넘침 0)
+   · CSS 표시 규칙만 · DOM·함수·340판 BethelSync 그대로 · 라이브 DB 쓰기 0
+   ========================================================================== */
+
+/* ①-1 관리자 운영 · 재정 · 자료 목록 버튼 — 왼쪽 칼정렬 */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm .pqm-list .pq-btn{
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  padding-left:16px !important;
+  padding-right:10px !important;
+  gap:10px !important;
+  white-space:nowrap !important;
+}
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm .pqm-list .pq-btn > .ic{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:26px !important; height:26px !important;
+  min-width:26px !important; max-width:26px !important;
+  flex:0 0 26px !important;
+  box-sizing:border-box !important;
+  margin:0 !important; padding:0 !important;
+  line-height:1 !important;
+  border-radius:9px !important;
+  background:rgba(255,255,255,.92) !important;
+  border:1px solid rgba(90,70,40,.10) !important;
+  box-shadow:0 2px 0 rgba(90,70,40,.10), 0 4px 7px -5px rgba(90,70,40,.4) !important;
+}
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm .pqm-list .pq-btn > b{
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+
+/* ①-2 교사 [한번에 보기] 목록 버튼 — 왼쪽 칼정렬 (타일 테두리 1.5px 라 padding-left 15px → 바로가기 1px 타일과 같은 x 축) */
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm .pqm-list .pq-btn{
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  padding-left:15px !important;
+  padding-right:10px !important;
+  gap:10px !important;
+  white-space:nowrap !important;
+}
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm .pqm-list .pq-btn > .ic{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:26px !important; height:26px !important;
+  min-width:26px !important; max-width:26px !important;
+  flex:0 0 26px !important;
+  box-sizing:border-box !important;
+  margin:0 !important; padding:0 !important;
+  line-height:1 !important;
+  border-radius:9px !important;
+  background:rgba(255,255,255,.92) !important;
+  border:1px solid rgba(90,70,40,.10) !important;
+  box-shadow:0 2px 0 rgba(90,70,40,.10), 0 4px 7px -5px rgba(90,70,40,.4) !important;
+}
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm .pqm-list .pq-btn > b{
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+
+/* ② 바로가기 2×2 — 같은 축·같은 아이콘 칩으로 왼쪽 칼정렬 (관리자·교사 공통) */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm .pqm-shortcuts .pqm-short{
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  padding-left:16px !important;
+  padding-right:10px !important;
+  gap:10px !important;
+  white-space:nowrap !important;
+}
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm .pqm-shortcuts .pqm-short > .ic{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:26px !important; height:26px !important;
+  min-width:26px !important; max-width:26px !important;
+  flex:0 0 26px !important;
+  box-sizing:border-box !important;
+  margin:0 !important; padding:0 !important;
+  line-height:1 !important;
+  border-radius:9px !important;
+  background:rgba(255,255,255,.92) !important;
+  border:1px solid rgba(90,70,40,.10) !important;
+  box-shadow:0 2px 0 rgba(90,70,40,.10), 0 4px 7px -5px rgba(90,70,40,.4) !important;
+}
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm .pqm-shortcuts .pqm-short > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm .pqm-shortcuts .pqm-short > b{
+  text-align:left !important;
+  white-space:nowrap !important;
+}
+</style>
 </body>
 </html>
