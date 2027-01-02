@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 10:35';
+const APP_BUILD = '2027-01-02 10:48';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -75492,6 +75492,720 @@ body #pastor-admin-quick-sec #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#a
     patch: function () { patchAll(true); },
     lastOpen: function () { return state.lastOpen; },
     state: function () { return { modalSession: state.modalSession, prefillDone: state.prefillDone }; }
+  };
+})();
+</script>
+<style id="build-401">
+/* ==========================================================================
+   ✨ 401) 2027-01-02 — 흥국 님 「교사 팁 말고 다른 거 하나」 → 「🙏 이번 주 기도 부탁」
+   ① 2×4 「고등부 라운지」의 💡 교사 꿀팁 타일 자리 → 🙏 이번 주 기도 부탁 타일
+      · 따뜻한 크림 → 소프트 라벤더 (노르딕 팔레트와 어울리는 은은한 보랏빛)
+      · 398 틀(2열 × 4줄 · 타일 높이 · 3D 눌림)은 그대로, 이름 글자만 이 타일에 맞게 조금 다듬는다
+   ② 타일을 누르면 #mz-tile-modal 안에 기도 카드(#mzp-card) 하나
+      · 한 줄 기도 부탁 쓰기 (관리자·일반 교사 모두) · 최대 80자
+      · [익명으로 올리기] (기본 꺼짐 — 저장된 교사 이름 또는 익명)
+      · [🙏 기도 올리기] → PUT bethel_mz_hub/prayers/{id}.json = { text, by, byKey, anon, createdAt, amens:{} }
+      · 새 기도부터 목록 · [🙏 아멘 N] 1탭 토글 → PUT/DELETE bethel_mz_hub/prayers/{id}/amens/{교사키}.json
+      · [삭제] 는 지정 관리자(isDesignatedEditor) 또는 내가 올린 기도에만 → DELETE …/prayers/{id}.json
+      · 비어 있으면 따뜻한 첫 기도 안내 카드
+   ③ 기존 build-340~400 블록 · canonJson() · BethelSync · bethel_state 는 건드리지 않는다
+      (읽기는 window.__mz · __mz398 공개 함수만, 쓰기는 bethel_mz_hub/prayers 뿐)
+   ========================================================================== */
+
+/* ---------- ① 🙏 이번 주 기도 부탁 타일 — 따뜻한 크림 → 소프트 라벤더 ---------- */
+.mz-tile.mz-t-prayer{--mzt-ac:#8a69a8;--mzt-acd:#5f4680;--mzt-bd:#d8c8e6;--mzt-bg1:#fffaf3;--mzt-bg2:#f0e7f7;}
+#mz-tile-prayer .mz-tile-ic{background:rgba(255,252,247,.96); border-color:rgba(138,105,168,.16);}
+#mz-tile-prayer .mz-tile-name{font-size:14.5px; letter-spacing:-.055em;}
+#mz-tile-prayer .mz-tile-pill{font-size:11px; padding:3px 7px;}
+#mz-tile-prayer .mz-tile-sub{font-size:10px; letter-spacing:-.04em;}
+
+/* ---------- ② 기도 카드 (#mzp-card) — 모달 안 · 노르딕 라벤더·크림 ---------- */
+#mzp-card{
+  --mz-ac:#8a69a8; --mz-acd:#5f4680;
+  background:linear-gradient(180deg,#fffaf4 0%,#f6effa 100%);
+  border-color:#d9c9e6;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(100,75,130,.10), 0 12px 20px -18px rgba(80,55,105,.5);
+}
+#mzp-card .mz-c-ic{background:rgba(255,252,247,.96); border-color:rgba(138,105,168,.16);}
+#mzp-card .mz-chip{background:#fff; border-color:rgba(138,105,168,.28); color:#5f4680;}
+
+/* 쓰기 상자 — 한 줄 입력 + [익명으로 올리기] + [🙏 기도 올리기] */
+#mzp-form{
+  display:flex; flex-direction:column; gap:7px; min-width:0;
+  background:rgba(255,255,255,.86); border:1.5px solid rgba(138,105,168,.22); border-radius:13px; padding:9px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(100,75,130,.07);
+}
+#mzp-input{
+  width:100%; min-width:0; font-family:inherit !important; font-size:14.5px !important; font-weight:800 !important;
+  color:#2a2434 !important; background:#ffffff !important; border:1.5px solid #d6c8e4 !important; border-radius:11px !important;
+  padding:10px 11px !important; min-height:46px !important; line-height:1.3 !important; outline:none; -webkit-appearance:none;
+}
+#mzp-input:focus{border-color:#8a69a8 !important; box-shadow:0 0 0 3px rgba(138,105,168,.18) !important;}
+#mzp-input::placeholder{color:#a79bb5; font-weight:700;}
+#mzp-form-row{display:flex; align-items:center; gap:7px; min-width:0; flex-wrap:wrap;}
+#mzp-anon-pill{
+  display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:6px 11px; border-radius:999px;
+  background:#ffffff; border:1.5px solid #d6c8e4; color:#5d4b76; font-size:12.5px; font-weight:900; letter-spacing:-.02em;
+  cursor:pointer; box-shadow:0 2px 0 rgba(100,75,130,.14); -webkit-tap-highlight-color:transparent; user-select:none; white-space:nowrap;
+}
+#mzp-anon-pill.on{background:linear-gradient(180deg,#f2eafb 0%,#e6d9f5 100%); border-color:#b79dd6; color:#4a3569; box-shadow:0 2px 0 rgba(100,75,130,.22);}
+#mzp-anon{width:19px !important; height:19px !important; min-height:0 !important; padding:0 !important; margin:0; flex:0 0 auto; accent-color:#7a5a9c;}
+#mzp-submit{
+  appearance:none; -webkit-appearance:none; flex:1 1 auto; min-width:132px; min-height:44px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  font-family:inherit !important; font-size:14.5px !important; font-weight:900 !important; letter-spacing:-.02em;
+  color:#ffffff !important; background:linear-gradient(180deg,#9375b3 0%,#6f5096 100%) !important;
+  border:1.5px solid #5a3f7e !important; border-radius:12px !important;
+  box-shadow:0 3px 0 #533a75, 0 8px 12px -8px rgba(70,45,110,.55) !important;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; white-space:nowrap;
+}
+#mzp-submit:active{transform:translateY(2px); box-shadow:0 1px 0 #533a75 !important;}
+#mzp-submit:disabled{opacity:.65;}
+#mzp-who{margin:0; font-size:11px; font-weight:800; color:#7b6b90; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere;}
+
+/* 기도 목록 — 새 기도부터 · [🙏 아멘 N] · [삭제] */
+#mzp-list{display:flex; flex-direction:column; gap:7px; min-width:0;}
+.mzp-item{
+  display:flex; flex-direction:column; gap:5px; min-width:0;
+  background:rgba(255,255,255,.9); border:1.5px solid rgba(138,105,168,.22); border-radius:13px; padding:9px 10px 9px 12px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(100,75,130,.08);
+}
+.mzp-item.mzp-mine{border-color:#c9b2e2;}
+.mzp-item.mzp-has-amen{border-color:#b79dd6; background:linear-gradient(180deg,#fbf7ff 0%,#f4ecfb 100%);}
+.mzp-text{margin:0; font-size:14.5px; font-weight:900; color:#271f33; letter-spacing:-.03em; line-height:1.42; word-break:keep-all; overflow-wrap:anywhere;}
+.mzp-meta{display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0; font-size:11.5px; font-weight:800; color:#7a6c8c; line-height:1.3;}
+.mzp-by{font-weight:900; color:#5d4b76; overflow-wrap:anywhere;}
+.mzp-by.mzp-anon-by{color:#7a6c8c;}
+.mzp-dot{color:#b8abc8;}
+.mzp-time{font-variant-numeric:tabular-nums;}
+.mzp-acts{display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;}
+.mzp-amen{
+  appearance:none; -webkit-appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:42px; padding:7px 14px; border-radius:999px;
+  font-family:inherit !important; font-size:13.5px !important; font-weight:900 !important; letter-spacing:-.02em;
+  color:#5d4b76 !important; background:#ffffff !important; border:1.5px solid #cdb9e0 !important;
+  box-shadow:0 2px 0 rgba(100,75,130,.18), 0 6px 10px -8px rgba(100,75,130,.4) !important;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; white-space:nowrap;
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+.mzp-amen:active{transform:translateY(2px) scale(.985); box-shadow:0 0 0 rgba(0,0,0,0) !important;}
+.mzp-amen.on{
+  background:linear-gradient(180deg,#a98bcc 0%,#8364ac 100%) !important; border-color:#6b4f93 !important; color:#ffffff !important;
+  box-shadow:0 3px 0 #5d4382, 0 8px 12px -8px rgba(80,55,120,.55) !important;
+}
+.mzp-amen .mzp-amen-n{font-variant-numeric:tabular-nums; font-weight:900;}
+.mzp-del{
+  appearance:none; -webkit-appearance:none; margin-left:auto; min-height:36px; padding:5px 10px; border-radius:999px;
+  font-family:inherit !important; font-size:11.5px !important; font-weight:900 !important;
+  color:#9b1c1c !important; background:#fff1f1 !important; border:1.5px solid #e2a5a5 !important;
+  box-shadow:0 2px 0 rgba(160,50,50,.14) !important; cursor:pointer; white-space:nowrap;
+}
+.mzp-del:active{transform:translateY(1px); box-shadow:none !important;}
+.mzp-empty{
+  display:flex; align-items:center; gap:9px; min-width:0; padding:12px 11px; border-radius:13px;
+  background:rgba(255,255,255,.78); border:1.5px dashed rgba(138,105,168,.45);
+}
+.mzp-empty .mzp-empty-ic{font-size:24px; line-height:1; flex:0 0 auto; filter:drop-shadow(0 2px 2px rgba(110,80,140,.22));}
+.mzp-empty p{margin:0; display:flex; flex-direction:column; gap:1px; min-width:0;}
+.mzp-empty b{font-size:13.5px; font-weight:900; color:#402f5c; letter-spacing:-.03em; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+.mzp-empty span{font-size:11.5px; font-weight:800; color:#7b6b90; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+.mzp-loading{padding:10px; text-align:center; font-size:12.5px; font-weight:800; color:#7b6b90;}
+
+/* ---------- ③ 좁은 화면(360px) ---------- */
+@media (max-width:380px){
+  #mz-tile-prayer .mz-tile-name{font-size:13px; letter-spacing:-.06em;}
+  #mz-tile-prayer .mz-tile-pill{font-size:10.5px; padding:2px 6px;}
+  #mz-tile-prayer .mz-tile-sub{font-size:9.5px; letter-spacing:-.045em;}
+  #mzp-card{padding:9px 9px 10px;}
+  #mzp-input{font-size:14px !important; min-height:44px !important;}
+  #mzp-anon-pill{font-size:12px; padding:6px 9px;}
+  #mzp-submit{font-size:13.5px !important; min-width:118px; padding:8px 10px !important;}
+  .mzp-text{font-size:14px;}
+  .mzp-amen{font-size:13px !important; padding:7px 12px;}
+}
+</style>
+
+<script id="build-401">
+/* ==========================================================================
+   ✨ 401) 2027-01-02 — 흥국 님 「교사 팁 말고 다른 거 하나」 → 「🙏 이번 주 기도 부탁」
+   ① 2×4 「고등부 라운지」의 💡 교사 꿀팁 타일 자리 → 🙏 이번 주 기도 부탁 타일
+      · 398 의 TILES 7번째 개체(공유 참조)를 그 자리에서 바꾼다 — 격자·높이·순서는 398 그대로
+        key 'tip' → 'prayer' · icon 🙏 · name 「이번 주 기도 부탁」 · mz-t-prayer
+      · 살아 있는 숫자 알약: 기도 N건 (없으면 「첫 기도」) · 보조 줄: 기도제목 · 아멘 누르기
+        (기도가 있으면 가장 새 기도 한 줄을 잘라 보여 준다)
+      · 398 이 타일을 다시 그릴 때마다(렌더·렌더 주기) 우리 글자를 다시 입힌다
+   ② 타일을 누르면 398 이 여는 #mz-tile-modal (data-open-tile="prayer" · 안쪽 #mzc-prayer) 안에
+      기도 카드(#mzp-card)를 채워 넣는다. 398 이 모달을 닫으면(finalizeClose) 함께 사라진다.
+      · 한 줄 기도 부탁 (placeholder 「예: 고3 수험생들 마음 지켜 주세요」 · maxlength 80)
+      · [익명으로 올리기] 체크 (기본 꺼짐) — 끄면 저장된 교사 이름, 켜면 「익명」으로 올라간다
+      · [🙏 기도 올리기] → PUT /bethel_mz_hub/prayers/{id}.json
+          = { text, by, byKey, anon, createdAt, amens: {} }
+      · 목록은 새 기도부터 — 글 · 올린 이름(또는 익명) · 시간(오늘 10:35 / 1/2)
+      · [🙏 아멘 N] 한 번 누르면 바로 진해지고 숫자 +1 (PUT …/prayers/{id}/amens/{교사키}.json)
+        한 번 더 누르면 취소 (DELETE 같은 주소) — 누르는 즉시 화면에 먼저 보여 주고 실패하면 되돌린다
+      · [삭제] 는 지정 관리자(isDesignatedEditor) 또는 올린 본인(byKey === 내 키)에게만 보인다
+        → 확인 창(openConfirmModal, 기존 꿀팁 삭제와 같은 방식) → DELETE …/prayers/{id}.json
+      · 기도가 없으면 따뜻한 첫 기도 안내 카드
+   ③ 쓰기는 오직 bethel_mz_hub/prayers 아래뿐 · bethel_state 쓰기 0 · canonJson · BethelSync 무변경
+      · 읽기는 bethel_mz_hub/prayers.json 하나 (열 때 · 새로고침 · 화면 복귀 · 30초마다)
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz401) return;
+
+  var HUB_ROOT = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_mz_hub';
+  var PRAYERS_URL = HUB_ROOT + '/prayers.json';
+  var TILE_GRID_ID = 'mz-tile-grid';
+  var TILE_ID = 'mz-tile-prayer';
+  var TILE_KEY = 'prayer';
+  var MODAL_ID = 'mz-tile-modal';
+  var CARD_ID = 'mzp-card';
+  var LIST_ID = 'mzp-list';
+  var MAX_LEN = 80;
+  var SUB_DEFAULT = '기도제목 · 아멘 누르기';
+  var PLACEHOLDER = '예: 고3 수험생들 마음 지켜 주세요';
+  var EMPTY_MAIN = '첫 번째 기도 부탁을 남겨 보세요 🙏';
+  var EMPTY_SUB = '아멘 한 번으로 함께 기도해요';
+  var TOAST_SUBMIT = '🙏 기도 부탁을 올렸어요.';
+  var TOAST_SUBMIT_ANON = '🙏 익명으로 기도 부탁을 올렸어요.';
+  var TOAST_DELETE = '🗑️ 기도 부탁을 지웠어요.';
+
+  var state = {
+    swapped: false,
+    loaded: false, loading: false, failed: false, lastFetchAt: 0, fetchPromise: null,
+    prayers: [], sig: '',
+    saving: false, busy: {},
+    injected: false, ver: 0, shownVer: -1
+  };
+
+  /* ===================== ⓪ 도우미 ===================== */
+  function byId(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function cutS(s, n) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function mzApi() { try { return window.__mz || null; } catch (e) { return null; } }
+  function myName() {
+    try { var a = mzApi(); if (a && typeof a.myName === 'function') return String(a.myName() || '').trim(); } catch (e0) { /* 무시 */ }
+    return '';
+  }
+  function myKey() {
+    try { var a = mzApi(); if (a && typeof a.myKey === 'function') return String(a.myKey() || 'anon'); } catch (e0) { /* 무시 */ }
+    return 'anon';
+  }
+  function isEditor() {
+    try { if (typeof isDesignatedEditor === 'function') return !!isDesignatedEditor(); } catch (e0) { /* 무시 */ }
+    try { var a = mzApi(); if (a && typeof a.isAdminNow === 'function') return !!a.isAdminNow(); } catch (e1) { /* 무시 */ }
+    return false;
+  }
+  function relTime(ms) {
+    var n = Number(ms) || 0;
+    if (!n) return '';
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var d = new Date(n + 9 * 3600 * 1000);
+    var same = d.getUTCFullYear() === now.getUTCFullYear() && d.getUTCMonth() === now.getUTCMonth() && d.getUTCDate() === now.getUTCDate();
+    if (same) return '오늘 ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
+  }
+  function findById(id) {
+    for (var i = 0; i < state.prayers.length; i++) if (state.prayers[i].id === id) return state.prayers[i];
+    return null;
+  }
+  function canDelete(p) {
+    if (!p) return false;
+    if (isEditor()) return true;
+    var k = myKey();
+    return !!(k && k !== 'anon' && p.byKey && p.byKey === k);
+  }
+
+  /* ===================== ① 타일 자리 바꾸기 — 398 TILES 7번째 개체를 그 자리에서 ===================== */
+  function swapTile() {
+    if (state.swapped) return true;
+    var api398 = null;
+    try { api398 = window.__mz398 || null; } catch (e) { api398 = null; }
+    if (!api398 || !api398.tiles) return false;
+    var t = null;
+    for (var i = 0; i < api398.tiles.length; i++) {
+      var x = api398.tiles[i];
+      if (x && (x.key === 'tip' || x.key === 'prayer')) { t = x; break; }
+    }
+    if (!t) return false;
+    t.key = TILE_KEY;
+    t.card = 'mz-card-prayer';
+    t.modalId = 'mzc-prayer';
+    t.cls = 'mz-t-prayer';
+    t.icon = '🙏';
+    t.name = '이번 주 기도 부탁';
+    state.swapped = true;
+    try { if (typeof api398.refreshTiles === 'function') api398.refreshTiles(); } catch (e1) { /* 무시 */ }
+    return true;
+  }
+
+  function tileTexts() {
+    var n = state.prayers.length;
+    var pill, sub;
+    if (!state.loaded) {
+      pill = state.failed ? '보기' : '기도';
+      sub = SUB_DEFAULT;
+    } else if (n === 0) {
+      pill = '첫 기도';
+      sub = SUB_DEFAULT;
+    } else {
+      pill = n + '건';
+      sub = cutS(state.prayers[0].text, 16);
+    }
+    return { pill: pill, sub: sub, n: n };
+  }
+
+  function patchTile() {
+    if (!swapTile()) return;
+    var grid = byId(TILE_GRID_ID);
+    if (!grid) return;
+    var tile = byId(TILE_ID);
+    if (!tile) {
+      try { if (window.__mz398 && typeof window.__mz398.refreshTiles === 'function') window.__mz398.refreshTiles(); } catch (e0) { /* 무시 */ }
+      tile = byId(TILE_ID);
+      if (!tile) return;
+    }
+    var tx = tileTexts();
+    var pillEl = tile.querySelector('.mz-tile-pill');
+    if (pillEl && pillEl.textContent !== tx.pill) pillEl.textContent = tx.pill;
+    var subEl = tile.querySelector('.mz-tile-sub');
+    if (!subEl) {
+      var bot = tile.querySelector('.mz-tile-bot');
+      if (bot) {
+        subEl = document.createElement('span');
+        subEl.className = 'mz-tile-sub';
+        subEl.textContent = tx.sub;
+        bot.appendChild(subEl);
+      }
+    } else if (subEl.textContent !== tx.sub) {
+      subEl.textContent = tx.sub;
+    }
+    var aria = '이번 주 기도 부탁 — ' + tx.pill + (tx.sub ? ', ' + tx.sub : '');
+    if (tile.getAttribute('aria-label') !== aria) tile.setAttribute('aria-label', aria);
+    if (tile.getAttribute('data-mzp-count') !== String(tx.n)) tile.setAttribute('data-mzp-count', String(tx.n));
+    var ld = state.loaded ? '1' : '0';
+    if (tile.getAttribute('data-mzp-loaded') !== ld) tile.setAttribute('data-mzp-loaded', ld);
+    if (tile.getAttribute('data-mzp-mode') !== 'prayer') tile.setAttribute('data-mzp-mode', 'prayer');
+  }
+
+  /* ===================== ② 기도 읽기 · 쓰기 (bethel_mz_hub/prayers 만) ===================== */
+  function normalize(raw) {
+    var out = [];
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (id) {
+      if (id.charAt(0) === '_') return;
+      var v = raw[id];
+      if (!v || typeof v !== 'object') return;
+      var text = String(v.text == null ? '' : v.text).replace(/\s+/g, ' ').trim().slice(0, MAX_LEN);
+      if (!text) return;
+      var amens = {};
+      if (v.amens && typeof v.amens === 'object') {
+        Object.keys(v.amens).forEach(function (k) { if (k.charAt(0) !== '_' && v.amens[k]) amens[k] = v.amens[k]; });
+      }
+      out.push({
+        id: id,
+        text: text,
+        by: String(v.by == null ? '' : v.by).replace(/\s+/g, ' ').trim().slice(0, 24),
+        byKey: String(v.byKey == null ? '' : v.byKey).slice(0, 60),
+        anon: v.anon === true,
+        createdAt: Number(v.createdAt || v.at) || 0,
+        amens: amens
+      });
+    });
+    out.sort(function (a, b) { return (b.createdAt - a.createdAt) || (a.id < b.id ? 1 : (a.id > b.id ? -1 : 0)); });
+    return out;
+  }
+
+  function fetchPrayers(force) {
+    if (state.loading && state.fetchPromise) return state.fetchPromise;
+    var now = Date.now();
+    if (!force) {
+      if (state.loaded && (now - state.lastFetchAt) < 4000) return Promise.resolve(state.prayers);
+      if (!state.loaded && state.lastFetchAt && (now - state.lastFetchAt) < 8000) return Promise.resolve(state.prayers);
+    }
+    state.loading = true;
+    state.fetchPromise = fetch(PRAYERS_URL, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (raw) {
+      state.loading = false;
+      state.loaded = true; state.failed = false;
+      state.lastFetchAt = Date.now();
+      var list = normalize(raw);
+      var sig = JSON.stringify(list);
+      state.prayers = list;
+      if (sig !== state.sig) { state.sig = sig; state.ver += 1; }
+      renderAll();
+      return state.prayers;
+    }).catch(function () {
+      state.loading = false;
+      state.failed = !state.loaded;
+      state.lastFetchAt = Date.now();
+      state.ver += 1;
+      renderAll();
+      return state.prayers;
+    });
+    return state.fetchPromise;
+  }
+
+  function rawWrite(method, url, body) {
+    var opts = { method: method, headers: {} };
+    if (method !== 'DELETE') {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body === undefined ? null : body);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return true;
+    }).catch(function () {
+      toast('저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.', 'warning');
+      return false;
+    });
+  }
+
+  function submitPrayer() {
+    if (state.saving) return;
+    var card = byId(CARD_ID);
+    if (!card) return;
+    var inp = card.querySelector('#mzp-input');
+    var chk = card.querySelector('#mzp-anon');
+    var btn = card.querySelector('#mzp-submit');
+    var text = String(inp && inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!text) {
+      toast('기도제목을 한 줄 적어 주세요 🙏', 'warning');
+      try { if (inp) inp.focus(); } catch (e0) { /* 무시 */ }
+      return;
+    }
+    if (text.length > MAX_LEN) text = text.slice(0, MAX_LEN);
+    var anon = !!(chk && chk.checked);
+    var nm = myName();
+    var key = myKey();
+    var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var rec = { text: text, by: anon ? '' : (nm || ''), byKey: key, anon: anon, createdAt: Date.now(), amens: {} };
+    state.saving = true;
+    if (btn) btn.disabled = true;
+    rawWrite('PUT', HUB_ROOT + '/prayers/' + encodeURIComponent(id) + '.json', rec).then(function (ok) {
+      state.saving = false;
+      if (btn) btn.disabled = false;
+      if (!ok) return;
+      state.loaded = true; state.failed = false;
+      state.prayers.unshift({ id: id, text: rec.text, by: rec.by, byKey: rec.byKey, anon: rec.anon, createdAt: rec.createdAt, amens: {} });
+      state.ver += 1;
+      if (inp) inp.value = '';
+      if (chk) chk.checked = false;
+      renderCard(false);
+      updateWho();
+      patchTile();
+      toast(anon ? TOAST_SUBMIT_ANON : TOAST_SUBMIT);
+    });
+  }
+
+  function toggleAmen(id) {
+    var p = findById(id);
+    if (!p) return;
+    if (state.busy[id]) return;
+    var key = myKey();
+    var wasOn = !!(p.amens && p.amens[key]);
+    if (!p.amens) p.amens = {};
+    if (wasOn) delete p.amens[key];
+    else p.amens[key] = { at: Date.now(), by: myName() || '' };
+    state.busy[id] = true;
+    state.ver += 1;
+    renderCard(false);   /* 누르는 즉시 진해지고 숫자 +1 */
+    patchTile();
+    var url = HUB_ROOT + '/prayers/' + encodeURIComponent(id) + '/amens/' + encodeURIComponent(key) + '.json';
+    var method = wasOn ? 'DELETE' : 'PUT';
+    var body = wasOn ? undefined : { at: Date.now(), by: myName() || '' };
+    rawWrite(method, url, body).then(function (ok) {
+      delete state.busy[id];
+      if (ok) return;
+      var pp = findById(id);
+      if (pp) {
+        if (!pp.amens) pp.amens = {};
+        if (wasOn) pp.amens[key] = { at: Date.now(), by: myName() || '' };
+        else delete pp.amens[key];
+      }
+      state.ver += 1;
+      renderCard(false);
+      patchTile();
+    });
+  }
+
+  function deletePrayer(id) {
+    var p = findById(id);
+    if (!p) return;
+    if (!canDelete(p)) { toast('지울 수 없어요.', 'warning'); return; }
+    if (state.busy[id]) return;
+    state.busy[id] = true;
+    rawWrite('DELETE', HUB_ROOT + '/prayers/' + encodeURIComponent(id) + '.json').then(function (ok) {
+      delete state.busy[id];
+      if (!ok) return;
+      state.prayers = state.prayers.filter(function (x) { return x.id !== id; });
+      state.ver += 1;
+      renderCard(false);
+      patchTile();
+      toast(TOAST_DELETE);
+    });
+  }
+
+  function askDelete(id) {
+    var p = findById(id);
+    if (!p) return;
+    if (!canDelete(p)) { toast('지울 수 없어요.', 'warning'); return; }
+    var run = function () { deletePrayer(id); };
+    try {
+      if (typeof openConfirmModal === 'function') {
+        openConfirmModal('기도 부탁 삭제', '「' + cutS(p.text, 20) + '」 기도 부탁을 지웁니다.\n되돌릴 수 없어요. 계속할까요?', run);
+        return;
+      }
+    } catch (e0) { /* 무시 */ }
+    run();
+  }
+
+  /* ===================== ③ 기도 카드 — 모달 안에 채우기 (#mzp-card) ===================== */
+  function cardHtml() {
+    return '<section class="mz-card mz-span2" id="' + CARD_ID + '" aria-label="이번 주 기도 부탁">' +
+      '<div class="mz-c-hd">' +
+        '<span class="mz-c-ic" aria-hidden="true">🙏</span>' +
+        '<div class="mz-c-t"><b>이번 주 기도 부탁</b><small>선생님·학생 1줄 기도제목 — 아멘 한 번으로 함께 기도해요</small></div>' +
+        '<span class="mz-chip" id="mzp-count">0건</span>' +
+      '</div>' +
+      '<div id="mzp-form">' +
+        '<input type="text" id="mzp-input" placeholder="' + esc(PLACEHOLDER) + '" maxlength="' + MAX_LEN + '" autocomplete="off" enterkeyhint="send" aria-label="이번 주 기도 부탁 한 줄">' +
+        '<div id="mzp-form-row">' +
+          '<label id="mzp-anon-pill" for="mzp-anon"><input type="checkbox" id="mzp-anon"><span>익명으로 올리기</span></label>' +
+          '<button type="button" id="mzp-submit">🙏 기도 올리기</button>' +
+        '</div>' +
+        '<p id="mzp-who"></p>' +
+      '</div>' +
+      '<div id="' + LIST_ID + '" aria-live="polite"></div>' +
+    '</section>';
+  }
+
+  function itemHtml(p, key, editor) {
+    var cnt = Object.keys(p.amens || {}).length;
+    var on = !!(p.amens && p.amens[key]);
+    var mine = !!(p.byKey && key !== 'anon' && p.byKey === key);
+    var canDel = editor || mine;
+    var who = (!p.anon && p.by) ? p.by : '익명';
+    var whoCls = p.anon ? 'mzp-by mzp-anon-by' : 'mzp-by';
+    return '<article class="mzp-item' + (on ? ' mzp-has-amen' : '') + (mine ? ' mzp-mine' : '') + '" data-mzp-id="' + esc(p.id) + '">' +
+      '<p class="mzp-text">' + esc(p.text) + '</p>' +
+      '<div class="mzp-meta">' +
+        '<span class="' + whoCls + '">' + esc(who) + '</span>' +
+        '<span class="mzp-dot" aria-hidden="true">·</span>' +
+        '<span class="mzp-time">' + esc(relTime(p.createdAt)) + '</span>' +
+      '</div>' +
+      '<div class="mzp-acts">' +
+        '<button type="button" class="mzp-amen' + (on ? ' on' : '') + '" data-mzp-amen="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="아멘 ' + cnt + '명 — 누르면 아멘, 한 번 더 누르면 취소">' +
+          '<span class="mzp-amen-e" aria-hidden="true">🙏</span> 아멘 <span class="mzp-amen-n">' + cnt + '</span>' +
+        '</button>' +
+        (canDel ? '<button type="button" class="mzp-del" data-mzp-del="' + esc(p.id) + '" aria-label="기도 부탁 삭제">삭제</button>' : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function emptyHtml(main, sub) {
+    return '<div class="mzp-empty" id="mzp-empty"><span class="mzp-empty-ic" aria-hidden="true">🙏</span>' +
+      '<p><b>' + esc(main) + '</b><span>' + esc(sub) + '</span></p></div>';
+  }
+
+  function updateWho() {
+    var card = byId(CARD_ID);
+    if (!card) return;
+    var chk = card.querySelector('#mzp-anon');
+    var pill = card.querySelector('#mzp-anon-pill');
+    var who = card.querySelector('#mzp-who');
+    var anon = !!(chk && chk.checked);
+    if (pill) {
+      if (anon && !pill.classList.contains('on')) pill.classList.add('on');
+      if (!anon && pill.classList.contains('on')) pill.classList.remove('on');
+    }
+    if (who) {
+      var t = anon
+        ? ('익명으로 올라가요 — 이름은 보이지 않아요 · ' + MAX_LEN + '자까지')
+        : ((myName() ? myName() + ' 선생님 이름으로 올라가요' : '이름 없이 익명으로 올라가요') + ' · ' + MAX_LEN + '자까지');
+      if (who.textContent !== t) who.textContent = t;
+    }
+  }
+
+  function renderCard(force) {
+    var card = byId(CARD_ID);
+    if (!card) return;
+    if (!force && state.shownVer === state.ver) return;
+    state.shownVer = state.ver;
+    var countEl = card.querySelector('#mzp-count');
+    if (countEl) {
+      var ct = state.prayers.length + '건';
+      if (countEl.textContent !== ct) countEl.textContent = ct;
+    }
+    updateWho();
+    var list = card.querySelector('#' + LIST_ID);
+    if (!list) return;
+    if (!state.loaded && state.loading) { list.innerHTML = '<div class="mzp-loading" id="mzp-loading">🙏 기도 부탁을 불러오는 중…</div>'; return; }
+    if (!state.loaded && state.failed) { list.innerHTML = emptyHtml('기도 부탁을 불러오지 못했어요', '연결을 확인하고 잠시 뒤 다시 열어 주세요'); return; }
+    if (!state.prayers.length) { list.innerHTML = emptyHtml(EMPTY_MAIN, EMPTY_SUB); return; }
+    var key = myKey();
+    var ed = isEditor();
+    var html = '';
+    for (var i = 0; i < state.prayers.length; i++) html += itemHtml(state.prayers[i], key, ed);
+    list.innerHTML = html;
+  }
+
+  function bindWrap(wrap) {
+    if (!wrap || wrap.__mzpBound) return;
+    wrap.__mzpBound = true;
+    wrap.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#mzp-submit')) { try { ev.preventDefault(); } catch (e0) { /* 무시 */ } submitPrayer(); return; }
+      var amen = t.closest('[data-mzp-amen]');
+      if (amen) { try { ev.preventDefault(); } catch (e1) { /* 무시 */ } toggleAmen(amen.getAttribute('data-mzp-amen')); return; }
+      var del = t.closest('[data-mzp-del]');
+      if (del) { try { ev.preventDefault(); } catch (e2) { /* 무시 */ } askDelete(del.getAttribute('data-mzp-del')); return; }
+    }, false);
+    wrap.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'mzp-anon') updateWho();
+    }, false);
+    wrap.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.id === 'mzp-input') {
+        try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+        submitPrayer();
+      }
+    }, false);
+  }
+
+  function prayerModalOpen() {
+    var m = byId(MODAL_ID);
+    if (!m || !m.classList.contains('open')) return false;
+    if (m.getAttribute('data-open-tile') === TILE_KEY) return true;
+    try { if (window.__mz398 && typeof window.__mz398.openKey === 'function' && window.__mz398.openKey() === TILE_KEY) return true; } catch (e0) { /* 무시 */ }
+    return false;
+  }
+
+  function injectCard(wrap) {
+    if (!wrap) return false;
+    if (wrap.querySelector('#' + CARD_ID)) return true;
+    wrap.insertAdjacentHTML('beforeend', cardHtml());
+    bindWrap(wrap);
+    state.shownVer = -1;
+    renderCard(true);
+    return true;
+  }
+
+  function patchModal() {
+    if (!prayerModalOpen()) { state.injected = false; return; }
+    var modal = byId(MODAL_ID);
+    if (!modal) return;
+    var wrap = modal.querySelector('.mz-tm-body');
+    if (!wrap) return;
+    if (!wrap.querySelector('#' + CARD_ID)) {
+      injectCard(wrap);
+      state.injected = true;
+      state.shownVer = -1;
+      renderCard(true);
+      fetchPrayers(false);
+      return;
+    }
+    if (!wrap.__mzpBound) bindWrap(wrap);
+    if (state.injected) renderCard(false);
+  }
+
+  function renderAll() {
+    try { patchTile(); } catch (e0) { /* 무시 */ }
+    try { renderCard(false); } catch (e1) { /* 무시 */ }
+  }
+
+  /* ===================== ④ 다시 입히기 · 이벤트 ===================== */
+  function patchAll() {
+    try { swapTile(); } catch (e0) { /* 무시 */ }
+    try { patchTile(); } catch (e1) { /* 무시 */ }
+    try { patchModal(); } catch (e2) { /* 무시 */ }
+  }
+
+  var rafPending = false;
+  function schedulePatch() {
+    if (rafPending) return;
+    rafPending = true;
+    var run = function () { rafPending = false; try { patchAll(); } catch (e) { /* 무시 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+
+  var docBound = false;
+  var rootObs = null, rootObsEl = null;
+  function bind401() {
+    if (!docBound) {
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t && t.closest && t.closest('#mz-refresh')) { try { fetchPrayers(true); } catch (e0) { /* 무시 */ } }
+      }, true);
+      docBound = true;
+    }
+    try {
+      var root = byId('mz-lounge');
+      if (root && root !== rootObsEl && typeof MutationObserver === 'function') {
+        if (rootObs) { try { rootObs.disconnect(); } catch (e0) { /* 무시 */ } }
+        rootObs = new MutationObserver(function () { schedulePatch(); });
+        rootObs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-open-tile', 'id'] });
+        rootObsEl = root;
+      }
+    } catch (e1) { /* 무시 */ }
+  }
+
+  function boot401() {
+    try { swapTile(); } catch (e0) { /* 무시 */ }
+    try { bind401(); } catch (e1) { /* 무시 */ }
+    try { patchAll(); } catch (e2) { /* 무시 */ }
+    try { fetchPrayers(true); } catch (e3) { /* 무시 */ }
+    var tries = 0;
+    var fast = setInterval(function () {
+      tries += 1;
+      try { bind401(); patchAll(); } catch (e4) { /* 무시 */ }
+      if (tries >= 40) clearInterval(fast);
+    }, 300);
+    try { setInterval(function () { try { bind401(); patchAll(); } catch (e5) { /* 무시 */ } }, 2000); } catch (e6) { /* 무시 */ }
+    try {
+      setInterval(function () {
+        if (document.hidden) return;
+        if (Date.now() - state.lastFetchAt < 30000) return;
+        try { fetchPrayers(true); } catch (e7) { /* 무시 */ }
+      }, 30000);
+    } catch (e8) { /* 무시 */ }
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        try { fetchPrayers(true); patchAll(); } catch (e9) { /* 무시 */ }
+      });
+    } catch (e10) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot401);
+  else boot401();
+  try { window.addEventListener('load', function () { try { bind401(); patchAll(); } catch (e) { /* 무시 */ } }); } catch (eL) { /* 무시 */ }
+
+  /* ===================== ⑤ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__mz401 = {
+    build: 401,
+    tileId: TILE_ID, tileKey: TILE_KEY, modalId: MODAL_ID, cardId: CARD_ID, listId: LIST_ID,
+    subDefault: SUB_DEFAULT, placeholder: PLACEHOLDER, emptyMain: EMPTY_MAIN, emptySub: EMPTY_SUB, maxLen: MAX_LEN,
+    loaded: function () { return state.loaded; },
+    prayers: function () { return JSON.parse(JSON.stringify(state.prayers)); },
+    state: function () {
+      var chk = byId('mzp-anon');
+      return { loaded: state.loaded, loading: state.loading, failed: state.failed, saving: state.saving, injected: state.injected, anon: !!(chk && chk.checked) };
+    },
+    isEditor: isEditor, myKey: myKey, myName: myName, canDelete: canDelete, relTime: relTime,
+    fetchPrayers: function () { return fetchPrayers(true); },
+    patch: patchAll
   };
 })();
 </script>
