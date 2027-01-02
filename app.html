@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 18:14';
+const APP_BUILD = '2027-01-02 18:22';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -54037,6 +54037,12 @@ var BethelSync = (function () {
         if (sFilled >= 8 && cFilled < sFilled * 0.5 && (sFilled - cFilled) >= 5) { block(key, '신상 ' + sFilled + '→' + cFilled); return; }
       } else if (key === 'teachers') {
         if (sLen >= 5 && cLen < sLen - Math.max(1, Math.floor(sLen * 0.1))) block(key, sLen + '→' + cLen);
+        else {
+          /* 🔒 413) 교사 생일 대량 소실 차단 — 인원수는 그대로인데 생일이 빈칸으로 덮이는 경우 */
+          var sB = (srv.teachers || []).filter(function (x) { return x && String(x.birth == null ? '' : x.birth).trim(); }).length;
+          var cB = (cur.teachers || []).filter(function (x) { return x && String(x.birth == null ? '' : x.birth).trim(); }).length;
+          if (sB >= 4 && cB < sB - 2) block(key, '교사 생일 ' + sB + '→' + cB);
+        }
       } else if (key === 'meetings') {
         /* ⚡ 340) 2026-12-29 s=205 사고 — 옛 탭의 12/20 1건짜리 meetings 가 서버 3건을 덮었다.
            teachers 처럼 감소를 차단하되, 사용자가 회의록 [삭제] 단추(deleteMeetingRecord → markExplicitMeetingDelete)로
@@ -54573,9 +54579,10 @@ var BethelSync = (function () {
            페이지를 연 뒤 사용자가 실제로 고친 배열(오프라인 편집 등)이면 그대로 둔다 → 정상 push(PATCH). */
         var sig = initialArraySigs && initialArraySigs[k];
         var nowSig = sigOfText(canonJsonNoMedia(Array.isArray(appState[k]) ? appState[k] : []));
-        var mismatchAtOpen = !!(sig && sig.snap !== null && sig.snap !== sig.cur);
+        /* 🔒 413: 사진-only 차이(lite/full 폴백·옛 사진)로 인한 첫 pull 옛 배열 덮어쓰기 차단 —
+           mismatchAtOpen 조건 제거. 열린 뒤 이 배열을 건드리지 않았으면(untouchedSinceOpen) 사진 유무와 관계없이 버린다. */
         var untouchedSinceOpen = !!(sig && sig.cur === nowSig);
-        if (mismatchAtOpen && untouchedSinceOpen) {
+        if (untouchedSinceOpen) {
           delete pending[k];
           pendingArraysDiscarded += 1;
         }
