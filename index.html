@@ -1744,10 +1744,15 @@
     state.date = kstDateStr();
     /* 🗓️ 320b) 흥국 님 "그리고 토요일, 일요일은 제외" — 월~금(평일, KST)에만 표시. 토·일은 기도 바를 완전히 숨긴다 */
     var kstDow = new Date(state.date + 'T00:00:00Z').getUTCDay();
+    /* 🙏 400) 이번 주말만 미리보기 — 2027-01-02(토)·2027-01-03(일)은 주말에도 미리보기로 표시하고, 2027-01-04(월)부터 다시 평일만 */
+    var WEEKEND_PREVIEW_DATES = { '2027-01-02': 1, '2027-01-03': 1 };
     if (kstDow === 0 || kstDow === 6) {
-      bar.hidden = true;
-      bar.setAttribute('data-weekend', '1');
-      return;
+      if (!WEEKEND_PREVIEW_DATES[state.date]) {
+        bar.hidden = true;
+        bar.setAttribute('data-weekend', '1');
+        return;
+      }
+      bar.setAttribute('data-weekend', '0');
     }
     /* 🕐 321) 2027-01-04(월) 정식 시작 전에는 미리보기 — 배지 표시 · 라이브 bethel_daily_prayer 요청 0 */
     state.preview = state.date < PREVIEW_START;
@@ -2842,6 +2847,7 @@
     }
     function layout() {
       var compact = noticeShowing();
+      section.hidden = false; section.style.display = '';   /* 400) 지난번에 접었어도 다시 펴고 재어 본다 */
       section.classList.toggle('is-compact', compact);
       var wrapEl = section.parentNode;
       if (wrapEl && wrapEl.classList) wrapEl.classList.toggle('has-notice', compact);
@@ -2849,6 +2855,8 @@
       var n = Math.min(compact ? 2 : 3, Math.max(1, upcoming.length));
       render(n);
       while (n > 1 && overflows()) { n -= 1; render(n); }
+      /* 400) 주일 위로 배너 + 오늘의 기도 주인공 바가 함께 떠 1줄도 넘치면 일정 카드를 접어 한 화면(스크롤 0) 유지 */
+      if (overflows()) { section.hidden = true; section.style.display = 'none'; }
     }
     window.homeScheduleRelayout = layout;
     function eventsArray(list) {
@@ -4088,6 +4096,7 @@ html:not(.home-chip-off) .hero-ci-badge{padding:2px 8px; border-radius:12px;}
   }
   watch(document.getElementById('qt-prayer'));
   watch(document.getElementById('home-admin-btn'));
+  watch(document.getElementById('sun-comfort'));
   window.addEventListener('load', function () { setTimeout(relayout, 60); });
   window.__v391 = { relayout: relayout };
 })();
