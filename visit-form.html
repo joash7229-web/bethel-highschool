@@ -66,6 +66,15 @@
   .vf-list{padding:2px 14px 0}
   .stu-card{background:#fff;border:1.6px solid #e1efec;border-radius:18px;padding:13px 13px 14px;margin-bottom:10px;box-shadow:0 5px 16px -14px rgba(15,23,42,.4)}
   .stu-card.written{border-color:#9bded3;background:#fbfffe}
+  /* 📌 407) 기존 기록 상자 — 같은 날 또 심방해도 덮어쓰지 않고 이어서 저장된다 */
+  .stu-card.has-prev{border-color:#7fd1c5;background:#f8fefd}
+  .prev-box{margin-top:8px;padding:9px 10px 10px;border-radius:12px;background:#eef8f6;border:1.5px solid #b7e3dc}
+  .prev-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px}
+  .prev-title{font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:#0f5a55;line-height:1.35}
+  .prev-count{display:inline-flex;align-items:center;font-size:12px;font-weight:900;color:#5b21b6;background:#ede9fe;border:1px solid #c4b5fd;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .prev-line{display:flex;align-items:flex-start;gap:5px;margin-top:2px;font-size:13.5px;font-weight:700;color:#1f3f3b;line-height:1.45;min-width:0}
+  .prev-line .pk{flex:0 0 auto;font-weight:900;color:#0f766e;white-space:nowrap}
+  .prev-line .pv{flex:1 1 auto;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
   .stu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;min-width:0}
   .stu-name{flex:0 0 auto;font-size:17px;font-weight:800;letter-spacing:-.02em;color:#0f172a;white-space:nowrap}
   /* 📞 352) 학생 본인 전화번호 + 바로 전화·문자 — 이름과 같은 첫 줄 오른쪽 끝(줄바꿈 0) */
@@ -141,6 +150,8 @@
   .done-ic{width:64px;height:64px;margin:0 auto 10px;border-radius:999px;background:linear-gradient(180deg,#34d399,#059669);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
   .done-card h2{margin:0 0 6px;font-size:21px;font-weight:900;letter-spacing:-.03em;color:#065f46;text-align:center;line-height:1.3;overflow-wrap:anywhere}
   .done-sub{margin:0 0 12px;font-size:13.5px;font-weight:700;color:#3f7a66;text-align:center;line-height:1.5}
+  .done-append{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1.6px solid #6ee7b7;color:#065f46;font-size:14.5px;font-weight:900;text-align:center;line-height:1.4}
+  .done-row-appended{display:inline-flex;align-items:center;font-size:11.5px;font-weight:900;color:#0f766e;background:#e6f6f3;border:1px solid #99e0d5;border-radius:999px;padding:2px 7px;white-space:nowrap}
   .done-counts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px}
   .done-count-chip{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:800;background:#ffffff;border:1.5px solid #a7f3d0;border-radius:999px;padding:4px 10px;color:#065f46}
   .done-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -148,7 +159,7 @@
   .done-row-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   .done-row-name{font-size:17px;font-weight:900;color:#0f172a;letter-spacing:-.02em}
   .done-row-chips{font-size:13px;font-weight:800;color:#0f766e}
-  .done-row-line{font-size:14.5px;font-weight:700;color:#334155;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+  .done-row-line{font-size:14.5px;font-weight:700;color:#334155;margin-top:5px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
   .done-row-line .k{color:#0f766e;font-weight:800;margin-right:3px}
   .done-acts{display:flex;flex-direction:column;gap:8px}
   .done-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:900;letter-spacing:-.02em;cursor:pointer}
@@ -217,6 +228,7 @@
     <div class="done-ic" aria-hidden="true">✓</div>
     <h2 id="vf-done-title"></h2>
     <p class="done-sub">저장한 기록은 벧엘교회 고등부 앱 심방 탭에 <b>💬 카톡 링크</b> 표시로 바로 모입니다.</p>
+    <div id="vf-done-append" class="done-append hidden">📌 기존 기록에 이어서 저장했어요</div>
     <div id="vf-done-counts" class="done-counts"></div>
     <ul id="vf-done-list" class="done-list"></ul>
     <div class="done-acts">
@@ -268,6 +280,7 @@
     saving: false,
     saveError: false,
     loadedDate: '',
+    justSaved: null,   /* 📌 407) 방금 저장 결과 [{stu, payload, appended}] — 완료 화면용 */
     requestSeq: 0
   };
 
@@ -371,8 +384,81 @@
     var ms = METHODS.filter(function (m) { return !!picked[m]; });
     return { methods: ms, prayer: String((p && p.prayer) || ''), note: String((p && p.note) || '') };
   }
-  function buildPayload(stu, e) {
-    var ms = METHODS.filter(function (m) { return e.methods.indexOf(m) >= 0; });
+  /* 📌 407) 같은 날 같은 학생을 또 심방해도 덮어쓰지 않고 「이어서 저장」한다.
+     기존 기록(methods·prayer·note)은 그대로 두고 새 내용을 뒤에 붙이며,
+     회차별 원문은 history 배열에 차곡차곡 남긴다. */
+  function historyList(p) {
+    var h = p && p.history;
+    var arr = [];
+    if (Array.isArray(h)) arr = h;
+    else if (h && typeof h === 'object') {
+      arr = Object.keys(h).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) { return h[k]; });
+    }
+    var out = [];
+    arr.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var picked = {};
+      if (Array.isArray(item.methods)) item.methods.forEach(function (raw) { var m = normMethod(raw); if (METHODS.indexOf(m) >= 0) picked[m] = true; });
+      if (!Object.keys(picked).length && item.method) { var m1 = normMethod(item.method); if (METHODS.indexOf(m1) >= 0) picked[m1] = true; }
+      out.push({
+        methods: METHODS.filter(function (m) { return !!picked[m]; }),
+        prayer: String(item.prayer || '').trim(),
+        note: String(item.note || '').trim(),
+        savedAt: Number(item.savedAt) || 0
+      });
+    });
+    return out;
+  }
+  function serverRecordHasData(p) {
+    if (!p || typeof p !== 'object') return false;
+    if (entryHasData(entryFromPayload(p))) return true;
+    return historyList(p).length > 0;
+  }
+  function existingRecord(sid) {
+    var p = state.server && state.server[sid];
+    return serverRecordHasData(p) ? p : null;
+  }
+  function hasAnyExisting() {
+    if (!state.cls) return false;
+    for (var i = 0; i < state.cls.students.length; i++) {
+      if (existingRecord(state.cls.students[i].id)) return true;
+    }
+    return false;
+  }
+  /* 새 줄을 기존 줄 뒤에 붙이되, 이미 있는 줄과 똑같은 줄은 건너뛴다 */
+  function appendLines(existing, incoming) {
+    var ex = String(existing == null ? '' : existing).trim();
+    var nw = String(incoming == null ? '' : incoming).trim();
+    if (!nw) return ex;
+    if (!ex) return nw;
+    var exLines = ex.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var add = nw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && exLines.indexOf(s) < 0; });
+    if (!add.length) return ex;
+    return ex + '\n' + add.join('\n');
+  }
+  function buildMergedPayload(base, stu, e, now) {
+    var newMs = METHODS.filter(function (m) { return e.methods.indexOf(m) >= 0; });
+    var newPrayer = String(e.prayer || '').trim();
+    var newNote = String(e.note || '').trim();
+    var hasBase = serverRecordHasData(base);
+    var mergedMethods, mergedPrayer, mergedNote, history;
+    if (hasBase) {
+      var prev = entryFromPayload(base);
+      mergedMethods = METHODS.filter(function (m) { return prev.methods.indexOf(m) >= 0 || newMs.indexOf(m) >= 0; });
+      mergedPrayer = appendLines(prev.prayer, newPrayer);
+      mergedNote = appendLines(prev.note, newNote);
+      history = historyList(base);
+      if (!history.length) {
+        /* history 없이 저장된 옛 기록은 첫 회차로 되살린다 */
+        history = [{ methods: prev.methods, prayer: prev.prayer, note: prev.note, savedAt: Number(base.updatedAt) || 0 }];
+      }
+    } else {
+      mergedMethods = newMs;
+      mergedPrayer = newPrayer;
+      mergedNote = newNote;
+      history = [];
+    }
+    history.push({ methods: newMs, prayer: newPrayer, note: newNote, savedAt: now });
     return {
       id: 'inbox_' + state.cls.key + '_' + state.date + '_' + stu.id,
       classKey: state.cls.key,
@@ -381,13 +467,45 @@
       studentId: stu.id,
       studentName: stu.name,
       teacherName: state.cls.teacherName || '',
-      methods: ms,
-      method: ms.length ? ms[0] : '',
-      prayer: String(e.prayer || '').trim(),
-      note: String(e.note || '').trim(),
+      methods: mergedMethods,
+      method: mergedMethods.length ? mergedMethods[0] : '',
+      prayer: mergedPrayer,
+      note: mergedNote,
+      history: history,
       source: 'kakao_link',
-      updatedAt: Date.now()
+      updatedAt: now
     };
+  }
+  /* 저장 직전에 그 학생 기록만 서버에서 새로 읽는다 — 다른 선생님이 먼저 저장했어도 안 겹치게 */
+  function fetchFreshRecord(sid) {
+    return fetch(studentUrl(sid), { method: 'GET', cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+        return null;
+      })
+      .catch(function () {
+        /* 조회가 안 되면 화면에 불러 둔 기록이라도 지키며 이어 쓴다 */
+        return state.server[sid] || null;
+      });
+  }
+  function prevBoxHtml(p) {
+    var prev = entryFromPayload(p);
+    var hlen = historyList(p).length || 1;
+    var lines = '';
+    if (prev.methods.length) {
+      lines += '<div class="prev-line"><span class="pk">방법</span><span class="pv">' +
+        esc(prev.methods.map(function (m) { return METHOD_ICON[m] + ' ' + m; }).join(' · ')) + '</span></div>';
+    }
+    if (prev.prayer) lines += '<div class="prev-line"><span class="pk">🙏 기도제목</span><span class="pv">' + esc(prev.prayer) + '</span></div>';
+    if (prev.note) lines += '<div class="prev-line"><span class="pk">📝 특이사항</span><span class="pv">' + esc(prev.note) + '</span></div>';
+    return '<div class="prev-box" data-prev-box="1">' +
+      '<div class="prev-head"><span class="prev-title">📌 기존 기록 (이어서 저장돼요)</span>' +
+      (hlen > 1 ? '<span class="prev-count">+ 이전 ' + hlen + '회</span>' : '') + '</div>' +
+      lines + '</div>';
   }
   function dateUrl() {
     return INBOX_ROOT + '/' + encodeURIComponent(state.cls.key) + '/' + encodeURIComponent(state.date) + '.json';
@@ -490,10 +608,11 @@
 
   function cardHtml(stu) {
     var e = state.entries[stu.id] || blankEntry();
+    var prevRec = existingRecord(stu.id);
     var sid = esc(stu.id);
     var exp = !!state.expanded[stu.id];
     var hasNote = !!String(e.note || '').trim();
-    var written = entryHasData(e);
+    var written = entryHasData(e) || !!prevRec;
     var toggleCls = 'note-toggle' + (exp ? ' expanded' : '') + (hasNote ? ' has-note' : '');
     var toggleInner = exp ? '특이사항 접기' : (hasNote ? '<span class="nt-dot" aria-hidden="true">●</span> 특이사항' : '+ 특이사항');
     var chips = METHODS.map(function (m) {
@@ -511,20 +630,24 @@
           '<a class="stu-cta stu-cta-sms" href="sms:' + digits + '" aria-label="' + esc(stu.name) + '에게 문자" title="문자 보내기">💬</a>' +
         '</div>'
       : '';
-    return '<div class="stu-card' + (written ? ' written' : '') + '" data-sid="' + sid + '">' +
+    var prevHtml = prevRec ? prevBoxHtml(prevRec) : '';
+    var phPrayer = prevRec ? '기도제목 추가 (선택)' : '기도제목 한 줄 (선택)';
+    var phNote = prevRec ? '새 특이사항이 있으면 여기에 적어 주세요' : '특별한 일이 있을 때만 적어 주세요';
+    return '<div class="stu-card' + (written ? ' written' : '') + (prevRec ? ' has-prev' : '') + '" data-sid="' + sid + '">' +
       '<div class="stu-head">' +
         '<div class="stu-name">' + esc(stu.name) + '</div>' +
         contact +
       '</div>' +
+      prevHtml +
       '<div class="chips" role="group" aria-label="' + esc(stu.name) + ' 심방 방법 (여러 개 고를 수 있어요)">' + chips + '</div>' +
       '<div class="stu-row3">' +
         '<label class="sr-only" for="prayer_' + sid + '">' + esc(stu.name) + ' 기도제목</label>' +
-        '<input type="text" class="in prayer-in" id="prayer_' + sid + '" data-field="prayer" maxlength="200" autocomplete="off" placeholder="기도제목 한 줄 (선택)" value="' + esc(e.prayer) + '" />' +
+        '<input type="text" class="in prayer-in" id="prayer_' + sid + '" data-field="prayer" maxlength="200" autocomplete="off" placeholder="' + phPrayer + '" value="' + esc(e.prayer) + '" />' +
         '<button type="button" class="' + toggleCls + '" data-act="toggle-note" aria-expanded="' + (exp ? 'true' : 'false') + '">' + toggleInner + '</button>' +
       '</div>' +
       '<div class="note-wrap"' + (exp ? '' : ' hidden') + '>' +
         '<label class="sr-only" for="note_' + sid + '">' + esc(stu.name) + ' 특이사항</label>' +
-        '<textarea class="in note-in" id="note_' + sid + '" data-field="note" rows="2" maxlength="300" placeholder="특별한 일이 있을 때만 적어 주세요">' + esc(e.note) + '</textarea>' +
+        '<textarea class="in note-in" id="note_' + sid + '" data-field="note" rows="2" maxlength="300" placeholder="' + phNote + '">' + esc(e.note) + '</textarea>' +
       '</div>' +
     '</div>';
   }
@@ -557,6 +680,7 @@
       hint.classList.remove('hidden');
     } else if (n === 0) {
       if (pn) { hint.textContent = '🙏 담당 목사님께 한마디만 저장할 수 있어요.'; hint.classList.remove('hidden'); }
+      else if (hasAnyExisting()) { hint.textContent = '기존 기록에 이어서 저장돼요. 새 내용만 적어 주세요.'; hint.classList.remove('hidden'); }
       else { hint.textContent = '전화·카톡/문자·만남·기도 중 하나를 누르거나 기도제목을 적어 주세요.'; hint.classList.remove('hidden'); }
     } else {
       hint.classList.add('hidden');
@@ -576,6 +700,7 @@
     state.expanded = {};
     state.pastorNote = '';
     state.serverPastorNote = '';
+    state.justSaved = null;
     state.loadedDate = '';
     setPastorNoteOpen(false);
     updateDateUI();
@@ -601,8 +726,11 @@
             if (String(sid).charAt(0) === '_') return;   /* 🙏 346) _pastorNote 등 내부 키는 학생 기록이 아니다 */
             var p = data[sid];
             if (!p || typeof p !== 'object') return;
+            if (!serverRecordHasData(p)) return;
             state.server[sid] = p;
-            state.entries[sid] = entryFromPayload(p);
+            /* 📌 407) 기존 기록은 카드 안 「📌 기존 기록」 상자에만 보여 주고
+               새 입력칸은 비워 둔다 — 새로 심방한 내용만 적으면 이어서 저장된다 */
+            state.entries[sid] = blankEntry();
           });
           var pn = data._pastorNote;
           if (pn && typeof pn === 'object' && String(pn.text || '').trim()) {
@@ -633,7 +761,7 @@
     var listEl = $('vf-list');
     var card = listEl.querySelector('.stu-card[data-sid="' + sid + '"]');
     if (!card) return;
-    card.classList.toggle('written', entryHasData(state.entries[sid]));
+    card.classList.toggle('written', entryHasData(state.entries[sid]) || !!existingRecord(sid));
   }
   function syncNoteToggle(sid) {
     var listEl = $('vf-list');
@@ -687,57 +815,79 @@
     if (!saved.length && !pnChanged) return;
     var ops = [];
     saved.forEach(function (x) {
-      var payload = buildPayload(x.stu, x.e);
-      ops.push({ sid: x.stu.id, method: 'PUT', body: JSON.stringify(payload), payload: payload });
+      ops.push({ kind: 'student', sid: x.stu.id, stu: x.stu, e: x.e });
     });
-    /* 예전에 이 날짜에 저장된 기록이 있는데 이제 비운 학생은 지운다 */
-    Object.keys(state.server || {}).forEach(function (sid) {
-      if (!studentById(sid)) return;
-      var e = state.entries[sid];
-      if (!entryHasData(e)) ops.push({ sid: sid, method: 'DELETE', body: null, payload: null });
-    });
+    /* 📌 407) 기존 기록은 지우지 않는다 — 입력칸이 비어 있는 학생은 그냥 그대로 둔다 */
     /* 🙏 346) 담당 목사님께 한마디 — 새 글이 있으면 PUT, 지웠으면 DELETE */
     if (pnChanged) {
-      if (pnText) ops.push({ sid: '_pastorNote', url: noteUrl(), method: 'PUT', body: JSON.stringify(buildPastorNotePayload(pnText)), payload: null, note: true });
-      else ops.push({ sid: '_pastorNote', url: noteUrl(), method: 'DELETE', body: null, payload: null, note: true });
+      if (pnText) ops.push({ kind: 'note', sid: '_pastorNote', method: 'PUT', body: JSON.stringify(buildPastorNotePayload(pnText)) });
+      else ops.push({ kind: 'note', sid: '_pastorNote', method: 'DELETE', body: null });
     }
 
     state.saving = true;
     state.saveError = false;
+    state.justSaved = null;
     renderStatus();
     updateSaveBar();
 
     var i = 0;
-    var putSuccess = {};
+    var putSuccess = {};   /* sid -> { payload, appended } */
     var delSuccess = {};
     function next() {
       if (i >= ops.length) return Promise.resolve();
       var op = ops[i++];
-      var init = { method: op.method, cache: 'no-store' };
-      if (op.body != null) { init.headers = { 'Content-Type': 'application/json' }; init.body = op.body; }
-      return fetch(op.url || studentUrl(op.sid), init).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text ? res.text() : '';
-      }).then(function () {
-        if (op.note) state.serverPastorNote = (op.method === 'PUT') ? pnText : '';
-        else if (op.method === 'PUT') putSuccess[op.sid] = op.payload;
-        else delSuccess[op.sid] = true;
-        return next();
+      if (op.kind === 'note') {
+        var nInit = { method: op.method, cache: 'no-store' };
+        if (op.body != null) { nInit.headers = { 'Content-Type': 'application/json' }; nInit.body = op.body; }
+        return fetch(noteUrl(), nInit).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text ? res.text() : '';
+        }).then(function () {
+          state.serverPastorNote = (op.method === 'PUT') ? pnText : '';
+          return next();
+        });
+      }
+      /* 학생 1명: 저장 직전에 서버 최신 기록을 다시 읽어와(다른 선생님이 먼저 저장했어도)
+         기존 기록 뒤에 새 내용을 이어 붙인다 */
+      return fetchFreshRecord(op.sid).then(function (fresh) {
+        var had = serverRecordHasData(fresh);
+        var payload = buildMergedPayload(had ? fresh : null, op.stu, op.e, Date.now());
+        return fetch(studentUrl(op.sid), {
+          method: 'PUT', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text ? res.text() : '';
+        }).then(function () {
+          putSuccess[op.sid] = { payload: payload, appended: had };
+          return next();
+        });
       });
     }
 
     next().then(function () {
       state.saving = false;
-      Object.keys(putSuccess).forEach(function (sid) { state.server[sid] = putSuccess[sid]; });
+      Object.keys(putSuccess).forEach(function (sid) {
+        state.server[sid] = putSuccess[sid].payload;
+        state.entries[sid] = blankEntry();   /* 완료 뒤 「이어서 수정하기」에서도 새 입력칸은 빈칸 */
+      });
       Object.keys(delSuccess).forEach(function (sid) { delete state.server[sid]; });
+      state.justSaved = saved.filter(function (x) { return !!putSuccess[x.stu.id]; }).map(function (x) {
+        return { stu: x.stu, payload: putSuccess[x.stu.id].payload, appended: putSuccess[x.stu.id].appended };
+      });
       renderStatus();
       updateSaveBar();
       showDone();
     }).catch(function () {
       state.saving = false;
-      Object.keys(putSuccess).forEach(function (sid) { state.server[sid] = putSuccess[sid]; });
+      Object.keys(putSuccess).forEach(function (sid) {
+        state.server[sid] = putSuccess[sid].payload;
+        state.entries[sid] = blankEntry();
+      });
       Object.keys(delSuccess).forEach(function (sid) { delete state.server[sid]; });
       state.saveError = true;
+      renderList();
       renderStatus();
       updateSaveBar();
       try { window.scrollTo(0, 0); } catch (err) {}
@@ -746,27 +896,39 @@
 
   /* ---------------- 저장 완료 화면 ---------------- */
   function showDone() {
-    var saved = enteredStudents();
+    var saved = Array.isArray(state.justSaved) ? state.justSaved : [];
     var pnText = pastorNoteText();
     var counts = { '전화': 0, '카톡/문자': 0, '만남': 0, '기도': 0 };
-    saved.forEach(function (x) { x.e.methods.forEach(function (m) { if (counts[m] != null) counts[m]++; }); });
+    var anyAppended = false;
+    saved.forEach(function (x) {
+      if (x.appended) anyAppended = true;
+      (x.payload.methods || []).forEach(function (m) { if (counts[m] != null) counts[m]++; });
+    });
     $('vf-done-title').textContent = saved.length
       ? ('✅ ' + state.cls.className + ' 심방 기록 ' + saved.length + '명 저장 완료!')
       : ('✅ ' + state.cls.className + ' 담당 목사님께 한마디 저장 완료!');
+    var appendEl = $('vf-done-append');
+    if (appendEl) {
+      appendEl.textContent = '📌 기존 기록에 이어서 저장했어요';
+      appendEl.classList.toggle('hidden', !anyAppended);
+    }
     $('vf-done-counts').innerHTML = (saved.length ? METHODS.map(function (m) {
       return '<span class="done-count-chip">' + METHOD_ICON[m] + ' ' + m + ' ' + counts[m] + '</span>';
     }).join('') : '') +
       (pnText ? '<span class="done-count-chip vf-pn-chip">🙏 목사님께 한마디</span>' : '');
     $('vf-done-list').innerHTML = saved.map(function (x) {
-      var chips = x.e.methods.length ? x.e.methods.map(function (m) { return METHOD_ICON[m] + ' ' + m; }).join(' · ') : '';
+      var p = x.payload || {};
+      var ms = Array.isArray(p.methods) ? p.methods : [];
+      var chips = ms.length ? ms.map(function (m) { return METHOD_ICON[m] + ' ' + m; }).join(' · ') : '';
       var lines = '';
-      var prayer = String(x.e.prayer || '').trim();
-      var note = String(x.e.note || '').trim();
+      var prayer = String(p.prayer || '').trim();
+      var note = String(p.note || '').trim();
       if (prayer) lines += '<div class="done-row-line"><span class="k">🙏 기도제목</span>' + esc(prayer) + '</div>';
       if (note) lines += '<div class="done-row-line"><span class="k">📝 특이사항</span>' + esc(note) + '</div>';
       return '<li class="done-row" data-sid="' + esc(x.stu.id) + '">' +
         '<div class="done-row-top"><span class="done-row-name">' + esc(x.stu.name) + '</span>' +
-        (chips ? '<span class="done-row-chips">' + esc(chips) + '</span>' : '') + '</div>' +
+        (chips ? '<span class="done-row-chips">' + esc(chips) + '</span>' : '') +
+        (x.appended ? '<span class="done-row-appended">📌 이어서 저장</span>' : '') + '</div>' +
         lines + '</li>';
     }).join('') +
       (pnText ? '<li class="done-row vf-pn-done"><div class="done-row-top"><span class="done-row-name">🙏 담당 목사님께 한마디</span></div><div class="done-row-line">' + esc(pnText) + '</div></li>' : '');
