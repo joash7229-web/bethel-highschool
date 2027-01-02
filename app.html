@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 08:16';
+const APP_BUILD = '2027-01-02 08:53';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -74047,6 +74047,555 @@ img.mz-photo-preview{width:100%;max-height:170px;object-fit:cover;border-radius:
     land: landLounge,
     snapshot: function () { return writeLoungeSnapshot(); },
     snapshotKey: SNAP_KEY
+  };
+})();
+</script>
+
+<style id="build-398">
+/* ==========================================================================
+   ✨ 398) 2027-01-02 — 흥국 님 「라운지 이곳에서 하나 하나 선택을」
+   ① 396/397 「✨ 고등부 라운지」의 길게 쌓인 8장 카드 + 티저 줄 → 2×4 큰 타일 버튼 8개
+      (#mz-tile-grid · 노르딕 색 · 3D 입체감 · 타일마다 아이콘 + 이름 + 살아 있는 숫자 알약)
+   ② 타일을 누르면 그 모듈 하나만 #mz-tile-modal (max-width 480px · 안에서 스크롤 ·
+      부드러운 팝 등장 · 큰 ✕ + 닫기 · 바깥 탭 · Esc · 안드로이드 뒤로가기로 닫힘)
+      → 기존 396 카드(#mz-card-bday … #mz-card-school)를 그대로 옮겨 보여 준다
+   ③ 🎂 이달의 생일 모달(#mzc-bday) 안에 [📅 1년 전체 생일 달력 보기] 보조 단추
+   ④ 빠른 실행 「생일·운영·재정·자료」의 중복 [생일] 단추(#pq-birthday · #aq-birthday)만 숨김
+      (생일 달력 모달·함수는 그대로 · applyQuickGridSpan 이 홀/짝 자동 균형)
+   · 기존 build-340~397 규칙은 건드리지 않는다 (새 선택자만 #mz- / .mz- 이름으로 더한다)
+   ========================================================================== */
+
+/* ---------- ④ 빠른 실행 「생일·운영·재정·자료」 중복 [생일] 단추 숨김 ----------
+   (396~397 의 .pqm-list .pq-btn:not(...) display:flex !important 보다 세게 — 속성 id 4개로 이긴다) */
+body #pastor-quick-sec #pastor-quick-actions.pqm .pqm-list .pq-btn#pq-birthday#pq-birthday,
+body #pastor-admin-quick-sec #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#aq-birthday#aq-birthday{display:none !important;}
+
+/* ---------- ① 396 티저 줄 · 긴 카드 격자는 숨기고(카드는 모달에서만 보임) 2×4 타일 ---------- */
+#mz-lounge #mz-teaser{display:none !important;}
+#mz-lounge #mz-grid{display:none !important;}
+
+#mz-tile-grid{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  min-width:0; width:100%; max-width:100%; padding:0; margin:0;
+}
+.mz-tile{
+  appearance:none; -webkit-appearance:none; font-family:inherit !important;
+  position:relative; display:flex; flex-direction:column; justify-content:center; gap:5px;
+  min-width:0; min-height:66px; width:100%; padding:8px 10px 9px;
+  border-radius:16px; border:1.5px solid var(--mzt-bd,#e4dacb);
+  background:linear-gradient(180deg,var(--mzt-bg1,#fffdf9) 0%,var(--mzt-bg2,#f8f3ea) 100%);
+  color:#1d252c; cursor:pointer; text-align:left; letter-spacing:-.02em;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 var(--mzt-bd,#dccdb6), 0 9px 14px -10px rgba(80,60,35,.5);
+  transition:transform .1s ease, box-shadow .1s ease, filter .1s ease;
+  --mzt-ac:#2e6a7d; --mzt-acd:#1e4d5f; --mzt-bd:#c4daea; --mzt-bg1:#f4f9fc; --mzt-bg2:#e8f1f8;
+}
+.mz-tile:active{
+  transform:translateY(2px) scale(.99);
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 1px 0 rgba(120,95,60,.12), 0 3px 6px -4px rgba(80,60,35,.35);
+}
+.mz-tile:focus-visible{outline:3px solid rgba(46,106,125,.4); outline-offset:2px;}
+.mz-tile-top{display:flex; align-items:center; gap:6px; min-width:0; width:100%;}
+.mz-tile-ic{
+  flex:0 0 auto; width:25px; height:25px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center;
+  font-size:16px; line-height:1; background:rgba(255,255,255,.92); border:1px solid rgba(90,70,40,.10);
+  box-shadow:0 2px 0 rgba(90,70,40,.10), 0 4px 7px -5px rgba(90,70,40,.4);
+}
+.mz-tile-name{
+  flex:1 1 auto; min-width:0; font-size:15.5px; font-weight:900; letter-spacing:-.035em; line-height:1.15;
+  color:#1b242b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.mz-tile-bot{display:flex; align-items:center; gap:5px; min-width:0; width:100%;}
+.mz-tile-pill{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:2px; max-width:100%;
+  font-size:11.5px; font-weight:900; line-height:1.25; letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+  padding:3px 8px; border-radius:999px; white-space:nowrap;
+  color:var(--mzt-acd,#1e4d5f); background:#ffffff; border:1px solid var(--mzt-bd,#c4daea);
+  box-shadow:0 1px 0 rgba(0,0,0,.04), 0 1px 0 rgba(255,255,255,.9) inset;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.mz-tile-sub{
+  flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:800; line-height:1.25; color:#6f6659;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+/* 타일별 노르딕 색 — 396 카드와 같은 계열 (앰버 · 스카이 · 블러시 · 라벤더 · 커피 · 세이지 · 티얼 · 인디고) */
+.mz-tile.mz-t-bday{--mzt-ac:#c4863c;--mzt-acd:#8a5716;--mzt-bd:#ecd5ae;--mzt-bg1:#fffaf0;--mzt-bg2:#fdf2df;}
+.mz-tile.mz-t-event{--mzt-ac:#2e6a7d;--mzt-acd:#1e4d5f;--mzt-bd:#c4daea;--mzt-bg1:#f4f9fc;--mzt-bg2:#e8f1f8;}
+.mz-tile.mz-t-photo{--mzt-ac:#c2677a;--mzt-acd:#9b4a5b;--mzt-bd:#eec9d0;--mzt-bg1:#fdf5f5;--mzt-bg2:#fae7ea;}
+.mz-tile.mz-t-praise{--mzt-ac:#6c5b9e;--mzt-acd:#51417c;--mzt-bd:#cfc7e8;--mzt-bg1:#f7f5fd;--mzt-bg2:#ebe7f8;}
+.mz-tile.mz-t-drink{--mzt-ac:#9a5b2b;--mzt-acd:#75421b;--mzt-bd:#e6cbb0;--mzt-bg1:#fcf5ed;--mzt-bg2:#f5e8d9;}
+.mz-tile.mz-t-exam{--mzt-ac:#4f7d63;--mzt-acd:#39604a;--mzt-bd:#c3d9c9;--mzt-bg1:#f2f8f3;--mzt-bg2:#e6f0e8;}
+.mz-tile.mz-t-tip{--mzt-ac:#3e8a82;--mzt-acd:#2b6962;--mzt-bd:#c0dbd5;--mzt-bg1:#f1f9f7;--mzt-bg2:#e5f1ee;}
+.mz-tile.mz-t-school{--mzt-ac:#4c6286;--mzt-acd:#35496a;--mzt-bd:#cad1e2;--mzt-bg1:#f3f5fa;--mzt-bg2:#e8ecf5;}
+
+/* ---------- ② 단일 집중 모달 (#mz-tile-modal · z-index 55 → 기존 .modal(60) 이 그 위에 뜬다) ---------- */
+#mz-tile-modal{
+  z-index:55 !important;
+  align-items:center !important; justify-content:center !important;
+  padding:12px !important; padding-top:calc(12px + env(safe-area-inset-top)) !important;
+  background:rgba(22,26,32,.52) !important;
+  -webkit-backdrop-filter:blur(5px) !important; backdrop-filter:blur(5px) !important;
+}
+#mz-tile-modal.open{animation:mzTmFade .18s ease-out 1;}
+@keyframes mzTmFade{from{opacity:0}to{opacity:1}}
+#mz-tile-modal .mz-tm-sheet{
+  width:100%; max-width:480px; max-height:88vh; max-height:calc(100dvh - 24px);
+  display:flex; flex-direction:column; min-height:0; overflow:hidden;
+  background:#fbf8f3; border:1.5px solid #e0d4c2; border-radius:22px;
+  box-shadow:0 2px 0 rgba(255,255,255,.9) inset, 0 24px 48px -20px rgba(25,20,10,.55), 0 6px 16px -8px rgba(25,20,10,.35);
+}
+#mz-tile-modal.open .mz-tm-sheet{animation:mzTmPop .24s cubic-bezier(.2,.9,.3,1.12) 1;}
+@keyframes mzTmPop{from{opacity:0; transform:translateY(16px) scale(.955)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){
+  #mz-tile-modal.open, #mz-tile-modal.open .mz-tm-sheet{animation:none !important;}
+}
+#mz-tile-modal .mz-tm-head{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:10px 10px 10px 14px;
+  background:linear-gradient(135deg,#fffdf8 0%,#f7f0e4 55%,#f3ebde 100%);
+  border-bottom:1px solid #e6dccb;
+}
+#mz-tile-modal .mz-tm-heading{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:7px;}
+#mz-tile-modal .mz-tm-emoj{
+  flex:0 0 auto; width:32px; height:32px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center;
+  font-size:18px; line-height:1; background:#ffffff; border:1px solid rgba(90,70,40,.12);
+  box-shadow:0 2px 0 rgba(90,70,40,.10);
+}
+#mz-tile-modal .mz-tm-title{
+  flex:1 1 auto; min-width:0; font-size:18px; font-weight:900; letter-spacing:-.04em; color:#1c2a33; line-height:1.2;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#mz-tile-modal .mz-tm-x{
+  appearance:none; -webkit-appearance:none; flex:0 0 auto; width:42px; height:42px; border-radius:13px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-family:inherit !important; font-size:19px !important; font-weight:900 !important; line-height:1 !important;
+  color:#5a4a36 !important; background:#ffffff !important; border:1.5px solid #d9c9b2 !important; cursor:pointer;
+  box-shadow:0 2px 0 rgba(120,95,60,.18); -webkit-tap-highlight-color:transparent;
+}
+#mz-tile-modal .mz-tm-x:active{transform:translateY(1px) scale(.97); box-shadow:none; background:#f6efe4 !important;}
+#mz-tile-modal .mz-tm-body{
+  flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:10px 10px 12px; display:flex; flex-direction:column; gap:8px; background:#fbf8f3;
+}
+#mz-tile-modal .mz-tm-body > .mz-card{width:100%; max-width:100%; margin:0; flex:0 0 auto;}
+#mz-tile-modal .mz-tm-foot{
+  flex:0 0 auto; padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  background:#f5efe5; border-top:1px solid #e6dccb;
+}
+#mz-tile-modal .mz-tm-close{
+  appearance:none; -webkit-appearance:none; width:100%; min-height:48px; border-radius:14px;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  font-family:inherit !important; font-size:16px !important; font-weight:900 !important; letter-spacing:-.02em;
+  color:#3a2f20 !important; background:#ffffff !important; border:1.5px solid #d9c9b2 !important; cursor:pointer;
+  box-shadow:0 3px 0 rgba(120,95,60,.18), 0 6px 10px -8px rgba(80,60,35,.35);
+  -webkit-tap-highlight-color:transparent;
+}
+#mz-tile-modal .mz-tm-close:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(120,95,60,.18);}
+/* 생일 모달 안 [📅 1년 전체 생일 달력 보기] — 작고 단정한 보조 단추 */
+#mz-tile-modal .mz-tm-secondary{
+  appearance:none; -webkit-appearance:none; width:100%; min-height:44px; border-radius:13px;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  font-family:inherit !important; font-size:13.5px !important; font-weight:900 !important; letter-spacing:-.02em;
+  color:#6B4A1F !important; background:#FFF7E8 !important; border:1.5px solid #E0C79F !important; cursor:pointer;
+  box-shadow:0 2px 0 rgba(120,90,50,.16), 0 6px 10px -8px rgba(120,90,50,.35);
+  -webkit-tap-highlight-color:transparent;
+}
+#mz-tile-modal .mz-tm-secondary:active{transform:translateY(1px); box-shadow:none;}
+
+/* ---------- ③ 좁은 화면(360px) ---------- */
+@media (max-width:380px){
+  #mz-tile-grid{gap:7px;}
+  .mz-tile{min-height:62px; padding:7px 8px 8px; gap:4px;}
+  .mz-tile-ic{width:24px; height:24px; font-size:15px; border-radius:8px;}
+  .mz-tile-name{font-size:14.5px;}
+  .mz-tile-pill{font-size:11px; padding:2px 7px;}
+  .mz-tile-sub{font-size:10px;}
+  #mz-tile-modal{padding:8px !important;}
+  #mz-tile-modal .mz-tm-title{font-size:16.5px;}
+  #mz-tile-modal .mz-tm-x{width:40px; height:40px;}
+}
+@media (hover:hover){
+  .mz-tile:hover{filter:brightness(1.02);}
+}
+</style>
+
+<script id="build-398">
+/* ==========================================================================
+   ✨ 398) 2027-01-02 — 흥국 님 「라운지 이곳에서 하나 하나 선택을」
+   ① 396/397 라운지의 길게 쌓인 8장 카드 + 티저 줄 → 2×4 큰 타일 버튼 8개 (#mz-tile-grid)
+      · 이달의 생일 · 행사 D-Day · 지난주 한 컷 · 결단찬양 · 음료 주문 · 시험·수능 · 교사 꿀팁 · 학교 시험
+      · 타일마다 살아 있는 숫자 알약 (window.__mz 공개 함수만 읽는다 — DB 쓰기 0)
+   ② 타일을 누르면 그 모듈 하나만 #mz-tile-modal (max-width 480px · 안에서 스크롤) 로 크게 열림
+      · 기존 396 카드 노드(#mz-card-bday … #mz-card-school)를 그대로 옮겨 보여 준다
+      · 카드가 #mz-lounge 안(= 위임 핸들러 onRootClick/onRootInput/onRootChange 가 듣는 root)에
+        있으므로 모든 버튼 · 지정 관리자 권한 · bethel_mz_hub 읽기/쓰기 · 꿀팁 추가/삭제 ·
+        갤러리 큰 사진 축소 · 학교 시험일 입력이 100% 그대로 동작한다
+      · 396 render() 가 카드를 다시 그리면 MutationObserver 가 새 카드로 바꿔 끼운다
+      · 모달은 기존 .modal + openModal/closeModal 를 써서 ✕ · 닫기 · 바깥 탭 · Esc ·
+        안드로이드 뒤로가기(history)까지 기존 모달과 똑같이 닫힌다
+   ③ 🎂 이달의 생일 모달(#mzc-bday) 안에 [📅 1년 전체 생일 달력 보기] → 기존 openBirthdayModal()
+   ④ 기존 build-340~397 블록 · canonJson() · BethelSync 는 건드리지 않는다 (읽기·감싸기만)
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz398) return;
+
+  var MODAL_ID = 'mz-tile-modal';
+  var TILE_GRID_ID = 'mz-tile-grid';
+  var BODY_ID = 'mz-tile-body';
+  var GRID_ID = 'mz-grid';
+  var TILES = [
+    { key: 'bday',   card: 'mz-card-bday',   modalId: 'mzc-bday',   cls: 'mz-t-bday',   icon: '🎂', name: '이달의 생일' },
+    { key: 'event',  card: 'mz-card-event',  modalId: 'mzc-event',  cls: 'mz-t-event',  icon: '📅', name: '행사 D-Day' },
+    { key: 'photo',  card: 'mz-card-photo',  modalId: 'mzc-photo',  cls: 'mz-t-photo',  icon: '📸', name: '지난주 한 컷' },
+    { key: 'praise', card: 'mz-card-praise', modalId: 'mzc-praise', cls: 'mz-t-praise', icon: '🎧', name: '결단찬양' },
+    { key: 'drink',  card: 'mz-card-drinks', modalId: 'mzc-drink',  cls: 'mz-t-drink',  icon: '☕', name: '음료 주문' },
+    { key: 'exam',   card: 'mz-card-exam',   modalId: 'mzc-exam',   cls: 'mz-t-exam',   icon: '🎓', name: '시험·수능' },
+    { key: 'tip',    card: 'mz-card-tip',    modalId: 'mzc-tip',    cls: 'mz-t-tip',    icon: '💡', name: '교사 꿀팁' },
+    { key: 'school', card: 'mz-card-school', modalId: 'mzc-school', cls: 'mz-t-school', icon: '📚', name: '학교 시험' }
+  ];
+
+  var openKey = null;      /* 지금 모달에 열린 타일 key (없으면 null) */
+  var hadForm = false;     /* 카드 안 입력 폼이 새로 나타났는지 — 새 폼 첫 칸으로 초점 */
+  var gridObs = null;
+  var modalObs = null;
+
+  function byId(id) { return document.getElementById(id); }
+  function tileOf(key) { for (var i = 0; i < TILES.length; i++) if (TILES[i].key === key) return TILES[i]; return null; }
+  function escH(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function cutS(s, n) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  }
+  function shortDate(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    return m ? (Number(m[2]) + '/' + Number(m[3])) : '';
+  }
+  function mz() { try { return window.__mz || null; } catch (e) { return null; } }
+
+  /* ===================== ① 타일 문구 — 실제 앱 데이터 (window.__mz 읽기만) ===================== */
+  function tileData() {
+    var api = mz() || {};
+    var out = {};
+    /* 1. 🎂 이달의 생일 */
+    try {
+      var bs = (typeof api.birthdays === 'function') ? (api.birthdays() || []) : [];
+      var todayN = 0, soon = null;
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i]; if (!b) continue;
+        if (Number(b.n) === 0) todayN += 1;
+        if (soon === null || Number(b.n) < Number(soon.n)) soon = b;
+      }
+      if (todayN > 0) out.bday = { pill: '오늘! 🎉', sub: todayN > 1 ? '오늘 ' + todayN + '명' : String(soon.name || '') };
+      else if (soon && Number(soon.n) <= 7) out.bday = { pill: 'D-' + soon.n, sub: cutS(String(soon.name || '') + (bs.length > 1 ? ' 외 ' + (bs.length - 1) + '명' : ''), 14) };
+      else if (bs.length) out.bday = { pill: bs.length + '명', sub: '이번 달 생일' };
+      else out.bday = { pill: '0명', sub: '이번 달 생일 없음' };
+    } catch (e1) { out.bday = { pill: '보기', sub: '이달의 생일' }; }
+    /* 2. 📅 행사 D-Day */
+    try {
+      var evs = (typeof api.events === 'function') ? (api.events() || []) : [];
+      if (evs.length) {
+        var e0 = evs[0];
+        var dd = (typeof api.dday === 'function') ? api.dday(e0.date) : '';
+        out.event = { pill: dd || '예정', sub: cutS(e0.title || '행사', 14) };
+      } else out.event = { pill: '예정 없음', sub: '다음 행사' };
+    } catch (e2) { out.event = { pill: '보기', sub: '행사 D-Day' }; }
+    /* 3. 📸 지난주 한 컷 */
+    var hub = {};
+    try { hub = (typeof api.getHub === 'function') ? (api.getHub() || {}) : {}; } catch (e3) { hub = {}; }
+    try {
+      var ph = hub.photo;
+      if (ph) {
+        var lk = (hub.photo_likes && hub.photo_likes[ph.id]) || null;
+        var cnt = lk ? (Number(lk.count) || Object.keys(lk.who || {}).length) : 0;
+        out.photo = { pill: '❤️ ' + cnt, sub: cutS(ph.caption || '지난주 한 컷', 14) };
+      } else out.photo = { pill: '👀 보기', sub: '아직 사진 없음' };
+    } catch (e4) { out.photo = { pill: '👀 보기', sub: '지난주 한 컷' }; }
+    /* 4. 🎧 결단찬양 */
+    try {
+      var pr = hub.praise;
+      if (pr && pr.title) out.praise = { pill: cutS(pr.title, 12), sub: cutS(pr.note || '이번 주 찬양', 14) };
+      else out.praise = { pill: '미리 듣기', sub: '이번 주 결단찬양' };
+    } catch (e5) { out.praise = { pill: '미리 듣기', sub: '결단찬양' }; }
+    /* 5. ☕ 음료 주문 */
+    try {
+      var tk = (typeof api.drinkTally === 'function') ? (api.drinkTally() || {}) : {};
+      var sd = shortDate(tk.dateKey);
+      if (Number(tk.ordering) > 0) out.drink = { pill: tk.ordering + '명 주문', sub: sd ? sd + ' 주일' : '예배 후 음료' };
+      else out.drink = { pill: '1초 투표', sub: sd ? sd + ' 주일' : '예배 후 음료' };
+    } catch (e6) { out.drink = { pill: '1초 투표', sub: '음료 주문' }; }
+    /* 6. 🎓 시험·수능 */
+    try {
+      var ex = (typeof api.examInfo === 'function') ? api.examInfo() : null;
+      if (ex) out.exam = { pill: ex.dday || 'D-DAY', sub: cutS(ex.name || '시험', 14) };
+      else out.exam = { pill: 'D-DAY', sub: '시험·수능' };
+    } catch (e7) { out.exam = { pill: 'D-DAY', sub: '시험·수능' }; }
+    /* 7. 💡 교사 꿀팁 */
+    try {
+      var tips = (typeof api.tips === 'function') ? (api.tips() || []) : [];
+      var mine = 0;
+      for (var j = 0; j < tips.length; j++) if (tips[j] && tips[j].custom) mine += 1;
+      out.tip = { pill: tips.length + '개 · +추가', sub: mine ? '우리 팁 ' + mine + '개' : '교사 꿀팁 12' };
+    } catch (e8) { out.tip = { pill: '보기', sub: '교사 꿀팁' }; }
+    /* 8. 📚 학교 시험 */
+    try {
+      var sch = (typeof api.schools === 'function') ? (api.schools() || []) : [];
+      var ups = (typeof api.upcomingSchoolExams === 'function') ? (api.upcomingSchoolExams() || []) : [];
+      if (ups.length) out.school = { pill: sch.length + '개교', sub: cutS(ups[0].dday + ' ' + ups[0].school, 14) };
+      else out.school = { pill: sch.length + '개교', sub: '시험 일정 없음' };
+    } catch (e9) { out.school = { pill: '보기', sub: '학교 시험' }; }
+    return out;
+  }
+
+  function tileHtml(t, d) {
+    var pill = (d && d.pill) || '보기';
+    var sub = (d && d.sub) || '';
+    return '<button type="button" class="mz-tile ' + t.cls + '" id="mz-tile-' + t.key + '" data-mz-tile="' + t.key + '"' +
+      ' aria-haspopup="dialog" aria-controls="' + MODAL_ID + '" aria-label="' + escH(t.name + ' — ' + pill + (sub ? ', ' + sub : '')) + '">' +
+        '<span class="mz-tile-top"><span class="mz-tile-ic" aria-hidden="true">' + t.icon + '</span>' +
+          '<span class="mz-tile-name">' + escH(t.name) + '</span></span>' +
+        '<span class="mz-tile-bot"><span class="mz-tile-pill">' + escH(pill) + '</span>' +
+          (sub ? '<span class="mz-tile-sub">' + escH(sub) + '</span>' : '') + '</span>' +
+      '</button>';
+  }
+
+  function refreshTiles() {
+    var g = byId(TILE_GRID_ID); if (!g) return;
+    var data = {};
+    try { data = tileData(); } catch (e) { data = {}; }
+    var html = '';
+    for (var i = 0; i < TILES.length; i++) html += tileHtml(TILES[i], data[TILES[i].key]);
+    if (g.getAttribute('data-sig') === html) return;
+    g.innerHTML = html;
+    g.setAttribute('data-sig', html);
+    g.setAttribute('data-count', String(TILES.length));
+  }
+
+  /* ===================== ② 모달 (#mz-tile-modal · 기존 .modal 규칙 + openModal/closeModal) ===================== */
+  function ensureModal() {
+    var m = byId(MODAL_ID);
+    if (m) return m;
+    var root = byId('mz-lounge');
+    if (!root) return null;
+    m = document.createElement('div');
+    m.id = MODAL_ID;
+    m.className = 'modal mz-tile-overlay';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-labelledby', 'mz-tile-modal-title');
+    m.innerHTML = '<div class="mz-tm-sheet" role="document">' +
+        '<div class="mz-tm-head">' +
+          '<div class="mz-tm-heading"><span class="mz-tm-emoj" id="mz-tm-emoj" aria-hidden="true">✨</span>' +
+            '<span class="mz-tm-title" id="mz-tile-modal-title">고등부 라운지</span></div>' +
+          '<button type="button" class="mz-tm-x" id="mz-tm-x" data-mz-act="tile-close" aria-label="닫기" title="닫기">✕</button>' +
+        '</div>' +
+        '<div class="mz-tm-body" id="' + BODY_ID + '"></div>' +
+        '<div class="mz-tm-foot"><button type="button" class="mz-tm-close" id="mz-tm-close" data-mz-act="tile-close">닫기</button></div>' +
+      '</div>';
+    root.appendChild(m);
+    try {
+      modalObs = new MutationObserver(function () {
+        if (openKey && m && !m.classList.contains('open')) finalizeClose();
+      });
+      modalObs.observe(m, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) { /* 무시 */ }
+    return m;
+  }
+
+  function appendBdayCal(wrap) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mzc-bday-cal';
+    btn.className = 'mz-tm-secondary';
+    btn.setAttribute('title', '1월~12월 전체 생일 달력 열기');
+    btn.textContent = '📅 1년 전체 생일 달력 보기';
+    btn.addEventListener('click', function (ev) {
+      try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+      try { if (typeof window.openBirthdayModal === 'function') window.openBirthdayModal(); } catch (e1) { /* 무시 */ }
+    }, false);
+    wrap.appendChild(btn);
+  }
+
+  function autoFocusForm(wrap, card) {
+    var form = card.querySelector('.mz-form');
+    var hasForm = !!form;
+    if (hasForm && !hadForm && !form.querySelector('input[type="file"]')) {
+      var cur = document.activeElement;
+      var typing = cur && wrap.contains(cur) && /^(INPUT|TEXTAREA|SELECT)$/.test(cur.tagName);
+      if (!typing) {
+        var fld = form.querySelector('textarea') ||
+          form.querySelector('input:not([type="hidden"]):not([type="file"]):not([type="date"]), select');
+        if (fld && typeof fld.focus === 'function') {
+          try { fld.focus({ preventScroll: true }); } catch (e0) { try { fld.focus(); } catch (e1) { /* 무시 */ } }
+        }
+      }
+    }
+    hadForm = hasForm;
+  }
+
+  /* 396 이 #mz-grid 를 다시 그린 뒤에도, 열린 카드는 항상 '방금 그린 카드'로 바꿔 끼운다 */
+  function syncModalCard() {
+    if (!openKey) return;
+    var t = tileOf(openKey); if (!t) return;
+    var modal = byId(MODAL_ID); if (!modal) return;
+    var wrap = modal.querySelector('.mz-tm-body'); if (!wrap) return;
+    var grid = byId(GRID_ID);
+    var fresh = grid ? grid.querySelector('#' + t.card) : null;
+    if (!fresh) return;                       /* 아직 새로 그린 카드가 없으면 그대로 */
+    var old = wrap.querySelector('#' + t.card);
+    var ae = document.activeElement;
+    var aeId = '';
+    if (ae && ae.id && old && old.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) aeId = ae.id;
+    var cal = wrap.querySelector('#mzc-bday-cal'); if (cal && cal.parentNode) cal.parentNode.removeChild(cal);
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    wrap.appendChild(fresh);
+    if (t.key === 'bday') appendBdayCal(wrap);
+    if (aeId) {
+      var ne = wrap.querySelector('#' + aeId);
+      if (ne && typeof ne.focus === 'function') {
+        try { ne.focus({ preventScroll: true }); } catch (e0) { try { ne.focus(); } catch (e1) { /* 무시 */ } }
+      }
+    } else {
+      autoFocusForm(wrap, fresh);
+    }
+  }
+
+  function openTile(key) {
+    var t = tileOf(key); if (!t) return false;
+    var modal = ensureModal();
+    if (!modal) return false;
+    var wrap = modal.querySelector('.mz-tm-body');
+    if (!wrap) return false;
+    if (openKey) closeTile();
+    openKey = key;
+    hadForm = false;
+    modal.setAttribute('data-open-tile', key);
+    var em = modal.querySelector('.mz-tm-emoj'); if (em) em.textContent = t.icon;
+    var ti = modal.querySelector('.mz-tm-title'); if (ti) ti.textContent = t.name;
+    wrap.id = t.modalId;
+    wrap.innerHTML = '';
+    syncModalCard();
+    try { if (typeof window.openModal === 'function') window.openModal(MODAL_ID); else modal.classList.add('open'); }
+    catch (e0) { modal.classList.add('open'); }
+    try { var x = modal.querySelector('.mz-tm-x'); if (x && x.focus) x.focus({ preventScroll: true }); } catch (e1) { /* 무시 */ }
+    return true;
+  }
+
+  function closeTile() {
+    if (!openKey) return false;
+    var modal = byId(MODAL_ID);
+    try { if (typeof window.closeModal === 'function') window.closeModal(MODAL_ID); else if (modal) modal.classList.remove('open'); }
+    catch (e0) { if (modal) modal.classList.remove('open'); }
+    finalizeClose();
+    return true;
+  }
+
+  function finalizeClose() {
+    if (!openKey) return;
+    openKey = null; hadForm = false;
+    var modal = byId(MODAL_ID);
+    if (modal) {
+      modal.removeAttribute('data-open-tile');
+      var wrap = modal.querySelector('.mz-tm-body');
+      if (wrap) { wrap.innerHTML = ''; wrap.id = BODY_ID; }
+    }
+    try { if (window.__mz && typeof window.__mz.render === 'function') window.__mz.render(); } catch (e0) { /* 무시 */ }
+    try { refreshTiles(); } catch (e1) { /* 무시 */ }
+  }
+
+  /* ===================== ③ 루트 위임 — 타일 누르기 · 닫기 · 바깥 탭 ===================== */
+  function onRootClick398(ev) {
+    var t = ev.target;
+    var modal = byId(MODAL_ID);
+    if (openKey && modal && modal.classList.contains('open')) {
+      var closer = (t && t.closest) ? t.closest('[data-mz-act="tile-close"]') : null;
+      if (closer) { try { ev.preventDefault(); } catch (e0) { /* 무시 */ } closeTile(); return; }
+      if (t === modal) { closeTile(); return; }
+      return;     /* 모달 안의 다른 버튼은 기존 396 위임 핸들러가 처리 */
+    }
+    var tile = (t && t.closest) ? t.closest('[data-mz-tile]') : null;
+    if (!tile) return;
+    if (!tile.closest('#' + TILE_GRID_ID)) return;
+    try { ev.preventDefault(); } catch (e1) { /* 무시 */ }
+    openTile(tile.getAttribute('data-mz-tile'));
+  }
+
+  function ensureUI() {
+    var root = byId('mz-lounge'); if (!root) return;
+    if (!root.__mz398Bound) {
+      root.addEventListener('click', onRootClick398, false);
+      root.__mz398Bound = true;
+    }
+    var body = root.querySelector('#mz-body'); if (!body) return;
+    var grid = root.querySelector('#mz-grid'); if (!grid) return;
+    if (!byId(TILE_GRID_ID)) {
+      var tg = document.createElement('div');
+      tg.id = TILE_GRID_ID;
+      tg.setAttribute('role', 'group');
+      tg.setAttribute('aria-label', '고등부 라운지 — 눌러서 하나씩 보기');
+      body.insertBefore(tg, body.firstChild);
+      refreshTiles();
+    }
+    if (!byId(MODAL_ID)) ensureModal();
+    if (!gridObs) {
+      try {
+        gridObs = new MutationObserver(function () {
+          try { refreshTiles(); } catch (e0) { /* 무시 */ }
+          try { if (openKey) syncModalCard(); } catch (e1) { /* 무시 */ }
+        });
+      } catch (e2) { gridObs = null; }
+    }
+    if (gridObs && grid.__mz398Obs !== gridObs) {
+      try {
+        grid.__mz398Obs = gridObs;
+        gridObs.observe(grid, { childList: true });
+      } catch (e3) { /* 무시 */ }
+    }
+  }
+
+  /* Esc — 그 위에 다른 모달(생일 달력·학교 시험일·확인 창)이 떠 있으면 그쪽 몫으로 둔다 */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
+    if (!openKey) return;
+    var modal = byId(MODAL_ID);
+    if (!modal || !modal.classList.contains('open')) return;
+    var others = document.querySelectorAll('.modal.open');
+    for (var i = 0; i < others.length; i++) if (others[i] !== modal) return;
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    closeTile();
+  }, false);
+
+  /* ===================== ④ 시작 ===================== */
+  function boot398() {
+    try { ensureUI(); } catch (e0) { /* 무시 */ }
+    var tries = 0;
+    var t = setInterval(function () {
+      tries += 1;
+      try { ensureUI(); } catch (e1) { /* 무시 */ }
+      if (tries >= 40) clearInterval(t);
+    }, 300);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot398);
+  else boot398();
+  try { window.addEventListener('load', function () { try { ensureUI(); } catch (e) { /* 무시 */ } }); } catch (eL) { /* 무시 */ }
+  try {
+    setInterval(function () { try { ensureUI(); } catch (e) { /* 무시 */ } }, 5000);
+  } catch (eI) { /* 무시 */ }
+
+  /* ===================== ⑤ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__mz398 = {
+    modalId: MODAL_ID, tileGridId: TILE_GRID_ID, tiles: TILES.slice(),
+    openKey: function () { return openKey; },
+    openTile: openTile, closeTile: closeTile,
+    refreshTiles: refreshTiles,
+    tileData: tileData,
+    tileKeys: function () { return TILES.map(function (t) { return t.key; }); },
+    cardIdFor: function (key) { var t = tileOf(key); return t ? t.card : ''; },
+    modalContentIdFor: function (key) { var t = tileOf(key); return t ? t.modalId : ''; }
   };
 })();
 </script>
