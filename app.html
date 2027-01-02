@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 15:50';
+const APP_BUILD = '2027-01-02 16:04';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -77872,5 +77872,169 @@ body.large-font #mz-lounge .mz409-sec-hd{font-size:13.5px;}
   };
 })();
 </script>
+<style id="build-410">
+/* ==========================================================================
+   ✨ 410) 2027-01-02 — 흥국 님 「✨ 고등부 라운지」 머리말 「크게 + 화려」 (손글씨 지시)
+   ① 409 파스텔 오로라 머리말을 한 단계 더 큼직하고 화사하게
+      · 배경: 밝고 선명한 4색 파스텔 오로라(연골드 #FFF0C2 → 연핑크 #FFE4F1 → 연라벤더 #EDE1FF → 연스카이 #D6EEFF)
+        + 유리 광택(radial-gradient) + 여백에 작은 빛방울·반짝이 ✦ (글씨는 위에 z-index:1)
+      · 쥬얼 파스텔 테두리 2px solid #9FAEF0 · 왼쪽 포인트 띠 5px(골드→핑크→퍼플)
+      · 또렷한 3D 아래 턱 0 4px 0 #BCC8F5 · 0 8px 18px rgba(105,120,210,.20)
+      · 여백 넉넉하게 padding 15px 14px(위·아래 15px · 오른쪽 14px · 왼쪽은 띠 자리 18px) · 모서리 20px
+   ② 글씨 「크게」
+      · 제목 ✨ 고등부 라운지 — 412px 24.5px · 360px 22px · 900 · letter-spacing -0.02em
+        · 진한 로열 네이비 #1E245E · 0 1px 0 rgba(255,255,255,.85) · ✨ 25px(반짝이)
+      · 부제 작은 소식, 살짝 눌러 보세요 — 13.5px(360px 12.5px) · 800 · #3E467A
+      · ↻ 42px(360px 40px) 레몬골드 그라데이션 + 3D 턱 · 접기 ▴ 42px(360px 40px) 순백 + 진한 네이비 테두리/글씨
+   ③ 큰 글씨 모드(body.large-font) — 제목 한 줄 유지 · 버튼과 겹침 0 · 가로 넘침 0
+   ④ 기존 build-340~409 규칙·JS 는 건드리지 않는다 (새 규칙은 모두 이 블록 안 #mz-lounge .mz-hd* 만)
+   ========================================================================== */
+
+/* ---------- ① 머리말 — 화사한 4색 파스텔 오로라 · 쥬얼 테두리 · 3D 턱 ---------- */
+#mz-lounge .mz-hd{
+  position:relative;
+  overflow:hidden;
+  gap:9px !important;
+  padding:15px 14px 15px 18px !important;
+  border-radius:20px !important;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 36%),
+    radial-gradient(circle at 90% 12%, rgba(255,241,170,.72) 0%, rgba(255,241,170,0) 44%),
+    radial-gradient(circle at 70% 98%, rgba(188,224,255,.70) 0%, rgba(188,224,255,0) 48%),
+    radial-gradient(circle at 28% 106%, rgba(255,196,232,.52) 0%, rgba(255,196,232,0) 46%),
+    linear-gradient(118deg,#FFF0C2 0%,#FFE4F1 33%,#EDE1FF 66%,#D6EEFF 100%) !important;
+  border:2px solid #9FAEF0 !important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.98) inset,
+    0 -1px 0 rgba(255,255,255,.45) inset,
+    0 4px 0 #BCC8F5,
+    0 8px 18px rgba(105,120,210,.20) !important;
+}
+/* 왼쪽 포인트 띠 5px — 골드 → 핑크 → 퍼플 */
+#mz-lounge .mz-hd::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:5px;
+  background:linear-gradient(180deg,#FFD55C 0%,#FF9ECD 48%,#9D86F0 100%) !important;
+  box-shadow:1px 0 0 rgba(70,80,150,.16) !important;
+  pointer-events:none; z-index:0;
+}
+/* 여백의 빛방울 · 반짝이는 ✦ (글씨 위에 덮이지 않게 ::after 는 배경층) */
+#mz-lounge .mz-hd::after{
+  content:'✦';
+  position:absolute; inset:0; pointer-events:none; z-index:0;
+  padding:5px 11px 0 0; text-align:right;
+  font-size:11px; line-height:1; font-weight:900;
+  color:rgba(255,255,255,.98);
+  text-shadow:0 0 6px rgba(255,206,110,.95), 0 0 2px rgba(140,135,240,.90);
+  background:
+    radial-gradient(circle at 6% 26%, rgba(255,255,255,.96) 0 1.5px, rgba(255,255,255,0) 3.6px),
+    radial-gradient(circle at 33% 11%, rgba(255,255,255,.93) 0 1.2px, rgba(255,255,255,0) 3.0px),
+    radial-gradient(circle at 56% 20%, rgba(255,255,255,.88) 0 1.1px, rgba(255,255,255,0) 2.8px),
+    radial-gradient(circle at 47% 86%, rgba(255,255,255,.88) 0 1.2px, rgba(255,255,255,0) 3.0px),
+    radial-gradient(circle at 12% 88%, rgba(255,246,190,.95) 0 1.3px, rgba(255,246,190,0) 3.2px),
+    radial-gradient(circle at 78% 8%, rgba(255,255,255,.92) 0 1.2px, rgba(255,255,255,0) 3.0px),
+    radial-gradient(circle at 66% 92%, rgba(255,214,240,.92) 0 1.4px, rgba(255,214,240,0) 3.4px),
+    radial-gradient(circle at 24% 66%, rgba(255,255,255,.72) 0 1.0px, rgba(255,255,255,0) 2.6px),
+    radial-gradient(circle at 90% 88%, rgba(210,236,255,.95) 0 1.3px, rgba(210,236,255,0) 3.2px),
+    radial-gradient(circle at 72% 40%, rgba(255,255,255,.78) 0 1.0px, rgba(255,255,255,0) 2.6px);
+  animation:mz410Twinkle 2.8s ease-in-out infinite;
+}
+@keyframes mz410Twinkle{
+  0%,100%{ color:rgba(255,255,255,.98); text-shadow:0 0 6px rgba(255,206,110,.90), 0 0 2px rgba(140,135,240,.85); }
+  50%    { color:rgba(255,246,186,1);   text-shadow:0 0 12px rgba(255,182,96,1),   0 0 3px rgba(140,135,240,.95); }
+}
+#mz-lounge .mz-hd > *{ position:relative; z-index:1; }
+
+/* ---------- ② 글씨 — 크게 · 또렷하게 ---------- */
+#mz-lounge .mz-hd-main{ gap:3px !important; min-width:0; }
+#mz-lounge .mz-hd-title{
+  gap:7px !important;
+  font-size:24.5px !important; font-weight:900 !important;
+  letter-spacing:-.02em !important; line-height:1.12 !important;
+  color:#1E245E !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.85) !important;
+  white-space:nowrap;
+}
+#mz-lounge .mz-hd-title .mz-spark{
+  font-size:25px !important; line-height:1 !important;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,196,90,.60)) !important;
+}
+#mz-lounge .mz-hd-sub{
+  font-size:13.5px !important; font-weight:800 !important;
+  color:#3E467A !important; line-height:1.3 !important; letter-spacing:-.01em !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.80) !important;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* ---------- ③ 오른쪽 버튼 — ↻ 레몬골드 · 접기 ▴ 순백 + 진한 네이비 ---------- */
+#mz-lounge .mz-hd-acts{ gap:6px !important; }
+#mz-lounge .mz-hd-refresh{
+  min-width:42px !important; min-height:42px !important;
+  padding:0 11px !important; font-size:21px !important; line-height:1 !important;
+  border-radius:999px !important;
+  color:#5A3A00 !important;
+  background:linear-gradient(180deg,#FFF8C4 0%,#FFE66E 52%,#FFD53D 100%) !important;
+  border:2px solid #E0A81E !important;
+  box-shadow:0 3px 0 #C9930F, 0 6px 12px -7px rgba(150,110,20,.45), inset 0 1px 0 rgba(255,255,255,.85) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.65) !important;
+}
+#mz-lounge .mz-toggle{
+  min-height:42px !important; padding:7px 13px !important;
+  font-size:13.5px !important; font-weight:900 !important; border-radius:999px !important;
+  color:#1E245E !important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FF 100%) !important;
+  border:1.5px solid #3A4680 !important;
+  box-shadow:0 3px 0 #B8C2EC, 0 6px 12px -7px rgba(70,90,150,.30) !important;
+}
+#mz-lounge .mz-hd-refresh:active,
+#mz-lounge .mz-toggle:active{ transform:translateY(2px) scale(.97) !important; box-shadow:none !important; }
+#mz-lounge .mz-hd-refresh:focus-visible,
+#mz-lounge .mz-toggle:focus-visible{ outline:3px solid #7C8FE0; outline-offset:2px; }
+
+/* ---------- ④ 좁은 화면(360px) — 제목 22px · 부제 12.5px · 버튼 40px · 한 줄 ---------- */
+@media (max-width:380px){
+  #mz-lounge .mz-hd{ padding:14px 12px 14px 16px !important; gap:7px !important; border-radius:19px !important; }
+  #mz-lounge .mz-hd-title{ font-size:22px !important; gap:6px !important; }
+  #mz-lounge .mz-hd-title .mz-spark{ font-size:22px !important; }
+  #mz-lounge .mz-hd-sub{ font-size:12.5px !important; }
+  #mz-lounge .mz-hd-acts{ gap:5px !important; }
+  #mz-lounge .mz-hd-refresh{ min-width:40px !important; min-height:40px !important; padding:0 10px !important; font-size:20px !important; }
+  #mz-lounge .mz-toggle{ min-height:40px !important; padding:6px 11px !important; font-size:13px !important; }
+}
+
+/* ---------- ⑤ 큰 글씨 모드 — 한 줄 유지 · 버튼과 겹침 0 ---------- */
+body.large-font #mz-lounge .mz-hd-title{ font-size:26px !important; }
+body.large-font #mz-lounge .mz-hd-title .mz-spark{ font-size:26px !important; }
+body.large-font #mz-lounge .mz-hd-sub{ font-size:14.5px !important; }
+body.large-font #mz-lounge .mz-toggle{ font-size:14px !important; }
+@media (max-width:380px){
+  body.large-font #mz-lounge .mz-hd-title{ font-size:23px !important; gap:5px !important; }
+  body.large-font #mz-lounge .mz-hd-title .mz-spark{ font-size:23px !important; }
+  body.large-font #mz-lounge .mz-hd-sub{ font-size:13px !important; }
+  body.large-font #mz-lounge .mz-toggle{ font-size:13.5px !important; }
+}
+
+/* ---------- ⑥ ?open=lounge 첫 착지 반짝 — 410 오로라에 맞춘 부드러운 글로우 ---------- */
+#mz-lounge.mz-land-flash .mz-hd{ animation:mzLand410 1.6s ease-out 1 !important; }
+@keyframes mzLand410{
+  0%{
+    box-shadow:0 1px 0 rgba(255,255,255,.98) inset, 0 -1px 0 rgba(255,255,255,.45) inset,
+               0 0 0 0 rgba(190,170,255,0), 0 4px 0 #BCC8F5, 0 8px 18px rgba(105,120,210,.20);
+  }
+  22%{
+    box-shadow:0 1px 0 rgba(255,255,255,.98) inset, 0 -1px 0 rgba(255,255,255,.45) inset,
+               0 0 0 6px rgba(190,170,255,.42), 0 0 26px rgba(150,200,255,.60),
+               0 4px 0 #BCC8F5, 0 8px 18px rgba(105,120,210,.20);
+  }
+  100%{
+    box-shadow:0 1px 0 rgba(255,255,255,.98) inset, 0 -1px 0 rgba(255,255,255,.45) inset,
+               0 0 0 0 rgba(190,170,255,0), 0 4px 0 #BCC8F5, 0 8px 18px rgba(105,120,210,.20);
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  #mz-lounge.mz-land-flash .mz-hd{ animation:none !important; }
+  #mz-lounge .mz-hd::after{ animation:none !important; }
+  #mz-lounge .mz-hd-refresh, #mz-lounge .mz-toggle{ transition:none !important; }
+}
+</style>
 </body>
 </html>
