@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 16:04';
+const APP_BUILD = '2027-01-02 16:36';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -78036,5 +78036,602 @@ body.large-font #mz-lounge .mz-toggle{ font-size:14px !important; }
   #mz-lounge .mz-hd-refresh, #mz-lounge .mz-toggle{ transition:none !important; }
 }
 </style>
+<style id="build-411">
+/* ==========================================================================
+   ✨ 411) 2027-01-02 — 흥국 님 「음료 주문 메뉴를 실제 카페처럼 풍성하게 (18종 · 카테고리별)」
+   ① ☕ 커피 7 · 🍵 차 · 라떼 6 · 🥤 에이드 · 주스 4 = 17가지 + 🙅 패스 = 18개 알약
+      · 396 기본 알약 5개(#mz-pick-0~4)는 숨기고, build-411 이 그린 메뉴 판(#mz411-menu)이 대신한다
+      · 알약 모양·눌림·글꼴은 396 .mz-pill · .on 그대로 (새 규칙은 #mz411-menu 아래만)
+   ② 399 [✍️ + 직접 입력] 알약(점선)은 그대로 살려 맨 아래 「기타 줄」 안(#mz411-slot)으로 옮겨
+      [🙅 패스] 옆에 나란히 둔다 · 399 의 ✍️ 내 직접입력 알약은 숨기고 411 이 그린 ✍️ 알약(#mz411-extras)이 대신한다
+      · 내가 고른 음료가 18개 메뉴 안이면 그 메뉴 알약에 .on 강조
+      · 옛 값(카페라떼 · 에이드/주스 등)이나 직접 입력 음료는 기타 줄 ✍️ 알약(.on)으로 그대로 강조 표시
+   ③ 합계(#mz-drink-summary) · 주문 인원(#mz-drink-live) · [📋 주문 복사] 문구는 411 이 계산한다
+      · 메뉴 순서(커피 → 차·라떼 → 에이드·주스 → 기타/직접입력 → 패스)대로 합산 · 패스는 주문 인원에서 제외
+      · 옛 값(카페라떼 · 에이드/주스)과 직접 입력 음료도 이름 그대로 합산 · 복사에 포함
+   ④ 기존 build-340~410 블록·canonJson()·BethelSync 는 한 글자도 건드리지 않는다 · bethel_state 쓰기 0
+      (쓰기는 지금처럼 bethel_mz_hub/drinks/{주일}/{선생님키} 뿐 · 누르면 낙관적 즉시 반영)
+   ========================================================================== */
+
+/* ---------- ① 396 기본 알약 5개는 숨긴다 (411 메뉴 판이 대신) ---------- */
+#mz-card-drinks #mz-pick-0,
+#mz-card-drinks #mz-pick-1,
+#mz-card-drinks #mz-pick-2,
+#mz-card-drinks #mz-pick-3,
+#mz-card-drinks #mz-pick-4{ display:none !important; }
+
+/* ---------- ② 메뉴 판 — 카테고리 3묶음 + 기타 줄 ---------- */
+#mz-card-drinks #mz-drink-pills{ display:flex; flex-wrap:wrap; gap:0; min-width:0; width:100%; max-width:100%; }
+#mz411-menu{ flex:1 1 100%; width:100%; min-width:0; max-width:100%; display:flex; flex-direction:column; gap:8px; }
+#mz411-menu .mz411-cat{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+#mz411-menu .mz411-cat-h{ display:flex; align-items:center; gap:7px; min-width:0; padding:0 2px; line-height:1.15; }
+#mz411-menu .mz411-cat-t{
+  flex:0 0 auto; font-size:12.5px; font-weight:900; letter-spacing:-.03em; color:var(--mz411c,#8a5716);
+  white-space:nowrap;
+}
+#mz411-menu .mz411-cat-h::after{
+  content:''; flex:1 1 auto; height:2px; border-radius:2px; min-width:8px;
+  background:linear-gradient(90deg, var(--mz411l,rgba(196,134,60,.42)), rgba(185,138,90,0));
+}
+#mz411-menu .mz411-cat[data-cat="coffee"]{ --mz411c:#8a5716; --mz411l:rgba(196,134,60,.46); }
+#mz411-menu .mz411-cat[data-cat="tea"]{ --mz411c:#2b6a4c; --mz411l:rgba(70,150,110,.46); }
+#mz411-menu .mz411-cat[data-cat="ade"]{ --mz411c:#a2452e; --mz411l:rgba(200,100,70,.46); }
+#mz411-menu .mz411-row{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; max-width:100%; }
+#mz411-menu .mz411-etc{ padding-top:8px; border-top:1.5px dashed rgba(185,138,90,.5); }
+#mz411-menu .mz411-slot{ display:contents; }
+
+/* ---------- ③ 411 알약 — 396 .mz-pill 그대로 + 이름이 길어도 넘치지 않게 ---------- */
+#mz411-menu .mz-pill.mz411-pill{ max-width:100%; min-width:0; }
+#mz411-menu .mz411-lb{ display:inline-block; white-space:nowrap; }
+#mz411-menu .mz-pill.mz411-pill.on{ /* 396 .mz-pill.on 그대로 — 따로 덮지 않는다 */ }
+/* 옛 값(카페라떼 · 에이드/주스) · 직접 입력 음료 알약 — 살짝 따뜻한 종이결 */
+#mz411-menu .mz-pill.mz411-extra{ background:#fffaf3 !important; border:1.5px solid #c99a6c !important; color:#6b3f1c !important; }
+#mz411-menu .mz-pill.mz411-extra.on{ background:linear-gradient(180deg,#bb7c46 0%,#9a5b2b 100%) !important; border:1.5px solid #794216 !important; color:#ffffff !important; }
+#mz-card-drinks .mz-pill.mz411-hide{ display:none !important; }
+
+/* ---------- ④ 좁은 화면(360px) ---------- */
+@media (max-width:380px){
+  #mz411-menu{ gap:7px; }
+  #mz411-menu .mz411-cat{ gap:4px; }
+  #mz411-menu .mz411-cat-h{ gap:6px; }
+  #mz411-menu .mz411-cat-t{ font-size:11.5px; }
+  #mz411-menu .mz-pill.mz411-pill{ font-size:11.5px !important; padding:6px 8px !important; min-height:38px !important; gap:2px; }
+  #mz411-menu .mz-pill.mz411-pill .mz-pill-e{ font-size:12px; }
+  #mz411-menu .mz411-row{ gap:4px; }
+}
+
+/* ---------- ⑤ 큰 글씨 모드 ---------- */
+body.large-font #mz411-menu .mz411-cat-t{ font-size:13.5px; }
+body.large-font #mz411-menu .mz-pill.mz411-pill{ font-size:14px !important; min-height:42px !important; padding:7px 11px !important; }
+@media (max-width:380px){
+  body.large-font #mz411-menu .mz411-cat-t{ font-size:12.5px; }
+  body.large-font #mz411-menu .mz-pill.mz411-pill{ font-size:13px !important; min-height:40px !important; }
+}
+</style>
+
+<script id="build-411">
+/* ==========================================================================
+   ✨ 411) 2027-01-02 — 흥국 님 「음료 주문 메뉴 18종 (카테고리별)」
+   ① 396 카드(#mz-card-drinks)의 #mz-drink-pills 안에 #mz411-menu 를 그려
+      ☕ 커피 7 · 🍵 차 · 라떼 6 · 🥤 에이드 · 주스 4 + 🙅 패스 = 18개 알약
+   ② 399 가 만든 #mz-pick-custom(✍️ + 직접 입력 · 점선)은 그대로 두고 기타 줄(#mz411-slot)로 옮긴다
+      — 399 의 직접 입력 기능·점선 스타일 100% 유지 · 399 의 ✍️ 내 직접입력 알약은 숨김(411 이 대신)
+      · 18종 메뉴·패스에 없는 주문(옛 값 카페라떼 · 에이드/주스 · 직접 입력)은 기타 줄의 ✍️ 알약으로
+        (#mz411-extras · 숫자 배지 · 내가 고른 것이면 .on 강조) 그대로 표시 · 합산
+   ③ 누르면 즉시(낙관적) 내 알약 .on + 숫자 배지 + 합계 + 타일 숫자 갱신 → PUT bethel_mz_hub/drinks/{주일}/{키}
+      { name, pick, choice, note, at, by }  (396 · 399 와 같은 저장 모양)
+   ④ 합계 · [📋 주문 복사] 는 411 이 계산 (메뉴 순서대로 · 옛 값 카페라떼/에이드/주스 · 직접 입력도 그대로 합산)
+      · [📋 주문 복사] 클릭은 document 캡처 단계에서 가로채 411 문구 하나만 복사한다 (399·396 중복 복사 0)
+      · __mz.drinkOrderText 도 411 문구를 돌려주게 getter 로 고정 (399 의 4초 되돌림 차단)
+   ⑤ 기존 build-340~410 · canonJson() · BethelSync · bethel_state 는 건드리지 않는다
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz411) return;
+
+  var HUB_ROOT = 'https://bethel-highschool-default-rtdb.firebaseio.com/bethel_mz_hub';
+  var PASS = '패스';
+  var CATS = [
+    { key: 'coffee', title: '☕ 커피', name: '커피', items: [
+      { pick: '아아', emoji: '🧊' },
+      { pick: '뜨아', emoji: '☕' },
+      { pick: '아이스라떼', emoji: '🧊' },
+      { pick: '따뜻한라떼', emoji: '🥛' },
+      { pick: '바닐라라떼', emoji: '🍯' },
+      { pick: '카라멜마끼아또', emoji: '🍮' },
+      { pick: '디카페인', emoji: '🌙' }
+    ] },
+    { key: 'tea', title: '🍵 차 · 라떼', name: '차 · 라떼', items: [
+      { pick: '유자차', emoji: '🍊' },
+      { pick: '레몬차', emoji: '🍋' },
+      { pick: '허브티', emoji: '🌼' },
+      { pick: '녹차라떼', emoji: '🍵' },
+      { pick: '초코라떼', emoji: '🍫' },
+      { pick: '복숭아아이스티', emoji: '🍑' }
+    ] },
+    { key: 'ade', title: '🥤 에이드 · 주스', name: '에이드 · 주스', items: [
+      { pick: '레몬에이드', emoji: '🍋' },
+      { pick: '자몽에이드', emoji: '🍊' },
+      { pick: '청포도에이드', emoji: '🍇' },
+      { pick: '오렌지주스', emoji: '🧃' }
+    ] }
+  ];
+  var MENU = [];
+  (function () {
+    for (var c = 0; c < CATS.length; c++) {
+      for (var i = 0; i < CATS[c].items.length; i++) {
+        MENU.push({ pick: CATS[c].items[i].pick, emoji: CATS[c].items[i].emoji, cat: CATS[c].key, idx: MENU.length });
+      }
+    }
+  })();
+  var PASS_ITEM = { pick: PASS, emoji: '🙅' };
+
+  var state = { pending: null, busy: false };
+
+  function byId(id) { return document.getElementById(id); }
+  function api() { try { return window.__mz || null; } catch (e) { return null; } }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function sunday() {
+    var a = api();
+    try { return String(a && a.upcomingSunday ? a.upcomingSunday() : ''); } catch (e) { return ''; }
+  }
+  function myKey() { var a = api(); try { return String(a && a.myKey ? a.myKey() : 'anon'); } catch (e) { return 'anon'; } }
+  function myName() { var a = api(); try { return String(a && a.myName ? (a.myName() || '') : ''); } catch (e) { return ''; } }
+  function hubDrinks() { var a = api(); try { var h = a && a.getHub ? a.getHub() : null; return (h && h.drinks) || {}; } catch (e) { return {}; } }
+  function dayOf(dk) { var d = hubDrinks()[dk]; return (d && typeof d === 'object') ? d : {}; }
+  function dowLabel(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '')); if (!m) return '';
+    var dow = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay();
+    return ['일', '월', '화', '수', '목', '금', '토'][dow];
+  }
+  function menuIndex(pick) { for (var i = 0; i < MENU.length; i++) if (MENU[i].pick === pick) return i; return -1; }
+  function isMenuPick(pick) { return pick === PASS || menuIndex(pick) >= 0; }
+
+  /* ===================== ① 주문 읽기 · 집계 ===================== */
+  function readVotes(dk) {
+    var day = dayOf(dk);
+    var votes = [];
+    Object.keys(day).forEach(function (k) {
+      if (k.charAt(0) === '_') return;
+      var v = day[k]; if (!v || typeof v !== 'object') return;
+      var pick = String(v.pick || v.choice || '').trim(); if (!pick) return;
+      votes.push({ key: k, name: String(v.name || '이름 없음'), pick: pick, note: String(v.note || ''), at: Number(v.at) || 0 });
+    });
+    var pd = state.pending;
+    if (pd && pd.dk === dk && !day[pd.key]) {
+      votes.push({ key: pd.key, name: pd.rec.name, pick: pd.rec.pick, note: pd.rec.note || '', at: pd.rec.at, pending: true });
+    }
+    votes.sort(function (a, b) { return (a.at - b.at) || String(a.name).localeCompare(String(b.name), 'ko'); });
+    return votes;
+  }
+  function compute(dk) {
+    dk = dk || sunday();
+    var votes = readVotes(dk);
+    var counts = {}, extras = [];
+    votes.forEach(function (v) {
+      if (counts[v.pick] === undefined) {
+        counts[v.pick] = 0;
+        if (!isMenuPick(v.pick)) extras.push(v.pick);
+      }
+      counts[v.pick] += 1;
+    });
+    var items = [];
+    for (var i = 0; i < MENU.length; i++) {
+      var mp = MENU[i].pick;
+      if (counts[mp] > 0) items.push({ pick: mp, label: mp, n: counts[mp], kind: 'menu' });
+    }
+    extras.forEach(function (p) { items.push({ pick: p, label: p, n: counts[p], kind: 'extra' }); });
+    if (counts[PASS] > 0) items.push({ pick: PASS, label: PASS, n: counts[PASS], kind: 'pass' });
+    var ordering = 0, extraTotal = 0;
+    votes.forEach(function (v) {
+      if (v.pick !== PASS) ordering += 1;
+      if (!isMenuPick(v.pick)) extraTotal += 1;
+    });
+    return { dateKey: dk, votes: votes, counts: counts, items: items, total: votes.length, ordering: ordering, extraTotal: extraTotal };
+  }
+  function findMine(dk, votes) {
+    var day = dayOf(dk);
+    var k = myKey();
+    if (day[k] && typeof day[k] === 'object') {
+      var p = String(day[k].pick || day[k].choice || '').trim();
+      if (p) return { key: k, name: String(day[k].name || ''), pick: p, note: String(day[k].note || '') };
+    }
+    var pd = state.pending;
+    if (pd && pd.dk === dk && pd.key === k) return { key: k, name: pd.rec.name, pick: pd.rec.pick, note: pd.rec.note || '' };
+    var nm = myName();
+    if (!nm) return null;
+    var vs = votes || readVotes(dk);
+    for (var i = vs.length - 1; i >= 0; i--) if (String(vs[i].name || '').trim() === nm) return vs[i];
+    return null;
+  }
+  function summaryHtml(tk) {
+    if (!tk.total) return '<span class="mz-muted">아직 주문이 없어요 — 첫 주문을 남겨 보세요!</span>';
+    var parts = tk.items.map(function (it) { return esc(it.label) + ' ' + it.n; });
+    return parts.join(' · ') + ' <span class="mz-tot">총 ' + tk.total + '명</span>';
+  }
+  function liveText(tk) { return '☕ ' + (tk.ordering > 0 ? '지금 ' + tk.ordering + '명 주문 중' : '아직 0명 — 첫 주문!'); }
+  function orderText() {
+    var dk = sunday(); var tk = compute(dk);
+    var lines = ['☕ 예배 후 음료 주문 — ' + dk + ' (' + dowLabel(dk) + ')'];
+    if (!tk.votes.length) {
+      lines.push('아직 주문이 없어요.');
+    } else {
+      lines.push(tk.items.map(function (it) { return it.label + ' ' + it.n; }).join(' · ') + '  (총 ' + tk.total + '명)');
+      tk.votes.forEach(function (v) {
+        lines.push('· ' + v.name + ' — ' + v.pick + (v.note ? ' (' + v.note + ')' : ''));
+      });
+    }
+    return lines.join('\n');
+  }
+
+  /* ===================== ② 복사 · 저장 도우미 ===================== */
+  function execCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e0) { /* 무시 */ }
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e1) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    window.__mzLastCopied = text;
+    return new Promise(function (resolve) {
+      var done = false;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(
+            function () { if (!done) { done = true; resolve(true); } },
+            function () { if (!done) { done = true; resolve(execCopy(text)); } }
+          );
+          return;
+        }
+      } catch (e) { /* 무시 */ }
+      if (!done) { done = true; resolve(execCopy(text)); }
+    });
+  }
+  function doCopyDrink411() {
+    var text = orderText();
+    copyText(text).then(function (ok) {
+      if (ok) toast('📋 음료 주문 목록을 복사했어요. 카톡에 붙여넣어 보내 보세요.');
+      else toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.', 'warning');
+    });
+  }
+  function rawPut(url, body) {
+    return fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body === undefined ? null : body)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return true;
+    }).catch(function () {
+      toast('저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.', 'warning');
+      return false;
+    });
+  }
+
+  /* ===================== ③ 메뉴 판 그리기 ===================== */
+  function cardEl() { return document.querySelector('#mz-lounge #mz-card-drinks'); }
+
+  function makeBtn(item, id, catKey, cls) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.className = 'mz-pill mz411-pill' + (item.pick === PASS ? ' mz411-pass' : '') + (cls ? ' ' + cls : '');
+    b.setAttribute('data-mz411-pick', item.pick);
+    b.setAttribute('data-mz411-cat', catKey);
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('title', item.pick + ' 주문하기');
+    var e = document.createElement('span');
+    e.className = 'mz-pill-e'; e.setAttribute('aria-hidden', 'true'); e.textContent = item.emoji;
+    var t = document.createElement('span');
+    t.className = 'mz411-lb'; t.textContent = item.pick;
+    b.appendChild(e); b.appendChild(t);
+    b.addEventListener('click', function (ev) {
+      try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+      voteDrink411(item.pick);
+    }, false);
+    return b;
+  }
+
+  function buildMenu(pills) {
+    var menu = document.createElement('div');
+    menu.id = 'mz411-menu';
+    menu.className = 'mz411-menu';
+    menu.setAttribute('data-mz411', '1');
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', '음료 메뉴 18종');
+    for (var c = 0; c < CATS.length; c++) {
+      var cat = CATS[c];
+      var box = document.createElement('div');
+      box.className = 'mz411-cat';
+      box.setAttribute('data-cat', cat.key);
+      var hd = document.createElement('div');
+      hd.className = 'mz411-cat-h';
+      var tt = document.createElement('span');
+      tt.className = 'mz411-cat-t';
+      tt.textContent = cat.title;
+      hd.appendChild(tt);
+      box.appendChild(hd);
+      var row = document.createElement('div');
+      row.className = 'mz411-row';
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', cat.name);
+      for (var i = 0; i < cat.items.length; i++) {
+        var mi = menuIndexOfPick(cat.items[i].pick);
+        row.appendChild(makeBtn(cat.items[i], 'mz411-b' + mi, cat.key));
+      }
+      box.appendChild(row);
+      menu.appendChild(box);
+    }
+    var etc = document.createElement('div');
+    etc.className = 'mz411-cat mz411-etc';
+    etc.setAttribute('data-cat', 'etc');
+    var erow = document.createElement('div');
+    erow.className = 'mz411-row mz411-etc-row';
+    erow.setAttribute('role', 'group');
+    erow.setAttribute('aria-label', '패스 · 직접 입력');
+    erow.appendChild(makeBtn(PASS_ITEM, 'mz411-pass', 'etc'));
+    var exb = document.createElement('span');
+    exb.id = 'mz411-extras';
+    exb.className = 'mz411-slot';
+    erow.appendChild(exb);
+    var slot = document.createElement('span');
+    slot.id = 'mz411-slot';
+    slot.className = 'mz411-slot';
+    erow.appendChild(slot);
+    etc.appendChild(erow);
+    menu.appendChild(etc);
+    pills.insertBefore(menu, pills.firstChild);
+    return menu;
+  }
+  function menuIndexOfPick(pick) { for (var i = 0; i < MENU.length; i++) if (MENU[i].pick === pick) return i; return -1; }
+
+  function setOn(b, on) {
+    if (b.classList.contains('on') !== !!on) b.classList.toggle('on', !!on);
+    var want = on ? 'true' : 'false';
+    if (b.getAttribute('aria-pressed') !== want) b.setAttribute('aria-pressed', want);
+  }
+  function setBadge(b, n) {
+    var c = b.querySelector('.mz-pill-c');
+    if (n > 0) {
+      if (!c) { c = document.createElement('span'); c.className = 'mz-pill-c'; b.appendChild(c); }
+      if (c.textContent !== String(n)) c.textContent = String(n);
+    } else if (c && c.parentNode) c.parentNode.removeChild(c);
+  }
+
+  function patchCard(card) {
+    if (!card || card.id !== 'mz-card-drinks') return;
+    var a = api(); if (!a) return;
+    var pills = card.querySelector('#mz-drink-pills'); if (!pills) return;
+    var dk = sunday();
+    var tk = compute(dk);
+    var mine = findMine(dk, tk.votes);
+    var minePick = mine ? String(mine.pick || '') : '';
+
+    /* ① 메뉴 판 확보 (카드가 새로 그려졌으면 다시 만든다) */
+    var menu = pills.querySelector('#mz411-menu');
+    if (!menu) menu = buildMenu(pills);
+    if (pills.firstChild !== menu) pills.insertBefore(menu, pills.firstChild);
+
+    /* ② 18개 알약 — .on 강조 + 숫자 배지 */
+    for (var i = 0; i < MENU.length; i++) {
+      var b = menu.querySelector('#mz411-b' + i); if (!b) continue;
+      var p = MENU[i].pick;
+      setOn(b, minePick === p);
+      setBadge(b, tk.counts[p] || 0);
+    }
+    var pb = menu.querySelector('#mz411-pass');
+    if (pb) { setOn(pb, minePick === PASS); setBadge(pb, tk.counts[PASS] || 0); }
+
+    /* ③ 399 알약(✍️ 내 직접입력 · ✍️ + 직접 입력) — + 직접 입력은 기타 줄로 옮기고, ✍️ 내 직접입력은 숨긴다
+          (411 이 그린 ✍️ 알약 #mz411-extras 가 같은 일을 .on 강조까지 맡는다) */
+    var slot = menu.querySelector('#mz411-slot');
+    var cm = card.querySelector('#mz-pick-custom-mine');
+    var ca = card.querySelector('#mz-pick-custom');
+    if (slot && ca && ca.parentNode !== slot) slot.appendChild(ca);
+    if (cm) {
+      if (cm.parentNode === slot) slot.removeChild(cm);
+      if (!cm.classList.contains('mz411-hide')) cm.classList.add('mz411-hide');
+    }
+    /* ②-b 18종 메뉴·패스에 없는 주문(옛 값 · 직접 입력) — ✍️ 알약으로 기타 줄에 그대로 표시 */
+    var exb = menu.querySelector('#mz411-extras');
+    if (exb) {
+      var exSig = [minePick].concat(tk.items.filter(function (it) { return it.kind === 'extra'; }).map(function (it) { return it.pick + ':' + it.n; })).join('\u0001');
+      if (exb.getAttribute('data-mz411-sig') !== exSig) {
+        while (exb.firstChild) exb.removeChild(exb.firstChild);
+        var exn = 0;
+        for (var xi = 0; xi < tk.items.length; xi++) {
+          var it = tk.items[xi];
+          if (it.kind !== 'extra') continue;
+          exb.appendChild(makeBtn({ pick: it.pick, emoji: '✍️' }, 'mz411-x' + exn, 'extra', 'mz411-extra'));
+          exn += 1;
+        }
+        exb.setAttribute('data-mz411-sig', exSig);
+      }
+      var xbtns = exb.querySelectorAll('.mz411-extra');
+      for (var xj = 0; xj < xbtns.length; xj++) {
+        var xp = String(xbtns[xj].getAttribute('data-mz411-pick') || '');
+        setOn(xbtns[xj], minePick === xp);
+        setBadge(xbtns[xj], tk.counts[xp] || 0);
+      }
+    }
+    /* 399 [+ 직접 입력] 배지 숫자 = 18종 메뉴·패스에 없는 주문 수 (옛 값·직접 입력) */
+    if (ca) {
+      var cb = ca.querySelector('.mz-pill-c');
+      var en = tk.extraTotal;
+      if (en > 0) {
+        if (!cb) { cb = document.createElement('span'); cb.className = 'mz-pill-c'; ca.appendChild(cb); }
+        if (cb.textContent !== String(en)) cb.textContent = String(en);
+      } else if (cb && cb.parentNode) cb.parentNode.removeChild(cb);
+    }
+
+    /* ④ 합계 · 주문 인원 */
+    var sum = card.querySelector('#mz-drink-summary');
+    var sh = summaryHtml(tk);
+    if (sum && sum.innerHTML !== sh) sum.innerHTML = sh;
+    var live = card.querySelector('#mz-drink-live');
+    var lt = liveText(tk);
+    if (live && live.textContent !== lt) live.textContent = lt;
+  }
+
+  /* ===================== ④ 누르면 주문 (낙관적 즉시 반영) ===================== */
+  function voteDrink411(pick) {
+    if (state.busy) return;
+    var a = api(); if (!a) return;
+    pick = String(pick == null ? '' : pick).replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (!pick) return;
+    var card = cardEl(); if (!card) return;
+    var nameEl = card.querySelector('#mz-drink-name');
+    var nm = String(nameEl ? nameEl.value : (myName() || '')).trim() || myName();
+    if (!nm) {
+      toast('이름을 먼저 적어 주세요.', 'warning');
+      try { if (nameEl) nameEl.focus(); } catch (e1) { /* 무시 */ }
+      return;
+    }
+    var noteEl = card.querySelector('#mz-drink-note');
+    var note = String(noteEl ? noteEl.value : '').trim();
+    var dk = sunday();
+    if (!dk) { toast('주일 날짜를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.', 'warning'); return; }
+    var key = myKey();
+    var by = /^tch_/.test(key) ? key : '';
+    var rec = { name: nm, pick: pick, choice: pick, note: note, at: Date.now(), by: by };
+    var url = HUB_ROOT + '/drinks/' + encodeURIComponent(dk) + '/' + encodeURIComponent(key) + '.json';
+    state.busy = true;
+    state.pending = { dk: dk, key: key, rec: rec };
+    patchAll();
+    rawPut(url, rec).then(function (ok) {
+      state.busy = false;
+      if (!ok) { state.pending = null; patchAll(); return; }
+      patchAll();
+      toast('☕ ' + nm + ' — ' + pick + ' 주문 완료! ' + (pick === PASS ? '다음 주에 만나요.' : '예배 후에 만나요!'));
+      var p;
+      try { p = (typeof a.reload === 'function') ? a.reload() : null; } catch (e2) { p = null; }
+      Promise.resolve(p).then(function () {
+        state.pending = null;
+        try { if (typeof a.render === 'function') a.render(); } catch (e3) { /* 무시 */ }
+        patchAll();
+        try { if (window.__mz398 && typeof window.__mz398.refreshTiles === 'function') window.__mz398.refreshTiles(); } catch (e4) { /* 무시 */ }
+        patchAll();
+      }, function () { state.pending = null; patchAll(); });
+    });
+  }
+
+  /* ===================== ⑤ [📋 주문 복사] — 411 문구 하나만 복사 ===================== */
+  function onDocClickCapture(ev) {
+    var t = ev.target;
+    var btn = (t && t.closest) ? t.closest('#mz-drink-copy, [data-mz-act="drink-copy"]') : null;
+    if (!btn) return;
+    var root = byId('mz-lounge');
+    if (!root || !root.contains(btn)) return;
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    try { ev.stopPropagation(); } catch (e1) { /* 무시 */ }
+    try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e2) { /* 무시 */ }
+    doCopyDrink411();
+  }
+  function bindDoc() {
+    if (window.__mz411DocBound) return;
+    window.__mz411DocBound = true;
+    document.addEventListener('click', onDocClickCapture, true);
+  }
+
+  /* ===================== ⑥ 다시 입히기 · 관찰 ===================== */
+  function patchAll() {
+    try {
+      var cards = document.querySelectorAll('#mz-lounge #mz-card-drinks');
+      for (var i = 0; i < cards.length; i++) { try { patchCard(cards[i]); } catch (e0) { /* 무시 */ } }
+    } catch (e1) { /* 무시 */ }
+    try {
+      var m = api();
+      var od = m ? Object.getOwnPropertyDescriptor(m, 'drinkOrderText') : null;
+      if (m && od && !od.get) {
+        Object.defineProperty(m, 'drinkOrderText', {
+          configurable: true, enumerable: true,
+          get: function () { return orderText; }
+        });
+      }
+    } catch (e2) { /* 무시 */ }
+  }
+
+  var rafPending = false, inPatch = false;
+  function schedulePatch() {
+    if (rafPending || inPatch) return;
+    rafPending = true;
+    var run = function () {
+      rafPending = false;
+      if (inPatch) return;
+      inPatch = true;
+      try { patchAll(); } catch (e) { /* 무시 */ } finally { inPatch = false; }
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+
+  var mo = null, boundRoot = null;
+  function ensureObserver() {
+    var root = byId('mz-lounge');
+    if (!root) return;
+    if (root !== boundRoot || !mo) {
+      try { if (mo) mo.disconnect(); } catch (e0) { /* 무시 */ }
+      try {
+        mo = new MutationObserver(function () { schedulePatch(); });
+        mo.observe(root, { childList: true, subtree: true });
+        boundRoot = root;
+        window.__mz411Observer = mo;
+      } catch (e1) { mo = null; }
+    }
+  }
+
+  function boot411() {
+    try { bindDoc(); } catch (e0) { /* 무시 */ }
+    try { ensureObserver(); } catch (e1) { /* 무시 */ }
+    try { patchAll(); } catch (e2) { /* 무시 */ }
+    var tries = 0;
+    try {
+      var fast = setInterval(function () {
+        tries += 1;
+        try { bindDoc(); ensureObserver(); patchAll(); } catch (e3) { /* 무시 */ }
+        if (tries >= 60) clearInterval(fast);
+      }, 500);
+    } catch (e4) { /* 무시 */ }
+    try {
+      setInterval(function () { try { bindDoc(); ensureObserver(); patchAll(); } catch (e5) { /* 무시 */ } }, 4000);
+    } catch (e6) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot411);
+  else boot411();
+  try { window.addEventListener('load', function () { try { bindDoc(); ensureObserver(); patchAll(); } catch (e) { /* 무시 */ } }); } catch (eL) { /* 무시 */ }
+
+  /* ===================== ⑦ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__mz411 = {
+    build: 411,
+    hubRoot: HUB_ROOT,
+    pass: PASS,
+    cats: CATS,
+    menu: MENU,
+    menuPicks: MENU.map(function (m) { return m.pick; }),
+    allPicks: MENU.map(function (m) { return m.pick; }).concat([PASS]),
+    catTitles: CATS.map(function (c) { return c.title; }),
+    state: function () { return { pending: state.pending, busy: state.busy }; },
+    compute: function (dk) { return compute(dk || sunday()); },
+    summaryHtml: function (dk) { return summaryHtml(compute(dk || sunday())); },
+    orderText: orderText,
+    vote: voteDrink411,
+    copy: doCopyDrink411,
+    patch: patchAll
+  };
+})();
+</script>
 </body>
 </html>
