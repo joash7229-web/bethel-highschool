@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 09:23';
+const APP_BUILD = '2027-01-02 10:35';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -75140,6 +75140,358 @@ body #pastor-admin-quick-sec #pastor-admin-quick-actions.pqm .pqm-list .pq-btn#a
       var al = a ? a.querySelector('.pqm-title .pqm-t-lite') : null;
       return { teacherFull: tf ? tf.textContent : '', teacherLite: tl ? tl.textContent : '', adminFull: af ? af.textContent : '', adminLite: al ? al.textContent : '' };
     }
+  };
+})();
+</script>
+<style id="build-400">
+/* ==========================================================================
+   ✨ 400) 2027-01-02 — 흥국 님 「결단찬양 누르면 바로 실행 교사들」 + 「온 땅의 주인 / WHO AM I」
+   ① 🎧 결단찬양 타일 — 알약 「바로 듣기」 + 보조 줄 「온 땅의 주인 · 피아워십」
+     · 398/399 라운지 2×4 타일 틀(2열 × 4줄 · 높이 · 색)은 그대로 두고 글자 크기만 살짝 다듬어
+       「온 땅의 주인 · 피아워십」이 한 줄에 꼭 들어가게 한다 (좁은 폰 380px 이하에서는 두 줄 허용)
+   ② 지정 관리자 결단찬양 모달(#mzc-praise) — 곡 정보(제목 · 가수 · 클릭 가능한 유튜브 주소) +
+     [▶ 바로 듣기] 단추. 396 이 그리는 안내/빈 문구는 우리 정보 칸이 대신하므로 숨긴다.
+   · 기존 build-340~399 선택자는 건드리지 않는다 (새 선택자는 #mz400-praise / #mz-tile-praise / .mz400-on 아래만)
+   ========================================================================== */
+
+/* ---------- ① 🎧 결단찬양 타일 — 「바로 듣기」 + 「온 땅의 주인 · 피아워십」 한 줄 ---------- */
+#mz-tile-praise .mz-tile-pill{font-size:11px; padding:3px 7px; letter-spacing:-.03em;}
+#mz-tile-praise .mz-tile-sub{font-size:10px; letter-spacing:-.035em;}
+
+/* ---------- ② 지정 관리자 결단찬양 모달 — 곡 정보 + [▶ 바로 듣기] ---------- */
+#mz-card-praise.mz400-on > .mz-praise-info,
+#mz-card-praise.mz400-on > #mz-praise-link,
+#mz-card-praise.mz400-on > #mz-praise-empty{display:none !important;}
+#mz400-praise{display:flex; flex-direction:column; gap:7px; min-width:0;}
+#mz400-praise .mz400-pr-info{
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+  background:rgba(255,255,255,.84); border:1px solid rgba(108,91,158,.22); border-radius:12px; padding:9px 10px;
+}
+#mz400-praise .mz400-pr-title{
+  margin:0; font-size:16.5px; font-weight:900; color:#2f2855; letter-spacing:-.035em; line-height:1.3;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+#mz400-praise .mz400-pr-artist{
+  margin:0; font-size:12.5px; font-weight:800; color:#6a5e91; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere;
+}
+#mz400-praise .mz400-pr-artist[hidden]{display:none !important;}
+#mz400-praise .mz400-pr-url{
+  display:inline-block; align-self:flex-start; max-width:100%; margin-top:2px;
+  font-size:11.5px; font-weight:800; color:#51417c; line-height:1.4; text-decoration:underline; text-underline-offset:2px;
+  overflow-wrap:anywhere; word-break:break-all;
+}
+#mz400-praise .mz400-pr-url:active{opacity:.6;}
+#mz400-praise .mz400-pr-go{width:100%;}
+
+/* ---------- ③ 좁은 화면(360px) ---------- */
+@media (max-width:380px){
+  #mz-tile-praise .mz-tile-pill{font-size:10.5px; padding:2px 6px;}
+  #mz-tile-praise .mz-tile-bot{flex-wrap:wrap; row-gap:2px;}
+  #mz-tile-praise .mz-tile-sub{flex:1 1 auto; font-size:10px; letter-spacing:-.03em;}
+  #mz400-praise .mz400-pr-title{font-size:15.5px;}
+  #mz400-praise .mz400-pr-url{font-size:11px;}
+}
+</style>
+
+<script id="build-400">
+/* ==========================================================================
+   ✨ 400) 2027-01-02 — 흥국 님 「결단찬양 누르면 바로 실행 교사들」 + 「온 땅의 주인 / WHO AM I」
+   ① 기본 결단찬양 — bethel_mz_hub/praise 가 비어 있거나 주소(url)가 없으면
+      「온 땅의 주인 / WHO AM I」 · 「피아워십 (F.I.A)」 · https://youtu.be/RV4K7mqHGsE 를 기본 곡으로 쓴다.
+      · 2×4 라운지 🎧 결단찬양 타일(#mz-tile-praise): 알약 「바로 듣기」 · 보조 줄 「온 땅의 주인 · 피아워십」
+      · 관리자가 bethel_mz_hub/praise 에 다른 곡을 저장하면 그 제목 · 메모 · 주소를 그대로 따라간다
+   ② 일반 교사(!isDesignatedEditor)가 🎧 타일을 누르면 — 중간 팝업(#mz-tile-modal) 없이
+      window.open(url, '_blank', 'noopener') 로 유튜브를 바로 연다 · 토스트 「유튜브로 결단찬양을 열어요 🎧」
+      (관리자가 바꾼 새 주소도 이 길로 바로 열린다)
+   ③ 지정 관리자(isDesignatedEditor)가 누르면 — 398 팝업(#mz-tile-modal) 그대로.
+      모달 안에 곡 정보(제목 · 가수 · 클릭 가능한 유튜브 주소) + [▶ 바로 듣기] 와
+      396 결단찬양 편집 폼(#mz-praise-form)을 기본값으로 미리 채워 함께 보여 준다.
+      · 저장은 기존 396 [저장](bethel_mz_hub/praise.json PUT) 그대로 — 이 블록은 네트워크를 전혀 쓰지 않는다
+      · [취소] 를 누르면 396 안내 화면([변경] 단추)으로 돌아가고, 다시 열면 또 폼이 펼쳐진다
+   · 기존 build-340~399 블록 · canonJson() · BethelSync · bethel_state 는 건드리지 않는다 (읽기 · DOM 패치만)
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz400) return;
+
+  var DEFAULT_PRAISE = {
+    title: '온 땅의 주인 / WHO AM I',
+    note: '피아워십 (F.I.A)',
+    tileTitle: '온 땅의 주인',
+    artistShort: '피아워십',
+    tileSub: '온 땅의 주인 · 피아워십',
+    url: 'https://youtu.be/RV4K7mqHGsE'
+  };
+  var TILE_ID = 'mz-tile-praise';
+  var TILE_GRID_ID = 'mz-tile-grid';
+  var MODAL_ID = 'mz-tile-modal';
+  var CARD_ID = 'mz-card-praise';
+  var BLOCK_ID = 'mz400-praise';
+  var PILL_TEXT = '바로 듣기';
+  var TOAST_OPEN = '유튜브로 결단찬양을 열어요 🎧';
+
+  var state = { modalSession: false, prefillDone: false, autoOpened: false, lastOpen: '' };
+
+  function byId(id) { return document.getElementById(id); }
+  function api() { try { return window.__mz || null; } catch (e) { return null; } }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function cut(s, n) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  }
+
+  /* 지정 관리자(isDesignatedEditor) 인가 — 아니면 일반 교사 */
+  function isEditor() {
+    try { if (typeof isDesignatedEditor === 'function') return !!isDesignatedEditor(); } catch (e0) { /* 무시 */ }
+    try { var a = api(); if (a && typeof a.isAdminNow === 'function') return !!a.isAdminNow(); } catch (e1) { /* 무시 */ }
+    return false;
+  }
+
+  function hubPraise() {
+    try {
+      var a = api();
+      if (!a || typeof a.getHub !== 'function') return null;
+      var h = a.getHub() || {};
+      return (h.praise && typeof h.praise === 'object') ? h.praise : null;
+    } catch (e) { return null; }
+  }
+
+  /* 지금 보여 줄 결단찬양 한 곡 — 저장된 곡에 주소가 있으면 그 곡, 아니면 기본 곡 */
+  function getPraise() {
+    var pr = hubPraise();
+    var url = pr ? String(pr.url || '').trim() : '';
+    var title = pr ? String(pr.title || '').trim() : '';
+    var note = pr ? String(pr.note || '').trim() : '';
+    if (url) {
+      var same = (url === DEFAULT_PRAISE.url);   /* 같은 유튜브 영상이면 가수 이름을 함께 보여 준다 */
+      var t = title || DEFAULT_PRAISE.title;
+      var shortTitle = (t === DEFAULT_PRAISE.title) ? DEFAULT_PRAISE.tileTitle : t;
+      var shortArtist = note ? (note === DEFAULT_PRAISE.note ? DEFAULT_PRAISE.artistShort : note) : (same ? DEFAULT_PRAISE.artistShort : '');
+      return {
+        custom: true, sameVideo: same, title: t, note: note,
+        artist: note || (same ? DEFAULT_PRAISE.note : ''),
+        url: url,
+        tileSub: shortArtist ? (shortTitle + ' · ' + shortArtist) : shortTitle
+      };
+    }
+    return {
+      custom: false, sameVideo: true, title: DEFAULT_PRAISE.title, note: DEFAULT_PRAISE.note,
+      artist: DEFAULT_PRAISE.note, url: DEFAULT_PRAISE.url, tileSub: DEFAULT_PRAISE.tileSub
+    };
+  }
+
+  /* ===================== ① 2×4 라운지 🎧 결단찬양 타일 ===================== */
+  function patchTile() {
+    var tile = byId(TILE_ID);
+    if (!tile) return;
+    var p = getPraise();
+    var subTxt = cut(p.tileSub, 26);
+    var pill = tile.querySelector('.mz-tile-pill');
+    var sub = tile.querySelector('.mz-tile-sub');
+    if (pill && pill.textContent !== PILL_TEXT) pill.textContent = PILL_TEXT;
+    if (sub && sub.textContent !== subTxt) sub.textContent = subTxt;
+    var aria = '결단찬양 — ' + PILL_TEXT + (subTxt ? ', ' + subTxt : '');
+    if (tile.getAttribute('aria-label') !== aria) tile.setAttribute('aria-label', aria);
+    if (tile.getAttribute('data-mz400-url') !== p.url) tile.setAttribute('data-mz400-url', p.url);
+    var mode = isEditor() ? 'editor' : 'direct';
+    if (tile.getAttribute('data-mz400-mode') !== mode) tile.setAttribute('data-mz400-mode', mode);
+    if (mode === 'direct') {
+      if (tile.getAttribute('title') !== '유튜브에서 결단찬양을 바로 열어요') tile.setAttribute('title', '유튜브에서 결단찬양을 바로 열어요');
+      if (tile.hasAttribute('aria-haspopup')) tile.removeAttribute('aria-haspopup');
+      if (tile.hasAttribute('aria-controls')) tile.removeAttribute('aria-controls');
+    }
+  }
+
+  /* ===================== ② 일반 교사 — 타일 누르면 유튜브 바로 열기 ===================== */
+  function openPraiseNow() {
+    var p = getPraise();
+    state.lastOpen = p.url;
+    try { window.open(p.url, '_blank', 'noopener'); } catch (e0) { /* 무시 */ }
+    toast(TOAST_OPEN, 'info');
+    return p.url;
+  }
+
+  /* 문서 캡처 단계 — 398 타일 위임 핸들러(onRootClick398)보다 먼저 가로챈다 */
+  function onDocClickCapture(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var tile = t.closest('#' + TILE_ID);
+    if (!tile || !tile.closest('#' + TILE_GRID_ID)) return;
+    if (isEditor()) return;                       /* 지정 관리자는 398 팝업(곡 편집) 그대로 */
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    try { ev.stopPropagation(); } catch (e1) { /* 무시 */ }
+    openPraiseNow();
+  }
+
+  /* ===================== ③ 지정 관리자 — 모달 안 곡 정보 + [▶ 바로 듣기] + 편집 폼 ===================== */
+  function praiseModalOpen() {
+    var m = byId(MODAL_ID);
+    return !!(m && m.classList.contains('open') && m.getAttribute('data-open-tile') === 'praise');
+  }
+
+  function makeBlock() {
+    var b = document.createElement('div');
+    b.id = BLOCK_ID;
+    b.className = 'mz400-pr';
+    b.innerHTML =
+      '<div class="mz400-pr-info">' +
+        '<b class="mz400-pr-title" id="mz400-praise-title"></b>' +
+        '<span class="mz400-pr-artist" id="mz400-praise-artist"></span>' +
+        '<a class="mz400-pr-url" id="mz400-praise-url" target="_blank" rel="noopener noreferrer" title="유튜브에서 결단찬양 열기 — 새 창으로 열립니다"></a>' +
+      '</div>' +
+      '<a class="mz-praise-listen mz400-pr-go" id="mz400-praise-listen" target="_blank" rel="noopener noreferrer" title="유튜브에서 결단찬양 듣기 — 새 창으로 열립니다">▶ 바로 듣기</a>';
+    return b;
+  }
+
+  function ensureBlock(card, p) {
+    var sig = [p.title, p.artist || '', p.url].join('|');
+    var block = card.querySelector('#' + BLOCK_ID);
+    if (!block) {
+      block = makeBlock();
+      var head = card.querySelector('.mz-c-hd');
+      if (head && head.nextSibling) card.insertBefore(block, head.nextSibling);
+      else card.appendChild(block);
+    }
+    if (block.getAttribute('data-sig') !== sig) {
+      var tEl = block.querySelector('#mz400-praise-title');
+      var aEl = block.querySelector('#mz400-praise-artist');
+      var uEl = block.querySelector('#mz400-praise-url');
+      var lEl = block.querySelector('#mz400-praise-listen');
+      if (tEl) tEl.textContent = p.title;
+      if (aEl) { aEl.textContent = p.artist || ''; aEl.hidden = !p.artist; }
+      if (uEl) { uEl.textContent = p.url; uEl.setAttribute('href', p.url); }
+      if (lEl) lEl.setAttribute('href', p.url);
+      block.setAttribute('data-sig', sig);
+    }
+    if (!card.classList.contains('mz400-on')) card.classList.add('mz400-on');
+    return block;
+  }
+
+  /* 396 폼 입력칸에 값이 비어 있을 때만 기본값을 채우고 input 이벤트로 396 ui 까지 맞춘다 */
+  function setField(el, val) {
+    if (!el || !val) return false;
+    if (String(el.value || '').trim() !== '') return false;
+    el.value = val;
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e0) { /* 무시 */ }
+    return true;
+  }
+  function formEmpty(form) {
+    var a = form.querySelector('#mz-praise-title-in');
+    var b = form.querySelector('#mz-praise-note-in');
+    var c = form.querySelector('#mz-praise-url-in');
+    return (!a || !String(a.value || '').trim()) && (!b || !String(b.value || '').trim()) && (!c || !String(c.value || '').trim());
+  }
+  function prefillForm(form, p) {
+    setField(form.querySelector('#mz-praise-title-in'), p.title);
+    setField(form.querySelector('#mz-praise-note-in'), p.note);
+    setField(form.querySelector('#mz-praise-url-in'), p.url);
+  }
+
+  function patchModal(allowFill) {
+    if (!praiseModalOpen()) {
+      state.modalSession = false; state.prefillDone = false; state.autoOpened = false;
+      return;
+    }
+    var modal = byId(MODAL_ID);
+    var wrap = modal ? modal.querySelector('.mz-tm-body') : null;
+    var card = wrap ? wrap.querySelector('#' + CARD_ID) : null;
+    if (!card) return;
+    var p = getPraise();
+    var form = card.querySelector('#mz-praise-form');
+
+    if (!form) {
+      /* 처음 열었을 때 — 396 [변경] 단추를 대신 눌러 곡 편집 폼을 바로 펼친다 */
+      if (!state.modalSession) {
+        if (!allowFill) { ensureBlock(card, p); return; }   /* 주기 점검 때는 건너뛰고 다음 패치에서 */
+        state.modalSession = true;
+        var btn = card.querySelector('#mz-praise-edit');
+        if (btn) {
+          state.autoOpened = true;
+          try { btn.click(); } catch (e0) { state.autoOpened = false; }
+          return;               /* 396 이 새 카드(폼)를 그리면 다음 패치에서 이어서 채운다 */
+        }
+      }
+      ensureBlock(card, p);
+      return;
+    }
+
+    /* 폼이 보이는 동안은 이번 모달 세션이 열린 것 — [취소] 뒤에 자동으로 다시 펼치지 않는다 */
+    state.modalSession = true;
+    ensureBlock(card, p);
+    if (allowFill && (!state.prefillDone || formEmpty(form))) {
+      prefillForm(form, p);
+      state.prefillDone = true;
+    }
+    if (state.autoOpened) {
+      state.autoOpened = false;
+      /* 우리가 대신 연 폼이라 휴대폰 자판이 올라와 모달을 가리지 않게 초점만 풀어 둔다 */
+      try {
+        var ae = document.activeElement;
+        if (ae && form.contains(ae) && typeof ae.blur === 'function') ae.blur();
+      } catch (e1) { /* 무시 */ }
+    }
+  }
+
+  /* ===================== ④ 다시 입히기 · 이벤트 ===================== */
+  function patchAll(allowFill) {
+    try { patchTile(); } catch (e0) { /* 무시 */ }
+    try { patchModal(!!allowFill); } catch (e1) { /* 무시 */ }
+  }
+
+  var rafPending = false;
+  function schedulePatch() {
+    if (rafPending) return;
+    rafPending = true;
+    var run = function () { rafPending = false; try { patchAll(true); } catch (e) { /* 무시 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+
+  var docBound = false;
+  var rootObs = null, rootObsEl = null;
+
+  function bind() {
+    if (!docBound) {
+      document.addEventListener('click', onDocClickCapture, true);
+      docBound = true;
+    }
+    try {
+      var root = byId('mz-lounge');
+      if (root && root !== rootObsEl && typeof MutationObserver === 'function') {
+        if (rootObs) { try { rootObs.disconnect(); } catch (e0) { /* 무시 */ } }
+        rootObs = new MutationObserver(function () { schedulePatch(); });
+        rootObs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-open-tile'] });
+        rootObsEl = root;
+      }
+    } catch (e1) { /* 무시 */ }
+  }
+
+  function boot400() {
+    try { bind(); } catch (e0) { /* 무시 */ }
+    try { patchAll(true); } catch (e1) { /* 무시 */ }
+    var tries = 0;
+    var fast = setInterval(function () {
+      tries += 1;
+      try { bind(); patchAll(false); } catch (e2) { /* 무시 */ }
+      if (tries >= 60) clearInterval(fast);
+    }, 500);
+    try { setInterval(function () { try { bind(); patchAll(false); } catch (e3) { /* 무시 */ } }, 4000); } catch (e4) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot400);
+  else boot400();
+  try { window.addEventListener('load', function () { try { bind(); patchAll(true); } catch (e) { /* 무시 */ } }); } catch (eL) { /* 무시 */ }
+
+  /* ===================== ⑤ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__mz400 = {
+    build: 400,
+    defaultPraise: DEFAULT_PRAISE,
+    tileId: TILE_ID, blockId: BLOCK_ID, pillText: PILL_TEXT, toastOpen: TOAST_OPEN,
+    getPraise: getPraise,
+    isEditor: isEditor,
+    openPraiseNow: openPraiseNow,
+    patch: function () { patchAll(true); },
+    lastOpen: function () { return state.lastOpen; },
+    state: function () { return { modalSession: state.modalSession, prefillDone: state.prefillDone }; }
   };
 })();
 </script>
