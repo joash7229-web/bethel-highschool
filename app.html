@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 15:10';
+const APP_BUILD = '2027-01-02 15:50';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -77319,6 +77319,556 @@ body.large-font #mz-lounge .mz-hd-sub{ font-size:13px !important; }
     isEditor: isEditor,
     patch: patchAll,
     reloadPin: loadPinned
+  };
+})();
+</script>
+
+<style id="build-409">
+/* ==========================================================================
+   409) 2027-01-02 — 흥국 님 「이달의 생일 팝업에서 선생님 생일을 특별하게」
+     + 「가장 가까운 다음 생일이 선생님이면 타일에도 금빛 포인트」
+     + 「라운지 머리말이 찐해 → 눈이 편한 소프트 스카이·슬레이트 블루로 완화」
+   ⓪ 408 딥 네이비 머리말 완화("찐해서") → 맑고 화사한 파스텔 오로라 머리말
+      · 연골드 #FFF6DF → 연라벤더 #F6E9FF → 연스카이 #DFF2FF 그라데이션 + 은은한 광택·스파클 하이라이트
+      · 테두리 1.5px solid #B8C4F0 · 왼쪽 퍼플/블루 띠 · 3D 턱 0 3px 0 #D2DCF5
+      · 제목 #263159 19px 900 · 부제 #555C7D 12.5px 700
+      · ↻ 레몬골드(#FFE9A8→#FFD77A · #E0B44E · #5A3E00) · 접기 순백(#FFFFFF · #C5D0F0 · #263159)
+      · 408 의 「작성시 바로 보이기」·「📌 대표 고정」기능은 그대로
+   ① 🎂 이달의 생일 팝업(#mzc-bday) 안 카드(#mz-card-bday)
+      · 위: 👑 선생님 생일 (교사 생일이 1명 이상 있을 때만)
+        샴페인 골드·아이보리 그라데이션 바탕 + 골드 테두리(#D4A441) + 3D 턱(0 3px 0 #DFC383) + 둥근 16px
+        왼쪽 원형 프로필 아바타(teacher.photo 있으면 사진 object-fit:cover · 없으면 금빛 테두리 🎂 원형 배지)
+        이름 17.5px 900 + 금빛 알약 배지(「기획 선생님」처럼 직분 + 선생님) + 따뜻한 한 줄
+        오른쪽 D-Day(골드)·오늘!(코랄) 배지 + 금빛 포인트 [축하 복사] (선생님 전용 정중한 축하 문구)
+      · 아래: 얇은 구분 헤더 「🎈 학생 생일 (N명)」 + 기존 학생 줄(노르딕 스타일·학생 축하 문구 그대로)
+   ② 2×4 라운지 「이달의 생일」 타일 — 가장 가까운 다음 생일이 선생님이면
+      알약에 👑 + 금빛 알약 + 교사 이름 금빛 강조 (408 📌 대표 배지·금테는 건드리지 않는다)
+   ③ 360px · 412px · 큰 글씨 모드 가로 넘침 0 · build-340~408 규칙은 건드리지 않는다 (새 선택자 .mz409- 만)
+   ④ bethel_state 쓰기 0 · canonJson() · BethelSync · 기존 build 블록 무변경
+   ========================================================================== */
+
+/* ---------- ⓪ 라운지 머리말 — 408 딥 네이비 → 화사한 파스텔 오로라(연골드·연라벤더·연스카이) ---------- */
+#mz-lounge .mz-hd{
+  background:
+    radial-gradient(circle at 16% 10%, rgba(255,255,255,.88) 0%, rgba(255,255,255,0) 36%),
+    radial-gradient(circle at 88% 16%, rgba(255,236,178,.60) 0%, rgba(255,236,178,0) 42%),
+    radial-gradient(circle at 72% 94%, rgba(190,228,255,.60) 0%, rgba(190,228,255,0) 46%),
+    linear-gradient(120deg,#FFF6DF 0%,#F6E9FF 48%,#DFF2FF 100%) !important;
+  border:1.5px solid #B8C4F0 !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #D2DCF5, 0 12px 20px -14px rgba(95,105,160,.40) !important;
+}
+#mz-lounge .mz-hd::before{
+  background:linear-gradient(180deg,#C4B4F4 0%,#96A9EC 55%,#7CB6EA 100%) !important;
+  box-shadow:1px 0 0 rgba(60,70,130,.14) !important;
+}
+/* 은은한 스파클 포인트 — 글자는 가리지 않게 아주 작은 반짝임만 */
+#mz-lounge .mz-hd::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 60% 20%, rgba(255,255,255,.98) 0 1.3px, rgba(255,255,255,0) 2.6px),
+    radial-gradient(circle at 75% 74%, rgba(255,255,255,.92) 0 1.1px, rgba(255,255,255,0) 2.3px),
+    radial-gradient(circle at 43% 86%, rgba(255,255,255,.86) 0 1px, rgba(255,255,255,0) 2.1px),
+    radial-gradient(circle at 30% 26%, rgba(255,255,255,.80) 0 1px, rgba(255,255,255,0) 2px);
+}
+#mz-lounge .mz-hd > *{position:relative; z-index:1;}
+#mz-lounge .mz-hd-title{
+  color:#263159 !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.75) !important;
+}
+#mz-lounge .mz-hd-title .mz-spark{ filter:none !important; }
+#mz-lounge .mz-hd-sub{
+  color:#555C7D !important; font-weight:700 !important;
+  text-shadow:none !important;
+}
+#mz-lounge .mz-hd-refresh{
+  color:#5A3E00 !important;
+  background:linear-gradient(180deg,#FFE9A8 0%,#FFD77A 100%) !important;
+  border:1.5px solid #E0B44E !important;
+  box-shadow:0 2px 0 #D9A63C, 0 6px 10px -7px rgba(120,90,20,.40) !important;
+  text-shadow:none !important;
+}
+#mz-lounge .mz-toggle{
+  color:#263159 !important;
+  background:#FFFFFF !important;
+  border:1.5px solid #C5D0F0 !important;
+  box-shadow:0 2px 0 #B9C6EA, 0 6px 10px -7px rgba(70,90,150,.30) !important;
+}
+#mz-lounge .mz-hd-refresh:focus-visible,
+#mz-lounge .mz-toggle:focus-visible{ outline:3px solid #7C8FE0; outline-offset:2px; }
+/* ?open=lounge 첫 착지 반짝 — 파스텔 오로라에 맞춘 은은한 빛 */
+#mz-lounge.mz-land-flash .mz-hd{ animation:mzLand409 1.5s ease-out 1 !important; }
+@keyframes mzLand409{
+  0%{ box-shadow:0 0 0 0 rgba(190,170,255,0), 0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #D2DCF5, 0 12px 20px -14px rgba(95,105,160,.40); }
+  22%{ box-shadow:0 0 0 5px rgba(190,170,255,.42), 0 0 22px rgba(150,200,255,.55), 0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #D2DCF5, 0 12px 20px -14px rgba(95,105,160,.40); }
+  100%{ box-shadow:0 0 0 0 rgba(190,170,255,0), 0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 #D2DCF5, 0 12px 20px -14px rgba(95,105,160,.40); }
+}
+@media (prefers-reduced-motion: reduce){
+  #mz-lounge.mz-land-flash .mz-hd{ animation:none !important; }
+}
+
+/* ---------- ① 팝업 안 목록 ---------- */
+#mz-lounge .mz-bday-list.mz409-list{display:flex; flex-direction:column; gap:8px !important; min-width:0;}
+#mz-lounge .mz409-tsec{display:flex; flex-direction:column; gap:6px; min-width:0;}
+#mz-lounge .mz409-ssec{display:flex; flex-direction:column; gap:4px; min-width:0;}
+
+/* 구분 헤더 */
+#mz-lounge .mz409-sec-hd{
+  display:flex; align-items:center; gap:5px; min-width:0; padding:0 2px;
+  font-weight:900; letter-spacing:-.03em; line-height:1.3;
+}
+#mz-lounge .mz409-tshd{
+  font-size:13px; color:#8A5A12;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+#mz-lounge .mz409-sshd{
+  margin-top:1px; padding-top:7px; font-size:12px; font-weight:800; color:#6C5B4A;
+  border-top:1.5px dashed rgba(160,125,80,.32);
+  white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
+}
+#mz-lounge .mz409-list > .mz409-ssec:first-child .mz409-sshd{
+  margin-top:0; padding-top:0; border-top:0;
+}
+
+/* 👑 선생님 특별 카드 — 샴페인 골드·아이보리 · 3D 턱 · 16px */
+#mz-lounge .mz409-tcard{
+  position:relative; display:grid; grid-template-columns:46px minmax(0,1fr) auto;
+  column-gap:10px; align-items:center; min-width:0;
+  padding:10px 10px 11px 11px; border-radius:16px;
+  background:linear-gradient(135deg,#FFFCF4 0%,#FFF4DE 48%,#FBE6BE 100%);
+  border:1.5px solid #D4A441;
+  box-shadow:0 3px 0 #DFC383, 0 10px 16px -12px rgba(140,95,20,.55), inset 0 1px 0 rgba(255,255,255,.95);
+}
+#mz-lounge .mz409-tcard::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+  border-radius:16px 0 0 16px;
+  background:linear-gradient(180deg,#FFE9AE 0%,#E8BD5C 55%,#C8922E 100%);
+  pointer-events:none;
+}
+#mz-lounge .mz409-tav{
+  flex:0 0 auto; width:46px; height:46px; border-radius:50%; overflow:hidden;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg,#FFF8E6 0%,#F6DFAE 100%);
+  border:2.5px solid #D4A441;
+  box-shadow:0 2px 0 #C08E2E, 0 4px 8px -4px rgba(120,80,20,.45);
+  font-size:21px; line-height:1; color:#8A5A12;
+}
+#mz-lounge .mz409-tav img{display:block; width:100%; height:100%; object-fit:cover;}
+#mz-lounge .mz409-tmain{min-width:0; display:flex; flex-direction:column; gap:3px;}
+#mz-lounge .mz409-tnameline{display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-width:0;}
+#mz-lounge .mz409-tname{
+  font-size:17.5px; font-weight:900; letter-spacing:-.04em; color:#2A1F0C; line-height:1.2;
+  overflow-wrap:anywhere;
+}
+#mz-lounge .mz409-tbadge{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; max-width:100%;
+  font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:1.25;
+  padding:2px 7px; border-radius:999px; white-space:nowrap;
+  color:#5A3C06; background:linear-gradient(180deg,#FFE9A8 0%,#F2C862 100%);
+  border:1px solid #B98A2E; box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 1px 0 #D8B465;
+}
+#mz-lounge .mz409-tmsg{
+  font-size:11px; font-weight:800; color:#7A5A22; line-height:1.4; letter-spacing:-.01em;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+#mz-lounge .mz409-tright{display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex:0 0 auto;}
+#mz-lounge .mz409-dbadge{
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:900; line-height:1.2; padding:3px 9px; border-radius:999px;
+  white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+  color:#5A3300; background:linear-gradient(180deg,#FFE27A 0%,#F5B62A 100%);
+  border:1.5px solid #C98A0E; box-shadow:0 2px 0 #B57A08;
+}
+#mz-lounge .mz409-dbadge.today{
+  color:#FFFFFF; background:linear-gradient(180deg,#FF8A5C 0%,#E8542A 100%);
+  border-color:#C23F1B; box-shadow:0 2px 0 #A83212;
+  text-shadow:0 1px 1px rgba(120,30,0,.35);
+}
+#mz-lounge .mz409-dbadge.later{
+  color:#7A5206; background:linear-gradient(180deg,#FFF3D0 0%,#FBE3A4 100%);
+  border-color:#E0BF74; box-shadow:0 2px 0 #D8B465;
+}
+#mz-lounge .mz409-tcopy{
+  appearance:none; -webkit-appearance:none;
+  font-family:inherit !important; font-size:11px !important; font-weight:900 !important; line-height:1.2 !important;
+  padding:6px 10px !important; min-height:32px !important; border-radius:999px; cursor:pointer;
+  color:#4A2F00 !important; background:linear-gradient(180deg,#FFE9A8 0%,#F3C55E 100%) !important;
+  border:1.5px solid #B98A2E !important;
+  box-shadow:0 2px 0 #9E7524, 0 5px 8px -6px rgba(110,75,15,.55) !important;
+  white-space:nowrap; letter-spacing:-.02em; -webkit-tap-highlight-color:transparent;
+}
+#mz-lounge .mz409-tcopy:active{transform:translateY(2px); box-shadow:none !important;}
+#mz-lounge .mz409-tcopy:focus-visible{outline:3px solid #E8BD5C; outline-offset:2px;}
+
+/* ---------- ② 타일 금빛 포인트 (408 📌 배지·금테와 충돌 없게 알약·이름만) ---------- */
+#mz-tile-grid .mz-tile.mz-t-bday .mz-tile-pill.mz409-pill-teacher{
+  background:linear-gradient(180deg,#FFE9A8 0%,#F4C55A 100%) !important;
+  border-color:#C08A26 !important; color:#5A3A04 !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 2px 0 #D8B465 !important;
+  font-weight:900 !important;
+}
+#mz-tile-grid .mz-tile.mz-t-bday .mz-tile-sub.mz409-sub-teacher{
+  color:#7A4D12 !important; font-weight:900 !important;
+}
+
+/* ---------- ③ 좁은 화면(360px) · 큰 글씨 ---------- */
+@media (max-width:380px){
+  #mz-lounge .mz409-tcard{grid-template-columns:42px minmax(0,1fr) auto; column-gap:8px; padding:9px 8px 10px 9px;}
+  #mz-lounge .mz409-tav{width:42px; height:42px; font-size:19px; border-width:2px;}
+  #mz-lounge .mz409-tname{font-size:16.5px;}
+  #mz-lounge .mz409-tbadge{font-size:10px; padding:2px 6px;}
+  #mz-lounge .mz409-tmsg{font-size:10.5px;}
+  #mz-lounge .mz409-dbadge{font-size:11.5px; padding:2px 8px;}
+  #mz-lounge .mz409-tcopy{font-size:10.5px !important; padding:5px 8px !important; min-height:30px !important;}
+  #mz-lounge .mz409-sec-hd{font-size:11.5px;}
+  #mz-lounge .mz409-tshd{font-size:12px;}
+}
+body.large-font #mz-lounge .mz409-tname{font-size:19.5px;}
+body.large-font #mz-lounge .mz409-tbadge{font-size:11.5px; padding:3px 8px;}
+body.large-font #mz-lounge .mz409-tmsg{font-size:12.5px;}
+body.large-font #mz-lounge .mz409-dbadge{font-size:13.5px;}
+body.large-font #mz-lounge .mz409-tcopy{font-size:12px !important;}
+body.large-font #mz-lounge .mz409-sec-hd{font-size:13.5px;}
+</style>
+
+<script id="build-409">
+/* ==========================================================================
+   👑 409) 2027-01-02 — 이달의 생일 팝업 · 선생님 생일 특별 섹션 + 타일 금빛 포인트
+   · 기존 build-396 의 생일 카드(#mz-card-bday)를 다시 그리지 않고, 그 안의 목록(#mz-bday-list)만
+     선생님/학생 섹션으로 나누어 다시 채운다 (학생 줄 마크업·data-mz-act="bday-copy" 그대로 → 학생 문구 유지)
+   · 선생님 [축하 복사]는 capture 단계에서 가로채 선생님 전용 문구를 복사한다 (window.__mzLastCopied 도 기록)
+   · 상태·사진·직분은 appState(읽기 전용)와 window.__mz.birthdays() 에서만 읽는다 — 쓰기 0
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz409) return;
+
+  var ROOT_ID = 'mz-lounge';
+  var LIST_ID = 'mz-bday-list';
+  var TILE_GRID_ID = 'mz-tile-grid';
+  var TILE_ID = 'mz-tile-bday';
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(v) {
+    if (typeof escapeHtml === 'function') { try { return escapeHtml(v); } catch (e) { /* 무시 */ } }
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(msg, type) { try { if (typeof showToast === 'function') showToast(msg, type || 'info'); } catch (e) { /* 무시 */ } }
+  function stateObj() {
+    try { return (typeof appState !== 'undefined' && appState && typeof appState === 'object') ? appState : null; } catch (e) { return null; }
+  }
+  function bdays() {
+    try {
+      if (window.__mz && typeof window.__mz.birthdays === 'function') {
+        var bs = window.__mz.birthdays();
+        return Array.isArray(bs) ? bs : null;
+      }
+    } catch (e) { /* 무시 */ }
+    return null;
+  }
+  function shortMd(md) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(md || ''));
+    return m ? (Number(m[2]) + '/' + Number(m[3])) : '';
+  }
+
+  /* ---------- 교사 정보 (appState.teachers 읽기 전용) ---------- */
+  function teacherByName(name) {
+    var st = stateObj(); if (!st) return null;
+    var list = Array.isArray(st.teachers) ? st.teachers : [];
+    var n = String(name == null ? '' : name).trim();
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (t && String(t.name == null ? '' : t.name).trim() === n) return t;
+    }
+    return null;
+  }
+  function teacherPhoto(t) {
+    if (!t) return '';
+    var src = String(t.photo == null ? '' : t.photo);
+    return /^data:image\//i.test(src) ? src : '';
+  }
+  function roleLabelOf(t) {
+    if (!t) return '';
+    var s = '';
+    try { if (typeof teacherRolesLabel === 'function') s = String(teacherRolesLabel(t) || ''); } catch (e0) { s = ''; }
+    if (!s) s = String(t.role == null ? '' : t.role);
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function badgeOf(roleLabel) {
+    var r = String(roleLabel || '').trim();
+    if (!r) return '선생님';
+    if (/선생님/.test(r)) return r;
+    if (/님$/.test(r)) return r + ' · 선생님';
+    if (/교사$/.test(r)) return r.replace(/교사$/, '') + ' 선생님';
+    return r + ' 선생님';
+  }
+  function dispNameOf(raw) {
+    var n = String(raw == null ? '' : raw).trim();
+    var s = n.replace(/\s*선생님$/, '').trim();
+    return s || n;
+  }
+  function honorOf(raw) {
+    var n = String(raw == null ? '' : raw).trim();
+    if (/(님|목사|전도사|장로|집사|권사|선생)$/.test(n)) return n;
+    return n + ' 선생님';
+  }
+  function teacherWarmMsg(b) {
+    var n = Number(b && b.n);
+    if (n === 0) return '오늘 생일이에요! 🎉';
+    if (n === 1) return '내일(D-1) 생일이에요! 미리 축하해요 🎉';
+    return '이번 달 소중한 생일이에요 💛';
+  }
+  function teacherDText(b) {
+    var n = Number(b && b.n);
+    if (n === 0) return '오늘!';
+    if (n <= 7) return 'D-' + n;
+    return shortMd(b && b.md) || ('D-' + n);
+  }
+  function teacherMessage(b) {
+    var honor = honorOf(b && b.name);
+    return '🎂 생일 축하드려요, ' + honor + '! 오늘 하루 주님의 크신 사랑과 평강이 가득하시길 기도합니다. 늘 아이들을 사랑으로 섬겨 주셔서 감사해요. 축복합니다! 🎉💛';
+  }
+
+  /* ---------- 학생 줄 — build-396 renderBdayCardHtml 과 같은 마크업 (학생 축하 복사 그대로) ---------- */
+  function studentRowHtml(b, idx) {
+    var n = Number(b.n);
+    var cls = 'mz-brow' + (n === 0 ? ' today' : '');
+    var dcls = 'mz-dbadge' + (n === 0 ? ' today' : (n <= 7 ? ' soon' : ''));
+    var dtext = n === 0 ? '오늘! 🎉' : (n <= 7 ? 'D-' + n : shortMd(b.md));
+    return '<div class="' + cls + '">' +
+      '<div class="mz-brow-main">' +
+        '<span class="mz-brow-name">' + esc(b.name) + '</span>' +
+        '<span class="mz-brow-sub">' + esc(b.sub || '') + (b.lunar ? ' <span class="mz-lunar">' + esc(b.lunarLabel) + '</span>' : '') + '</span>' +
+      '</div>' +
+      '<span class="' + dcls + '">' + esc(dtext) + '</span>' +
+      '<button type="button" class="mz-btn mz-mini mz-bday-copy" id="mz-bday-copy-' + idx + '" data-mz-act="bday-copy" data-idx="' + idx + '" title="' + esc(b.name) + '님께 보낼 생일 축하 카톡 문구를 복사합니다">축하 복사</button>' +
+    '</div>';
+  }
+
+  /* ---------- 👑 선생님 특별 카드 ---------- */
+  function teacherCardHtml(b, idx) {
+    var t = teacherByName(b.name);
+    var photo = teacherPhoto(t);
+    var role = roleLabelOf(t);
+    var disp = dispNameOf(b.name);
+    var honor = honorOf(b.name);
+    var badge = badgeOf(role);
+    var n = Number(b.n);
+    var dcls = 'mz409-dbadge' + (n === 0 ? ' today' : (n <= 7 ? ' soon' : ' later'));
+    var av = photo
+      ? '<span class="mz409-tav has-photo"><img src="' + esc(photo) + '" alt=""></span>'
+      : '<span class="mz409-tav mz409-tav-fb" aria-hidden="true">🎂</span>';
+    return '<div class="mz409-tcard" id="mz409-tcard-' + idx + '" data-mz409-tcard="' + idx + '" data-idx="' + idx + '" data-mz409-kind="teacher">' +
+      av +
+      '<div class="mz409-tmain">' +
+        '<div class="mz409-tnameline">' +
+          '<span class="mz409-tname">' + esc(disp) + '</span>' +
+          '<span class="mz409-tbadge">' + esc(badge) + '</span>' +
+        '</div>' +
+        '<div class="mz409-tmsg">' + esc(teacherWarmMsg(b)) + (b.lunar ? ' <span class="mz-lunar">' + esc(b.lunarLabel) + '</span>' : '') + '</div>' +
+      '</div>' +
+      '<div class="mz409-tright">' +
+        '<span class="' + dcls + '">' + esc(teacherDText(b)) + '</span>' +
+        '<button type="button" class="mz-btn mz-mini mz-bday-copy mz409-tcopy" id="mz409-tcopy-' + idx + '" data-mz409-act="tcopy" data-idx="' + idx + '" title="' + esc(honor) + '께 보낼 생일 축하 카톡 문구를 복사합니다">축하 복사</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ===================== ① 팝업 안 목록 다시 채우기 ===================== */
+  function patchBdayList() {
+    var list = byId(LIST_ID); if (!list) return;
+    var bs = bdays(); if (!bs) return;
+    var teachers = [], students = [];
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i]; if (!b) continue;
+      if (b.kind === 'teacher') teachers.push({ b: b, i: i }); else students.push({ b: b, i: i });
+    }
+    /* 화면 서명 — 생일자·D-day·교사 직분·사진이 바뀔 때만 다시 그린다 */
+    var sig = 'v409a';
+    for (var k = 0; k < bs.length; k++) {
+      var x = bs[k] || {};
+      sig += '|' + [x.kind, x.name, x.day, x.n, x.sub || '', x.lunar ? 1 : 0].join('~');
+      if (x.kind === 'teacher') {
+        var tt = teacherByName(x.name);
+        var ph = teacherPhoto(tt);
+        sig += '~' + roleLabelOf(tt) + '~' + ph.length + '~' + ph.slice(-16);
+      }
+    }
+    if (list.getAttribute('data-mz409-sig') === sig) {
+      if (!list.classList.contains('mz409-list')) list.classList.add('mz409-list');
+      return;
+    }
+    var html = '';
+    if (!bs.length) {
+      html = '<p class="mz-empty">이번 달 생일자가 아직 없어요.</p>';
+    } else {
+      if (teachers.length) {
+        html += '<div class="mz409-tsec" id="mz409-tsec" role="group" aria-label="선생님 생일">' +
+          '<div class="mz409-sec-hd mz409-tshd" id="mz409-tshd"><span aria-hidden="true">👑</span> 선생님 생일</div>' +
+          teachers.map(function (o) { return teacherCardHtml(o.b, o.i); }).join('') +
+        '</div>';
+      }
+      if (students.length) {
+        html += '<div class="mz409-ssec" id="mz409-ssec" role="group" aria-label="학생 생일">' +
+          '<div class="mz409-sec-hd mz409-sshd" id="mz409-sshd">🎈 학생 생일 (' + students.length + '명)</div>' +
+          students.map(function (o) { return studentRowHtml(o.b, o.i); }).join('') +
+        '</div>';
+      } else if (teachers.length) {
+        html += '<div class="mz409-ssec" id="mz409-ssec" role="group" aria-label="학생 생일">' +
+          '<div class="mz409-sec-hd mz409-sshd" id="mz409-sshd">🎈 학생 생일 (0명)</div>' +
+          '<p class="mz-empty">이번 달 생일 학생은 없어요.</p>' +
+        '</div>';
+      }
+    }
+    list.innerHTML = html;
+    list.classList.add('mz409-list');
+    list.setAttribute('data-mz409', '1');
+    list.setAttribute('data-mz409-sig', sig);
+    list.setAttribute('data-mz409-ts', String(teachers.length));
+    list.setAttribute('data-mz409-ss', String(students.length));
+  }
+
+  /* ===================== ② 타일 금빛 포인트 ===================== */
+  function featuredBirthday(bs) {
+    if (!bs || !bs.length) return null;
+    var soon = null;
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i]; if (!b) continue;
+      if (soon === null || Number(b.n) < Number(soon.n)) soon = b;
+    }
+    return soon;
+  }
+  function decorateTile() {
+    var grid = byId(TILE_GRID_ID); if (!grid) return;
+    var tile = grid.querySelector('#' + TILE_ID); if (!tile) return;
+    var bs = bdays();
+    if (!bs) return;
+    var soon = featuredBirthday(bs);
+    var isT = !!(soon && soon.kind === 'teacher');
+    if (!isT) return;
+    if (tile.getAttribute('data-mz409-tb') === '1') return;
+    var pill = tile.querySelector('.mz-tile-pill');
+    var sub = tile.querySelector('.mz-tile-sub');
+    if (pill) {
+      var pt = String(pill.textContent || '').trim();
+      if (pt.indexOf('👑') < 0) pill.textContent = '👑 ' + pt;
+      pill.classList.add('mz409-pill-teacher');
+    }
+    if (sub) sub.classList.add('mz409-sub-teacher');
+    tile.classList.add('mz409-tb-teacher');
+    tile.setAttribute('data-mz409-tb', '1');
+    var aria = tile.getAttribute('aria-label') || '';
+    if (aria.indexOf('👑') < 0) tile.setAttribute('aria-label', '👑 ' + aria);
+  }
+
+  /* ===================== ③ 선생님 전용 [축하 복사] ===================== */
+  function execCopy409(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e0) { /* 무시 */ }
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e1) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText409(text) {
+    try { window.__mzLastCopied = text; } catch (e0) { /* 무시 */ }
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return execCopy409(text); });
+      }
+    } catch (e1) { /* 무시 */ }
+    return Promise.resolve(execCopy409(text));
+  }
+  function onRootClick409(ev) {
+    var t = ev.target;
+    var btn = (t && t.closest) ? t.closest('[data-mz409-act="tcopy"]') : null;
+    if (!btn) return;
+    var root = byId(ROOT_ID);
+    if (!root || !root.contains(btn)) return;
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    try { ev.stopPropagation(); } catch (e1) { /* 무시 */ }
+    var idx = Number(btn.getAttribute('data-idx'));
+    var bs = bdays(); if (!bs) return;
+    var b = bs[idx];
+    if (!b || b.kind !== 'teacher') return;
+    var honor = honorOf(b.name);
+    var msg = teacherMessage(b);
+    copyText409(msg).then(function (ok) {
+      if (ok) toast('🎂 ' + honor + '께 보낼 생일 축하 문구를 복사했어요.');
+      else toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.', 'warning');
+    });
+  }
+
+  /* ===================== ④ 다시 입히기 · 시작 ===================== */
+  function patchAll() {
+    try { patchBdayList(); } catch (e0) { /* 무시 */ }
+    try { decorateTile(); } catch (e1) { /* 무시 */ }
+  }
+  var rafPending = false;
+  function schedulePatch() {
+    if (rafPending) return;
+    rafPending = true;
+    var run = function () { rafPending = false; try { patchAll(); } catch (e) { /* 무시 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+  var obs = null, obsEl = null, boundRoot = null;
+  function bind409() {
+    try {
+      var root = byId(ROOT_ID);
+      if (root && root !== obsEl && typeof MutationObserver === 'function') {
+        if (obs) { try { obs.disconnect(); } catch (e0) { /* 무시 */ } }
+        obs = new MutationObserver(function () { schedulePatch(); });
+        obs.observe(root, { childList: true, subtree: true });
+        obsEl = root;
+      }
+      if (root && root !== boundRoot) {
+        root.addEventListener('click', onRootClick409, true);
+        boundRoot = root;
+      }
+    } catch (e1) { /* 무시 */ }
+  }
+
+  function init409() {
+    try { bind409(); patchAll(); } catch (e0) { /* 무시 */ }
+    var tries = 0;
+    var fast = setInterval(function () {
+      tries += 1;
+      try { bind409(); patchAll(); } catch (e1) { /* 무시 */ }
+      if (tries >= 40) clearInterval(fast);
+    }, 400);
+    try { setInterval(function () { try { bind409(); patchAll(); } catch (e2) { /* 무시 */ } }, 2000); } catch (e3) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init409);
+  else init409();
+  try { window.addEventListener('load', function () { try { bind409(); patchAll(); } catch (e) { /* 무시 */ } }); } catch (eL) { /* 무시 */ }
+
+  /* ===================== ⑤ 바깥에서 확인할 수 있는 이름 ===================== */
+  window.__mz409 = {
+    build: 409,
+    listId: LIST_ID,
+    tileId: TILE_ID,
+    patch: patchAll,
+    bdays: function () { var bs = bdays(); return bs ? JSON.parse(JSON.stringify(bs)) : null; },
+    teacherMessageFor: function (name) {
+      return teacherMessage({ name: String(name == null ? '' : name) });
+    },
+    teacherMessageAt: function (idx) {
+      var bs = bdays(); if (!bs || !bs[idx]) return '';
+      return teacherMessage(bs[idx]);
+    },
+    studentMessageAt: function (idx) {
+      var bs = bdays(); if (!bs || !bs[idx]) return '';
+      var b = bs[idx];
+      return '🎂 생일 축하해요, ' + b.name + '! 오늘도 주님의 사랑과 평강이 함께하시길 기도합니다. 감사하고 축복해요! 🎉';
+    }
   };
 })();
 </script>
