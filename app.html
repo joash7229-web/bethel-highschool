@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 11:40';
+const APP_BUILD = '2027-01-02 11:55';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -76608,5 +76608,93 @@ body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#
   try { window.__build404 = { wrap: wrapHubIcons404 }; } catch (e) {}
 })();
 </script>
+<style id="build-405">
+/* ==========================================================================
+   🔠 405) 2027-01-02 — 흥국 님 「글씨가 더 크면」 (#44971)
+   404판 타일(운영·재정·자료 8/2 · 연중 달력·알림·행사 카드 · 교사 단체문자·교회 출석체크 · 바로가기 4)의
+   글씨를 한 단계 더 키운다 — 모양·파스텔 색·3D 턱·흰 아이콘 칩·왼쪽 칼정렬은 404 그대로.
+   ① 412px+ — 글씨 17px(굵기 900) · 높이 54px · 왼쪽 11px/오른쪽 6px · 간격 8px
+      · 179~181px 타일 안에서 「알림·행사 카드」까지 한 줄
+      · 교사 「교회 출석체크 열기」만 16px(-.06em) — 17px 은 131px 로 123px 폭을 넘침
+   ② ≤380px(360폭) — 글씨 16px · 높이 50px · 흰 칩 26×26 · 왼쪽 7px/오른쪽 4px · 간격 6px
+      · 「교회 출석체크 열기」만 14px(-.06em) — 153px 타일 안에 한 줄
+   ③ 큰 글씨(body.large-font) — 412: 19px · 높이 60px / ≤380: 17px · 높이 56px
+      · 교사 hub 는 줄바꿈 허용(404 그대로) — 긴 「교회 출석체크 열기」가 두 줄로 넘어가도 가로 넘침 0
+   ④ build-274~404 규칙·DOM·동작·색·그림자는 건드리지 않는다 · 라이브 DB 쓰기 0
+   ========================================================================== */
+/* ---------- ① 412px+ — 높이 54px · 여백 11/6 · 간격 8px · 글씨 17px ---------- */
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{ min-height:54px !important; padding:8px 6px 8px 11px !important; gap:8px !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{ font-size:17px !important; font-weight:900 !important; letter-spacing:-.03em !important; }
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-church-attendance > b{ font-size:16px !important; letter-spacing:-.06em !important; }
+/* ---------- ② ≤380px(360폭) — 높이 50px · 칩 26×26 · 여백 7/4 · 간격 6px · 글씨 16px ---------- */
+@media (max-width:380px){
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{ min-height:50px !important; padding:8px 4px 8px 7px !important; gap:6px !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic{ flex:0 0 26px !important; width:26px !important; height:26px !important; min-width:26px !important; max-width:26px !important; border-radius:9px !important; font-size:16px !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic svg,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic svg,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > .ic svg,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > .ic svg{ width:17px !important; height:17px !important; }
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{ font-size:16px !important; }
+body #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-church-attendance > b{ font-size:14px !important; letter-spacing:-.06em !important; }
+}
+/* ---------- ③ 큰 글씨 모드 — 412: 19px · 높이 60px ---------- */
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{ min-height:60px !important; }
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{ font-size:19px !important; }
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b{ white-space:normal !important; }
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-church-attendance > b{ font-size:19px !important; letter-spacing:-.03em !important; white-space:normal !important; }
+@media (max-width:380px){
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short{ min-height:56px !important; }
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body.large-font #pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions#pastor-admin-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-list .pq-btn > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b,
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-shortcuts .pqm-short > b{ font-size:17px !important; }
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links .pqm-hub-btn > b{ white-space:normal !important; }
+body.large-font #pastor-quick-actions#pastor-quick-actions#pastor-quick-actions#pastor-quick-actions.pqm.pqm.pqm .pqm-teacher-links #pq-church-attendance > b{ font-size:17px !important; letter-spacing:-.03em !important; white-space:normal !important; }
+}
+</style>
 </body>
 </html>
