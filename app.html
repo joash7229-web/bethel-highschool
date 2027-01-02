@@ -36112,7 +36112,7 @@ const BULLETIN_IMAGE_MAX = 1200;      /* 긴 변 기준 — 글자가 읽히는 
 const BULLETIN_IMAGE_QUALITY = 0.78;  /* JPEG 품질 */
 const BULLETIN_FILE_WARN_BYTES = 2 * 1024 * 1024;  /* 2MB 가 넘으면 한 번 물어본다 */
 /* 이 앱의 판(빌드) 표시 — 폰이 예전 화면을 기억하고 있을 때 어느 판인지 알아보는 데 쓴다 */
-const APP_BUILD = '2027-01-02 16:36';
+const APP_BUILD = '2027-01-02 18:14';
 const BULLETIN_STATE_SOFT_CHARS = 1800000;         /* 저장값 약 3.6MB — 슬슬 위험 */
 const BULLETIN_STATE_HARD_CHARS = 2300000;         /* 약 4.6MB — 저장 막음 */
 
@@ -78630,6 +78630,956 @@ body.large-font #mz411-menu .mz-pill.mz411-pill{ font-size:14px !important; min-
     vote: voteDrink411,
     copy: doCopyDrink411,
     patch: patchAll
+  };
+})();
+</script>
+<style id="build-412">
+/* ==========================================================================
+   ✨ 412) 2027-01-02 — 흥국 님 「추가 뭐 있을까」 → 「쉽게 접근 방식」 → 「신호등 3색 같은것 좋은데」 + 「합치면」
+   ① 🚦 안부 신호등 — 「✨ 고등부 라운지」 머리말 아래 · 2×4 타일 바로 위에 컴팩트한 1줄 요약 띠(#mz-signal-bar)
+      · 실제 state.students · state.attendance · state.visitations 기준 마지막 출석·심방 기록일
+        🟢 초록 0~14일 · 🟡 노랑 15~27일 · 🔴 빨강 28일↑ 또는 기록 없음
+      · 누르면 #mz-tile-modal 재사용 → 🟢 초록 N명 | 🟡 노랑 N명 | 🔴 빨강 N명 필터 탭 + 학생별 [심방] [신상]
+        (관리자·지정 편집자는 팝업 안 [우리 반 | 전체] 토글 · 기본 전체)
+   ② 🪴 우리 반 화분 — 안부 신호등 옆 카드(2열) · 이번 주(월~일) 4칸: 출석 · 심방 · 기도 · 한 컷
+      🌱 씨앗(0~1) → 🌿 새싹(2) → 🌷 봉오리(3) → 🌸 만개!(4) · 팝업에서 4칸 이름·상태·바로가기
+   ③ 🕯️ 기도 촛불 (🙏 이번 주 기도 부탁 타일 · 팝업 안 각 기도 제목) + 🔔 알림 점 배지 (🎂 이달의 생일 · 📅 행사 D-Day, D-0~D-3)
+      · 📌 대표 배지와 겹치지 않게 CSS로 위치 자동 조정 · 4주↑ 빨강이 있으면 신호등 띠 은은한 붉은빛
+   · 기존 build-340~411 규칙은 건드리지 않는다 (새 선택자 #mz412- / .mz412- / data-mz412- 만)
+   ========================================================================== */
+
+/* ---------- ① + ② 컴팩트 띠 (안부 신호등 | 우리 반 화분) ---------- */
+#mz412-strip{
+  display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:8px;
+  min-width:0; width:100%; max-width:100%; margin:0; padding:0;
+}
+.mz412-card{
+  appearance:none; -webkit-appearance:none; font-family:inherit !important;
+  position:relative; display:flex; flex-direction:column; justify-content:center; gap:5px;
+  min-width:0; width:100%; max-width:100%; min-height:60px; padding:8px 9px 9px;
+  border-radius:16px; border:1.5px solid var(--mzc-bd,#cfdaee);
+  background:linear-gradient(180deg,var(--mzc-bg1,#fbfdff) 0%,var(--mzc-bg2,#eaf1fb) 100%);
+  color:#1d252c; cursor:pointer; text-align:left; letter-spacing:-.02em;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 3px 0 var(--mzc-bd,#cfdaee), 0 8px 12px -10px rgba(60,70,110,.5);
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+.mz412-card:active{transform:translateY(2px) scale(.99); box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 1px 0 rgba(120,95,60,.12);}
+.mz412-card:focus-visible{outline:3px solid rgba(60,110,160,.45); outline-offset:2px;}
+.mz412-hd{display:flex; align-items:center; gap:4px; min-width:0; width:100%;}
+.mz412-hd-ic{flex:0 0 auto; font-size:14px; line-height:1;}
+.mz412-hd-t{flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:900; letter-spacing:-.04em; color:#3b4656; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+/* 🚦 안부 신호등 */
+#mz-signal-bar{--mzc-bd:#cfdaee; --mzc-bg1:#fbfdff; --mzc-bg2:#eaf1fb;}
+#mz-signal-bar[data-mz412-red="1"]{--mzc-bd:#efc4c4; --mzc-bg1:#fffbfb; --mzc-bg2:#feebeb;}
+.mz412-sig-row{display:flex; align-items:center; gap:4px; min-width:0; width:100%;}
+.mz412-chip{
+  flex:1 1 0%; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:2px;
+  height:26px; padding:0 3px; border-radius:999px; border:1.5px solid var(--chip-bd);
+  background:var(--chip-bg); color:var(--chip-fg); line-height:1; white-space:nowrap; overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+.mz412-chip .mz412-cd{flex:0 0 auto; font-size:10.5px; line-height:1;}
+.mz412-chip b{flex:0 0 auto; font-size:15.5px; font-weight:900; letter-spacing:-.03em; line-height:1;}
+#mz-signal-bar .mz412-g{--chip-bg:#e9f8ef; --chip-bd:#b3dfc2; --chip-fg:#1b6a3a;}
+#mz-signal-bar .mz412-y{--chip-bg:#fff8db; --chip-bd:#edd787; --chip-fg:#775705;}
+#mz-signal-bar .mz412-r{--chip-bg:#ffecec; --chip-bd:#f1b4b4; --chip-fg:#a32a2a;}
+#mz-signal-bar[data-mz412-red="1"] .mz412-r{box-shadow:0 0 0 2px rgba(240,110,110,.2), 0 2px 5px -2px rgba(190,60,60,.35);}
+
+/* 🪴 우리 반 화분 */
+#mz-pot-card{--mzc-bd:#c6e0c8; --mzc-bg1:#f8fcf6; --mzc-bg2:#e9f5e8;}
+#mz-pot-card[data-mz412-stage="3"]{--mzc-bd:#e3cdea; --mzc-bg1:#fdf9ff; --mzc-bg2:#f3e8fa;}
+#mz-pot-card[data-mz412-stage="4"]{--mzc-bd:#f2c3d4; --mzc-bg1:#fffafd; --mzc-bg2:#ffe9f2;}
+.mz412-pot-row{display:flex; align-items:center; gap:4px; min-width:0; width:100%;}
+.mz412-pot-emo{flex:0 0 auto; font-size:17px; line-height:1; filter:drop-shadow(0 1px 1px rgba(60,90,60,.25));}
+.mz412-pot-stage{flex:0 0 auto; font-size:12px; font-weight:900; letter-spacing:-.04em; color:#265c33; line-height:1; white-space:nowrap;}
+#mz-pot-card[data-mz412-stage="3"] .mz412-pot-stage{color:#7a4a8e;}
+#mz-pot-card[data-mz412-stage="4"] .mz412-pot-stage{color:#b0316a;}
+.mz412-pdots{margin-left:auto; flex:0 0 auto; display:inline-flex; align-items:center; gap:1px; font-size:11px; line-height:1; letter-spacing:-.04em;}
+.mz412-pdots i{font-style:normal; font-weight:900; color:#c3d5c5; text-shadow:none;}
+.mz412-pdots i.on{color:#3f9a56; text-shadow:0 0 4px rgba(90,200,120,.4);}
+#mz-pot-card[data-mz412-stage="4"] .mz412-pdots i.on{color:#e0559a; text-shadow:0 0 5px rgba(240,120,170,.5);}
+
+/* ---------- ③ 🔔 알림 점 배지 — 타일 오른쪽 위 (📌 대표 배지와 겹치지 않게 아래로) ---------- */
+.mz-tile .mz412-ndot{
+  position:absolute; top:6px; right:7px; z-index:3; display:inline-flex; align-items:center; justify-content:center;
+  min-width:18px; height:18px; padding:0 5px; border-radius:999px;
+  background:linear-gradient(180deg,#ff7878 0%,#df2f2f 100%); border:1.5px solid #ffffff; color:#ffffff;
+  font-size:10.5px; font-weight:900; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 5px -1px rgba(160,30,30,.55); pointer-events:none; white-space:nowrap;
+}
+.mz-tile[data-mz408-pinned="1"] .mz412-ndot{top:11px;}
+.mz-tile[data-mz412-dot="1"] .mz-tile-name{padding-right:20px;}
+
+/* ---------- ③ 🕯️ 기도 촛불 — 🙏 이번 주 기도 부탁 타일 ---------- */
+#mz-tile-prayer::after{content:''; position:absolute; inset:0; border-radius:14px; pointer-events:none; z-index:0; opacity:0; transition:opacity .3s ease;}
+#mz-tile-prayer[data-mz412-candle="1"]::after{opacity:1; box-shadow:inset 0 0 14px rgba(255,178,64,.55), inset 0 0 3px rgba(255,220,150,.6);}
+#mz-tile-prayer[data-mz412-candle="2"]::after{opacity:1; box-shadow:inset 0 0 20px rgba(255,166,40,.75), inset 0 0 6px rgba(255,224,150,.85);}
+#mz-tile-prayer .mz412-candle{
+  position:relative; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  font-size:14px; line-height:1; opacity:.5; filter:grayscale(.25); pointer-events:none;
+}
+#mz-tile-prayer[data-mz412-candle="1"] .mz412-candle{opacity:1; font-size:15px; filter:drop-shadow(0 0 6px rgba(255,165,40,1)) drop-shadow(0 0 2px rgba(255,215,130,.95));}
+#mz-tile-prayer[data-mz412-candle="2"] .mz412-candle{opacity:1; font-size:16px; filter:drop-shadow(0 0 5px rgba(255,185,60,1)) drop-shadow(0 0 10px rgba(255,125,20,.9));}
+#mz-tile-prayer[data-mz412-candle="2"] .mz412-candle::before{content:'🔥'; position:absolute; top:-7px; right:-7px; font-size:9px; line-height:1; filter:drop-shadow(0 0 3px rgba(255,110,0,.95));}
+@media (prefers-reduced-motion: reduce){ #mz-tile-prayer::after{transition:none;} }
+
+/* ---------- ③ 🕯️ 기도 촛불 — 팝업 안 각 기도 제목 (#mzp-list .mzp-item) ---------- */
+#mzp-list .mzp-item{position:relative;}
+#mzp-list .mz412-iflam{flex:0 0 auto; display:inline-flex; align-items:center; font-size:13px; line-height:1; opacity:.5; filter:grayscale(.3); margin-right:1px;}
+#mzp-list .mzp-item[data-mz412-heat="1"]{border-color:#e9cd96; background:linear-gradient(180deg,#fffdf6 0%,#fff5df 100%);}
+#mzp-list .mzp-item[data-mz412-heat="1"] .mz412-iflam{opacity:1; font-size:14.5px; filter:drop-shadow(0 0 4px rgba(255,170,50,.95));}
+#mzp-list .mzp-item[data-mz412-heat="2"]{border-color:#eeb243; background:linear-gradient(180deg,#fffaf0 0%,#ffeec6 100%); box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1.5px rgba(245,178,66,.35), 0 0 16px rgba(255,170,50,.4);}
+#mzp-list .mzp-item[data-mz412-heat="2"] .mz412-iflam{opacity:1; font-size:16.5px; filter:drop-shadow(0 0 5px rgba(255,180,50,1)) drop-shadow(0 0 9px rgba(255,120,10,.85));}
+
+/* ---------- ① 안부 신호등 팝업 ---------- */
+#mz-tile-modal #mz412-sm{display:flex; flex-direction:column; gap:8px; min-width:0;}
+.mz412-sm-top{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.mz412-tabs{display:flex; gap:5px; min-width:0; width:100%;}
+.mz412-tab{
+  appearance:none; -webkit-appearance:none; flex:1 1 0%; min-width:0; min-height:42px; padding:5px 4px;
+  border-radius:12px; border:1.5px solid #d8dce6; background:#ffffff; color:#55607a;
+  font-family:inherit !important; font-size:12.5px !important; font-weight:900 !important; letter-spacing:-.03em; line-height:1.15;
+  cursor:pointer; white-space:nowrap; box-shadow:0 2px 0 rgba(80,90,110,.14);
+  display:inline-flex; align-items:center; justify-content:center; gap:3px; overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.mz412-tab b{font-weight:900; font-variant-numeric:tabular-nums;}
+#mz-tile-modal .mz412-tab[aria-selected="true"]{outline:none !important; box-shadow:0 2px 0 var(--tbd) !important;}
+.mz412-tab-g{--tb:#15602f; --tbg:#dcf3e4; --tbd:#8fcca4;}
+.mz412-tab-y{--tb:#7a5a05; --tbg:#fff3cc; --tbd:#e5c96a;}
+.mz412-tab-r{--tb:#a02323; --tbg:#ffdede; --tbd:#ee9c9c;}
+.mz412-tab.on{background:linear-gradient(180deg,#ffffff 0%,var(--tbg) 100%); border-color:var(--tbd); color:var(--tb); box-shadow:0 2px 0 var(--tbd);}
+.mz412-tab:active{transform:translateY(1px); box-shadow:none;}
+#mz-tile-modal .mz412-tab:focus, #mz-tile-modal .mz412-sc-btn:focus, #mz-tile-modal .mz412-sb:focus, #mz-tile-modal .mz412-cell:focus{outline:none !important;}
+#mz-tile-modal .mz412-tab:focus-visible, #mz-tile-modal .mz412-sc-btn:focus-visible, #mz-tile-modal .mz412-sb:focus-visible, #mz-tile-modal .mz412-cell:focus-visible{outline:3px solid rgba(70,120,190,.45) !important; outline-offset:1px;}
+.mz412-scope{align-self:flex-end; display:inline-flex; gap:0; border-radius:999px; border:1.5px solid #d3d9e6; background:#eef1f7; padding:2px; min-width:0;}
+.mz412-sc-btn{
+  appearance:none; -webkit-appearance:none; min-height:34px; padding:4px 14px; border-radius:999px; border:1.5px solid transparent; background:transparent;
+  font-family:inherit !important; font-size:12px !important; font-weight:900 !important; color:#5a6478 !important; cursor:pointer; white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.mz412-sc-btn.on{background:#ffffff; color:#1d2b47 !important; border-color:#c5cfe3; box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 4px -2px rgba(60,70,100,.35);}
+.mz412-sig-note{margin:0; font-size:11.5px; font-weight:800; color:#6a7385; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+.mz412-sig-note b{color:#2c3a52;}
+.mz412-sig-list{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.mz412-srow{
+  display:flex; align-items:center; gap:6px; min-width:0; padding:7px 8px 7px 10px; border-radius:13px;
+  border:1.5px solid #e0e5ee; background:#ffffff; box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(90,100,130,.08);
+}
+.mz412-srow-g{border-color:#c7e3d0; background:linear-gradient(180deg,#f9fefb 0%,#eefaf2 100%);}
+.mz412-srow-y{border-color:#eedf9f; background:linear-gradient(180deg,#fffdf4 0%,#fff7dd 100%);}
+.mz412-srow-r{border-color:#f3cfcf; background:linear-gradient(180deg,#fffafa 0%,#fff0f0 100%);}
+.mz412-s-dot{flex:0 0 auto; font-size:13px; line-height:1;}
+.mz412-s-main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px;}
+.mz412-s-name{font-size:14px; font-weight:900; color:#1d2633; letter-spacing:-.03em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz412-s-meta{font-size:11px; font-weight:800; color:#7a8294; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz412-sb{
+  appearance:none; -webkit-appearance:none; flex:0 0 auto; min-height:38px; min-width:46px; padding:5px 9px; border-radius:11px;
+  font-family:inherit !important; font-size:12px !important; font-weight:900 !important; letter-spacing:-.02em; cursor:pointer; white-space:nowrap; line-height:1;
+  -webkit-tap-highlight-color:transparent;
+}
+.mz412-sb-v{color:#1c5a3a !important; background:#eaf8ef !important; border:1.5px solid #9fd3b2 !important; box-shadow:0 2px 0 #8cc5a0;}
+.mz412-sb-p{color:#2c5080 !important; background:#edf4fd !important; border:1.5px solid #a9c4e6 !important; box-shadow:0 2px 0 #94b1d6;}
+.mz412-sb:active{transform:translateY(1px); box-shadow:none !important;}
+.mz412-empty{margin:0; padding:14px 10px; text-align:center; border-radius:12px; border:1.5px dashed #cfd6e3; color:#6d7789; font-size:12.5px; font-weight:800; background:#fff;}
+
+/* ---------- ② 우리 반 화분 팝업 ---------- */
+#mz-tile-modal #mz412-pm{display:flex; flex-direction:column; gap:9px; min-width:0;}
+.mz412-pot-hero{
+  display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:16px; border:1.5px solid var(--ph-bd,#cbe3cd);
+  background:linear-gradient(180deg,var(--ph-bg1,#f9fdf7) 0%,var(--ph-bg2,#e9f6ea) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(80,110,80,.10);
+}
+.mz412-pot-hero[data-mz412-stage="3"]{--ph-bd:#e3cdea; --ph-bg1:#fdf9ff; --ph-bg2:#f3e8fa;}
+.mz412-pot-hero[data-mz412-stage="4"]{--ph-bd:#f2c3d4; --ph-bg1:#fffafd; --ph-bg2:#ffe9f2;}
+.mz412-pot-art{
+  position:relative; flex:0 0 auto; width:58px; height:58px; border-radius:16px; background:#ffffff; border:1.5px solid rgba(90,120,90,.14);
+  display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(90,120,90,.12), 0 6px 10px -8px rgba(60,90,60,.4);
+}
+.mz412-pot-base{font-size:32px; line-height:1;}
+.mz412-pot-grow{position:absolute; right:1px; top:-5px; font-size:21px; line-height:1; filter:drop-shadow(0 1px 2px rgba(60,90,60,.3));}
+.mz412-pot-info{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.mz412-pot-title{font-size:19px; font-weight:900; letter-spacing:-.04em; color:#1f4f2b; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mz412-pot-hero[data-mz412-stage="3"] .mz412-pot-title{color:#6f4384;}
+.mz412-pot-hero[data-mz412-stage="4"] .mz412-pot-title{color:#a82c63;}
+.mz412-pot-sub{font-size:11.5px; font-weight:800; color:#6b7b6e; line-height:1.3;}
+.mz412-pdots.mz412-pdots-lg{font-size:15px; gap:2px; margin-left:0;}
+.mz412-cells{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; min-width:0;}
+.mz412-cell{
+  appearance:none; -webkit-appearance:none; font-family:inherit !important; display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+  min-width:0; min-height:64px; padding:8px 10px 9px; border-radius:13px; border:1.5px solid #e0e5ea; background:#ffffff; cursor:pointer; text-align:left;
+  box-shadow:0 2px 0 rgba(90,100,110,.10); -webkit-tap-highlight-color:transparent;
+}
+.mz412-cell.done{border-color:#b9dfc5; background:linear-gradient(180deg,#fbfffc 0%,#eefaf1 100%); box-shadow:0 2px 0 #a8d6b6;}
+.mz412-cell:active{transform:translateY(1px); box-shadow:none;}
+.mz412-cell-ic{font-size:15px; line-height:1;}
+.mz412-cell-n{font-size:14px; font-weight:900; color:#1f2a33; letter-spacing:-.03em; line-height:1.2;}
+.mz412-cell-d{font-size:11px; font-weight:800; color:#7a8492; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere;}
+.mz412-cell.done .mz412-cell-d{color:#2c7a4a;}
+.mz412-pot-next{margin:0; text-align:center; font-size:12px; font-weight:900; color:#5d6b82; line-height:1.4; word-break:keep-all;}
+
+/* ---------- 좁은 화면(360px) ---------- */
+@media (max-width:380px){
+  #mz412-strip{gap:6px;}
+  .mz412-card{min-height:56px; padding:7px 7px 8px; gap:4px; border-radius:15px;}
+  .mz412-hd-ic{font-size:13px;}
+  .mz412-hd-t{font-size:10.5px; letter-spacing:-.05em;}
+  .mz412-chip{height:24px; gap:1px; padding:0 2px;}
+  .mz412-chip .mz412-cd{font-size:9.5px;}
+  .mz412-chip b{font-size:14.5px;}
+  .mz412-pot-emo{font-size:15px;}
+  .mz412-pot-stage{font-size:11px;}
+  .mz412-pdots{font-size:10px; gap:0;}
+  .mz-tile .mz412-ndot{top:5px; right:5px; min-width:17px; height:17px; padding:0 4px; font-size:10px;}
+  .mz-tile[data-mz408-pinned="1"] .mz412-ndot{top:10px;}
+  .mz-tile[data-mz412-dot="1"] .mz-tile-name{padding-right:18px;}
+  .mz412-tab{min-height:40px; font-size:11.5px !important; padding:4px 3px; gap:2px;}
+  .mz412-sc-btn{min-height:32px; padding:4px 12px; font-size:11.5px !important;}
+  .mz412-srow{gap:5px; padding:6px 6px 6px 8px;}
+  .mz412-s-name{font-size:13px;}
+  .mz412-sb{min-height:36px; min-width:42px; padding:4px 7px; font-size:11.5px !important;}
+  .mz412-pot-hero{gap:8px; padding:9px 10px;}
+  .mz412-pot-art{width:52px; height:52px;}
+  .mz412-pot-base{font-size:28px;}
+  .mz412-pot-grow{font-size:18px;}
+  .mz412-pot-title{font-size:17px;}
+  .mz412-cell{min-height:60px; padding:7px 8px 8px;}
+  .mz412-cell-n{font-size:13px;}
+}
+/* 큰 글씨 모드 */
+body.large-font .mz412-hd-t{font-size:12.5px;}
+body.large-font .mz412-chip b{font-size:16.5px;}
+body.large-font .mz412-pot-stage{font-size:13px;}
+body.large-font .mz412-pot-emo{font-size:18px;}
+body.large-font .mz412-pdots{font-size:12px;}
+body.large-font .mz412-tab{font-size:13px !important;}
+body.large-font .mz412-s-name{font-size:15px;}
+body.large-font .mz412-sb{font-size:13px !important;}
+@media (max-width:380px){
+  body.large-font .mz412-hd-t{font-size:11px;}
+  body.large-font .mz412-chip b{font-size:15px;}
+  body.large-font .mz412-pot-stage{font-size:11.5px;}
+  body.large-font .mz412-pot-emo{font-size:16px;}
+  body.large-font .mz412-pdots{font-size:10.5px;}
+  body.large-font .mz412-tab{font-size:11.5px !important;}
+  body.large-font .mz412-s-name{font-size:13.5px;}
+  body.large-font .mz412-sb{font-size:12px !important;}
+}
+</style>
+<script id="build-412">
+/* ==========================================================================
+   ✨ 412) 2027-01-02 — 흥국 님 「추가 뭐 있을까」 → 「쉽게 접근 방식」 → 「신호등 3색 같은것 좋은데」 + 「합치면」
+   ① 🚦 안부 신호등 — #mz412-strip 안 1열째 (#mz-signal-bar)
+      · state.students · state.attendance · state.visitations 로 학생별 마지막 기록일 계산 (오늘 Asia/Seoul)
+        🟢 0~14일 · 🟡 15~27일 · 🔴 28일↑ 또는 기록 없음
+      · 누르면 #mz-tile-modal 재사용 → 🟢 초록 | 🟡 노랑 | 🔴 빨강 필터 탭 (기본: 빨강>0 ? 빨강 : 노랑>0 ? 노랑 : 초록)
+        학생 줄마다 반·이름·경과일 + [심방] openQuickVis · [신상] openStudentDetailModal
+      · 일반 교사 = 우리 반(반 없으면 전체) · 지정 관리자 = 전체 기본 + [우리 반 | 전체] 토글
+   ② 🪴 우리 반 화분 — #mz412-strip 안 2열째 (#mz-pot-card)
+      · 이번 주(월~일) 4칸: 출석(state.attendance) · 심방(state.visitations) · 기도(bethel_mz_hub/prayers 이번 주 글·아멘)
+        · 한 컷(bethel_mz_hub/photo) → 🌱 씨앗(0~1) 🌿 새싹(2) 🌷 봉오리(3) 🌸 만개!(4)
+      · 팝업에서 4칸 이름·상태 표시 · 누르면 해당 화면/모달로 이동
+   ③ 🕯️ 기도 촛불 — #mz-tile-prayer (총 아멘 0 / 1~2 / 3+) + 팝업 #mzp-list 각 기도 제목 (.mzp-item 아멘 수)
+      🔔 알림 점 배지 — 🎂 이달의 생일 · 📅 행사 D-Day 에 D-0~D-3 이 있을 때만 (📌 대표와 비중첩)
+   · 읽기 전용 · bethel_state · bethel_mz_hub 쓰기 0 · 기존 340~411 블록 무변경
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__mz412) return;
+
+  var MODAL_ID = 'mz-tile-modal';
+  var STRIP_ID = 'mz412-strip';
+  var TILE_GRID_ID = 'mz-tile-grid';
+  var SIG_ID = 'mz-signal-bar';
+  var POT_ID = 'mz-pot-card';
+  var CUSTOM_KEYS = { signal: 1, pot: 1 };
+  var DOT_WINDOW = 3;
+  var DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+  var STAGES = {
+    1: { emoji: '🌱', name: '씨앗' },
+    2: { emoji: '🌿', name: '새싹' },
+    3: { emoji: '🌷', name: '봉오리' },
+    4: { emoji: '🌸', name: '만개!' }
+  };
+  var CELL_NAME = { att: '출석', vis: '심방', prayer: '기도', photo: '한 컷' };
+
+  var ui = { filter: null, scope: null, customKey: null };
+  var lastSig = null, lastPot = null;
+
+  function byId(id) { return document.getElementById(id); }
+  function api() { try { return window.__mz || null; } catch (e) { return null; } }
+  function api398() { try { return window.__mz398 || null; } catch (e) { return null; } }
+  function api401() { try { return window.__mz401 || null; } catch (e) { return null; } }
+  function editorOn() { try { return (typeof isDesignatedEditor === 'function') && !!isDesignatedEditor(); } catch (e) { return false; } }
+  function me() { try { return (typeof currentDeviceTeacher === 'function') ? currentDeviceTeacher() : null; } catch (e) { return null; } }
+  function myClassId() { var t = me(); return t ? String(t.classId || '').trim() : ''; }
+  function states() { try { return (typeof appState !== 'undefined' && appState) ? appState : null; } catch (e) { return null; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function todayYmd() {
+    var a = api();
+    try { if (a && typeof a.todayKst === 'function') { var t = a.todayKst(); if (DATE_RE.test(t)) return t; } } catch (e0) { /* 무시 */ }
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function ymdDays(ymd) {
+    var m = DATE_RE.exec(String(ymd == null ? '' : ymd));
+    if (!m) return null;
+    return Math.round(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+  function ymdOfDays(days) {
+    var d = new Date(days * 86400000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function weekStartDays(tDays) {
+    var dow = new Date(tDays * 86400000).getUTCDay();   /* 0=일 … 6=토 */
+    return tDays - ((dow + 6) % 7);                   /* 이번 주 월요일 */
+  }
+
+  /* ======================================================================
+     ⓪ 반 · 학생 도우미
+     ====================================================================== */
+  function allStudents() { var st = states(); return (st && Array.isArray(st.students)) ? st.students : []; }
+  function classStudents() {
+    var cid = myClassId();
+    if (!cid) return allStudents();
+    return allStudents().filter(function (st) { try { return classIdOf(st) === cid; } catch (e) { return false; } });
+  }
+  function classLabelOf(st) {
+    try {
+      var c = getClassById(classIdOf(st));
+      if (c && typeof classDisplayName === 'function') return classDisplayName(c);
+    } catch (e) { /* 무시 */ }
+    return (String(st.grade || '') + ' ' + String(st.team || '')).trim();
+  }
+  function classScopeLabel() {
+    var cid = myClassId();
+    if (cid) {
+      try { var c = getClassById(cid); if (c && typeof classDisplayName === 'function') return classDisplayName(c); } catch (e) { /* 무시 */ }
+    }
+    return '전체 고등부';
+  }
+
+  /* ======================================================================
+     ① 🚦 안부 신호등 — 계산
+     ====================================================================== */
+  function sigEffectiveScope() {
+    if (!editorOn()) return 'class';                    /* 일반 교사 = 우리 반(없으면 전체) */
+    return ui.scope === 'class' ? 'class' : 'all';     /* 지정 관리자 = 전체 기본 + 토글 */
+  }
+  function sigScopeStudents(scope) {
+    return scope === 'class' ? classStudents() : allStudents();
+  }
+  function sigScopeLabel(scope) {
+    return scope === 'class' ? classScopeLabel() : '전체 고등부';
+  }
+  function lastRecordMap() {
+    var st = states() || {}; var map = {};
+    function put(sid, days) { if (!sid) return; var cur = map[sid]; if (cur === undefined || days > cur) map[sid] = days; }
+    var att = st.attendance || {};
+    Object.keys(att).forEach(function (d) {
+      if (!DATE_RE.test(d)) return;
+      var dd = ymdDays(d); if (dd === null) return;
+      var day = att[d]; if (!day || typeof day !== 'object') return;
+      Object.keys(day).forEach(function (sid) {
+        if (sid.charAt(0) === '_') return;
+        var rec = day[sid]; if (!rec) return;
+        if (typeof rec === 'object' && rec.status === '') return;
+        put(sid, dd);
+      });
+    });
+    var vs = Array.isArray(st.visitations) ? st.visitations : [];
+    vs.forEach(function (v) {
+      if (!v || !v.studentId) return;
+      var d = String(v.date || '').slice(0, 10); if (!DATE_RE.test(d)) return;
+      var dd = ymdDays(d); if (dd === null) return;
+      put(String(v.studentId), dd);
+    });
+    return map;
+  }
+  function computeSignal(scope) {
+    scope = (scope === 'all' || scope === 'class') ? scope : sigEffectiveScope();
+    var tDays = ymdDays(todayYmd());
+    var studs = sigScopeStudents(scope);
+    var map = lastRecordMap();
+    var out = { scope: scope, scopeLabel: sigScopeLabel(scope), g: [], y: [], r: [], total: studs.length };
+    studs.forEach(function (st) {
+      var ld = map[st.id];
+      var days = (ld === undefined || ld === null || tDays === null) ? null : Math.max(0, tDays - ld);
+      var it = { id: String(st.id || ''), name: String(st.name || ''), cls: classLabelOf(st), days: days };
+      if (days === null || days >= 28) out.r.push(it);
+      else if (days >= 15) out.y.push(it);
+      else out.g.push(it);
+    });
+    function farFirst(a, b) {
+      var av = (a.days === null) ? 1e9 : a.days, bv = (b.days === null) ? 1e9 : b.days;
+      return (bv - av) || String(a.name).localeCompare(String(b.name), 'ko');
+    }
+    function nearFirst(a, b) {
+      var av = (a.days === null) ? 1e9 : a.days, bv = (b.days === null) ? 1e9 : b.days;
+      return (av - bv) || String(a.name).localeCompare(String(b.name), 'ko');
+    }
+    out.r.sort(farFirst); out.y.sort(farFirst); out.g.sort(nearFirst);
+    return out;
+  }
+  function defaultFilter(sig) {
+    if (sig.r.length) return 'r';
+    if (sig.y.length) return 'y';
+    return 'g';
+  }
+  function daysLabel(it) {
+    if (it.days === null) return '기록 없음';
+    if (it.days === 0) return '오늘';
+    return it.days + '일 전';
+  }
+
+  /* ======================================================================
+     ② 🪴 우리 반 화분 — 계산 (이번 주 월~일 · 4칸)
+     ====================================================================== */
+  function computePot() {
+    var tDays = ymdDays(todayYmd());
+    var ws = weekStartDays(tDays), we = ws + 6;
+    var wStartMs = ws * 86400000 - 9 * 3600000;       /* 월요일 00:00 KST */
+    var wEndMs = wStartMs + 7 * 86400000;             /* 다음 주 월요일 00:00 KST */
+    var st = states() || {};
+    var isEd = editorOn();
+    var studs = isEd ? allStudents() : classStudents();   /* 관리자·반 미지정 → 전체 */
+    var ids = {}; studs.forEach(function (s) { ids[s.id] = 1; });
+
+    var attN = 0;
+    var att = st.attendance || {};
+    Object.keys(att).forEach(function (d) {
+      if (!DATE_RE.test(d)) return;
+      var dd = ymdDays(d); if (dd === null || dd < ws || dd > we) return;
+      var day = att[d]; if (!day || typeof day !== 'object') return;
+      Object.keys(day).forEach(function (sid) {
+        if (sid.charAt(0) === '_') return;
+        var rec = day[sid]; if (!rec) return;
+        if (typeof rec === 'object' && rec.status === '') return;
+        if (ids[sid]) attN += 1;
+      });
+    });
+
+    var visN = 0;
+    (Array.isArray(st.visitations) ? st.visitations : []).forEach(function (v) {
+      if (!v || !v.studentId || !ids[v.studentId]) return;
+      var d = String(v.date || '').slice(0, 10); if (!DATE_RE.test(d)) return;
+      var dd = ymdDays(d); if (dd === null || dd < ws || dd > we) return;
+      visN += 1;
+    });
+
+    var prayers = [];
+    try { var a401 = api401(); prayers = (a401 && a401.prayers) ? (a401.prayers() || []) : []; } catch (e1) { prayers = []; }
+    var prayerN = 0;
+    prayers.forEach(function (p) {
+      var ca = Number(p.createdAt) || 0;
+      if (ca >= wStartMs && ca < wEndMs) prayerN += 1;
+      var am = p.amens || {};
+      Object.keys(am).forEach(function (k) {
+        var at = Number((am[k] || {}).at) || 0;
+        if (at >= wStartMs && at < wEndMs) prayerN += 1;
+      });
+    });
+
+    var hub = {};
+    try { var a = api(); hub = (a && a.getHub) ? (a.getHub() || {}) : {}; } catch (e2) { hub = {}; }
+    var hasPhoto = !!(hub && hub.photo && hub.photo.id);
+
+    var cells = [
+      { key: 'att', name: CELL_NAME.att, done: attN > 0, n: attN, desc: attN > 0 ? ('이번 주 출석 ' + attN + '건') : '아직 없어요 · 눌러서 출석 보기' },
+      { key: 'vis', name: CELL_NAME.vis, done: visN > 0, n: visN, desc: visN > 0 ? ('이번 주 심방 ' + visN + '건') : '아직 없어요 · 눌러서 심방 보기' },
+      { key: 'prayer', name: CELL_NAME.prayer, done: prayerN > 0, n: prayerN, desc: prayerN > 0 ? ('이번 주 기도·아멘 ' + prayerN + '건') : '아직 없어요 · 눌러서 기도 보기' },
+      { key: 'photo', name: CELL_NAME.photo, done: hasPhoto, n: hasPhoto ? 1 : 0, desc: hasPhoto ? '지난주 한 컷 올라옴' : '사진 아직 없음 · 눌러서 보기' }
+    ];
+    var done = 0; cells.forEach(function (c) { if (c.done) done += 1; });
+    var stageN = done <= 1 ? 1 : done;
+    var stage = STAGES[stageN];
+    var scopeLabel = (isEd || !myClassId()) ? '전체 고등부' : classScopeLabel();
+    return {
+      cells: cells, done: done, stageN: stageN, stage: stage,
+      scopeLabel: scopeLabel, weekStart: ymdOfDays(ws), weekEnd: ymdOfDays(we),
+      dots: (new Array(done + 1).join('●')) + (new Array(5 - done).join('○'))
+    };
+  }
+
+  /* ======================================================================
+     ③ 🕯️ 기도 촛불 · 🔔 알림 점 — 계산
+     ====================================================================== */
+  function prayerAmenInfo() {
+    var list = [];
+    try { var a = api401(); list = (a && a.prayers) ? (a.prayers() || []) : []; } catch (e) { list = []; }
+    var total = 0;
+    list.forEach(function (p) { total += Object.keys(p.amens || {}).length; });
+    return { total: total, level: total >= 3 ? 2 : (total >= 1 ? 1 : 0), count: list.length };
+  }
+  function dotCounts() {
+    var a = api(); var out = { bday: 0, event: 0 };
+    if (!a) return out;
+    try {
+      var bs = (typeof a.birthdays === 'function') ? (a.birthdays() || []) : [];
+      bs.forEach(function (b) { var n = Number(b && b.n); if (!isNaN(n) && n >= 0 && n <= DOT_WINDOW) out.bday += 1; });
+    } catch (e1) { /* 무시 */ }
+    try {
+      var today = todayYmd(); var td = ymdDays(today);
+      var evs = (typeof a.events === 'function') ? (a.events() || []) : [];
+      evs.forEach(function (e) {
+        var n = null;
+        try { if (typeof a.diffDays === 'function') n = a.diffDays(today, String(e.date || '').slice(0, 10)); } catch (e2) { n = null; }
+        if (n === null || n === undefined) { var d = ymdDays(String(e.date || '').slice(0, 10)); if (d !== null && td !== null) n = d - td; }
+        if (n !== null && n !== undefined && n >= 0 && n <= DOT_WINDOW) out.event += 1;
+      });
+    } catch (e3) { /* 무시 */ }
+    return out;
+  }
+
+  /* ======================================================================
+     ④ 띠 그리기 (안부 신호등 | 우리 반 화분)
+     ====================================================================== */
+  function dotsHtml(n) {
+    var h = '';
+    for (var i = 0; i < 4; i++) h += '<i class="' + (i < n ? 'on' : '') + '">' + (i < n ? '●' : '○') + '</i>';
+    return h;
+  }
+  function stripHtml(sig, pot) {
+    var g = sig.g.length, y = sig.y.length, r = sig.r.length;
+    return '<button type="button" id="' + SIG_ID + '" class="mz412-card mz412-signal" data-mz412-open="signal" data-mz412-red="' + (r > 0 ? '1' : '0') + '"' +
+        ' aria-haspopup="dialog" aria-controls="' + MODAL_ID + '" aria-label="안부 신호등 — 초록 ' + g + '명, 노랑 ' + y + '명, 빨강 ' + r + '명. 눌러서 명단 보기">' +
+        '<span class="mz412-hd"><span class="mz412-hd-ic" aria-hidden="true">🚦</span><span class="mz412-hd-t">안부 신호등</span></span>' +
+        '<span class="mz412-sig-row">' +
+          '<span class="mz412-chip mz412-g" data-mz412-b="g"><span class="mz412-cd" aria-hidden="true">🟢</span><b>' + g + '</b></span>' +
+          '<span class="mz412-chip mz412-y" data-mz412-b="y"><span class="mz412-cd" aria-hidden="true">🟡</span><b>' + y + '</b></span>' +
+          '<span class="mz412-chip mz412-r" data-mz412-b="r"><span class="mz412-cd" aria-hidden="true">🔴</span><b>' + r + '</b></span>' +
+        '</span>' +
+      '</button>' +
+      '<button type="button" id="' + POT_ID + '" class="mz412-card mz412-pot" data-mz412-open="pot" data-mz412-stage="' + pot.stageN + '" data-mz412-done="' + pot.done + '"' +
+        ' aria-haspopup="dialog" aria-controls="' + MODAL_ID + '" aria-label="우리 반 화분 — ' + pot.stage.emoji + ' ' + esc(pot.stage.name) + ', 4칸 중 ' + pot.done + '칸. 눌러서 보기">' +
+        '<span class="mz412-hd"><span class="mz412-hd-ic" aria-hidden="true">🪴</span><span class="mz412-hd-t">우리 반 화분</span></span>' +
+        '<span class="mz412-pot-row">' +
+          '<span class="mz412-pot-emo" aria-hidden="true">' + pot.stage.emoji + '</span><b class="mz412-pot-stage">' + esc(pot.stage.name) + '</b>' +
+          '<span class="mz412-pdots" aria-hidden="true">' + dotsHtml(pot.done) + '</span>' +
+        '</span>' +
+      '</button>';
+  }
+  function onStripClick(ev) {
+    var t = ev.target;
+    var b = (t && t.closest) ? t.closest('[data-mz412-open]') : null;
+    if (!b) return;
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    var k = b.getAttribute('data-mz412-open');
+    if (k === 'signal') openSignal();
+    else if (k === 'pot') openPot();
+  }
+  function patchStrip() {
+    var root = byId('mz-lounge'); if (!root) return;
+    var body = root.querySelector('#mz-body'); var tg = root.querySelector('#' + TILE_GRID_ID);
+    if (!body || !tg) return;
+    var strip = byId(STRIP_ID);
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = STRIP_ID;
+      strip.className = 'mz412-strip';
+      strip.setAttribute('role', 'group');
+      strip.setAttribute('aria-label', '안부 신호등 · 우리 반 화분');
+      body.insertBefore(strip, tg);
+    } else if (strip.parentNode !== body || strip.nextElementSibling !== tg) {
+      body.insertBefore(strip, tg);
+    }
+    if (!strip.__mz412Bound) { strip.addEventListener('click', onStripClick, false); strip.__mz412Bound = true; }
+    var sig = computeSignal(sigEffectiveScope());
+    var pot = computePot();
+    lastSig = sig; lastPot = pot;
+    var sigKey = [sig.scope, sig.total, sig.g.length, sig.y.length, sig.r.length, pot.done, pot.stageN, pot.scopeLabel, pot.cells.map(function (c) { return c.n; }).join(',')].join('|');
+    if (strip.getAttribute('data-mz412-sig') !== sigKey) {
+      strip.innerHTML = stripHtml(sig, pot);
+      strip.setAttribute('data-mz412-sig', sigKey);
+    }
+  }
+
+  /* ======================================================================
+     ⑤ 타일 — 알림 점 배지 · 기도 촛불
+     ====================================================================== */
+  function setTileDot(tileId, n) {
+    var tile = byId(tileId); if (!tile) return;
+    var badge = tile.querySelector('.mz412-ndot');
+    if (!(n > 0)) {
+      if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+      if (tile.getAttribute('data-mz412-dot')) tile.removeAttribute('data-mz412-dot');
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span'); badge.className = 'mz412-ndot'; badge.setAttribute('aria-hidden', 'true');
+      tile.appendChild(badge);
+    }
+    var tx = String(n);
+    if (badge.textContent !== tx) badge.textContent = tx;
+    if (tile.getAttribute('data-mz412-dot') !== '1') tile.setAttribute('data-mz412-dot', '1');
+  }
+  function setCandle(tile, level) {
+    if (!tile) return;
+    var lv = String(level);
+    if (tile.getAttribute('data-mz412-candle') !== lv) tile.setAttribute('data-mz412-candle', lv);
+    var c = tile.querySelector('.mz412-candle');
+    if (!c) {
+      var top = tile.querySelector('.mz-tile-top');
+      if (!top) return;
+      c = document.createElement('span'); c.className = 'mz412-candle'; c.setAttribute('aria-hidden', 'true'); c.textContent = '🕯️';
+      top.appendChild(c);
+    }
+  }
+  function patchPrayerItems() {
+    var items = document.querySelectorAll('#mzp-list .mzp-item');
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var nEl = item.querySelector('.mzp-amen-n');
+      var cnt = Number(nEl ? String(nEl.textContent || '').replace(/[^0-9]/g, '') : 0) || 0;
+      var lvl = cnt >= 3 ? 2 : (cnt >= 1 ? 1 : 0);
+      var lv = String(lvl);
+      if (item.getAttribute('data-mz412-heat') !== lv) item.setAttribute('data-mz412-heat', lv);
+      var fl = item.querySelector('.mz412-iflam');
+      if (!fl) {
+        var meta = item.querySelector('.mzp-meta');
+        if (!meta) continue;
+        fl = document.createElement('span'); fl.className = 'mz412-iflam'; fl.setAttribute('aria-hidden', 'true'); fl.textContent = '🕯️';
+        meta.insertBefore(fl, meta.firstChild);
+      }
+      var want = lvl === 2 ? '🕯️🔥' : '🕯️';
+      if (fl.textContent !== want) fl.textContent = want;
+    }
+  }
+  function patchTiles() {
+    var dc = dotCounts();
+    setTileDot('mz-tile-bday', dc.bday);
+    setTileDot('mz-tile-event', dc.event);
+    var pa = prayerAmenInfo();
+    setCandle(byId('mz-tile-prayer'), pa.level);
+    patchPrayerItems();
+  }
+
+  /* ======================================================================
+     ⑥ #mz-tile-modal 재사용 — 안부 신호등 · 우리 반 화분 팝업
+     ====================================================================== */
+  function modalEl() {
+    var m = byId(MODAL_ID);
+    if (m) return m;
+    var root = byId('mz-lounge'); if (!root) return null;
+    m = document.createElement('div');
+    m.id = MODAL_ID; m.className = 'modal mz-tile-overlay';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'mz-tile-modal-title');
+    m.innerHTML = '<div class="mz-tm-sheet" role="document"><div class="mz-tm-head"><div class="mz-tm-heading">' +
+      '<span class="mz-tm-emoj" id="mz-tm-emoj" aria-hidden="true">✨</span><span class="mz-tm-title" id="mz-tile-modal-title">고등부 라운지</span></div>' +
+      '<button type="button" class="mz-tm-x" id="mz-tm-x" data-mz-act="tile-close" aria-label="닫기" title="닫기">✕</button></div>' +
+      '<div class="mz-tm-body" id="mz-tile-body"></div><div class="mz-tm-foot"><button type="button" class="mz-tm-close" id="mz-tm-close" data-mz-act="tile-close">닫기</button></div></div>';
+    root.appendChild(m);
+    return m;
+  }
+  var watchedModal = null;
+  function bindModalWatch(modal) {
+    if (!modal || watchedModal === modal) return;
+    watchedModal = modal;
+    try {
+      var mo = new MutationObserver(function () {
+        if (modal.classList.contains('open')) return;
+        var cur = modal.getAttribute('data-open-tile') || '';
+        if (CUSTOM_KEYS[cur]) cleanupCustom();
+      });
+      mo.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) { /* 무시 */ }
+  }
+  function showCustom(key, emoji, title, bodyId, html) {
+    var a398 = api398();
+    try { if (a398 && typeof a398.openKey === 'function' && a398.openKey() && typeof a398.closeTile === 'function') a398.closeTile(); } catch (e0) { /* 무시 */ }
+    var modal = modalEl(); if (!modal) return false;
+    var wrap = modal.querySelector('.mz-tm-body'); if (!wrap) return false;
+    var em = modal.querySelector('.mz-tm-emoj'); if (em) em.textContent = emoji;
+    var ti = modal.querySelector('.mz-tm-title'); if (ti) ti.textContent = title;
+    modal.setAttribute('data-open-tile', key);
+    wrap.id = bodyId;
+    wrap.innerHTML = html;
+    wrap.scrollTop = 0;
+    ui.customKey = key;
+    bindModalWatch(modal);
+    try { if (typeof window.openModal === 'function') window.openModal(MODAL_ID); else modal.classList.add('open'); }
+    catch (e1) { modal.classList.add('open'); }
+    try { var x = modal.querySelector('.mz-tm-x'); if (x && x.focus) x.focus({ preventScroll: true }); } catch (e2) { /* 무시 */ }
+    return true;
+  }
+  function cleanupCustom() {
+    var modal = byId(MODAL_ID);
+    if (modal) {
+      var cur = modal.getAttribute('data-open-tile') || '';
+      if (CUSTOM_KEYS[cur]) modal.removeAttribute('data-open-tile');
+      var wrap = modal.querySelector('.mz-tm-body');
+      if (wrap && CUSTOM_KEYS[cur]) { wrap.innerHTML = ''; if (wrap.id !== 'mz-tile-body') wrap.id = 'mz-tile-body'; }
+    }
+    ui.customKey = null;
+  }
+  function closeCustom() {
+    var modal = byId(MODAL_ID); if (!modal) return;
+    var wasOpen = modal.classList.contains('open');
+    try { if (wasOpen && typeof window.closeModal === 'function') window.closeModal(MODAL_ID); else modal.classList.remove('open'); }
+    catch (e0) { modal.classList.remove('open'); }
+    cleanupCustom();
+  }
+  function hideCustomNoHist() {
+    var modal = byId(MODAL_ID); if (!modal) return;
+    modal.classList.remove('open');
+    cleanupCustom();
+  }
+
+  function signalRowHtml(it, bucket) {
+    var dot = bucket === 'g' ? '🟢' : (bucket === 'y' ? '🟡' : '🔴');
+    var meta = esc(it.cls) + ' · ' + esc(daysLabel(it));
+    return '<div class="mz412-srow mz412-srow-' + bucket + '" data-mz412-row="' + esc(it.id) + '" data-mz412-days="' + (it.days === null ? 'none' : it.days) + '">' +
+      '<span class="mz412-s-dot" aria-hidden="true">' + dot + '</span>' +
+      '<span class="mz412-s-main"><b class="mz412-s-name">' + esc(it.name) + '</b><span class="mz412-s-meta">' + meta + '</span></span>' +
+      '<button type="button" class="mz412-sb mz412-sb-v" data-mz412-vis="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 심방 기록 열기">심방</button>' +
+      '<button type="button" class="mz412-sb mz412-sb-p" data-mz412-info="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 신상 열기">신상</button>' +
+    '</div>';
+  }
+  function signalBodyHtml() {
+    var scope = sigEffectiveScope();
+    var sig = computeSignal(scope);
+    var f = ui.filter;
+    if (!f || !sig[f]) f = defaultFilter(sig);
+    ui.filter = f;
+    var tabs = [['g', '🟢', '초록'], ['y', '🟡', '노랑'], ['r', '🔴', '빨강']].map(function (x) {
+      var on = f === x[0];
+      return '<button type="button" class="mz412-tab mz412-tab-' + x[0] + (on ? ' on' : '') + '" data-mz412-filter="' + x[0] + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' +
+        x[1] + ' ' + x[2] + ' <b>' + sig[x[0]].length + '명</b></button>';
+    }).join('');
+    var scopeHtml = '';
+    if (editorOn()) {
+      scopeHtml = '<div class="mz412-scope" role="group" aria-label="보기 범위">' +
+        '<button type="button" class="mz412-sc-btn' + (scope === 'class' ? ' on' : '') + '" data-mz412-scope="class" aria-pressed="' + (scope === 'class' ? 'true' : 'false') + '">우리 반</button>' +
+        '<button type="button" class="mz412-sc-btn' + (scope === 'all' ? ' on' : '') + '" data-mz412-scope="all" aria-pressed="' + (scope === 'all' ? 'true' : 'false') + '">전체</button>' +
+      '</div>';
+    }
+    var note = {
+      g: '최근 14일 안에 출석·심방한 학생이에요',
+      y: '15~27일 사이에 마지막으로 만난 학생이에요',
+      r: '28일 넘게 소식이 없거나 기록이 없는 학생이에요'
+    }[f];
+    var noteScope = sigScopeLabel(scope);
+    if (scope === 'class' && !myClassId()) noteScope = '담당 반이 없어 전체 고등부';
+    var list = sig[f] || [];
+    var rows = list.length ? list.map(function (it) { return signalRowHtml(it, f); }).join('') : '<p class="mz412-empty">이 칸에는 학생이 없어요 ✨</p>';
+    return '<div class="mz412-sm" id="mz412-sm" data-mz412-scope-on="' + scope + '" data-mz412-filter-on="' + f + '">' +
+      '<div class="mz412-sm-top">' +
+        '<div class="mz412-tabs" role="tablist" aria-label="안부 색 고르기">' + tabs + '</div>' + scopeHtml +
+      '</div>' +
+      '<p class="mz412-sig-note"><b>' + esc(noteScope) + '</b> · ' + esc(note) + '</p>' +
+      '<div class="mz412-sig-list" id="mz412-sig-list">' + rows + '</div>' +
+    '</div>';
+  }
+  function redrawSignal() {
+    var modal = byId(MODAL_ID); if (!modal) return;
+    var wrap = modal.querySelector('.mz-tm-body'); if (!wrap) return;
+    wrap.innerHTML = signalBodyHtml();
+    wrap.scrollTop = 0;
+  }
+  function openSignal() {
+    if (!byId('mz-lounge')) return false;
+    ui.scope = editorOn() ? 'all' : 'class';
+    var sig = computeSignal(sigEffectiveScope());
+    ui.filter = defaultFilter(sig);
+    return showCustom('signal', '🚦', '안부 신호등', 'mzc-signal', signalBodyHtml());
+  }
+
+  function potBodyHtml(pot) {
+    var cells = pot.cells.map(function (c) {
+      var cls = 'mz412-cell' + (c.done ? ' done' : '');
+      return '<button type="button" class="' + cls + '" data-mz412-go="' + c.key + '" data-mz412-done="' + (c.done ? '1' : '0') + '" aria-label="' + esc(c.name + ' — ' + (c.done ? '완료' : '아직') + '. 눌러서 열기') + '">' +
+        '<span class="mz412-cell-ic" aria-hidden="true">' + (c.done ? '✅' : '⬜') + '</span>' +
+        '<b class="mz412-cell-n">' + esc(c.name) + '</b>' +
+        '<small class="mz412-cell-d">' + esc(c.desc) + '</small>' +
+      '</button>';
+    }).join('');
+    var nextStage = STAGES[Math.min(4, pot.stageN + 1)];
+    var next = pot.done >= 4 ? '이번 주 만개! 🌸 우리 반이 참 따뜻해요.' : ('다음 단계 ' + nextStage.emoji + ' ' + nextStage.name + ' — ' + (4 - pot.done) + '칸 더 채우면 자라요!');
+    return '<div class="mz412-pm" id="mz412-pm">' +
+      '<div class="mz412-pot-hero" data-mz412-stage="' + pot.stageN + '">' +
+        '<div class="mz412-pot-art" aria-hidden="true"><span class="mz412-pot-base">🪴</span><span class="mz412-pot-grow">' + pot.stage.emoji + '</span></div>' +
+        '<div class="mz412-pot-info">' +
+          '<b class="mz412-pot-title">' + pot.stage.emoji + ' ' + esc(pot.stage.name) + '</b>' +
+          '<small class="mz412-pot-sub">' + esc(pot.scopeLabel) + ' · 이번 주 ' + pot.done + '/4칸</small>' +
+          '<span class="mz412-pdots mz412-pdots-lg" aria-hidden="true">' + dotsHtml(pot.done) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mz412-cells" role="group" aria-label="이번 주 우리 반 화분 4칸">' + cells + '</div>' +
+      '<p class="mz412-pot-next">' + esc(next) + '</p>' +
+    '</div>';
+  }
+  function openPot() {
+    if (!byId('mz-lounge')) return false;
+    var pot = computePot();
+    lastPot = pot;
+    return showCustom('pot', '🪴', '우리 반 화분', 'mzc-pot', potBodyHtml(pot));
+  }
+  function goFromPot(k) {
+    if (k === 'prayer' || k === 'photo') {
+      hideCustomNoHist();
+      try { var a = api398(); if (a && typeof a.openTile === 'function') a.openTile(k); } catch (e0) { /* 무시 */ }
+      return;
+    }
+    hideCustomNoHist();
+    if (k === 'att') { try { if (typeof switchTab === 'function') switchTab('attendance'); } catch (e1) { /* 무시 */ } return; }
+    if (k === 'vis') {
+      try {
+        if (typeof openMyClassVisitation === 'function') openMyClassVisitation();
+        else if (typeof switchTab === 'function') switchTab('visitation');
+      } catch (e2) { /* 무시 */ }
+    }
+  }
+
+  /* ======================================================================
+     ⑦ 클릭 · Esc · 뒤로가기 정리
+     ====================================================================== */
+  function onDocClick(ev) {
+    var t = ev.target;
+    var modal = byId(MODAL_ID);
+    if (!modal || !modal.classList.contains('open')) return;
+    var cur = modal.getAttribute('data-open-tile') || '';
+    if (!CUSTOM_KEYS[cur]) return;
+    if (!t || !t.closest) return;
+    if (t === modal || (modal.contains(t) && t.closest('[data-mz-act="tile-close"]'))) {
+      try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+      try { ev.stopPropagation(); } catch (e1) { /* 무시 */ }
+      try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e2) { /* 무시 */ }
+      closeCustom();
+      return;
+    }
+    if (!modal.contains(t)) return;
+    var fbtn = t.closest('[data-mz412-filter]');
+    if (fbtn) {
+      try { ev.preventDefault(); } catch (e3) { /* 무시 */ }
+      ui.filter = fbtn.getAttribute('data-mz412-filter') || 'r';
+      redrawSignal();
+      return;
+    }
+    var sbtn = t.closest('[data-mz412-scope]');
+    if (sbtn) {
+      try { ev.preventDefault(); } catch (e4) { /* 무시 */ }
+      ui.scope = sbtn.getAttribute('data-mz412-scope') === 'class' ? 'class' : 'all';
+      var sg = computeSignal(sigEffectiveScope());
+      ui.filter = (ui.filter && sg[ui.filter] && sg[ui.filter].length) ? ui.filter : defaultFilter(sg);
+      redrawSignal();
+      return;
+    }
+    var vb = t.closest('[data-mz412-vis]');
+    if (vb) {
+      try { ev.preventDefault(); } catch (e5) { /* 무시 */ }
+      var sid = vb.getAttribute('data-mz412-vis') || '';
+      try {
+        if (typeof openQuickVis === 'function') openQuickVis(sid);
+        else if (typeof openStudentDetailModal === 'function') openStudentDetailModal(sid);
+      } catch (e6) { /* 무시 */ }
+      return;
+    }
+    var ib = t.closest('[data-mz412-info]');
+    if (ib) {
+      try { ev.preventDefault(); } catch (e7) { /* 무시 */ }
+      var sid2 = ib.getAttribute('data-mz412-info') || '';
+      try { if (typeof openStudentDetailModal === 'function') openStudentDetailModal(sid2); } catch (e8) { /* 무시 */ }
+      return;
+    }
+    var gb = t.closest('[data-mz412-go]');
+    if (gb) {
+      try { ev.preventDefault(); } catch (e9) { /* 무시 */ }
+      try { ev.stopPropagation(); } catch (e10) { /* 무시 */ }
+      try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e11) { /* 무시 */ }
+      goFromPot(gb.getAttribute('data-mz412-go') || '');
+      return;
+    }
+  }
+  function onEsc(ev) {
+    if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
+    var modal = byId(MODAL_ID);
+    if (!modal || !modal.classList.contains('open')) return;
+    var cur = modal.getAttribute('data-open-tile') || '';
+    if (!CUSTOM_KEYS[cur]) return;
+    var opens = document.querySelectorAll('.modal.open');
+    for (var i = 0; i < opens.length; i++) if (opens[i] !== modal) return;   /* 그 위에 다른 모달이 있으면 그쪽 몫 */
+    try { ev.preventDefault(); } catch (e0) { /* 무시 */ }
+    closeCustom();
+  }
+
+  /* ======================================================================
+     ⑧ 다시 입히기 · 관찰 · 시작
+     ====================================================================== */
+  var rafP = false, inPatch = false;
+  function patchAll() {
+    if (inPatch) return;
+    inPatch = true;
+    try { patchStrip(); } catch (e0) { /* 무시 */ }
+    try { patchTiles(); } catch (e1) { /* 무시 */ }
+    try { bindModalWatch(byId(MODAL_ID)); } catch (e2) { /* 무시 */ }
+    try { ensureObserver(); } catch (e3) { /* 무시 */ }
+    inPatch = false;
+  }
+  function schedulePatch() {
+    if (rafP) return;
+    rafP = true;
+    var run = function () { rafP = false; try { patchAll(); } catch (e) { /* 무시 */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+  var rootObs = null, rootObsEl = null;
+  function ensureObserver() {
+    var root = byId('mz-lounge');
+    if (root && root !== rootObsEl && typeof MutationObserver === 'function') {
+      try { if (rootObs) rootObs.disconnect(); } catch (e0) { /* 무시 */ }
+      rootObs = new MutationObserver(function () { schedulePatch(); });
+      rootObs.observe(root, { childList: true, subtree: true });
+      rootObsEl = root;
+    }
+  }
+
+  var booted = false;
+  function boot412() {
+    if (booted) return; booted = true;
+    try { document.addEventListener('click', onDocClick, true); } catch (e0) { /* 무시 */ }
+    try { document.addEventListener('keydown', onEsc, false); } catch (e1) { /* 무시 */ }
+    try { patchAll(); } catch (e2) { /* 무시 */ }
+    var tries = 0;
+    try {
+      var fast = setInterval(function () {
+        tries += 1;
+        try { patchAll(); } catch (e3) { /* 무시 */ }
+        if (tries >= 60) clearInterval(fast);
+      }, 500);
+    } catch (e4) { /* 무시 */ }
+    try { setInterval(function () { try { patchAll(); } catch (e5) { /* 무시 */ } }, 1500); } catch (e6) { /* 무시 */ }
+    try { window.addEventListener('load', function () { try { patchAll(); } catch (e) { /* 무시 */ } }); } catch (e7) { /* 무시 */ }
+    try {
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { patchAll(); } catch (e) { /* 무시 */ } } });
+    } catch (e8) { /* 무시 */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot412);
+  else boot412();
+
+  /* ======================================================================
+     ⑨ 바깥에서 확인할 수 있는 이름
+     ====================================================================== */
+  window.__mz412 = {
+    build: 412, stripId: STRIP_ID, signalId: SIG_ID, potId: POT_ID, modalId: MODAL_ID,
+    dotWindow: DOT_WINDOW, stages: STAGES,
+    signal: function (scope) { return computeSignal(scope || sigEffectiveScope()); },
+    pot: computePot,
+    dots: dotCounts,
+    amens: prayerAmenInfo,
+    openSignal: openSignal, openPot: openPot,
+    close: closeCustom,
+    patch: patchAll,
+    ui: function () { return { filter: ui.filter, scope: ui.scope, customKey: ui.customKey }; },
+    last: function () { return { sig: lastSig, pot: lastPot }; },
+    effectiveScope: sigEffectiveScope,
+    isEditor: editorOn
   };
 })();
 </script>
